@@ -8,6 +8,7 @@ import json
 
 import joblib
 import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.inspection import permutation_importance
@@ -25,9 +26,6 @@ from sklearn.metrics import (
 
 from fraud_detection import config
 from fraud_detection.train import load_split
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 
 def tune_threshold(y_true, proba, c_fn=config.COST_FALSE_NEGATIVE, c_fp=config.COST_FALSE_POSITIVE):
@@ -140,6 +138,7 @@ def write_results(rows: dict, best: str, path=None):
 
 
 def main():
+    matplotlib.use("Agg")  # headless; set here so notebook imports keep their inline backend
     X_val, y_val = load_split("val")
     X_te, y_te = load_split("test")
     bundles = {
