@@ -1,0 +1,29 @@
+# data and models are never committed
+data/raw/*
+data/processed/*
+models/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!models/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# notebooks
+.ipynb_checkpoints/
+
+# secrets
+kaggle.json
+.env
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/

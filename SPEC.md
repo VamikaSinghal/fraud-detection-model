@@ -1,0 +1,152 @@
+# Fraud Detection Model — Project Spec
+
+Binary classification of fraudulent financial transactions with classical machine learning in Python.
+Modelled on the "Fraud Detection Using Machine Learning" project by Data Science with Onur (YouTube)
+and the credit-card fraud post by Mariia | ML (Instagram).
+
+## 1. Goal
+
+Build an end-to-end, reproducible pipeline that takes raw transaction data, engineers features,
+trains and compares several classifiers, tunes the decision threshold for the business cost of fraud,
+and exposes a saved model that can score new transactions.
+
+The deliverable is a portfolio-grade repository: clean code in `src/`, narrative notebooks, a results
+table, and a README that explains the decisions.
+
+## 2. Dataset
+
+**Primary: PaySim synthetic mobile-money transactions** (Kaggle `ealaxi/paysim1`, file `PS_20174392719_1491204439457_log.csv`).
+
+| Property | Value |
+|---|---|
+| Rows | ~6.36 million |
+| Fraud rate | ~0.13% (8,213 fraud rows) |
+| Size on disk | ~470 MB CSV |
+| Licence | CC BY-SA 4.0 |
+
+Columns: `step` (hour index), `type` (CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER), `amount`,
+`nameOrig`, `oldbalanceOrg`, `newbalanceOrig`, `nameDest`, `oldbalanceDest`, `newbalanceDest`,
+`isFraud` (target), `isFlaggedFraud` (rule-based flag from the simulator, dropped as leakage).
+
+Why PaySim: it matches the chart in the reference video (fraud only occurs in TRANSFER and CASH_OUT),
+the features are human-readable so feature engineering is teachable, and the class imbalance is realistic.
+
+**Alternative (smaller, faster): ULB credit-card dataset** (Kaggle `mlg-ulb/creditcardfraud`,
+284,807 rows, 0.17% fraud, 28 PCA features + Time + Amount). Same pipeline applies; swap the loader.
+
+Data is never committed. `make data` downloads it with the Kaggle CLI into `data/raw/`.
+
+## 3. Scope
+
+In scope:
+- Exploratory data analysis with saved figures (fraud rate by type, amount distributions, balance errors).
+- Feature engineering: balance deltas and error terms, amount ratios, type one-hot, hour-of-day from `step`,
+  merchant-destination flag, log amount. No customer-ID features (they leak and don't generalise).
+- Stratified train/validation/test split (70/15/15) with a fixed seed.
+- Three models compared on identical splits: Logistic Regression (baseline), Random Forest, XGBoost.
+- Imbalance handling via class weights / `scale_pos_weight`. SMOTE is an optional experiment, not the default.
+- Threshold optimisation on the validation set against a cost function (false negative cost >> false positive cost).
+- Evaluation on the untouched test set: precision, recall, F1, PR-AUC, ROC-AUC, confusion matrix.
+- Feature importance (gain + permutation) for the winning model.
+- Model persisted with joblib; a `predict.py` CLI scores a CSV of new transactions.
+
+Out of scope for v1:
+- Deployment (API, Docker). Listed as a stretch goal.
+- Deep learning / LLMs. The reference thumbnail mentions "build your own large language model" and
+  "embeddings, tokenization, NLP", but the actual project is tabular classification. Those skills are not
+  part of this spec. See stretch goals for an honest NLP add-on.
+
+## 4. Pipeline
+
+```
+data/raw/*.csv
+   └─ src/fraud_detection/data.py        load, type-cast, drop leakage, split
+        └─ features.py                   engineer features, fit/transform preprocessor
+             └─ train.py                 train LR / RF / XGB, log metrics, save best model
+                  └─ evaluate.py         threshold tuning, test metrics, figures, results table
+                       └─ predict.py     load model, score new CSV
+```
+
+Each stage is a pure function with a CLI entry point so the whole thing runs as `make all`.
+
+## 5. Models and settings
+
+| Model | Library | Imbalance handling | Notes |
+|---|---|---|---|
+| Logistic Regression | scikit-learn | `class_weight="balanced"` | baseline, needs scaling |
+| Random Forest | scikit-learn | `class_weight="balanced_subsample"` | 200 trees, max_depth tuned |
+| XGBoost | xgboost | `scale_pos_weight = neg/pos` | expected winner, early stopping on validation PR-AUC |
+
+Hyperparameters tuned with a small randomised search (budget: ~20 configs) on the validation split only.
+
+## 6. Metrics and success criteria
+
+Accuracy is reported but not used for decisions: predicting "never fraud" already scores 99.87%.
+
+Primary metric: **PR-AUC** (average precision). Secondary: recall at the tuned threshold, F1, ROC-AUC.
+
+Targets on the held-out test set for the best model:
+
+| Metric | Target |
+|---|---|
+| PR-AUC | ≥ 0.80 |
+| Recall | ≥ 0.85 |
+| Precision at that recall | ≥ 0.80 |
+| ROC-AUC | ≥ 0.99 |
+
+## 7. Tech stack
+
+- Python 3.11 managed with `uv` (system Python is 3.9, too old for current xgboost/sklearn).
+- pandas, numpy, scikit-learn, xgboost, imbalanced-learn (optional SMOTE), joblib.
+- matplotlib, seaborn for figures. Jupyter for notebooks.
+- kaggle CLI for data download. pytest for unit tests. ruff for linting.
+
+## 8. Repository layout
+
+```
+fraud-detection-model/
+├── README.md            quick start, results table, figures
+├── SPEC.md              this file
+├── pyproject.toml       deps + ruff config
+├── Makefile             data / train / evaluate / test targets
+├── .gitignore           data/, models/, venv, notebooks checkpoints
+├── data/
+│   ├── raw/             downloaded CSVs (ignored)
+│   └── processed/       parquet splits (ignored)
+├── notebooks/
+│   ├── 01_eda.ipynb
+│   ├── 02_features.ipynb
+│   └── 03_modeling.ipynb
+├── src/fraud_detection/
+│   ├── __init__.py
+│   ├── config.py        paths, seed, split ratios, cost weights
+│   ├── data.py
+│   ├── features.py
+│   ├── train.py
+│   ├── evaluate.py
+│   └── predict.py
+├── models/              saved .joblib (ignored)
+├── reports/
+│   ├── figures/         saved PNGs (committed, small)
+│   └── results.md       final metrics table
+└── tests/
+    ├── test_features.py
+    └── test_data.py
+```
+
+## 9. Milestones
+
+1. **Setup** — repo, env, data download, EDA notebook with the fraud-rate-by-type chart.
+2. **Features** — `features.py` with tests; parquet splits written.
+3. **Baseline** — Logistic Regression trained and evaluated; results table started.
+4. **Tree models** — Random Forest and XGBoost; randomised search; early stopping.
+5. **Threshold + report** — cost-based threshold, test-set evaluation, figures, README results.
+6. **Inference** — `predict.py` CLI, saved model, final README.
+
+## 10. Stretch goals
+
+- FastAPI endpoint + Dockerfile for `/predict`.
+- SHAP explanations for individual transactions.
+- Drift check: train on early `step`s, test on late ones, compare with the random split.
+- NLP add-on (to honour the thumbnail's claim): synthesise short transaction memo strings, tokenise them,
+  embed with a small sentence-transformer, and test whether text features add lift. Clearly labelled as an experiment.
