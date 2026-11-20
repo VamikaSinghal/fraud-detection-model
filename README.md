@@ -38,7 +38,8 @@ The decision threshold is not 0.5. It is chosen on the validation set to minimis
 ## Results
 
 Real PaySim results go in [reports/results.md](reports/results.md) once `make evaluate` has run on the
-Kaggle data. Figures land in `reports/figures/`.
+Kaggle data. Figures land in `reports/figures/`, which is git-ignored so synthetic runs never get committed;
+add the real ones with `git add -f reports/figures/*.png`.
 
 Smoke run on the synthetic data (300k rows, 0.13% fraud), for shape only, not a benchmark:
 
@@ -73,5 +74,5 @@ reports/        results table and figures
 - [x] Training, evaluation, threshold tuning, inference CLI, synthetic data
 - [x] Tests (6 passing) and lint
 - [ ] Run on real PaySim data and fill in results
-- [ ] EDA and modelling notebooks
+- [x] EDA, feature and modelling notebooks (run them after `make data` to fill in outputs)
 - [ ] Stretch: FastAPI endpoint, SHAP, time-based drift split
