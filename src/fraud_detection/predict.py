@@ -1,13 +1,39 @@
-"""Score a CSV of new transactions with the saved model. Usage: fraud-predict input.csv output.csv"""
+"""Score a CSV of raw PaySim-format transactions with the saved best model.
 
-# TODO (milestone 6):
-#  - load model + feature column order + tuned threshold
-#  - read CSV, features.engineer, to_matrix, reindex columns, predict_proba
-#  - write input rows + fraud_probability + is_fraud_pred
+Usage: fraud-predict input.csv output.csv [--model models/best.joblib] [--threshold 0.5]
+"""
+
+import argparse
+
+import joblib
+import pandas as pd
+
+from fraud_detection import config
+from fraud_detection.features import engineer, to_matrix
+
+
+def score(df: pd.DataFrame, bundle: dict, threshold: float | None = None) -> pd.DataFrame:
+    thr = bundle.get("threshold", 0.5) if threshold is None else threshold
+    X, _ = to_matrix(engineer(df.drop(columns=config.LEAKAGE_COLS, errors="ignore")))
+    X = X.reindex(columns=bundle["columns"], fill_value=0)
+    out = df.copy()
+    out["fraud_probability"] = bundle["model"].predict_proba(X)[:, 1]
+    out["is_fraud_pred"] = (out["fraud_probability"] >= thr).astype(int)
+    return out
 
 
 def main():
-    raise NotImplementedError("see TODO in predict.py")
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("input")
+    p.add_argument("output")
+    p.add_argument("--model", default=str(config.MODELS_DIR / "best.joblib"))
+    p.add_argument("--threshold", type=float, default=None, help="override the tuned threshold")
+    a = p.parse_args()
+    bundle = joblib.load(a.model)
+    out = score(pd.read_csv(a.input), bundle, a.threshold)
+    out.to_csv(a.output, index=False)
+    print(f"{bundle['name']} scored {len(out):,} rows -> {out['is_fraud_pred'].sum():,} flagged "
+          f"(threshold {bundle.get('threshold', 0.5) if a.threshold is None else a.threshold:.4f})")
 
 
 if __name__ == "__main__":

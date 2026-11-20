@@ -35,7 +35,12 @@ def split(df: pd.DataFrame, seed: int = config.SEED):
 
 
 def main():
-    df = load_raw().drop(columns=config.LEAKAGE_COLS)
+    import argparse
+
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--input", default=str(config.RAW_CSV), help="raw PaySim-format CSV")
+    a = p.parse_args()
+    df = load_raw(a.input).drop(columns=config.LEAKAGE_COLS)
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     for name, part in zip(("train", "val", "test"), split(df)):
         part.to_parquet(config.PROCESSED_DIR / f"{name}.parquet", index=False)

@@ -1,4 +1,4 @@
-.PHONY: setup data train evaluate predict test lint all
+.PHONY: setup data synth splits train evaluate test lint all
 
 setup:
 	uv venv --python 3.11
@@ -7,8 +7,14 @@ setup:
 data:
 	kaggle datasets download -d ealaxi/paysim1 -p data/raw --unzip
 
+synth:
+	uv run python -m fraud_detection.synth --rows 300000
+
+splits:
+	uv run python -m fraud_detection.data $(if $(INPUT),--input $(INPUT),)
+
 train:
-	uv run fraud-train
+	uv run fraud-train $(TRAIN_ARGS)
 
 evaluate:
 	uv run fraud-evaluate
@@ -19,4 +25,4 @@ test:
 lint:
 	uv run ruff check src tests
 
-all: train evaluate
+all: splits train evaluate
