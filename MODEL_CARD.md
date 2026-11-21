@@ -58,15 +58,15 @@ Weakest point: `combined` drops baseline recall to 21%. Adversarial training (`m
 
 ## Segment audit (who bears the errors)
 
-| Segment | Worst group (FPR) | Best FPR | Ratio | Flag |
+| Segment | Worst group (FPR) | Overall FPR | Ratio | Flag |
 |---|---|---|---|---|
-| type | TRANSFER (0.307%) | 0.000% | 999.00 | yes |
-| amount_band | q5 largest (0.380%) | 0.000% | 999.00 | yes |
-| origin_balance | low (0.153%) | 0.000% | 999.00 | yes |
-| destination | customer (0.150%) | 0.000% | 999.00 | yes |
-| hour_band | afternoon 12-17 (0.116%) | 0.062% | 1.87 | yes |
+| type | TRANSFER (0.307%) | 0.098% | 3.14 | yes |
+| amount_band | q5 largest (0.380%) | 0.098% | 3.88 | yes |
+| origin_balance | low (0.153%) | 0.098% | 1.56 | yes |
+| destination | customer (0.150%) | 0.098% | 1.53 | yes |
+| hour_band | afternoon 12-17 (0.116%) | 0.098% | 1.18 | no |
 
-Flagged segments: type, amount_band, origin_balance, destination, hour_band. These groups receive disproportionately many false positives; review the threshold or features before deployment.
+Flagged segments: type, amount_band, origin_balance, destination. These groups receive disproportionately many false positives; review the threshold or features before deployment.
  PaySim has no demographic fields, so this is an operational audit, not a protected-class one.
 
 ## Explainability

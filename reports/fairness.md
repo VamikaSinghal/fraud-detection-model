@@ -4,17 +4,17 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 
 PaySim carries no demographic attributes, so this is an operational audit of who bears the model's errors, not a protected-class fairness audit. Rates are on the test split at the tuned threshold (0.0388). Groups under 200 rows are shown but not used for disparity.
 
-## Disparity summary (false-positive rate, worst group / best group)
+## Disparity summary (worst group's false-positive rate / overall false-positive rate)
 
-| Segment | Worst group | FPR worst | FPR best | Ratio | Flag (>1.25) |
+| Segment | Worst group | FPR worst | FPR overall | Ratio | Flag (>1.25) |
 |---|---|---|---|---|---|
-| type | TRANSFER | 0.3074% | 0.0000% | 999.00 | yes |
-| amount_band | q5 largest | 0.3800% | 0.0000% | 999.00 | yes |
-| origin_balance | low | 0.1526% | 0.0000% | 999.00 | yes |
-| destination | customer | 0.1502% | 0.0000% | 999.00 | yes |
-| hour_band | afternoon 12-17 | 0.1155% | 0.0618% | 1.87 | yes |
+| type | TRANSFER | 0.3074% | 0.0979% | 3.14 | yes |
+| amount_band | q5 largest | 0.3800% | 0.0979% | 3.88 | yes |
+| origin_balance | low | 0.1526% | 0.0979% | 1.56 | yes |
+| destination | customer | 0.1502% | 0.0979% | 1.53 | yes |
+| hour_band | afternoon 12-17 | 0.1155% | 0.0979% | 1.18 | no |
 
-5 segment(s) flagged: type, amount_band, origin_balance, destination, hour_band
+4 segment(s) flagged: type, amount_band, origin_balance, destination
 
 ## type
 

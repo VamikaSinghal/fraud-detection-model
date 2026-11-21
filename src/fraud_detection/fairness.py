@@ -5,7 +5,7 @@ It is the operational form of the same question: which customers bear the false 
 false-positive rate is five times higher for small CASH_OUTs than for large TRANSFERs is freezing the
 money of a specific group of people, and that should be visible before deployment. Groups are defined by
 transaction type, amount band, origin balance (empty accounts behave like new customers), destination
-kind, and time of day. Disparity is reported as the ratio of the worst group's rate to the best group's,
+kind, and time of day. Disparity is reported as the ratio of the worst group's false-positive rate to the overall rate,
 with 1.25 as the flag line (the operational analogue of the four-fifths rule).
 """
 
@@ -62,8 +62,9 @@ def group_rates(y: np.ndarray, pred: np.ndarray) -> dict:
 
 
 def audit(df: pd.DataFrame, pred: np.ndarray, min_group: int = MIN_GROUP) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Per-group rates for every segment, and a disparity summary (worst/best FPR among big-enough groups)."""
+    """Per-group rates for every segment, and a disparity summary (worst-group FPR / overall FPR)."""
     y = df[config.TARGET].to_numpy()
+    overall_fpr = group_rates(y, pred)["fpr"]
     rows, summary = [], []
     for seg, fn in SEGMENTS.items():
         groups = fn(df)
@@ -72,11 +73,11 @@ def audit(df: pd.DataFrame, pred: np.ndarray, min_group: int = MIN_GROUP) -> tup
             rows.append({"segment": seg, "group": str(g), **group_rates(y[m], pred[m])})
         part = pd.DataFrame([r for r in rows if r["segment"] == seg])
         big = part[part.n >= min_group]
-        if len(big) >= 2 and big.fpr.max() > 0:
-            ratio = big.fpr.max() / max(big.fpr.min(), 1e-9)
+        if len(big) >= 2 and overall_fpr > 0:
+            ratio = big.fpr.max() / overall_fpr
             summary.append({"segment": seg, "fpr_worst_group": big.loc[big.fpr.idxmax(), "group"],
-                            "fpr_worst": big.fpr.max(), "fpr_best": big.fpr.min(),
-                            "disparity_ratio": float(min(ratio, 999.0)), "flag": bool(ratio > DISPARITY_FLAG)})
+                            "fpr_worst": float(big.fpr.max()), "fpr_overall": float(overall_fpr),
+                            "disparity_ratio": float(ratio), "flag": bool(ratio > DISPARITY_FLAG)})
     return pd.DataFrame(rows), pd.DataFrame(summary)
 
 
@@ -101,11 +102,11 @@ def write_report(table, summary, threshold, path=None):
              "PaySim carries no demographic attributes, so this is an operational audit of who bears the model's "
              "errors, not a protected-class fairness audit. Rates are on the test split at the tuned threshold "
              f"({threshold:.4f}). Groups under {MIN_GROUP} rows are shown but not used for disparity.", "",
-             "## Disparity summary (false-positive rate, worst group / best group)", ""]
+             "## Disparity summary (worst group's false-positive rate / overall false-positive rate)", ""]
     if len(summary):
-        lines += ["| Segment | Worst group | FPR worst | FPR best | Ratio | Flag (>1.25) |",
+        lines += ["| Segment | Worst group | FPR worst | FPR overall | Ratio | Flag (>1.25) |",
                   "|---|---|---|---|---|---|"]
-        lines += [f"| {r.segment} | {r.fpr_worst_group} | {r.fpr_worst:.4%} | {r.fpr_best:.4%} | "
+        lines += [f"| {r.segment} | {r.fpr_worst_group} | {r.fpr_worst:.4%} | {r.fpr_overall:.4%} | "
                   f"{r.disparity_ratio:.2f} | {'yes' if r.flag else 'no'} |" for r in summary.itertuples()]
         lines += ["", (f"{len(flagged)} segment(s) flagged: " + ", ".join(flagged.segment)
                        if len(flagged) else "No segment crosses the disparity line.") + "", ""]
