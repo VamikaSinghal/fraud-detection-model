@@ -31,3 +31,6 @@ kaggle.json
 .DS_Store
 .vscode/
 .idea/
+
+# local editor/session config
+.claude/

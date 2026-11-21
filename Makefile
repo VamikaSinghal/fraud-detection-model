@@ -1,4 +1,4 @@
-.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals narrate model-card trust serve docker test lint all
+.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals narrate model-card trust serve demo docker test lint all
 
 setup:
 	uv venv --python 3.11
@@ -54,6 +54,9 @@ trust: attack calibrate drift explain fairness conformal safety-evals model-card
 
 serve:
 	uv run uvicorn fraud_detection.api:app --reload --port 8000
+
+demo:
+	uv run streamlit run src/fraud_detection/dashboard.py
 
 docker:
 	docker build -t fraud-api .
