@@ -32,9 +32,9 @@ Mean drop in fraud log-odds when the top-k attributed features are replaced by r
 
 | k | drop (top-k) | drop (random k) | ratio |
 |---|---|---|---|
-| 1 | 1.95 | 0.95 | 2.1 |
-| 2 | 2.06 | 1.05 | 2.0 |
-| 3 | 2.88 | 1.93 | 1.5 |
-| 5 | 6.32 | 1.77 | 3.6 |
+| 1 | 14.79 | 2.66 | 5.6 |
+| 2 | 13.40 | 3.68 | 3.6 |
+| 3 | 12.17 | 6.54 | 1.9 |
+| 5 | 12.07 | 8.62 | 1.4 |
 
 Attribution method: `shap_tree`.

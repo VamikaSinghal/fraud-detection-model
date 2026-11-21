@@ -99,10 +99,12 @@ def red_team_gate(cases: list[dict], seed: int = config.SEED) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- explanation deletion test
-def deletion_test(bundle: dict, df: pd.DataFrame, ks=(1, 2, 3, 5), seed: int = config.SEED) -> pd.DataFrame:
+def deletion_test(bundle: dict, df: pd.DataFrame, reference_df: pd.DataFrame, ks=(1, 2, 3, 5),
+                  seed: int = config.SEED) -> pd.DataFrame:
+    """`reference_df` must be legitimate traffic: deleting a feature means making it look normal."""
     rng = np.random.default_rng(seed)
     X = _features(bundle, df)
-    ref = X.median()
+    ref = _features(bundle, reference_df).median()
     contrib, method = attributions(bundle, X)
     base = _logit(bundle["model"].predict_proba(X)[:, 1])
     rows = []
@@ -166,7 +168,9 @@ def main():
 
     gate = red_team_gate(cases)
     print(gate.to_string(index=False))
-    deletion = deletion_test(bundle, flagged)
+    legit = test[test[config.TARGET] == 0].sample(n=min(5000, int((test[config.TARGET] == 0).sum())),
+                                                   random_state=config.SEED)
+    deletion = deletion_test(bundle, flagged, legit)
     print(deletion.round(3).to_string(index=False))
     summary = write_report(gate, deletion, len(cases))
     (config.MODELS_DIR / "safety_evals.json").write_text(json.dumps(
