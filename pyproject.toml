@@ -49,6 +49,7 @@ fraud-model-card = "fraud_detection.model_card:main"
 fraud-fairness = "fraud_detection.fairness:main"
 fraud-conformal = "fraud_detection.conformal:main"
 fraud-monitor = "fraud_detection.monitor:main"
+fraud-safety-evals = "fraud_detection.safety_evals:main"
 
 [build-system]
 requires = ["hatchling"]
