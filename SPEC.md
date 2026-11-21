@@ -143,10 +143,30 @@ fraud-detection-model/
 5. **Threshold + report** — cost-based threshold, test-set evaluation, figures, README results.
 6. **Inference** — `predict.py` CLI, saved model, final README.
 
-## 10. Stretch goals
+## 10. Phase 2: trustworthy ML layer (implemented)
 
-- FastAPI endpoint + Dockerfile for `/predict`.
-- SHAP explanations for individual transactions.
-- Drift check: train on early `step`s, test on late ones, compare with the random split.
+The model alone is a standard project. Phase 2 asks the questions an AI-safety reviewer would ask of a
+deployed classifier and answers each with code, a report, and a test.
+
+| Question | Module | Output |
+|---|---|---|
+| Can a fraudster who understands the model evade it? | `adversarial.py` | five evasion attacks, recall under each, adversarial training, `reports/robustness.md` |
+| Does the score mean what it says, and does the model know when to defer? | `calibration.py` | isotonic calibration, ECE/Brier, cost-derived threshold, human-review abstain band, `reports/calibration.md` |
+| Does it still work next month? | `drift.py` | time-based split, per-feature PSI, day-by-day monitoring, `reports/drift.md` |
+| Why did it flag this transaction? | `explain.py` | SHAP global plots and per-row reasons (log-odds), CLI and JSON |
+| Can an LLM write the analyst note without inventing evidence? | `narrate.py` | Claude structured output + faithfulness check with template fallback |
+| Is it documented honestly? | `model_card.py` | `MODEL_CARD.md` generated from the artifacts above |
+| Can it be served safely? | `api.py` | FastAPI with validated input, three-way decision, optional reasons |
+
+Design rules for this layer:
+- Every safety behaviour is measured, not asserted: each module writes a markdown report with numbers.
+- Nothing in this layer changes the base model's training; hardened and temporal models are saved separately.
+- The LLM never decides. It writes prose from facts the model produced, and its prose is checked against those facts.
+
+## 11. Stretch goals
+
+- Dockerfile for the API; CI workflow running `make test`.
+- Group fairness audit on a dataset that has customer segments (PaySim has none).
+- Conformal prediction as an alternative to the isotonic abstain band.
 - NLP add-on (to honour the thumbnail's claim): synthesise short transaction memo strings, tokenise them,
   embed with a small sentence-transformer, and test whether text features add lift. Clearly labelled as an experiment.

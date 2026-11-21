@@ -21,3 +21,10 @@ TRAIN_FRAC, VAL_FRAC, TEST_FRAC = 0.70, 0.15, 0.15
 # Business cost of each error type, used for threshold tuning.
 COST_FALSE_NEGATIVE = 10.0
 COST_FALSE_POSITIVE = 1.0
+
+
+def data_source() -> str:
+    """Which data the current artifacts were produced from; stamped on every report."""
+    if RAW_CSV.exists():
+        return "PaySim (Kaggle ealaxi/paysim1)"
+    return "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark"

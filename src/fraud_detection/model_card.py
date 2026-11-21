@@ -1,0 +1,114 @@
+"""Generate MODEL_CARD.md from the artifacts the pipeline has written.
+
+Follows the structure of Mitchell et al., "Model Cards for Model Reporting" (2019). Sections whose
+artifact is missing say so instead of being silently dropped, so the card is honest about what was run.
+"""
+
+import json
+from datetime import date
+
+from fraud_detection import config
+
+CARD_PATH = config.ROOT / "MODEL_CARD.md"
+
+
+def _load(name):
+    p = config.MODELS_DIR / name
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def _row(m):
+    return (f"| {m['pr_auc']} | {m['roc_auc']} | {m['precision']} | {m['recall']} | {m['f1']} | "
+            f"{m['accuracy']} | {m['threshold']} |")
+
+
+def build() -> str:
+    val, test, _thr = _load("metrics_val.json"), _load("test_metrics.json"), _load("thresholds.json")
+    rob, cal, drift = _load("robustness.json"), _load("calibration.json"), _load("drift.json")
+    best = val["best"] if val else "unknown"
+    data_note = config.data_source()
+
+    L = [f"# Model card: fraud detection ({best})", "",
+         f"_Generated {date.today().isoformat()} by `fraud-model-card`._", ""]
+    L += ["## Model details", "",
+          "- Task: binary classification of mobile-money transactions as fraud / legitimate.",
+          f"- Best model: `{best}`, selected by validation PR-AUC among "
+          + (", ".join(k for k in val if k != "best") if val else "the trained models") + ".",
+          "- Features: balance deltas and errors, amount ratios, transaction type, hour of day, merchant flag "
+          "(`src/fraud_detection/features.py`). No customer identifiers.",
+          "- Decision rule: calibrated probability thresholded by business cost "
+          f"(FN costs {config.COST_FALSE_NEGATIVE:g}x a FP), with an abstain band routed to human review.", ""]
+    L += ["## Intended use", "",
+          "- Primary: rank and flag transactions for a human fraud-review team; auto-block only above the high band.",
+          "- Users: fraud analysts and the engineers who monitor the model.",
+          "- Out of scope: credit decisions, account closure, or any use where the flag alone is the final action; "
+          "any population or payment system other than the one it was trained on.", ""]
+    L += ["## Training data", "", f"- Source: {data_note}.",
+          "- Split: stratified 70/15/15 random split for model selection; a time-based split is reported separately.",
+          "- Leakage: the simulator's own `isFlaggedFraud` column is dropped.", ""]
+    L += ["## Evaluation (held-out test set)", ""]
+    if test:
+        L += ["| Model | PR-AUC | ROC-AUC | Precision | Recall | F1 | Accuracy | Threshold |",
+              "|---|---|---|---|---|---|---|---|"]
+        L += [f"| {k} {_row(m)}" for k, m in test.items()]
+        L += ["", "Accuracy is reported for completeness only; the base rate makes it uninformative.", ""]
+    else:
+        L += ["_Not available: run `make evaluate`._", ""]
+    L += ["## Robustness to evasion", ""]
+    if rob:
+        b, h = rob["baseline"], rob.get("hardened")
+        L += ["| Attack | Baseline recall |" + (" Hardened recall |" if h else ""), "|---|---|" + ("---|" if h else "")]
+        L += [f"| {k} | {v['recall']:.3f} |" + (f" {h[k]['recall']:.3f} |" if h else "") for k, v in b.items()]
+        worst = min(b, key=lambda k: b[k]["recall"])
+        L += ["", f"Weakest point: `{worst}` drops baseline recall to {b[worst]['recall']:.0%}. "
+              + ("Adversarial training (`models/hardened.joblib`) is the mitigation; see `reports/robustness.md` "
+                 "for its false-positive cost." if h else "Run `fraud-attack --harden` to mitigate."), ""]
+    else:
+        L += ["_Not available: run `make attack`._", ""]
+    L += ["## Calibration and human review", ""]
+    if cal:
+        L += [f"- Brier {cal['brier_raw']:.5f} -> {cal['brier_cal']:.5f}, "
+              f"ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f} after isotonic calibration.",
+              f"- Cost-derived threshold on calibrated probability: {cal['cost_threshold']:.4f}.",
+              f"- Review band [{cal['review_band'][0]:.4f}, {cal['review_band'][1]:.4f}) sends "
+              f"{cal['review_rate']:.2%} of traffic to a human instead of deciding automatically.", ""]
+    else:
+        L += ["_Not available: run `make calibrate`._", ""]
+    L += ["## Temporal validity and drift", ""]
+    if drift:
+        r, t = drift["random"], drift["temporal"]
+        top_psi = sorted(drift["psi"].items(), key=lambda kv: -kv[1])[:3]
+        L += [f"- PR-AUC: random split {r['pr_auc']} vs time-based split {t['pr_auc']}; "
+              f"recall {r['recall']} vs {t['recall']}.",
+              "- Largest feature PSI (early vs late): " + ", ".join(f"{k} {v:.3f}" for k, v in top_psi) + ".",
+              "- Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).", ""]
+    else:
+        L += ["_Not available: run `make drift`._", ""]
+    L += ["## Explainability", "",
+          "- Global: SHAP mean |contribution| and summary plots (`reports/figures/shap_*.png`).",
+          "- Local: `fraud-explain` returns the top signed log-odds contributions per transaction.",
+          "- Analyst notes: `fraud-narrate` writes case notes from those reasons; LLM-written notes are checked "
+          "against the facts and discarded if they cite numbers or signals that are not in the evidence.", ""]
+    L += ["## Limitations and ethical considerations", "",
+          "- The strongest signals are accounting inconsistencies that an informed adversary can remove; "
+          "the robustness section quantifies this. Do not treat recall on clean data as the operating recall.",
+          "- The data is a simulation (PaySim) calibrated to one mobile-money provider; "
+          "fraud patterns elsewhere differ.",
+          "- No demographic attributes exist in the data, so group fairness could not be measured. If deployed on "
+          "real accounts, measure false-positive rates by customer segment before relying on the auto-block band.",
+          "- False positives freeze legitimate customers' money. The review band and the cost weights encode a "
+          "specific tradeoff; they are policy choices and should be owned by the business, not the model.",
+          "- Scores are calibrated on the validation period only; recalibrate when the alert rate drifts.", ""]
+    L += ["## Maintenance", "",
+          "- Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.",
+          "- Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.", ""]
+    return "\n".join(L)
+
+
+def main():
+    CARD_PATH.write_text(build())
+    print(f"wrote {CARD_PATH.relative_to(config.ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

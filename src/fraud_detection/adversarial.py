@@ -1,0 +1,212 @@
+"""Evasion attacks against the fraud model, a robustness report, and adversarial hardening.
+
+A fraudster who knows roughly how the model works can reshape a transaction to look legitimate.
+Each attack below is a realistic, cheap evasion. We measure how much recall survives each one, then
+retrain with attacked copies of the training frauds ("adversarial training") and measure again.
+"""
+
+import argparse
+import json
+
+import joblib
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.base import clone
+
+from fraud_detection import config
+from fraud_detection.evaluate import test_metrics, tune_threshold
+from fraud_detection.features import engineer, to_matrix
+from fraud_detection.train import fit
+
+ROBUSTNESS_PATH = config.ROOT / "reports" / "robustness.md"
+
+
+# --------------------------------------------------------------------------- attacks
+def partial_drain(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Leave 5-40% of the balance behind instead of emptying the account."""
+    out = df.copy()
+    keep = rng.uniform(0.05, 0.40, len(out))
+    out["amount"] = (out["oldbalanceOrg"] * (1 - keep)).round(2)
+    out["newbalanceOrig"] = (out["oldbalanceOrg"] - out["amount"]).round(2)
+    return out
+
+
+def consistent_dest(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Make the destination's books balance, removing the 'money disappeared' signal."""
+    out = df.copy()
+    out["newbalanceDest"] = (out["oldbalanceDest"] + out["amount"]).round(2)
+    return out
+
+
+def small_amounts(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Cap the amount at an everyday size (1k-10k) so it blends in with normal traffic."""
+    out = df.copy()
+    cap = rng.uniform(1_000, 10_000, len(out))
+    out["amount"] = np.minimum(out["amount"], cap).round(2)
+    out["newbalanceOrig"] = (out["oldbalanceOrg"] - out["amount"]).clip(lower=0).round(2)
+    return out
+
+
+def split_transaction(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Split each fraud into 2-5 smaller sequential transfers. Adds `attack_group` for group scoring."""
+    pieces = []
+    for gid, (_, row) in enumerate(df.iterrows()):
+        k = int(rng.integers(2, 6))
+        per = round(row["amount"] / k, 2)
+        bal = row["oldbalanceOrg"]
+        for i in range(k):
+            r = row.copy()
+            r["amount"] = per
+            r["oldbalanceOrg"] = round(bal, 2)
+            bal = max(bal - per, 0.0)
+            r["newbalanceOrig"] = round(bal, 2)
+            r["step"] = row["step"] + i
+            r["attack_group"] = gid
+            pieces.append(r)
+    return pd.DataFrame(pieces).reset_index(drop=True)
+
+
+def combined(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Partial drain + consistent destination: the two cheapest tricks together."""
+    return consistent_dest(partial_drain(df, rng), rng)
+
+
+ATTACKS = {
+    "partial_drain": partial_drain,
+    "consistent_dest": consistent_dest,
+    "small_amounts": small_amounts,
+    "split_transaction": split_transaction,
+    "combined": combined,
+}
+
+
+# --------------------------------------------------------------------------- scoring
+def score_rows(bundle: dict, df: pd.DataFrame) -> np.ndarray:
+    X, _ = to_matrix(engineer(df.drop(columns=["attack_group"], errors="ignore")))
+    X = X.reindex(columns=bundle["columns"], fill_value=0)
+    return bundle["model"].predict_proba(X)[:, 1]
+
+
+def recall_under_attack(bundle: dict, frauds: pd.DataFrame, threshold: float, seed: int = config.SEED):
+    """Recall on the clean frauds and after each attack. Split attacks count a group as caught if any piece is."""
+    rng = np.random.default_rng(seed)
+    rows = {"clean": {"n": len(frauds), "recall": float((score_rows(bundle, frauds) >= threshold).mean())}}
+    for name, fn in ATTACKS.items():
+        attacked = fn(frauds, rng)
+        flagged = score_rows(bundle, attacked) >= threshold
+        if "attack_group" in attacked:
+            caught = pd.Series(flagged).groupby(attacked["attack_group"].values).any()
+            rows[name] = {"n": int(caught.size), "recall": float(caught.mean())}
+        else:
+            rows[name] = {"n": len(attacked), "recall": float(flagged.mean())}
+    return rows
+
+
+def harden(bundle: dict, train: pd.DataFrame, val: pd.DataFrame, seed: int = config.SEED) -> dict:
+    """Adversarial training: append attacked copies of the training frauds and refit the same model."""
+    rng = np.random.default_rng(seed)
+    frauds = train[train[config.TARGET] == 1]
+    augmented = [train] + [fn(frauds, rng).drop(columns=["attack_group"], errors="ignore") for fn in ATTACKS.values()]
+    train_aug = pd.concat(augmented, ignore_index=True).sample(frac=1, random_state=seed)
+
+    X_tr, y_tr = to_matrix(engineer(train_aug))
+    X_val, y_val = to_matrix(engineer(val))
+    X_tr = X_tr.reindex(columns=bundle["columns"], fill_value=0)
+    X_val = X_val.reindex(columns=bundle["columns"], fill_value=0)
+    model = clone(bundle["model"])
+    metrics = fit(model, bundle["name"], X_tr, y_tr, X_val, y_val)
+    thr, _ = tune_threshold(y_val, model.predict_proba(X_val)[:, 1])
+    return {"name": bundle["name"], "model": model, "columns": bundle["columns"], "threshold": thr,
+            "val_pr_auc": metrics["val_pr_auc"], "n_train": len(train_aug)}
+
+
+# --------------------------------------------------------------------------- report
+def write_report(base_rows, base_clean, hard_rows=None, hard_clean=None, path=None):
+    path = path or ROBUSTNESS_PATH
+    lines = [
+        "# Robustness to evasion attacks", "", f"_Data: {config.data_source()}._", "",
+        ("Recall on the test-set frauds after each evasion attack, at the model's tuned threshold. "
+        "`split_transaction` counts a fraud as caught if any of its pieces is flagged."), "",
+    ]
+    header = "| Attack | What the fraudster does | Baseline recall |"
+    sep = "|---|---|---|"
+    if hard_rows:
+        header += " Hardened recall |"
+        sep += "---|"
+    lines += [header, sep]
+    for name in base_rows:
+        desc = "no change" if name == "clean" else ATTACKS[name].__doc__.split(".")[0]
+        line = f"| {name} | {desc} | {base_rows[name]['recall']:.3f} |"
+        if hard_rows:
+            line += f" {hard_rows[name]['recall']:.3f} |"
+        lines.append(line)
+    lines += ["", "## Cost of hardening on clean traffic", "",
+              "| Model | PR-AUC | Precision | Recall | F1 | FP | Threshold |", "|---|---|---|---|---|---|---|",
+              (f"| baseline | {base_clean['pr_auc']} | {base_clean['precision']} | {base_clean['recall']} | "
+              f"{base_clean['f1']} | {base_clean['fp']} | {base_clean['threshold']} |")]
+    if hard_clean:
+        lines.append(f"| hardened | {hard_clean['pr_auc']} | {hard_clean['precision']} | {hard_clean['recall']} | "
+                     f"{hard_clean['f1']} | {hard_clean['fp']} | {hard_clean['threshold']} |")
+    lines += ["", "Figure: `reports/figures/robustness.png`.", ""]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines))
+
+
+def plot(base_rows, hard_rows, path):
+    names = list(base_rows)
+    x = np.arange(len(names))
+    fig, ax = plt.subplots(figsize=(8, 4))
+    w = 0.38 if hard_rows else 0.6
+    ax.bar(x - (w / 2 if hard_rows else 0), [base_rows[n]["recall"] for n in names], w, label="baseline")
+    if hard_rows:
+        ax.bar(x + w / 2, [hard_rows[n]["recall"] for n in names], w, label="hardened", color="salmon")
+    ax.set(xticks=x, xticklabels=names, ylabel="recall on frauds", ylim=(0, 1.05), title="Recall under evasion attacks")
+    ax.tick_params(axis="x", rotation=20)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+def main():
+    matplotlib.use("Agg")
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--harden", action="store_true", help="also run adversarial training and compare")
+    p.add_argument("--model", default=str(config.MODELS_DIR / "best.joblib"))
+    a = p.parse_args()
+
+    bundle = joblib.load(a.model)
+    thr = bundle.get("threshold", 0.5)
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")
+    frauds = test[test[config.TARGET] == 1].reset_index(drop=True)
+    _X_te, y_te = to_matrix(engineer(test))
+
+    base_rows = recall_under_attack(bundle, frauds, thr)
+    base_clean = test_metrics(y_te, score_rows(bundle, test), thr)
+    for k, v in base_rows.items():
+        print(f"baseline  {k:18s} recall {v['recall']:.3f}  (n={v['n']})")
+
+    hard_rows = hard_clean = None
+    if a.harden:
+        train = pd.read_parquet(config.PROCESSED_DIR / "train.parquet")
+        val = pd.read_parquet(config.PROCESSED_DIR / "val.parquet")
+        hard = harden(bundle, train, val)
+        hard_rows = recall_under_attack(hard, frauds, hard["threshold"])
+        hard_clean = test_metrics(y_te, score_rows(hard, test), hard["threshold"])
+        for k, v in hard_rows.items():
+            print(f"hardened  {k:18s} recall {v['recall']:.3f}")
+        joblib.dump(hard, config.MODELS_DIR / "hardened.joblib")
+        print(f"saved models/hardened.joblib (trained on {hard['n_train']:,} rows, thr {hard['threshold']:.4f})")
+
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    plot(base_rows, hard_rows, config.FIGURES_DIR / "robustness.png")
+    write_report(base_rows, base_clean, hard_rows, hard_clean)
+    (config.MODELS_DIR / "robustness.json").write_text(
+        json.dumps({"baseline": base_rows, "hardened": hard_rows}, indent=2))
+    print(f"wrote {ROBUSTNESS_PATH.relative_to(config.ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

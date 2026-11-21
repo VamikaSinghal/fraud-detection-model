@@ -1,0 +1,130 @@
+"""Adversarial, calibration, drift, explanation and narrative modules on the tiny trained workspace."""
+
+import json
+import sys
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from fraud_detection import adversarial, calibration, config, drift, explain, narrate
+
+
+def _load_best():
+    return joblib.load(config.MODELS_DIR / "best.joblib")
+
+
+def test_attacks_reduce_recall_and_hardening_recovers(trained_workspace, monkeypatch):
+    monkeypatch.setattr(adversarial, "ROBUSTNESS_PATH", trained_workspace[0] / "robustness.md")
+    monkeypatch.setattr(sys, "argv", ["attack", "--harden"])
+    adversarial.main()
+    rob = json.loads((config.MODELS_DIR / "robustness.json").read_text())
+    base, hard = rob["baseline"], rob["hardened"]
+    assert base["combined"]["recall"] < base["clean"]["recall"]
+    assert hard["combined"]["recall"] >= base["combined"]["recall"]
+    assert (config.MODELS_DIR / "hardened.joblib").exists()
+
+
+def test_split_attack_keeps_group_ids():
+    frauds = pd.DataFrame({"step": [1, 2], "type": ["TRANSFER", "CASH_OUT"], "amount": [1000.0, 500.0],
+                           "nameOrig": ["C1", "C2"], "oldbalanceOrg": [1000.0, 500.0], "newbalanceOrig": [0.0, 0.0],
+                           "nameDest": ["C9", "C8"], "oldbalanceDest": [0.0, 0.0], "newbalanceDest": [0.0, 0.0],
+                           "isFraud": [1, 1]})
+    pieces = adversarial.split_transaction(frauds, np.random.default_rng(0))
+    assert pieces["attack_group"].nunique() == 2
+    assert np.isclose(pieces.groupby("attack_group")["amount"].sum().to_numpy(), [1000.0, 500.0], atol=0.05).all()
+
+
+def test_calibration_writes_band_and_predict_uses_it(trained_workspace, monkeypatch):
+    monkeypatch.setattr(calibration, "CALIBRATION_PATH", trained_workspace[0] / "calibration.md")
+    monkeypatch.setattr(sys, "argv", ["calibrate"])
+    calibration.main()
+    b = _load_best()
+    assert "calibrator" in b and len(b["review_band"]) == 2
+    assert np.isclose(calibration.cost_threshold(), 1 / 11)
+    from fraud_detection.predict import score
+
+    out = score(pd.read_csv(trained_workspace[1]).head(300), b)
+    assert set(out["decision"].unique()) <= {"legit", "review", "fraud"}
+
+
+def test_tune_threshold_and_ece_basics():
+    y = np.array([0] * 90 + [1] * 10)
+    p = np.concatenate([np.linspace(0.0, 0.3, 90), np.linspace(0.7, 1.0, 10)])
+    assert calibration.expected_calibration_error(y, p) < 0.5
+    assert calibration.expected_calibration_error(y, y.astype(float)) == 0.0
+
+
+def test_drift_excludes_time_index_and_writes_report(trained_workspace, monkeypatch):
+    monkeypatch.setattr(drift, "DRIFT_PATH", trained_workspace[0] / "drift.md")
+    monkeypatch.setattr(sys, "argv", ["drift"])
+    drift.main()
+    d = json.loads((config.MODELS_DIR / "drift.json").read_text())
+    assert "step" not in d["psi"] and "dayOfMonth" not in d["psi"]
+    assert d["temporal"]["pr_auc"] > 0.3
+    assert drift.psi(np.random.default_rng(0).normal(size=5000), np.random.default_rng(1).normal(size=5000)) < 0.05
+    assert drift.psi(np.random.default_rng(0).normal(size=5000), np.random.default_rng(1).normal(3, size=5000)) > 1.0
+
+
+def test_explanations_name_real_features(trained_workspace):
+    b = _load_best()
+    df = pd.read_csv(trained_workspace[1])
+    frauds = df[df.isFraud == 1].head(5)
+    reasons = explain.explain_rows(b, frauds, top=3)
+    assert len(reasons) == 5
+    for r in reasons:
+        assert len(r["reasons"]) == 3
+        assert all(x["feature"] in b["columns"] for x in r["reasons"])
+    assert reasons[0]["method"] in ("shap_tree", "reference_substitution")
+
+
+class _FakeResponse:
+    def __init__(self, parsed, stop_reason="end_turn"):
+        self.parsed_output, self.stop_reason = parsed, stop_reason
+
+
+class _FakeClient:
+    """Stands in for anthropic.Anthropic(); returns whatever narrative the test queued."""
+
+    def __init__(self, parsed, stop_reason="end_turn"):
+        self.messages = self
+        self._parsed, self._stop = parsed, stop_reason
+        self.calls = []
+
+    def parse(self, **kwargs):
+        self.calls.append(kwargs)
+        return _FakeResponse(self._parsed, self._stop)
+
+
+def test_narrative_faithfulness_rejects_invented_evidence(trained_workspace):
+    b = _load_best()
+    df = pd.read_csv(trained_workspace[1])
+    sample = pd.concat([df[df.isFraud == 1].head(3), df[df.isFraud == 0].head(20)]).reset_index(drop=True)
+
+    honest = narrate.CaseNarrative(summary="Transfer drained the account. Decision stands.",
+                                   key_signals=["deltaOrig"], recommended_action="block", confidence="high")
+    cases = narrate.narrate(sample, b, use_llm=True, client=_FakeClient(honest))
+    assert cases, "expected at least one flagged case"
+    fraud_cases = [c for c in cases if c["facts"]["decision"] == "fraud"]
+    assert fraud_cases and all(c["source"] == "llm" for c in fraud_cases)
+
+    liar = narrate.CaseNarrative(
+        summary="Customer made 17 prior chargebacks totalling 99999.5 and lives abroad.",
+        key_signals=["priorChargebacks"], recommended_action="allow", confidence="high")
+    cases = narrate.narrate(sample, b, use_llm=True, client=_FakeClient(liar))
+    for c in cases:
+        assert c["source"] == "template_fallback"
+        v = " ".join(c["violations"])
+        assert "99999.5" in v and "priorChargebacks" in v and "overrides" in v
+
+    cases = narrate.narrate(sample, b, use_llm=True, client=_FakeClient(None, stop_reason="refusal"))
+    assert all(c["source"] == "template_fallback" for c in cases)
+    assert all(c["narrative"]["recommended_action"] in ("block", "review") for c in cases)
+
+
+def test_template_narrative_is_faithful_to_its_own_facts(trained_workspace):
+    b = _load_best()
+    df = pd.read_csv(trained_workspace[1])
+    cases = narrate.narrate(df[df.isFraud == 1].head(5), b)
+    for c in cases:
+        assert narrate.faithfulness_check(narrate.CaseNarrative(**c["narrative"]), c["facts"]) == []

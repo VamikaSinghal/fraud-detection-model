@@ -42,7 +42,7 @@ def main():
     a = p.parse_args()
     df = load_raw(a.input).drop(columns=config.LEAKAGE_COLS)
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    for name, part in zip(("train", "val", "test"), split(df)):
+    for name, part in zip(("train", "val", "test"), split(df), strict=False):
         part.to_parquet(config.PROCESSED_DIR / f"{name}.parquet", index=False)
         print(f"{name}: {len(part):,} rows, fraud rate {part[config.TARGET].mean():.4%}")
 

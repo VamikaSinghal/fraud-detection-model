@@ -19,6 +19,12 @@ def score(df: pd.DataFrame, bundle: dict, threshold: float | None = None) -> pd.
     out = df.copy()
     out["fraud_probability"] = bundle["model"].predict_proba(X)[:, 1]
     out["is_fraud_pred"] = (out["fraud_probability"] >= thr).astype(int)
+    if "calibrator" in bundle:
+        from fraud_detection.calibration import decide
+
+        out["calibrated_probability"] = bundle["calibrator"].predict(out["fraud_probability"].to_numpy())
+        out["decision"] = decide(out["calibrated_probability"].to_numpy(), bundle["cost_threshold"],
+                                 bundle["review_band"])
     return out
 
 
@@ -34,6 +40,8 @@ def main():
     out.to_csv(a.output, index=False)
     print(f"{bundle['name']} scored {len(out):,} rows -> {out['is_fraud_pred'].sum():,} flagged "
           f"(threshold {bundle.get('threshold', 0.5) if a.threshold is None else a.threshold:.4f})")
+    if "decision" in out:
+        print("decisions:", out["decision"].value_counts().to_dict())
 
 
 if __name__ == "__main__":

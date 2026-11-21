@@ -116,7 +116,7 @@ def write_results(rows: dict, best: str, path=None):
     path = path or config.RESULTS_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# Results", "",
+        "# Results", "", f"_Data: {config.data_source()}._", "",
         (
             f"Test-set metrics at the threshold tuned on validation to minimise "
             f"`{config.COST_FALSE_NEGATIVE:g} * FN + {config.COST_FALSE_POSITIVE:g} * FP`. "
@@ -141,12 +141,13 @@ def main():
     matplotlib.use("Agg")  # headless; set here so notebook imports keep their inline backend
     X_val, y_val = load_split("val")
     X_te, y_te = load_split("test")
-    bundles = {
-        p.stem: joblib.load(p) for p in sorted(config.MODELS_DIR.glob("*.joblib")) if p.stem != "best"
-    }
-    if not bundles:
+    metrics_path = config.MODELS_DIR / "metrics_val.json"
+    if not metrics_path.exists():
         raise SystemExit("no models found; run fraud-train first")
-    best = json.loads((config.MODELS_DIR / "metrics_val.json").read_text())["best"]
+    val_metrics = json.loads(metrics_path.read_text())
+    best = val_metrics["best"]
+    # only the models train.py registered; hardened/temporal bundles are evaluated by their own modules
+    bundles = {name: joblib.load(config.MODELS_DIR / f"{name}.joblib") for name in val_metrics if name != "best"}
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
     rows, thresholds, curves = {}, {}, {}
@@ -169,6 +170,7 @@ def main():
     plot_importance(imp, best, config.FIGURES_DIR / f"importance_{best}.png")
 
     (config.MODELS_DIR / "thresholds.json").write_text(json.dumps(thresholds, indent=2))
+    (config.MODELS_DIR / "test_metrics.json").write_text(json.dumps(rows, indent=2))
     best_bundle = {**bundles[best], "threshold": thresholds[best]["threshold"]}
     joblib.dump(best_bundle, config.MODELS_DIR / "best.joblib")
     write_results(rows, best)

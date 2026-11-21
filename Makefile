@@ -1,8 +1,8 @@
-.PHONY: setup data synth splits train evaluate test lint all
+.PHONY: setup data synth splits train evaluate attack calibrate drift explain narrate model-card trust serve test lint all
 
 setup:
 	uv venv --python 3.11
-	uv pip install -e ".[dev]"
+	uv pip install -e ".[dev,serve,llm]"
 
 data:
 	kaggle datasets download -d ealaxi/paysim1 -p data/raw --unzip
@@ -19,10 +19,34 @@ train:
 evaluate:
 	uv run fraud-evaluate
 
+# ---- trustworthy-ML layer -------------------------------------------------
+attack:
+	uv run fraud-attack --harden
+
+calibrate:
+	uv run fraud-calibrate
+
+drift:
+	uv run fraud-drift
+
+explain:
+	uv run fraud-explain --global
+
+narrate:
+	uv run fraud-narrate $(INPUT) --out reports/case_notes.json $(if $(LLM),--llm,)
+
+model-card:
+	uv run fraud-model-card
+
+trust: attack calibrate drift explain model-card
+
+serve:
+	uv run uvicorn fraud_detection.api:app --reload --port 8000
+
 test:
-	uv run pytest
+	uv run pytest -q
 
 lint:
 	uv run ruff check src tests
 
-all: splits train evaluate
+all: splits train evaluate trust
