@@ -22,8 +22,11 @@ chosen by business cost rather than defaulting to 0.5, and a CLI that scores new
 | Does it survive time? | Time-based split instead of random, population stability index per feature, day-by-day alert rate and recall through the held-out period. | `reports/drift.md` |
 | Why this transaction? | SHAP global summaries and per-transaction reasons in log-odds, with a model-agnostic fallback. | `fraud-explain` |
 | Can an LLM write the case note safely? | Claude writes an analyst note via structured output from the facts the model produced. A faithfulness check rejects any note that cites a number or a signal not in the evidence, or overrides the decision. | `fraud-narrate` |
+| Who bears the errors? | Segment audit: false-positive rate by transaction type, amount band, origin balance, destination and hour, with a 1.25x disparity flag. PaySim has no demographics, and the report says so. | `reports/fairness.md` |
+| Is there a guarantee behind "not sure"? | Class-conditional conformal prediction sets with a per-class coverage guarantee, compared to the isotonic band on review-rate vs cost. | `reports/conformal.md` |
+| How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
-| Can it be served? | FastAPI with pydantic validation, three-way decisions, optional reasons, batch endpoint. | `fraud_detection/api.py` |
+| Can it be served? | FastAPI with pydantic validation, three-way decisions, optional reasons, batch endpoint, Dockerfile. | `fraud_detection/api.py` |
 
 ## Quick start
 
@@ -31,9 +34,10 @@ chosen by business cost rather than defaulting to 0.5, and a CLI that scores new
 make setup                                   # uv venv (Python 3.11) + all extras
 make data                                    # needs ~/.kaggle/kaggle.json; downloads PaySim
 make splits && make train && make evaluate   # base pipeline -> reports/results.md
-make trust                                   # attack, calibrate, drift, explain, model card
+make trust                                   # attack, calibrate, drift, explain, fairness, conformal, model card
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
-make serve                                   # http://localhost:8000/docs
+make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
+make serve                                   # http://localhost:8000/docs   (make docker for the image)
 make test
 ```
 
@@ -54,6 +58,10 @@ Real PaySim numbers land in the reports once `make data` has been run.
 - **Deferring helps.** Sending 0.15% of traffic to a human reviewer cuts the cost of automatic mistakes by a third.
 - **Time-based evaluation holds.** PR-AUC on the temporal split matches the random split, and no feature
   drifts, which is what you expect from a stationary simulator and what you should verify on real data.
+- **Guarantees cost coverage.** Conformal sets at alpha 0.2 send 1.1% of traffic to review and cut
+  auto-decision cost to 43; the cost-tuned isotonic band sends 0.15% at cost 91. The report plots the curve.
+- **Errors are not spread evenly.** False positives concentrate on large TRANSFERs (3.9x the overall
+  false-positive rate), which is where fraud lives, but also where legitimate customers get frozen.
 
 ## Layout
 
@@ -71,10 +79,13 @@ src/fraud_detection/
   drift.py         temporal split, PSI, daily monitoring
   explain.py       SHAP global figures and per-transaction reasons
   narrate.py       LLM/template case notes with a faithfulness check
+  fairness.py      segment audit of false-positive disparity
+  conformal.py     class-conditional conformal prediction sets
+  monitor.py       label-free batch monitoring against a frozen reference
   model_card.py    MODEL_CARD.md generator
-  api.py           FastAPI scoring service
-notebooks/         01_eda, 02_features, 03_modeling
-tests/             17 tests: features, splits, end-to-end pipeline, every trust module, the API
+  api.py           FastAPI scoring service (Dockerfile at the root)
+notebooks/         01_eda, 02_features, 03_modeling, 04_trust
+tests/             22 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
@@ -83,4 +94,5 @@ reports/           markdown reports; figures/ is generated and git-ignored
 Built an end-to-end fraud-detection system in Python (pandas, scikit-learn, XGBoost, SHAP, FastAPI) on 6M
 PaySim transactions with 0.13% fraud. Beyond the classifier: an evasion-attack suite with adversarial
 training, isotonic calibration with a cost-optimal human-review abstain band, time-based drift monitoring,
-SHAP explanations, LLM-written case notes gated by an automated faithfulness check, and a generated model card.
+SHAP explanations, conformal prediction sets, a segment fairness audit, label-free production monitoring,
+LLM-written case notes gated by an automated faithfulness check, and a generated model card. CI on GitHub Actions.

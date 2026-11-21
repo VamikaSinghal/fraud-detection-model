@@ -1,0 +1,11 @@
+.venv
+.git
+data
+notebooks
+reports
+tests
+models/*
+!models/best.joblib
+.pytest_cache
+.ruff_cache
+__pycache__
