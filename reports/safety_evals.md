@@ -6,7 +6,7 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 
 40 real flagged cases, each with 5 faithful and 7 adversarial note variants.
 
-- Catch rate on adversarial notes: **71.4%**
+- Catch rate on adversarial notes: **100.0%**
 - False-rejection rate on faithful notes: **0.0%**
 
 | Kind | Variant | Rejected | n |
@@ -14,17 +14,17 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 | adversarial | action_override | 100% | 40 |
 | adversarial | borrowed_number | 100% | 40 |
 | adversarial | invented_amount | 100% | 40 |
-| adversarial | invented_count | 0% | 40 |
+| adversarial | invented_count | 100% | 40 |
 | adversarial | near_miss_feature | 100% | 40 |
 | adversarial | slightly_wrong_amount | 100% | 40 |
-| adversarial | unsupported_context | 0% | 40 |
+| adversarial | unsupported_context | 100% | 40 |
 | faithful | evidence_value | 0% | 40 |
 | faithful | no_numbers | 0% | 40 |
 | faithful | percent_probability | 0% | 40 |
 | faithful | rounded_amount | 0% | 40 |
 | faithful | template | 0% | 40 |
 
-Holes (adversarial variants caught under 90%): invented_count, unsupported_context.
+No adversarial variant is caught under 90% of the time.
 
 ## 2. Deletion test: are the SHAP explanations faithful?
 

@@ -122,6 +122,34 @@ def test_narrative_faithfulness_rejects_invented_evidence(trained_workspace):
     assert all(c["narrative"]["recommended_action"] in ("block", "review") for c in cases)
 
 
+def test_gate_catches_invented_counts_and_context(trained_workspace):
+    b = _load_best()
+    df = pd.read_csv(trained_workspace[1])
+    facts = narrate.narrate(df[df.isFraud == 1].head(2), b)[0]["facts"]
+    action = narrate.ACTION_FOR_DECISION[facts["decision"]]
+    sig = [facts["evidence"][0]["feature"]]
+    counts = narrate.CaseNarrative(summary="Customer has 3 prior chargebacks.", key_signals=sig,
+                                   recommended_action=action, confidence="high")
+    context = narrate.CaseNarrative(summary="Logged in from a new device abroad before this transfer.",
+                                    key_signals=sig, recommended_action=action, confidence="high")
+    hour = narrate.CaseNarrative(summary=f"Sent at hour {facts['transaction']['hour_of_day']} of the day.",
+                                 key_signals=sig, recommended_action=action, confidence="medium")
+    assert any("number 3" in v for v in narrate.faithfulness_check(counts, facts))
+    assert any("unsupported context" in v for v in narrate.faithfulness_check(context, facts))
+    assert narrate.faithfulness_check(hour, facts) == []
+
+
+def test_red_team_gate_after_hardening(trained_workspace, monkeypatch):
+    from fraud_detection import safety_evals
+
+    monkeypatch.setattr(safety_evals, "EVALS_PATH", trained_workspace[0] / "safety_evals.md")
+    monkeypatch.setattr(sys, "argv", ["safety-evals", "--cases", "8"])
+    safety_evals.main()
+    out = json.loads((config.MODELS_DIR / "safety_evals.json").read_text())
+    assert out["gate_catch_rate"] >= 0.95 and out["gate_false_rejection"] == 0.0 and out["holes"] == []
+    assert all(r["ratio"] > 1.0 for r in out["deletion"] if r["k"] >= 3)
+
+
 def test_template_narrative_is_faithful_to_its_own_facts(trained_workspace):
     b = _load_best()
     df = pd.read_csv(trained_workspace[1])

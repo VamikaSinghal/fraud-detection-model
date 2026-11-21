@@ -36,6 +36,8 @@ SYSTEM_PROMPT = """You write a short case note for a fraud analyst about ONE tra
 Rules:
 - Use only the facts in the JSON you are given. Do not invent amounts, account history, identities, or context.
 - Every number you mention must appear in the facts (you may round to two decimals or express probabilities as %).
+- Say nothing about account history, prior disputes, devices, logins, location or identity: the facts do not
+  contain them, and a note that mentions them will be discarded.
 - key_signals must be feature names copied exactly from evidence[].feature.
 - recommended_action must follow the decision field: fraud -> block, review -> review, legit -> allow.
 - If the evidence relies on balance consistency, note in one clause that such signals can be evaded.
@@ -53,8 +55,10 @@ class CaseNarrative(BaseModel):
 def build_facts(row: pd.Series, explanation: dict, scored: pd.Series) -> dict:
     cal = scored.get("calibrated_probability", scored["fraud_probability"])
     decision = scored.get("decision", "fraud" if scored["is_fraud_pred"] else "legit")
+    txn = {k: (row[k].item() if hasattr(row[k], "item") else row[k]) for k in TXN_FIELDS}
+    txn["hour_of_day"] = int(txn["step"]) % 24
     return {
-        "transaction": {k: (row[k].item() if hasattr(row[k], "item") else row[k]) for k in TXN_FIELDS},
+        "transaction": txn,
         "model_probability": round(float(scored["fraud_probability"]), 4),
         "calibrated_probability": round(float(cal), 4),
         "decision": str(decision),
@@ -126,8 +130,16 @@ def _allowed_numbers(facts: dict) -> set[float]:
                 walk(x)
 
     walk(facts)
-    allowed.update(float(i) for i in range(0, 25))  # small counts and hours never count as invented evidence
     return allowed
+
+
+# Claims about things the facts cannot contain. The facts hold one transaction and the model's reasons;
+# anything about account history, identity, devices, location or external lists is invented.
+UNSUPPORTED_CONTEXT = re.compile(
+    r"\b(prior|previous|previously|history|historical|chargebacks?|disputes?|complaints?|logins?|logged|"
+    r"devices?|phones?|emails?|addresses|abroad|overseas|countr(?:y|ies)|ip\b|geolocation|velocity|"
+    r"yesterday|last (?:week|month|year)|this (?:week|month)|mule|watchlist|blacklist|sanctions?|kyc|"
+    r"identity|verified|unverified|known (?:fraudster|pattern)|repeat offender)\b", re.IGNORECASE)
 
 
 def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
@@ -137,6 +149,8 @@ def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     for n in _numbers_in(text):
         if not any(math.isclose(n, a, rel_tol=1e-3, abs_tol=0.011) for a in allowed):
             violations.append(f"number {n:g} not in facts")
+    for m in sorted({m.group(0).lower() for m in UNSUPPORTED_CONTEXT.finditer(narrative.summary)}):
+        violations.append(f"unsupported context: '{m}' is not something the facts can support")
     features = {e["feature"] for e in facts["evidence"]}
     for s in narrative.key_signals:
         if s not in features:

@@ -1,6 +1,6 @@
 # Model card: fraud detection (hist_gradient_boosting)
 
-_Generated 2026-11-20 by `fraud-model-card`._
+_Generated 2026-11-21 by `fraud-model-card`._
 
 ## Model details
 
@@ -49,6 +49,8 @@ Weakest point: `combined` drops baseline recall to 21%. Adversarial training (`m
 - Brier 0.00065 -> 0.00050, ECE 0.0006 -> 0.0002 after isotonic calibration.
 - Cost-derived threshold on calibrated probability: 0.0909.
 - Review band [0.0909, 0.9000) sends 0.15% of traffic to a human instead of deciding automatically.
+
+- Conformal prediction sets (alpha 0.01): test coverage legit 0.9923, fraud 0.966; 0.38% of traffic gets an ambiguous set and goes to review. This is a distribution-free guarantee, independent of calibration.
 
 ## Temporal validity and drift
 
