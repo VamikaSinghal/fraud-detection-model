@@ -1,5 +1,7 @@
 # Fraud Detection Model
 
+[![ci](https://github.com/VamikaSinghal/fraud-detection-model/actions/workflows/ci.yml/badge.svg)](https://github.com/VamikaSinghal/fraud-detection-model/actions/workflows/ci.yml)
+
 Fraud detection on the PaySim mobile-money dataset, built the way a model that affects real customers
 should be built: a strong classifier, and then the work that asks whether it can be trusted.
 

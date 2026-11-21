@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: |
+          uv venv --python 3.11
+          uv pip install -e ".[dev,serve,llm]"
+      - name: Lint
+        run: uv run ruff check src tests
+      - name: Test
+        run: uv run pytest -q
+      - name: Smoke run on synthetic data
+        run: |
+          uv run python -m fraud_detection.synth --rows 60000
+          uv run python -m fraud_detection.data --input data/raw/synthetic.csv
+          uv run fraud-train --models logistic_regression hist_gradient_boosting
+          uv run fraud-evaluate
+          uv run fraud-attack
+          uv run fraud-calibrate
+          uv run fraud-drift
+          uv run fraud-explain --global
+          uv run fraud-model-card
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            reports/*.md
+            reports/figures/*.png
+            MODEL_CARD.md

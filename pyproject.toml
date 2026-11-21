@@ -3,6 +3,8 @@ name = "fraud-detection-model"
 version = "0.1.0"
 description = "Fraud detection on PaySim transactions with Logistic Regression, Random Forest and XGBoost"
 readme = "README.md"
+license = "MIT"
+authors = [{ name = "Vamika Singhal" }]
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=2.2",
