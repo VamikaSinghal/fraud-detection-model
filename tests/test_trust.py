@@ -150,3 +150,46 @@ def test_group_rates_by_hand():
     y = np.array([1, 1, 0, 0, 0]); pred = np.array([1, 0, 1, 0, 0])
     r = group_rates(y, pred)
     assert r["recall"] == 0.5 and r["fnr"] == 0.5 and np.isclose(r["fpr"], 1 / 3) and r["precision"] == 0.5
+
+
+def test_conformal_coverage_holds_on_test(trained_workspace, monkeypatch):
+    from fraud_detection import conformal
+
+    monkeypatch.setattr(conformal, "CONFORMAL_PATH", trained_workspace[0] / "conformal.md")
+    monkeypatch.setattr(sys, "argv", ["conformal"])
+    conformal.main()
+    out = json.loads((config.MODELS_DIR / "conformal.json").read_text())
+    for r in out["rows"]:
+        # the guarantee is in expectation over calibration draws; the tiny workspace has ~880 test legit
+        # rows and ~18 test frauds, so allow a few standard errors of slack
+        assert r["coverage_legit"] >= 1 - r["alpha"] - 0.04
+        assert r["coverage_fraud"] >= 1 - r["alpha"] - 0.15
+    assert "conformal" in _load_best()
+
+
+def test_conformal_quantiles_by_hand():
+    from fraud_detection.conformal import decide, fit_quantiles
+
+    p = np.array([0.01, 0.02, 0.03, 0.9, 0.95, 0.99])
+    y = np.array([0, 0, 0, 1, 1, 1])
+    q = fit_quantiles(p, y, alpha=0.3)  # n=3 per class -> k = ceil(4*0.7) = 3 -> max score of the class
+    assert np.isclose(q["q_legit"], 0.03) and np.isclose(q["q_fraud"], 0.10)
+    dec = decide(np.array([0.005, 0.5, 0.97]), q)
+    assert list(dec) == ["legit", "review", "fraud"]
+
+
+def test_monitor_flags_shifted_batch(trained_workspace):
+    from fraud_detection import monitor
+    from fraud_detection.train import load_split
+
+    b = _load_best()
+    X_val, _ = load_split("val")
+    ref = monitor.build_reference(b, X_val.reindex(columns=b["columns"], fill_value=0).astype(float))
+    df = pd.read_csv(trained_workspace[1])
+    clean = monitor.check_batch(b, df.sample(1500, random_state=0), ref)
+    assert clean["verdict"] in ("ok", "warn"), clean["reasons"]
+    shifted = df.sample(1500, random_state=1).copy()
+    shifted["amount"] *= 50  # every amount 50x larger
+    assert monitor.check_batch(b, shifted, ref)["verdict"] == "alert"
+    frauds_only = df[df.isFraud == 1]
+    assert monitor.check_batch(b, frauds_only, ref)["verdict"] == "alert"

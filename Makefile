@@ -1,4 +1,4 @@
-.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness narrate model-card trust serve test lint all
+.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor narrate model-card trust serve test lint all
 
 setup:
 	uv venv --python 3.11
@@ -35,13 +35,19 @@ explain:
 fairness:
 	uv run fraud-fairness
 
+conformal:
+	uv run fraud-conformal
+
+monitor:
+	uv run fraud-monitor --reference $(BATCH)
+
 narrate:
 	uv run fraud-narrate $(INPUT) --out reports/case_notes.json $(if $(LLM),--llm,)
 
 model-card:
 	uv run fraud-model-card
 
-trust: attack calibrate drift explain fairness model-card
+trust: attack calibrate drift explain fairness conformal model-card
 
 serve:
 	uv run uvicorn fraud_detection.api:app --reload --port 8000

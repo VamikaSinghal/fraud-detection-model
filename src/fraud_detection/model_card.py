@@ -25,7 +25,7 @@ def _row(m):
 def build() -> str:
     val, test, _thr = _load("metrics_val.json"), _load("test_metrics.json"), _load("thresholds.json")
     rob, cal, drift = _load("robustness.json"), _load("calibration.json"), _load("drift.json")
-    fair = _load("fairness.json")
+    fair, conf = _load("fairness.json"), _load("conformal.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -75,6 +75,12 @@ def build() -> str:
               f"{cal['review_rate']:.2%} of traffic to a human instead of deciding automatically.", ""]
     else:
         L += ["_Not available: run `make calibrate`._", ""]
+    if conf:
+        c = conf["chosen"]
+        row = next(r for r in conf["rows"] if r["alpha"] == c["alpha"])
+        L += [f"- Conformal prediction sets (alpha {c['alpha']}): test coverage legit {row['coverage_legit']:.4f}, "
+              f"fraud {row['coverage_fraud']:.3f}; {row['review_rate']:.2%} of traffic gets an ambiguous set "
+              "and goes to review. This is a distribution-free guarantee, independent of calibration.", ""]
     L += ["## Temporal validity and drift", ""]
     if drift:
         r, t = drift["random"], drift["temporal"]
