@@ -25,6 +25,7 @@ chosen by business cost rather than defaulting to 0.5, and a CLI that scores new
 | Who bears the errors? | Segment audit: false-positive rate by transaction type, amount band, origin balance, destination and hour, with a 1.25x disparity flag. PaySim has no demographics, and the report says so. | `reports/fairness.md` |
 | Is there a guarantee behind "not sure"? | Class-conditional conformal prediction sets with a per-class coverage guarantee, compared to the isotonic band on review-rate vs cost. | `reports/conformal.md` |
 | How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
+| Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles) and a deletion test for the SHAP explanations. The first run found two holes in the gate; they are fixed and the report shows before and after. | `reports/safety_evals.md` |
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
 | Can it be served? | FastAPI with pydantic validation, three-way decisions, optional reasons, batch endpoint, Dockerfile. | `fraud_detection/api.py` |
 
@@ -34,10 +35,11 @@ chosen by business cost rather than defaulting to 0.5, and a CLI that scores new
 make setup                                   # uv venv (Python 3.11) + all extras
 make data                                    # needs ~/.kaggle/kaggle.json; downloads PaySim
 make splits && make train && make evaluate   # base pipeline -> reports/results.md
-make trust                                   # attack, calibrate, drift, explain, fairness, conformal, model card
+make trust                                   # attack, calibrate, drift, explain, fairness, conformal, safety evals, card
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
 make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
 make serve                                   # http://localhost:8000/docs   (make docker for the image)
+make demo                                    # Streamlit: score a transaction, see decision, SHAP, case note
 make test
 ```
 
@@ -60,6 +62,9 @@ Real PaySim numbers land in the reports once `make data` has been run.
   drifts, which is what you expect from a stationary simulator and what you should verify on real data.
 - **Guarantees cost coverage.** Conformal sets at alpha 0.2 send 1.1% of traffic to review and cut
   auto-decision cost to 43; the cost-tuned isotonic band sends 0.15% at cost 91. The report plots the curve.
+- **The gate needed testing.** The first red-team run caught 71% of fabricated case notes: invented
+  small counts and number-free fabricated context slipped through. After the fix it catches 100% and
+  still rejects no faithful note. Explanations pass a deletion test (top feature: 5.6x a random one).
 - **Errors are not spread evenly.** False positives concentrate on large TRANSFERs (3.9x the overall
   false-positive rate), which is where fraud lives, but also where legitimate customers get frozen.
 
@@ -82,10 +87,12 @@ src/fraud_detection/
   fairness.py      segment audit of false-positive disparity
   conformal.py     class-conditional conformal prediction sets
   monitor.py       label-free batch monitoring against a frozen reference
+  safety_evals.py  red-team the narrative gate; deletion test for explanations
+  dashboard.py     Streamlit demo
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust
-tests/             22 tests: features, splits, end-to-end pipeline, every trust module, the API
+tests/             25 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
@@ -95,4 +102,5 @@ Built an end-to-end fraud-detection system in Python (pandas, scikit-learn, XGBo
 PaySim transactions with 0.13% fraud. Beyond the classifier: an evasion-attack suite with adversarial
 training, isotonic calibration with a cost-optimal human-review abstain band, time-based drift monitoring,
 SHAP explanations, conformal prediction sets, a segment fairness audit, label-free production monitoring,
-LLM-written case notes gated by an automated faithfulness check, and a generated model card. CI on GitHub Actions.
+LLM-written case notes gated by an automated faithfulness check that is itself red-teamed, a generated model card,
+a Streamlit demo and a FastAPI service with Dockerfile. CI on GitHub Actions.

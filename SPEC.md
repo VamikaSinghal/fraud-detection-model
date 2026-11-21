@@ -155,8 +155,13 @@ deployed classifier and answers each with code, a report, and a test.
 | Does it still work next month? | `drift.py` | time-based split, per-feature PSI, day-by-day monitoring, `reports/drift.md` |
 | Why did it flag this transaction? | `explain.py` | SHAP global plots and per-row reasons (log-odds), CLI and JSON |
 | Can an LLM write the analyst note without inventing evidence? | `narrate.py` | Claude structured output + faithfulness check with template fallback |
+| Who bears the errors? | `fairness.py` | per-segment FPR/FNR, disparity vs overall with a 1.25x flag, `reports/fairness.md` |
+| Is there a guarantee behind abstaining? | `conformal.py` | class-conditional conformal sets, coverage per class, compared to the isotonic band, `reports/conformal.md` |
+| How is it watched without labels? | `monitor.py` | frozen reference; score/feature PSI and alert-rate z-test with ok/warn/alert |
+| Are the safety mechanisms themselves tested? | `safety_evals.py` | red-team corpus for the narrative gate, deletion test for explanations, `reports/safety_evals.md` |
 | Is it documented honestly? | `model_card.py` | `MODEL_CARD.md` generated from the artifacts above |
-| Can it be served safely? | `api.py` | FastAPI with validated input, three-way decision, optional reasons |
+| Can it be served safely? | `api.py` | FastAPI with validated input, three-way decision, optional reasons; Dockerfile |
+| Can someone see it work? | `dashboard.py` | Streamlit demo with presets for fraud, legit and evasion |
 
 Design rules for this layer:
 - Every safety behaviour is measured, not asserted: each module writes a markdown report with numbers.
@@ -165,8 +170,8 @@ Design rules for this layer:
 
 ## 11. Stretch goals
 
-- Dockerfile for the API; CI workflow running `make test`.
-- Group fairness audit on a dataset that has customer segments (PaySim has none).
-- Conformal prediction as an alternative to the isotonic abstain band.
+- Group fairness on a dataset with real customer segments (PaySim has none).
+- Sequence features per account (velocity, time since last transaction) with a leakage-safe time-ordered build.
+- Cost-sensitive training (asymmetric loss) compared against post-hoc threshold tuning.
 - NLP add-on (to honour the thumbnail's claim): synthesise short transaction memo strings, tokenise them,
   embed with a small sentence-transformer, and test whether text features add lift. Clearly labelled as an experiment.

@@ -25,7 +25,7 @@ def _row(m):
 def build() -> str:
     val, test, _thr = _load("metrics_val.json"), _load("test_metrics.json"), _load("thresholds.json")
     rob, cal, drift = _load("robustness.json"), _load("calibration.json"), _load("drift.json")
-    fair, conf = _load("fairness.json"), _load("conformal.json")
+    fair, conf, evals = _load("fairness.json"), _load("conformal.json"), _load("safety_evals.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -108,6 +108,17 @@ def build() -> str:
           "- Local: `fraud-explain` returns the top signed log-odds contributions per transaction.",
           "- Analyst notes: `fraud-narrate` writes case notes from those reasons; LLM-written notes are checked "
           "against the facts and discarded if they cite numbers or signals that are not in the evidence.", ""]
+    L += ["## Are the safety mechanisms themselves tested?", ""]
+    if evals:
+        d5 = next((r for r in evals["deletion"] if r["k"] == 5), evals["deletion"][-1])
+        L += [f"- Narrative gate red team: catches {evals['gate_catch_rate']:.0%} of adversarial case notes "
+              f"(invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, "
+              f"unsupported context), rejects {evals['gate_false_rejection']:.0%} of faithful ones"
+              + (f"; remaining holes: {', '.join(evals['holes'])}." if evals["holes"] else "."),
+              f"- Explanation deletion test: replacing the top-{d5['k']} attributed features with legitimate-traffic "
+              f"medians drops fraud log-odds {d5['ratio']:.1f}x more than replacing {d5['k']} random features.", ""]
+    else:
+        L += ["_Not available: run `make safety-evals`._", ""]
     L += ["## Limitations and ethical considerations", "",
           "- The strongest signals are accounting inconsistencies that an informed adversary can remove; "
           "the robustness section quantifies this. Do not treat recall on clean data as the operating recall.",

@@ -77,6 +77,11 @@ Flagged segments: type, amount_band, origin_balance, destination. These groups r
 - Local: `fraud-explain` returns the top signed log-odds contributions per transaction.
 - Analyst notes: `fraud-narrate` writes case notes from those reasons; LLM-written notes are checked against the facts and discarded if they cite numbers or signals that are not in the evidence.
 
+## Are the safety mechanisms themselves tested?
+
+- Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones.
+- Explanation deletion test: replacing the top-5 attributed features with legitimate-traffic medians drops fraud log-odds 1.4x more than replacing 5 random features.
+
 ## Limitations and ethical considerations
 
 - The strongest signals are accounting inconsistencies that an informed adversary can remove; the robustness section quantifies this. Do not treat recall on clean data as the operating recall.
