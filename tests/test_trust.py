@@ -128,3 +128,25 @@ def test_template_narrative_is_faithful_to_its_own_facts(trained_workspace):
     cases = narrate.narrate(df[df.isFraud == 1].head(5), b)
     for c in cases:
         assert narrate.faithfulness_check(narrate.CaseNarrative(**c["narrative"]), c["facts"]) == []
+
+
+def test_fairness_audit_rates_and_disparity(trained_workspace, monkeypatch):
+    from fraud_detection import fairness
+
+    monkeypatch.setattr(fairness, "FAIRNESS_PATH", trained_workspace[0] / "fairness.md")
+    monkeypatch.setattr(sys, "argv", ["fairness"])
+    fairness.main()
+    f = json.loads((config.MODELS_DIR / "fairness.json").read_text())
+    groups = pd.DataFrame(f["groups"])
+    assert set(groups.segment) == set(fairness.SEGMENTS)
+    assert groups.fpr.between(0, 1).all() and groups.fnr.between(0, 1).all()
+    for r in f["summary"]:
+        assert r["disparity_ratio"] >= 1.0 and r["flag"] == (r["disparity_ratio"] > fairness.DISPARITY_FLAG)
+
+
+def test_group_rates_by_hand():
+    from fraud_detection.fairness import group_rates
+
+    y = np.array([1, 1, 0, 0, 0]); pred = np.array([1, 0, 1, 0, 0])
+    r = group_rates(y, pred)
+    assert r["recall"] == 0.5 and r["fnr"] == 0.5 and np.isclose(r["fpr"], 1 / 3) and r["precision"] == 0.5

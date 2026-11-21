@@ -56,6 +56,19 @@ Weakest point: `combined` drops baseline recall to 21%. Adversarial training (`m
 - Largest feature PSI (early vs late): hourOfDay 0.013, errorBalanceOrig 0.000, deltaDest 0.000.
 - Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).
 
+## Segment audit (who bears the errors)
+
+| Segment | Worst group (FPR) | Best FPR | Ratio | Flag |
+|---|---|---|---|---|
+| type | TRANSFER (0.307%) | 0.000% | 999.00 | yes |
+| amount_band | q5 largest (0.380%) | 0.000% | 999.00 | yes |
+| origin_balance | low (0.153%) | 0.000% | 999.00 | yes |
+| destination | customer (0.150%) | 0.000% | 999.00 | yes |
+| hour_band | afternoon 12-17 (0.116%) | 0.062% | 1.87 | yes |
+
+Flagged segments: type, amount_band, origin_balance, destination, hour_band. These groups receive disproportionately many false positives; review the threshold or features before deployment.
+ PaySim has no demographic fields, so this is an operational audit, not a protected-class one.
+
 ## Explainability
 
 - Global: SHAP mean |contribution| and summary plots (`reports/figures/shap_*.png`).

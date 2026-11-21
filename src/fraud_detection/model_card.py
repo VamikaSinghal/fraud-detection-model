@@ -25,6 +25,7 @@ def _row(m):
 def build() -> str:
     val, test, _thr = _load("metrics_val.json"), _load("test_metrics.json"), _load("thresholds.json")
     rob, cal, drift = _load("robustness.json"), _load("calibration.json"), _load("drift.json")
+    fair = _load("fairness.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -84,6 +85,18 @@ def build() -> str:
               "- Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).", ""]
     else:
         L += ["_Not available: run `make drift`._", ""]
+    L += ["## Segment audit (who bears the errors)", ""]
+    if fair and fair["summary"]:
+        flagged = [r for r in fair["summary"] if r["flag"]]
+        L += ["| Segment | Worst group (FPR) | Best FPR | Ratio | Flag |", "|---|---|---|---|---|"]
+        L += [f"| {r['segment']} | {r['fpr_worst_group']} ({r['fpr_worst']:.3%}) | {r['fpr_best']:.3%} | "
+              f"{r['disparity_ratio']:.2f} | {'yes' if r['flag'] else 'no'} |" for r in fair["summary"]]
+        L += ["", ("Flagged segments: " + ", ".join(r["segment"] for r in flagged) + ". These groups receive "
+                   "disproportionately many false positives; review the threshold or features before deployment."
+                   if flagged else "No segment exceeds the 1.25x false-positive disparity line."),
+              " PaySim has no demographic fields, so this is an operational audit, not a protected-class one.", ""]
+    else:
+        L += ["_Not available: run `make fairness`._", ""]
     L += ["## Explainability", "",
           "- Global: SHAP mean |contribution| and summary plots (`reports/figures/shap_*.png`).",
           "- Local: `fraud-explain` returns the top signed log-odds contributions per transaction.",

@@ -46,6 +46,7 @@ fraud-drift = "fraud_detection.drift:main"
 fraud-explain = "fraud_detection.explain:main"
 fraud-narrate = "fraud_detection.narrate:main"
 fraud-model-card = "fraud_detection.model_card:main"
+fraud-fairness = "fraud_detection.fairness:main"
 
 [build-system]
 requires = ["hatchling"]
