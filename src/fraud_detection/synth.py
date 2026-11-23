@@ -23,6 +23,14 @@ def _ids(rng, n, prefix):
     return [f"{prefix}{i}" for i in rng.integers(1_000_000_000, 2_000_000_000, n)]
 
 
+def _pooled_ids(rng, n, prefix, pool_size, share):
+    """Mix of fresh ids and ids drawn from a small reusable pool (mule accounts, popular merchants)."""
+    pool = rng.integers(1_000_000_000, 2_000_000_000, pool_size)
+    fresh = rng.integers(1_000_000_000, 2_000_000_000, n)
+    use_pool = rng.random(n) < share
+    return [f"{prefix}{i}" for i in np.where(use_pool, rng.choice(pool, n), fresh)]
+
+
 def generate(rows: int, fraud_rate: float, seed: int = config.SEED) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     n_fraud = int(rows * fraud_rate)
@@ -41,7 +49,8 @@ def generate(rows: int, fraud_rate: float, seed: int = config.SEED) -> pd.DataFr
     drained = (rng.random(n_legit) < 0.08) & np.isin(typ, ["TRANSFER", "CASH_OUT"])
     new_org = np.where(drained, 0.0, new_org)
     amount = np.where(drained, old_org, amount)
-    dest_ids = np.where(merchant, "M", "C") + rng.integers(1e9, 2e9, n_legit).astype(str)
+    dest_ids = np.where(merchant, np.array(_pooled_ids(rng, n_legit, "M", 500, 0.9)),
+                        np.array(_pooled_ids(rng, n_legit, "C", 20_000, 0.3)))
     legit = pd.DataFrame(
         {
             "step": rng.integers(1, 744, n_legit),
@@ -72,7 +81,7 @@ def generate(rows: int, fraud_rate: float, seed: int = config.SEED) -> pd.DataFr
             "nameOrig": _ids(rng, n_fraud, "C"),
             "oldbalanceOrg": old_org_f,
             "newbalanceOrig": new_org_f,
-            "nameDest": _ids(rng, n_fraud, "C"),
+            "nameDest": _pooled_ids(rng, n_fraud, "C", 60, 0.7),  # mule accounts collect from many victims
             "oldbalanceDest": old_dest_f,
             "newbalanceDest": new_dest_f,
             "isFraud": 1,

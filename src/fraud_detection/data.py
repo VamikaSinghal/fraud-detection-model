@@ -39,8 +39,13 @@ def main():
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", default=str(config.RAW_CSV), help="raw PaySim-format CSV")
+    p.add_argument("--no-history", action="store_true", help="skip account-history features")
     a = p.parse_args()
     df = load_raw(a.input).drop(columns=config.LEAKAGE_COLS)
+    if not a.no_history:
+        from fraud_detection.sequence import add_account_history
+
+        df = add_account_history(df)  # on the full time-ordered data, before splitting
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     for name, part in zip(("train", "val", "test"), split(df), strict=False):
         part.to_parquet(config.PROCESSED_DIR / f"{name}.parquet", index=False)
