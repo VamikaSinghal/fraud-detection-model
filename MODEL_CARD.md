@@ -45,6 +45,8 @@ Full model test PR-AUC 0.8547. Removing a feature group changes it by:
 
 Account-history features are computed from strictly earlier transactions only (`sequence.py`); they need a feature store at inference time.
 
+- Training experiments: lowest test cost from `cost` weighting with a `tuned` threshold (99). Learning curve: test PR-AUC 0.334 at 10,500 rows -> 0.855 at 210,000.
+
 ## Robustness to evasion
 
 | Attack | Baseline recall | Hardened recall |
@@ -65,6 +67,10 @@ Weakest point: `small_amounts` drops baseline recall to 16%. Adversarial trainin
 - Review band [0.0227, 0.9000) sends 0.33% of traffic to a human instead of deciding automatically.
 
 - Conformal prediction sets (alpha 0.05): test coverage legit 0.9909, fraud 0.879; 0.51% of traffic gets an ambiguous set and goes to review. This is a distribution-free guarantee, independent of calibration.
+
+- Bootstrap ensemble (5 members): PR-AUC 0.8547 -> 0.8716. Members disagree 250x more on combined-attack frauds than on legitimate traffic (55% vs 0.1% with std > 0.1), so disagreement doubles as an evasion signal.
+
+- Threshold policy (segment `type`): capping each segment's FPR at the overall rate moves disparity 2.96 -> 2.84, recall 0.828 -> 0.793, cost 117 -> 129. Not applied by default; see `reports/threshold_policy.md`.
 
 ## Temporal validity and drift
 

@@ -27,6 +27,7 @@ def build() -> str:
     rob, cal, drift = _load("robustness.json"), _load("calibration.json"), _load("drift.json")
     fair, conf, evals = _load("fairness.json"), _load("conformal.json"), _load("safety_evals.json")
     abl = _load("ablation.json")
+    unc, exp, pol = _load("uncertainty.json"), _load("experiments.json"), _load("threshold_policy.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -66,6 +67,12 @@ def build() -> str:
               "(`sequence.py`); they need a feature store at inference time.", ""]
     else:
         L += ["_Not available: run `make ablation`._", ""]
+    if exp:
+        w = sorted(exp["weighting"], key=lambda r: r["test_cost"])[0]
+        lc = exp["learning_curve"]
+        L += [f"- Training experiments: lowest test cost from `{w['weighting']}` weighting with a `{w['threshold']}` "
+              f"threshold ({w['test_cost']:.0f}). Learning curve: test PR-AUC {lc[0]['test_pr_auc']:.3f} at "
+              f"{lc[0]['n_train']:,} rows -> {lc[-1]['test_pr_auc']:.3f} at {lc[-1]['n_train']:,}.", ""]
     L += ["## Robustness to evasion", ""]
     if rob:
         b, h = rob["baseline"], rob.get("hardened")
@@ -92,6 +99,21 @@ def build() -> str:
         L += [f"- Conformal prediction sets (alpha {c['alpha']}): test coverage legit {row['coverage_legit']:.4f}, "
               f"fraud {row['coverage_fraud']:.3f}; {row['review_rate']:.2%} of traffic gets an ambiguous set "
               "and goes to review. This is a distribution-free guarantee, independent of calibration.", ""]
+    if unc:
+        d = {r["group"]: r for r in unc["disagreement"]}
+        ratio = d["combined"]["mean_std"] / max(d["legit"]["mean_std"], 1e-9)
+        L += [f"- Bootstrap ensemble ({unc['k']} members): PR-AUC {unc['single_pr_auc']:.4f} -> "
+              f"{unc['ensemble_pr_auc']:.4f}. "
+              f"Members disagree {ratio:.0f}x more on combined-attack frauds than on legitimate traffic "
+              f"({d['combined']['share_std_over_0.1']:.0%} vs {d['legit']['share_std_over_0.1']:.1%} with std > 0.1), "
+              "so disagreement doubles as an evasion signal.", ""]
+    if pol:
+        r = {x["policy"]: x for x in pol["results"]}
+        g, c = r["global"], r["capped_fpr"]
+        L += [f"- Threshold policy (segment `{pol['segment']}`): capping each segment's FPR at the overall rate "
+              f"moves disparity {g['disparity_ratio']:.2f} -> {c['disparity_ratio']:.2f}, recall "
+              f"{g['recall']:.3f} -> {c['recall']:.3f}, cost {g['test_cost']:.0f} -> {c['test_cost']:.0f}. "
+              "Not applied by default; see `reports/threshold_policy.md`.", ""]
     L += ["## Temporal validity and drift", ""]
     if drift:
         r, t = drift["random"], drift["temporal"]

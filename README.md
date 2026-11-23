@@ -24,7 +24,9 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | Does it survive time? | Time-based split instead of random, population stability index per feature, day-by-day alert rate and recall through the held-out period. | `reports/drift.md` |
 | Why this transaction? | SHAP global summaries and per-transaction reasons in log-odds, with a model-agnostic fallback. | `fraud-explain` |
 | Can an LLM write the case note safely? | Claude writes an analyst note via structured output from the facts the model produced. A faithfulness check rejects any note that cites a number or a signal not in the evidence, or overrides the decision. | `fraud-narrate` |
+| Does the model know what it doesn't know? | A bootstrap ensemble. Member disagreement is 250x higher on combined-attack frauds than on legitimate traffic, so it doubles as an evasion detector and a third way to abstain. | `reports/uncertainty.md` |
 | Who bears the errors? | Segment audit: false-positive rate by transaction type, amount band, origin balance, destination and hour, with a 1.25x disparity flag. PaySim has no demographics, and the report says so. | `reports/fairness.md` |
+| Can thresholds fix the disparity? | Per-segment threshold policies (global, FPR cap, per-segment cost) scored on cost, recall and disparity, so the trade is explicit. | `reports/threshold_policy.md` |
 | Is there a guarantee behind "not sure"? | Class-conditional conformal prediction sets with a per-class coverage guarantee, compared to the isotonic band on review-rate vs cost. | `reports/conformal.md` |
 | How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
 | Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles) and a deletion test for the SHAP explanations. The first run found two holes in the gate; they are fixed and the report shows before and after. | `reports/safety_evals.md` |
@@ -38,6 +40,7 @@ make setup                                   # uv venv (Python 3.11) + all extra
 make data                                    # needs ~/.kaggle/kaggle.json; downloads PaySim
 make splits && make train && make evaluate   # base pipeline -> reports/results.md (validates input first)
 make ablation                                # which feature groups carry the signal -> reports/ablation.md
+make experiments                             # cost-sensitive weighting vs thresholding; learning curve
 make runs                                    # experiment log: every training run with git sha and metrics
 make trust                                   # attack, calibrate, drift, explain, fairness, conformal, safety evals, card
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
@@ -66,6 +69,10 @@ Real PaySim numbers land in the reports once `make data` has been run.
 - **Deferring helps.** Sending 0.15% of traffic to a human reviewer cuts the cost of automatic mistakes by a third.
 - **Time-based evaluation holds.** PR-AUC on the temporal split matches the random split, and no feature
   drifts, which is what you expect from a stationary simulator and what you should verify on real data.
+- **Weighting and thresholding are different levers.** Cost-ratio sample weights plus a tuned threshold
+  give the lowest test cost (99 vs 117 for balanced weights). Using 0.5 as the threshold costs up to 24 units.
+- **The ensemble knows when it is being fooled.** Five bootstrap members agree on legitimate traffic and
+  disagree sharply on attacked frauds: 55% of combined-attack frauds exceed the disagreement cutoff versus 0.1% of legit.
 - **Guarantees cost coverage.** Conformal sets at alpha 0.2 send 1.1% of traffic to review and cut
   auto-decision cost to 43; the cost-tuned isotonic band sends 0.15% at cost 91. The report plots the curve.
 - **The gate needed testing.** The first red-team run caught 71% of fabricated case notes: invented
@@ -84,6 +91,9 @@ src/fraud_detection/
   sequence.py      leakage-safe per-account history (prior txns, prior amount, trailing window)
   schema.py        input validation gate
   ablation.py      feature-group ablation
+  experiments.py   cost-sensitive weighting vs thresholding; learning curve
+  uncertainty.py   bootstrap ensemble: disagreement under attack, abstention
+  thresholds.py    per-segment threshold policies as a fairness lever
   runlog.py        append-only experiment log
   train.py         fit all models, rank by validation PR-AUC, save joblib bundles
   evaluate.py      cost-tuned thresholds, test metrics, figures, results table
@@ -102,7 +112,7 @@ src/fraud_detection/
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust
-tests/             34 tests: features, splits, end-to-end pipeline, every trust module, the API
+tests/             37 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
@@ -112,6 +122,7 @@ Built an end-to-end fraud-detection system in Python (pandas, scikit-learn, XGBo
 PaySim transactions with 0.13% fraud, with leakage-safe account-history features and a feature ablation.
 Beyond the classifier: an evasion-attack suite with adversarial
 training, isotonic calibration with a cost-optimal human-review abstain band, time-based drift monitoring,
-SHAP explanations, conformal prediction sets, a segment fairness audit, label-free production monitoring,
+SHAP explanations, conformal prediction sets, bootstrap-ensemble uncertainty that doubles as an evasion detector,
+a segment fairness audit with per-segment threshold policies, label-free production monitoring,
 LLM-written case notes gated by an automated faithfulness check that is itself red-teamed, a generated model card,
 a Streamlit demo and a FastAPI service with Dockerfile. CI on GitHub Actions.
