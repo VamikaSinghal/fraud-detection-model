@@ -162,6 +162,9 @@ deployed classifier and answers each with code, a report, and a test.
 | Is it documented honestly? | `model_card.py` | `MODEL_CARD.md` generated from the artifacts above |
 | Can it be served safely? | `api.py` | FastAPI with validated input, three-way decision, optional reasons; Dockerfile |
 | Can someone see it work? | `dashboard.py` | Streamlit demo with presets for fraud, legit and evasion |
+| Which features matter? | `ablation.py` | drop-one / only-one PR-AUC per feature family, `reports/ablation.md` |
+| Is the input what we think it is? | `schema.py` | validation gate before splitting and scoring |
+| What was trained, when, on what? | `runlog.py` | append-only JSONL run log with git sha and metrics |
 
 Design rules for this layer:
 - Every safety behaviour is measured, not asserted: each module writes a markdown report with numbers.
@@ -171,7 +174,6 @@ Design rules for this layer:
 ## 11. Stretch goals
 
 - Group fairness on a dataset with real customer segments (PaySim has none).
-- Sequence features per account (velocity, time since last transaction) with a leakage-safe time-ordered build.
 - Cost-sensitive training (asymmetric loss) compared against post-hoc threshold tuning.
 - NLP add-on (to honour the thumbnail's claim): synthesise short transaction memo strings, tokenise them,
   embed with a small sentence-transformer, and test whether text features add lift. Clearly labelled as an experiment.

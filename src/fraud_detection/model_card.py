@@ -26,6 +26,7 @@ def build() -> str:
     val, test, _thr = _load("metrics_val.json"), _load("test_metrics.json"), _load("thresholds.json")
     rob, cal, drift = _load("robustness.json"), _load("calibration.json"), _load("drift.json")
     fair, conf, evals = _load("fairness.json"), _load("conformal.json"), _load("safety_evals.json")
+    abl = _load("ablation.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -55,6 +56,16 @@ def build() -> str:
         L += ["", "Accuracy is reported for completeness only; the base rate makes it uninformative.", ""]
     else:
         L += ["_Not available: run `make evaluate`._", ""]
+    L += ["## What the features buy (ablation)", ""]
+    if abl:
+        full = next(r for r in abl if r["variant"] == "full")["test_pr_auc"]
+        drops = sorted((r for r in abl if r["variant"].startswith("drop")), key=lambda r: r["delta_test"])
+        L += [f"Full model test PR-AUC {full:.4f}. Removing a feature group changes it by:", ""]
+        L += [f"- `{r['variant'][5:]}`: {r['delta_test']:+.4f}" for r in drops]
+        L += ["", "Account-history features are computed from strictly earlier transactions only "
+              "(`sequence.py`); they need a feature store at inference time.", ""]
+    else:
+        L += ["_Not available: run `make ablation`._", ""]
     L += ["## Robustness to evasion", ""]
     if rob:
         b, h = rob["baseline"], rob.get("hardened")

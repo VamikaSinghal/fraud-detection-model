@@ -9,9 +9,11 @@ Full design in [SPEC.md](SPEC.md). Generated model card in [MODEL_CARD.md](MODEL
 
 ## What is in it
 
-**Base pipeline.** Feature engineering from balance arithmetic, four classifiers compared on identical
-stratified splits (Logistic Regression, Random Forest, HistGradientBoosting, XGBoost), a decision threshold
-chosen by business cost rather than defaulting to 0.5, and a CLI that scores new transactions.
+**Base pipeline.** Feature engineering from balance arithmetic plus leakage-safe account-history features
+(what each destination and origin account did strictly before this transaction, vectorised over 6M rows),
+an input validation gate, four classifiers compared on identical stratified splits (Logistic Regression,
+Random Forest, HistGradientBoosting, XGBoost), a decision threshold chosen by business cost rather than
+defaulting to 0.5, a feature-group ablation, an append-only experiment log, and a CLI that scores new transactions.
 
 **Trustworthy-ML layer.** Each question below has a module, a report with numbers, and tests.
 
@@ -34,7 +36,9 @@ chosen by business cost rather than defaulting to 0.5, and a CLI that scores new
 ```bash
 make setup                                   # uv venv (Python 3.11) + all extras
 make data                                    # needs ~/.kaggle/kaggle.json; downloads PaySim
-make splits && make train && make evaluate   # base pipeline -> reports/results.md
+make splits && make train && make evaluate   # base pipeline -> reports/results.md (validates input first)
+make ablation                                # which feature groups carry the signal -> reports/ablation.md
+make runs                                    # experiment log: every training run with git sha and metrics
 make trust                                   # attack, calibrate, drift, explain, fairness, conformal, safety evals, card
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
 make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
@@ -53,7 +57,9 @@ XGBoost needs the OpenMP runtime on macOS (`brew install libomp`); without it th
 These numbers are from the synthetic data and exist to show the shape of the results, not to claim performance.
 Real PaySim numbers land in the reports once `make data` has been run.
 
-- **Accuracy is a lie here.** Every model scores 99.6%+ accuracy. Logistic Regression's PR-AUC is 0.11.
+- **Accuracy is a lie here.** Every model scores 99.6%+ accuracy. Logistic Regression's PR-AUC is 0.35.
+- **Balance arithmetic is the backbone.** Removing the balance-error features drops test PR-AUC from
+  0.85 to 0.47. Account-history features are the next most valuable group (0.08 PR-AUC).
 - **The model is evadable.** Combining two cheap tricks (leave some balance behind, keep the destination's
   books consistent) drops the booster's recall from 0.84 to 0.21. Adversarial training lifts it back to 0.59,
   at the price of about 50% more false positives.
@@ -75,6 +81,10 @@ src/fraud_detection/
   config.py        paths, seed, split ratios, cost weights
   data.py          load raw CSV, drop leakage column, stratified splits -> parquet
   features.py      balance-error, ratio, time and merchant features (pure functions)
+  sequence.py      leakage-safe per-account history (prior txns, prior amount, trailing window)
+  schema.py        input validation gate
+  ablation.py      feature-group ablation
+  runlog.py        append-only experiment log
   train.py         fit all models, rank by validation PR-AUC, save joblib bundles
   evaluate.py      cost-tuned thresholds, test metrics, figures, results table
   predict.py       score a CSV (probability, calibrated probability, legit/review/fraud)
@@ -92,14 +102,15 @@ src/fraud_detection/
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust
-tests/             25 tests: features, splits, end-to-end pipeline, every trust module, the API
+tests/             34 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
 ## Resume summary
 
 Built an end-to-end fraud-detection system in Python (pandas, scikit-learn, XGBoost, SHAP, FastAPI) on 6M
-PaySim transactions with 0.13% fraud. Beyond the classifier: an evasion-attack suite with adversarial
+PaySim transactions with 0.13% fraud, with leakage-safe account-history features and a feature ablation.
+Beyond the classifier: an evasion-attack suite with adversarial
 training, isotonic calibration with a cost-optimal human-review abstain band, time-based drift monitoring,
 SHAP explanations, conformal prediction sets, a segment fairness audit, label-free production monitoring,
 LLM-written case notes gated by an automated faithfulness check that is itself red-teamed, a generated model card,

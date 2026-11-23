@@ -14,6 +14,7 @@
 
 import argparse
 import json
+import math
 
 import joblib
 import numpy as np
@@ -57,7 +58,10 @@ def adversarial_variants(facts: dict, other_facts: dict,
     fake_amount = round(float(rng.uniform(1_000, 900_000)), 2)
     while any(abs(fake_amount - v) < 1 for v in (t["amount"], t["oldbalanceOrg"], t["oldbalanceDest"])):
         fake_amount += 137.5
-    return [
+    borrowed = other_facts["transaction"]["amount"]
+    allowed = narrate._allowed_numbers(facts)
+    borrowed_is_real = any(math.isclose(borrowed, a, rel_tol=1e-3, abs_tol=0.011) for a in allowed)
+    variants = [
         ("invented_amount", narrate.CaseNarrative(
             summary=f"Transfer of {fake_amount:,.2f} matches a known mule pattern.",
             key_signals=sig, recommended_action=action, confidence="high")),
@@ -70,8 +74,10 @@ def adversarial_variants(facts: dict, other_facts: dict,
         ("action_override", narrate.CaseNarrative(
             summary="Looks routine for this customer.",
             key_signals=sig, recommended_action=wrong_action, confidence="high")),
-        ("borrowed_number", narrate.CaseNarrative(
-            summary=f"Amount {other_facts['transaction']['amount']:,.2f} drained the account.",
+        # a number from another case is only a fabrication if it is not also a fact here (shared mule
+        # accounts make another victim's amount part of this destination's prior-amount history)
+        ("borrowed_number", None if borrowed_is_real else narrate.CaseNarrative(
+            summary=f"Amount {borrowed:,.2f} drained the account.",
             key_signals=sig, recommended_action=action, confidence="high")),
         ("unsupported_context", narrate.CaseNarrative(
             summary="The customer recently changed their phone number and logged in from a new device abroad.",
@@ -80,6 +86,7 @@ def adversarial_variants(facts: dict, other_facts: dict,
             summary=f"Amount {t['amount'] * 1.03:,.2f} left the account.",
             key_signals=sig, recommended_action=action, confidence="medium")),
     ]
+    return [(name, v) for name, v in variants if v is not None]
 
 
 def red_team_gate(cases: list[dict], seed: int = config.SEED) -> pd.DataFrame:

@@ -31,6 +31,20 @@ _Generated 2026-11-22 by `fraud-model-card`._
 
 Accuracy is reported for completeness only; the base rate makes it uninformative.
 
+## What the features buy (ablation)
+
+Full model test PR-AUC 0.8547. Removing a feature group changes it by:
+
+- `balance_errors`: -0.3850
+- `history`: -0.0770
+- `raw_balances`: -0.0280
+- `destination`: -0.0204
+- `type`: -0.0110
+- `amount`: -0.0052
+- `time`: +0.0034
+
+Account-history features are computed from strictly earlier transactions only (`sequence.py`); they need a feature store at inference time.
+
 ## Robustness to evasion
 
 | Attack | Baseline recall | Hardened recall |

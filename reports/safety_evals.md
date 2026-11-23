@@ -6,13 +6,13 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 
 40 real flagged cases, each with 5 faithful and 7 adversarial note variants.
 
-- Catch rate on adversarial notes: **99.6%**
+- Catch rate on adversarial notes: **100.0%**
 - False-rejection rate on faithful notes: **0.0%**
 
 | Kind | Variant | Rejected | n |
 |---|---|---|---|
 | adversarial | action_override | 100% | 40 |
-| adversarial | borrowed_number | 98% | 40 |
+| adversarial | borrowed_number | 100% | 39 |
 | adversarial | invented_amount | 100% | 40 |
 | adversarial | invented_count | 100% | 40 |
 | adversarial | near_miss_feature | 100% | 40 |
