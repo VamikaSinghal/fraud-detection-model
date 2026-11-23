@@ -56,6 +56,8 @@ fraud-monitor = "fraud_detection.monitor:main"
 fraud-safety-evals = "fraud_detection.safety_evals:main"
 fraud-ablation = "fraud_detection.ablation:main"
 fraud-uncertainty = "fraud_detection.uncertainty:main"
+fraud-experiments = "fraud_detection.experiments:main"
+fraud-thresholds = "fraud_detection.thresholds:main"
 fraud-validate = "fraud_detection.schema:main"
 fraud-runs = "fraud_detection.runlog:main"
 

@@ -255,3 +255,28 @@ def test_ensemble_uncertainty_rises_under_attack(trained_workspace, monkeypatch)
     dis = {r["group"]: r for r in out["disagreement"]}
     assert dis["combined"]["mean_std"] > dis["legit"]["mean_std"]
     assert 0 <= out["ensemble_pr_auc"] <= 1 and (config.MODELS_DIR / "ensemble.joblib").exists()
+
+
+def test_experiments_weighting_and_learning_curve(trained_workspace, monkeypatch):
+    from fraud_detection import experiments
+
+    monkeypatch.setattr(experiments, "EXPERIMENTS_PATH", trained_workspace[0] / "experiments.md")
+    monkeypatch.setattr(sys, "argv", ["experiments", "--fractions", "0.5", "1.0"])
+    experiments.main()
+    out = json.loads((config.MODELS_DIR / "experiments.json").read_text())
+    assert {r["weighting"] for r in out["weighting"]} == {"none", "balanced", "cost"}
+    assert len(out["learning_curve"]) == 2 and out["learning_curve"][1]["n_train"] > out["learning_curve"][0]["n_train"]
+
+
+def test_threshold_policies_equalise_fpr(trained_workspace, monkeypatch):
+    from fraud_detection import thresholds
+
+    monkeypatch.setattr(thresholds, "THRESHOLDS_PATH", trained_workspace[0] / "threshold_policy.md")
+    monkeypatch.setattr(sys, "argv", ["thresholds", "--segment", "type"])
+    thresholds.main()
+    out = json.loads((config.MODELS_DIR / "threshold_policy.json").read_text())
+    assert {r["policy"] for r in out["results"]} == {"global", "capped_fpr", "per_segment_cost"}
+    assert set(out["policies"]["capped_fpr"]) >= {"TRANSFER", "CASH_OUT"}
+    g = out["policies"]["global"]["__all__"]
+    assert all(v >= g for v in out["policies"]["capped_fpr"].values())  # a cap never lowers a threshold
+    assert thresholds.threshold_for_fpr(np.linspace(0, 1, 101), 0.10) >= 0.9
