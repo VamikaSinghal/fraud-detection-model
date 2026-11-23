@@ -41,7 +41,11 @@ def main():
     p.add_argument("--input", default=str(config.RAW_CSV), help="raw PaySim-format CSV")
     p.add_argument("--no-history", action="store_true", help="skip account-history features")
     a = p.parse_args()
-    df = load_raw(a.input).drop(columns=config.LEAKAGE_COLS)
+    df = load_raw(a.input)
+    from fraud_detection.schema import validate_or_raise
+
+    validate_or_raise(df, require_label=True)
+    df = df.drop(columns=config.LEAKAGE_COLS)
     if not a.no_history:
         from fraud_detection.sequence import add_account_history
 

@@ -35,8 +35,12 @@ def main():
     p.add_argument("--model", default=str(config.MODELS_DIR / "best.joblib"))
     p.add_argument("--threshold", type=float, default=None, help="override the tuned threshold")
     a = p.parse_args()
+    from fraud_detection.schema import validate_or_raise
+
     bundle = joblib.load(a.model)
-    out = score(pd.read_csv(a.input), bundle, a.threshold)
+    df = pd.read_csv(a.input)
+    validate_or_raise(df)
+    out = score(df, bundle, a.threshold)
     out.to_csv(a.output, index=False)
     print(f"{bundle['name']} scored {len(out):,} rows -> {out['is_fraud_pred'].sum():,} flagged "
           f"(threshold {bundle.get('threshold', 0.5) if a.threshold is None else a.threshold:.4f})")
