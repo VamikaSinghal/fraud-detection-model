@@ -8,27 +8,27 @@ Same model class, same features. The temporal model is trained on the earliest 7
 
 | Split | PR-AUC | ROC-AUC | Precision | Recall | F1 | Threshold |
 |---|---|---|---|---|---|---|
-| random | 0.8054 | 0.9821 | 0.5269 | 0.8448 | 0.649 | 0.0388 |
-| temporal | 0.8405 | 0.9423 | 0.4919 | 0.8971 | 0.6354 | 0.0021 |
+| random | 0.8547 | 0.9985 | 0.7385 | 0.8276 | 0.7805 | 0.2471 |
+| temporal | 0.9067 | 0.9738 | 0.7164 | 0.9057 | 0.8 | 0.0696 |
 
 ## Feature drift (PSI, early 70% vs last 15%)
 
 Time-index features (step, dayOfMonth) are excluded: they shift by construction.
 
-No feature crosses the 0.10 moderate-drift line.
+2 feature(s) above the 0.10 moderate-drift line: dest_prior_txns, dest_prior_amount.
 
 | Feature | PSI |
 |---|---|
-| hourOfDay | 0.0132 |
-| errorBalanceOrig | 0.0004 |
-| deltaDest | 0.0003 |
-| oldbalanceDest | 0.0003 |
-| amount | 0.0003 |
-| logAmount | 0.0003 |
-| deltaOrig | 0.0002 |
-| amountToOrigBalance | 0.0002 |
-| newbalanceDest | 0.0002 |
+| dest_prior_txns | 1.6141 |
+| dest_prior_amount | 0.8370 |
+| hourOfDay | 0.0148 |
+| deltaOrig | 0.0003 |
+| amountToOrigBalance | 0.0003 |
+| logAmount | 0.0002 |
+| amount | 0.0002 |
+| errorBalanceDest | 0.0002 |
 | oldbalanceOrg | 0.0002 |
+| dest_prior_txns_24h | 0.0002 |
 
 ## Daily monitoring (held-out period)
 
@@ -36,10 +36,10 @@ Alert rate and mean score are available without labels, so they are the signals 
 
 | Day | Transactions | Fraud rate | Alert rate | Mean score | Recall | Precision |
 |---|---|---|---|---|---|---|
-| 26 | 5,990.0 | 0.1669% | 0.2003% | 0.0013 | 0.70 | 0.58 |
-| 27 | 9,765.0 | 0.1331% | 0.2765% | 0.0013 | 0.92 | 0.44 |
-| 28 | 9,677.0 | 0.1240% | 0.2377% | 0.0012 | 1.00 | 0.52 |
-| 29 | 9,695.0 | 0.1753% | 0.3198% | 0.0018 | 0.88 | 0.48 |
-| 30 | 9,636.0 | 0.1660% | 0.3217% | 0.0015 | 0.94 | 0.48 |
+| 26 | 5,938.0 | 0.1347% | 0.2021% | 0.0017 | 0.88 | 0.58 |
+| 27 | 9,680.0 | 0.0620% | 0.0826% | 0.0011 | 1.00 | 0.75 |
+| 28 | 9,704.0 | 0.1958% | 0.2267% | 0.0019 | 0.84 | 0.73 |
+| 29 | 9,743.0 | 0.0718% | 0.1129% | 0.0012 | 1.00 | 0.64 |
+| 30 | 9,645.0 | 0.1348% | 0.1452% | 0.0016 | 0.92 | 0.86 |
 
 Figure: `reports/figures/drift.png`.

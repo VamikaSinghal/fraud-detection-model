@@ -2,62 +2,62 @@
 
 _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
-PaySim carries no demographic attributes, so this is an operational audit of who bears the model's errors, not a protected-class fairness audit. Rates are on the test split at the tuned threshold (0.0388). Groups under 200 rows are shown but not used for disparity.
+PaySim carries no demographic attributes, so this is an operational audit of who bears the model's errors, not a protected-class fairness audit. Rates are on the test split at the tuned threshold (0.2471). Groups under 200 rows are shown but not used for disparity.
 
 ## Disparity summary (worst group's false-positive rate / overall false-positive rate)
 
 | Segment | Worst group | FPR worst | FPR overall | Ratio | Flag (>1.25) |
 |---|---|---|---|---|---|
-| type | TRANSFER | 0.3074% | 0.0979% | 3.14 | yes |
-| amount_band | q5 largest | 0.3800% | 0.0979% | 3.88 | yes |
-| origin_balance | low | 0.1526% | 0.0979% | 1.56 | yes |
-| destination | customer | 0.1502% | 0.0979% | 1.53 | yes |
-| hour_band | afternoon 12-17 | 0.1155% | 0.0979% | 1.18 | no |
+| type | TRANSFER | 0.1118% | 0.0378% | 2.96 | yes |
+| amount_band | q5 largest | 0.1341% | 0.0378% | 3.55 | yes |
+| origin_balance | low | 0.0636% | 0.0378% | 1.68 | yes |
+| destination | customer | 0.0580% | 0.0378% | 1.53 | yes |
+| hour_band | afternoon 12-17 | 0.0624% | 0.0378% | 1.65 | yes |
 
-4 segment(s) flagged: type, amount_band, origin_balance, destination
+5 segment(s) flagged: type, amount_band, origin_balance, destination, hour_band
 
 ## type
 
 | Group | n | Fraud rate | Alert rate | FPR | FNR | Precision | Recall |
 |---|---|---|---|---|---|---|---|
-| CASH_OUT | 15,824 | 0.139% | 0.322% | 0.2088% | 18.18% | 0.353 | 0.818 |
+| CASH_OUT | 15,834 | 0.202% | 0.240% | 0.0823% | 21.88% | 0.658 | 0.781 |
 | CASH_IN | 9,918 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |
 | PAYMENT | 15,221 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |
-| TRANSFER | 3,614 | 0.996% | 1.162% | 0.3074% | 13.89% | 0.738 | 0.861 |
+| TRANSFER | 3,604 | 0.721% | 0.749% | 0.1118% | 11.54% | 0.852 | 0.885 |
 | DEBIT | 423 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |
 
 ## amount_band
 
 | Group | n | Fraud rate | Alert rate | FPR | FNR | Precision | Recall |
 |---|---|---|---|---|---|---|---|
-| q3 | 8,999 | 0.011% | 0.044% | 0.0333% | 0.00% | 0.250 | 1.000 |
+| q3 | 8,999 | 0.000% | 0.022% | 0.0222% | 0.00% | 0.000 | 0.000 |
 | q1 smallest | 9,000 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |
-| q5 largest | 9,000 | 0.578% | 0.878% | 0.3800% | 13.46% | 0.570 | 0.865 |
-| q4 | 9,000 | 0.056% | 0.111% | 0.0778% | 40.00% | 0.300 | 0.600 |
+| q5 largest | 9,000 | 0.600% | 0.656% | 0.1341% | 12.96% | 0.797 | 0.870 |
+| q4 | 9,000 | 0.044% | 0.044% | 0.0333% | 75.00% | 0.250 | 0.250 |
 | q2 | 9,001 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |
 
 ## origin_balance
 
 | Group | n | Fraud rate | Alert rate | FPR | FNR | Precision | Recall |
 |---|---|---|---|---|---|---|---|
-| low | 15,748 | 0.102% | 0.235% | 0.1526% | 18.75% | 0.351 | 0.812 |
+| low | 15,748 | 0.095% | 0.114% | 0.0636% | 46.67% | 0.444 | 0.533 |
 | empty | 13,504 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |
-| high | 15,748 | 0.267% | 0.356% | 0.1273% | 14.29% | 0.643 | 0.857 |
+| high | 15,748 | 0.273% | 0.298% | 0.0446% | 6.98% | 0.851 | 0.930 |
 
 ## destination
 
 | Group | n | Fraud rate | Alert rate | FPR | FNR | Precision | Recall |
 |---|---|---|---|---|---|---|---|
-| customer | 29,356 | 0.198% | 0.317% | 0.1502% | 15.52% | 0.527 | 0.845 |
+| customer | 29,356 | 0.198% | 0.221% | 0.0580% | 17.24% | 0.738 | 0.828 |
 | merchant | 15,644 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |
 
 ## hour_band
 
 | Group | n | Fraud rate | Alert rate | FPR | FNR | Precision | Recall |
 |---|---|---|---|---|---|---|---|
-| night 0-5 | 11,132 | 0.108% | 0.207% | 0.1079% | 8.33% | 0.478 | 0.917 |
-| afternoon 12-17 | 11,268 | 0.142% | 0.257% | 0.1155% | 0.00% | 0.552 | 1.000 |
-| morning 6-11 | 11,343 | 0.150% | 0.194% | 0.0618% | 11.76% | 0.682 | 0.882 |
-| evening 18-23 | 11,257 | 0.115% | 0.169% | 0.1067% | 46.15% | 0.368 | 0.538 |
+| evening 18-23 | 11,234 | 0.160% | 0.178% | 0.0446% | 16.67% | 0.750 | 0.833 |
+| morning 6-11 | 11,280 | 0.071% | 0.080% | 0.0089% | 0.00% | 0.889 | 1.000 |
+| afternoon 12-17 | 11,231 | 0.116% | 0.160% | 0.0624% | 15.38% | 0.611 | 0.846 |
+| night 0-5 | 11,255 | 0.169% | 0.160% | 0.0356% | 26.32% | 0.778 | 0.737 |
 
 Figure: `reports/figures/fairness.png`.

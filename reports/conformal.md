@@ -6,16 +6,16 @@ Class-conditional split conformal on the validation split, evaluated on the test
 
 | alpha | coverage legit | coverage fraud | review % | frauds in review | auto FN | auto FP | auto cost |
 |---|---|---|---|---|---|---|---|
-| 0.01 | 0.9923 | 0.966 | 0.38% | 1 | 2 | 345 | 365 |
-| 0.02 | 0.9885 | 0.966 | 0.00% | 0 | 2 | 515 | 535 |
-| 0.05 | 0.9885 | 0.948 | 0.58% | 1 | 2 | 256 | 276 |
-| 0.1 | 0.9885 | 0.914 | 0.76% | 3 | 2 | 176 | 196 |
-| 0.2 | 0.9885 | 0.810 | 1.11% | 9 | 2 | 23 | 43 |
+| 0.01 | 0.9909 | 1.000 | 97.80% | 3 | 0 | 409 | 409 |
+| 0.02 | 0.9909 | 1.000 | 97.80% | 3 | 0 | 409 | 409 |
+| 0.05 | 0.9909 | 0.879 | 0.51% | 4 | 3 | 183 | 213 |
+| 0.1 | 0.9909 | 0.862 | 0.74% | 5 | 3 | 79 | 109 |
+| 0.2 | 0.9909 | 0.810 | 0.90% | 8 | 3 | 13 | 43 |
 
-Chosen alpha for the saved bundle: **0.01** (lowest auto cost within the review budget).
+Chosen alpha for the saved bundle: **0.05** (lowest auto cost within the review budget).
 
 ## Versus the isotonic review band
 
-The band from `calibration.py` sends 0.15% of traffic to review at auto cost 91. Conformal sets give a per-class coverage guarantee the band does not; the band is tuned directly on cost. The figure shows which dominates at your review budget.
+The band from `calibration.py` sends 0.33% of traffic to review at auto cost 70. Conformal sets give a per-class coverage guarantee the band does not; the band is tuned directly on cost. The figure shows which dominates at your review budget.
 
 Figure: `reports/figures/conformal.png`.

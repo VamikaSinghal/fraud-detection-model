@@ -6,13 +6,13 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 
 40 real flagged cases, each with 5 faithful and 7 adversarial note variants.
 
-- Catch rate on adversarial notes: **100.0%**
+- Catch rate on adversarial notes: **99.6%**
 - False-rejection rate on faithful notes: **0.0%**
 
 | Kind | Variant | Rejected | n |
 |---|---|---|---|
 | adversarial | action_override | 100% | 40 |
-| adversarial | borrowed_number | 100% | 40 |
+| adversarial | borrowed_number | 98% | 40 |
 | adversarial | invented_amount | 100% | 40 |
 | adversarial | invented_count | 100% | 40 |
 | adversarial | near_miss_feature | 100% | 40 |
@@ -32,9 +32,9 @@ Mean drop in fraud log-odds when the top-k attributed features are replaced by r
 
 | k | drop (top-k) | drop (random k) | ratio |
 |---|---|---|---|
-| 1 | 14.79 | 2.66 | 5.6 |
-| 2 | 13.40 | 3.68 | 3.6 |
-| 3 | 12.17 | 6.54 | 1.9 |
-| 5 | 12.07 | 8.62 | 1.4 |
+| 1 | 12.36 | 1.67 | 7.4 |
+| 2 | 13.03 | 3.48 | 3.7 |
+| 3 | 12.56 | 3.76 | 3.3 |
+| 5 | 14.19 | 7.50 | 1.9 |
 
 Attribution method: `shap_tree`.
