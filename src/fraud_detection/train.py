@@ -150,6 +150,10 @@ def main():
     joblib.dump(joblib.load(config.MODELS_DIR / f"{best}.joblib"), config.MODELS_DIR / "best.joblib")
     (config.MODELS_DIR / "metrics_val.json").write_text(json.dumps({"best": best, **results}, indent=2))
     print(f"best model by val PR-AUC: {best}")
+    from fraud_detection.runlog import record
+
+    record(best=best, models=results, n_train=int(len(X_tr)), n_features=int(X_tr.shape[1]),
+           features=list(X_tr.columns), args=vars(a))
 
 
 if __name__ == "__main__":

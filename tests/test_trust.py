@@ -222,3 +222,24 @@ def test_monitor_flags_shifted_batch(trained_workspace):
     assert monitor.check_batch(b, shifted, ref)["verdict"] == "alert"
     frauds_only = df[df.isFraud == 1]
     assert monitor.check_batch(b, frauds_only, ref)["verdict"] == "alert"
+
+
+def test_ablation_runs_on_two_groups(trained_workspace, monkeypatch):
+    from fraud_detection import ablation
+
+    monkeypatch.setattr(ablation, "ABLATION_PATH", trained_workspace[0] / "ablation.md")
+    monkeypatch.setattr(sys, "argv", ["ablation", "--groups", "balance_errors", "history"])
+    ablation.main()
+    rows = json.loads((config.MODELS_DIR / "ablation.json").read_text())
+    names = {r["variant"] for r in rows}
+    assert {"full", "drop balance_errors", "only balance_errors"} <= names
+    full = next(r for r in rows if r["variant"] == "full")
+    assert full["delta_test"] == 0 and all(0 <= r["test_pr_auc"] <= 1 for r in rows)
+
+
+def test_runlog_records_training(trained_workspace):
+    from fraud_detection import runlog
+
+    runs = runlog.load()
+    assert runs and runs[-1]["best"] in ("hist_gradient_boosting", "logistic_regression")
+    assert runs[-1]["n_features"] > 10 and runs[-1]["git_sha"]

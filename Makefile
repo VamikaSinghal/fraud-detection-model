@@ -1,4 +1,4 @@
-.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals narrate model-card trust serve demo docker test lint all
+.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation validate runs narrate model-card trust serve demo docker test lint all
 
 setup:
 	uv venv --python 3.11
@@ -43,6 +43,15 @@ monitor:
 
 safety-evals:
 	uv run fraud-safety-evals
+
+ablation:
+	uv run fraud-ablation
+
+validate:
+	uv run fraud-validate $(INPUT) --require-label
+
+runs:
+	uv run fraud-runs
 
 narrate:
 	uv run fraud-narrate $(INPUT) --out reports/case_notes.json $(if $(LLM),--llm,)

@@ -5,6 +5,7 @@ models/*
 # figures are generated; add real-PaySim ones explicitly with `git add -f reports/figures/*.png`
 reports/figures/*
 reports/case_notes.json
+runs/
 !reports/figures/.gitkeep
 !data/raw/.gitkeep
 !data/processed/.gitkeep
