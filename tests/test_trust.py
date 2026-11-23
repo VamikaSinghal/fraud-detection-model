@@ -243,3 +243,15 @@ def test_runlog_records_training(trained_workspace):
     runs = runlog.load()
     assert runs and runs[-1]["best"] in ("hist_gradient_boosting", "logistic_regression")
     assert runs[-1]["n_features"] > 10 and runs[-1]["git_sha"]
+
+
+def test_ensemble_uncertainty_rises_under_attack(trained_workspace, monkeypatch):
+    from fraud_detection import uncertainty
+
+    monkeypatch.setattr(uncertainty, "UNCERTAINTY_PATH", trained_workspace[0] / "uncertainty.md")
+    monkeypatch.setattr(sys, "argv", ["uncertainty", "-k", "3"])
+    uncertainty.main()
+    out = json.loads((config.MODELS_DIR / "uncertainty.json").read_text())
+    dis = {r["group"]: r for r in out["disagreement"]}
+    assert dis["combined"]["mean_std"] > dis["legit"]["mean_std"]
+    assert 0 <= out["ensemble_pr_auc"] <= 1 and (config.MODELS_DIR / "ensemble.joblib").exists()
