@@ -360,3 +360,63 @@ def test_counterfactual_search_flips_detected_frauds(trained_workspace, monkeypa
     if one["type"].iloc[0] in counterfactual.OUTGOING:
         assert np.isclose(c["newbalanceOrig"].iloc[0], one["oldbalanceOrg"].iloc[0] - one["amount"].iloc[0] / 2)
     assert (trained_workspace[0] / "counterfactual.md").exists()
+
+
+def test_membership_inference_audit(trained_workspace, monkeypatch):
+    from fraud_detection import privacy
+
+    monkeypatch.setattr(privacy, "PRIVACY_PATH", trained_workspace[0] / "privacy.md")
+    monkeypatch.setattr(sys, "argv", ["privacy", "--models", "logistic_regression", "hist_gradient_boosting",
+                                      "--leaves", "1", "50"])
+    privacy.main()
+    res = json.loads((config.MODELS_DIR / "privacy.json").read_text())
+    by = {r["model"]: r for r in res["models"]}
+    assert set(by) == {"logistic_regression", "hist_gradient_boosting"}
+    for r in by.values():
+        assert 0.0 <= r["auc_all"] <= 1.0 and r["train_loss"] >= 0
+    # the booster fits training rows more tightly than the linear model
+    assert by["hist_gradient_boosting"]["train_loss"] <= by["logistic_regression"]["train_loss"]
+    sweep = {r["min_samples_leaf"]: r for r in res["sweep"]}
+    assert sweep[50]["train_loss"] >= sweep[1]["train_loss"]  # bigger leaves memorise less
+    # a model that memorises perfectly is caught by the attack
+    y = np.r_[np.ones(30), np.zeros(30)]
+    X_in = pd.DataFrame({"a": np.arange(60) / 60.0}); X_out = X_in + 0.001
+
+    class Memo:
+        def predict_proba(self, X):
+            p = np.where(np.isin(X["a"].to_numpy(), X_in["a"].to_numpy()), y, 0.5)
+            return np.column_stack([1 - p, p])
+
+    r = privacy.attack(Memo(), X_in, y, X_out, y, n_max=30)
+    assert r["auc_all"] > 0.95
+    assert (trained_workspace[0] / "privacy.md").exists()
+
+
+def test_release_gate_compares_and_promotes(trained_workspace, monkeypatch):
+    import shutil
+
+    from fraud_detection import release
+
+    monkeypatch.setattr(release, "RELEASE_PATH", trained_workspace[0] / "release.md")
+    hardened = config.MODELS_DIR / "hardened.joblib"
+    assert hardened.exists()  # written by the adversarial test earlier in this module
+    monkeypatch.setattr(sys, "argv", ["release", str(hardened)])
+    release.main()
+    res = json.loads((config.MODELS_DIR / "release.json").read_text())
+    assert res["verdict"] in ("promote", "hold") and res["promoted"] is False
+    names = {c["check"] for c in res["checks"]}
+    assert {"feature contract", "test PR-AUC", "recall under combined attack", "calibration error (ECE)"} <= names
+    assert (res["verdict"] == "promote") == all(c["passed"] for c in res["checks"])
+    # a challenger identical to the champion passes every check and is promoted, carrying the champion's extras
+    champ = trained_workspace[0] / "gate_champion.joblib"; chal = trained_workspace[0] / "gate_challenger.joblib"
+    shutil.copy(config.MODELS_DIR / "best.joblib", champ)
+    b = joblib.load(champ); plain = {k: v for k, v in b.items() if k in ("name", "model", "columns", "threshold")}
+    joblib.dump(plain, chal)
+    monkeypatch.setattr(sys, "argv", ["release", str(chal), "--champion", str(champ), "--promote"])
+    release.main()
+    res = json.loads((config.MODELS_DIR / "release.json").read_text())
+    assert res["verdict"] == "promote" and res["promoted"] is True
+    assert champ.with_name("gate_champion.previous.joblib").exists()
+    new = joblib.load(champ)
+    assert new["promoted_from"] == str(chal) and all(k in new for k in b if k in release.CARRY_OVER)
+    assert any(r.get("kind") == "promotion" for r in __import__("fraud_detection.runlog", fromlist=["load"]).load())
