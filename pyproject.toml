@@ -63,6 +63,7 @@ fraud-thresholds = "fraud_detection.thresholds:main"
 fraud-validate = "fraud_detection.schema:main"
 fraud-runs = "fraud_detection.runlog:main"
 fraud-ood = "fraud_detection.ood:main"
+fraud-counterfactual = "fraud_detection.counterfactual:main"
 
 [build-system]
 requires = ["hatchling"]

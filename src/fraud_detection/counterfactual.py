@@ -1,0 +1,280 @@
+"""Counterfactual explanations: the smallest change that flips the decision.
+
+Two audiences want the same computation:
+
+1. Recourse. A legitimate customer whose transaction was flagged (a false positive) is owed an answer to
+   "what about this transaction would have had to be different?". A SHAP attribution says which features
+   pushed the score; a counterfactual says what concrete change would have passed.
+2. Fragility. For a correctly flagged fraud, the same search gives the smallest edit a fraudster could make to
+   the fields under their control to drop below the threshold. `adversarial.py` tries five hand-written
+   evasion strategies; this is the per-transaction minimum over a search space, so it is a tighter lower
+   bound on the effort an evader needs, and it shows which field each decision hinges on.
+
+Search space: the actions a sender can actually take, each applied with consistent books so the search cannot
+"evade" by producing a transaction the payment system would never record:
+
+- amount: send a different amount; the sender's new balance follows (old - amount, floored at zero; old + amount
+  for CASH_IN) and a customer destination's new balance follows (old + amount);
+- newbalanceDest: book the destination's balance differently (the destination-side inconsistency that legitimate
+  PaySim traffic shows), amount fixed;
+- step: move the transaction up to a day earlier or later.
+
+Type, the prior balances, the identities and the account history are fixed. The search is greedy coordinate
+descent with all candidates scored in one batch per step: take the cheapest single action that flips the
+decision if one exists, otherwise the action that lowers the score most, and repeat. Distance is the sum over
+actions of |new - old| / (|old| + 1), with a day counting as 1.0 for step. Run against the hardened model as
+well, the report shows whether adversarial training moved the boundary further from the frauds.
+"""
+
+import argparse
+import json
+
+import joblib
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from fraud_detection import config
+from fraud_detection.features import engineer, to_matrix
+
+COUNTERFACTUAL_PATH = config.ROOT / "reports" / "counterfactual.md"
+MUTABLE = ["amount", "newbalanceDest", "step"]
+OUTGOING = {"TRANSFER", "CASH_OUT", "PAYMENT", "DEBIT"}
+FOLLOWS = {"amount": ["newbalanceOrig", "newbalanceDest"]}  # fields rewritten by an action
+FRAGILE = 0.10  # a flip within this total relative change counts as fragile
+
+
+def _grid(rows: pd.DataFrame, field: str, n: int) -> np.ndarray:
+    """(len(rows), n) feasible candidate values for one action's primary field."""
+    if field == "amount":
+        lo, hi = np.zeros(len(rows)), np.maximum(2 * rows["amount"].to_numpy(), 100.0)
+    elif field == "newbalanceDest":
+        lo, hi = np.zeros(len(rows)), rows["oldbalanceDest"].to_numpy() + 2 * rows["amount"].to_numpy()
+    elif field == "step":
+        s = rows["step"].to_numpy()
+        lo, hi = np.maximum(s - 24, 0), s + 24
+    else:
+        raise ValueError(field)
+    t = np.linspace(0, 1, n)
+    vals = lo[:, None] + (hi - lo)[:, None] * t[None, :]
+    return np.round(vals) if field == "step" else vals
+
+
+def apply(c: pd.DataFrame, field: str, values: np.ndarray) -> pd.DataFrame:
+    """Apply one action with consistent books. `c` is modified and returned."""
+    c[field] = values
+    if field == "amount":
+        out = c["type"].isin(OUTGOING).to_numpy()
+        old, amt = c["oldbalanceOrg"].to_numpy(float), c["amount"].to_numpy(float)
+        c["newbalanceOrig"] = np.where(out, np.maximum(old - amt, 0.0), old + amt)
+        customer = ~c["nameDest"].astype(str).str.startswith("M").to_numpy()
+        c["newbalanceDest"] = np.where(customer, c["oldbalanceDest"].to_numpy(float) + amt,
+                                       c["newbalanceDest"].to_numpy(float))
+    return c
+
+
+def _distance(cur: pd.DataFrame, orig: pd.DataFrame) -> np.ndarray:
+    d = np.zeros(len(cur))
+    for f in MUTABLE:
+        delta = np.abs(cur[f].to_numpy(float) - orig[f].to_numpy(float))
+        d += delta / 24.0 if f == "step" else delta / (np.abs(orig[f].to_numpy(float)) + 1.0)
+    return d
+
+
+def _proba(bundle: dict, df: pd.DataFrame) -> np.ndarray:
+    X, _ = to_matrix(engineer(df.drop(columns=[config.TARGET], errors="ignore")))
+    return bundle["model"].predict_proba(X.reindex(columns=bundle["columns"], fill_value=0))[:, 1]
+
+
+def search(bundle: dict, rows: pd.DataFrame, threshold: float, max_steps: int = 3, grid: int = 24) -> pd.DataFrame:
+    """Greedy coordinate descent per row; all rows and candidates are scored together at each step."""
+    orig = rows.reset_index(drop=True).copy()
+    cols = list(dict.fromkeys(MUTABLE + [c for fs in FOLLOWS.values() for c in fs]))
+    orig[cols] = orig[cols].astype(float)
+    cur = orig.copy()
+    p = _proba(bundle, cur)
+    p0 = p.copy()
+    flipped = p < threshold
+    edits: list[list[dict]] = [[] for _ in range(len(orig))]
+    for _step in range(max_steps):
+        active = np.where(~flipped)[0]
+        if len(active) == 0:
+            break
+        base = cur.iloc[active].reset_index(drop=True)
+        cands, meta = [], []
+        for f in MUTABLE:
+            vals = _grid(base, f, grid)
+            for j in range(grid):
+                cands.append(apply(base.copy(), f, vals[:, j]))
+                meta.append(np.full(len(base), f, dtype=object))
+        cand = pd.concat(cands, ignore_index=True)
+        field = np.concatenate(meta)
+        row_of = np.tile(np.arange(len(base)), len(MUTABLE) * grid)
+        pc = _proba(bundle, cand)
+        orig_rep = orig.iloc[active].reset_index(drop=True).iloc[row_of].reset_index(drop=True)
+        dist = _distance(cand, orig_rep)
+        for k, i in enumerate(active):
+            m = row_of == k
+            pk, dk = pc[m], dist[m]
+            flips = pk < threshold
+            best = np.where(flips, dk, np.inf).argmin() if flips.any() else pk.argmin()
+            if not flips.any() and pk[best] >= p[i] - 1e-6:
+                continue  # nothing lowers the score; stop editing this row
+            idx = np.where(m)[0][best]
+            f = field[idx]
+            edits[i].append({"field": f, "from": float(cur.at[i, f]), "to": float(cand.at[idx, f])})
+            for col in [f] + FOLLOWS.get(f, []):
+                cur.at[i, col] = cand.at[idx, col]
+            p[i] = pk[best]
+            flipped[i] = bool(flips[best])
+    out = pd.DataFrame({"p0": p0, "p_final": p, "flipped": flipped, "distance": _distance(cur, orig),
+                        "n_edits": [len(e) for e in edits],
+                        "fields": [",".join(sorted({e["field"] for e in es})) or "-" for es in edits]})
+    out["edits"] = edits
+    out.loc[~out.flipped, "distance"] = np.nan
+    return out
+
+
+def summarise(res: pd.DataFrame) -> dict:
+    ok = res[res.flipped]
+    fields = ok["fields"].value_counts()
+    return {"n": int(len(res)), "flip_rate": float(res.flipped.mean()),
+            "median_distance": float(ok.distance.median()) if len(ok) else None,
+            "fragile_share": float((res.distance <= FRAGILE).mean()),
+            "single_edit_share": float(((res.n_edits == 1) & res.flipped).mean()),
+            "fields": {k: int(v) for k, v in fields.items()}}
+
+
+def _example(res: pd.DataFrame, rows: pd.DataFrame) -> str | None:
+    ok = res[res.flipped].sort_values("distance")
+    if ok.empty:
+        return None
+    i = ok.index[len(ok) // 2]
+    r = rows.reset_index(drop=True).iloc[i]
+    steps = "; ".join(f"{e['field']} {e['from']:,.2f} -> {e['to']:,.2f}" for e in res.at[i, "edits"])
+    return (f"{r['type']} of {r['amount']:,.2f} from a balance of {r['oldbalanceOrg']:,.2f} "
+            f"(score {res.at[i, 'p0']:.3f}): {steps} (score {res.at[i, 'p_final']:.3f}, distance "
+            f"{res.at[i, 'distance']:.3f})")
+
+
+def plot(results: dict[str, pd.DataFrame], path):
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    bins = np.linspace(0, 2, 41)
+    for name, res in results.items():
+        d = res.distance.dropna().clip(upper=2)
+        if len(d):
+            ax.hist(d, bins=bins, alpha=0.5, label=f"{name} (n={len(res)}, flipped {res.flipped.mean():.0%})")
+    ax.axvline(FRAGILE, color="k", ls="--", lw=1, label=f"fragile line ({FRAGILE:.0%})")
+    ax.set(title="Distance to the decision boundary", xlabel="sum of relative changes over edited fields",
+           ylabel="transactions")
+    ax.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig(path, dpi=120); plt.close(fig)
+
+
+def write_report(summary: dict, examples: dict, threshold: float, path=None):
+    path = path or COUNTERFACTUAL_PATH
+    L = ["# Counterfactual explanations: recourse and fragility", "", f"_Data: {config.data_source()}._", "",
+         f"Greedy search over the actions {', '.join(MUTABLE)} (books kept consistent: the sender's and a customer "
+         "destination's new balance follow the amount) for the smallest edit that takes the raw score below the tuned "
+         f"threshold ({threshold:.4f}). Distance = sum over actions of |new - old| / (|old| + 1), a day = 1.0 for "
+         f"step; a flip within {FRAGILE:.0%} is called fragile.", "",
+         "| Set | Model | n | Flipped | Median distance | Fragile (<= 10%) | One edit enough | Fields edited |",
+         "|---|---|---|---|---|---|---|---|"]
+    for key, s in summary.items():
+        set_, model = key.split("/")
+        fields = ", ".join(f"{k} ({v})" for k, v in list(s["fields"].items())[:3]) or "-"
+        md = f"{s['median_distance']:.3f}" if s["median_distance"] is not None else "-"
+        L.append(f"| {set_} | {model} | {s['n']} | {s['flip_rate']:.0%} | {md} | {s['fragile_share']:.0%} | "
+                 f"{s['single_edit_share']:.0%} | {fields} |")
+    tp = summary.get("detected frauds/baseline"); hard = summary.get("detected frauds/hardened")
+    fp = summary.get("false positives/baseline")
+    L += ["", "## Fragility of true positives", ""]
+    if tp:
+        L.append(f"{tp['fragile_share']:.0%} of the frauds the baseline model catches can be hidden by edits totalling "
+                 f"no more than {FRAGILE:.0%} relative change, and {tp['single_edit_share']:.0%} by editing a single "
+                 f"field. The field that most often does it is `{next(iter(tp['fields']), '-')}`. This is the "
+                 "per-transaction floor under the fixed attacks in `reports/robustness.md`.")
+        if hard:
+            moved = (hard["median_distance"] or 0) > (tp["median_distance"] or 0)
+            direction = "further from" if moved else "no further from"
+            L.append("")
+            L.append(f"Adversarial training moves the boundary {direction} the frauds: fragile share "
+                     f"{tp['fragile_share']:.0%} -> {hard['fragile_share']:.0%}, median distance "
+                     f"{tp['median_distance'] or float('nan'):.3f} -> {hard['median_distance'] or float('nan'):.3f}.")
+    if examples.get("detected frauds/baseline"):
+        L += ["", f"Median-cost example: {examples['detected frauds/baseline']}"]
+    L += ["", "## Recourse for false positives", ""]
+    if fp:
+        L.append(f"{fp['flip_rate']:.0%} of wrongly flagged legitimate transactions have a counterfactual within the "
+                 f"search budget; the typical one changes `{next(iter(fp['fields']), '-')}` with median distance "
+                 f"{fp['median_distance'] if fp['median_distance'] is not None else float('nan'):.3f}. "
+                 "Where the only recourse is an edit the customer cannot reasonably make (booking the recipient's "
+                 "balance differently, say), the flag is not something the customer can act on and the review band "
+                 "is the right place for it.")
+        if examples.get("false positives/baseline"):
+            L += ["", f"Median-cost example: {examples['false positives/baseline']}"]
+    else:
+        L.append("No false positives in the test set at this threshold.")
+    L += ["", "Scores are the raw model probability; the calibrated review band and the OOD detector are not "
+          "part of this search, so an edit that passes here may still land in review.", "",
+          "Figure: `reports/figures/counterfactual.png`.", ""]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(L))
+
+
+def main():
+    matplotlib.use("Agg")
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--model", default=str(config.MODELS_DIR / "best.joblib"))
+    p.add_argument("--max-rows", type=int, default=300, help="per set (detected frauds, false positives)")
+    p.add_argument("--max-steps", type=int, default=3)
+    p.add_argument("--grid", type=int, default=24)
+    p.add_argument("--no-hardened", action="store_true")
+    a = p.parse_args()
+    bundle = joblib.load(a.model)
+    thr = bundle.get("threshold", 0.5)
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
+    proba = _proba(bundle, test)
+    pred = proba >= thr
+    y = test[config.TARGET].to_numpy()
+    sets = {"detected frauds": test[pred & (y == 1)], "false positives": test[pred & (y == 0)]}
+    models = {"baseline": bundle}
+    hard = config.MODELS_DIR / "hardened.joblib"
+    if hard.exists() and not a.no_hardened:
+        models["hardened"] = joblib.load(hard)
+
+    summary, examples, results = {}, {}, {}
+    for set_name, rows in sets.items():
+        rows = rows.sample(n=min(a.max_rows, len(rows)), random_state=config.SEED) if len(rows) else rows
+        for model_name, b in models.items():
+            if set_name == "false positives" and model_name == "hardened":
+                continue
+            if rows.empty:
+                continue
+            t = b.get("threshold", thr)
+            if model_name == "hardened":  # only rows the hardened model also catches
+                keep = _proba(b, rows) >= t
+                rows_m = rows[keep]
+            else:
+                rows_m = rows
+            if rows_m.empty:
+                continue
+            print(f"{set_name} / {model_name}: searching {len(rows_m)} rows")
+            res = search(b, rows_m, t, a.max_steps, a.grid)
+            key = f"{set_name}/{model_name}"
+            summary[key] = summarise(res); examples[key] = _example(res, rows_m); results[key] = res
+            print(f"  flipped {res.flipped.mean():.0%}, fragile {summary[key]['fragile_share']:.0%}, "
+                  f"fields {summary[key]['fields']}")
+
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    plot({k: v for k, v in results.items() if "baseline" in k or "hardened" in k},
+         config.FIGURES_DIR / "counterfactual.png")
+    write_report(summary, examples, thr)
+    (config.MODELS_DIR / "counterfactual.json").write_text(json.dumps(
+        {"threshold": thr, "fragile_line": FRAGILE, "summary": summary, "examples": examples}, indent=2))
+    print(f"wrote {COUNTERFACTUAL_PATH.relative_to(config.ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

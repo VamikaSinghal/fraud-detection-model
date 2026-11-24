@@ -331,3 +331,32 @@ def test_ood_detector_flags_shifted_inputs_and_forces_review(trained_workspace, 
     if "decision" in out:
         assert (out.loc[out["is_ood"], "decision"] == "review").all()
     assert (trained_workspace[0] / "ood.md").exists()
+
+
+def test_counterfactual_search_flips_detected_frauds(trained_workspace, monkeypatch):
+    from fraud_detection import counterfactual
+
+    monkeypatch.setattr(counterfactual, "COUNTERFACTUAL_PATH", trained_workspace[0] / "counterfactual.md")
+    monkeypatch.setattr(sys, "argv", ["counterfactual", "--max-rows", "12", "--grid", "8", "--max-steps", "2"])
+    counterfactual.main()
+    res = json.loads((config.MODELS_DIR / "counterfactual.json").read_text())
+    tp = res["summary"]["detected frauds/baseline"]
+    assert tp["n"] > 0 and 0.0 <= tp["flip_rate"] <= 1.0
+    if tp["flip_rate"] > 0:
+        assert tp["median_distance"] > 0
+        for combo in tp["fields"]:
+            assert set(combo.split(",")) <= set(counterfactual.MUTABLE)
+    # the search never edits an immutable field or breaks feasibility
+    b = _load_best()
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")
+    frauds = test[test[config.TARGET] == 1].head(5)
+    out = counterfactual.search(b, frauds, b["threshold"], max_steps=2, grid=8)
+    for edits in out["edits"]:
+        for e in edits:
+            assert e["field"] in counterfactual.MUTABLE and e["to"] >= 0
+    # an amount action keeps the sender's books consistent
+    one = frauds.head(1).copy()
+    c = counterfactual.apply(one.reset_index(drop=True), "amount", np.array([one["amount"].iloc[0] / 2]))
+    if one["type"].iloc[0] in counterfactual.OUTGOING:
+        assert np.isclose(c["newbalanceOrig"].iloc[0], one["oldbalanceOrg"].iloc[0] - one["amount"].iloc[0] / 2)
+    assert (trained_workspace[0] / "counterfactual.md").exists()
