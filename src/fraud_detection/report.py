@@ -1,0 +1,127 @@
+"""Compile every artifact into one REPORT.md: an executive summary computed from the JSON outputs, then
+each markdown report in order. Missing artifacts are named, not hidden."""
+
+import json
+import re
+from datetime import date
+
+from fraud_detection import config
+
+REPORT_PATH = config.ROOT / "REPORT.md"
+ORDER = ["results", "tuning", "ablation", "experiments", "robustness", "uncertainty", "calibration", "conformal",
+         "drift", "fairness", "threshold_policy", "safety_evals"]
+
+
+def _load(name):
+    p = config.MODELS_DIR / name
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def executive_summary() -> list[str]:
+    out, missing = [], []
+    val, test = _load("metrics_val.json"), _load("test_metrics.json")
+    if val and test:
+        b = val["best"]; m = test[b]
+        out.append(f"**Model.** `{b}` wins on validation PR-AUC; on the test split it reaches PR-AUC {m['pr_auc']}, "
+                   f"precision {m['precision']} and recall {m['recall']} at a cost-tuned threshold of "
+                   f"{m['threshold']}.")
+    else:
+        missing.append("evaluate")
+    tun = config.MODELS_DIR / "tuned_params.json"
+    if tun.exists():
+        out.append("**Tuning.** Hyperparameters come from a seeded random search on the validation split "
+                   "(`reports/tuning.md`).")
+    abl = _load("ablation.json")
+    if abl:
+        drops = sorted((r for r in abl if r["variant"].startswith("drop")), key=lambda r: r["delta_test"])
+        out.append(f"**Features.** Most load-bearing group: `{drops[0]['variant'][5:]}` "
+                   f"({drops[0]['delta_test']:+.3f} PR-AUC when removed); account-history features are computed "
+                   "from strictly earlier transactions only.")
+    else:
+        missing.append("ablation")
+    exp = _load("experiments.json")
+    if exp:
+        w = sorted(exp["weighting"], key=lambda r: r["test_cost"])[0]
+        out.append(f"**Training.** Lowest test cost from `{w['weighting']}` weighting with a `{w['threshold']}` "
+                   f"threshold ({w['test_cost']:.0f}).")
+    rob = _load("robustness.json")
+    if rob:
+        b, h = rob["baseline"], rob.get("hardened")
+        worst = min(b, key=lambda k: b[k]["recall"])
+        line = (f"**Evasion.** `{worst}` cuts recall from {b['clean']['recall']:.0%} to {b[worst]['recall']:.0%}")
+        if h:
+            line += f"; adversarial training recovers it to {h[worst]['recall']:.0%}"
+        out.append(line + ".")
+    else:
+        missing.append("attack")
+    unc = _load("uncertainty.json")
+    if unc:
+        d = {r["group"]: r for r in unc["disagreement"]}
+        out.append(f"**Uncertainty.** A {unc['k']}-member bootstrap ensemble disagrees "
+                   f"{d['combined']['mean_std'] / max(d['legit']['mean_std'], 1e-9):.0f}x more on combined-attack "
+                   f"frauds than on legitimate traffic (PR-AUC {unc['ensemble_pr_auc']:.3f} as an ensemble).")
+    cal = _load("calibration.json")
+    if cal:
+        out.append(f"**Calibration.** ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f}; a review band of "
+                   f"[{cal['review_band'][0]:.3f}, {cal['review_band'][1]:.3f}) sends {cal['review_rate']:.2%} of "
+                   "traffic to a human.")
+    conf = _load("conformal.json")
+    if conf:
+        c = conf["chosen"]; r = next(x for x in conf["rows"] if x["alpha"] == c["alpha"])
+        out.append(f"**Conformal.** At alpha {c['alpha']}, class coverage legit {r['coverage_legit']:.3f} / fraud "
+                   f"{r['coverage_fraud']:.3f} with {r['review_rate']:.2%} ambiguous sets.")
+    dr = _load("drift.json")
+    if dr:
+        out.append(f"**Time.** Temporal-split PR-AUC {dr['temporal']['pr_auc']} vs random-split "
+                   f"{dr['random']['pr_auc']}; largest feature PSI {max(dr['psi'].values()):.3f}.")
+    fair = _load("fairness.json")
+    if fair and fair["summary"]:
+        flagged = [r for r in fair["summary"] if r["flag"]]
+        names = (": " + ", ".join(r["segment"] for r in flagged)) if flagged else ""
+        out.append(f"**Segments.** {len(flagged)} of {len(fair['summary'])} segments exceed the 1.25x "
+                   f"false-positive disparity line{names}. PaySim has no demographics; this is an operational audit.")
+    pol = _load("threshold_policy.json")
+    if pol:
+        r = {x["policy"]: x for x in pol["results"]}
+        out.append(f"**Thresholds.** Capping per-segment FPR moves disparity {r['global']['disparity_ratio']:.2f} -> "
+                   f"{r['capped_fpr']['disparity_ratio']:.2f} at cost {r['global']['test_cost']:.0f} -> "
+                   f"{r['capped_fpr']['test_cost']:.0f}; not applied by default.")
+    ev = _load("safety_evals.json")
+    if ev:
+        d5 = ev["deletion"][-1]
+        out.append(f"**Safety mechanisms.** The narrative faithfulness gate catches {ev['gate_catch_rate']:.0%} of "
+                   f"fabricated case notes and rejects {ev['gate_false_rejection']:.0%} of faithful ones; the "
+                   f"explanation deletion test gives a top-{d5['k']} vs random ratio of {d5['ratio']:.1f}.")
+    if missing:
+        out.append("_Not run: " + ", ".join(f"`make {m}`" for m in missing) + "._")
+    return out
+
+
+def _embed(name: str) -> str:
+    p = config.ROOT / "reports" / f"{name}.md"
+    if not p.exists():
+        return f"## {name}\n\n_Not generated._\n"
+    text = p.read_text()
+    text = re.sub(r"^# .*\n", "", text, count=1)
+    text = re.sub(r"^_Data: .*_\n", "", text, count=1, flags=re.MULTILINE)
+    text = re.sub(r"^(#+) ", lambda m: "#" + m.group(1) + " ", text, flags=re.MULTILINE)
+    return f"## {name.replace('_', ' ')}\n{text}"
+
+
+def build() -> str:
+    parts = ["# Fraud detection: project report", "",
+             f"_Generated {date.today().isoformat()} by `fraud-report`. Data: {config.data_source()}._", "",
+             "## Executive summary", ""]
+    parts += [f"- {line}" for line in executive_summary()]
+    parts += ["", "Model card: [MODEL_CARD.md](MODEL_CARD.md). Design: [SPEC.md](SPEC.md).", ""]
+    parts += [_embed(n) for n in ORDER]
+    return "\n".join(parts)
+
+
+def main():
+    REPORT_PATH.write_text(build())
+    print(f"wrote {REPORT_PATH.relative_to(config.ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

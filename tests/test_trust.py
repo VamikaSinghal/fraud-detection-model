@@ -298,3 +298,12 @@ def test_tune_writes_params_and_train_applies_them(trained_workspace, monkeypatc
         if model is not None:
             for k, v in params["hist_gradient_boosting"].items():
                 assert model.get_params()[k] == v
+
+
+def test_report_compiles_with_partial_artifacts(trained_workspace, monkeypatch):
+    from fraud_detection import report
+
+    monkeypatch.setattr(report, "REPORT_PATH", trained_workspace[0] / "REPORT.md")
+    report.main()
+    text = report.REPORT_PATH.read_text()
+    assert "## Executive summary" in text and "**Model.**" in text and "_Not generated._" in text
