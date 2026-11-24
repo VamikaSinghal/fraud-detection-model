@@ -6,6 +6,7 @@ Fraud detection on the PaySim mobile-money dataset, built the way a model that a
 should be built: a strong classifier, and then the work that asks whether it can be trusted.
 
 Full design in [SPEC.md](SPEC.md). Generated model card in [MODEL_CARD.md](MODEL_CARD.md).
+Compiled write-up with every result in [REPORT.md](REPORT.md).
 
 ## What is in it
 
@@ -31,7 +32,8 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
 | Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles) and a deletion test for the SHAP explanations. The first run found two holes in the gate; they are fixed and the report shows before and after. | `reports/safety_evals.md` |
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
-| Can it be served? | FastAPI with pydantic validation, three-way decisions, optional reasons, batch endpoint, Dockerfile. | `fraud_detection/api.py` |
+| Can it be served? | FastAPI with pydantic validation, optional API-key auth, three-way decisions, an evasion-risk flag from ensemble disagreement, SHAP reasons on request, a privacy-safe request log, and a `/monitor` endpoint that runs the drift check on recent traffic. Dockerfile. | `fraud_detection/api.py` |
+| Can a reviewer read it in one sitting? | `fraud-report` compiles an executive summary from every artifact plus all reports into one file. | `REPORT.md` |
 
 ## Quick start
 
@@ -39,10 +41,11 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 make setup                                   # uv venv (Python 3.11) + all extras
 make data                                    # needs ~/.kaggle/kaggle.json; downloads PaySim
 make splits && make train && make evaluate   # base pipeline -> reports/results.md (validates input first)
+make tune                                    # random search on validation; fraud-train applies the winner
 make ablation                                # which feature groups carry the signal -> reports/ablation.md
 make experiments                             # cost-sensitive weighting vs thresholding; learning curve
 make runs                                    # experiment log: every training run with git sha and metrics
-make trust                                   # attack, calibrate, drift, explain, fairness, conformal, safety evals, card
+make trust                                   # every trust module, then MODEL_CARD.md and REPORT.md
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
 make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
 make serve                                   # http://localhost:8000/docs   (make docker for the image)
@@ -92,6 +95,8 @@ src/fraud_detection/
   schema.py        input validation gate
   ablation.py      feature-group ablation
   experiments.py   cost-sensitive weighting vs thresholding; learning curve
+  tune.py          seeded random hyperparameter search on validation
+  report.py        compiles REPORT.md from every artifact
   uncertainty.py   bootstrap ensemble: disagreement under attack, abstention
   thresholds.py    per-segment threshold policies as a fairness lever
   runlog.py        append-only experiment log
@@ -112,7 +117,7 @@ src/fraud_detection/
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust
-tests/             37 tests: features, splits, end-to-end pipeline, every trust module, the API
+tests/             41 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 

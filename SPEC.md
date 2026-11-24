@@ -160,13 +160,15 @@ deployed classifier and answers each with code, a report, and a test.
 | How is it watched without labels? | `monitor.py` | frozen reference; score/feature PSI and alert-rate z-test with ok/warn/alert |
 | Are the safety mechanisms themselves tested? | `safety_evals.py` | red-team corpus for the narrative gate, deletion test for explanations, `reports/safety_evals.md` |
 | Is it documented honestly? | `model_card.py` | `MODEL_CARD.md` generated from the artifacts above |
-| Can it be served safely? | `api.py` | FastAPI with validated input, three-way decision, optional reasons; Dockerfile |
+| Can it be served safely? | `api.py` | FastAPI: validated input, API-key auth, three-way decision, evasion risk, reasons, request log, `/monitor`; Dockerfile |
 | Can someone see it work? | `dashboard.py` | Streamlit demo with presets for fraud, legit and evasion |
 | Which features matter? | `ablation.py` | drop-one / only-one PR-AUC per feature family, `reports/ablation.md` |
 | Is the input what we think it is? | `schema.py` | validation gate before splitting and scoring |
 | Does it know what it doesn't know? | `uncertainty.py` | bootstrap ensemble; disagreement under attack; abstention by disagreement, `reports/uncertainty.md` |
 | Weighting or thresholding? How much data? | `experiments.py` | cost-sensitive vs post-hoc threshold; learning curve, `reports/experiments.md` |
 | Can thresholds fix the disparity? | `thresholds.py` | global vs FPR cap vs per-segment cost, `reports/threshold_policy.md` |
+| Are the hyperparameters defensible? | `tune.py` | seeded random search on validation, every trial reported, `reports/tuning.md` |
+| Can a reviewer read it in one sitting? | `report.py` | executive summary computed from artifacts + all reports, `REPORT.md` |
 | What was trained, when, on what? | `runlog.py` | append-only JSONL run log with git sha and metrics |
 
 Design rules for this layer:

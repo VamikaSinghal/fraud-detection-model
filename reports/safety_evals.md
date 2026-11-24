@@ -12,7 +12,7 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 | Kind | Variant | Rejected | n |
 |---|---|---|---|
 | adversarial | action_override | 100% | 40 |
-| adversarial | borrowed_number | 100% | 39 |
+| adversarial | borrowed_number | 100% | 40 |
 | adversarial | invented_amount | 100% | 40 |
 | adversarial | invented_count | 100% | 40 |
 | adversarial | near_miss_feature | 100% | 40 |
@@ -32,9 +32,9 @@ Mean drop in fraud log-odds when the top-k attributed features are replaced by r
 
 | k | drop (top-k) | drop (random k) | ratio |
 |---|---|---|---|
-| 1 | 12.36 | 1.67 | 7.4 |
-| 2 | 13.03 | 3.48 | 3.7 |
-| 3 | 12.56 | 3.76 | 3.3 |
-| 5 | 14.19 | 7.50 | 1.9 |
+| 1 | 10.55 | 1.41 | 7.5 |
+| 2 | 11.27 | 1.38 | 8.2 |
+| 3 | 10.67 | 1.92 | 5.6 |
+| 5 | 11.17 | 5.34 | 2.1 |
 
 Attribution method: `shap_tree`.
