@@ -115,6 +115,7 @@ def main():
     p.add_argument("--models", nargs="*", help="subset of model names to train (default: all)")
     p.add_argument("--search", type=int, default=0, help="random-search iterations for xgboost")
     p.add_argument("--sample", type=float, default=1.0, help="fraction of train rows to use")
+    p.add_argument("--no-tuned", action="store_true", help="ignore models/tuned_params.json")
     a = p.parse_args()
 
     X_tr, y_tr = load_split("train")
@@ -130,6 +131,13 @@ def main():
     models = build_models(pos_weight)
     if a.models:
         models = {k: v for k, v in models.items() if k in a.models}
+    tuned_path = config.MODELS_DIR / "tuned_params.json"
+    if tuned_path.exists() and not a.no_tuned:
+        tuned = json.loads(tuned_path.read_text())
+        for name, params in tuned.items():
+            if name in models:
+                models[name].set_params(**params)
+                print(f"applied tuned params to {name}: {params}")
 
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
     results = {}

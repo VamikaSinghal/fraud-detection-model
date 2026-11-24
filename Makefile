@@ -1,4 +1,4 @@
-.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds validate runs narrate model-card trust serve demo docker test lint all
+.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds tune validate runs narrate model-card trust serve demo docker test lint all
 
 setup:
 	uv venv --python 3.11
@@ -52,6 +52,9 @@ uncertainty:
 
 experiments:
 	uv run fraud-experiments
+
+tune:
+	uv run fraud-tune $(TUNE_ARGS)
 
 thresholds:
 	uv run fraud-thresholds

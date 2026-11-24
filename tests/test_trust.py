@@ -280,3 +280,21 @@ def test_threshold_policies_equalise_fpr(trained_workspace, monkeypatch):
     g = out["policies"]["global"]["__all__"]
     assert all(v >= g for v in out["policies"]["capped_fpr"].values())  # a cap never lowers a threshold
     assert thresholds.threshold_for_fpr(np.linspace(0, 1, 101), 0.10) >= 0.9
+
+
+def test_tune_writes_params_and_train_applies_them(trained_workspace, monkeypatch):
+    from fraud_detection import train, tune
+
+    monkeypatch.setattr(tune, "TUNING_PATH", trained_workspace[0] / "tuning.md")
+    monkeypatch.setattr(tune, "PARAMS_PATH", config.MODELS_DIR / "tuned_params.json")
+    monkeypatch.setattr(sys, "argv", ["tune", "--models", "hist_gradient_boosting", "--n-iter", "2"])
+    tune.main()
+    assert (config.MODELS_DIR / "tuned_params.json").exists()
+    params = json.loads((config.MODELS_DIR / "tuned_params.json").read_text())
+    if "hist_gradient_boosting" in params:
+        monkeypatch.setattr(sys, "argv", ["train", "--models", "hist_gradient_boosting"])
+        train.main()
+        model = _load_best()["model"] if _load_best()["name"] == "hist_gradient_boosting" else None
+        if model is not None:
+            for k, v in params["hist_gradient_boosting"].items():
+                assert model.get_params()[k] == v
