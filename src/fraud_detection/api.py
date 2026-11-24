@@ -1,7 +1,8 @@
 """FastAPI scoring service. Run: uvicorn fraud_detection.api:app --reload
 
 - POST /predict and /predict/batch score transactions: probability, calibrated probability, three-way decision,
-  optional SHAP reasons, and an evasion-risk flag from ensemble disagreement when models/ensemble.joblib exists.
+  optional SHAP reasons, an evasion-risk flag from ensemble disagreement when models/ensemble.joblib exists, and
+  an out-of-distribution flag (which forces `review`) when the bundle carries the OOD detector (`fraud-ood`).
 - Auth: if FRAUD_API_KEY is set in the environment, every request must send it as the X-API-Key header.
 - Every scored row is appended to runs/requests.jsonl as its engineered feature vector plus score and decision.
   Account identifiers are never logged. Set FRAUD_LOG_REQUESTS=0 to disable.
@@ -25,7 +26,7 @@ from fraud_detection import config, monitor
 from fraud_detection.explain import _features, explain_rows
 from fraud_detection.predict import score
 
-app = FastAPI(title="Fraud detection", version="0.3.0", description=__doc__)
+app = FastAPI(title="Fraud detection", version="0.4.0", description=__doc__)
 STD_ELEVATED, STD_HIGH = 0.05, 0.10
 
 
@@ -60,6 +61,8 @@ class Scored(BaseModel):
     threshold: float
     ensemble_std: float | None = None
     evasion_risk: Literal["low", "elevated", "high"] | None = None
+    ood_score: float | None = None
+    out_of_distribution: bool | None = None
     reasons: list[Reason] | None = None
 
 
@@ -133,6 +136,8 @@ def _score(txns: list[Transaction], explain: bool) -> list[Scored]:
             decision=str(decision), threshold=float(bundle.get("threshold", 0.5)),
             ensemble_std=float(stds[i]) if stds is not None else None,
             evasion_risk=_risk(float(stds[i])) if stds is not None else None,
+            ood_score=float(row["ood_score"]) if "ood_score" in row else None,
+            out_of_distribution=bool(row["is_ood"]) if "is_ood" in row else None,
             reasons=[Reason(**r) for r in ex["reasons"]] if ex else None,
         )
         out.append(item)
@@ -145,7 +150,7 @@ def _score(txns: list[Transaction], explain: bool) -> list[Scored]:
 def health():
     b = get_bundle()
     return {"status": "ok", "model": b["name"], "threshold": b.get("threshold"), "calibrated": "calibrator" in b,
-            "review_band": b.get("review_band"), "ensemble": get_ensemble() is not None,
+            "review_band": b.get("review_band"), "ensemble": get_ensemble() is not None, "ood_detector": "ood" in b,
             "auth": bool(os.environ.get("FRAUD_API_KEY"))}
 
 

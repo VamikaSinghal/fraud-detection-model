@@ -25,6 +25,12 @@ def score(df: pd.DataFrame, bundle: dict, threshold: float | None = None) -> pd.
         out["calibrated_probability"] = bundle["calibrator"].predict(out["fraud_probability"].to_numpy())
         out["decision"] = decide(out["calibrated_probability"].to_numpy(), bundle["cost_threshold"],
                                  bundle["review_band"])
+    if "ood" in bundle:
+        from fraud_detection.ood import flag
+
+        out["ood_score"], out["is_ood"] = flag(bundle, X.astype(float))
+        if "decision" in out:  # novelty overrides either automatic decision
+            out.loc[out["is_ood"], "decision"] = "review"
     return out
 
 
@@ -46,6 +52,8 @@ def main():
           f"(threshold {bundle.get('threshold', 0.5) if a.threshold is None else a.threshold:.4f})")
     if "decision" in out:
         print("decisions:", out["decision"].value_counts().to_dict())
+    if "is_ood" in out:
+        print(f"out-of-distribution (routed to review): {int(out['is_ood'].sum()):,}")
 
 
 if __name__ == "__main__":

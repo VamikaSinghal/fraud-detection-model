@@ -308,3 +308,26 @@ def test_report_compiles_with_partial_artifacts(trained_workspace, monkeypatch):
     report.main()
     text = report.REPORT_PATH.read_text()
     assert "## Executive summary" in text and "**Model.**" in text and "_Not generated._" in text
+
+
+def test_ood_detector_flags_shifted_inputs_and_forces_review(trained_workspace, monkeypatch):
+    from fraud_detection import ood
+    from fraud_detection.predict import score
+
+    monkeypatch.setattr(ood, "OOD_PATH", trained_workspace[0] / "ood.md")
+    monkeypatch.setattr(sys, "argv", ["ood", "--trees", "50", "--flag-rate", "0.02"])
+    ood.main()
+    b = _load_best()
+    assert "ood" in b and b["ood"]["flag_rate"] == 0.02
+    res = json.loads((config.MODELS_DIR / "ood.json").read_text())
+    rates = {r["group"]: r["flag_rate"] for r in res["rates"]}
+    assert rates["far_future"] > 0.5 and rates["far_future"] > 5 * rates["test legit"]
+    assert rates["currency_x100"] > 5 * rates["test legit"]
+    raw = pd.read_csv(trained_workspace[1]).head(200)
+    shifted = raw.copy(); shifted["step"] = shifted["step"] + 10_000
+    out = score(pd.concat([raw, shifted], ignore_index=True), b)
+    assert {"ood_score", "is_ood"} <= set(out.columns)
+    assert out["is_ood"].iloc[200:].mean() > out["is_ood"].iloc[:200].mean()
+    if "decision" in out:
+        assert (out.loc[out["is_ood"], "decision"] == "review").all()
+    assert (trained_workspace[0] / "ood.md").exists()
