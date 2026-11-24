@@ -60,7 +60,8 @@ def test_drift_excludes_time_index_and_writes_report(trained_workspace, monkeypa
     monkeypatch.setattr(sys, "argv", ["drift"])
     drift.main()
     d = json.loads((config.MODELS_DIR / "drift.json").read_text())
-    assert "step" not in d["psi"] and "dayOfMonth" not in d["psi"]
+    assert "step" not in d["psi"] and "dayOfMonth" not in d["psi"] and "dest_prior_txns" not in d["psi"]
+    assert "dest_prior_txns_24h" in d["psi"]
     assert d["temporal"]["pr_auc"] > 0.3
     assert drift.psi(np.random.default_rng(0).normal(size=5000), np.random.default_rng(1).normal(size=5000)) < 0.05
     assert drift.psi(np.random.default_rng(0).normal(size=5000), np.random.default_rng(1).normal(3, size=5000)) > 1.0

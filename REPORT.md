@@ -12,7 +12,7 @@ _Generated 2026-11-23 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Uncertainty.** A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).
 - **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
 - **Conformal.** At alpha 0.02, class coverage legit 0.987 / fraud 0.966 with 0.00% ambiguous sets.
-- **Time.** Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 1.614.
+- **Time.** Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.015.
 - **Segments.** 5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.
 - **Thresholds.** Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.
 - **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1.
@@ -248,14 +248,12 @@ Same model class, same features. The temporal model is trained on the earliest 7
 
 ### Feature drift (PSI, early 70% vs last 15%)
 
-Time-index features (step, dayOfMonth) are excluded: they shift by construction.
+Excluded as shifting by construction: time index (step, dayOfMonth) and cumulative per-account counts (dest_prior_txns, dest_prior_amount, orig_prior_txns, orig_prior_amount), which only grow as history accumulates. The windowed `*_prior_txns_24h` features are the stationary form and are included.
 
-2 feature(s) above the 0.10 moderate-drift line: dest_prior_txns, dest_prior_amount.
+No feature crosses the 0.10 moderate-drift line.
 
 | Feature | PSI |
 |---|---|
-| dest_prior_txns | 1.6141 |
-| dest_prior_amount | 0.8370 |
 | hourOfDay | 0.0148 |
 | deltaOrig | 0.0003 |
 | amountToOrigBalance | 0.0003 |
@@ -264,6 +262,8 @@ Time-index features (step, dayOfMonth) are excluded: they shift by construction.
 | errorBalanceDest | 0.0002 |
 | oldbalanceOrg | 0.0002 |
 | dest_prior_txns_24h | 0.0002 |
+| newbalanceOrig | 0.0001 |
+| errorBalanceOrig | 0.0001 |
 
 ### Daily monitoring (held-out period)
 

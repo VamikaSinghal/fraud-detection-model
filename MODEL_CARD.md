@@ -75,7 +75,7 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 ## Temporal validity and drift
 
 - PR-AUC: random split 0.8887 vs time-based split 0.9381; recall 0.9138 vs 0.9623.
-- Largest feature PSI (early vs late): dest_prior_txns 1.614, dest_prior_amount 0.837, hourOfDay 0.015.
+- Largest feature PSI (early vs late): hourOfDay 0.015, deltaOrig 0.000, amountToOrigBalance 0.000.
 - Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).
 
 ## Segment audit (who bears the errors)
@@ -109,6 +109,7 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 - No demographic attributes exist in the data, so group fairness could not be measured. If deployed on real accounts, measure false-positive rates by customer segment before relying on the auto-block band.
 - False positives freeze legitimate customers' money. The review band and the cost weights encode a specific tradeoff; they are policy choices and should be owned by the business, not the model.
 - Scores are calibrated on the validation period only; recalibrate when the alert rate drifts.
+- Cumulative account-history counts are non-stationary by construction (they grow as history accumulates); prefer the windowed 24h variants in a long-lived deployment, or retrain on a rolling window.
 
 ## Maintenance
 

@@ -42,10 +42,13 @@ def temporal_split(df: pd.DataFrame):
 
 
 TIME_INDEX_FEATURES = ("step", "dayOfMonth")  # shift by construction in a temporal split; not real drift
+# cumulative per-account counts only grow as history accumulates; the windowed 24h count is the stationary form
+CUMULATIVE_FEATURES = ("dest_prior_txns", "dest_prior_amount", "orig_prior_txns", "orig_prior_amount")
+EXPECTED_SHIFT = TIME_INDEX_FEATURES + CUMULATIVE_FEATURES
 
 
 def feature_psi(X_early: pd.DataFrame, X_late: pd.DataFrame) -> pd.Series:
-    cols = [c for c in X_early.columns if c not in TIME_INDEX_FEATURES]
+    cols = [c for c in X_early.columns if c not in EXPECTED_SHIFT]
     return pd.Series({c: psi(X_early[c].astype(float).to_numpy(), X_late[c].astype(float).to_numpy())
                       for c in cols}).sort_values(ascending=False)
 
@@ -96,7 +99,9 @@ def write_report(random_m, temporal_m, psi_s, daily, path=None):
         f"| temporal | {temporal_m['pr_auc']} | {temporal_m['roc_auc']} | {temporal_m['precision']} | "
         f"{temporal_m['recall']} | {temporal_m['f1']} | {temporal_m['threshold']} |", "",
         "## Feature drift (PSI, early 70% vs last 15%)", "",
-        f"Time-index features ({', '.join(TIME_INDEX_FEATURES)}) are excluded: they shift by construction.", "",
+        f"Excluded as shifting by construction: time index ({', '.join(TIME_INDEX_FEATURES)}) and cumulative "
+        f"per-account counts ({', '.join(CUMULATIVE_FEATURES)}), which only grow as history accumulates. "
+        "The windowed `*_prior_txns_24h` features are the stationary form and are included.", "",
         (f"{len(flagged)} feature(s) above the 0.10 moderate-drift line: {', '.join(flagged.index)}."
          if len(flagged) else "No feature crosses the 0.10 moderate-drift line."), "",
         "| Feature | PSI |", "|---|---|",

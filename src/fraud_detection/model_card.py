@@ -161,7 +161,9 @@ def build() -> str:
           "real accounts, measure false-positive rates by customer segment before relying on the auto-block band.",
           "- False positives freeze legitimate customers' money. The review band and the cost weights encode a "
           "specific tradeoff; they are policy choices and should be owned by the business, not the model.",
-          "- Scores are calibrated on the validation period only; recalibrate when the alert rate drifts.", ""]
+          "- Scores are calibrated on the validation period only; recalibrate when the alert rate drifts.",
+          "- Cumulative account-history counts are non-stationary by construction (they grow as history accumulates); "
+          "prefer the windowed 24h variants in a long-lived deployment, or retrain on a rolling window.", ""]
     L += ["## Maintenance", "",
           "- Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.",
           "- Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.", ""]

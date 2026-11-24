@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config
-from fraud_detection.drift import TIME_INDEX_FEATURES
+from fraud_detection.drift import EXPECTED_SHIFT
 from fraud_detection.features import engineer, to_matrix
 from fraud_detection.train import load_split
 
@@ -44,7 +44,7 @@ def build_reference(bundle: dict, X: pd.DataFrame, n_quantiles: int = 10) -> dic
     thr = bundle.get("threshold", 0.5)
     feats = {}
     for c in X.columns:
-        if c in TIME_INDEX_FEATURES:
+        if c in EXPECTED_SHIFT:
             continue
         edges = np.unique(np.quantile(X[c], np.linspace(0, 1, n_quantiles + 1)))
         if len(edges) < 3:

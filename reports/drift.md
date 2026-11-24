@@ -13,14 +13,12 @@ Same model class, same features. The temporal model is trained on the earliest 7
 
 ## Feature drift (PSI, early 70% vs last 15%)
 
-Time-index features (step, dayOfMonth) are excluded: they shift by construction.
+Excluded as shifting by construction: time index (step, dayOfMonth) and cumulative per-account counts (dest_prior_txns, dest_prior_amount, orig_prior_txns, orig_prior_amount), which only grow as history accumulates. The windowed `*_prior_txns_24h` features are the stationary form and are included.
 
-2 feature(s) above the 0.10 moderate-drift line: dest_prior_txns, dest_prior_amount.
+No feature crosses the 0.10 moderate-drift line.
 
 | Feature | PSI |
 |---|---|
-| dest_prior_txns | 1.6141 |
-| dest_prior_amount | 0.8370 |
 | hourOfDay | 0.0148 |
 | deltaOrig | 0.0003 |
 | amountToOrigBalance | 0.0003 |
@@ -29,6 +27,8 @@ Time-index features (step, dayOfMonth) are excluded: they shift by construction.
 | errorBalanceDest | 0.0002 |
 | oldbalanceOrg | 0.0002 |
 | dest_prior_txns_24h | 0.0002 |
+| newbalanceOrig | 0.0001 |
+| errorBalanceOrig | 0.0001 |
 
 ## Daily monitoring (held-out period)
 
