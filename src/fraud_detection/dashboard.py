@@ -7,8 +7,8 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from fraud_detection import config, narrate
-from fraud_detection.explain import explain_rows
+from fraud_detection import adversarial, config, narrate
+from fraud_detection.explain import _features, explain_rows
 from fraud_detection.predict import score
 
 PRESETS = {
@@ -23,7 +23,8 @@ PRESETS = {
                                                      dest="customer", oldbalanceDest=50_000.0,
                                                      newbalanceDest=170_000.0),
 }
-REPORTS = ["results", "robustness", "calibration", "conformal", "drift", "fairness", "safety_evals"]
+REPORTS = ["results", "tuning", "ablation", "experiments", "robustness", "uncertainty", "calibration", "conformal",
+           "drift", "fairness", "threshold_policy", "safety_evals"]
 
 
 @st.cache_resource
@@ -91,8 +92,6 @@ def main():
             from fraud_detection.conformal import decide as conformal_decide
 
             X_cols = bundle["columns"]
-            from fraud_detection.explain import _features
-
             p_cal = _probs(bundle, _features(bundle, df).reindex(columns=X_cols, fill_value=0))
             m4.metric("conformal set", {"legit": "{legit}", "fraud": "{fraud}", "review": "{legit, fraud}"}[
                 str(conformal_decide(p_cal, bundle["conformal"])[0])])
@@ -119,6 +118,27 @@ def main():
                 st.write("Decision is legit, so no case note is written.")
             st.caption("With ANTHROPIC_API_KEY, `fraud-narrate --llm` writes this with Claude and checks it "
                        "against the facts before accepting it.")
+
+    with tab_score:
+        with st.expander("Red-team this transaction: what if the fraudster adapts?"):
+            st.caption("Each row applies one evasion attack from `adversarial.py` to the transaction above.")
+            ens_path = config.MODELS_DIR / "ensemble.joblib"
+            ens = joblib.load(ens_path) if ens_path.exists() else None
+            rows = []
+            rng = __import__("numpy").random.default_rng(0)
+            for name, fn in [("as entered", None)] + list(adversarial.ATTACKS.items()):
+                attacked = df if fn is None else fn(df, rng).drop(columns=["attack_group"], errors="ignore")
+                sc = score(attacked, bundle)
+                row = {"attack": name, "raw score (max)": float(sc["fraud_probability"].max()),
+                       "decision": str(sc["decision"].iloc[int(sc["fraud_probability"].values.argmax())])
+                       if "decision" in sc else "n/a"}
+                if ens is not None:
+                    Xa = _features(bundle, attacked).reindex(columns=ens["columns"], fill_value=0)
+                    P = __import__("numpy").column_stack([m.predict_proba(Xa)[:, 1] for m in ens["members"]])
+                    row["ensemble disagreement (std)"] = float(P.std(1).max())
+                rows.append(row)
+            st.dataframe(pd.DataFrame(rows).set_index("attack").style.format("{:.4f}", subset=[
+                c for c in rows[0] if c not in ("attack", "decision")]), use_container_width=True)
 
     with tab_reports:
         for name in REPORTS:
