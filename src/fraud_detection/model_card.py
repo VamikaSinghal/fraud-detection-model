@@ -28,6 +28,7 @@ def build() -> str:
     fair, conf, evals = _load("fairness.json"), _load("conformal.json"), _load("safety_evals.json")
     abl = _load("ablation.json")
     unc, exp, pol = _load("uncertainty.json"), _load("experiments.json"), _load("threshold_policy.json")
+    ood, cf, priv, rel = _load("ood.json"), _load("counterfactual.json"), _load("privacy.json"), _load("release.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -84,6 +85,16 @@ def build() -> str:
                  "for its false-positive cost." if h else "Run `fraud-attack --harden` to mitigate."), ""]
     else:
         L += ["_Not available: run `make attack`._", ""]
+    if cf:
+        tp = cf["summary"].get("detected frauds/baseline"); hd = cf["summary"].get("detected frauds/hardened")
+        if tp:
+            line = (f"- Per-transaction fragility (counterfactual search, books kept consistent): "
+                    f"{tp['fragile_share']:.0%} of detected frauds can be hidden with edits totalling under "
+                    f"{cf['fragile_line']:.0%} relative change; median distance to the boundary "
+                    f"{tp['median_distance'] if tp['median_distance'] is not None else float('nan'):.3f}")
+            if hd and hd.get("median_distance") is not None:
+                line += f", {hd['median_distance']:.3f} for the hardened model"
+            L += [line + f". Most common edit: `{next(iter(tp['fields']), '-')}`.", ""]
     L += ["## Calibration and human review", ""]
     if cal:
         L += [f"- Brier {cal['brier_raw']:.5f} -> {cal['brier_cal']:.5f}, "
@@ -114,6 +125,24 @@ def build() -> str:
               f"moves disparity {g['disparity_ratio']:.2f} -> {c['disparity_ratio']:.2f}, recall "
               f"{g['recall']:.3f} -> {c['recall']:.3f}, cost {g['test_cost']:.0f} -> {c['test_cost']:.0f}. "
               "Not applied by default; see `reports/threshold_policy.md`.", ""]
+    L += ["## Inputs the model has never seen", ""]
+    if ood:
+        rates = {r["group"]: r for r in ood["rates"]}
+        caught = [g for g, r in rates.items() if g not in ("test legit", "test fraud")
+                  and r["flag_rate"] >= 5 * max(rates["test legit"]["flag_rate"], 1e-4)]
+        missed = [g for g in rates if g not in ("test legit", "test fraud") and g not in caught]
+        q = {r["subset"]: r for r in ood["quality"]}
+        L += [f"- Out-of-distribution detector (isolation forest + per-feature training envelope) flags "
+              f"{ood['test_flag_rate']:.2%} of test traffic and routes it to review regardless of score.",
+              "- Shifts it catches: " + (", ".join(caught) or "none") + ". Shifts it mostly misses: "
+              + (", ".join(missed) or "none") + ".",
+              f"- Attack-detection ROC-AUC: OOD score {ood['attack_auc']['ood_score']:.3f}"
+              + (f", ensemble disagreement {ood['attack_auc']['ensemble_std']:.3f}"
+                 if "ensemble_std" in ood["attack_auc"] else "") + ".",
+              f"- Fraud rate among flagged rows {q['out-of-distribution']['fraud_rate']:.2%} vs "
+              f"{q['in-distribution']['fraud_rate']:.2%} in-distribution.", ""]
+    else:
+        L += ["_Not available: run `make ood`._", ""]
     L += ["## Temporal validity and drift", ""]
     if drift:
         r, t = drift["random"], drift["temporal"]
@@ -136,11 +165,26 @@ def build() -> str:
               " PaySim has no demographic fields, so this is an operational audit, not a protected-class one.", ""]
     else:
         L += ["_Not available: run `make fairness`._", ""]
+    L += ["## Privacy of the training data", ""]
+    if priv and priv["models"]:
+        worst = max(priv["models"], key=lambda r: r["auc_fraud"])
+        L += ["- Membership inference (loss-threshold attack), AUC for identifying training frauds: "
+              + ", ".join(f"`{r['model']}` {r['auc_fraud']:.3f}" for r in priv["models"]) + " (0.5 = no leakage).",
+              f"- `{worst['model']}` memorises its training frauds most"
+              + (f"; larger random-forest leaves lower the attack AUC to {priv['sweep'][-1]['attack_auc_fraud']:.3f} "
+                 f"at test PR-AUC {priv['sweep'][-1]['test_pr_auc']:.4f} (`reports/privacy.md`)." if priv["sweep"]
+                 else "."),
+              "- The served model should not be exposed to unlimited untrusted queries; the API supports keys and "
+              "logs no identifiers.", ""]
+    else:
+        L += ["_Not available: run `make privacy`._", ""]
     L += ["## Explainability", "",
           "- Global: SHAP mean |contribution| and summary plots (`reports/figures/shap_*.png`).",
           "- Local: `fraud-explain` returns the top signed log-odds contributions per transaction.",
           "- Analyst notes: `fraud-narrate` writes case notes from those reasons; LLM-written notes are checked "
-          "against the facts and discarded if they cite numbers or signals that are not in the evidence.", ""]
+          "against the facts and discarded if they cite numbers or signals that are not in the evidence.",
+          "- Recourse: `fraud-counterfactual` finds the smallest consistent edit that would have passed a flagged "
+          "transaction (`reports/counterfactual.md`).", ""]
     L += ["## Are the safety mechanisms themselves tested?", ""]
     if evals:
         d5 = next((r for r in evals["deletion"] if r["k"] == 5), evals["deletion"][-1])
@@ -149,7 +193,14 @@ def build() -> str:
               f"unsupported context), rejects {evals['gate_false_rejection']:.0%} of faithful ones"
               + (f"; remaining holes: {', '.join(evals['holes'])}." if evals["holes"] else "."),
               f"- Explanation deletion test: replacing the top-{d5['k']} attributed features with legitimate-traffic "
-              f"medians drops fraud log-odds {d5['ratio']:.1f}x more than replacing {d5['k']} random features.", ""]
+              f"medians drops fraud log-odds {d5['ratio']:.1f}x more than replacing {d5['k']} random features."]
+        inj = evals.get("injection") or {}
+        if inj:
+            L += [f"- Prompt injection: {inj['payloads']} payloads planted in the identifier fields reached the LLM's "
+                  f"facts {inj['reached_prompt']} times (allow-listed numeric facts only); had a writer complied, the "
+                  "gate rejects " + ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in inj["containment"].items())
+                  + "; a payload in `type` is stopped by the schema gate."]
+        L.append("")
     else:
         L += ["_Not available: run `make safety-evals`._", ""]
     L += ["## Limitations and ethical considerations", "",
@@ -166,7 +217,12 @@ def build() -> str:
           "prefer the windowed 24h variants in a long-lived deployment, or retrain on a rolling window.", ""]
     L += ["## Maintenance", "",
           "- Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.",
-          "- Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.", ""]
+          "- Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.",
+          "- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, "
+          "PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; "
+          "the previous champion is kept for rollback."
+          + (f" Last run: `{rel['challenger_path']}` -> **{rel['verdict']}**"
+             + (" (" + "; ".join(rel["reasons"]) + ")" if rel["reasons"] else "") + "." if rel else ""), ""]
     return "\n".join(L)
 
 

@@ -26,11 +26,15 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | Why this transaction? | SHAP global summaries and per-transaction reasons in log-odds, with a model-agnostic fallback. | `fraud-explain` |
 | Can an LLM write the case note safely? | Claude writes an analyst note via structured output from the facts the model produced. A faithfulness check rejects any note that cites a number or a signal not in the evidence, or overrides the decision. | `fraud-narrate` |
 | Does the model know what it doesn't know? | A bootstrap ensemble. Member disagreement is 250x higher on combined-attack frauds than on legitimate traffic, so it doubles as an evasion detector and a third way to abstain. | `reports/uncertainty.md` |
+| Has it seen inputs like this before? | Out-of-distribution detection: an isolation forest for odd combinations plus a per-feature training envelope for values never seen. Either fires and the decision is forced to review. The report shows which shifts it catches (new currency scale, future dates) and which it misses. | `reports/ood.md` |
+| What is the smallest change that flips the decision? | Counterfactual search with consistent books: recourse for wrongly flagged customers, and per-transaction fragility of detected frauds, baseline vs hardened model. | `reports/counterfactual.md` |
+| Does it leak who it was trained on? | Membership-inference audit (loss-threshold attack) per model, overall and on the fraud class, plus a random-forest leaf-size privacy/utility sweep. | `reports/privacy.md` |
+| May this retrain replace the one in production? | A release gate: champion vs challenger on feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity, with stated tolerances, a promote/hold verdict and a rollback copy. | `reports/release.md` |
 | Who bears the errors? | Segment audit: false-positive rate by transaction type, amount band, origin balance, destination and hour, with a 1.25x disparity flag. PaySim has no demographics, and the report says so. | `reports/fairness.md` |
 | Can thresholds fix the disparity? | Per-segment threshold policies (global, FPR cap, per-segment cost) scored on cost, recall and disparity, so the trade is explicit. | `reports/threshold_policy.md` |
 | Is there a guarantee behind "not sure"? | Class-conditional conformal prediction sets with a per-class coverage guarantee, compared to the isotonic band on review-rate vs cost. | `reports/conformal.md` |
 | How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
-| Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles) and a deletion test for the SHAP explanations. The first run found two holes in the gate; they are fixed and the report shows before and after. | `reports/safety_evals.md` |
+| Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles), a deletion test for the SHAP explanations, and a prompt-injection corpus planted in the input fields (isolation from the prompt, containment by the gate, rejection by the schema). The evals found three holes in the gate across two rounds; each is fixed and the report shows before and after. | `reports/safety_evals.md` |
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
 | Can it be served? | FastAPI with pydantic validation, optional API-key auth, three-way decisions, an evasion-risk flag from ensemble disagreement, SHAP reasons on request, a privacy-safe request log, and a `/monitor` endpoint that runs the drift check on recent traffic. Dockerfile. | `fraud_detection/api.py` |
 | Can a reviewer read it in one sitting? | `fraud-report` compiles an executive summary from every artifact plus all reports into one file. | `REPORT.md` |
@@ -46,6 +50,7 @@ make ablation                                # which feature groups carry the si
 make experiments                             # cost-sensitive weighting vs thresholding; learning curve
 make runs                                    # experiment log: every training run with git sha and metrics
 make trust                                   # every trust module, then MODEL_CARD.md and REPORT.md
+make release CHALLENGER=models/hardened.joblib  # champion vs challenger gate; add PROMOTE=1 to act on a pass
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
 make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
 make serve                                   # http://localhost:8000/docs   (make docker for the image)
@@ -83,6 +88,15 @@ Real PaySim numbers land in the reports once `make data` has been run.
   still rejects no faithful note. Explanations pass a deletion test (top feature: 5.6x a random one).
 - **Errors are not spread evenly.** False positives concentrate on large TRANSFERs (3.9x the overall
   false-positive rate), which is where fraud lives, but also where legitimate customers get frozen.
+- **Novelty is a risk signal.** The OOD detector flags 0.9% of test traffic; those rows are 50x as likely
+  to be fraud as the rest. It catches a 100x currency rescale and dates past the training window outright, and
+  mostly misses a payment-to-customer pattern, which the report says.
+- **The boundary is close.** Half of the detected frauds can be hidden by a single consistent edit under 10%
+  (usually how the destination books the balance). Adversarial training nearly triples the median edit needed.
+- **Trees memorise frauds.** Membership inference identifies the random forest's training frauds with AUC 0.75;
+  the booster leaks far less (0.54), and larger forest leaves remove most of the leak at no PR-AUC cost.
+- **The gate holds the hardened model.** It is more robust (attack recall 0.55 -> 0.66) but loses 5 points of
+  PR-AUC and widens the false-positive disparity, so the release gate says hold, with reasons.
 
 ## Layout
 
@@ -98,6 +112,10 @@ src/fraud_detection/
   tune.py          seeded random hyperparameter search on validation
   report.py        compiles REPORT.md from every artifact
   uncertainty.py   bootstrap ensemble: disagreement under attack, abstention
+  ood.py           out-of-distribution detection (isolation forest + feature envelope), forces review
+  counterfactual.py smallest consistent edit that flips a decision: recourse and fragility
+  privacy.py       membership-inference audit and leaf-size privacy/utility sweep
+  release.py       champion vs challenger release gate with promote/hold and rollback
   thresholds.py    per-segment threshold policies as a fairness lever
   runlog.py        append-only experiment log
   train.py         fit all models, rank by validation PR-AUC, save joblib bundles
@@ -112,12 +130,12 @@ src/fraud_detection/
   fairness.py      segment audit of false-positive disparity
   conformal.py     class-conditional conformal prediction sets
   monitor.py       label-free batch monitoring against a frozen reference
-  safety_evals.py  red-team the narrative gate; deletion test for explanations
+  safety_evals.py  red-team the narrative gate; deletion test; prompt-injection corpus
   dashboard.py     Streamlit demo
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust
-tests/             41 tests: features, splits, end-to-end pipeline, every trust module, the API
+tests/             46 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
@@ -127,7 +145,9 @@ Built an end-to-end fraud-detection system in Python (pandas, scikit-learn, XGBo
 PaySim transactions with 0.13% fraud, with leakage-safe account-history features and a feature ablation.
 Beyond the classifier: an evasion-attack suite with adversarial
 training, isotonic calibration with a cost-optimal human-review abstain band, time-based drift monitoring,
-SHAP explanations, conformal prediction sets, bootstrap-ensemble uncertainty that doubles as an evasion detector,
-a segment fairness audit with per-segment threshold policies, label-free production monitoring,
-LLM-written case notes gated by an automated faithfulness check that is itself red-teamed, a generated model card,
-a Streamlit demo and a FastAPI service with Dockerfile. CI on GitHub Actions.
+SHAP explanations and counterfactual recourse, conformal prediction sets, bootstrap-ensemble uncertainty that
+doubles as an evasion detector, out-of-distribution detection that forces human review, a segment fairness audit
+with per-segment threshold policies, label-free production monitoring, a membership-inference privacy audit,
+LLM-written case notes gated by an automated faithfulness check that is itself red-teamed and injection-tested,
+a champion/challenger release gate, a generated model card, a Streamlit demo and a FastAPI service with
+Dockerfile. CI on GitHub Actions.

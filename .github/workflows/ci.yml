@@ -31,7 +31,10 @@ jobs:
           uv run fraud-calibrate
           uv run fraud-drift
           uv run fraud-explain --global
+          uv run fraud-ood --trees 50
+          uv run fraud-counterfactual --max-rows 20
           uv run fraud-model-card
+          uv run fraud-report
       - name: Upload reports
         uses: actions/upload-artifact@v4
         with:
@@ -40,3 +43,4 @@ jobs:
             reports/*.md
             reports/figures/*.png
             MODEL_CARD.md
+            REPORT.md

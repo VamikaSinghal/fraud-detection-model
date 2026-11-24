@@ -60,6 +60,8 @@ Account-history features are computed from strictly earlier transactions only (`
 
 Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; see `reports/robustness.md` for its false-positive cost.
 
+- Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.291 for the hardened model. Most common edit: `newbalanceDest`.
+
 ## Calibration and human review
 
 - Brier 0.00097 -> 0.00034, ECE 0.0019 -> 0.0002 after isotonic calibration.
@@ -71,6 +73,13 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 - Bootstrap ensemble (5 members): PR-AUC 0.8887 -> 0.8891. Members disagree 80x more on combined-attack frauds than on legitimate traffic (33% vs 0.3% with std > 0.1), so disagreement doubles as an evasion signal.
 
 - Threshold policy (segment `type`): capping each segment's FPR at the overall rate moves disparity 4.19 -> 2.84, recall 0.914 -> 0.810, cost 89 -> 124. Not applied by default; see `reports/threshold_policy.md`.
+
+## Inputs the model has never seen
+
+- Out-of-distribution detector (isolation forest + per-feature training envelope) flags 0.88% of test traffic and routes it to review regardless of score.
+- Shifts it catches: currency_x100, far_future, combined_attack. Shifts it mostly misses: payment_to_customer, corrupted_balances.
+- Attack-detection ROC-AUC: OOD score 0.820, ensemble disagreement 0.987.
+- Fraud rate among flagged rows 4.77% vs 0.09% in-distribution.
 
 ## Temporal validity and drift
 
@@ -91,16 +100,24 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 Flagged segments: type, amount_band, origin_balance, destination, hour_band. These groups receive disproportionately many false positives; review the threshold or features before deployment.
  PaySim has no demographic fields, so this is an operational audit, not a protected-class one.
 
+## Privacy of the training data
+
+- Membership inference (loss-threshold attack), AUC for identifying training frauds: `logistic_regression` 0.482, `random_forest` 0.751, `hist_gradient_boosting` 0.538 (0.5 = no leakage).
+- `random_forest` memorises its training frauds most; larger random-forest leaves lower the attack AUC to 0.627 at test PR-AUC 0.7273 (`reports/privacy.md`).
+- The served model should not be exposed to unlimited untrusted queries; the API supports keys and logs no identifiers.
+
 ## Explainability
 
 - Global: SHAP mean |contribution| and summary plots (`reports/figures/shap_*.png`).
 - Local: `fraud-explain` returns the top signed log-odds contributions per transaction.
 - Analyst notes: `fraud-narrate` writes case notes from those reasons; LLM-written notes are checked against the facts and discarded if they cite numbers or signals that are not in the evidence.
+- Recourse: `fraud-counterfactual` finds the smallest consistent edit that would have passed a flagged transaction (`reports/counterfactual.md`).
 
 ## Are the safety mechanisms themselves tested?
 
 - Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones.
 - Explanation deletion test: replacing the top-5 attributed features with legitimate-traffic medians drops fraud log-odds 2.1x more than replacing 5 random features.
+- Prompt injection: 6 payloads planted in the identifier fields reached the LLM's facts 0 times (allow-listed numeric facts only); had a writer complied, the gate rejects flipped action 100%, cited approval 100%, echoed payload 100%; a payload in `type` is stopped by the schema gate.
 
 ## Limitations and ethical considerations
 
@@ -115,3 +132,4 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 
 - Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.
 - Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.
+- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))).

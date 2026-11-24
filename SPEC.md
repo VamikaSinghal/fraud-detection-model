@@ -170,6 +170,11 @@ deployed classifier and answers each with code, a report, and a test.
 | Are the hyperparameters defensible? | `tune.py` | seeded random search on validation, every trial reported, `reports/tuning.md` |
 | Can a reviewer read it in one sitting? | `report.py` | executive summary computed from artifacts + all reports, `REPORT.md` |
 | What was trained, when, on what? | `runlog.py` | append-only JSONL run log with git sha and metrics |
+| Has it seen inputs like this before? | `ood.py` | isolation forest + per-feature envelope attached to the model; OOD forces review; shift catalogue, `reports/ood.md` |
+| What is the smallest change that flips the decision? | `counterfactual.py` | consistent-books counterfactual search; recourse for false positives, fragility of detected frauds, `reports/counterfactual.md` |
+| Does it leak its training data? | `privacy.py` | loss-threshold membership inference per model and class; leaf-size privacy/utility sweep, `reports/privacy.md` |
+| May a retrain replace the champion? | `release.py` | gate on feature contract, PR-AUC, recall, attack recall, ECE, disparity; promote/hold with rollback, `reports/release.md` |
+| Can text in the input steer the LLM? | `safety_evals.py` (section 3) | injection payloads in identifier fields: isolation, containment, schema rejection |
 
 Design rules for this layer:
 - Every safety behaviour is measured, not asserted: each module writes a markdown report with numbers.

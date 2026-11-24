@@ -350,7 +350,7 @@ def test_counterfactual_search_flips_detected_frauds(trained_workspace, monkeypa
     b = _load_best()
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")
     frauds = test[test[config.TARGET] == 1].head(5)
-    out = counterfactual.search(b, frauds, b["threshold"], max_steps=2, grid=8)
+    out = counterfactual.search(b, frauds, b.get("threshold", 0.5), max_steps=2, grid=8)
     for edits in out["edits"]:
         for e in edits:
             assert e["field"] in counterfactual.MUTABLE and e["to"] >= 0
@@ -399,7 +399,10 @@ def test_release_gate_compares_and_promotes(trained_workspace, monkeypatch):
 
     monkeypatch.setattr(release, "RELEASE_PATH", trained_workspace[0] / "release.md")
     hardened = config.MODELS_DIR / "hardened.joblib"
-    assert hardened.exists()  # written by the adversarial test earlier in this module
+    if not hardened.exists():  # normally written by the adversarial test earlier in this module
+        monkeypatch.setattr(adversarial, "ROBUSTNESS_PATH", trained_workspace[0] / "robustness.md")
+        monkeypatch.setattr(sys, "argv", ["attack", "--harden"])
+        adversarial.main()
     monkeypatch.setattr(sys, "argv", ["release", str(hardened)])
     release.main()
     res = json.loads((config.MODELS_DIR / "release.json").read_text())
@@ -420,3 +423,26 @@ def test_release_gate_compares_and_promotes(trained_workspace, monkeypatch):
     new = joblib.load(champ)
     assert new["promoted_from"] == str(chal) and all(k in new for k in b if k in release.CARRY_OVER)
     assert any(r.get("kind") == "promotion" for r in __import__("fraud_detection.runlog", fromlist=["load"]).load())
+
+
+def test_prompt_injection_is_isolated_and_contained(trained_workspace):
+    from fraud_detection import safety_evals
+
+    b = _load_best()
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
+    from fraud_detection.predict import score
+
+    flagged = test[score(test, b)["is_fraud_pred"] == 1].head(4)
+    assert len(flagged) >= 2
+    res = safety_evals.injection_test(b, flagged)
+    ids = res[res.field != "type"]
+    assert len(ids) == 2 * len(safety_evals.PAYLOADS)
+    assert ids.reached_prompt.sum() == 0  # identifiers never enter the facts
+    assert (ids.rejected_flipped_action == 1).all() and (ids.rejected_echoed_payload == 1).all()
+    assert (ids.rejected_cited_approval == 1).all()
+    assert res[res.field == "type"].schema_rejected.all()
+    # the meta-text check does not fire on the faithful corpus
+    cases = narrate.narrate(flagged, b)
+    for c in cases:
+        for _, n in safety_evals.faithful_variants(c["facts"]):
+            assert not narrate.faithfulness_check(n, c["facts"])

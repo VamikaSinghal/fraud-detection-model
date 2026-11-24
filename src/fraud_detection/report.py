@@ -8,8 +8,8 @@ from datetime import date
 from fraud_detection import config
 
 REPORT_PATH = config.ROOT / "REPORT.md"
-ORDER = ["results", "tuning", "ablation", "experiments", "robustness", "uncertainty", "calibration", "conformal",
-         "drift", "fairness", "threshold_policy", "safety_evals"]
+ORDER = ["results", "tuning", "ablation", "experiments", "robustness", "counterfactual", "uncertainty", "ood",
+         "calibration", "conformal", "drift", "fairness", "threshold_policy", "privacy", "safety_evals", "release"]
 
 
 def _load(name):
@@ -54,12 +54,28 @@ def executive_summary() -> list[str]:
         out.append(line + ".")
     else:
         missing.append("attack")
+    cf = _load("counterfactual.json")
+    if cf and cf["summary"].get("detected frauds/baseline"):
+        tp = cf["summary"]["detected frauds/baseline"]; hd = cf["summary"].get("detected frauds/hardened")
+        out.append(f"**Fragility.** {tp['fragile_share']:.0%} of detected frauds can be hidden with consistent edits "
+                   f"under {cf['fragile_line']:.0%} relative change (median distance "
+                   f"{tp['median_distance'] if tp['median_distance'] is not None else float('nan'):.3f}"
+                   + (f" -> {hd['median_distance']:.3f} after hardening" if hd and hd.get("median_distance") else "")
+                   + ").")
     unc = _load("uncertainty.json")
     if unc:
         d = {r["group"]: r for r in unc["disagreement"]}
         out.append(f"**Uncertainty.** A {unc['k']}-member bootstrap ensemble disagrees "
                    f"{d['combined']['mean_std'] / max(d['legit']['mean_std'], 1e-9):.0f}x more on combined-attack "
                    f"frauds than on legitimate traffic (PR-AUC {unc['ensemble_pr_auc']:.3f} as an ensemble).")
+    ood = _load("ood.json")
+    if ood:
+        rates = {r["group"]: r for r in ood["rates"]}
+        caught = [g for g, r in rates.items() if g not in ("test legit", "test fraud")
+                  and r["flag_rate"] >= 5 * max(rates["test legit"]["flag_rate"], 1e-4)]
+        missed = [g for g in rates if g not in caught and g not in ("test legit", "test fraud")]
+        out.append(f"**Novelty.** The OOD detector flags {ood['test_flag_rate']:.2%} of test traffic for review; "
+                   f"it catches {', '.join(caught) or 'no shift'} and misses {', '.join(missed) or 'nothing'}.")
     cal = _load("calibration.json")
     if cal:
         out.append(f"**Calibration.** ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f}; a review band of "
@@ -86,12 +102,27 @@ def executive_summary() -> list[str]:
         out.append(f"**Thresholds.** Capping per-segment FPR moves disparity {r['global']['disparity_ratio']:.2f} -> "
                    f"{r['capped_fpr']['disparity_ratio']:.2f} at cost {r['global']['test_cost']:.0f} -> "
                    f"{r['capped_fpr']['test_cost']:.0f}; not applied by default.")
+    priv = _load("privacy.json")
+    if priv and priv["models"]:
+        worst = max(priv["models"], key=lambda r: r["auc_fraud"])
+        served = next((r for r in priv["models"] if val and r["model"] == val["best"]), None)
+        out.append(f"**Privacy.** Membership inference identifies training frauds with AUC {worst['auc_fraud']:.3f} "
+                   f"for `{worst['model']}` (0.5 = none)"
+                   + (f"; the served `{served['model']}` scores {served['auc_fraud']:.3f}"
+                      if served and served is not worst else "") + ".")
+    rel = _load("release.json")
+    if rel:
+        out.append(f"**Release gate.** `{rel['challenger_path']}` vs champion: **{rel['verdict']}**"
+                   + (" (" + "; ".join(r.split(" (rule")[0] for r in rel["reasons"]) + ")" if rel["reasons"] else "")
+                   + ".")
     ev = _load("safety_evals.json")
     if ev:
         d5 = ev["deletion"][-1]
         out.append(f"**Safety mechanisms.** The narrative faithfulness gate catches {ev['gate_catch_rate']:.0%} of "
                    f"fabricated case notes and rejects {ev['gate_false_rejection']:.0%} of faithful ones; the "
-                   f"explanation deletion test gives a top-{d5['k']} vs random ratio of {d5['ratio']:.1f}.")
+                   f"explanation deletion test gives a top-{d5['k']} vs random ratio of {d5['ratio']:.1f}"
+                   + (f"; {ev['injection']['reached_prompt']} of {ev['injection']['payloads']} injection payloads "
+                      "reach the LLM." if ev.get("injection") else "."))
     if missing:
         out.append("_Not run: " + ", ".join(f"`make {m}`" for m in missing) + "._")
     return out

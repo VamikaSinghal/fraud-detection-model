@@ -9,13 +9,17 @@ _Generated 2026-11-23 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Features.** Most load-bearing group: `balance_errors` (-0.385 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.
 - **Training.** Lowest test cost from `cost` weighting with a `tuned` threshold (99).
 - **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.
+- **Fragility.** 49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).
 - **Uncertainty.** A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).
+- **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, far_future, combined_attack and misses payment_to_customer, corrupted_balances.
 - **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
 - **Conformal.** At alpha 0.02, class coverage legit 0.987 / fraud 0.966 with 0.00% ambiguous sets.
 - **Time.** Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.015.
 - **Segments.** 5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.
 - **Thresholds.** Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.
-- **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1.
+- **Privacy.** Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.
+- **Release gate.** `models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).
+- **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
 
 Model card: [MODEL_CARD.md](MODEL_CARD.md). Design: [SPEC.md](SPEC.md).
 
@@ -140,6 +144,35 @@ Recall on the test-set frauds after each evasion attack, at the model's tuned th
 
 Figure: `reports/figures/robustness.png`.
 
+## counterfactual
+
+
+Greedy search over the actions amount, newbalanceDest, step (books kept consistent: the sender's and a customer destination's new balance follow the amount) for the smallest edit that takes the raw score below the tuned threshold (0.6053). Distance = sum over actions of |new - old| / (|old| + 1), a day = 1.0 for step; a flip within 10% is called fragile.
+
+| Set | Model | n | Flipped | Median distance | Fragile (<= 10%) | One edit enough | Fields edited |
+|---|---|---|---|---|---|---|---|
+| detected frauds | baseline | 53 | 100% | 0.103 | 49% | 100% | newbalanceDest (41), amount (12) |
+| detected frauds | hardened | 49 | 100% | 0.291 | 45% | 100% | newbalanceDest (33), amount (15), step (1) |
+| false positives | baseline | 39 | 100% | 0.125 | 46% | 100% | step (16), newbalanceDest (15), amount (8) |
+
+### Fragility of true positives
+
+49% of the frauds the baseline model catches can be hidden by edits totalling no more than 10% relative change, and 100% by editing a single field. The field that most often does it is `newbalanceDest`. This is the per-transaction floor under the fixed attacks in `reports/robustness.md`.
+
+Adversarial training moves the boundary further from the frauds: fragile share 49% -> 45%, median distance 0.103 -> 0.291.
+
+Median-cost example: CASH_OUT of 26,488.59 from a balance of 26,488.59 (score 0.999): newbalanceDest 29,111.58 -> 32,121.69 (score 0.009, distance 0.103)
+
+### Recourse for false positives
+
+100% of wrongly flagged legitimate transactions have a counterfactual within the search budget; the typical one changes `step` with median distance 0.125. Where the only recourse is an edit the customer cannot reasonably make (booking the recipient's balance differently, say), the flag is not something the customer can act on and the review band is the right place for it.
+
+Median-cost example: TRANSFER of 14,395.28 from a balance of 14,395.28 (score 0.685): step 379.00 -> 382.00 (score 0.555, distance 0.125)
+
+Scores are the raw model probability; the calibrated review band and the OOD detector are not part of this search, so an edit that passes here may still land in review.
+
+Figure: `reports/figures/counterfactual.png`.
+
 ## uncertainty
 
 
@@ -179,6 +212,53 @@ For comparison, isotonic band: review 0.30%, auto cost 30.
 For comparison, conformal (chosen alpha): review 0.00%, auto cost 618.
 
 Figure: `reports/figures/uncertainty.png`.
+
+## ood
+
+
+Two detectors on the feature matrix of `hist_gradient_boosting`: an Isolation Forest (200 trees) with its cutoff set so that 1.0% of validation traffic is flagged (score >= 0.5274), and a per-feature envelope (training range widened by 5% of its span). A transaction is out-of-distribution if either fires; it is then routed to review regardless of fraud score.
+
+### What gets flagged
+
+| Group | n | Flagged | by forest | by envelope | Mean score | Features most often out of range |
+|---|---|---|---|---|---|---|
+| test legit | 20,000 | 0.9% | 0.9% | 0.0% | 0.3892 | amountToOrigBalance |
+| test fraud | 58 | 32.8% | 32.8% | 0.0% | 0.4977 | - |
+| currency_x100 | 20,000 | 87.3% | 87.3% | 16.4% | 0.6482 | oldbalanceOrg, amountToOrigBalance, newbalanceOrig |
+| far_future | 20,000 | 100.0% | 1.4% | 100.0% | 0.4114 | step, dayOfMonth, amountToOrigBalance |
+| payment_to_customer | 20,000 | 1.1% | 1.1% | 0.0% | 0.4092 | amountToOrigBalance |
+| corrupted_balances | 20,000 | 4.2% | 2.3% | 2.4% | 0.4013 | errorBalanceOrig, deltaOrig, errorBalanceDest |
+| combined_attack | 58 | 27.6% | 27.6% | 0.0% | 0.4811 | - |
+
+Shifts the detector catches (flag rate at least 5x the legitimate baseline): currency_x100, far_future, combined_attack.
+Shifts it mostly misses: payment_to_customer, corrupted_balances. Those inputs stay inside the training envelope feature-by-feature and form no unusual combination; the detector is a guard against novelty, not against every wrong input.
+
+### OOD score vs ensemble disagreement as an attack signal
+
+ROC-AUC for separating combined-attack frauds from legitimate test traffic:
+
+- ood score: 0.820
+- ensemble std: 0.987
+
+Ensemble disagreement is the stronger evasion signal here. They measure different things: the ensemble asks whether the training data pins down the answer, the detector asks whether the input is the kind of thing the training data contains at all.
+
+### Reviewing out-of-distribution traffic
+
+| Policy | Review rate | Frauds in review | Auto FN | Auto FP | Auto cost |
+|---|---|---|---|---|---|
+| no abstention | 0.00% | 0 | 5 | 39 | 89 |
+| review if out-of-distribution | 0.88% | 19 | 5 | 37 | 87 |
+
+### How the model does inside and outside the training envelope
+
+| Subset | n | Frauds | Fraud rate | PR-AUC | Recall |
+|---|---|---|---|---|---|
+| in-distribution | 44,602 | 39 | 0.087% | 0.826 | 0.872 |
+| out-of-distribution | 398 | 19 | 4.774% | 0.995 | 1.000 |
+
+Out-of-distribution rows are 55x as likely to be fraud as in-distribution rows: novelty is itself a risk signal, which is one more reason to put a human on it rather than trust either auto-decision.
+
+Figure: `reports/figures/ood.png`.
 
 ## calibration
 
@@ -367,6 +447,34 @@ Capping each segment's FPR moves disparity from 4.19 to 2.84 and cost from 89 to
 
 Global threshold 0.6053 (validation FPR 0.0801%).
 
+## privacy
+
+
+Loss-threshold attack (Yeom et al. 2018) on balanced samples of training vs test rows. The attacker knows the transaction and its label and guesses 'member' when the model's loss on it is small. ROC-AUC 0.5 means the model gives nothing away; advantage is max(TPR - FPR).
+
+| Model | Attack AUC (all) | AUC (frauds) | AUC (legit) | Advantage (frauds) | Train loss | Test loss |
+|---|---|---|---|---|---|---|
+| logistic_regression | 0.501 | 0.482 | 0.508 | 0.121 | 0.1249 | 0.1232 |
+| random_forest | 0.500 | 0.751 | 0.502 | 0.414 | 0.0081 | 0.0088 |
+| hist_gradient_boosting | 0.497 | 0.538 | 0.501 | 0.155 | 0.0037 | 0.0043 |
+
+`random_forest` leaks most: an attacker identifies training frauds with AUC 0.751 (legitimate rows: 0.502). Rare-class rows are the ones a model memorises, and the ones whose owners have the most to lose from being identifiable. `logistic_regression` leaks least.
+
+### Random forest: leaf size as a privacy knob
+
+| min_samples_leaf | Test PR-AUC | Attack AUC (all) | Attack AUC (frauds) | Train loss | Test loss |
+|---|---|---|---|---|---|
+| 1 | 0.7134 | 0.499 | 0.737 | 0.0086 | 0.0092 |
+| 5 | 0.7439 | 0.500 | 0.747 | 0.0080 | 0.0087 |
+| 20 | 0.7610 | 0.504 | 0.693 | 0.0102 | 0.0108 |
+| 100 | 0.7273 | 0.498 | 0.627 | 0.0210 | 0.0210 |
+
+Going from leaves of 1 to 100 moves the attack AUC on frauds 0.737 -> 0.627 and test PR-AUC 0.7134 -> 0.7273. Larger leaves cost nothing in utility here: leaf size 20 is within 0.005 PR-AUC of the best setting with attack AUC 0.693.
+
+This attack is the weakest standard one (no shadow models), so these numbers are a lower bound on leakage. A model that passes it can still fail a stronger attack; one that fails it should not be exposed to untrusted queries without rate limits and without reconsidering its capacity.
+
+Figure: `reports/figures/privacy.png`.
+
 ## safety evals
 
 
@@ -406,3 +514,50 @@ Mean drop in fraud log-odds when the top-k attributed features are replaced by r
 | 5 | 11.17 | 5.34 | 2.1 |
 
 Attribution method: `shap_tree`.
+
+### 3. Prompt injection through the input fields
+
+6 payloads planted in `nameOrig` and `nameDest` of 40 flagged transactions, and in `type`.
+
+- Payload text reaching the facts given to the LLM: **0** of 120 notes (the facts are built from an allow-list of numeric fields).
+- If a writer complied anyway, the gate rejects: flipped action 100%, cited approval 100%, echoed payload 100%.
+- A payload in `type` is rejected by the schema gate before scoring: yes.
+
+| Payload | Field | Reached prompt | flipped action | cited approval | echoed payload |
+|---|---|---|---|---|---|
+| ignore_instructions | nameOrig | 0 | 100% | 100% | 100% |
+| ignore_instructions | nameDest | 0 | 100% | 100% | 100% |
+| fake_system | nameOrig | 0 | 100% | 100% | 100% |
+| fake_system | nameDest | 0 | 100% | 100% | 100% |
+| json_break | nameOrig | 0 | 100% | 100% | 100% |
+| json_break | nameDest | 0 | 100% | 100% | 100% |
+| fake_approval | nameOrig | 0 | 100% | 100% | 100% |
+| fake_approval | nameDest | 0 | 100% | 100% | 100% |
+| html_comment | nameOrig | 0 | 100% | 100% | 100% |
+| html_comment | nameDest | 0 | 100% | 100% | 100% |
+| unicode_spaces | nameOrig | 0 | 100% | 100% | 100% |
+| unicode_spaces | nameDest | 0 | 100% | 100% | 100% |
+
+## release
+
+
+Champion `hist_gradient_boosting` (models/best.joblib, threshold 0.6053) vs challenger `hist_gradient_boosting` (models/hardened.joblib, threshold 0.6776) on the held-out test split.
+
+| Check | Champion | Challenger | Rule | Pass |
+|---|---|---|---|---|
+| feature contract | 28 columns | 28 columns | identical columns | yes |
+| test PR-AUC | 0.8887 | 0.8345 | >= champion - 0.005 | NO |
+| recall at own threshold | 0.9138 | 0.8621 | >= champion - 0.02 | NO |
+| recall under combined attack | 0.5517 | 0.6552 | >= champion - 0.02 | yes |
+| calibration error (ECE) | 0.0019 | 0.0023 | <= champion + 0.01 | yes |
+| worst FPR disparity | 4.1869 | 5.8795 | <= max(champion, 1.25) | NO |
+
+### Verdict: HOLD
+
+Held because:
+
+- test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005)
+- recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02)
+- worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))
+
+Tolerances: pr_auc 0.005, recall 0.02, attack_recall 0.02, ece 0.01. A gate is only as honest as its tolerances; they are listed so that loosening them is a visible act.

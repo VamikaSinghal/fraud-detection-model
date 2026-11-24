@@ -98,6 +98,14 @@ def main():
         {"fraud": st.error, "review": st.warning, "legit": st.success}[str(decision)](
             {"fraud": "Auto-block band.", "review": "Uncertain: routed to a human reviewer.",
              "legit": "Auto-allow band."}[str(decision)])
+        if "is_ood" in s:
+            if bool(s["is_ood"]):
+                st.warning(f"Out of distribution (novelty score {s['ood_score']:.3f} >= cutoff "
+                           f"{bundle['ood']['cutoff']:.3f}): the model has not seen inputs like this, so the decision "
+                           "is forced to review whatever the score says.")
+            else:
+                st.caption(f"In distribution (novelty score {s['ood_score']:.3f}, "
+                           f"cutoff {bundle['ood']['cutoff']:.3f}).")
 
         left, right = st.columns([1, 1])
         with left:

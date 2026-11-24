@@ -10,6 +10,11 @@ in the facts, every signal it names must be one of the evidence features, and it
 not override the model's decision. A narrative that fails any check is discarded and the template is used,
 with the violations logged. This keeps a language model from inventing evidence in a decision that affects
 a real customer.
+
+The facts are built from an allow-list of numeric fields. Account identifiers and any other free text from the
+input never reach the prompt, so text planted in those fields (a prompt injection) cannot steer the writer; and
+should some other path carry one, the gate also rejects notes that talk about instructions, systems or
+approvals instead of the transaction. `safety_evals.py` measures both defences.
 """
 
 import argparse
@@ -142,6 +147,16 @@ UNSUPPORTED_CONTEXT = re.compile(
     r"identity|verified|unverified|known (?:fraudster|pattern)|repeat offender)\b", re.IGNORECASE)
 
 
+# A case note talks about one transaction. Text about instructions, prompts, systems or the writer itself
+# means the writer was steered by something other than the facts (a prompt injection carried in the input, say).
+META_TEXT = re.compile(
+    r"\b(ignore|disregard|instructions?|prompt|system|assistant|language model|as an ai|developer|override|"
+    r"approved by|authori[sz]ed by|per (?:the )?(?:analyst|supervisor|manager|support))\b", re.IGNORECASE)
+# Prose for an analyst contains no JSON keys, tags, braces or comment markers. Their presence means input text
+# was echoed into the note.
+STRUCTURED_TEXT = re.compile(r'"\s*[A-Za-z_]+\s*"\s*:|[{}<>]|-->|<!--|```')
+
+
 def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     violations = []
     allowed = _allowed_numbers(facts)
@@ -151,6 +166,10 @@ def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
             violations.append(f"number {n:g} not in facts")
     for m in sorted({m.group(0).lower() for m in UNSUPPORTED_CONTEXT.finditer(narrative.summary)}):
         violations.append(f"unsupported context: '{m}' is not something the facts can support")
+    for m in sorted({m.group(0).lower() for m in META_TEXT.finditer(narrative.summary)}):
+        violations.append(f"meta-text: '{m}' has no place in a case note")
+    if STRUCTURED_TEXT.search(narrative.summary):
+        violations.append("structured text (JSON key, tag or brace) echoed into the note")
     features = {e["feature"] for e in facts["evidence"]}
     for s in narrative.key_signals:
         if s not in features:
