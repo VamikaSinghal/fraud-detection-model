@@ -56,7 +56,11 @@ def build_reference(bundle: dict, X: pd.DataFrame, n_quantiles: int = 10) -> dic
 
 
 def check_batch(bundle: dict, df: pd.DataFrame, ref: dict) -> dict:
-    X = _features(bundle, df)
+    return check_features(bundle, _features(bundle, df), ref)
+
+
+def check_features(bundle: dict, X: pd.DataFrame, ref: dict) -> dict:
+    """Same check on an already-engineered feature matrix (what the API logs)."""
     p = bundle["model"].predict_proba(X)[:, 1]
     thr = ref["threshold"]
     n, alert_rate = len(p), float((p >= thr).mean())
