@@ -463,3 +463,88 @@ def test_replay_detects_population_shift(trained_workspace, monkeypatch):
     ev = pd.DataFrame(res["days"]["evasion"])
     assert len(ev) == len(days) and {"recall", "backlog", "score_psi"} <= set(ev.columns)
     assert (trained_workspace[0] / "replay.md").exists()
+
+
+def test_feedback_loop_policies(trained_workspace, monkeypatch):
+    from fraud_detection import feedback
+
+    monkeypatch.setattr(feedback, "FEEDBACK_PATH", trained_workspace[0] / "feedback.md")
+    monkeypatch.setattr(sys, "argv", ["feedback", "--rounds", "2", "--audit-rate", "0.1"])
+    feedback.main()
+    res = json.loads((config.MODELS_DIR / "feedback.json").read_text())
+    df = pd.DataFrame(res["rows"])
+    assert set(df.policy) == set(feedback.POLICIES) and df["round"].max() == 2
+    final = df[df["round"] == 2].set_index("policy")
+    # the oracle sees every fraud; the selective policies see at most as many
+    assert final.loc["oracle", "pool_frauds"] >= final.loc["flagged_only", "pool_frauds"]
+    assert final.loc["flagged_plus_audit", "pool_rows"] >= final.loc["flagged_only", "pool_rows"]
+    assert final.loc["implicit_negative", "pool_rows"] == final.loc["oracle", "pool_rows"]
+    assert {"novel_recall", "pr_auc"} <= set(df.columns)
+    # the novel-pattern injector keeps the row count and only touches frauds
+    train = pd.read_parquet(config.PROCESSED_DIR / "train.parquet").head(400)
+    out = feedback.with_novel_pattern(train, 1.0, np.random.default_rng(0))
+    assert len(out) == len(train)
+    legit = train[config.TARGET] == 0
+    assert out.loc[legit, "amount"].equals(train.loc[legit, "amount"])
+    fr = train[config.TARGET] == 1
+    if fr.any():
+        assert not out.loc[fr, "newbalanceDest"].equals(train.loc[fr, "newbalanceDest"])
+    # the labelling helper by hand
+    X = pd.DataFrame({"a": range(6)}); y = pd.Series([1, 0, 1, 0, 1, 0]); flagged = np.array([1, 0, 0, 0, 0, 0], bool)
+    _, y_imp = feedback.label("implicit_negative", X, y, flagged, np.random.default_rng(0), 0.0)
+    assert y_imp.tolist() == [1, 0, 0, 0, 0, 0]
+    Xf, yf = feedback.label("flagged_only", X, y, flagged, np.random.default_rng(0), 0.0)
+    assert len(Xf) == 1 and yf.tolist() == [1]
+    assert (trained_workspace[0] / "feedback.md").exists()
+
+
+def test_poisoning_lowers_target_recall_and_sanitiser_removes_poison(trained_workspace, monkeypatch):
+    from fraud_detection import poison
+
+    monkeypatch.setattr(poison, "POISON_PATH", trained_workspace[0] / "poison.md")
+    monkeypatch.setattr(sys, "argv", ["poison", "--doses", "0", "0.005"])
+    poison.main()
+    res = json.loads((config.MODELS_DIR / "poison.json").read_text())
+    df = pd.DataFrame(res["rows"])
+    clean = df[(df.dose == 0) & (df.defence == "none")].iloc[0]
+    dosed = df[(df.dose == 0.005) & (df.defence == "none")].iloc[0]
+    san = df[(df.dose == 0.005) & (df.defence == "sanitised")].iloc[0]
+    assert dosed.poison_rows > 0 and dosed.recall_target <= clean.recall_target + 1e-9
+    assert 0 <= san.poison_removed <= dosed.poison_rows and san.genuine_removed >= 0
+    # the sanitiser by hand: a few flipped labels in otherwise separable data are the rows it removes
+    rng = np.random.default_rng(0)
+    Xs = pd.DataFrame({"a": np.r_[rng.normal(-3, 0.3, 300), rng.normal(3, 0.3, 300)], "b": rng.normal(0, 1, 600)})
+    ys = pd.Series(np.r_[np.zeros(300, int), np.ones(300, int)])
+    flipped = np.array([5, 17, 42, 310, 333])
+    ys.iloc[flipped] = 1 - ys.iloc[flipped]
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    keep = poison.sanitise(HistGradientBoostingClassifier(max_iter=50, min_samples_leaf=5, random_state=0),
+                           "hist_gradient_boosting", Xs, ys, Xs, ys)
+    assert not keep[flipped].any() and keep.sum() >= 590
+    # crafted poison is labelled legitimate and matches the target type
+    X_tr, y_tr = load_split_cols(config)
+    px, py = poison.craft_poison(X_tr, y_tr, 5, np.random.default_rng(0))
+    assert (py == 0).all() and (px[f"type_{poison.TARGET_TYPE}"] == 1).all()
+    assert (trained_workspace[0] / "poison.md").exists()
+
+
+def load_split_cols(cfg):
+    from fraud_detection.train import load_split
+
+    b = _load_best()
+    X, y = load_split("train")
+    return X.reindex(columns=b["columns"], fill_value=0).reset_index(drop=True), y.reset_index(drop=True)
+
+
+def test_datasheet_is_computed_from_the_data(trained_workspace, monkeypatch):
+    from fraud_detection import datasheet
+
+    monkeypatch.setattr(datasheet, "DATASHEET_PATH", trained_workspace[0] / "DATASHEET.md")
+    monkeypatch.setattr(sys, "argv", ["datasheet", "--input", str(trained_workspace[1])])
+    datasheet.main()
+    text = (trained_workspace[0] / "DATASHEET.md").read_text()
+    comp = json.loads((config.MODELS_DIR / "datasheet.json").read_text())["composition"]
+    assert comp["rows"] == 6000 and abs(comp["fraud_rate"] - 0.02) < 1e-9
+    assert set(comp["fraud_types"]) <= {"TRANSFER", "CASH_OUT"}
+    assert "## Composition" in text and f"{comp['rows']:,} transactions" in text and "| train |" in text

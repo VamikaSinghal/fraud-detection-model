@@ -67,6 +67,9 @@ fraud-counterfactual = "fraud_detection.counterfactual:main"
 fraud-privacy = "fraud_detection.privacy:main"
 fraud-release = "fraud_detection.release:main"
 fraud-replay = "fraud_detection.replay:main"
+fraud-feedback = "fraud_detection.feedback:main"
+fraud-poison = "fraud_detection.poison:main"
+fraud-datasheet = "fraud_detection.datasheet:main"
 
 [build-system]
 requires = ["hatchling"]
