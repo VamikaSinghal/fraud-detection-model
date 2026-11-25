@@ -1,4 +1,4 @@
-.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds tune validate runs ood counterfactual privacy release narrate model-card report trust serve demo docker test lint all
+.PHONY: setup data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds tune validate runs ood counterfactual privacy release replay narrate model-card report trust serve demo docker test lint all
 
 setup:
 	uv venv --python 3.11
@@ -59,6 +59,9 @@ counterfactual:
 privacy:
 	uv run fraud-privacy $(PRIVACY_ARGS)
 
+replay:
+	uv run fraud-replay
+
 release:
 	uv run fraud-release $(or $(CHALLENGER),models/hardened.joblib) $(if $(PROMOTE),--promote,)
 
@@ -86,7 +89,7 @@ model-card:
 report:
 	uv run fraud-report
 
-trust: attack calibrate drift explain fairness conformal safety-evals uncertainty ood counterfactual privacy thresholds model-card report
+trust: attack calibrate drift explain fairness conformal safety-evals uncertainty ood counterfactual privacy replay thresholds model-card report
 
 serve:
 	uv run uvicorn fraud_detection.api:app --reload --port 8000

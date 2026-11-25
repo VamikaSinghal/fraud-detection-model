@@ -446,3 +446,20 @@ def test_prompt_injection_is_isolated_and_contained(trained_workspace):
     for c in cases:
         for _, n in safety_evals.faithful_variants(c["facts"]):
             assert not narrate.faithfulness_check(n, c["facts"])
+
+
+def test_replay_detects_population_shift(trained_workspace, monkeypatch):
+    from fraud_detection import replay
+
+    monkeypatch.setattr(replay, "REPLAY_PATH", trained_workspace[0] / "replay.md")
+    monkeypatch.setattr(sys, "argv", ["replay", "--label-lag", "2"])
+    replay.main()
+    res = json.loads((config.MODELS_DIR / "replay.json").read_text())
+    pop = res["lags"]["population"]
+    assert pop["monitor alert"] == 0  # a 100x rescale is seen the day it starts
+    days = pd.DataFrame(res["days"]["population"])
+    assert (days.loc[days.shifted, "verdict"] == "alert").all()
+    assert not days.loc[~days.shifted, "shifted"].any() and days.capacity.iloc[0] >= 1
+    ev = pd.DataFrame(res["days"]["evasion"])
+    assert len(ev) == len(days) and {"recall", "backlog", "score_psi"} <= set(ev.columns)
+    assert (trained_workspace[0] / "replay.md").exists()
