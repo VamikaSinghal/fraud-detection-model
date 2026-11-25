@@ -28,6 +28,11 @@ Starting point (round 0): recall 0.845 on original frauds, 0.379 on the evasion 
 | flagged_plus_audit | 2 | 64,503 | 152 | 0.8857 | 0.897 | 0.1090% | 0.690 |
 | flagged_plus_audit | 3 | 65,328 | 183 | 0.8879 | 0.862 | 0.0712% | 0.655 |
 | flagged_plus_audit | 4 | 66,090 | 223 | 0.8674 | 0.828 | 0.0556% | 0.586 |
+| flagged_plus_targeted_audit | 0 | 63,000 | 90 | 0.8043 | 0.845 | 0.0645% | 0.379 |
+| flagged_plus_targeted_audit | 1 | 63,781 | 135 | 0.8528 | 0.828 | 0.0757% | 0.603 |
+| flagged_plus_targeted_audit | 2 | 64,558 | 177 | 0.8593 | 0.862 | 0.0868% | 0.638 |
+| flagged_plus_targeted_audit | 3 | 65,371 | 216 | 0.8641 | 0.879 | 0.0957% | 0.707 |
+| flagged_plus_targeted_audit | 4 | 66,183 | 263 | 0.8791 | 0.879 | 0.0935% | 0.707 |
 
 ## What the loop does
 
@@ -35,9 +40,11 @@ Starting point (round 0): recall 0.845 on original frauds, 0.379 on the evasion 
 - `flagged_only` (labels only for flagged rows): 206 frauds in the pool; evasion-pattern recall 0.38 -> 0.62, original recall 0.862.
 - `implicit_negative` (unflagged rows assumed legitimate): 216 frauds in the pool; evasion-pattern recall 0.38 -> 0.57, original recall 0.862.
 - `flagged_plus_audit` (flagged rows plus a 2% random audit): 223 frauds in the pool; evasion-pattern recall 0.38 -> 0.59, original recall 0.828.
+- `flagged_plus_targeted_audit` (the same audit budget on the highest-scoring unflagged rows): 263 frauds in the pool; evasion-pattern recall 0.38 -> 0.71, original recall 0.879.
 
-With full labels the model learns the new pattern (72%); labelling only what it flags leaves it at 62%, because the frauds it misses never enter the training data as frauds. Assuming unflagged rows are legitimate is worse still (57%): the model is trained to repeat its own misses. The 2% audit recovers 59%; at this rate the audit finds too few of the new frauds to matter, and a larger or targeted audit (by ensemble disagreement, say) is needed.
+With full labels the model learns the new pattern (72%); labelling only what it flags leaves it at 62%, because the frauds it misses never enter the training data as frauds. Assuming unflagged rows are legitimate is worse still (57%): the model is trained to repeat its own misses. The 2% audit recovers 59%; at this rate a random audit finds too few of the new frauds to matter.
+Spending the same budget on the unflagged rows with the highest scores (`flagged_plus_targeted_audit`) gives 71% on the new pattern with 263 frauds in the pool against 223 for the random audit: the model's own near-misses are where the new frauds hide.
 
-The lesson is about the labelling process, not the model: a review queue that only looks at what the model flags is a training set that only contains what the model already knows. Random audits of unflagged traffic are the cheapest fix, and they double as the labelled sample that label-free monitoring cannot provide.
+The lesson is about the labelling process, not the model: a review queue that only looks at what the model flags is a training set that only contains what the model already knows. Auditing unflagged traffic is the fix, and spending that budget on the model's own near-misses buys far more than spending it at random; either way the audited rows double as the labelled sample that label-free monitoring cannot provide.
 
 Figure: `reports/figures/feedback.png`.

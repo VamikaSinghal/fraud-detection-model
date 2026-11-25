@@ -12,7 +12,9 @@ policies supply the labels:
 - oracle: every transaction gets its true label (the upper bound; not available in practice);
 - flagged_only: labels only for rows the current model flags; unflagged rows are left out of training;
 - implicit_negative: flagged rows labelled, unflagged rows assumed legitimate (the common shortcut);
-- flagged_plus_audit: flagged rows labelled, plus a small random audit of unflagged rows, labelled (the fix).
+- flagged_plus_audit: flagged rows labelled, plus a small random audit of unflagged rows, labelled (the fix);
+- flagged_plus_targeted_audit: the same audit budget spent on the unflagged rows the model is least sure about
+  (highest scores below the threshold), which is active learning by another name.
 
 After each round the retrained model is scored on the fixed test split: PR-AUC and recall on the original
 frauds, and recall on the evasion pattern, which is the blind spot the loop should be closing rather than sealing.
@@ -36,7 +38,7 @@ from fraud_detection.features import engineer, to_matrix
 from fraud_detection.train import fit
 
 FEEDBACK_PATH = config.ROOT / "reports" / "feedback.md"
-POLICIES = ("oracle", "flagged_only", "implicit_negative", "flagged_plus_audit")
+POLICIES = ("oracle", "flagged_only", "implicit_negative", "flagged_plus_audit", "flagged_plus_targeted_audit")
 SEED_FRACTION = 0.3
 AUDIT_RATE = 0.02
 NOVEL_SHARE = 0.5  # share of the stream's frauds that use the evasion pattern
@@ -59,8 +61,16 @@ def with_novel_pattern(df: pd.DataFrame, share: float, rng: np.random.Generator)
 
 
 def label(policy: str, chunk_X: pd.DataFrame, chunk_y: pd.Series, flagged: np.ndarray,
-          rng: np.random.Generator, audit_rate: float):
+          rng: np.random.Generator, audit_rate: float, scores: np.ndarray | None = None):
     """Return (X, y) the policy adds to the training pool from this chunk."""
+    if policy == "flagged_plus_targeted_audit":
+        if scores is None:
+            raise ValueError("targeted audit needs the model's scores")
+        budget = int(round(audit_rate * (~flagged).sum()))
+        unflagged = np.where(~flagged)[0]
+        chosen = unflagged[np.argsort(-scores[unflagged])[:budget]]
+        keep = flagged.copy(); keep[chosen] = True
+        return chunk_X[keep], chunk_y[keep]
     if policy == "oracle":
         return chunk_X, chunk_y
     if policy == "flagged_only":
@@ -106,8 +116,9 @@ def simulate(bundle: dict, train: pd.DataFrame, X_val, y_val, test: pd.DataFrame
         m, thr = m0, thr0
         rows.append(_eval(policy, 0, m, thr, X_te, y_te, X_novel, len(X_seed), int(y_seed.sum())))
         for r, (cx, cy) in enumerate(zip(chunk_X, chunk_y, strict=True), start=1):
-            flagged = m.predict_proba(cx)[:, 1] >= thr
-            ax, ay = label(policy, cx, cy, flagged, rng, audit_rate)
+            scores = m.predict_proba(cx)[:, 1]
+            flagged = scores >= thr
+            ax, ay = label(policy, cx, cy, flagged, rng, audit_rate, scores)
             pool_X.append(ax); pool_y.append(ay)
             Xp, yp = pd.concat(pool_X), pd.concat(pool_y)
             m, thr = train_on(Xp, yp)
@@ -156,7 +167,8 @@ def write_report(df: pd.DataFrame, audit_rate: float, novel_share: float, path=N
     L += ["", "## What the loop does", ""]
     for pol, text in (("oracle", "every label"), ("flagged_only", "labels only for flagged rows"),
                       ("implicit_negative", "unflagged rows assumed legitimate"),
-                      ("flagged_plus_audit", f"flagged rows plus a {audit_rate:.0%} random audit")):
+                      ("flagged_plus_audit", f"flagged rows plus a {audit_rate:.0%} random audit"),
+                      ("flagged_plus_targeted_audit", "the same audit budget on the highest-scoring unflagged rows")):
         if pol in final.index:
             f = final.loc[pol]
             L.append(f"- `{pol}` ({text}): {int(f.pool_frauds)} frauds in the pool; evasion-pattern recall "
@@ -175,16 +187,24 @@ def write_report(df: pd.DataFrame, audit_rate: float, novel_share: float, path=N
                      + f"The {audit_rate:.0%} audit recovers {au.novel_recall:.0%}"
                      + (", a real part of the gap at a small labelling cost."
                         if au.novel_recall > fo.novel_recall + 0.05 else
-                        "; at this rate the audit finds too few of the new frauds to matter, and a larger or "
-                        "targeted audit (by ensemble disagreement, say) is needed."))
+                        "; at this rate a random audit finds too few of the new frauds to matter."))
+        if "flagged_plus_targeted_audit" in final.index:
+            ta = final.loc["flagged_plus_targeted_audit"]
+            better = ta.novel_recall > au.novel_recall + 0.05
+            L.append("Spending the same budget on the unflagged rows with the highest scores "
+                     f"(`flagged_plus_targeted_audit`) gives {ta.novel_recall:.0%} on the new pattern with "
+                     f"{int(ta.pool_frauds)} frauds in the pool against {int(au.pool_frauds)} for the random audit"
+                     + (": the model's own near-misses are where the new frauds hide." if better else
+                        "; here it does no better than random: the new frauds score low, not near the line."))
         else:
             L.append(f"On this data the policies end within {abs(gap):.0%} of each other on the evasion pattern: the "
                      "starting model already flags most stream frauds, so the review queue sees nearly all of them. "
                      "The loop bites when the model's recall on new patterns is low; on real data with a live "
                      "adversary that is the normal case.")
     L += ["", "The lesson is about the labelling process, not the model: a review queue that only looks at what the "
-          "model flags is a training set that only contains what the model already knows. Random audits of unflagged "
-          "traffic are the cheapest fix, and they double as the labelled sample that label-free monitoring cannot "
+          "model flags is a training set that only contains what the model already knows. Auditing unflagged traffic "
+          "is the fix, and spending that budget on the model's own near-misses buys far more than spending it at "
+          "random; either way the audited rows double as the labelled sample that label-free monitoring cannot "
           "provide.", "", "Figure: `reports/figures/feedback.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L))
