@@ -33,19 +33,19 @@ Accuracy is reported for completeness only; the base rate makes it uninformative
 
 ## What the features buy (ablation)
 
-Full model test PR-AUC 0.8547. Removing a feature group changes it by:
+Full model test PR-AUC 0.8887. Removing a feature group changes it by:
 
-- `balance_errors`: -0.3850
-- `history`: -0.0770
-- `raw_balances`: -0.0280
-- `destination`: -0.0204
-- `type`: -0.0110
-- `amount`: -0.0052
-- `time`: +0.0034
+- `balance_errors`: -0.4081
+- `raw_balances`: -0.0729
+- `history`: -0.0488
+- `type`: -0.0179
+- `amount`: -0.0045
+- `time`: -0.0023
+- `destination`: +0.0003
 
 Account-history features are computed from strictly earlier transactions only (`sequence.py`); they need a feature store at inference time.
 
-- Training experiments: lowest test cost from `cost` weighting with a `tuned` threshold (99). Learning curve: test PR-AUC 0.334 at 10,500 rows -> 0.855 at 210,000.
+- Training experiments: lowest test cost from `balanced` weighting with a `tuned` threshold (89). Learning curve: test PR-AUC 0.284 at 10,500 rows -> 0.889 at 210,000.
 
 ## Robustness to evasion
 
@@ -70,6 +70,8 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 - Cost-derived threshold on calibrated probability: 0.0909.
 - Review band [0.0091, 0.9000) sends 0.30% of traffic to a human instead of deciding automatically.
 
+- Policy sensitivity: moving the FN:FP cost ratio from 1 to 100 moves recall 0.78 -> 0.95 and the alert rate 0.11% -> 0.36% with no retraining. The review band pays only if analysts decide its cases correctly at least 85% of the time (the model alone: 70%); see `reports/policy.md`.
+
 - Conformal prediction sets (alpha 0.02): test coverage legit 0.9867, fraud 0.966; 0.00% of traffic gets an ambiguous set and goes to review. This is a distribution-free guarantee, independent of calibration.
 
 - Bootstrap ensemble (5 members): PR-AUC 0.8887 -> 0.8891. Members disagree 80x more on combined-attack frauds than on legitimate traffic (33% vs 0.3% with std > 0.1), so disagreement doubles as an evasion signal.
@@ -91,7 +93,7 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 
 - Streaming replay (shift on day 15 of the test period): a population shift is caught by the monitor on day 0 (lag in days). An evasion shift, where only the frauds change, is seen only by ood_rate, review, backlog grows; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).
 
-- Retraining feedback loop (50% of new frauds use the evasion pattern): after 4 rounds, recall on that pattern is 0.72 with full labels, 0.62 when only flagged rows are labelled, 0.59 with a 2% random audit. The review queue must include unflagged traffic or the model never learns what it misses (`reports/feedback.md`).
+- Retraining feedback loop (50% of new frauds use the evasion pattern): after 4 rounds, recall on that pattern is 0.72 with full labels, 0.62 when only flagged rows are labelled, 0.59 with a 2% random audit, 0.71 when that budget goes to the highest-scoring unflagged rows. The review queue must include unflagged traffic or the model never learns what it misses (`reports/feedback.md`).
 
 ## Segment audit (who bears the errors)
 
@@ -119,6 +121,8 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 - Analyst notes: `fraud-narrate` writes case notes from those reasons; LLM-written notes are checked against the facts and discarded if they cite numbers or signals that are not in the evidence.
 - Recourse: `fraud-counterfactual` finds the smallest consistent edit that would have passed a flagged transaction (`reports/counterfactual.md`).
 
+- Stability: under a 1% jitter of the money fields the top reason survives 70% of the time (top-3 overlap 0.69); the baseline and hardened models share the top reason only 18% of the time, so case notes must be regenerated after a promotion (`reports/stability.md`).
+
 ## Are the safety mechanisms themselves tested?
 
 - Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones.
@@ -136,6 +140,7 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 
 ## Maintenance
 
+- Artifact lineage: model fingerprint `32dbb8fc4dbd2364`, data fingerprint `56e4cae20497e1ce`; every artifact postdates the model and data. `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`).
 - Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.
 - Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.
 - Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))).

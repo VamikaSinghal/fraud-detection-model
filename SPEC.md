@@ -175,7 +175,10 @@ deployed classifier and answers each with code, a report, and a test.
 | Does it leak its training data? | `privacy.py` | loss-threshold membership inference per model and class; leaf-size privacy/utility sweep, `reports/privacy.md` |
 | May a retrain replace the champion? | `release.py` | gate on feature contract, PR-AUC, recall, attack recall, ECE, disparity; promote/hold with rollback, `reports/release.md` |
 | How long until a shift is noticed? | `replay.py` | day-by-day replay with population and evasion shifts; detection lag per signal; review backlog, `reports/replay.md` |
-| Does the review queue seal the model's blind spots? | `feedback.py` | selective-labels retraining loop under four labelling policies, `reports/feedback.md` |
+| Does the review queue seal the model's blind spots? | `feedback.py` | selective-labels retraining loop under five labelling policies incl. a targeted audit, `reports/feedback.md` |
+| How much of the operating point is policy? | `policy.py` | cost-ratio sweep; analyst-accuracy break-even for the review band, `reports/policy.md` |
+| Can the reasons be trusted? | `stability.py` | explanation overlap under input jitter and across models, `reports/stability.md` |
+| Do the reports describe this model? | `lineage.py` | model/data fingerprints, stale/missing artifacts, strict mode, `reports/lineage.md` |
 | Can poisoned labels blind it to a pattern? | `poison.py` | label-flip poisoning dose curve, per-pattern vs headline metrics, loss-based sanitisation, `reports/poison.md` |
 | What was it trained on? | `datasheet.py` | `DATASHEET.md` computed from the data (Gebru et al.) |
 | Can text in the input steer the LLM? | `safety_evals.py` (section 3) | injection payloads in identifier fields: isolation, containment, schema rejection |

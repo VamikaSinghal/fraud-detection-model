@@ -6,22 +6,25 @@ _Generated 2026-11-24 by `fraud-report`. Data: synthetic PaySim-shaped data from
 
 - **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.
 - **Tuning.** Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).
-- **Features.** Most load-bearing group: `balance_errors` (-0.385 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.
-- **Training.** Lowest test cost from `cost` weighting with a `tuned` threshold (99).
+- **Features.** Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.
+- **Training.** Lowest test cost from `balanced` weighting with a `tuned` threshold (89).
 - **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.
 - **Fragility.** 49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).
 - **Uncertainty.** A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).
 - **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, far_future, combined_attack and misses payment_to_customer, corrupted_balances.
 - **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
+- **Policy.** The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).
 - **Conformal.** At alpha 0.02, class coverage legit 0.987 / fraud 0.966 with 0.00% ambiguous sets.
 - **Poisoning.** 1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.
 - **Time to detect.** Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.
-- **Feedback loop.** Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags.
+- **Feedback loop.** Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags; a targeted audit of unflagged near-misses gets 0.71.
 - **Time.** Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.015.
 - **Segments.** 5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.
 - **Thresholds.** Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.
 - **Privacy.** Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.
 - **Release gate.** `models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).
+- **Explanations.** Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 18% of the time.
+- **Lineage.** Model fingerprint `32dbb8fc4dbd2364`; every artifact postdates the current model and data.
 - **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
 
 Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Design: [SPEC.md](SPEC.md).
@@ -71,23 +74,23 @@ Model class: `hist_gradient_boosting`, same splits and hyperparameters for every
 
 | Variant | Features | Val PR-AUC | Test PR-AUC | Delta (test) |
 |---|---|---|---|---|
-| full | 28 | 0.8126 | 0.8547 | +0.0000 |
-| drop balance_errors | 23 | 0.4403 | 0.4697 | -0.3850 |
-| only balance_errors | 5 | 0.5160 | 0.3737 | -0.4810 |
-| drop amount | 25 | 0.8239 | 0.8495 | -0.0052 |
-| only amount | 3 | 0.1467 | 0.1518 | -0.7028 |
-| drop raw_balances | 24 | 0.7561 | 0.8267 | -0.0280 |
-| only raw_balances | 4 | 0.1792 | 0.1313 | -0.7234 |
-| drop type | 23 | 0.7929 | 0.8437 | -0.0110 |
-| only type | 5 | 0.0050 | 0.0049 | -0.8498 |
-| drop time | 25 | 0.8464 | 0.8581 | +0.0034 |
-| only time | 3 | 0.0012 | 0.0013 | -0.8533 |
-| drop destination | 26 | 0.8147 | 0.8343 | -0.0204 |
-| only destination | 2 | 0.0029 | 0.0040 | -0.8507 |
-| drop history | 22 | 0.8172 | 0.7777 | -0.0770 |
-| only history | 6 | 0.1174 | 0.2289 | -0.6258 |
+| full | 28 | 0.8859 | 0.8887 | +0.0000 |
+| drop balance_errors | 23 | 0.4361 | 0.4806 | -0.4081 |
+| only balance_errors | 5 | 0.5990 | 0.5458 | -0.3429 |
+| drop amount | 25 | 0.8924 | 0.8842 | -0.0045 |
+| only amount | 3 | 0.1124 | 0.1429 | -0.7458 |
+| drop raw_balances | 24 | 0.8156 | 0.8158 | -0.0729 |
+| only raw_balances | 4 | 0.1273 | 0.0977 | -0.7910 |
+| drop type | 23 | 0.8424 | 0.8708 | -0.0179 |
+| only type | 5 | 0.0050 | 0.0049 | -0.8838 |
+| drop time | 25 | 0.8783 | 0.8864 | -0.0023 |
+| only time | 3 | 0.0014 | 0.0013 | -0.8874 |
+| drop destination | 26 | 0.8816 | 0.8890 | +0.0003 |
+| only destination | 2 | 0.0029 | 0.0040 | -0.8847 |
+| drop history | 22 | 0.8468 | 0.8399 | -0.0488 |
+| only history | 6 | 0.1128 | 0.2101 | -0.6786 |
 
-Most load-bearing group: **balance_errors** (removing it costs 0.3850 PR-AUC).
+Most load-bearing group: **balance_errors** (removing it costs 0.4081 PR-AUC).
 
 Figure: `reports/figures/ablation.png`.
 
@@ -102,25 +105,25 @@ Cost = 10·FN + 1·FP on the test split.
 
 | Weighting | Threshold | Value | Test cost | PR-AUC | Precision | Recall | F1 | FP | FN |
 |---|---|---|---|---|---|---|---|---|---|
-| none | 0.5 | 0.5 | 380 | 0.1328 | 0.1743 | 0.6552 | 0.2754 | 180 | 20 |
-| none | tuned | 1.0 | 368 | 0.1328 | 0.2023 | 0.6034 | 0.303 | 138 | 23 |
-| balanced | 0.5 | 0.5 | 123 | 0.8547 | 0.7833 | 0.8103 | 0.7966 | 13 | 11 |
-| balanced | tuned | 0.2471 | 117 | 0.8547 | 0.7385 | 0.8276 | 0.7805 | 17 | 10 |
-| cost | 0.5 | 0.5 | 123 | 0.8808 | 0.9388 | 0.7931 | 0.8598 | 3 | 12 |
-| cost | tuned | 0.0047 | 99 | 0.8808 | 0.6375 | 0.8793 | 0.7391 | 29 | 7 |
+| none | 0.5 | 0.5 | 132 | 0.8519 | 0.9574 | 0.7759 | 0.8571 | 2 | 13 |
+| none | tuned | 0.011 | 131 | 0.8519 | 0.6076 | 0.8276 | 0.7007 | 31 | 10 |
+| balanced | 0.5 | 0.5 | 100 | 0.8887 | 0.5146 | 0.9138 | 0.6584 | 50 | 5 |
+| balanced | tuned | 0.6053 | 89 | 0.8887 | 0.5761 | 0.9138 | 0.7067 | 39 | 5 |
+| cost | 0.5 | 0.5 | 102 | 0.8824 | 0.8033 | 0.8448 | 0.8235 | 12 | 9 |
+| cost | tuned | 0.1277 | 112 | 0.8824 | 0.6098 | 0.8621 | 0.7143 | 32 | 8 |
 
-Lowest cost: **cost weighting, tuned threshold** (99).
-Tuning the threshold instead of using 0.5 saves up to 24 cost units for the same model; the weighting scheme moves test PR-AUC between 0.133 and 0.881. Both levers matter; neither replaces the other.
+Lowest cost: **balanced weighting, tuned threshold** (89).
+Tuning the threshold instead of using 0.5 saves up to 11 cost units for the same model; the weighting scheme moves test PR-AUC between 0.852 and 0.889. Both levers matter; neither replaces the other.
 
 ### Learning curve
 
 | Train fraction | Rows | Frauds | Val PR-AUC | Test PR-AUC |
 |---|---|---|---|---|
-| 5% | 10,500 | 14 | 0.2605 | 0.3340 |
-| 10% | 21,000 | 27 | 0.6442 | 0.6209 |
-| 25% | 52,500 | 68 | 0.7542 | 0.8176 |
-| 50% | 105,000 | 136 | 0.7805 | 0.8139 |
-| 100% | 210,000 | 273 | 0.8126 | 0.8547 |
+| 5% | 10,500 | 14 | 0.2293 | 0.2839 |
+| 10% | 21,000 | 27 | 0.5702 | 0.5969 |
+| 25% | 52,500 | 68 | 0.7539 | 0.8254 |
+| 50% | 105,000 | 136 | 0.8000 | 0.7786 |
+| 100% | 210,000 | 273 | 0.8859 | 0.8887 |
 
 Figure: `reports/figures/experiments.png`.
 
@@ -330,6 +333,43 @@ Chosen band: calibrated p in **[0.0091, 0.9)** goes to a reviewer. That is 0.30%
 
 Figures: `reports/figures/reliability.png`, `reports/figures/selective.png`.
 
+## policy
+
+
+Calibrated test scores; the threshold for a cost ratio r is 1/(1+r); the review band is the cheapest band within a 0.5% review budget.
+
+### 1. The cost ratio is a policy knob
+
+| FN:FP | Threshold | Recall | Precision | Alert rate | Cost, no review | Band | Review rate | Cost, with review |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0.500 | 0.776 | 0.882 | 0.113% | 19 | [0.0100, 1.0000) | 0.30% | 3 |
+| 2 | 0.333 | 0.793 | 0.821 | 0.124% | 34 | [0.0833, 1.0000) | 0.15% | 10 |
+| 5 | 0.167 | 0.897 | 0.642 | 0.180% | 59 | [0.0833, 1.0000) | 0.15% | 25 |
+| 10 | 0.091 | 0.914 | 0.576 | 0.204% | 89 | [0.0091, 0.9000) | 0.30% | 30 |
+| 20 | 0.048 | 0.914 | 0.576 | 0.204% | 139 | [0.0119, 0.9000) | 0.30% | 60 |
+| 50 | 0.020 | 0.914 | 0.576 | 0.204% | 289 | [0.0098, 0.9000) | 0.30% | 150 |
+| 100 | 0.010 | 0.948 | 0.337 | 0.362% | 408 | [0.0099, 0.9000) | 0.30% | 300 |
+
+Moving the ratio from 1.0 to 100.0 moves recall 0.78 -> 0.95 and the alert rate 0.11% -> 0.36% without retraining anything. The project's default is 10; whoever owns the fraud budget should own that number.
+
+### 2. Review only helps if the reviewers beat the model where it is unsure
+
+Band [0.0091, 0.9000) sends 0.30% of traffic to review: 29 frauds and 108 legitimate transactions. The model alone gets 70% of those right (cost 59).
+
+| Analyst accuracy | Expected review error cost | Total cost | Total cost if the model decided instead |
+|---|---|---|---|
+| 60% | 159 | 189 | 89 |
+| 70% | 119 | 149 | 89 |
+| 80% | 80 | 110 | 89 |
+| 90% | 40 | 70 | 89 |
+| 95% | 20 | 50 | 89 |
+| 100% | 0 | 30 | 89 |
+
+Break-even analyst accuracy: **85%**. Below that the review band costs more than letting the model decide, because the cases in the band are the ones where even the model is close to a coin flip and a tired reviewer is no better.
+This is a reason to measure analyst agreement on the band, feed their decisions back as labels, and treat review capacity as part of the model's operating point rather than as a free safety net.
+
+Figure: `reports/figures/policy.png`.
+
 ## conformal
 
 
@@ -460,6 +500,11 @@ Starting point (round 0): recall 0.845 on original frauds, 0.379 on the evasion 
 | flagged_plus_audit | 2 | 64,503 | 152 | 0.8857 | 0.897 | 0.1090% | 0.690 |
 | flagged_plus_audit | 3 | 65,328 | 183 | 0.8879 | 0.862 | 0.0712% | 0.655 |
 | flagged_plus_audit | 4 | 66,090 | 223 | 0.8674 | 0.828 | 0.0556% | 0.586 |
+| flagged_plus_targeted_audit | 0 | 63,000 | 90 | 0.8043 | 0.845 | 0.0645% | 0.379 |
+| flagged_plus_targeted_audit | 1 | 63,781 | 135 | 0.8528 | 0.828 | 0.0757% | 0.603 |
+| flagged_plus_targeted_audit | 2 | 64,558 | 177 | 0.8593 | 0.862 | 0.0868% | 0.638 |
+| flagged_plus_targeted_audit | 3 | 65,371 | 216 | 0.8641 | 0.879 | 0.0957% | 0.707 |
+| flagged_plus_targeted_audit | 4 | 66,183 | 263 | 0.8791 | 0.879 | 0.0935% | 0.707 |
 
 ### What the loop does
 
@@ -467,10 +512,12 @@ Starting point (round 0): recall 0.845 on original frauds, 0.379 on the evasion 
 - `flagged_only` (labels only for flagged rows): 206 frauds in the pool; evasion-pattern recall 0.38 -> 0.62, original recall 0.862.
 - `implicit_negative` (unflagged rows assumed legitimate): 216 frauds in the pool; evasion-pattern recall 0.38 -> 0.57, original recall 0.862.
 - `flagged_plus_audit` (flagged rows plus a 2% random audit): 223 frauds in the pool; evasion-pattern recall 0.38 -> 0.59, original recall 0.828.
+- `flagged_plus_targeted_audit` (the same audit budget on the highest-scoring unflagged rows): 263 frauds in the pool; evasion-pattern recall 0.38 -> 0.71, original recall 0.879.
 
-With full labels the model learns the new pattern (72%); labelling only what it flags leaves it at 62%, because the frauds it misses never enter the training data as frauds. Assuming unflagged rows are legitimate is worse still (57%): the model is trained to repeat its own misses. The 2% audit recovers 59%; at this rate the audit finds too few of the new frauds to matter, and a larger or targeted audit (by ensemble disagreement, say) is needed.
+With full labels the model learns the new pattern (72%); labelling only what it flags leaves it at 62%, because the frauds it misses never enter the training data as frauds. Assuming unflagged rows are legitimate is worse still (57%): the model is trained to repeat its own misses. The 2% audit recovers 59%; at this rate a random audit finds too few of the new frauds to matter.
+Spending the same budget on the unflagged rows with the highest scores (`flagged_plus_targeted_audit`) gives 71% on the new pattern with 263 frauds in the pool against 223 for the random audit: the model's own near-misses are where the new frauds hide.
 
-The lesson is about the labelling process, not the model: a review queue that only looks at what the model flags is a training set that only contains what the model already knows. Random audits of unflagged traffic are the cheapest fix, and they double as the labelled sample that label-free monitoring cannot provide.
+The lesson is about the labelling process, not the model: a review queue that only looks at what the model flags is a training set that only contains what the model already knows. Auditing unflagged traffic is the fix, and spending that budget on the model's own near-misses buys far more than spending it at random; either way the audited rows double as the labelled sample that label-free monitoring cannot provide.
 
 Figure: `reports/figures/feedback.png`.
 
@@ -653,6 +700,27 @@ Attribution method: `shap_tree`.
 | unicode_spaces | nameOrig | 0 | 100% | 100% | 100% |
 | unicode_spaces | nameDest | 0 | 100% | 100% | 100% |
 
+## stability
+
+
+Top-3 reasons compared between each flagged transaction and a copy with its money fields jittered by up to 1%, and between the baseline and hardened models on the same rows.
+
+| Check | n | Mean Jaccard | Same top reason | Mean rank corr. | Share with overlap < 0.5 | Mean score change |
+|---|---|---|---|---|---|---|
+| perturbation: true positives | 53 | 0.69 | 70% | 0.80 | 9% | 0.5742 |
+| perturbation: false positives | 39 | 0.73 | 69% | 0.79 | 0% | 0.5008 |
+| baseline vs hardened | 92 | 0.43 | 18% | 0.71 | 24% | - |
+
+### Reading it
+
+On true positives a 1% jitter keeps the same top reason 70% of the time and the same top-3 set with mean overlap 0.69, while the score moves by 0.574 on average; the reasons are at least as stable as the decision.
+
+On false positives the overlap is 0.73 (same top reason 69%), about the same as for true positives.
+
+The baseline and hardened models agree on the top reason 18% of the time (overlap 0.43). Adversarial training changes what the model leans on, so explanations written for one model do not transfer to its replacement; regenerate case notes after a promotion.
+
+Figure: `reports/figures/stability.png`.
+
 ## release
 
 
@@ -676,3 +744,44 @@ Held because:
 - worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))
 
 Tolerances: pr_auc 0.005, recall 0.02, attack_recall 0.02, ece 0.01. A gate is only as honest as its tolerances; they are listed so that loosening them is a visible act.
+
+## lineage
+
+_Checked 2026-11-25T06:46:46+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+
+Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `32dbb8fc4dbd2364`, written 2026-11-24T04:33:26+00:00.
+Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00.
+
+| Step | JSON | Report | Written | Status |
+|---|---|---|---|---|
+| evaluate | test_metrics.json | results.md | 2026-11-24T04:33:33+00:00 | fresh |
+| attack | robustness.json | robustness.md | 2026-11-24T04:33:52+00:00 | fresh |
+| calibrate | calibration.json | calibration.md | 2026-11-24T04:33:54+00:00 | fresh |
+| drift | drift.json | drift.md | 2026-11-24T04:35:40+00:00 | fresh |
+| fairness | fairness.json | fairness.md | 2026-11-24T04:34:09+00:00 | fresh |
+| conformal | conformal.json | conformal.md | 2026-11-24T04:34:11+00:00 | fresh |
+| safety-evals | safety_evals.json | safety_evals.md | 2026-11-24T07:30:41+00:00 | fresh |
+| ablation | ablation.json | ablation.md | 2026-11-25T06:45:49+00:00 | fresh |
+| uncertainty | uncertainty.json | uncertainty.md | 2026-11-24T04:34:46+00:00 | fresh |
+| experiments | experiments.json | experiments.md | 2026-11-25T06:45:22+00:00 | fresh |
+| thresholds | threshold_policy.json | threshold_policy.md | 2026-11-24T04:34:48+00:00 | fresh |
+| ood | ood.json | ood.md | 2026-11-24T07:17:31+00:00 | fresh |
+| counterfactual | counterfactual.json | counterfactual.md | 2026-11-24T07:23:06+00:00 | fresh |
+| privacy | privacy.json | privacy.md | 2026-11-24T07:25:50+00:00 | fresh |
+| release | release.json | release.md | 2026-11-24T07:28:12+00:00 | fresh |
+| replay | replay.json | replay.md | 2026-11-25T05:40:05+00:00 | fresh |
+| feedback | feedback.json | feedback.md | 2026-11-25T06:39:23+00:00 | fresh |
+| poison | poison.json | poison.md | 2026-11-25T05:54:24+00:00 | fresh |
+| policy | policy.json | policy.md | 2026-11-25T06:41:02+00:00 | fresh |
+| stability | stability.json | stability.md | 2026-11-25T06:41:45+00:00 | fresh |
+
+| Document | Written | Status |
+|---|---|---|
+| model card (MODEL_CARD.md) | 2026-11-25T06:46:02+00:00 | fresh |
+| report (REPORT.md) | 2026-11-25T06:46:02+00:00 | fresh |
+| datasheet (DATASHEET.md) | 2026-11-25T05:51:46+00:00 | fresh |
+
+Every artifact postdates the current model and data.
+
+
+A stale report is not wrong, it is about a different model. The model card and REPORT.md are rebuilt from these artifacts, so they inherit any staleness listed here.

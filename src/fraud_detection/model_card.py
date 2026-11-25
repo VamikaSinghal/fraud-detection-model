@@ -30,6 +30,7 @@ def build() -> str:
     unc, exp, pol = _load("uncertainty.json"), _load("experiments.json"), _load("threshold_policy.json")
     ood, cf, priv, rel = _load("ood.json"), _load("counterfactual.json"), _load("privacy.json"), _load("release.json")
     rep, fb, poi = _load("replay.json"), _load("feedback.json"), _load("poison.json")
+    pol_s, stab, lin = _load("policy.json"), _load("stability.json"), _load("lineage.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -115,6 +116,13 @@ def build() -> str:
               f"{cal['review_rate']:.2%} of traffic to a human instead of deciding automatically.", ""]
     else:
         L += ["_Not available: run `make calibrate`._", ""]
+    if pol_s:
+        sw = pol_s["sweep"]
+        L += [f"- Policy sensitivity: moving the FN:FP cost ratio from {sw[0]['ratio']} to {sw[-1]['ratio']} moves "
+              f"recall {sw[0]['recall']:.2f} -> {sw[-1]['recall']:.2f} and the alert rate {sw[0]['alert_rate']:.2%} -> "
+              f"{sw[-1]['alert_rate']:.2%} with no retraining. The review band pays only if analysts decide its cases "
+              f"correctly at least {pol_s['break_even_accuracy']:.0%} of the time (the model alone: "
+              f"{pol_s['model_accuracy_in_band']:.0%}); see `reports/policy.md`.", ""]
     if conf:
         c = conf["chosen"]
         row = next(r for r in conf["rows"] if r["alpha"] == c["alpha"])
@@ -177,11 +185,14 @@ def build() -> str:
         last = max(r["round"] for r in fb["rows"])
         fin = {r["policy"]: r for r in fb["rows"] if r["round"] == last}
         if {"oracle", "flagged_only", "flagged_plus_audit"} <= set(fin):
+            ta = fin.get("flagged_plus_targeted_audit")
             L += [f"- Retraining feedback loop ({fb['novel_share']:.0%} of new frauds use the evasion pattern): after "
                   f"{last} rounds, recall on that pattern is {fin['oracle']['novel_recall']:.2f} with full labels, "
                   f"{fin['flagged_only']['novel_recall']:.2f} when only flagged rows are labelled, "
-                  f"{fin['flagged_plus_audit']['novel_recall']:.2f} with a {fb['audit_rate']:.0%} random audit. "
-                  "The review queue must include unflagged traffic or the model never learns what it misses "
+                  f"{fin['flagged_plus_audit']['novel_recall']:.2f} with a {fb['audit_rate']:.0%} random audit"
+                  + (f", {ta['novel_recall']:.2f} when that budget goes to the highest-scoring unflagged rows" if ta
+                     else "")
+                  + ". The review queue must include unflagged traffic or the model never learns what it misses "
                   "(`reports/feedback.md`).", ""]
     L += ["## Segment audit (who bears the errors)", ""]
     if fair and fair["summary"]:
@@ -215,6 +226,14 @@ def build() -> str:
           "against the facts and discarded if they cite numbers or signals that are not in the evidence.",
           "- Recourse: `fraud-counterfactual` finds the smallest consistent edit that would have passed a flagged "
           "transaction (`reports/counterfactual.md`).", ""]
+    if stab:
+        tp = stab.get("perturbation: true positives"); cm = stab.get("baseline vs hardened")
+        if tp:
+            L += [f"- Stability: under a {stab['jitter']:.0%} jitter of the money fields the top reason survives "
+                  f"{tp['same_top1']:.0%} of the time (top-{stab['top_k']} overlap {tp['mean_jaccard']:.2f})"
+                  + (f"; the baseline and hardened models share the top reason only {cm['same_top1']:.0%} of the time, "
+                     "so case notes must be regenerated after a promotion" if cm else "")
+                  + " (`reports/stability.md`).", ""]
     L += ["## Are the safety mechanisms themselves tested?", ""]
     if evals:
         d5 = next((r for r in evals["deletion"] if r["k"] == 5), evals["deletion"][-1])
@@ -245,7 +264,16 @@ def build() -> str:
           "- Scores are calibrated on the validation period only; recalibrate when the alert rate drifts.",
           "- Cumulative account-history counts are non-stationary by construction (they grow as history accumulates); "
           "prefer the windowed 24h variants in a long-lived deployment, or retrain on a rolling window.", ""]
-    L += ["## Maintenance", "",
+    L += ["## Maintenance", ""]
+    if lin:
+        sa = lin.get("stale_artifacts", lin["stale"])
+        stale = (f"stale artifacts at card time: {', '.join(sa)}" if sa
+                 else "every artifact postdates the model and data")
+        L += [f"- Artifact lineage: model fingerprint `{lin['model']['fingerprint']}`, data fingerprint "
+              f"`{lin['data']['fingerprint']}`; " + stale
+              + (f"; not run: {', '.join(lin['missing'])}" if lin["missing"] else "")
+              + ". `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`)."]
+    L += [
           "- Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.",
           "- Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.",
           "- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, "

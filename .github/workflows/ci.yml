@@ -33,6 +33,7 @@ jobs:
           uv run fraud-explain --global
           uv run fraud-ood --trees 50
           uv run fraud-counterfactual --max-rows 20
+          uv run fraud-lineage
           uv run fraud-model-card
           uv run fraud-report
       - name: Upload reports

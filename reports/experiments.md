@@ -10,24 +10,24 @@ Cost = 10·FN + 1·FP on the test split.
 
 | Weighting | Threshold | Value | Test cost | PR-AUC | Precision | Recall | F1 | FP | FN |
 |---|---|---|---|---|---|---|---|---|---|
-| none | 0.5 | 0.5 | 380 | 0.1328 | 0.1743 | 0.6552 | 0.2754 | 180 | 20 |
-| none | tuned | 1.0 | 368 | 0.1328 | 0.2023 | 0.6034 | 0.303 | 138 | 23 |
-| balanced | 0.5 | 0.5 | 123 | 0.8547 | 0.7833 | 0.8103 | 0.7966 | 13 | 11 |
-| balanced | tuned | 0.2471 | 117 | 0.8547 | 0.7385 | 0.8276 | 0.7805 | 17 | 10 |
-| cost | 0.5 | 0.5 | 123 | 0.8808 | 0.9388 | 0.7931 | 0.8598 | 3 | 12 |
-| cost | tuned | 0.0047 | 99 | 0.8808 | 0.6375 | 0.8793 | 0.7391 | 29 | 7 |
+| none | 0.5 | 0.5 | 132 | 0.8519 | 0.9574 | 0.7759 | 0.8571 | 2 | 13 |
+| none | tuned | 0.011 | 131 | 0.8519 | 0.6076 | 0.8276 | 0.7007 | 31 | 10 |
+| balanced | 0.5 | 0.5 | 100 | 0.8887 | 0.5146 | 0.9138 | 0.6584 | 50 | 5 |
+| balanced | tuned | 0.6053 | 89 | 0.8887 | 0.5761 | 0.9138 | 0.7067 | 39 | 5 |
+| cost | 0.5 | 0.5 | 102 | 0.8824 | 0.8033 | 0.8448 | 0.8235 | 12 | 9 |
+| cost | tuned | 0.1277 | 112 | 0.8824 | 0.6098 | 0.8621 | 0.7143 | 32 | 8 |
 
-Lowest cost: **cost weighting, tuned threshold** (99).
-Tuning the threshold instead of using 0.5 saves up to 24 cost units for the same model; the weighting scheme moves test PR-AUC between 0.133 and 0.881. Both levers matter; neither replaces the other.
+Lowest cost: **balanced weighting, tuned threshold** (89).
+Tuning the threshold instead of using 0.5 saves up to 11 cost units for the same model; the weighting scheme moves test PR-AUC between 0.852 and 0.889. Both levers matter; neither replaces the other.
 
 ## Learning curve
 
 | Train fraction | Rows | Frauds | Val PR-AUC | Test PR-AUC |
 |---|---|---|---|---|
-| 5% | 10,500 | 14 | 0.2605 | 0.3340 |
-| 10% | 21,000 | 27 | 0.6442 | 0.6209 |
-| 25% | 52,500 | 68 | 0.7542 | 0.8176 |
-| 50% | 105,000 | 136 | 0.7805 | 0.8139 |
-| 100% | 210,000 | 273 | 0.8126 | 0.8547 |
+| 5% | 10,500 | 14 | 0.2293 | 0.2839 |
+| 10% | 21,000 | 27 | 0.5702 | 0.5969 |
+| 25% | 52,500 | 68 | 0.7539 | 0.8254 |
+| 50% | 105,000 | 136 | 0.8000 | 0.7786 |
+| 100% | 210,000 | 273 | 0.8859 | 0.8887 |
 
 Figure: `reports/figures/experiments.png`.

@@ -495,6 +495,9 @@ def test_feedback_loop_policies(trained_workspace, monkeypatch):
     assert y_imp.tolist() == [1, 0, 0, 0, 0, 0]
     Xf, yf = feedback.label("flagged_only", X, y, flagged, np.random.default_rng(0), 0.0)
     assert len(Xf) == 1 and yf.tolist() == [1]
+    scores = np.array([0.9, 0.1, 0.4, 0.2, 0.3, 0.05])
+    Xt, yt = feedback.label("flagged_plus_targeted_audit", X, y, flagged, np.random.default_rng(0), 0.4, scores)
+    assert set(Xt["a"]) == {0, 2, 4}  # the flagged row plus the two highest-scoring unflagged rows
     assert (trained_workspace[0] / "feedback.md").exists()
 
 
@@ -548,3 +551,78 @@ def test_datasheet_is_computed_from_the_data(trained_workspace, monkeypatch):
     assert comp["rows"] == 6000 and abs(comp["fraud_rate"] - 0.02) < 1e-9
     assert set(comp["fraud_types"]) <= {"TRANSFER", "CASH_OUT"}
     assert "## Composition" in text and f"{comp['rows']:,} transactions" in text and "| train |" in text
+
+
+def test_policy_sensitivity_sweeps(trained_workspace, monkeypatch):
+    from fraud_detection import policy
+
+    if "calibrator" not in _load_best():
+        monkeypatch.setattr(calibration, "CALIBRATION_PATH", trained_workspace[0] / "calibration.md")
+        monkeypatch.setattr(sys, "argv", ["calibrate"])
+        calibration.main()
+    monkeypatch.setattr(policy, "POLICY_PATH", trained_workspace[0] / "policy.md")
+    monkeypatch.setattr(sys, "argv", ["policy"])
+    policy.main()
+    res = json.loads((config.MODELS_DIR / "policy.json").read_text())
+    sweep = pd.DataFrame(res["sweep"])
+    assert list(sweep.ratio) == list(policy.RATIOS)
+    assert (sweep.threshold.diff().dropna() < 0).all()  # a dearer miss means a lower threshold
+    assert (sweep.recall.diff().dropna() >= -1e-9).all()  # and recall can only rise
+    assert (sweep.cost_with_review <= sweep.cost_no_review + 1e-9).all()
+    an = pd.DataFrame(res["analysts"])
+    assert (an.total_cost.diff().dropna() <= 1e-9).all()  # better analysts, lower cost
+    # by hand: perfect analysts cost nothing on the band; break-even equals the model's own error share
+    y = np.array([1, 0, 0, 1, 0, 0]); p = np.array([0.95, 0.02, 0.4, 0.3, 0.6, 0.01])
+    table, info = policy.analyst_sweep(y, p, 0.5, (0.2, 0.7), 10.0, 1.0, accuracies=(0.5, 1.0))
+    assert info["frauds_in_review"] == 1 and info["legit_in_review"] == 2
+    assert table.total_cost.iloc[-1] == 0.0  # auto part has no errors here, perfect analysts add none
+    assert abs(info["break_even_accuracy"] - (1 - 11.0 / 12.0)) < 1e-9
+
+
+def test_explanation_stability_checks(trained_workspace, monkeypatch):
+    from fraud_detection import stability
+
+    monkeypatch.setattr(stability, "STABILITY_PATH", trained_workspace[0] / "stability.md")
+    monkeypatch.setattr(sys, "argv", ["stability", "--rows", "15"])
+    stability.main()
+    res = json.loads((config.MODELS_DIR / "stability.json").read_text())
+    tp = res["perturbation: true positives"]
+    assert 0.0 <= tp["mean_jaccard"] <= 1.0 and 0.0 <= tp["same_top1"] <= 1.0 and tp["n"] > 0
+    # zero jitter means identical explanations
+    b = _load_best()
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")
+    frauds = test[test[config.TARGET] == 1].head(6)
+    same = stability.perturbation_check(b, frauds, 0.0, np.random.default_rng(0))
+    assert (same.jaccard == 1.0).all() and same.same_top1.all() and (same.score_change == 0).all()
+    # compare() by hand
+    c1 = np.array([[3.0, 2.0, 1.0, 0.0]]); c2 = np.array([[3.0, 0.0, 1.0, 2.0]])
+    cmp = stability.compare(c1, c2, ["a", "b", "c", "d"], k=3)
+    assert abs(cmp.jaccard.iloc[0] - 0.5) < 1e-9 and cmp.same_top1.iloc[0]
+
+
+def test_lineage_flags_stale_artifacts(trained_workspace, monkeypatch):
+    import os
+    import time
+
+    from fraud_detection import lineage
+
+    monkeypatch.setattr(lineage, "LINEAGE_PATH", trained_workspace[0] / "lineage.md")
+    monkeypatch.setattr(lineage, "DOCS", {"model card": trained_workspace[0] / "MODEL_CARD.md"})
+    res = lineage.audit()
+    assert res["model"]["fingerprint"] and len(res["model"]["fingerprint"]) == 16
+    by = {a["step"]: a for a in res["artifacts"]}
+    assert by["evaluate"]["status"] in ("fresh", "stale") and by["evaluate"]["json"] == "test_metrics.json"
+    # an artifact older than the model is stale; touching the model makes everything stale
+    before = time.time() - 3600
+    os.utime(config.MODELS_DIR / "test_metrics.json", (before, before))
+    os.utime(config.RESULTS_PATH if config.RESULTS_PATH.exists() else config.MODELS_DIR / "test_metrics.json",
+             (before, before))
+    assert "evaluate" in lineage.audit()["stale"]
+    now = time.time()
+    os.utime(config.MODELS_DIR / "test_metrics.json", (now, now))
+    # fingerprint is a pure function of the model and its columns
+    b = _load_best()
+    assert lineage.model_fingerprint(b) == lineage.model_fingerprint(dict(b))
+    monkeypatch.setattr(sys, "argv", ["lineage"])
+    lineage.main()
+    assert (trained_workspace[0] / "lineage.md").exists()

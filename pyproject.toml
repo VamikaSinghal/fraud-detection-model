@@ -70,6 +70,9 @@ fraud-replay = "fraud_detection.replay:main"
 fraud-feedback = "fraud_detection.feedback:main"
 fraud-poison = "fraud_detection.poison:main"
 fraud-datasheet = "fraud_detection.datasheet:main"
+fraud-policy = "fraud_detection.policy:main"
+fraud-stability = "fraud_detection.stability:main"
+fraud-lineage = "fraud_detection.lineage:main"
 
 [build-system]
 requires = ["hatchling"]

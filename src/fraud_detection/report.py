@@ -9,8 +9,8 @@ from fraud_detection import config
 
 REPORT_PATH = config.ROOT / "REPORT.md"
 ORDER = ["results", "tuning", "ablation", "experiments", "robustness", "counterfactual", "poison", "uncertainty", "ood",
-         "calibration", "conformal", "drift", "replay", "feedback", "fairness", "threshold_policy", "privacy",
-         "safety_evals", "release"]
+         "calibration", "policy", "conformal", "drift", "replay", "feedback", "fairness", "threshold_policy", "privacy",
+         "safety_evals", "stability", "release", "lineage"]
 
 
 def _load(name):
@@ -82,6 +82,11 @@ def executive_summary() -> list[str]:
         out.append(f"**Calibration.** ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f}; a review band of "
                    f"[{cal['review_band'][0]:.3f}, {cal['review_band'][1]:.3f}) sends {cal['review_rate']:.2%} of "
                    "traffic to a human.")
+    pol_s = _load("policy.json")
+    if pol_s:
+        out.append(f"**Policy.** The review band pays only if analysts beat {pol_s['break_even_accuracy']:.0%} "
+                   f"accuracy on its cases (the model alone: {pol_s['model_accuracy_in_band']:.0%}); the FN:FP ratio "
+                   "moves recall and alert rate without retraining (`reports/policy.md`).")
     conf = _load("conformal.json")
     if conf:
         c = conf["chosen"]; r = next(x for x in conf["rows"] if x["alpha"] == c["alpha"])
@@ -106,8 +111,10 @@ def executive_summary() -> list[str]:
         last = max(r["round"] for r in fb["rows"]); fin = {r["policy"]: r for r in fb["rows"] if r["round"] == last}
         if {"oracle", "flagged_only"} <= set(fin):
             o, fo = fin["oracle"]["novel_recall"], fin["flagged_only"]["novel_recall"]
+            ta = fin.get("flagged_plus_targeted_audit")
             out.append(f"**Feedback loop.** Recall on the new fraud pattern after {last} retrains: {o:.2f} with full "
-                       f"labels vs {fo:.2f} labelling only what the model flags.")
+                       f"labels vs {fo:.2f} labelling only what the model flags"
+                       + (f"; a targeted audit of unflagged near-misses gets {ta['novel_recall']:.2f}." if ta else "."))
     dr = _load("drift.json")
     if dr:
         out.append(f"**Time.** Temporal-split PR-AUC {dr['temporal']['pr_auc']} vs random-split "
@@ -137,6 +144,18 @@ def executive_summary() -> list[str]:
         out.append(f"**Release gate.** `{rel['challenger_path']}` vs champion: **{rel['verdict']}**"
                    + (" (" + "; ".join(r.split(" (rule")[0] for r in rel["reasons"]) + ")" if rel["reasons"] else "")
                    + ".")
+    stab = _load("stability.json")
+    if stab and stab.get("perturbation: true positives"):
+        tp = stab["perturbation: true positives"]; cm = stab.get("baseline vs hardened")
+        out.append(f"**Explanations.** Top reason survives a {stab['jitter']:.0%} jitter {tp['same_top1']:.0%} of the "
+                   "time" + (f"; baseline and hardened models agree on it {cm['same_top1']:.0%} of the time." if cm
+                             else "."))
+    lin = _load("lineage.json")
+    if lin:
+        sa = lin.get("stale_artifacts", lin["stale"])
+        out.append(f"**Lineage.** Model fingerprint `{lin['model']['fingerprint']}`; "
+                   + (f"stale at report time: {', '.join(sa)}." if sa else
+                      "every artifact postdates the current model and data."))
     ev = _load("safety_evals.json")
     if ev:
         d5 = ev["deletion"][-1]
