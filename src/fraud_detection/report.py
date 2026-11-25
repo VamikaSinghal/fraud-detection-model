@@ -8,8 +8,9 @@ from datetime import date
 from fraud_detection import config
 
 REPORT_PATH = config.ROOT / "REPORT.md"
-ORDER = ["results", "tuning", "ablation", "experiments", "robustness", "counterfactual", "uncertainty", "ood",
-         "calibration", "conformal", "drift", "fairness", "threshold_policy", "privacy", "safety_evals", "release"]
+ORDER = ["results", "tuning", "ablation", "experiments", "robustness", "counterfactual", "poison", "uncertainty", "ood",
+         "calibration", "conformal", "drift", "replay", "feedback", "fairness", "threshold_policy", "privacy",
+         "safety_evals", "release"]
 
 
 def _load(name):
@@ -86,6 +87,27 @@ def executive_summary() -> list[str]:
         c = conf["chosen"]; r = next(x for x in conf["rows"] if x["alpha"] == c["alpha"])
         out.append(f"**Conformal.** At alpha {c['alpha']}, class coverage legit {r['coverage_legit']:.3f} / fraud "
                    f"{r['coverage_fraud']:.3f} with {r['review_rate']:.2%} ambiguous sets.")
+    poi = _load("poison.json")
+    if poi:
+        rows = [r for r in poi["rows"] if r["defence"] == "none"]
+        c, w = rows[0], rows[-1]
+        out.append(f"**Poisoning.** {w['dose']:.2%} label-flipped {poi['target_type']} rows take that pattern's recall "
+                   f"{c['recall_target']:.2f} -> {w['recall_target']:.2f} while PR-AUC moves {c['pr_auc']:.3f} -> "
+                   f"{w['pr_auc']:.3f}.")
+    rep = _load("replay.json")
+    if rep:
+        ev = rep["lags"].get("evasion", {}); pop = rep["lags"].get("population", {})
+        seen = [k for k, v in ev.items() if v is not None and not k.startswith("labels")]
+        lag = pop.get("monitor alert", pop.get("monitor warn"))
+        out.append(f"**Time to detect.** Population shift: monitor lag {lag} days. Evasion shift: "
+                   + (f"only {', '.join(seen)} react" if seen else "no label-free signal reacts") + ".")
+    fb = _load("feedback.json")
+    if fb:
+        last = max(r["round"] for r in fb["rows"]); fin = {r["policy"]: r for r in fb["rows"] if r["round"] == last}
+        if {"oracle", "flagged_only"} <= set(fin):
+            o, fo = fin["oracle"]["novel_recall"], fin["flagged_only"]["novel_recall"]
+            out.append(f"**Feedback loop.** Recall on the new fraud pattern after {last} retrains: {o:.2f} with full "
+                       f"labels vs {fo:.2f} labelling only what the model flags.")
     dr = _load("drift.json")
     if dr:
         out.append(f"**Time.** Temporal-split PR-AUC {dr['temporal']['pr_auc']} vs random-split "
@@ -144,7 +166,8 @@ def build() -> str:
              f"_Generated {date.today().isoformat()} by `fraud-report`. Data: {config.data_source()}._", "",
              "## Executive summary", ""]
     parts += [f"- {line}" for line in executive_summary()]
-    parts += ["", "Model card: [MODEL_CARD.md](MODEL_CARD.md). Design: [SPEC.md](SPEC.md).", ""]
+    parts += ["", "Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). "
+              "Design: [SPEC.md](SPEC.md).", ""]
     parts += [_embed(n) for n in ORDER]
     return "\n".join(parts)
 

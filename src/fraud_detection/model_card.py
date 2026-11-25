@@ -29,6 +29,7 @@ def build() -> str:
     abl = _load("ablation.json")
     unc, exp, pol = _load("uncertainty.json"), _load("experiments.json"), _load("threshold_policy.json")
     ood, cf, priv, rel = _load("ood.json"), _load("counterfactual.json"), _load("privacy.json"), _load("release.json")
+    rep, fb, poi = _load("replay.json"), _load("feedback.json"), _load("poison.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -47,7 +48,7 @@ def build() -> str:
           "- Users: fraud analysts and the engineers who monitor the model.",
           "- Out of scope: credit decisions, account closure, or any use where the flag alone is the final action; "
           "any population or payment system other than the one it was trained on.", ""]
-    L += ["## Training data", "", f"- Source: {data_note}.",
+    L += ["## Training data", "", f"- Source: {data_note}. Datasheet: `DATASHEET.md`.",
           "- Split: stratified 70/15/15 random split for model selection; a time-based split is reported separately.",
           "- Leakage: the simulator's own `isFlaggedFraud` column is dropped.", ""]
     L += ["## Evaluation (held-out test set)", ""]
@@ -95,6 +96,16 @@ def build() -> str:
             if hd and hd.get("median_distance") is not None:
                 line += f", {hd['median_distance']:.3f} for the hardened model"
             L += [line + f". Most common edit: `{next(iter(tp['fields']), '-')}`.", ""]
+    if poi:
+        rows = [r for r in poi["rows"] if r["defence"] == "none"]
+        clean, worst = rows[0], rows[-1]
+        san = [r for r in poi["rows"] if r["defence"] == "sanitised"]
+        L += [f"- Training-data poisoning (label-flipped copies of {poi['target_type']} frauds): at "
+              f"{worst['dose']:.2%} of the training set, recall on that pattern goes {clean['recall_target']:.2f} -> "
+              f"{worst['recall_target']:.2f} while test PR-AUC goes {clean['pr_auc']:.3f} -> {worst['pr_auc']:.3f}"
+              + (f"; loss-based sanitisation removes {san[-1]['poison_removed']} of {san[-1]['poison_rows']} planted "
+                 f"rows at that dose and brings the pattern's recall to {san[-1]['recall_target']:.2f}" if san else "")
+              + ". Per-pattern recall belongs in every evaluation; label provenance is the real control.", ""]
     L += ["## Calibration and human review", ""]
     if cal:
         L += [f"- Brier {cal['brier_raw']:.5f} -> {cal['brier_cal']:.5f}, "
@@ -153,6 +164,25 @@ def build() -> str:
               "- Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).", ""]
     else:
         L += ["_Not available: run `make drift`._", ""]
+    if rep:
+        lg = rep["lags"]
+        pop = lg.get("population", {}); ev = lg.get("evasion", {})
+        seen_ev = [k for k, v in ev.items() if v is not None and not k.startswith("labels")]
+        L += [f"- Streaming replay (shift on day {rep['shift_day']} of the test period): a population shift is caught "
+              f"by the monitor on day {pop.get('monitor alert', pop.get('monitor warn'))} (lag in days). An evasion "
+              "shift, where only the frauds change, is "
+              + (f"seen only by {', '.join(seen_ev)}" if seen_ev else "seen by no label-free signal")
+              + "; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).", ""]
+    if fb:
+        last = max(r["round"] for r in fb["rows"])
+        fin = {r["policy"]: r for r in fb["rows"] if r["round"] == last}
+        if {"oracle", "flagged_only", "flagged_plus_audit"} <= set(fin):
+            L += [f"- Retraining feedback loop ({fb['novel_share']:.0%} of new frauds use the evasion pattern): after "
+                  f"{last} rounds, recall on that pattern is {fin['oracle']['novel_recall']:.2f} with full labels, "
+                  f"{fin['flagged_only']['novel_recall']:.2f} when only flagged rows are labelled, "
+                  f"{fin['flagged_plus_audit']['novel_recall']:.2f} with a {fb['audit_rate']:.0%} random audit. "
+                  "The review queue must include unflagged traffic or the model never learns what it misses "
+                  "(`reports/feedback.md`).", ""]
     L += ["## Segment audit (who bears the errors)", ""]
     if fair and fair["summary"]:
         flagged = [r for r in fair["summary"] if r["flag"]]

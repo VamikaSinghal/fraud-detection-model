@@ -1,6 +1,6 @@
 # Model card: fraud detection (hist_gradient_boosting)
 
-_Generated 2026-11-23 by `fraud-model-card`._
+_Generated 2026-11-24 by `fraud-model-card`._
 
 ## Model details
 
@@ -17,7 +17,7 @@ _Generated 2026-11-23 by `fraud-model-card`._
 
 ## Training data
 
-- Source: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark.
+- Source: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark. Datasheet: `DATASHEET.md`.
 - Split: stratified 70/15/15 random split for model selection; a time-based split is reported separately.
 - Leakage: the simulator's own `isFlaggedFraud` column is dropped.
 
@@ -62,6 +62,8 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 
 - Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.291 for the hardened model. Most common edit: `newbalanceDest`.
 
+- Training-data poisoning (label-flipped copies of CASH_OUT frauds): at 1.00% of the training set, recall on that pattern goes 0.84 -> 0.66 while test PR-AUC goes 0.889 -> 0.746; loss-based sanitisation removes 1309 of 2100 planted rows at that dose and brings the pattern's recall to 0.75. Per-pattern recall belongs in every evaluation; label provenance is the real control.
+
 ## Calibration and human review
 
 - Brier 0.00097 -> 0.00034, ECE 0.0019 -> 0.0002 after isotonic calibration.
@@ -86,6 +88,10 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 - PR-AUC: random split 0.8887 vs time-based split 0.9381; recall 0.9138 vs 0.9623.
 - Largest feature PSI (early vs late): hourOfDay 0.015, deltaOrig 0.000, amountToOrigBalance 0.000.
 - Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).
+
+- Streaming replay (shift on day 15 of the test period): a population shift is caught by the monitor on day 0 (lag in days). An evasion shift, where only the frauds change, is seen only by ood_rate, review, backlog grows; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).
+
+- Retraining feedback loop (50% of new frauds use the evasion pattern): after 4 rounds, recall on that pattern is 0.72 with full labels, 0.62 when only flagged rows are labelled, 0.59 with a 2% random audit. The review queue must include unflagged traffic or the model never learns what it misses (`reports/feedback.md`).
 
 ## Segment audit (who bears the errors)
 

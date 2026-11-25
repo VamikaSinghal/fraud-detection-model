@@ -1,6 +1,6 @@
 # Fraud detection: project report
 
-_Generated 2026-11-23 by `fraud-report`. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Generated 2026-11-24 by `fraud-report`. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 ## Executive summary
 
@@ -14,6 +14,9 @@ _Generated 2026-11-23 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, far_future, combined_attack and misses payment_to_customer, corrupted_balances.
 - **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
 - **Conformal.** At alpha 0.02, class coverage legit 0.987 / fraud 0.966 with 0.00% ambiguous sets.
+- **Poisoning.** 1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.
+- **Time to detect.** Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.
+- **Feedback loop.** Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags.
 - **Time.** Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.015.
 - **Segments.** 5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.
 - **Thresholds.** Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.
@@ -21,7 +24,7 @@ _Generated 2026-11-23 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Release gate.** `models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).
 - **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
 
-Model card: [MODEL_CARD.md](MODEL_CARD.md). Design: [SPEC.md](SPEC.md).
+Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Design: [SPEC.md](SPEC.md).
 
 ## results
 
@@ -172,6 +175,40 @@ Median-cost example: TRANSFER of 14,395.28 from a balance of 14,395.28 (score 0.
 Scores are the raw model probability; the calibrated review band and the OOD detector are not part of this search, so an edit that passes here may still land in review.
 
 Figure: `reports/figures/counterfactual.png`.
+
+## poison
+
+
+The attacker inserts jittered copies of training CASH_OUT frauds labelled legitimate, at the doses below, and the model is retrained with the project's own training routine and threshold tuning. Sanitisation drops a training row when a model cross-fitted on the rest gives the opposite label at least 90% probability.
+
+| Dose | Poison rows | Defence | Poison removed | Genuine removed | Target recall | Other recall | Overall recall | FPR | PR-AUC |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.00% | 0 | none | 0 | 0 | 0.844 | 1.000 | 0.914 | 0.0868% | 0.8887 |
+| 0.05% | 105 | none | 0 | 0 | 0.750 | 1.000 | 0.862 | 0.0935% | 0.8243 |
+| 0.05% | 105 | sanitised | 96 | 123 | 0.781 | 1.000 | 0.879 | 0.0690% | 0.8515 |
+| 0.10% | 210 | none | 0 | 0 | 0.750 | 0.962 | 0.845 | 0.0734% | 0.8708 |
+| 0.10% | 210 | sanitised | 189 | 133 | 0.812 | 1.000 | 0.897 | 0.1357% | 0.5257 |
+| 0.50% | 1,050 | none | 0 | 0 | 0.719 | 0.962 | 0.828 | 0.0312% | 0.8590 |
+| 0.50% | 1,050 | sanitised | 722 | 141 | 0.781 | 1.000 | 0.879 | 0.0801% | 0.8577 |
+| 1.00% | 2,100 | none | 0 | 0 | 0.656 | 0.962 | 0.793 | 0.0957% | 0.7462 |
+| 1.00% | 2,100 | sanitised | 1309 | 155 | 0.750 | 0.962 | 0.845 | 0.1424% | 0.7117 |
+
+### What the attack does
+
+- Clean model: target-pattern recall 0.844, other frauds 1.000, PR-AUC 0.8887.
+- At 1.00% poison (2,100 rows): target recall 0.656, other frauds 0.962, PR-AUC 0.7462.
+- Every dose that hurts the targeted recall also moves test PR-AUC noticeably here; the headline metric would have shown it.
+
+### What sanitisation buys
+
+- Dose 0.05%: removes 96 of 105 poison rows and 123 genuine rows; target recall 0.750 -> 0.781, PR-AUC 0.8243 -> 0.8515.
+- Dose 0.10%: removes 189 of 210 poison rows and 133 genuine rows; target recall 0.750 -> 0.812, PR-AUC 0.8708 -> 0.5257.
+- Dose 0.50%: removes 722 of 1,050 poison rows and 141 genuine rows; target recall 0.719 -> 0.781, PR-AUC 0.8590 -> 0.8577.
+- Dose 1.00%: removes 1309 of 2,100 poison rows and 155 genuine rows; target recall 0.656 -> 0.750, PR-AUC 0.7462 -> 0.7117.
+
+Loss-based sanitisation works while the planted rows are outnumbered by the genuine frauds they imitate, so the cross-fitted model still calls them fraud. Once the poison outnumbers the genuine pattern the model learns the attacker's label and the defence sees nothing wrong; it also removes genuine rows with surprising labels along with the planted ones. Provenance (who supplied each label) is the stronger control; this measures what a purely statistical defence can do without it.
+
+Figure: `reports/figures/poison.png`.
 
 ## uncertainty
 
@@ -358,6 +395,84 @@ Alert rate and mean score are available without labels, so they are the signals 
 | 30 | 9,645.0 | 0.1348% | 0.1970% | 0.0035 | 1.00 | 0.68 |
 
 Figure: `reports/figures/drift.png`.
+
+## replay
+
+
+The test period is replayed one day at a time; the shift starts on day 15. Analyst capacity is 1.5x the pre-shift mean daily review volume. A signal counts as detecting the shift on the first day it leaves its pre-shift mean by more than 3 standard deviations.
+
+### Detection lag in days (blank = never within the replay)
+
+| Signal | population | evasion |
+|---|---|---|
+| monitor warn | 0 | - |
+| monitor alert | 0 | - |
+| score_psi | 0 | - |
+| alert_rate | 0 | - |
+| mean_score | 0 | - |
+| ens_std | 0 | - |
+| ood_rate | 0 | 13 |
+| review | 0 | 13 |
+| backlog grows | 0 | 13 |
+| labels (lag 14d) | - | - |
+
+### What happened to the model
+
+| Scenario | Recall before | Recall after | Alert rate before | Alert rate after | Peak backlog | Days with alert |
+|---|---|---|---|---|---|---|
+| population | 0.88 | 1.00 | 0.188% | 1.616% | 20001 | 16 |
+| evasion | 0.88 | 0.65 | 0.188% | 0.176% | 10 | 0 |
+
+### Reading it
+
+The population shift is visible without labels: monitor warn, monitor alert, score_psi, alert_rate, mean_score, ens_std, ood_rate, review, backlog grows react, the earliest on day 0.
+
+The evasion shift is seen only by ood_rate, review, backlog grows: the adapted frauds are a tenth of a percent of traffic, so distributions of scores and features do not move while recall falls. Even labels 14 days late do not accumulate enough frauds to detect it in this window; label latency, not monitoring statistics, is the real time-to-detect for an adaptive adversary. The mitigations that help are the ones measured elsewhere in this project: adversarial training, ensemble disagreement on the flagged cases, and sampling unflagged traffic for review.
+
+Figure: `reports/figures/replay.png`.
+
+## feedback
+
+
+A model trained on 30% of the training split is retrained 4 times on the rest, arriving in chunks in which 50% of the frauds use the combined evasion pattern. Labels come from each policy; the audit policy labels a random 2% of unflagged rows. Every round is scored on the same test split, on the original frauds and on their evasion-pattern versions.
+
+Starting point (round 0): recall 0.845 on original frauds, 0.379 on the evasion pattern.
+
+| Policy | Round | Pool rows | Pool frauds | PR-AUC | Recall | FPR | Evasion-pattern recall |
+|---|---|---|---|---|---|---|---|
+| oracle | 0 | 63,000 | 90 | 0.8043 | 0.845 | 0.0645% | 0.379 |
+| oracle | 1 | 99,750 | 138 | 0.7881 | 0.759 | 0.0445% | 0.414 |
+| oracle | 2 | 136,500 | 183 | 0.8302 | 0.845 | 0.0846% | 0.552 |
+| oracle | 3 | 173,250 | 226 | 0.8538 | 0.879 | 0.1001% | 0.690 |
+| oracle | 4 | 210,000 | 273 | 0.8747 | 0.862 | 0.1068% | 0.724 |
+| flagged_only | 0 | 63,000 | 90 | 0.8043 | 0.845 | 0.0645% | 0.379 |
+| flagged_only | 1 | 63,047 | 117 | 0.8401 | 0.828 | 0.1001% | 0.517 |
+| flagged_only | 2 | 63,111 | 147 | 0.8323 | 0.810 | 0.0690% | 0.552 |
+| flagged_only | 3 | 63,174 | 174 | 0.8626 | 0.810 | 0.0334% | 0.500 |
+| flagged_only | 4 | 63,223 | 206 | 0.8769 | 0.862 | 0.0979% | 0.621 |
+| implicit_negative | 0 | 63,000 | 90 | 0.8043 | 0.845 | 0.0645% | 0.379 |
+| implicit_negative | 1 | 99,750 | 117 | 0.8497 | 0.862 | 0.0734% | 0.483 |
+| implicit_negative | 2 | 136,500 | 148 | 0.8424 | 0.862 | 0.0801% | 0.603 |
+| implicit_negative | 3 | 173,250 | 178 | 0.8602 | 0.879 | 0.0979% | 0.655 |
+| implicit_negative | 4 | 210,000 | 216 | 0.8566 | 0.862 | 0.0467% | 0.569 |
+| flagged_plus_audit | 0 | 63,000 | 90 | 0.8043 | 0.845 | 0.0645% | 0.379 |
+| flagged_plus_audit | 1 | 63,743 | 118 | 0.8245 | 0.810 | 0.1090% | 0.724 |
+| flagged_plus_audit | 2 | 64,503 | 152 | 0.8857 | 0.897 | 0.1090% | 0.690 |
+| flagged_plus_audit | 3 | 65,328 | 183 | 0.8879 | 0.862 | 0.0712% | 0.655 |
+| flagged_plus_audit | 4 | 66,090 | 223 | 0.8674 | 0.828 | 0.0556% | 0.586 |
+
+### What the loop does
+
+- `oracle` (every label): 273 frauds in the pool; evasion-pattern recall 0.38 -> 0.72, original recall 0.862.
+- `flagged_only` (labels only for flagged rows): 206 frauds in the pool; evasion-pattern recall 0.38 -> 0.62, original recall 0.862.
+- `implicit_negative` (unflagged rows assumed legitimate): 216 frauds in the pool; evasion-pattern recall 0.38 -> 0.57, original recall 0.862.
+- `flagged_plus_audit` (flagged rows plus a 2% random audit): 223 frauds in the pool; evasion-pattern recall 0.38 -> 0.59, original recall 0.828.
+
+With full labels the model learns the new pattern (72%); labelling only what it flags leaves it at 62%, because the frauds it misses never enter the training data as frauds. Assuming unflagged rows are legitimate is worse still (57%): the model is trained to repeat its own misses. The 2% audit recovers 59%; at this rate the audit finds too few of the new frauds to matter, and a larger or targeted audit (by ensemble disagreement, say) is needed.
+
+The lesson is about the labelling process, not the model: a review queue that only looks at what the model flags is a training set that only contains what the model already knows. Random audits of unflagged traffic are the cheapest fix, and they double as the labelled sample that label-free monitoring cannot provide.
+
+Figure: `reports/figures/feedback.png`.
 
 ## fairness
 
