@@ -62,7 +62,7 @@ Account-history features are computed from strictly earlier transactions only (`
 
 Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; see `reports/robustness.md` for its false-positive cost.
 
-- Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.291 for the hardened model. Most common edit: `newbalanceDest`.
+- Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.291 for the hardened model, 0.999 against the full stack (review band + OOD). Most common edit: `newbalanceDest`.
 
 - Training-data poisoning (label-flipped copies of CASH_OUT frauds): at 1.00% of the training set, recall on that pattern goes 0.84 -> 0.66 while test PR-AUC goes 0.889 -> 0.746; loss-based sanitisation removes 1309 of 2100 planted rows at that dose and brings the pattern's recall to 0.75. Per-pattern recall belongs in every evaluation; label provenance is the real control.
 
@@ -135,6 +135,7 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 
 ## Limitations and ethical considerations
 
+- Adversaries, measurements, mitigations and residual risks are laid out in `THREAT_MODEL.md`, generated from the same artifacts as this card.
 - The strongest signals are accounting inconsistencies that an informed adversary can remove; the robustness section quantifies this. Do not treat recall on clean data as the operating recall.
 - The data is a simulation (PaySim) calibrated to one mobile-money provider; fraud patterns elsewhere differ.
 - No demographic attributes exist in the data, so group fairness could not be measured. If deployed on real accounts, measure false-positive rates by customer segment before relying on the auto-block band.

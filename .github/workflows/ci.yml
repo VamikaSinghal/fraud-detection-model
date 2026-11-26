@@ -36,6 +36,7 @@ jobs:
           uv run fraud-scorecard --cf-rows 10
           uv run fraud-lineage
           uv run fraud-model-card
+          uv run fraud-threat-model
           uv run fraud-report
       - name: Upload reports
         uses: actions/upload-artifact@v4
@@ -45,4 +46,5 @@ jobs:
             reports/*.md
             reports/figures/*.png
             MODEL_CARD.md
+            THREAT_MODEL.md
             REPORT.md

@@ -105,6 +105,9 @@ def build() -> str:
                     f"{tp['median_distance'] if tp['median_distance'] is not None else float('nan'):.3f}")
             if hd and hd.get("median_distance") is not None:
                 line += f", {hd['median_distance']:.3f} for the hardened model"
+            fs = cf["summary"].get("detected frauds/full stack")
+            if fs and fs.get("median_distance") is not None:
+                line += f", {fs['median_distance']:.3f} against the full stack (review band + OOD)"
             L += [line + f". Most common edit: `{next(iter(tp['fields']), '-')}`.", ""]
     if poi:
         rows = [r for r in poi["rows"] if r["defence"] == "none"]
@@ -270,6 +273,8 @@ def build() -> str:
     else:
         L += ["_Not available: run `make safety-evals`._", ""]
     L += ["## Limitations and ethical considerations", "",
+          "- Adversaries, measurements, mitigations and residual risks are laid out in `THREAT_MODEL.md`, generated "
+          "from the same artifacts as this card.",
           "- The strongest signals are accounting inconsistencies that an informed adversary can remove; "
           "the robustness section quantifies this. Do not treat recall on clean data as the operating recall.",
           "- The data is a simulation (PaySim) calibrated to one mobile-money provider; "

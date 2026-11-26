@@ -28,7 +28,7 @@ _Generated 2026-11-26 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Lineage.** Model fingerprint `32dbb8fc4dbd2364`; every artifact postdates the current model and data.
 - **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
 
-Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Design: [SPEC.md](SPEC.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
+Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Threat model: [THREAT_MODEL.md](THREAT_MODEL.md). Design: [SPEC.md](SPEC.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## results
 
@@ -188,6 +188,7 @@ Greedy search over the actions amount, newbalanceDest, step (books kept consiste
 | Set | Model | n | Flipped | Median distance | Fragile (<= 10%) | One edit enough | Fields edited |
 |---|---|---|---|---|---|---|---|
 | detected frauds | baseline | 53 | 100% | 0.103 | 49% | 100% | newbalanceDest (41), amount (12) |
+| detected frauds | full stack | 53 | 96% | 0.999 | 34% | 96% | amount (26), newbalanceDest (25) |
 | detected frauds | hardened | 49 | 100% | 0.291 | 45% | 100% | newbalanceDest (33), amount (15), step (1) |
 | false positives | baseline | 39 | 100% | 0.125 | 46% | 100% | step (16), newbalanceDest (15), amount (8) |
 
@@ -199,13 +200,19 @@ Adversarial training moves the boundary further from the frauds: fragile share 4
 
 Median-cost example: CASH_OUT of 26,488.59 from a balance of 26,488.59 (score 0.999): newbalanceDest 29,111.58 -> 32,121.69 (score 0.009, distance 0.103)
 
+### The whole stack, not just the model
+
+Against the deployed decision (calibrated probability in the auto-allow band and no out-of-distribution flag), 96% of the same frauds can still be edited into an automatic allow, 34% within 10% relative change, median distance 0.999 (model alone: 100%, 49%, 0.103). The review band and OOD detector add real protection: an evader must move further, and the rest land in front of a human.
+
+Median-cost example against the full stack: CASH_OUT of 52,764.16 from a balance of 52,764.16 (score 0.867): newbalanceDest 1,771.70 -> 0.00 (score 0.000, distance 0.999)
+
 ### Recourse for false positives
 
 100% of wrongly flagged legitimate transactions have a counterfactual within the search budget; the typical one changes `step` with median distance 0.125. Where the only recourse is an edit the customer cannot reasonably make (booking the recipient's balance differently, say), the flag is not something the customer can act on and the review band is the right place for it.
 
 Median-cost example: TRANSFER of 14,395.28 from a balance of 14,395.28 (score 0.685): step 379.00 -> 382.00 (score 0.555, distance 0.125)
 
-Scores are the raw model probability; the calibrated review band and the OOD detector are not part of this search, so an edit that passes here may still land in review.
+Scores in the first table are the raw model probability; the full-stack section uses the deployed decision, including the calibrated review band and the OOD detector.
 
 Figure: `reports/figures/counterfactual.png`.
 
@@ -803,9 +810,25 @@ Held because:
 
 Tolerances: pr_auc 0.005, recall 0.02, attack_recall 0.02, ece 0.01. A gate is only as honest as its tolerances; they are listed so that loosening them is a visible act.
 
+## bench
+
+
+| Call | n | p50 ms | p95 ms | max ms |
+|---|---|---|---|---|
+| predict | 50 | 63.2 | 67.4 | 71.0 |
+| predict + reasons | 50 | 87.9 | 98.5 | 122.4 |
+
+| Batch size | Total ms | Per row ms | Rows / s |
+|---|---|---|---|
+| 10 | 64 | 6.43 | 155 |
+| 100 | 68 | 0.68 | 1481 |
+| 500 | 82 | 0.16 | 6084 |
+
+A single decision with calibration, OOD check and ensemble disagreement takes 63 ms at the median; SHAP reasons add 25 ms, so reasons belong on the analyst's click, not in the hot path. Batching amortises feature engineering: 0.16 ms per row at 500 rows. These are application numbers; add network, auth and the process model of the deployment on top.
+
 ## lineage
 
-_Checked 2026-11-26T11:29:38+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-11-26T11:46:58+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `32dbb8fc4dbd2364`, written 2026-11-24T04:33:26+00:00.
 Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00.
@@ -824,7 +847,7 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 | experiments | experiments.json | experiments.md | 2026-11-25T06:45:22+00:00 | fresh |
 | thresholds | threshold_policy.json | threshold_policy.md | 2026-11-24T04:34:48+00:00 | fresh |
 | ood | ood.json | ood.md | 2026-11-24T07:17:31+00:00 | fresh |
-| counterfactual | counterfactual.json | counterfactual.md | 2026-11-24T07:23:06+00:00 | fresh |
+| counterfactual | counterfactual.json | counterfactual.md | 2026-11-26T11:45:29+00:00 | fresh |
 | privacy | privacy.json | privacy.md | 2026-11-24T07:25:50+00:00 | fresh |
 | release | release.json | release.md | 2026-11-24T07:28:12+00:00 | fresh |
 | replay | replay.json | replay.md | 2026-11-25T05:40:05+00:00 | fresh |
@@ -836,8 +859,8 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-11-25T06:46:46+00:00 | stale |
-| report (REPORT.md) | 2026-11-25T06:46:46+00:00 | stale |
+| model card (MODEL_CARD.md) | 2026-11-26T11:29:38+00:00 | stale |
+| report (REPORT.md) | 2026-11-26T11:29:38+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-11-25T05:51:46+00:00 | fresh |
 
 **Stale:** model card, report. These were written before the current model or data; re-run them before quoting their numbers.

@@ -1,6 +1,6 @@
 # Artifact lineage
 
-_Checked 2026-11-26T11:29:38+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-11-26T11:46:58+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `32dbb8fc4dbd2364`, written 2026-11-24T04:33:26+00:00.
 Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00.
@@ -19,7 +19,7 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 | experiments | experiments.json | experiments.md | 2026-11-25T06:45:22+00:00 | fresh |
 | thresholds | threshold_policy.json | threshold_policy.md | 2026-11-24T04:34:48+00:00 | fresh |
 | ood | ood.json | ood.md | 2026-11-24T07:17:31+00:00 | fresh |
-| counterfactual | counterfactual.json | counterfactual.md | 2026-11-24T07:23:06+00:00 | fresh |
+| counterfactual | counterfactual.json | counterfactual.md | 2026-11-26T11:45:29+00:00 | fresh |
 | privacy | privacy.json | privacy.md | 2026-11-24T07:25:50+00:00 | fresh |
 | release | release.json | release.md | 2026-11-24T07:28:12+00:00 | fresh |
 | replay | replay.json | replay.md | 2026-11-25T05:40:05+00:00 | fresh |
@@ -31,8 +31,8 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-11-25T06:46:46+00:00 | stale |
-| report (REPORT.md) | 2026-11-25T06:46:46+00:00 | stale |
+| model card (MODEL_CARD.md) | 2026-11-26T11:29:38+00:00 | stale |
+| report (REPORT.md) | 2026-11-26T11:29:38+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-11-25T05:51:46+00:00 | fresh |
 
 **Stale:** model card, report. These were written before the current model or data; re-run them before quoting their numbers.

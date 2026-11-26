@@ -8,7 +8,7 @@ Assets: the customers' money and access to it; the customers' transaction data; 
 
 - **Capability assumed.** Controls the amount, how much to leave in the account, how the destination books the balance, timing and splitting. Can probe the API.
 - **Attack surface.** Balance-arithmetic features; the fixed threshold; any score exposed to the attacker.
-- **Measured.** Five scripted attacks: `small_amounts` cuts recall 0.91 -> 0.22; adversarial training recovers it to 0.78. Per-transaction search: 49% of detected frauds flip the model with a consistent edit under 10%. Ensemble disagreement is 80x higher on attacked frauds than on legitimate traffic and is served as `evasion_risk`.
+- **Measured.** Five scripted attacks: `small_amounts` cuts recall 0.91 -> 0.22; adversarial training recovers it to 0.78. Per-transaction search: 49% of detected frauds flip the model with a consistent edit under 10%; against the full stack (review band + OOD) 34%. Ensemble disagreement is 80x higher on attacked frauds than on legitimate traffic and is served as `evasion_risk`.
 - **Mitigations in place.** Adversarial training (`hardened.joblib`), gated by `fraud-release` before promotion. Evasion-risk flag from ensemble disagreement; OOD detector forcing review on novel inputs. No raw score returned to end customers; API keys and rate limits are the deployer's job.
 - **Residual risk.** The strongest signals are accounting artefacts an informed adversary can remove. Recall on clean data is not the operating recall; see `reports/robustness.md`.
 

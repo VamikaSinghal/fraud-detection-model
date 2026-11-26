@@ -181,6 +181,8 @@ deployed classifier and answers each with code, a report, and a test.
 | Do the reports describe this model? | `lineage.py` | model/data fingerprints, stale/missing artifacts, strict mode, `reports/lineage.md` |
 | Is the selected model best on every axis? | `scorecard.py` | all saved models ranked on nine trust axes, `reports/scorecard.md` |
 | Is the probability equally honest per group? | `fairness.py` (calibration parity) | per-group ECE and over/understatement verdict |
+| Who can hurt it and what is left? | `threat_model.py` | `THREAT_MODEL.md` generated from the artifacts |
+| What does a decision cost? | `bench.py` | API latency percentiles and batch throughput, `reports/bench.md` |
 | Can poisoned labels blind it to a pattern? | `poison.py` | label-flip poisoning dose curve, per-pattern vs headline metrics, loss-based sanitisation, `reports/poison.md` |
 | What was it trained on? | `datasheet.py` | `DATASHEET.md` computed from the data (Gebru et al.) |
 | Can text in the input steer the LLM? | `safety_evals.py` (section 3) | injection payloads in identifier fields: isolation, containment, schema rejection |

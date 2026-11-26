@@ -10,7 +10,7 @@ from fraud_detection import config
 REPORT_PATH = config.ROOT / "REPORT.md"
 ORDER = ["results", "tuning", "scorecard", "ablation", "experiments", "robustness", "counterfactual", "poison",
          "uncertainty", "ood", "calibration", "policy", "conformal", "drift", "replay", "feedback", "fairness",
-         "threshold_policy", "privacy", "safety_evals", "stability", "release", "lineage"]
+         "threshold_policy", "privacy", "safety_evals", "stability", "release", "bench", "lineage"]
 
 
 def _load(name):
@@ -192,7 +192,8 @@ def build() -> str:
              "## Executive summary", ""]
     parts += [f"- {line}" for line in executive_summary()]
     parts += ["", "Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). "
-              "Design: [SPEC.md](SPEC.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).", ""]
+              "Threat model: [THREAT_MODEL.md](THREAT_MODEL.md). Design: [SPEC.md](SPEC.md). "
+              "Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).", ""]
     parts += [_embed(n) for n in ORDER]
     return "\n".join(parts)
 

@@ -6,7 +6,8 @@ Fraud detection on the PaySim mobile-money dataset, built the way a model that a
 should be built: a strong classifier, and then the work that asks whether it can be trusted.
 
 Full design in [SPEC.md](SPEC.md); how the modules fit together in [ARCHITECTURE.md](ARCHITECTURE.md).
-Generated model card in [MODEL_CARD.md](MODEL_CARD.md) and datasheet in [DATASHEET.md](DATASHEET.md).
+Generated model card in [MODEL_CARD.md](MODEL_CARD.md), datasheet in [DATASHEET.md](DATASHEET.md) and threat
+model in [THREAT_MODEL.md](THREAT_MODEL.md).
 Compiled write-up with every result in [REPORT.md](REPORT.md).
 
 ## What is in it
@@ -28,7 +29,7 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | Can an LLM write the case note safely? | Claude writes an analyst note via structured output from the facts the model produced. A faithfulness check rejects any note that cites a number or a signal not in the evidence, or overrides the decision. | `fraud-narrate` |
 | Does the model know what it doesn't know? | A bootstrap ensemble. Member disagreement is 250x higher on combined-attack frauds than on legitimate traffic, so it doubles as an evasion detector and a third way to abstain. | `reports/uncertainty.md` |
 | Has it seen inputs like this before? | Out-of-distribution detection: an isolation forest for odd combinations plus a per-feature training envelope for values never seen. Either fires and the decision is forced to review. The report shows which shifts it catches (new currency scale, future dates) and which it misses. | `reports/ood.md` |
-| What is the smallest change that flips the decision? | Counterfactual search with consistent books: recourse for wrongly flagged customers, and per-transaction fragility of detected frauds, baseline vs hardened model. | `reports/counterfactual.md` |
+| What is the smallest change that flips the decision? | Counterfactual search with consistent books: recourse for wrongly flagged customers, and per-transaction fragility of detected frauds, baseline vs hardened model, and against the full deployed stack (review band plus OOD detector), which moves the boundary ten times further away. | `reports/counterfactual.md` |
 | Does it leak who it was trained on? | Membership-inference audit (loss-threshold attack) per model, overall and on the fraud class, plus a random-forest leaf-size privacy/utility sweep. | `reports/privacy.md` |
 | How long until anyone notices it broke? | A day-by-day replay of the test period with a population shift and an evasion shift, recording the detection lag of every label-free signal and of delayed labels, plus the review backlog under fixed analyst capacity. | `reports/replay.md` |
 | Does the review queue teach the model its own blind spots? | A selective-labels simulation: five labelling policies over several retrains while new frauds use the evasion pattern. Labelling only what the model flags seals the blind spot; a random audit barely helps; the same budget spent on the model's near-misses recovers nearly the full-label result. | `reports/feedback.md` |
@@ -45,6 +46,8 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
 | Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles), a deletion test for the SHAP explanations, and a prompt-injection corpus planted in the input fields (isolation from the prompt, containment by the gate, rejection by the schema). The evals found three holes in the gate across two rounds; each is fixed and the report shows before and after. | `reports/safety_evals.md` |
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
+| What does a decision cost in milliseconds? | An in-process benchmark of the API: latency percentiles with and without SHAP reasons, batch throughput, with the attachments present named so runs can be compared. | `reports/bench.md` |
+| Who can hurt it, and what is left? | A threat model generated from the artifacts: seven adversaries, each with capability, surface, the measured number, mitigations and residual risk. | `THREAT_MODEL.md` |
 | Can it be served? | FastAPI with pydantic validation, optional API-key auth, three-way decisions, an evasion-risk flag from ensemble disagreement, SHAP reasons on request, a privacy-safe request log, and a `/monitor` endpoint that runs the drift check on recent traffic. Dockerfile. | `fraud_detection/api.py` |
 | Can a reviewer read it in one sitting? | `fraud-report` compiles an executive summary from every artifact plus all reports into one file. | `REPORT.md` |
 
@@ -62,6 +65,7 @@ make trust                                   # every trust module, then MODEL_CA
 make release CHALLENGER=models/hardened.joblib  # champion vs challenger gate; add PROMOTE=1 to act on a pass
 make replay && make feedback && make poison   # time-to-detect, selective-labels loop, data poisoning (slow)
 make scorecard                               # every saved model on nine trust axes
+make threat-model && make bench              # THREAT_MODEL.md from the artifacts; API latency and throughput
 make lineage STRICT=1                        # fail if any report predates the current model or data
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
 make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
@@ -134,6 +138,8 @@ src/fraud_detection/
   stability.py     explanation stability under input jitter and across models
   lineage.py       model/data fingerprints; stale and missing artifact check
   scorecard.py     every saved model ranked on nine trust axes
+  threat_model.py  THREAT_MODEL.md generator
+  bench.py         API latency and throughput benchmark
   poison.py        label-flip data poisoning at several doses, loss-based sanitisation
   datasheet.py     DATASHEET.md generator (Gebru et al.)
   thresholds.py    per-segment threshold policies as a fairness lever
@@ -154,8 +160,8 @@ src/fraud_detection/
   dashboard.py     Streamlit demo
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
-notebooks/         01_eda, 02_features, 03_modeling, 04_trust
-tests/             56 tests: features, splits, end-to-end pipeline, every trust module, the API
+notebooks/         01_eda, 02_features, 03_modeling, 04_trust, 05_trust_layer (reads the artifacts)
+tests/             58 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
@@ -171,5 +177,5 @@ with per-segment threshold policies, label-free production monitoring, a members
 LLM-written case notes gated by an automated faithfulness check that is itself red-teamed and injection-tested,
 a champion/challenger release gate with artifact lineage checks, a streaming replay that measures time-to-detect,
 a selective-labels feedback-loop study with a targeted-audit remedy, a data-poisoning study with a sanitisation
-defence, decision-policy and explanation-stability analyses, a generated model card and datasheet, a Streamlit
-demo and a FastAPI service with Dockerfile. CI on GitHub Actions.
+defence, decision-policy and explanation-stability analyses, a generated model card, datasheet and threat model,
+a Streamlit demo and a benchmarked FastAPI service with Dockerfile. CI on GitHub Actions.
