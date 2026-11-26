@@ -27,7 +27,8 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config, narrate
-from fraud_detection.explain import _features, _logit, attributions
+from fraud_detection.explain import _logit, attributions
+from fraud_detection.features import matrix
 from fraud_detection.predict import score
 
 EVALS_PATH = config.ROOT / "reports" / "safety_evals.md"
@@ -116,8 +117,8 @@ def deletion_test(bundle: dict, df: pd.DataFrame, reference_df: pd.DataFrame, ks
                   seed: int = config.SEED) -> pd.DataFrame:
     """`reference_df` must be legitimate traffic: deleting a feature means making it look normal."""
     rng = np.random.default_rng(seed)
-    X = _features(bundle, df)
-    ref = _features(bundle, reference_df).median()
+    X = matrix(bundle, df)
+    ref = matrix(bundle, reference_df).median()
     contrib, method = attributions(bundle, X)
     base = _logit(bundle["model"].predict_proba(X)[:, 1])
     rows = []

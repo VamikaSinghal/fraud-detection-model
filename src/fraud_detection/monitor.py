@@ -17,17 +17,12 @@ import pandas as pd
 
 from fraud_detection import config
 from fraud_detection.drift import EXPECTED_SHIFT
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import matrix
 from fraud_detection.train import load_split
 
 REFERENCE_PATH = config.MODELS_DIR / "monitor_reference.json"
 SCORE_EDGES = [0.0, 1e-4, 1e-3, 0.01, 0.05, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0001]
 PSI_WARN, PSI_ALERT, Z_ALERT = 0.10, 0.25, 3.0
-
-
-def _features(bundle, df):
-    X, _ = to_matrix(engineer(df.drop(columns=config.LEAKAGE_COLS, errors="ignore")))
-    return X.reindex(columns=bundle["columns"], fill_value=0).astype(float)
 
 
 def score_hist(p: np.ndarray) -> list[float]:
@@ -56,7 +51,7 @@ def build_reference(bundle: dict, X: pd.DataFrame, n_quantiles: int = 10) -> dic
 
 
 def check_batch(bundle: dict, df: pd.DataFrame, ref: dict) -> dict:
-    return check_features(bundle, _features(bundle, df), ref)
+    return check_features(bundle, matrix(bundle, df), ref)
 
 
 def check_features(bundle: dict, X: pd.DataFrame, ref: dict) -> dict:

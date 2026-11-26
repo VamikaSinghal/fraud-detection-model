@@ -17,7 +17,7 @@ from sklearn.base import clone
 
 from fraud_detection import config
 from fraud_detection.evaluate import test_metrics, tune_threshold
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import engineer, proba, to_matrix
 from fraud_detection.train import fit
 
 ROBUSTNESS_PATH = config.ROOT / "reports" / "robustness.md"
@@ -83,10 +83,7 @@ ATTACKS = {
 
 
 # --------------------------------------------------------------------------- scoring
-def score_rows(bundle: dict, df: pd.DataFrame) -> np.ndarray:
-    X, _ = to_matrix(engineer(df.drop(columns=["attack_group"], errors="ignore")))
-    X = X.reindex(columns=bundle["columns"], fill_value=0)
-    return bundle["model"].predict_proba(X)[:, 1]
+score_rows = proba  # raw fraud probability for raw rows (attack bookkeeping columns are dropped)
 
 
 def recall_under_attack(bundle: dict, frauds: pd.DataFrame, threshold: float, seed: int = config.SEED):

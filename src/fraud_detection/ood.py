@@ -34,7 +34,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from fraud_detection import config
 from fraud_detection.adversarial import ATTACKS
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import matrix
 from fraud_detection.train import load_split
 
 OOD_PATH = config.ROOT / "reports" / "ood.md"
@@ -78,11 +78,6 @@ def attach(bundle: dict, X_train: pd.DataFrame, X_val: pd.DataFrame, flag_rate: 
     bundle["ood"] = {"detector": det, "cutoff": choose_cutoff(ood_score(det, X_val), flag_rate),
                      "flag_rate": flag_rate, "bounds": fit_envelope(X_train)}
     return bundle
-
-
-def matrix(bundle: dict, df: pd.DataFrame) -> pd.DataFrame:
-    X, _ = to_matrix(engineer(df.drop(columns=["attack_group"], errors="ignore")))
-    return X.reindex(columns=bundle["columns"], fill_value=0).astype(float)
 
 
 def flag(bundle: dict, X: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:

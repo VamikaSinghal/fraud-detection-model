@@ -28,6 +28,7 @@ import pandas as pd
 
 from fraud_detection import config, monitor
 from fraud_detection.adversarial import ATTACKS
+from fraud_detection.features import matrix
 from fraud_detection.ood import MONEY
 from fraud_detection.predict import score
 from fraud_detection.train import load_split
@@ -55,7 +56,7 @@ def _day_record(bundle, ens, ref, day: pd.DataFrame, d: int, shifted: bool) -> d
     y = day[config.TARGET].to_numpy()
     thr = bundle.get("threshold", 0.5)
     p = s["fraud_probability"].to_numpy()
-    X = monitor._features(bundle, day.drop(columns=[config.TARGET]))
+    X = matrix(bundle, day)
     chk = monitor.check_features(bundle, X, ref)
     rec = {"day": d, "shifted": shifted, "n": len(day), "frauds": int(y.sum()),
            "caught": int(((p >= thr) & (y == 1)).sum()),

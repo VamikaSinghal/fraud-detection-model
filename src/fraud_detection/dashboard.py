@@ -10,7 +10,8 @@ import pandas as pd
 import streamlit as st
 
 from fraud_detection import adversarial, config, narrate
-from fraud_detection.explain import _features, explain_rows
+from fraud_detection.explain import explain_rows
+from fraud_detection.features import matrix
 from fraud_detection.predict import score
 
 PRESETS = {
@@ -97,7 +98,7 @@ def main():
             from fraud_detection.conformal import decide as conformal_decide
 
             X_cols = bundle["columns"]
-            p_cal = _probs(bundle, _features(bundle, df).reindex(columns=X_cols, fill_value=0))
+            p_cal = _probs(bundle, matrix(bundle, df).reindex(columns=X_cols, fill_value=0))
             m4.metric("conformal set", {"legit": "{legit}", "fraud": "{fraud}", "review": "{legit, fraud}"}[
                 str(conformal_decide(p_cal, bundle["conformal"])[0])])
         {"fraud": st.error, "review": st.warning, "legit": st.success}[str(decision)](
@@ -174,7 +175,7 @@ def main():
                        "decision": str(sc["decision"].iloc[int(sc["fraud_probability"].values.argmax())])
                        if "decision" in sc else "n/a"}
                 if ens is not None:
-                    Xa = _features(bundle, attacked).reindex(columns=ens["columns"], fill_value=0)
+                    Xa = matrix(bundle, attacked).reindex(columns=ens["columns"], fill_value=0)
                     P = __import__("numpy").column_stack([m.predict_proba(Xa)[:, 1] for m in ens["members"]])
                     row["ensemble disagreement (std)"] = float(P.std(1).max())
                 rows.append(row)

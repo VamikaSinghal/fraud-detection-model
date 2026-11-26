@@ -26,6 +26,24 @@ def engineer(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+DROP_BEFORE_SCORING = (config.TARGET, "attack_group", *config.LEAKAGE_COLS)
+
+
+def matrix(bundle: dict, df: pd.DataFrame) -> pd.DataFrame:
+    """Engineered feature matrix for `df`, aligned to the columns the bundle's model was trained on.
+
+    Labels, leakage columns and attack bookkeeping are dropped first, missing one-hot columns are filled with 0 and
+    everything is cast to float. Every module that scores raw rows goes through this function, so there is one
+    definition of "the model's input"."""
+    X, _ = to_matrix(engineer(df.drop(columns=[c for c in DROP_BEFORE_SCORING if c in df.columns])))
+    return X.reindex(columns=bundle["columns"], fill_value=0).astype(float)
+
+
+def proba(bundle: dict, df: pd.DataFrame) -> np.ndarray:
+    """Raw fraud probability for raw rows."""
+    return bundle["model"].predict_proba(matrix(bundle, df))[:, 1]
+
+
 def to_matrix(df: pd.DataFrame):
     """One-hot `type`, return (X, y) with y None if the target is absent."""
     X = pd.get_dummies(df, columns=["type"], dtype="int8")

@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import proba as _proba
 
 FAIRNESS_PATH = config.ROOT / "reports" / "fairness.md"
 DISPARITY_FLAG = 1.25
@@ -168,8 +168,7 @@ def main():
     a = p.parse_args()
     bundle = joblib.load(a.model)
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
-    X, _ = to_matrix(engineer(test))
-    proba = bundle["model"].predict_proba(X.reindex(columns=bundle["columns"], fill_value=0))[:, 1]
+    proba = _proba(bundle, test)
     thr = bundle.get("threshold", 0.5)
     table, summary = audit(test, (proba >= thr).astype(int))
     print(summary.to_string(index=False) if len(summary) else "no segment had two groups large enough to compare")

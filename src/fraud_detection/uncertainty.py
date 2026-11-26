@@ -23,7 +23,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from fraud_detection import config
 from fraud_detection.adversarial import ATTACKS
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import matrix
 from fraud_detection.train import fit, load_split
 
 UNCERTAINTY_PATH = config.ROOT / "reports" / "uncertainty.md"
@@ -48,11 +48,6 @@ def predict(members: list, X) -> tuple[np.ndarray, np.ndarray]:
     return P.mean(1), P.std(1)
 
 
-def _matrix(bundle, df):
-    X, _ = to_matrix(engineer(df.drop(columns=["attack_group"], errors="ignore")))
-    return X.reindex(columns=bundle["columns"], fill_value=0)
-
-
 def attack_disagreement(bundle, members, test: pd.DataFrame, seed: int = config.SEED) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     frauds = test[test[config.TARGET] == 1].reset_index(drop=True)
@@ -60,7 +55,7 @@ def attack_disagreement(bundle, members, test: pd.DataFrame, seed: int = config.
                                                   random_state=seed)
     rows = []
     for name, df in [("legit", legit), ("clean fraud", frauds)] + [(n, fn(frauds, rng)) for n, fn in ATTACKS.items()]:
-        mean, std = predict(members, _matrix(bundle, df))
+        mean, std = predict(members, matrix(bundle, df))
         rows.append({"group": name, "n": len(df), "mean_score": float(mean.mean()), "mean_std": float(std.mean()),
                      "share_std_over_0.1": float((std > 0.1).mean())})
     return pd.DataFrame(rows)

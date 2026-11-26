@@ -25,7 +25,8 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from fraud_detection import config, monitor
-from fraud_detection.explain import _features, explain_rows
+from fraud_detection.explain import explain_rows
+from fraud_detection.features import matrix
 from fraud_detection.lineage import model_fingerprint
 from fraud_detection.predict import score
 
@@ -137,7 +138,7 @@ def _score(txns: list[Transaction], explain: bool) -> list[Scored]:
     bundle = get_bundle()
     df = pd.DataFrame([t.model_dump() for t in txns])
     s = score(df, bundle)
-    X = _features(bundle, df)
+    X = matrix(bundle, df)
     ens = get_ensemble()
     stds = None
     if ens is not None:

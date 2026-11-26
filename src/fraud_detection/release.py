@@ -35,22 +35,17 @@ from fraud_detection import config, runlog
 from fraud_detection.adversarial import recall_under_attack
 from fraud_detection.calibration import expected_calibration_error
 from fraud_detection.fairness import DISPARITY_FLAG, audit
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import matrix
 
 RELEASE_PATH = config.ROOT / "reports" / "release.md"
 TOLERANCE = {"pr_auc": 0.005, "recall": 0.02, "attack_recall": 0.02, "ece": 0.01}
 CARRY_OVER = ("calibrator", "cost_threshold", "review_band", "conformal", "ood")
 
 
-def _matrix(bundle: dict, df: pd.DataFrame) -> pd.DataFrame:
-    X, _ = to_matrix(engineer(df))
-    return X.reindex(columns=bundle["columns"], fill_value=0)
-
-
 def measure(bundle: dict, test: pd.DataFrame, seed: int = config.SEED) -> dict:
     """Everything the gate compares, for one bundle, on the test split."""
     y = test[config.TARGET].to_numpy()
-    p = bundle["model"].predict_proba(_matrix(bundle, test))[:, 1]
+    p = bundle["model"].predict_proba(matrix(bundle, test))[:, 1]
     thr = float(bundle.get("threshold", 0.5))
     out = _measure(bundle, test, y, p, thr, seed)
     out["_proba"] = p

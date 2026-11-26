@@ -22,14 +22,13 @@ import pandas as pd
 from fraud_detection import config
 from fraud_detection.evaluate import tune_threshold
 from fraud_detection.fairness import SEGMENTS, audit
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import proba
 
 THRESHOLDS_PATH = config.ROOT / "reports" / "threshold_policy.md"
 
 
 def _scores(bundle, df):
-    X, _ = to_matrix(engineer(df))
-    return bundle["model"].predict_proba(X.reindex(columns=bundle["columns"], fill_value=0))[:, 1]
+    return proba(bundle, df)
 
 
 def threshold_for_fpr(p_legit: np.ndarray, target_fpr: float) -> float:

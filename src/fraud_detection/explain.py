@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import matrix
 
 try:
     import shap
@@ -34,9 +34,7 @@ def _logit(p):
     return np.log(p / (1 - p))
 
 
-def _features(bundle, df):
-    X, _ = to_matrix(engineer(df.drop(columns=config.LEAKAGE_COLS, errors="ignore")))
-    return X.reindex(columns=bundle["columns"], fill_value=0).astype(float)
+_features = matrix  # kept for callers that imported the old name
 
 
 def attributions(bundle: dict, X: pd.DataFrame, reference: pd.DataFrame | None = None):

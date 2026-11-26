@@ -41,7 +41,7 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import proba as _proba
 
 COUNTERFACTUAL_PATH = config.ROOT / "reports" / "counterfactual.md"
 MUTABLE = ["amount", "newbalanceDest", "step"]
@@ -85,11 +85,6 @@ def _distance(cur: pd.DataFrame, orig: pd.DataFrame) -> np.ndarray:
         delta = np.abs(cur[f].to_numpy(float) - orig[f].to_numpy(float))
         d += delta / 24.0 if f == "step" else delta / (np.abs(orig[f].to_numpy(float)) + 1.0)
     return d
-
-
-def _proba(bundle: dict, df: pd.DataFrame) -> np.ndarray:
-    X, _ = to_matrix(engineer(df.drop(columns=[config.TARGET], errors="ignore")))
-    return bundle["model"].predict_proba(X.reindex(columns=bundle["columns"], fill_value=0))[:, 1]
 
 
 def raw_objective(bundle: dict, df: pd.DataFrame, threshold: float) -> tuple[np.ndarray, np.ndarray]:

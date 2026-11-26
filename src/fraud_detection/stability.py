@@ -24,7 +24,8 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 from fraud_detection import config
-from fraud_detection.explain import _features, attributions
+from fraud_detection.explain import attributions
+from fraud_detection.features import matrix
 from fraud_detection.ood import MONEY
 
 STABILITY_PATH = config.ROOT / "reports" / "stability.md"
@@ -54,7 +55,7 @@ def compare(c1: np.ndarray, c2: np.ndarray, columns, k: int = TOP_K) -> pd.DataF
 
 
 def perturbation_check(bundle: dict, df: pd.DataFrame, jitter: float, rng: np.random.Generator) -> pd.DataFrame:
-    X = _features(bundle, df); Xp = _features(bundle, perturb(df, jitter, rng))
+    X = matrix(bundle, df); Xp = matrix(bundle, perturb(df, jitter, rng))
     c1, method = attributions(bundle, X); c2, _ = attributions(bundle, Xp)
     out = compare(c1, c2, list(X.columns))
     p1 = bundle["model"].predict_proba(X)[:, 1]; p2 = bundle["model"].predict_proba(Xp)[:, 1]
@@ -63,7 +64,7 @@ def perturbation_check(bundle: dict, df: pd.DataFrame, jitter: float, rng: np.ra
 
 
 def cross_model_check(a: dict, b: dict, df: pd.DataFrame) -> pd.DataFrame:
-    Xa, Xb = _features(a, df), _features(b, df)
+    Xa, Xb = matrix(a, df), matrix(b, df)
     ca, _ = attributions(a, Xa); cb, _ = attributions(b, Xb)
     out = compare(ca, cb, list(Xa.columns))
     out["both_flag"] = (a["model"].predict_proba(Xa)[:, 1] >= a.get("threshold", 0.5)) & \
@@ -136,7 +137,7 @@ def main():
     rng = np.random.default_rng(config.SEED)
     bundle = joblib.load(a.model)
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
-    X = _features(bundle, test)
+    X = matrix(bundle, test)
     pred = bundle["model"].predict_proba(X)[:, 1] >= bundle.get("threshold", 0.5)
     y = test[config.TARGET].to_numpy()
     groups = {"true positives": test[pred & (y == 1)], "false positives": test[pred & (y == 0)]}

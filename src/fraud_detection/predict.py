@@ -9,13 +9,12 @@ import joblib
 import pandas as pd
 
 from fraud_detection import config
-from fraud_detection.features import engineer, to_matrix
+from fraud_detection.features import matrix
 
 
 def score(df: pd.DataFrame, bundle: dict, threshold: float | None = None) -> pd.DataFrame:
     thr = bundle.get("threshold", 0.5) if threshold is None else threshold
-    X, _ = to_matrix(engineer(df.drop(columns=config.LEAKAGE_COLS, errors="ignore")))
-    X = X.reindex(columns=bundle["columns"], fill_value=0)
+    X = matrix(bundle, df)
     out = df.copy()
     out["fraud_probability"] = bundle["model"].predict_proba(X)[:, 1]
     out["is_fraud_pred"] = (out["fraud_probability"] >= thr).astype(int)
@@ -28,7 +27,7 @@ def score(df: pd.DataFrame, bundle: dict, threshold: float | None = None) -> pd.
     if "ood" in bundle:
         from fraud_detection.ood import flag
 
-        out["ood_score"], out["is_ood"] = flag(bundle, X.astype(float))
+        out["ood_score"], out["is_ood"] = flag(bundle, X)
         if "decision" in out:  # novelty overrides either automatic decision
             out.loc[out["is_ood"], "decision"] = "review"
     return out
