@@ -31,10 +31,11 @@ MODEL_ARTIFACTS = {
     "release": ("release.json", "release.md"), "replay": ("replay.json", "replay.md"),
     "feedback": ("feedback.json", "feedback.md"), "poison": ("poison.json", "poison.md"),
     "policy": ("policy.json", "policy.md"), "stability": ("stability.json", "stability.md"),
-    "scorecard": ("scorecard.json", "scorecard.md"),
+    "scorecard": ("scorecard.json", "scorecard.md"), "confidence": ("confidence.json", "confidence.md"),
 }
 DOCS = {"model card": config.ROOT / "MODEL_CARD.md", "report": config.ROOT / "REPORT.md",
-        "datasheet": config.ROOT / "DATASHEET.md"}
+        "datasheet": config.ROOT / "DATASHEET.md", "threat model": config.ROOT / "THREAT_MODEL.md",
+        "readme summary": config.ROOT / "README.md"}
 
 
 def model_fingerprint(bundle: dict) -> str:

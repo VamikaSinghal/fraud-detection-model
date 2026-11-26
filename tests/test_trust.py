@@ -694,3 +694,34 @@ def test_threat_model_is_built_from_artifacts(trained_workspace, monkeypatch):
     missing_dir = trained_workspace[0] / "empty_models"; missing_dir.mkdir(exist_ok=True)
     monkeypatch.setattr(config, "MODELS_DIR", missing_dir)
     assert "_No artifact yet" in threat_model.build()
+
+
+def test_confidence_intervals_and_paired_bootstrap(trained_workspace, monkeypatch):
+    from fraud_detection import confidence
+
+    monkeypatch.setattr(confidence, "CONFIDENCE_PATH", trained_workspace[0] / "confidence.md")
+    monkeypatch.setattr(sys, "argv", ["confidence", "--boot", "60", "--seeds", "0", "1"])
+    confidence.main()
+    res = json.loads((config.MODELS_DIR / "confidence.json").read_text())
+    s = {r["metric"]: r for r in res["summary"]}
+    for m in ("pr_auc", "recall", "attack_recall"):
+        assert s[m]["ci_lo"] - 1e-9 <= s[m]["point"] <= s[m]["ci_hi"] + 1e-9 and s[m]["width"] >= 0
+    assert len(res["seeds"]) == 2
+    # paired bootstrap of identical models is exactly zero; of a clearly better model is clearly positive
+    y = np.r_[np.ones(40), np.zeros(400)]
+    p_good = np.r_[np.linspace(0.6, 1.0, 40), np.linspace(0.0, 0.5, 400)]
+    p_bad = np.r_[np.linspace(0.3, 0.7, 40), np.linspace(0.0, 0.6, 400)]
+    same = confidence.paired_bootstrap(y, p_good, p_good, 0.5, 0.5, n_boot=30)
+    assert (same.pr_auc.abs() < 1e-12).all()
+    diff = confidence.paired_bootstrap(y, p_bad, p_good, 0.5, 0.5, n_boot=100)
+    assert diff.pr_auc.mean() > 2 * diff.pr_auc.std() > 0
+    # the gate marks a tiny margin as within noise
+    from fraud_detection import release
+
+    champ = {"columns": ["a"], "pr_auc": 0.80, "recall": 0.80, "attack_recall": 0.5, "ece": 0.01, "disparity": 1.0,
+             "threshold": 0.5}
+    chal = {**champ, "pr_auc": 0.79, "recall": 0.79}
+    table = release.checks(champ, chal, noise_std={"test PR-AUC": 0.02, "recall at own threshold": 0.02})
+    assert table.set_index("check").loc["test PR-AUC", "within_noise"]
+    verdict, reasons = release.decide(table)
+    assert verdict == "hold" and any("within bootstrap noise" in r for r in reasons)
