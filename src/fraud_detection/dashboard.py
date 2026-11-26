@@ -3,6 +3,8 @@
 Run: make demo   (or: streamlit run src/fraud_detection/dashboard.py)
 """
 
+import json
+
 import joblib
 import pandas as pd
 import streamlit as st
@@ -72,6 +74,9 @@ def main():
             st.write(f"review band: `[{lo:.3f}, {hi:.3f})` on calibrated p")
         if "conformal" in bundle:
             st.write(f"conformal alpha: `{bundle['conformal']['alpha']}`")
+        from fraud_detection.lineage import model_fingerprint
+
+        st.write(f"fingerprint: `{model_fingerprint(bundle)}`")
         st.caption(f"Data: {config.data_source()}")
 
     tab_score, tab_reports = st.tabs(["Score a transaction", "Reports"])
@@ -128,6 +133,34 @@ def main():
                        "against the facts before accepting it.")
 
     with tab_score:
+        if "calibrator" in bundle and "calibrated_probability" in s:
+            with st.expander("Policy: how much does the decision depend on the cost ratio?"):
+                st.caption("The threshold on the calibrated probability is 1/(1+r) for a missed fraud costing r false "
+                           "alarms. Move r and watch the decision; nothing is retrained.")
+                r = st.slider("cost of a missed fraud (false alarm = 1)", 1, 100, int(config.COST_FALSE_NEGATIVE))
+                t_r = 1.0 / (1.0 + r)
+                p_cal = float(s["calibrated_probability"])
+                verdict = "FRAUD" if p_cal >= t_r else "LEGIT"
+                st.write(f"threshold {t_r:.3f} vs calibrated probability {p_cal:.3f} -> **{verdict}**")
+                pol = config.MODELS_DIR / "policy.json"
+                if pol.exists():
+                    rows_p = json.loads(pol.read_text())["sweep"]
+                    near = min(rows_p, key=lambda x: abs(x["ratio"] - r))
+                    st.caption(f"At r = {near['ratio']} on the test split: recall {near['recall']:.2f}, precision "
+                               f"{near['precision']:.2f}, alert rate {near['alert_rate']:.2%} (`reports/policy.md`).")
+        if str(decision) != "legit":
+            with st.expander("Recourse: what is the smallest change that would have passed?"):
+                from fraud_detection.counterfactual import MUTABLE, search
+
+                st.caption(f"Greedy search over {', '.join(MUTABLE)} with consistent books (`counterfactual.py`).")
+                res = search(bundle, df, bundle.get("threshold", 0.5), max_steps=3, grid=24)
+                if bool(res.flipped.iloc[0]):
+                    for e in res["edits"].iloc[0]:
+                        st.write(f"- `{e['field']}`: {e['from']:,.2f} -> {e['to']:,.2f}")
+                    st.write(f"raw score {res.p0.iloc[0]:.3f} -> {res.p_final.iloc[0]:.3f}; distance "
+                             f"{res.distance.iloc[0]:.3f}")
+                else:
+                    st.write("No edit within the search budget flips the decision.")
         with st.expander("Red-team this transaction: what if the fraudster adapts?"):
             st.caption("Each row applies one evasion attack from `adversarial.py` to the transaction above.")
             ens_path = config.MODELS_DIR / "ensemble.joblib"

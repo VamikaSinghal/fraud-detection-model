@@ -13,3 +13,5 @@ def test_dashboard_runs_headless(trained_workspace):
     assert not app.exception, app.exception
     labels = {m.label: m.value for m in app.metric}
     assert labels["decision"] in ("FRAUD", "REVIEW", "LEGIT")
+    titles = " ".join(e.label for e in app.expander)
+    assert "Red-team" in titles and ("Recourse" in titles or labels["decision"] == "LEGIT")
