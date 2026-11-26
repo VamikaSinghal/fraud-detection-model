@@ -8,6 +8,8 @@ from datetime import date
 from fraud_detection import config
 
 REPORT_PATH = config.ROOT / "REPORT.md"
+README_PATH = config.ROOT / "README.md"
+MARKERS = ("<!-- summary:start -->", "<!-- summary:end -->")
 ORDER = ["results", "tuning", "scorecard", "ablation", "experiments", "robustness", "counterfactual", "poison",
          "uncertainty", "ood", "calibration", "policy", "conformal", "drift", "replay", "feedback", "fairness",
          "threshold_policy", "privacy", "safety_evals", "stability", "release", "bench", "lineage"]
@@ -198,9 +200,32 @@ def build() -> str:
     return "\n".join(parts)
 
 
+def sync_readme(path=None) -> bool:
+    """Replace the block between the summary markers in README.md with the executive summary. Returns True if the
+    README changed."""
+    path = path or README_PATH
+    if not path.exists():
+        return False
+    text = path.read_text()
+    a, b = MARKERS
+    if a not in text or b not in text:
+        return False
+    head, rest = text.split(a, 1)
+    _, tail = rest.split(b, 1)
+    block = "\n".join([a, f"_Data: {config.data_source()}._", ""] + [f"- {line}" for line in executive_summary()]
+                      + ["", b])
+    new = head + block + tail
+    if new != text:
+        path.write_text(new)
+        return True
+    return False
+
+
 def main():
     REPORT_PATH.write_text(build())
     print(f"wrote {REPORT_PATH.relative_to(config.ROOT)}")
+    if sync_readme():
+        print(f"updated the summary block in {README_PATH.relative_to(config.ROOT)}")
 
 
 if __name__ == "__main__":
