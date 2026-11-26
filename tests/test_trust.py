@@ -354,6 +354,16 @@ def test_counterfactual_search_flips_detected_frauds(trained_workspace, monkeypa
     for edits in out["edits"]:
         for e in edits:
             assert e["field"] in counterfactual.MUTABLE and e["to"] >= 0
+    # the full-stack target only passes when the deployed decision is an automatic allow
+    if "calibrator" in b:
+        fs = counterfactual.search(b, frauds, b.get("threshold", 0.5), max_steps=2, grid=8, full_stack=True)
+        from fraud_detection.predict import score as _score
+
+        for i in fs.index[fs.flipped]:
+            edited = frauds.reset_index(drop=True).iloc[[i]].copy()
+            for e in fs.at[i, "edits"]:
+                edited = counterfactual.apply(edited.reset_index(drop=True), e["field"], np.array([e["to"]]))
+            assert _score(edited.drop(columns=[config.TARGET]), b)["decision"].iloc[0] == "legit"
     # an amount action keeps the sender's books consistent
     one = frauds.head(1).copy()
     c = counterfactual.apply(one.reset_index(drop=True), "amount", np.array([one["amount"].iloc[0] / 2]))
@@ -664,3 +674,19 @@ def test_calibration_parity_per_group():
     by = par[par.segment == "type"].set_index("group")
     assert by.loc["PAYMENT", "over_or_under"] == "overstates" and by.loc["PAYMENT", "ece"] > by.loc["TRANSFER", "ece"]
     assert by.loc["TRANSFER", "over_or_under"] == "about right"
+
+
+def test_threat_model_is_built_from_artifacts(trained_workspace, monkeypatch):
+    from fraud_detection import threat_model
+
+    monkeypatch.setattr(threat_model, "THREAT_MODEL_PATH", trained_workspace[0] / "THREAT_MODEL.md")
+    monkeypatch.setattr(sys, "argv", ["threat-model"])
+    threat_model.main()
+    text = (trained_workspace[0] / "THREAT_MODEL.md").read_text()
+    assert text.count("## ") >= 8 and "Residual risk" in text
+    rob = json.loads((config.MODELS_DIR / "robustness.json").read_text())
+    assert f"{rob['baseline']['clean']['recall']:.2f}" in text  # a number from an artifact made it into the prose
+    # a section whose artifact is missing says so instead of inventing a number
+    missing_dir = trained_workspace[0] / "empty_models"; missing_dir.mkdir(exist_ok=True)
+    monkeypatch.setattr(config, "MODELS_DIR", missing_dir)
+    assert "_No artifact yet" in threat_model.build()

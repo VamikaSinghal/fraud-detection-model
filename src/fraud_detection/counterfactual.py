@@ -24,6 +24,11 @@ descent with all candidates scored in one batch per step: take the cheapest sing
 decision if one exists, otherwise the action that lowers the score most, and repeat. Distance is the sum over
 actions of |new - old| / (|old| + 1), with a day counting as 1.0 for step. Run against the hardened model as
 well, the report shows whether adversarial training moved the boundary further from the frauds.
+
+Two targets are searched. The raw target is the model alone: get the score under the tuned threshold. The
+full-stack target is what a fraudster actually faces in production: the calibrated probability must fall into the
+auto-allow band and the out-of-distribution detector must not fire, since either the review band or the OOD flag
+sends the transaction to a human. The gap between the two is the protection the rest of the stack adds.
 """
 
 import argparse
@@ -87,15 +92,36 @@ def _proba(bundle: dict, df: pd.DataFrame) -> np.ndarray:
     return bundle["model"].predict_proba(X.reindex(columns=bundle["columns"], fill_value=0))[:, 1]
 
 
-def search(bundle: dict, rows: pd.DataFrame, threshold: float, max_steps: int = 3, grid: int = 24) -> pd.DataFrame:
+def raw_objective(bundle: dict, df: pd.DataFrame, threshold: float) -> tuple[np.ndarray, np.ndarray]:
+    """(badness to minimise, passes) for the model alone."""
+    p = _proba(bundle, df)
+    return p, p < threshold
+
+
+def full_stack_objective(bundle: dict, df: pd.DataFrame, threshold: float) -> tuple[np.ndarray, np.ndarray]:
+    """(badness, passes) for the deployed stack: pass only if the decision is auto-allow (`legit`), which needs the
+    calibrated probability under the review band and no out-of-distribution flag. OOD rows get badness 1."""
+    from fraud_detection.predict import score
+
+    s = score(df.drop(columns=[config.TARGET], errors="ignore"), bundle)
+    bad = s["calibrated_probability"].to_numpy() if "calibrated_probability" in s else s["fraud_probability"].to_numpy()
+    if "is_ood" in s:
+        bad = np.where(s["is_ood"].to_numpy(), 1.0, bad)
+    passes = (s["decision"] == "legit").to_numpy() if "decision" in s else s["fraud_probability"].to_numpy() < threshold
+    return bad, passes
+
+
+def search(bundle: dict, rows: pd.DataFrame, threshold: float, max_steps: int = 3, grid: int = 24,
+           full_stack: bool = False) -> pd.DataFrame:
     """Greedy coordinate descent per row; all rows and candidates are scored together at each step."""
+    objective = full_stack_objective if full_stack else raw_objective
     orig = rows.reset_index(drop=True).copy()
     cols = list(dict.fromkeys(MUTABLE + [c for fs in FOLLOWS.values() for c in fs]))
     orig[cols] = orig[cols].astype(float)
     cur = orig.copy()
-    p = _proba(bundle, cur)
+    p, flipped = objective(bundle, cur, threshold)
+    p, flipped = np.array(p, dtype=float), np.array(flipped, dtype=bool)  # own, writable copies
     p0 = p.copy()
-    flipped = p < threshold
     edits: list[list[dict]] = [[] for _ in range(len(orig))]
     for _step in range(max_steps):
         active = np.where(~flipped)[0]
@@ -111,13 +137,12 @@ def search(bundle: dict, rows: pd.DataFrame, threshold: float, max_steps: int = 
         cand = pd.concat(cands, ignore_index=True)
         field = np.concatenate(meta)
         row_of = np.tile(np.arange(len(base)), len(MUTABLE) * grid)
-        pc = _proba(bundle, cand)
+        pc, passes_c = objective(bundle, cand, threshold)
         orig_rep = orig.iloc[active].reset_index(drop=True).iloc[row_of].reset_index(drop=True)
         dist = _distance(cand, orig_rep)
         for k, i in enumerate(active):
             m = row_of == k
-            pk, dk = pc[m], dist[m]
-            flips = pk < threshold
+            pk, dk, flips = pc[m], dist[m], passes_c[m]
             best = np.where(flips, dk, np.inf).argmin() if flips.any() else pk.argmin()
             if not flips.any() and pk[best] >= p[i] - 1e-6:
                 continue  # nothing lowers the score; stop editing this row
@@ -188,7 +213,7 @@ def write_report(summary: dict, examples: dict, threshold: float, path=None):
         L.append(f"| {set_} | {model} | {s['n']} | {s['flip_rate']:.0%} | {md} | {s['fragile_share']:.0%} | "
                  f"{s['single_edit_share']:.0%} | {fields} |")
     tp = summary.get("detected frauds/baseline"); hard = summary.get("detected frauds/hardened")
-    fp = summary.get("false positives/baseline")
+    fp = summary.get("false positives/baseline"); fs = summary.get("detected frauds/full stack")
     L += ["", "## Fragility of true positives", ""]
     if tp:
         L.append(f"{tp['fragile_share']:.0%} of the frauds the baseline model catches can be hidden by edits totalling "
@@ -204,6 +229,20 @@ def write_report(summary: dict, examples: dict, threshold: float, path=None):
                      f"{tp['median_distance'] or float('nan'):.3f} -> {hard['median_distance'] or float('nan'):.3f}.")
     if examples.get("detected frauds/baseline"):
         L += ["", f"Median-cost example: {examples['detected frauds/baseline']}"]
+    if tp and fs:
+        L += ["", "## The whole stack, not just the model", "",
+              "Against the deployed decision (calibrated probability in the auto-allow band and no out-of-distribution "
+              f"flag), {fs['flip_rate']:.0%} of the same frauds can still be edited into an automatic allow, "
+              f"{fs['fragile_share']:.0%} within {FRAGILE:.0%} relative change, median distance "
+              f"{fs['median_distance'] if fs['median_distance'] is not None else float('nan'):.3f} "
+              f"(model alone: {tp['flip_rate']:.0%}, {tp['fragile_share']:.0%}, "
+              f"{tp['median_distance'] if tp['median_distance'] is not None else float('nan'):.3f}). "
+              + ("The review band and OOD detector add real protection: an evader must move further, and the rest land "
+                 "in front of a human." if fs["fragile_share"] < tp["fragile_share"] - 0.1 else
+                 "The band and the detector add little here: an edit that fools the model also clears the band, so "
+                 "the review budget is not where this model's robustness comes from.")]
+        if examples.get("detected frauds/full stack"):
+            L += ["", f"Median-cost example against the full stack: {examples['detected frauds/full stack']}"]
     L += ["", "## Recourse for false positives", ""]
     if fp:
         L.append(f"{fp['flip_rate']:.0%} of wrongly flagged legitimate transactions have a counterfactual within the "
@@ -216,8 +255,8 @@ def write_report(summary: dict, examples: dict, threshold: float, path=None):
             L += ["", f"Median-cost example: {examples['false positives/baseline']}"]
     else:
         L.append("No false positives in the test set at this threshold.")
-    L += ["", "Scores are the raw model probability; the calibrated review band and the OOD detector are not "
-          "part of this search, so an edit that passes here may still land in review.", "",
+    L += ["", "Scores in the first table are the raw model probability; the full-stack section uses the deployed "
+          "decision, including the calibrated review band and the OOD detector.", "",
           "Figure: `reports/figures/counterfactual.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L))
@@ -266,10 +305,15 @@ def main():
             summary[key] = summarise(res); examples[key] = _example(res, rows_m); results[key] = res
             print(f"  flipped {res.flipped.mean():.0%}, fragile {summary[key]['fragile_share']:.0%}, "
                   f"fields {summary[key]['fields']}")
+            if set_name == "detected frauds" and model_name == "baseline" and ("calibrator" in b or "ood" in b):
+                print(f"{set_name} / full stack: searching {len(rows_m)} rows against the review band and OOD flag")
+                res_fs = search(b, rows_m, t, a.max_steps, a.grid, full_stack=True)
+                key = f"{set_name}/full stack"
+                summary[key] = summarise(res_fs); examples[key] = _example(res_fs, rows_m); results[key] = res_fs
+                print(f"  auto-allowed {res_fs.flipped.mean():.0%}, fragile {summary[key]['fragile_share']:.0%}")
 
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    plot({k: v for k, v in results.items() if "baseline" in k or "hardened" in k},
-         config.FIGURES_DIR / "counterfactual.png")
+    plot(results, config.FIGURES_DIR / "counterfactual.png")
     write_report(summary, examples, thr)
     (config.MODELS_DIR / "counterfactual.json").write_text(json.dumps(
         {"threshold": thr, "fragile_line": FRAGILE, "summary": summary, "examples": examples}, indent=2))
