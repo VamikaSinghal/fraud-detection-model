@@ -11,7 +11,10 @@ checks decides whether it may be promoted:
 - calibration: expected calibration error of the raw score not worse by more than a tolerance;
 - segment fairness: worst false-positive disparity across the audited segments not above max(champion, 1.25).
 
-Every check is reported with both values and the rule, so a "hold" names its reasons. `--promote` carries the
+Every check is reported with both values and the rule, so a "hold" names its reasons. The PR-AUC and recall
+margins are also compared with a paired bootstrap of the difference on the same test rows: a failing margin that is
+within two bootstrap standard deviations of zero is marked "within noise", so a hold on it is read as "not shown
+to be at least as good" rather than "shown to be worse". `--promote` carries the
 decision out: the champion is kept as `best.previous.joblib`, the challenger becomes `best.joblib` (keeping the
 champion's calibrator, review band, conformal quantiles and OOD detector only when the challenger has none of
 its own, and only if the columns match), and the run log records the promotion. The gate never retrains.
@@ -49,6 +52,12 @@ def measure(bundle: dict, test: pd.DataFrame, seed: int = config.SEED) -> dict:
     y = test[config.TARGET].to_numpy()
     p = bundle["model"].predict_proba(_matrix(bundle, test))[:, 1]
     thr = float(bundle.get("threshold", 0.5))
+    out = _measure(bundle, test, y, p, thr, seed)
+    out["_proba"] = p
+    return out
+
+
+def _measure(bundle, test, y, p, thr, seed) -> dict:
     pred = p >= thr
     frauds = test[test[config.TARGET] == 1].reset_index(drop=True)
     attacked = recall_under_attack(bundle, frauds, thr, seed)
@@ -62,7 +71,18 @@ def measure(bundle: dict, test: pd.DataFrame, seed: int = config.SEED) -> dict:
             "disparity": float(summary["disparity_ratio"].max()) if len(summary) else float("nan")}
 
 
-def checks(champion: dict, challenger: dict, tol: dict = TOLERANCE) -> pd.DataFrame:
+def noise(champion: dict, challenger: dict, y: np.ndarray, n_boot: int = 200) -> dict[str, float]:
+    """Bootstrap std of (challenger - champion) for the metrics the gate compares on the same rows."""
+    from fraud_detection.confidence import paired_bootstrap
+
+    if "_proba" not in champion or "_proba" not in challenger:
+        return {}
+    d = paired_bootstrap(y, champion["_proba"], challenger["_proba"], champion["threshold"], challenger["threshold"],
+                         n_boot)
+    return {"test PR-AUC": float(d.pr_auc.std()), "recall at own threshold": float(d.recall.std())}
+
+
+def checks(champion: dict, challenger: dict, tol: dict = TOLERANCE, noise_std: dict | None = None) -> pd.DataFrame:
     c, n = champion, challenger
     rows = [
         {"check": "feature contract", "champion": len(champion["columns"]), "challenger": len(challenger["columns"]),
@@ -82,14 +102,22 @@ def checks(champion: dict, challenger: dict, tol: dict = TOLERANCE) -> pd.DataFr
         rows.append({"check": "worst FPR disparity", "champion": champion["disparity"],
                      "challenger": challenger["disparity"], "rule": f"<= max(champion, {DISPARITY_FLAG})",
                      "passed": challenger["disparity"] <= cap})
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    df["within_noise"] = False
+    for check, sd in (noise_std or {}).items():
+        m = df.check == check
+        diff = df.loc[m, "challenger"].astype(float) - df.loc[m, "champion"].astype(float)
+        df.loc[m, "within_noise"] = (diff.abs() <= 2 * sd).to_numpy()
+    return df
 
 
 def decide(table: pd.DataFrame) -> tuple[str, list[str]]:
     failed = table[~table.passed]
     if failed.empty:
         return "promote", []
-    return "hold", [f"{r.check}: {r.challenger:.4f} vs champion {r.champion:.4f} (rule {r.rule})"
+    return "hold", [(f"{r.check}: {r.challenger:.4f} vs champion {r.champion:.4f} (rule {r.rule})"
+                     + ("; within bootstrap noise, so not shown to be worse" if getattr(r, "within_noise", False)
+                        else ""))
                     if r.check != "feature contract" else "feature contract: the challenger's columns differ"
                     for r in failed.itertuples()]
 
@@ -115,10 +143,12 @@ def write_report(champion: dict, challenger: dict, table: pd.DataFrame, verdict:
     L = ["# Release gate", "", f"_Data: {config.data_source()}._", "",
          f"Champion `{champion['name']}` (models/best.joblib, threshold {champion['threshold']:.4f}) vs challenger "
          f"`{challenger['name']}` ({challenger_path}, threshold {challenger['threshold']:.4f}) on the held-out test "
-         "split.", "", "| Check | Champion | Challenger | Rule | Pass |", "|---|---|---|---|---|"]
+         "split.", "", "| Check | Champion | Challenger | Rule | Pass | Within noise |", "|---|---|---|---|---|---|"]
     for r in table.itertuples():
         fmt = (lambda v: f"{int(v)} columns") if r.check == "feature contract" else (lambda v: f"{v:.4f}")
-        L.append(f"| {r.check} | {fmt(r.champion)} | {fmt(r.challenger)} | {r.rule} | {'yes' if r.passed else 'NO'} |")
+        wn = "yes" if getattr(r, "within_noise", False) else "-"
+        L.append(f"| {r.check} | {fmt(r.champion)} | {fmt(r.challenger)} | {r.rule} | {'yes' if r.passed else 'NO'} | "
+                 f"{wn} |")
     L += ["", f"## Verdict: {verdict.upper()}", ""]
     if reasons:
         L += ["Held because:", ""] + [f"- {x}" for x in reasons]
@@ -127,7 +157,10 @@ def write_report(champion: dict, challenger: dict, table: pd.DataFrame, verdict:
                                             "`models/best.previous.joblib`." if promoted else
                                             "Run with `--promote` to make it the champion."))
     L += ["", "Tolerances: " + ", ".join(f"{k} {v}" for k, v in TOLERANCE.items()) + ". A gate is only as honest as "
-          "its tolerances; they are listed so that loosening them is a visible act.", ""]
+          "its tolerances; they are listed so that loosening them is a visible act. 'Within noise' means the margin is "
+          "inside two bootstrap standard deviations of the paired difference on this test split "
+          "(`reports/confidence.md`); such a hold says the challenger is not shown to be at least as good, not that it "
+          "is worse.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L))
 
@@ -142,7 +175,7 @@ def main():
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
     print(f"measuring champion {champion_b['name']} and challenger {challenger_b['name']} on {len(test):,} test rows")
     champion, challenger = measure(champion_b, test), measure(challenger_b, test)
-    table = checks(champion, challenger)
+    table = checks(champion, challenger, noise_std=noise(champion, challenger, test[config.TARGET].to_numpy()))
     verdict, reasons = decide(table)
     print(table.to_string(index=False)); print("verdict:", verdict)
     for r in reasons:
@@ -157,8 +190,9 @@ def main():
         print(f"promoted {a.challenger} -> {a.champion}; previous champion kept as best.previous.joblib")
     write_report(champion, challenger, table, verdict, reasons, a.challenger, promoted)
     (config.MODELS_DIR / "release.json").write_text(json.dumps(
-        {"champion": {k: v for k, v in champion.items() if k != "columns"},
-         "challenger": {k: v for k, v in challenger.items() if k != "columns"}, "challenger_path": a.challenger,
+        {"champion": {k: v for k, v in champion.items() if k not in ("columns", "_proba")},
+         "challenger": {k: v for k, v in challenger.items() if k not in ("columns", "_proba")},
+         "challenger_path": a.challenger,
          "checks": table.to_dict(orient="records"), "verdict": verdict, "reasons": reasons, "promoted": promoted},
         indent=2, default=float))
     print(f"wrote {RELEASE_PATH.relative_to(config.ROOT)}")
