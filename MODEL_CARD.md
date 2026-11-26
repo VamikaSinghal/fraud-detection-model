@@ -31,6 +31,8 @@ _Generated 2026-11-26 by `fraud-model-card`._
 
 Accuracy is reported for completeness only; the base rate makes it uninformative.
 
+- Confidence (58 test frauds, 300 bootstrap resamples): PR-AUC 95% CI [0.808, 0.952], recall [0.831, 0.981]; test PR-AUC across 5 training seeds 0.851-0.878. Read every figure in this card to two decimals (`reports/confidence.md`).
+
 - Trust scorecard across all saved models (`reports/scorecard.md`): `logistic_regression` best on boundary distance, privacy (MI AUC); `random_forest` best on precision; `hist_gradient_boosting` best on PR-AUC, recall, attack recall, calibration (ECE), FPR disparity, validation cost. The selected `hist_gradient_boosting` is not best on precision, boundary distance, privacy (MI AUC).
 
 ## What the features buy (ablation)
@@ -148,4 +150,4 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 - Artifact lineage: model fingerprint `32dbb8fc4dbd2364`, data fingerprint `56e4cae20497e1ce`; every artifact postdates the model and data. `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`).
 - Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.
 - Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.
-- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))).
+- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise, so not shown to be worse; recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise, so not shown to be worse; worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))).

@@ -34,6 +34,7 @@ jobs:
           uv run fraud-ood --trees 50
           uv run fraud-counterfactual --max-rows 20
           uv run fraud-scorecard --cf-rows 10
+          uv run fraud-confidence --boot 100 --no-seeds
           uv run fraud-lineage
           uv run fraud-model-card
           uv run fraud-threat-model

@@ -31,7 +31,7 @@ def build() -> str:
     ood, cf, priv, rel = _load("ood.json"), _load("counterfactual.json"), _load("privacy.json"), _load("release.json")
     rep, fb, poi = _load("replay.json"), _load("feedback.json"), _load("poison.json")
     pol_s, stab, lin = _load("policy.json"), _load("stability.json"), _load("lineage.json")
-    sc = _load("scorecard.json")
+    sc = _load("scorecard.json"); conf_i = _load("confidence.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -61,6 +61,15 @@ def build() -> str:
         L += ["", "Accuracy is reported for completeness only; the base rate makes it uninformative.", ""]
     else:
         L += ["_Not available: run `make evaluate`._", ""]
+    if conf_i:
+        s_ = {r["metric"]: r for r in conf_i["summary"]}
+        seeds = conf_i.get("seeds") or []
+        L += [f"- Confidence ({conf_i['n_frauds']} test frauds, {conf_i['boot']} bootstrap resamples): PR-AUC 95% CI "
+              f"[{s_['pr_auc']['ci_lo']:.3f}, {s_['pr_auc']['ci_hi']:.3f}], recall [{s_['recall']['ci_lo']:.3f}, "
+              f"{s_['recall']['ci_hi']:.3f}]"
+              + (f"; test PR-AUC across {len(seeds)} training seeds {min(x['test_pr_auc'] for x in seeds):.3f}-"
+                 f"{max(x['test_pr_auc'] for x in seeds):.3f}" if seeds else "")
+              + ". Read every figure in this card to two decimals (`reports/confidence.md`).", ""]
     if sc:
         ranks = sc["ranks"]
         wins = {m: [a for a, r in rk.items() if r == 1] for m, rk in ranks.items()}

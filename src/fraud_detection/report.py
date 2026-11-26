@@ -10,9 +10,9 @@ from fraud_detection import config
 REPORT_PATH = config.ROOT / "REPORT.md"
 README_PATH = config.ROOT / "README.md"
 MARKERS = ("<!-- summary:start -->", "<!-- summary:end -->")
-ORDER = ["results", "tuning", "scorecard", "ablation", "experiments", "robustness", "counterfactual", "poison",
-         "uncertainty", "ood", "calibration", "policy", "conformal", "drift", "replay", "feedback", "fairness",
-         "threshold_policy", "privacy", "safety_evals", "stability", "release", "bench", "lineage"]
+ORDER = ["results", "confidence", "tuning", "scorecard", "ablation", "experiments", "robustness", "counterfactual",
+         "poison", "uncertainty", "ood", "calibration", "policy", "conformal", "drift", "replay", "feedback",
+         "fairness", "threshold_policy", "privacy", "safety_evals", "stability", "release", "bench", "lineage"]
 
 
 def _load(name):
@@ -30,6 +30,13 @@ def executive_summary() -> list[str]:
                    f"{m['threshold']}.")
     else:
         missing.append("evaluate")
+    conf_i = _load("confidence.json")
+    if conf_i:
+        s_ = {r["metric"]: r for r in conf_i["summary"]}
+        out.append(f"**Confidence.** With {conf_i['n_frauds']} test frauds the PR-AUC 95% interval is "
+                   f"[{s_['pr_auc']['ci_lo']:.2f}, {s_['pr_auc']['ci_hi']:.2f}] and recall's is "
+                   f"[{s_['recall']['ci_lo']:.2f}, {s_['recall']['ci_hi']:.2f}]; differences smaller than that are "
+                   "noise.")
     sc = _load("scorecard.json")
     if sc:
         lost = [a for a, r in sc["ranks"].get(sc["best"], {}).items() if r > 1]

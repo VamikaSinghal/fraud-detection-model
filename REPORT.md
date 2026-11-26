@@ -5,6 +5,7 @@ _Generated 2026-11-26 by `fraud-report`. Data: synthetic PaySim-shaped data from
 ## Executive summary
 
 - **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.
+- **Confidence.** With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.
 - **Scorecard.** Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).
 - **Tuning.** Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).
 - **Features.** Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.
@@ -42,6 +43,33 @@ Test-set metrics at the threshold tuned on validation to minimise `10 * FN + 1 *
 | hist_gradient_boosting | 0.8887 | 0.9846 | 0.5761 | 0.9138 | 0.7067 | 0.999022 | 0.6053 | 53 | 39 | 5 |
 
 Figures: `reports/figures/pr_curve.png`, `roc_curve.png`, `confusion_hist_gradient_boosting.png`, `importance_hist_gradient_boosting.png`.
+
+## confidence
+
+
+Test split: 45,000 rows, 58 frauds. 300 bootstrap resamples; 95% percentile intervals.
+
+| Metric | Point | 95% CI | Width | Bootstrap std |
+|---|---|---|---|---|
+| pr_auc | 0.8887 | [0.8079, 0.9525] | 0.1446 | 0.0361 |
+| recall | 0.9138 | [0.8315, 0.9806] | 0.1491 | 0.0375 |
+| precision | 0.5761 | [0.4747, 0.6684] | 0.1936 | 0.0526 |
+| fpr | 0.0009 | [0.0006, 0.0012] | 0.0006 | 0.0001 |
+| attack_recall | 0.5345 | [0.4138, 0.6552] | 0.2414 | 0.0651 |
+
+### What this means for the release gate
+
+- `pr_auc`: tolerance 0.005 against an interval width of 0.145: a difference inside the tolerance cannot be told from noise on this split, and neither can one several times larger. The gate marks such margins as within noise.
+- `recall`: tolerance 0.02 against an interval width of 0.149: a difference inside the tolerance cannot be told from noise on this split, and neither can one several times larger. The gate marks such margins as within noise.
+- `attack_recall`: tolerance 0.02 against an interval width of 0.241: a difference inside the tolerance cannot be told from noise on this split, and neither can one several times larger. The gate marks such margins as within noise.
+
+### Seed variance
+
+`5` retrains of the best model class with different seeds on identical data: test PR-AUC 0.8514 to 0.8785 (std 0.0111). That spread is comparable to the differences between tuning trials and between models in the scorecard; a single run's PR-AUC should be read to two decimals, not four.
+
+With 58 frauds in the test split, every recall figure in this project moves by one fraud in 58 (~1.7%) for a single changed decision. On the full PaySim test split (about 1,200 frauds) these intervals shrink by a factor of four or so.
+
+Figure: `reports/figures/confidence.png`.
 
 ## tuning
 
@@ -791,24 +819,24 @@ Figure: `reports/figures/stability.png`.
 
 Champion `hist_gradient_boosting` (models/best.joblib, threshold 0.6053) vs challenger `hist_gradient_boosting` (models/hardened.joblib, threshold 0.6776) on the held-out test split.
 
-| Check | Champion | Challenger | Rule | Pass |
-|---|---|---|---|---|
-| feature contract | 28 columns | 28 columns | identical columns | yes |
-| test PR-AUC | 0.8887 | 0.8345 | >= champion - 0.005 | NO |
-| recall at own threshold | 0.9138 | 0.8621 | >= champion - 0.02 | NO |
-| recall under combined attack | 0.5517 | 0.6552 | >= champion - 0.02 | yes |
-| calibration error (ECE) | 0.0019 | 0.0023 | <= champion + 0.01 | yes |
-| worst FPR disparity | 4.1869 | 5.8795 | <= max(champion, 1.25) | NO |
+| Check | Champion | Challenger | Rule | Pass | Within noise |
+|---|---|---|---|---|---|
+| feature contract | 28 columns | 28 columns | identical columns | yes | - |
+| test PR-AUC | 0.8887 | 0.8345 | >= champion - 0.005 | NO | yes |
+| recall at own threshold | 0.9138 | 0.8621 | >= champion - 0.02 | NO | yes |
+| recall under combined attack | 0.5517 | 0.6552 | >= champion - 0.02 | yes | - |
+| calibration error (ECE) | 0.0019 | 0.0023 | <= champion + 0.01 | yes | - |
+| worst FPR disparity | 4.1869 | 5.8795 | <= max(champion, 1.25) | NO | - |
 
 ### Verdict: HOLD
 
 Held because:
 
-- test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005)
-- recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02)
+- test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise, so not shown to be worse
+- recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise, so not shown to be worse
 - worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))
 
-Tolerances: pr_auc 0.005, recall 0.02, attack_recall 0.02, ece 0.01. A gate is only as honest as its tolerances; they are listed so that loosening them is a visible act.
+Tolerances: pr_auc 0.005, recall 0.02, attack_recall 0.02, ece 0.01. A gate is only as honest as its tolerances; they are listed so that loosening them is a visible act. 'Within noise' means the margin is inside two bootstrap standard deviations of the paired difference on this test split (`reports/confidence.md`); such a hold says the challenger is not shown to be at least as good, not that it is worse.
 
 ## bench
 
@@ -828,7 +856,7 @@ A single decision with calibration, OOD check and ensemble disagreement takes 63
 
 ## lineage
 
-_Checked 2026-11-26T11:46:58+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-11-26T12:27:05+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `32dbb8fc4dbd2364`, written 2026-11-24T04:33:26+00:00.
 Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00.
@@ -849,21 +877,24 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 | ood | ood.json | ood.md | 2026-11-24T07:17:31+00:00 | fresh |
 | counterfactual | counterfactual.json | counterfactual.md | 2026-11-26T11:45:29+00:00 | fresh |
 | privacy | privacy.json | privacy.md | 2026-11-24T07:25:50+00:00 | fresh |
-| release | release.json | release.md | 2026-11-24T07:28:12+00:00 | fresh |
+| release | release.json | release.md | 2026-11-26T12:26:40+00:00 | fresh |
 | replay | replay.json | replay.md | 2026-11-25T05:40:05+00:00 | fresh |
 | feedback | feedback.json | feedback.md | 2026-11-25T06:39:23+00:00 | fresh |
 | poison | poison.json | poison.md | 2026-11-25T05:54:24+00:00 | fresh |
 | policy | policy.json | policy.md | 2026-11-25T06:41:02+00:00 | fresh |
 | stability | stability.json | stability.md | 2026-11-25T06:41:45+00:00 | fresh |
 | scorecard | scorecard.json | scorecard.md | 2026-11-26T11:26:55+00:00 | fresh |
+| confidence | confidence.json | confidence.md | 2026-11-26T12:25:54+00:00 | fresh |
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-11-26T11:29:38+00:00 | stale |
-| report (REPORT.md) | 2026-11-26T11:29:38+00:00 | stale |
+| model card (MODEL_CARD.md) | 2026-11-26T11:46:58+00:00 | stale |
+| report (REPORT.md) | 2026-11-26T11:46:59+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-11-25T05:51:46+00:00 | fresh |
+| threat model (THREAT_MODEL.md) | 2026-11-26T11:46:58+00:00 | stale |
+| readme summary (README.md) | 2026-11-26T12:26:41+00:00 | fresh |
 
-**Stale:** model card, report. These were written before the current model or data; re-run them before quoting their numbers.
+**Stale:** model card, report, threat model. These were written before the current model or data; re-run them before quoting their numbers.
 
 
 A stale report is not wrong, it is about a different model. The model card and REPORT.md are rebuilt from these artifacts, so they inherit any staleness listed here.

@@ -1,6 +1,6 @@
 # Artifact lineage
 
-_Checked 2026-11-26T11:46:58+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-11-26T12:27:05+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `32dbb8fc4dbd2364`, written 2026-11-24T04:33:26+00:00.
 Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00.
@@ -21,21 +21,24 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 | ood | ood.json | ood.md | 2026-11-24T07:17:31+00:00 | fresh |
 | counterfactual | counterfactual.json | counterfactual.md | 2026-11-26T11:45:29+00:00 | fresh |
 | privacy | privacy.json | privacy.md | 2026-11-24T07:25:50+00:00 | fresh |
-| release | release.json | release.md | 2026-11-24T07:28:12+00:00 | fresh |
+| release | release.json | release.md | 2026-11-26T12:26:40+00:00 | fresh |
 | replay | replay.json | replay.md | 2026-11-25T05:40:05+00:00 | fresh |
 | feedback | feedback.json | feedback.md | 2026-11-25T06:39:23+00:00 | fresh |
 | poison | poison.json | poison.md | 2026-11-25T05:54:24+00:00 | fresh |
 | policy | policy.json | policy.md | 2026-11-25T06:41:02+00:00 | fresh |
 | stability | stability.json | stability.md | 2026-11-25T06:41:45+00:00 | fresh |
 | scorecard | scorecard.json | scorecard.md | 2026-11-26T11:26:55+00:00 | fresh |
+| confidence | confidence.json | confidence.md | 2026-11-26T12:25:54+00:00 | fresh |
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-11-26T11:29:38+00:00 | stale |
-| report (REPORT.md) | 2026-11-26T11:29:38+00:00 | stale |
+| model card (MODEL_CARD.md) | 2026-11-26T11:46:58+00:00 | stale |
+| report (REPORT.md) | 2026-11-26T11:46:59+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-11-25T05:51:46+00:00 | fresh |
+| threat model (THREAT_MODEL.md) | 2026-11-26T11:46:58+00:00 | stale |
+| readme summary (README.md) | 2026-11-26T12:26:41+00:00 | fresh |
 
-**Stale:** model card, report. These were written before the current model or data; re-run them before quoting their numbers.
+**Stale:** model card, report, threat model. These were written before the current model or data; re-run them before quoting their numbers.
 
 
 A stale report is not wrong, it is about a different model. The model card and REPORT.md are rebuilt from these artifacts, so they inherit any staleness listed here.
