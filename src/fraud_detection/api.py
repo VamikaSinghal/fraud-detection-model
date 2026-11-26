@@ -8,6 +8,8 @@
   Account identifiers are never logged. Set FRAUD_LOG_REQUESTS=0 to disable.
 - GET /monitor runs the label-free drift check (`monitor.py`) over the most recent logged requests against
   the frozen validation reference, so the model can be watched from the same process that serves it.
+- GET /version reports the model fingerprint (`lineage.py`), what is attached to the bundle and the data source;
+  every response carries the fingerprint in an X-Model-Fingerprint header so a client can tell which model scored it.
 """
 
 import json
@@ -24,9 +26,10 @@ from pydantic import BaseModel, Field
 
 from fraud_detection import config, monitor
 from fraud_detection.explain import _features, explain_rows
+from fraud_detection.lineage import model_fingerprint
 from fraud_detection.predict import score
 
-app = FastAPI(title="Fraud detection", version="0.4.0", description=__doc__)
+app = FastAPI(title="Fraud detection", version="0.5.0", description=__doc__)
 STD_ELEVATED, STD_HIGH = 0.05, 0.10
 
 
@@ -94,6 +97,21 @@ def get_bundle() -> dict:
 
 
 @lru_cache(maxsize=1)
+def get_fingerprint() -> str:
+    return model_fingerprint(get_bundle())
+
+
+@app.middleware("http")
+async def fingerprint_header(request, call_next):
+    response = await call_next(request)
+    try:
+        response.headers["X-Model-Fingerprint"] = get_fingerprint()
+    except HTTPException:
+        pass  # no model yet; /health says so
+    return response
+
+
+@lru_cache(maxsize=1)
 def get_ensemble() -> dict | None:
     path = config.MODELS_DIR / "ensemble.joblib"
     return joblib.load(path) if path.exists() else None
@@ -152,6 +170,16 @@ def health():
     return {"status": "ok", "model": b["name"], "threshold": b.get("threshold"), "calibrated": "calibrator" in b,
             "review_band": b.get("review_band"), "ensemble": get_ensemble() is not None, "ood_detector": "ood" in b,
             "auth": bool(os.environ.get("FRAUD_API_KEY"))}
+
+
+@app.get("/version")
+def version():
+    b = get_bundle()
+    return {"api": app.version, "model": b["name"], "fingerprint": get_fingerprint(),
+            "threshold": b.get("threshold"), "calibrated": "calibrator" in b, "conformal": "conformal" in b,
+            "ood_detector": "ood" in b, "ensemble": get_ensemble() is not None,
+            "promoted_from": b.get("promoted_from"), "promoted_at": b.get("promoted_at"),
+            "data": config.data_source(), "columns": len(b["columns"])}
 
 
 @app.post("/predict", response_model=Scored, dependencies=[Depends(require_api_key)])

@@ -12,6 +12,7 @@ from fraud_detection.train import load_split
 def _client(log_dir, monkeypatch):
     api.get_bundle.cache_clear()
     api.get_ensemble.cache_clear()
+    api.get_fingerprint.cache_clear()
     monkeypatch.setattr(api, "requests_log_path", lambda: log_dir / "requests.jsonl")
     monkeypatch.delenv("FRAUD_API_KEY", raising=False)
     monkeypatch.setenv("FRAUD_LOG_REQUESTS", "1")
@@ -78,3 +79,14 @@ def test_request_log_and_monitor_endpoint(trained_workspace, rows, monkeypatch, 
     status = client.get("/monitor?last=100").json()
     assert status["verdict"] in ("ok", "warn", "alert") and status["n"] == 50
     assert sum(status["decisions"].values()) == 50
+
+
+def test_version_and_fingerprint_header(trained_workspace, rows, monkeypatch):
+    client = _client(trained_workspace[0], monkeypatch)
+    v = client.get("/version").json()
+    assert v["model"] and len(v["fingerprint"]) == 16 and v["columns"] > 0 and v["api"] == api.app.version
+    r = client.post("/predict", json=rows.iloc[0].to_dict())
+    assert r.status_code == 200 and r.headers["X-Model-Fingerprint"] == v["fingerprint"]
+    from fraud_detection.lineage import model_fingerprint
+
+    assert model_fingerprint(joblib.load(config.MODELS_DIR / "best.joblib")) == v["fingerprint"]
