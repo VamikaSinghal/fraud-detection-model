@@ -90,3 +90,17 @@ def test_version_and_fingerprint_header(trained_workspace, rows, monkeypatch):
     from fraud_detection.lineage import model_fingerprint
 
     assert model_fingerprint(joblib.load(config.MODELS_DIR / "best.joblib")) == v["fingerprint"]
+
+
+def test_bench_measures_latency(trained_workspace, monkeypatch):
+    from fraud_detection import bench
+
+    monkeypatch.setattr(bench, "BENCH_PATH", trained_workspace[0] / "bench.md")
+    api.get_bundle.cache_clear(); api.get_ensemble.cache_clear(); api.get_fingerprint.cache_clear()
+    monkeypatch.setattr(api, "requests_log_path", lambda: trained_workspace[0] / "bench_requests.jsonl")
+    monkeypatch.delenv("FRAUD_API_KEY", raising=False)
+    res = bench.run(repeats=5, batch_sizes=(5, 20))
+    assert res["single"]["predict"]["p50_ms"] > 0 and res["single"]["predict + reasons"]["p50_ms"] > 0
+    assert [b["n"] for b in res["batch"]] == [5, 20] and all(b["rows_per_s"] > 0 for b in res["batch"])
+    bench.write_report(res)
+    assert (trained_workspace[0] / "bench.md").exists()
