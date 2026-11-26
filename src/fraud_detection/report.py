@@ -8,9 +8,9 @@ from datetime import date
 from fraud_detection import config
 
 REPORT_PATH = config.ROOT / "REPORT.md"
-ORDER = ["results", "tuning", "ablation", "experiments", "robustness", "counterfactual", "poison", "uncertainty", "ood",
-         "calibration", "policy", "conformal", "drift", "replay", "feedback", "fairness", "threshold_policy", "privacy",
-         "safety_evals", "stability", "release", "lineage"]
+ORDER = ["results", "tuning", "scorecard", "ablation", "experiments", "robustness", "counterfactual", "poison",
+         "uncertainty", "ood", "calibration", "policy", "conformal", "drift", "replay", "feedback", "fairness",
+         "threshold_policy", "privacy", "safety_evals", "stability", "release", "lineage"]
 
 
 def _load(name):
@@ -28,6 +28,12 @@ def executive_summary() -> list[str]:
                    f"{m['threshold']}.")
     else:
         missing.append("evaluate")
+    sc = _load("scorecard.json")
+    if sc:
+        lost = [a for a, r in sc["ranks"].get(sc["best"], {}).items() if r > 1]
+        n_axes = len(sc["ranks"].get(sc["best"], {}))
+        out.append(f"**Scorecard.** Across {len(sc['models'])} models no single one dominates; `{sc['best']}` is best "
+                   f"on {n_axes - len(lost)} of {n_axes} axes" + (f" and loses on {', '.join(lost)}." if lost else "."))
     tun = config.MODELS_DIR / "tuned_params.json"
     if tun.exists():
         out.append("**Tuning.** Hyperparameters come from a seeded random search on the validation split "
@@ -186,7 +192,7 @@ def build() -> str:
              "## Executive summary", ""]
     parts += [f"- {line}" for line in executive_summary()]
     parts += ["", "Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). "
-              "Design: [SPEC.md](SPEC.md).", ""]
+              "Design: [SPEC.md](SPEC.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).", ""]
     parts += [_embed(n) for n in ORDER]
     return "\n".join(parts)
 

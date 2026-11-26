@@ -5,8 +5,8 @@
 Fraud detection on the PaySim mobile-money dataset, built the way a model that affects real customers
 should be built: a strong classifier, and then the work that asks whether it can be trusted.
 
-Full design in [SPEC.md](SPEC.md). Generated model card in [MODEL_CARD.md](MODEL_CARD.md) and datasheet in
-[DATASHEET.md](DATASHEET.md).
+Full design in [SPEC.md](SPEC.md); how the modules fit together in [ARCHITECTURE.md](ARCHITECTURE.md).
+Generated model card in [MODEL_CARD.md](MODEL_CARD.md) and datasheet in [DATASHEET.md](DATASHEET.md).
 Compiled write-up with every result in [REPORT.md](REPORT.md).
 
 ## What is in it
@@ -38,7 +38,8 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | Can poisoned training data blind it to one fraud pattern? | Label-flip poisoning at several doses with per-pattern and headline metrics side by side, and a loss-based sanitisation defence with its cost in genuine rows. | `reports/poison.md` |
 | What exactly was it trained on? | A datasheet (Gebru et al.) computed from the raw file and the splits, honest about simulator artefacts. | `DATASHEET.md` |
 | May this retrain replace the one in production? | A release gate: champion vs challenger on feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity, with stated tolerances, a promote/hold verdict and a rollback copy. | `reports/release.md` |
-| Who bears the errors? | Segment audit: false-positive rate by transaction type, amount band, origin balance, destination and hour, with a 1.25x disparity flag. PaySim has no demographics, and the report says so. | `reports/fairness.md` |
+| Who bears the errors? | Segment audit: false-positive rate by transaction type, amount band, origin balance, destination and hour, with a 1.25x disparity flag, plus calibration parity (is the probability equally honest for every group?). PaySim has no demographics, and the report says so. | `reports/fairness.md` |
+| Is the best model best on everything? | A trust scorecard: every saved model ranked on nine axes (accuracy, robustness, boundary distance, calibration, privacy, disparity, cost). No model dominates; the selected one loses on precision, boundary distance and privacy. | `reports/scorecard.md` |
 | Can thresholds fix the disparity? | Per-segment threshold policies (global, FPR cap, per-segment cost) scored on cost, recall and disparity, so the trade is explicit. | `reports/threshold_policy.md` |
 | Is there a guarantee behind "not sure"? | Class-conditional conformal prediction sets with a per-class coverage guarantee, compared to the isotonic band on review-rate vs cost. | `reports/conformal.md` |
 | How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
@@ -60,6 +61,7 @@ make runs                                    # experiment log: every training ru
 make trust                                   # every trust module, then MODEL_CARD.md and REPORT.md
 make release CHALLENGER=models/hardened.joblib  # champion vs challenger gate; add PROMOTE=1 to act on a pass
 make replay && make feedback && make poison   # time-to-detect, selective-labels loop, data poisoning (slow)
+make scorecard                               # every saved model on nine trust axes
 make lineage STRICT=1                        # fail if any report predates the current model or data
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
 make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
@@ -131,6 +133,7 @@ src/fraud_detection/
   policy.py        cost-ratio sweep and analyst-accuracy break-even for the review band
   stability.py     explanation stability under input jitter and across models
   lineage.py       model/data fingerprints; stale and missing artifact check
+  scorecard.py     every saved model ranked on nine trust axes
   poison.py        label-flip data poisoning at several doses, loss-based sanitisation
   datasheet.py     DATASHEET.md generator (Gebru et al.)
   thresholds.py    per-segment threshold policies as a fairness lever
@@ -152,7 +155,7 @@ src/fraud_detection/
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust
-tests/             53 tests: features, splits, end-to-end pipeline, every trust module, the API
+tests/             56 tests: features, splits, end-to-end pipeline, every trust module, the API
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 

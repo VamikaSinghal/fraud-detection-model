@@ -1,10 +1,11 @@
 # Fraud detection: project report
 
-_Generated 2026-11-24 by `fraud-report`. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Generated 2026-11-26 by `fraud-report`. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 ## Executive summary
 
 - **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.
+- **Scorecard.** Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).
 - **Tuning.** Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).
 - **Features.** Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.
 - **Training.** Lowest test cost from `balanced` weighting with a `tuned` threshold (89).
@@ -27,7 +28,7 @@ _Generated 2026-11-24 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Lineage.** Model fingerprint `32dbb8fc4dbd2364`; every artifact postdates the current model and data.
 - **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
 
-Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Design: [SPEC.md](SPEC.md).
+Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Design: [SPEC.md](SPEC.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## results
 
@@ -66,6 +67,35 @@ Best val PR-AUC 0.8859 (default 0.8126, +0.0733). Chosen: `{"l2_regularization":
 | 4 | 0.8227 | 5.2 | `{"l2_regularization": 1.0, "learning_rate": 0.2, "max_iter": 600, "max_leaf_nodes": 63, "min_samples_leaf": 10}` |
 | 0 | 0.8126 | 5.2 | `default` |
 | 12 | 0.7500 | 6.3 | `{"l2_regularization": 1.0, "learning_rate": 0.03, "max_iter": 1000, "max_leaf_nodes": 63, "min_samples_leaf": 10}` |
+
+## scorecard
+
+
+Every saved model on the held-out test split at its own cost-tuned threshold. `hist_gradient_boosting` is the model selected by validation PR-AUC. Ranks in brackets, 1 = best on that axis.
+
+| Axis | logistic_regression | random_forest | hist_gradient_boosting |
+|---|---|---|---|
+| PR-AUC | 0.3453 (3) | 0.7451 (2) | 0.8887 (1) |
+| recall | 0.4483 (3) | 0.8276 (2) | 0.9138 (1) |
+| precision | 0.3023 (3) | 0.6076 (1) | 0.5761 (2) |
+| attack recall | 0.3276 (3) | 0.5000 (2) | 0.5517 (1) |
+| boundary distance | 0.9999 (1) | 0.1347 (3) | 0.3058 (2) |
+| calibration (ECE) | 0.0582 (3) | 0.0063 (2) | 0.0019 (1) |
+| privacy (MI AUC) | 0.4822 (1) | 0.7509 (3) | 0.5378 (2) |
+| FPR disparity | 4.6051 (2) | 5.0237 (3) | 4.1869 (1) |
+| validation cost | 400 (3) | 148 (2) | 66 (1) |
+
+### Who wins what
+
+- `logistic_regression`: boundary distance, privacy (MI AUC)
+- `random_forest`: precision
+- `hist_gradient_boosting`: PR-AUC, recall, attack recall, calibration (ECE), FPR disparity, validation cost
+
+No model dominates. Mean rank: `hist_gradient_boosting` 1.3, `random_forest` 2.2, `logistic_regression` 2.4.
+
+The selected model `hist_gradient_boosting` is not the best on: precision, boundary distance, privacy (MI AUC). Each of those is a reason the selection rule (validation PR-AUC) should be a starting point rather than the decision, and a reason the release gate checks more than PR-AUC.
+
+Figure: `reports/figures/scorecard.png`.
 
 ## ablation
 
@@ -582,6 +612,34 @@ PaySim carries no demographic attributes, so this is an operational audit of who
 | afternoon 12-17 | 11,231 | 0.116% | 0.232% | 0.1248% | 7.69% | 0.462 | 0.923 |
 | night 0-5 | 11,255 | 0.169% | 0.222% | 0.0801% | 15.79% | 0.640 | 0.842 |
 
+### Calibration parity (is the probability equally honest for every group?)
+
+Expected calibration error and mean predicted vs observed fraud rate per group, on the calibrated probability where a calibrator exists. A group whose risk is overstated gets more false alarms than its error rates alone explain; one whose risk is understated gets missed frauds.
+
+| Segment | Group | n | Mean predicted | Observed | ECE | Verdict |
+|---|---|---|---|---|---|---|
+| type | CASH_OUT | 15,834 | 0.2090% | 0.2021% | 0.0004 | about right |
+| type | CASH_IN | 9,918 | 0.0000% | 0.0000% | 0.0000 | about right |
+| type | PAYMENT | 15,221 | 0.0000% | 0.0000% | 0.0000 | overstates |
+| type | TRANSFER | 3,604 | 0.7320% | 0.7214% | 0.0010 | about right |
+| type | DEBIT | 423 | 0.0000% | 0.0000% | 0.0000 | about right |
+| amount_band | q3 | 8,999 | 0.0205% | 0.0000% | 0.0002 | overstates |
+| amount_band | q1 smallest | 9,000 | 0.0000% | 0.0000% | 0.0000 | overstates |
+| amount_band | q5 largest | 9,000 | 0.6204% | 0.6000% | 0.0008 | about right |
+| amount_band | q4 | 9,000 | 0.0196% | 0.0444% | 0.0003 | understates |
+| amount_band | q2 | 9,001 | 0.0003% | 0.0000% | 0.0000 | overstates |
+| origin_balance | low | 15,748 | 0.0912% | 0.0953% | 0.0003 | about right |
+| origin_balance | empty | 13,504 | 0.0000% | 0.0000% | 0.0000 | about right |
+| origin_balance | high | 15,748 | 0.2865% | 0.2731% | 0.0005 | about right |
+| destination | customer | 29,356 | 0.2026% | 0.1976% | 0.0002 | about right |
+| destination | merchant | 15,644 | 0.0000% | 0.0000% | 0.0000 | overstates |
+| hour_band | evening 18-23 | 11,234 | 0.1493% | 0.1602% | 0.0002 | about right |
+| hour_band | morning 6-11 | 11,280 | 0.0891% | 0.0709% | 0.0003 | about right |
+| hour_band | afternoon 12-17 | 11,231 | 0.1371% | 0.1158% | 0.0003 | about right |
+| hour_band | night 0-5 | 11,255 | 0.1534% | 0.1688% | 0.0005 | about right |
+
+Worst-calibrated group: type = TRANSFER (ECE 0.0010). 6 group(s) have their risk over- or understated by more than 1.5x: type = PAYMENT (overstates), amount_band = q3 (overstates), amount_band = q1 smallest (overstates), amount_band = q4 (understates), amount_band = q2 (overstates), destination = merchant (overstates).
+
 Figure: `reports/figures/fairness.png`.
 
 ## threshold policy
@@ -747,7 +805,7 @@ Tolerances: pr_auc 0.005, recall 0.02, attack_recall 0.02, ece 0.01. A gate is o
 
 ## lineage
 
-_Checked 2026-11-25T06:46:46+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-11-26T11:29:38+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `32dbb8fc4dbd2364`, written 2026-11-24T04:33:26+00:00.
 Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00.
@@ -758,7 +816,7 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 | attack | robustness.json | robustness.md | 2026-11-24T04:33:52+00:00 | fresh |
 | calibrate | calibration.json | calibration.md | 2026-11-24T04:33:54+00:00 | fresh |
 | drift | drift.json | drift.md | 2026-11-24T04:35:40+00:00 | fresh |
-| fairness | fairness.json | fairness.md | 2026-11-24T04:34:09+00:00 | fresh |
+| fairness | fairness.json | fairness.md | 2026-11-26T11:28:30+00:00 | fresh |
 | conformal | conformal.json | conformal.md | 2026-11-24T04:34:11+00:00 | fresh |
 | safety-evals | safety_evals.json | safety_evals.md | 2026-11-24T07:30:41+00:00 | fresh |
 | ablation | ablation.json | ablation.md | 2026-11-25T06:45:49+00:00 | fresh |
@@ -774,14 +832,15 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 | poison | poison.json | poison.md | 2026-11-25T05:54:24+00:00 | fresh |
 | policy | policy.json | policy.md | 2026-11-25T06:41:02+00:00 | fresh |
 | stability | stability.json | stability.md | 2026-11-25T06:41:45+00:00 | fresh |
+| scorecard | scorecard.json | scorecard.md | 2026-11-26T11:26:55+00:00 | fresh |
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-11-25T06:46:02+00:00 | fresh |
-| report (REPORT.md) | 2026-11-25T06:46:02+00:00 | fresh |
+| model card (MODEL_CARD.md) | 2026-11-25T06:46:46+00:00 | stale |
+| report (REPORT.md) | 2026-11-25T06:46:46+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-11-25T05:51:46+00:00 | fresh |
 
-Every artifact postdates the current model and data.
+**Stale:** model card, report. These were written before the current model or data; re-run them before quoting their numbers.
 
 
 A stale report is not wrong, it is about a different model. The model card and REPORT.md are rebuilt from these artifacts, so they inherit any staleness listed here.

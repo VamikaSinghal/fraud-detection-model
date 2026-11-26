@@ -31,6 +31,7 @@ def build() -> str:
     ood, cf, priv, rel = _load("ood.json"), _load("counterfactual.json"), _load("privacy.json"), _load("release.json")
     rep, fb, poi = _load("replay.json"), _load("feedback.json"), _load("poison.json")
     pol_s, stab, lin = _load("policy.json"), _load("stability.json"), _load("lineage.json")
+    sc = _load("scorecard.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -60,6 +61,14 @@ def build() -> str:
         L += ["", "Accuracy is reported for completeness only; the base rate makes it uninformative.", ""]
     else:
         L += ["_Not available: run `make evaluate`._", ""]
+    if sc:
+        ranks = sc["ranks"]
+        wins = {m: [a for a, r in rk.items() if r == 1] for m, rk in ranks.items()}
+        lost = [a for a, r in ranks.get(sc["best"], {}).items() if r > 1]
+        L += ["- Trust scorecard across all saved models (`reports/scorecard.md`): "
+              + "; ".join(f"`{m}` best on {', '.join(w) if w else 'no axis'}" for m, w in wins.items()) + ". "
+              + (f"The selected `{sc['best']}` is not best on {', '.join(lost)}." if lost else
+                 f"`{sc['best']}` is best on every axis."), ""]
     L += ["## What the features buy (ablation)", ""]
     if abl:
         full = next(r for r in abl if r["variant"] == "full")["test_pr_auc"]
@@ -204,6 +213,14 @@ def build() -> str:
                    "disproportionately many false positives; review the threshold or features before deployment."
                    if flagged else "No segment exceeds the 1.25x false-positive disparity line."),
               " PaySim has no demographic fields, so this is an operational audit, not a protected-class one.", ""]
+        par = fair.get("parity") or []
+        if par:
+            off = [r for r in par if r["over_or_under"] != "about right"]
+            worst = max(par, key=lambda r: r["ece"])
+            named = ", ".join(f"{r['segment']} = {r['group']} ({r['over_or_under']})" for r in off[:4])
+            L += [f"- Calibration parity: worst-calibrated group {worst['segment']} = {worst['group']} (ECE "
+                  f"{worst['ece']:.4f}); {len(off)} of {len(par)} groups have their risk over- or understated by more "
+                  "than 1.5x" + (f": {named}" + ("..." if len(off) > 4 else "") if off else "") + ".", ""]
     else:
         L += ["_Not available: run `make fairness`._", ""]
     L += ["## Privacy of the training data", ""]

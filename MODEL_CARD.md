@@ -1,6 +1,6 @@
 # Model card: fraud detection (hist_gradient_boosting)
 
-_Generated 2026-11-24 by `fraud-model-card`._
+_Generated 2026-11-26 by `fraud-model-card`._
 
 ## Model details
 
@@ -30,6 +30,8 @@ _Generated 2026-11-24 by `fraud-model-card`._
 | hist_gradient_boosting | 0.8887 | 0.9846 | 0.5761 | 0.9138 | 0.7067 | 0.999022 | 0.6053 |
 
 Accuracy is reported for completeness only; the base rate makes it uninformative.
+
+- Trust scorecard across all saved models (`reports/scorecard.md`): `logistic_regression` best on boundary distance, privacy (MI AUC); `random_forest` best on precision; `hist_gradient_boosting` best on PR-AUC, recall, attack recall, calibration (ECE), FPR disparity, validation cost. The selected `hist_gradient_boosting` is not best on precision, boundary distance, privacy (MI AUC).
 
 ## What the features buy (ablation)
 
@@ -107,6 +109,8 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 
 Flagged segments: type, amount_band, origin_balance, destination, hour_band. These groups receive disproportionately many false positives; review the threshold or features before deployment.
  PaySim has no demographic fields, so this is an operational audit, not a protected-class one.
+
+- Calibration parity: worst-calibrated group type = TRANSFER (ECE 0.0010); 6 of 19 groups have their risk over- or understated by more than 1.5x: type = PAYMENT (overstates), amount_band = q3 (overstates), amount_band = q1 smallest (overstates), amount_band = q4 (understates)....
 
 ## Privacy of the training data
 
