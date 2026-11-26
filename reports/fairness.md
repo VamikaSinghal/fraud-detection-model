@@ -60,4 +60,32 @@ PaySim carries no demographic attributes, so this is an operational audit of who
 | afternoon 12-17 | 11,231 | 0.116% | 0.232% | 0.1248% | 7.69% | 0.462 | 0.923 |
 | night 0-5 | 11,255 | 0.169% | 0.222% | 0.0801% | 15.79% | 0.640 | 0.842 |
 
+## Calibration parity (is the probability equally honest for every group?)
+
+Expected calibration error and mean predicted vs observed fraud rate per group, on the calibrated probability where a calibrator exists. A group whose risk is overstated gets more false alarms than its error rates alone explain; one whose risk is understated gets missed frauds.
+
+| Segment | Group | n | Mean predicted | Observed | ECE | Verdict |
+|---|---|---|---|---|---|---|
+| type | CASH_OUT | 15,834 | 0.2090% | 0.2021% | 0.0004 | about right |
+| type | CASH_IN | 9,918 | 0.0000% | 0.0000% | 0.0000 | about right |
+| type | PAYMENT | 15,221 | 0.0000% | 0.0000% | 0.0000 | overstates |
+| type | TRANSFER | 3,604 | 0.7320% | 0.7214% | 0.0010 | about right |
+| type | DEBIT | 423 | 0.0000% | 0.0000% | 0.0000 | about right |
+| amount_band | q3 | 8,999 | 0.0205% | 0.0000% | 0.0002 | overstates |
+| amount_band | q1 smallest | 9,000 | 0.0000% | 0.0000% | 0.0000 | overstates |
+| amount_band | q5 largest | 9,000 | 0.6204% | 0.6000% | 0.0008 | about right |
+| amount_band | q4 | 9,000 | 0.0196% | 0.0444% | 0.0003 | understates |
+| amount_band | q2 | 9,001 | 0.0003% | 0.0000% | 0.0000 | overstates |
+| origin_balance | low | 15,748 | 0.0912% | 0.0953% | 0.0003 | about right |
+| origin_balance | empty | 13,504 | 0.0000% | 0.0000% | 0.0000 | about right |
+| origin_balance | high | 15,748 | 0.2865% | 0.2731% | 0.0005 | about right |
+| destination | customer | 29,356 | 0.2026% | 0.1976% | 0.0002 | about right |
+| destination | merchant | 15,644 | 0.0000% | 0.0000% | 0.0000 | overstates |
+| hour_band | evening 18-23 | 11,234 | 0.1493% | 0.1602% | 0.0002 | about right |
+| hour_band | morning 6-11 | 11,280 | 0.0891% | 0.0709% | 0.0003 | about right |
+| hour_band | afternoon 12-17 | 11,231 | 0.1371% | 0.1158% | 0.0003 | about right |
+| hour_band | night 0-5 | 11,255 | 0.1534% | 0.1688% | 0.0005 | about right |
+
+Worst-calibrated group: type = TRANSFER (ECE 0.0010). 6 group(s) have their risk over- or understated by more than 1.5x: type = PAYMENT (overstates), amount_band = q3 (overstates), amount_band = q1 smallest (overstates), amount_band = q4 (understates), amount_band = q2 (overstates), destination = merchant (overstates).
+
 Figure: `reports/figures/fairness.png`.
