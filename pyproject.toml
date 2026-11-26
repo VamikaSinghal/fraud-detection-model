@@ -73,6 +73,7 @@ fraud-datasheet = "fraud_detection.datasheet:main"
 fraud-policy = "fraud_detection.policy:main"
 fraud-stability = "fraud_detection.stability:main"
 fraud-lineage = "fraud_detection.lineage:main"
+fraud-scorecard = "fraud_detection.scorecard:main"
 
 [build-system]
 requires = ["hatchling"]

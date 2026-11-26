@@ -626,3 +626,41 @@ def test_lineage_flags_stale_artifacts(trained_workspace, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["lineage"])
     lineage.main()
     assert (trained_workspace[0] / "lineage.md").exists()
+
+
+def test_scorecard_ranks_every_saved_model(trained_workspace, monkeypatch):
+    from fraud_detection import scorecard
+
+    monkeypatch.setattr(scorecard, "SCORECARD_PATH", trained_workspace[0] / "scorecard.md")
+    monkeypatch.setattr(sys, "argv", ["scorecard", "--cf-rows", "5"])
+    scorecard.main()
+    res = json.loads((config.MODELS_DIR / "scorecard.json").read_text())
+    names = {m["name"] for m in res["models"]}
+    assert {"logistic_regression", "hist_gradient_boosting"} <= names
+    for m in res["models"]:
+        assert 0 <= m["pr_auc"] <= 1 and 0 <= m["ece"] <= 1
+        assert 0 <= m["mi_auc_fraud"] <= 1 or np.isnan(m["mi_auc_fraud"])
+    ranks = pd.DataFrame(res["ranks"]).T
+    assert (ranks.min() == 1).all()  # every axis has a winner
+    # rank() by hand: lower ECE is better, higher PR-AUC is better
+    df = pd.DataFrame({"name": ["a", "b"], "pr_auc": [0.9, 0.5], "ece": [0.2, 0.1]})
+    r = scorecard.rank(df)
+    assert r.loc[0, "PR-AUC"] == 1 and r.loc[1, "PR-AUC"] == 2 and r.loc[1, "calibration (ECE)"] == 1
+    assert (trained_workspace[0] / "scorecard.md").exists()
+
+
+def test_calibration_parity_per_group():
+    from fraud_detection import fairness
+
+    rng = np.random.default_rng(0)
+    n = 2000
+    df = pd.DataFrame({"type": np.where(np.arange(n) % 2 == 0, "TRANSFER", "PAYMENT"), "amount": rng.uniform(1, 1e5, n),
+                       "oldbalanceOrg": rng.uniform(0, 1e5, n), "step": rng.integers(1, 700, n),
+                       "nameDest": "C1", config.TARGET: 0})
+    p = np.full(n, 0.05)
+    df.loc[df.type == "TRANSFER", config.TARGET] = (rng.random((df.type == "TRANSFER").sum()) < 0.05).astype(int)
+    # PAYMENT rows have no fraud but the same 5% predicted risk: overstated
+    par = fairness.calibration_parity(df, p, min_group=100)
+    by = par[par.segment == "type"].set_index("group")
+    assert by.loc["PAYMENT", "over_or_under"] == "overstates" and by.loc["PAYMENT", "ece"] > by.loc["TRANSFER", "ece"]
+    assert by.loc["TRANSFER", "over_or_under"] == "about right"
