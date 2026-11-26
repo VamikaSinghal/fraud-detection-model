@@ -680,6 +680,10 @@ def test_threat_model_is_built_from_artifacts(trained_workspace, monkeypatch):
     from fraud_detection import threat_model
 
     monkeypatch.setattr(threat_model, "THREAT_MODEL_PATH", trained_workspace[0] / "THREAT_MODEL.md")
+    if not (config.MODELS_DIR / "robustness.json").exists():  # normally written by the adversarial test
+        monkeypatch.setattr(adversarial, "ROBUSTNESS_PATH", trained_workspace[0] / "robustness.md")
+        monkeypatch.setattr(sys, "argv", ["attack"])
+        adversarial.main()
     monkeypatch.setattr(sys, "argv", ["threat-model"])
     threat_model.main()
     text = (trained_workspace[0] / "THREAT_MODEL.md").read_text()

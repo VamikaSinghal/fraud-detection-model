@@ -74,6 +74,8 @@ fraud-policy = "fraud_detection.policy:main"
 fraud-stability = "fraud_detection.stability:main"
 fraud-lineage = "fraud_detection.lineage:main"
 fraud-scorecard = "fraud_detection.scorecard:main"
+fraud-threat-model = "fraud_detection.threat_model:main"
+fraud-bench = "fraud_detection.bench:main"
 
 [build-system]
 requires = ["hatchling"]
