@@ -35,3 +35,6 @@ kaggle.json
 
 # local editor/session config
 .claude/
+
+# property-based test database
+.hypothesis/
