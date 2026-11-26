@@ -25,7 +25,7 @@ of quietly disappearing, and `fraud-lineage` can tell when a report predates the
 ```
  data/raw/*.csv ──> schema.py ──> data.py (+ sequence.py history) ──> data/processed/{train,val,test}.parquet
                                                                            │
-                              features.py  engineer() + to_matrix()  <────┘        (pure functions, used everywhere)
+                              features.py  engineer() + to_matrix() + matrix(bundle, df)  <─┘   (one definition of "the model's input")
                                                                            │
    tune.py ──tuned_params.json──> train.py ──> models/<model>.joblib ──> evaluate.py ──> models/best.joblib + thresholds
                                                                                                │
@@ -49,6 +49,10 @@ of quietly disappearing, and `fraud-lineage` can tell when a report predates the
  serving:  predict.py (score())  <─ api.py (FastAPI)  <─ monitor.py (label-free checks on the request log)
                                  <─ dashboard.py (Streamlit)     narrate.py (+ explain.py) for case notes
 ```
+
+Every module that scores raw rows calls `features.matrix(bundle, df)` (or `features.proba`), which drops labels,
+leakage columns and attack bookkeeping, engineers the features and aligns them to the bundle's training columns.
+There is no second definition of the model's input anywhere in the codebase.
 
 ## The bundle
 

@@ -163,7 +163,7 @@ src/fraud_detection/
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust, 05_trust_layer (reads the artifacts)
-tests/             59 tests: features, splits, end-to-end pipeline, every trust module, the API
+tests/             67 tests: features, splits, end-to-end pipeline, every trust module, the API, the LLM path with a fake client, property-based invariants
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
