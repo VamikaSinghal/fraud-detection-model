@@ -15,14 +15,22 @@ without any calibration labels. This script measures, on the benchmark's own fro
      benchmark's early stopping this model can stop after a handful of rounds (11 on ULB in a trial run), so
   B2 is the same unweighted model with early stopping off and the config's max_iter rounds; B2 is the comparator
      for "does isotonic help a model that was not reweighted?".
+  B3 is a diagnostic: the unweighted model with the benchmark's early stopping and l2_regularization=1.0 instead of
+     0. At 0.1-0.2% prevalence the unweighted Newton steps of gradient boosting have tiny hessians; if B and B2 fail
+     because of that rather than because weighting is needed, a little L2 regularization should recover them. It is
+     one untuned setting (1.0, XGBoost's default lambda), not a search, and it was added after B and B2 were seen to
+     fail on test; validation PR-AUC and Brier are recorded for every variant so it can be judged without test.
 
 Every difference is a paired bootstrap over test rows (the same resamples for every contrast). It also checks
 whether C6 ("abstaining on the 5% least certain lowers the error rate") can be predicted from the calibrated
-probabilities alone, with no test labels: if it can, C6 restates calibration rather than adding evidence.
+probabilities alone, with no test labels: if it can, C6 restates calibration rather than adding evidence. For C5
+("a cost-tuned threshold beats 0.5") it adds two label-free thresholds: the Bayes threshold on the reweighted raw
+scale, r t / (r t + 1 - t) with t = c_fp / (c_fn + c_fp), and the Bayes threshold t applied to the calibrated
+probability (the rule the main pipeline deploys).
 
 Run one dataset per process (memory), from the worktree root:
     $PY scripts/sprint/a17-novelty/calibration_by_construction.py --dataset ulb_creditcard --seeds 0 1 2 --record
-Writes experiments/results/a17-novelty/calibration_by_construction/<dataset>.seeds<k-...>.json. Nothing in models/,
+Writes experiments/results/a17-novelty/calibration_by_construction_v2/<dataset>.seeds<k-...>.json. Nothing in models/,
 reports/ or benchmarks/ is written: the frozen test partition is checked read-only against
 benchmarks/frozen_splits.json.
 """
@@ -43,7 +51,9 @@ from fraud_detection import config
 from fraud_detection.benchmark import features, loaders, metrics, registry, runner, schema, splits
 from fraud_detection.evaluate import tune_threshold
 
-OUT_DIR = config.ROOT / "experiments" / "results" / "a17-novelty" / "calibration_by_construction"
+# v2 adds the B3 diagnostic and the calibrated-probability Bayes threshold; the quantities v1 (commit 0f47709) also
+# computed are deterministic and identical between the two
+OUT_DIR = config.ROOT / "experiments" / "results" / "a17-novelty" / "calibration_by_construction_v2"
 CONFIG = config.ROOT / "benchmarks" / "configs" / "benchmark.toml"
 EPS = 1e-7  # the benchmark's log-loss clip (metrics.evaluate)
 
@@ -137,6 +147,8 @@ def run(key: str, seeds, n_boot: int, split_name: str = "temporal") -> dict:
     cfg_b["model"]["class_weight"] = None
     cfg_b2 = copy.deepcopy(cfg_b)
     cfg_b2["model"]["early_stopping"] = False
+    cfg_b3 = copy.deepcopy(cfg_b)
+    cfg_b3["model"]["l2_regularization"] = 1.0
     y_te = P["test"][1]
     out = {"dataset": key, "nature": spec.nature, "split": split_name, "featureset": "native",
            "schema": fschema.name, "n_features": len(fschema.columns), "frozen": frozen,
@@ -149,7 +161,7 @@ def run(key: str, seeds, n_boot: int, split_name: str = "temporal") -> dict:
     out["bayes_threshold_on_raw_scale"] = bayes_raw
     for seed in seeds:
         variants, pr, thresholds = {}, {}, {}
-        for tag, c in (("A", cfg), ("B", cfg_b), ("B2", cfg_b2)):
+        for tag, c in (("A", cfg), ("B", cfg_b), ("B2", cfg_b2), ("B3", cfg_b3)):
             model = runner.make_model(c, seed)
             model.fit(*P["train"])
             p_cal_part = model.predict_proba(P["cal"][0])[:, 1]
@@ -159,9 +171,12 @@ def run(key: str, seeds, n_boot: int, split_name: str = "temporal") -> dict:
             variants[f"{tag}_iso"] = iso.predict(p_te)
             pr[tag] = float(average_precision_score(y_te, p_te))
             pr[f"{tag}_n_iter"] = int(model.n_iter_)
+            p_val = model.predict_proba(P["val"][0])[:, 1]
+            # validation numbers, so a variant's merit can be judged without the test split
+            pr[f"{tag}_val_pr_auc"] = float(average_precision_score(P["val"][1], p_val))
+            pr[f"{tag}_val_brier_raw"] = float(np.mean((p_val - P["val"][1]) ** 2))
             if tag == "A":  # C5: the benchmark tunes the raw-score threshold on validation and compares it with 0.5
-                thresholds["tuned"], _ = tune_threshold(P["val"][1], model.predict_proba(P["val"][0])[:, 1],
-                                                        c_fn, c_fp)
+                thresholds["tuned"], _ = tune_threshold(P["val"][1], p_val, c_fn, c_fp)
         variants["A_corr"] = prior_correct(variants["A_raw"], ratio)
         per_row = {}
         for name, p in variants.items():
@@ -171,6 +186,9 @@ def run(key: str, seeds, n_boot: int, split_name: str = "temporal") -> dict:
         for name, thr in thresholds.items():
             flag = variants["A_raw"] >= thr
             per_row[f"cost:{name}"] = c_fn * ((~flag) & (y_te == 1)) + c_fp * (flag & (y_te == 0))
+        flag = variants["A_iso"] >= t_cal  # calibrated probability against the Bayes threshold, as predict.decide
+        per_row["cost:calibrated_bayes"] = c_fn * ((~flag) & (y_te == 1)) + c_fp * (flag & (y_te == 0))
+        thresholds["calibrated_bayes"] = t_cal
         summary = {name: {"brier": float(per_row[f"brier:{name}"].mean()),
                           "logloss": float(per_row[f"logloss:{name}"].mean()),
                           "mean_prob": float(np.mean(p))} for name, p in variants.items()}
@@ -189,6 +207,13 @@ def run(key: str, seeds, n_boot: int, split_name: str = "temporal") -> dict:
         contrasts["cost: bayes - tuned (label-free threshold vs validation-tuned, per row)"] = ("cost:bayes",
                                                                                               "cost:tuned")
         contrasts["cost: bayes - 0.5 (per row)"] = ("cost:bayes", "cost:0.5")
+        contrasts["cost: calibrated_bayes - tuned (calibrated p >= t vs validation-tuned raw threshold, per row)"] = (
+            "cost:calibrated_bayes", "cost:tuned")
+        for loss in ("brier", "logloss"):
+            contrasts[f"{loss}: B3_iso - B3_raw (isotonic on an L2-regularized unweighted model)"] = (
+                f"{loss}:B3_iso", f"{loss}:B3_raw")
+            contrasts[f"{loss}: B3_raw - A_iso (regularized unweighted raw vs benchmark calibrated)"] = (
+                f"{loss}:B3_raw", f"{loss}:A_iso")
         boot = paired_bootstrap(per_row, contrasts, n_boot, seed=1000 + seed)
         share = {}
         for loss in ("brier", "logloss"):
@@ -217,8 +242,10 @@ def run(key: str, seeds, n_boot: int, split_name: str = "temporal") -> dict:
                 "pr_auc_abs_diff": abs(ref["pr_auc"] - pr["A"])}
         print(f"{key} seed {seed}: Brier A raw {summary['A_raw']['brier']:.5f} iso {summary['A_iso']['brier']:.5f} "
               f"corr {summary['A_corr']['brier']:.5f} | B2 raw {summary['B2_raw']['brier']:.5f} "
-              f"iso {summary['B2_iso']['brier']:.5f} | PR-AUC A {pr['A']:.3f} B {pr['B']:.3f} B2 {pr['B2']:.3f} "
-              f"(rounds {pr['A_n_iter']}/{pr['B_n_iter']}/{pr['B2_n_iter']})", flush=True)
+              f"iso {summary['B2_iso']['brier']:.5f} | B3 raw {summary['B3_raw']['brier']:.5f} "
+              f"iso {summary['B3_iso']['brier']:.5f} | PR-AUC A {pr['A']:.3f} B {pr['B']:.3f} B2 {pr['B2']:.3f} "
+              f"B3 {pr['B3']:.3f} (rounds {pr['A_n_iter']}/{pr['B_n_iter']}/{pr['B2_n_iter']}/{pr['B3_n_iter']})",
+              flush=True)
     out["n_boot"] = n_boot
     out["runtime_s"] = round(time.time() - t0, 1)
     out["peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1 << 20), 1)  # bytes on macOS
@@ -230,18 +257,19 @@ def headline(res: dict) -> tuple[dict, dict]:
     s = res["seeds"]
     keys = sorted(s)
     m = {}
-    for v in ("A_raw", "A_iso", "A_corr", "B_raw", "B_iso", "B2_raw", "B2_iso"):
+    for v in ("A_raw", "A_iso", "A_corr", "B_raw", "B_iso", "B2_raw", "B2_iso", "B3_raw", "B3_iso"):
         for loss in ("brier", "logloss"):
             m[f"{loss}_{v}"] = float(np.mean([s[k]["summary"][v][loss] for k in keys]))
-    for tag in ("A", "B", "B2"):
+    for tag in ("A", "B", "B2", "B3"):
         m[f"pr_auc_{tag}"] = float(np.mean([s[k]["pr_auc"][tag] for k in keys]))
+        m[f"val_pr_auc_{tag}"] = float(np.mean([s[k]["pr_auc"][f"{tag}_val_pr_auc"] for k in keys]))
         m[f"rounds_{tag}"] = float(np.mean([s[k]["pr_auc"][f"{tag}_n_iter"] for k in keys]))
     for loss in ("brier", "logloss"):
         m[f"share_{loss}_gain_label_free"] = float(np.mean(
             [s[k]["share_of_isotonic_gain_from_label_free_correction"][loss] for k in keys]))
     m["c6_observed_delta"] = float(np.mean([s[k]["c6_selective_risk"]["observed_delta"] for k in keys]))
     m["c6_predicted_delta"] = float(np.mean([s[k]["c6_selective_risk"]["predicted_delta"] for k in keys]))
-    for thr in ("0.5", "tuned", "bayes"):
+    for thr in ("0.5", "tuned", "bayes", "calibrated_bayes"):
         m[f"c5_cost_{thr}"] = float(np.mean([s[k]["c5_thresholds"]["total_cost"][thr] for k in keys]))
     m["bayes_threshold_raw_scale"] = res["bayes_threshold_on_raw_scale"]
     m["test_frauds"] = res["partitions"]["test"]["frauds"]
@@ -275,7 +303,7 @@ def main(argv=None):
 
         m, ci = headline(res)
         variants = ("A balanced (benchmark), A_corr label-free prior correction, B unweighted (benchmark early "
-                    "stopping), B2 unweighted without early stopping")
+                    "stopping), B2 unweighted without early stopping, B3 unweighted with l2_regularization=1.0")
         rec = tracking.record(
             f"calibration_by_construction_{a.dataset}", study="a17-novelty", dataset=a.dataset,
             dataset_fingerprint=res["frozen"]["data_fingerprint"], split="benchmark temporal split, frozen test",
