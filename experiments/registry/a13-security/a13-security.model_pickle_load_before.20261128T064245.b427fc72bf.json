@@ -1,0 +1,41 @@
+{
+  "experiment_id": "a13-security.model_pickle_load_before.20261128T064245.b427fc72bf",
+  "study": "a13-security",
+  "name": "model_pickle_load_before",
+  "timestamp": "2026-11-28T06:42:45+00:00",
+  "git": {
+    "commit": "c23c827075938250559c1a9000003f11cdff3d1a",
+    "branch": "sprint/a13-security",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "873c6de6c6acbecbfab8897e185644b87887ef6bd2ca364d0135b700c0aaa121",
+  "split": "none",
+  "seeds": [],
+  "config": {
+    "artifact": "experiments/results/a13-security/before/pickle_load_demo.json"
+  },
+  "model": "hist_gradient_boosting (baseline models/best.joblib)",
+  "features": null,
+  "attack": "best.joblib replaced by a pickle that runs code, then returns the genuine bundle",
+  "defense": null,
+  "metrics": {
+    "payload_ran_unpinned": true,
+    "served_after_tampering_status": 200,
+    "fingerprint_differs_after_tampering": false,
+    "estimator_hash_differs_after_tampering": false,
+    "payload_ran_with_pin": true,
+    "health_status_with_pin": 200
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

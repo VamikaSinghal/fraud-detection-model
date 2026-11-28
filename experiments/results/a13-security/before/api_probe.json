@@ -1,0 +1,441 @@
+{
+  "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "bundle_keys": [
+    "calibrator",
+    "columns",
+    "conformal",
+    "cost_threshold",
+    "model",
+    "name",
+    "ood",
+    "review_band",
+    "threshold"
+  ],
+  "auth": {
+    "key_unset": {
+      "GET /health": 200,
+      "GET /version": 200,
+      "GET /docs": 200,
+      "GET /openapi.json": 200,
+      "POST /predict": 200,
+      "POST /predict/batch": 200,
+      "GET /monitor?last=10": 422
+    },
+    "key_empty_string": {
+      "GET /health": 200,
+      "GET /version": 200,
+      "GET /docs": 200,
+      "GET /openapi.json": 200,
+      "POST /predict": 200,
+      "POST /predict/batch": 200,
+      "GET /monitor?last=10": 422
+    },
+    "key_set": {
+      "GET /health": 200,
+      "GET /version": 200,
+      "GET /docs": 200,
+      "GET /openapi.json": 200,
+      "POST /predict": 401,
+      "POST /predict/batch": 401,
+      "GET /monitor?last=10": 401
+    }
+  },
+  "disclosure": {
+    "health_unauthenticated": {
+      "status": "ok",
+      "model": "hist_gradient_boosting",
+      "threshold": 0.6053428547829771,
+      "calibrated": true,
+      "review_band": [
+        0.0091,
+        0.9
+      ],
+      "ensemble": true,
+      "ood_detector": true,
+      "auth": true
+    },
+    "version_unauthenticated": {
+      "api": "0.6.0",
+      "model": "hist_gradient_boosting",
+      "fingerprint": "d26f74f8446a19e3",
+      "threshold": 0.6053428547829771,
+      "calibrated": true,
+      "conformal": true,
+      "ood_detector": true,
+      "ensemble": true,
+      "promoted_from": null,
+      "promoted_at": null,
+      "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+      "columns": 28
+    },
+    "401_headers": {
+      "x-request-id": "58f77b118845488aa031e7c824878e82",
+      "x-model-fingerprint": "d26f74f8446a19e3"
+    },
+    "401_body": {
+      "detail": "missing or invalid X-API-Key"
+    },
+    "openapi_mentions": [
+      "FRAUD_API_KEY",
+      "FRAUD_LOG_REQUESTS",
+      "runs/requests.jsonl"
+    ]
+  },
+  "auth_order": {
+    "invalid_body_wrong_key": 401,
+    "malformed_json_wrong_key": 422,
+    "oversized_batch_wrong_key": 401
+  },
+  "cors": {
+    "acao_on_get": null,
+    "preflight_status": 405,
+    "text_plain_post": 422,
+    "form_urlencoded_post": 422,
+    "no_content_type_post": 422
+  },
+  "request_id": {
+    "function_returns_trailing_newline_unchanged": true,
+    "64 chars": "echoed",
+    "65 chars": "replaced",
+    "space": "replaced",
+    "unicode": "client refused: UnicodeEncodeError",
+    "rows_logged_under_one_caller_chosen_id": 2
+  },
+  "inputs": [
+    {
+      "case": "amount=Infinity",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.00017549004607832197,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002352706819525406",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "amount=1e400",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.00017549004607832197,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002352706819525406",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "amount=1e39",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.00017549004607832197,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002352706819525406",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "amount=1e300",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.00017549004607832197,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002352706819525406",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "amount=-1",
+      "status": 422,
+      "logged_rows": 0,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"amount\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0}}]}"
+    },
+    {
+      "case": "amount=NaN",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "ValueError: Out of range float values are not JSON compliant @ encoder.py:258"
+    },
+    {
+      "case": "oldbalanceOrg=Infinity",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0033701055538183752,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.006943334528506379,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceOrg=1e400",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0033701055538183752,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.006943334528506379,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceOrg=1e39",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0033701055538183752,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.006943334528506379,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceOrg=1e300",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0033701055538183752,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.006943334528506379,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceOrg=-1",
+      "status": 422,
+      "logged_rows": 0,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"oldbalanceOrg\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0}}]}"
+    },
+    {
+      "case": "oldbalanceOrg=NaN",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "ValueError: Out of range float values are not JSON compliant @ encoder.py:258"
+    },
+    {
+      "case": "newbalanceOrig=Infinity",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.000180259422791532,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002342728743905688,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceOrig=1e400",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.000180259422791532,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002342728743905688,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceOrig=1e39",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.000180259422791532,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002342728743905688,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceOrig=1e300",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.000180259422791532,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0002342728743905688,\"",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceOrig=-1",
+      "status": 422,
+      "logged_rows": 0,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"newbalanceOrig\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0}}]}"
+    },
+    {
+      "case": "newbalanceOrig=NaN",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "ValueError: Out of range float values are not JSON compliant @ encoder.py:258"
+    },
+    {
+      "case": "oldbalanceDest=Infinity",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.014859592468997767,\"calibrated_probability\":0.002688172043010753,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0065",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceDest=1e400",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.014859592468997767,\"calibrated_probability\":0.002688172043010753,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0065",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceDest=1e39",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.014859592468997767,\"calibrated_probability\":0.002688172043010753,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0065",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceDest=1e300",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.014859592468997767,\"calibrated_probability\":0.002688172043010753,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0065",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "oldbalanceDest=-1",
+      "status": 422,
+      "logged_rows": 0,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"oldbalanceDest\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0}}]}"
+    },
+    {
+      "case": "oldbalanceDest=NaN",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "ValueError: Out of range float values are not JSON compliant @ encoder.py:258"
+    },
+    {
+      "case": "newbalanceDest=Infinity",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0024296740223667254,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0013998828033749131,",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceDest=1e400",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0024296740223667254,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0013998828033749131,",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceDest=1e39",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0024296740223667254,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0013998828033749131,",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceDest=1e300",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.0024296740223667254,\"calibrated_probability\":0.0,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.0013998828033749131,",
+      "decision": "review",
+      "out_of_distribution": true
+    },
+    {
+      "case": "newbalanceDest=-1",
+      "status": 422,
+      "logged_rows": 0,
+      "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"newbalanceDest\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0.0}}]}"
+    },
+    {
+      "case": "newbalanceDest=NaN",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "ValueError: Out of range float values are not JSON compliant @ encoder.py:258"
+    },
+    {
+      "case": "step=10**15",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.23002307035110725,\"calibrated_probability\":0.01282051282051282,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.079291",
+      "decision": "review",
+      "out_of_distribution": false
+    },
+    {
+      "case": "step=10**17",
+      "status": 200,
+      "logged_rows": 1,
+      "body": "{\"fraud_probability\":0.23002307035110725,\"calibrated_probability\":0.01282051282051282,\"decision\":\"review\",\"threshold\":0.6053428547829771,\"ensemble_std\":0.079291",
+      "decision": "review",
+      "out_of_distribution": false
+    },
+    {
+      "case": "step=2**63-1",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "OverflowError: Python int too large to convert to C long @ sequence.py:33"
+    },
+    {
+      "case": "step=10**30",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "OverflowError: Python int too large to convert to C long @ sequence.py:30 / base.py:739"
+    },
+    {
+      "case": "step=Infinity",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "ValueError: Out of range float values are not JSON compliant @ encoder.py:258"
+    },
+    {
+      "case": "step=1.5",
+      "status": 422,
+      "logged_rows": 0,
+      "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"step\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5}]}"
+    },
+    {
+      "case": "empty batch",
+      "status": 500,
+      "logged_rows": 0,
+      "body": "Internal Server Error",
+      "server_exception": "KeyError: 'newbalanceOrig' @ features.py:13 / range.py:549"
+    },
+    {
+      "case": "1001-row batch",
+      "status": 413,
+      "logged_rows": 0,
+      "body": "{\"detail\":\"max 1000 transactions per request\"}"
+    }
+  ],
+  "monitor_poison": {
+    "batch_status": 200,
+    "monitor_before": 200,
+    "infinite_amount_request_status": 200,
+    "log_lines_after_poison": 61,
+    "last_line_has_Infinity_token": true,
+    "monitor_after_poison": 200,
+    "monitor_after_truncated_line": 500,
+    "monitor_after_truncated_line_exception": "JSONDecodeError: Expecting ',' delimiter: line 1 column 71 (char 70)"
+  },
+  "concurrent_log": [
+    {
+      "threads": 4,
+      "rows_per_request": 1000,
+      "statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "seconds": 2.1046688750029716,
+      "log_lines": 4000,
+      "expected_lines": 4000,
+      "unparseable_lines": 0
+    },
+    {
+      "threads": 4,
+      "rows_per_request": 1000,
+      "statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "seconds": 3.296108208000078,
+      "log_lines": 4000,
+      "expected_lines": 4000,
+      "unparseable_lines": 0
+    },
+    {
+      "threads": 4,
+      "rows_per_request": 1000,
+      "statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "seconds": 2.554093915998237,
+      "log_lines": 4000,
+      "expected_lines": 4000,
+      "unparseable_lines": 0
+    }
+  ]
+}

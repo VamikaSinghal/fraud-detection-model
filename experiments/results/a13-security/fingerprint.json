@@ -1,0 +1,17 @@
+{
+  "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "file_sha256_prefix": "7bca5f5b862d3b3e",
+  "estimator": "HistGradientBoostingClassifier",
+  "fresh_load_1": "d26f74f8446a19e3",
+  "fresh_load_1_recomputed": "d26f74f8446a19e3",
+  "fresh_load_2": "14d996807a2b53a1",
+  "after_predict_proba": "d26f74f8446a19e3",
+  "fresh_subprocesses": [
+    "d26f74f8446a19e3",
+    "d26f74f8446a19e3"
+  ],
+  "attributes_differing_after_predict": [],
+  "attributes_added_by_predict": [],
+  "stable_across_loads": false,
+  "stable_after_predict": true
+}

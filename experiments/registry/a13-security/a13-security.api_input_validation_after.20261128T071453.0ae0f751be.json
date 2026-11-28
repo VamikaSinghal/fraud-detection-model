@@ -1,0 +1,49 @@
+{
+  "experiment_id": "a13-security.api_input_validation_after.20261128T071453.0ae0f751be",
+  "study": "a13-security",
+  "name": "api_input_validation_after",
+  "timestamp": "2026-11-28T07:14:53+00:00",
+  "git": {
+    "commit": "328df352c6f8d38ffb3d6247e45a3daa55bcc3d0",
+    "branch": "sprint/a13-security",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "none (hand-built requests)",
+  "seeds": [],
+  "config": {
+    "cases": 38,
+    "artifact": "experiments/results/a13-security/after/api_probe.json"
+  },
+  "model": "hist_gradient_boosting (baseline models/best.joblib)",
+  "features": null,
+  "attack": "malformed and extreme request values",
+  "defense": "finite + bounded schema, JSON-safe 422 handler",
+  "metrics": {
+    "cases": 38,
+    "status_500": 0,
+    "nonfinite_cases_accepted_200": 0,
+    "nonfinite_cases": 11,
+    "huge_value_cases_accepted_200": 0,
+    "huge_value_cases": 13,
+    "nonfinite_rows_logged": 0,
+    "empty_batch_status": 200,
+    "monitor_status_after_truncated_log_line": 200,
+    "predict_without_key_when_unset": 200,
+    "malformed_json_with_wrong_key": 422,
+    "request_id_trailing_newline_kept": false,
+    "concurrent_unparseable_lines": 0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "TestClient against fraud_detection.api.app with the baseline bundle; log and reference redirected to a temporary directory."
+}
