@@ -1,0 +1,79 @@
+{
+  "experiment_id": "a17-novelty.c7_seed_stability_uncertainty.20261128T062905.b735d3e3f8",
+  "study": "a17-novelty",
+  "name": "c7_seed_stability_uncertainty",
+  "timestamp": "2026-11-28T06:29:05+00:00",
+  "git": {
+    "commit": "0f47709dc38c6982214e07eda32606f9b9fc09b4",
+    "branch": "sprint/a17-novelty",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "benchmark-v1 (4 datasets)",
+  "dataset_fingerprint": "7bd2aa597bf8f78589c072e34e8b77ecce08142f3e761efc77bf785362c0fbcc",
+  "split": "benchmark temporal split, native features",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "threshold": 0.02,
+    "interval": "chi-square, normal sd"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "changed_c7_verdicts": 1,
+    "sd_synthetic_paysim": 0.051440357105435014,
+    "c7_published_contradicted_synthetic_paysim": true,
+    "c7_interval_contradicted_synthetic_paysim": true,
+    "seed_sd_over_test_half_width_synthetic_paysim": 0.841485475045831,
+    "sd_handbook_sim": 0.0008682002784512979,
+    "c7_published_contradicted_handbook_sim": false,
+    "c7_interval_contradicted_handbook_sim": false,
+    "seed_sd_over_test_half_width_handbook_sim": 0.060020123703447024,
+    "sd_ulb_creditcard": 0.02126655391832672,
+    "c7_published_contradicted_ulb_creditcard": true,
+    "c7_interval_contradicted_ulb_creditcard": false,
+    "seed_sd_over_test_half_width_ulb_creditcard": 0.22535263089352056,
+    "sd_baf_base": 0.003134064623031037,
+    "c7_published_contradicted_baf_base": false,
+    "c7_interval_contradicted_baf_base": false,
+    "seed_sd_over_test_half_width_baf_base": 0.24377785209780245
+  },
+  "ci": {
+    "sd_synthetic_paysim": [
+      0.026782847168883985,
+      0.32328899710012565
+    ],
+    "sd_handbook_sim": [
+      0.00045203565212588334,
+      0.00545640841348114
+    ],
+    "sd_ulb_creditcard": [
+      0.011072607101772932,
+      0.13365464928518506
+    ],
+    "sd_baf_base": [
+      0.001631776654349422,
+      0.01969676467739053
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-5/experiments/results/a17-novelty/seed_stability_uncertainty.json",
+      "sha256": "731139db783a9b84b690a15db76b865e924b0b4048152247bbe245646e95f9a9"
+    }
+  ],
+  "notes": "re-analysis of committed benchmark results; no retraining"
+}

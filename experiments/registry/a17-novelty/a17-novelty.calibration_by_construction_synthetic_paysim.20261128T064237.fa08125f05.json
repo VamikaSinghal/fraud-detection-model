@@ -1,0 +1,134 @@
+{
+  "experiment_id": "a17-novelty.calibration_by_construction_synthetic_paysim.20261128T064237.fa08125f05",
+  "study": "a17-novelty",
+  "name": "calibration_by_construction_synthetic_paysim",
+  "timestamp": "2026-11-28T06:42:37+00:00",
+  "git": {
+    "commit": "0f47709dc38c6982214e07eda32606f9b9fc09b4",
+    "branch": "sprint/a17-novelty",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "b5dd8e35e776c326",
+  "split": "benchmark temporal split, frozen test",
+  "seeds": [
+    1
+  ],
+  "config": {
+    "benchmark_config": "benchmarks/configs/benchmark.toml",
+    "n_boot": 1000,
+    "variants": "A balanced (benchmark), A_corr label-free prior correction, B unweighted (benchmark early stopping), B2 unweighted without early stopping"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "brier_A_raw": 0.0015856805918818685,
+    "logloss_A_raw": 0.019844755838228634,
+    "brier_A_iso": 0.0002852296384531801,
+    "logloss_A_iso": 0.002367617417052219,
+    "brier_A_corr": 0.0010260655054797128,
+    "logloss_A_corr": 0.003932447469322434,
+    "brier_B_raw": 0.0022747278162042446,
+    "logloss_B_raw": 0.03134787570978504,
+    "brier_B_iso": 0.0009404554396479454,
+    "logloss_B_iso": 0.005258235334709464,
+    "brier_B2_raw": 0.001746594034131906,
+    "logloss_B2_raw": 0.028094092057811028,
+    "brier_B2_iso": 0.0011685400901095629,
+    "logloss_B2_iso": 0.00877021924520315,
+    "pr_auc_A": 0.8368540428854799,
+    "rounds_A": 35.0,
+    "pr_auc_B": 0.21470147805015402,
+    "rounds_B": 10.0,
+    "pr_auc_B2": 0.01624921772350872,
+    "rounds_B2": 200.0,
+    "share_brier_gain_label_free": 0.4303238695213451,
+    "share_logloss_gain_label_free": 0.9104641724200017,
+    "c6_observed_delta": -6.741709621786848e-05,
+    "c6_predicted_delta": -2.4697847477876298e-05,
+    "c5_cost_0.5": 158.0,
+    "c5_cost_tuned": 137.0,
+    "c5_cost_bayes": 710.0,
+    "bayes_threshold_raw_scale": 0.9866010631287616,
+    "test_frauds": 71
+  },
+  "ci": {
+    "brier:A_iso-A_raw:seed1": [
+      -0.001527145753081429,
+      -0.0010726817314829912
+    ],
+    "brier:A_corr-A_raw:seed1": [
+      -0.0009126343383093127,
+      -0.00022715804610420223
+    ],
+    "brier:A_iso-A_corr:seed1": [
+      -0.0009684702483827222,
+      -0.0005164270285757256
+    ],
+    "brier:B_iso-B_raw:seed1": [
+      -0.0016330794958181237,
+      -0.0010489448497777716
+    ],
+    "brier:B2_iso-B2_raw:seed1": [
+      -0.0007927536338528271,
+      -0.0003690365094120079
+    ],
+    "brier:B2_raw-A_iso:seed1": [
+      0.0011428047653609303,
+      0.001803877969848924
+    ],
+    "logloss:A_iso-A_raw:seed1": [
+      -0.018692756131240315,
+      -0.01614378854321832
+    ],
+    "logloss:A_corr-A_raw:seed1": [
+      -0.017238997059603082,
+      -0.014648393676837247
+    ],
+    "logloss:A_iso-A_corr:seed1": [
+      -0.00254538602657577,
+      -0.0005155581130442332
+    ],
+    "logloss:B_iso-B_raw:seed1": [
+      -0.03111662710136379,
+      -0.021081864785890896
+    ],
+    "logloss:B2_iso-B2_raw:seed1": [
+      -0.023491867564404533,
+      -0.01524970323040236
+    ],
+    "logloss:B2_raw-A_iso:seed1": [
+      0.02057666033176436,
+      0.031114725410800032
+    ],
+    "cost:tuned-0.5:seed1": [
+      -60.02500000000001,
+      36.000000000000014
+    ],
+    "cost:bayes-tuned:seed1": [
+      421.875,
+      732.025
+    ],
+    "cost:bayes-0.5:seed1": [
+      387.9750000000001,
+      716.025
+    ]
+  },
+  "runtime_s": 82.8,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-5/experiments/results/a17-novelty/calibration_by_construction/synthetic_paysim.seeds1.json",
+      "sha256": "8bf142212fb5868d58e17986238fcd60da1b4988c333d5d21146d62fbf62ffd8"
+    }
+  ],
+  "notes": "synthetic data; C3 re-analysis; frozen test hash 5e5b1fc5e9dedd19"
+}

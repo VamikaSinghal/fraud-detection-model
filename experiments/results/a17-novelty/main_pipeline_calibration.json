@@ -1,0 +1,127 @@
+{
+ "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "test_rows": 45000,
+ "test_frauds": 58,
+ "train_class_ratio_n0_over_n1": 768.2307692307693,
+ "served_model_class_weight": "balanced",
+ "unweighted_rounds": 296,
+ "served_rounds": 161,
+ "pr_auc": {
+  "served": 0.8886999600131764,
+  "unweighted": 0.8518689703040472
+ },
+ "summary": {
+  "raw": {
+   "brier": 0.0009742176524572686,
+   "logloss": 0.004339541604123514,
+   "mean_prob": 0.0031389022190300726
+  },
+  "isotonic": {
+   "brier": 0.00033843942849036917,
+   "logloss": 0.0018069876380590933,
+   "mean_prob": 0.0013217420615129025
+  },
+  "label_free": {
+   "brier": 0.00048504670575343626,
+   "logloss": 0.002593635019698078,
+   "mean_prob": 0.000643268537922804
+  },
+  "unweighted_raw": {
+   "brier": 0.00034259781072897726,
+   "logloss": 0.002338759791688752,
+   "mean_prob": 0.0010868189449152008
+  },
+  "unweighted_isotonic": {
+   "brier": 0.00037446151489460946,
+   "logloss": 0.002241508352253555,
+   "mean_prob": 0.001307803935501999
+  }
+ },
+ "paired_bootstrap": {
+  "brier: isotonic - raw (the published claim)": {
+   "delta": -0.0006357782239668995,
+   "ci95": [
+    -0.000829224707074679,
+    -0.00043583926738824814
+   ],
+   "excludes_zero": true
+  },
+  "brier: label_free - raw": {
+   "delta": -0.0004891709467038324,
+   "ci95": [
+    -0.0007511683580529298,
+    -0.0002278789203092579
+   ],
+   "excludes_zero": true
+  },
+  "brier: isotonic - label_free": {
+   "delta": -0.0001466072772630671,
+   "ci95": [
+    -0.0002483134479697907,
+    -4.505377745193777e-05
+   ],
+   "excludes_zero": true
+  },
+  "brier: unweighted_isotonic - unweighted_raw": {
+   "delta": 3.186370416563219e-05,
+   "ci95": [
+    -3.9751571674767455e-06,
+    6.709342304339978e-05
+   ],
+   "excludes_zero": false
+  },
+  "brier: unweighted_raw - isotonic": {
+   "delta": 4.1583822386080985e-06,
+   "ci95": [
+    -0.0001144551255770997,
+    0.00012237659436033433
+   ],
+   "excludes_zero": false
+  },
+  "logloss: isotonic - raw (the published claim)": {
+   "delta": -0.0025325539660644206,
+   "ci95": [
+    -0.003460369953447586,
+    -0.001555520082433464
+   ],
+   "excludes_zero": true
+  },
+  "logloss: label_free - raw": {
+   "delta": -0.0017459065844254358,
+   "ci95": [
+    -0.002923942901256118,
+    -0.0004895795832604213
+   ],
+   "excludes_zero": true
+  },
+  "logloss: isotonic - label_free": {
+   "delta": -0.0007866473816389849,
+   "ci95": [
+    -0.0013597762008010223,
+    -0.0003252239343608089
+   ],
+   "excludes_zero": true
+  },
+  "logloss: unweighted_isotonic - unweighted_raw": {
+   "delta": -9.725143943519702e-05,
+   "ci95": [
+    -0.00046909053515531315,
+    0.000248750619030228
+   ],
+   "excludes_zero": false
+  },
+  "logloss: unweighted_raw - isotonic": {
+   "delta": 0.0005317721536296587,
+   "ci95": [
+    -0.0002105383759102288,
+    0.001433692714828339
+   ],
+   "excludes_zero": false
+  }
+ },
+ "share_of_isotonic_gain_from_label_free_correction": {
+  "brier": 0.7694050036059431,
+  "logloss": 0.689385737804659
+ },
+ "runtime_s": 75.7
+}

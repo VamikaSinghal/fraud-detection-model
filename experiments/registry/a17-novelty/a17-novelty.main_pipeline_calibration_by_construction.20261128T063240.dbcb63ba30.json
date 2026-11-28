@@ -1,0 +1,99 @@
+{
+  "experiment_id": "a17-novelty.main_pipeline_calibration_by_construction.20261128T063240.dbcb63ba30",
+  "study": "a17-novelty",
+  "name": "main_pipeline_calibration_by_construction",
+  "timestamp": "2026-11-28T06:32:40+00:00",
+  "git": {
+    "commit": "0f47709dc38c6982214e07eda32606f9b9fc09b4",
+    "branch": "sprint/a17-novelty",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "n_boot": 2000,
+    "calibrator": "bundle isotonic (validation)",
+    "correction": "p = q / (q + r (1 - q)), r = n0/n1 of train"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "brier_raw": 0.0009742176524572686,
+    "logloss_raw": 0.004339541604123514,
+    "brier_isotonic": 0.00033843942849036917,
+    "logloss_isotonic": 0.0018069876380590933,
+    "brier_label_free": 0.00048504670575343626,
+    "logloss_label_free": 0.002593635019698078,
+    "brier_unweighted_raw": 0.00034259781072897726,
+    "logloss_unweighted_raw": 0.002338759791688752,
+    "brier_unweighted_isotonic": 0.00037446151489460946,
+    "logloss_unweighted_isotonic": 0.002241508352253555,
+    "pr_auc_served": 0.8886999600131764,
+    "pr_auc_unweighted": 0.8518689703040472,
+    "share_brier_gain_label_free": 0.7694050036059431,
+    "share_logloss_gain_label_free": 0.689385737804659
+  },
+  "ci": {
+    "brier:isotonic-raw(thepublishedclaim)": [
+      -0.000829224707074679,
+      -0.00043583926738824814
+    ],
+    "brier:label_free-raw": [
+      -0.0007511683580529298,
+      -0.0002278789203092579
+    ],
+    "brier:isotonic-label_free": [
+      -0.0002483134479697907,
+      -4.505377745193777e-05
+    ],
+    "brier:unweighted_isotonic-unweighted_raw": [
+      -3.9751571674767455e-06,
+      6.709342304339978e-05
+    ],
+    "brier:unweighted_raw-isotonic": [
+      -0.0001144551255770997,
+      0.00012237659436033433
+    ],
+    "logloss:isotonic-raw(thepublishedclaim)": [
+      -0.003460369953447586,
+      -0.001555520082433464
+    ],
+    "logloss:label_free-raw": [
+      -0.002923942901256118,
+      -0.0004895795832604213
+    ],
+    "logloss:isotonic-label_free": [
+      -0.0013597762008010223,
+      -0.0003252239343608089
+    ],
+    "logloss:unweighted_isotonic-unweighted_raw": [
+      -0.00046909053515531315,
+      0.000248750619030228
+    ],
+    "logloss:unweighted_raw-isotonic": [
+      -0.0002105383759102288,
+      0.001433692714828339
+    ]
+  },
+  "runtime_s": 75.7,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-5/experiments/results/a17-novelty/main_pipeline_calibration.json",
+      "sha256": "45e1188afbc54fc5126825b4fca5065de4c51909489870d83e10dc40c7e97bb9"
+    }
+  ],
+  "notes": "served model vs label-free prior correction vs unweighted refit"
+}

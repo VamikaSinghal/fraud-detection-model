@@ -1,0 +1,340 @@
+{
+ "dataset": "synthetic_paysim",
+ "nature": "synthetic",
+ "split": "temporal",
+ "featureset": "native",
+ "schema": "native:synthetic_paysim",
+ "n_features": 26,
+ "frozen": {
+  "test_row_hash": "5e5b1fc5e9dedd19",
+  "data_fingerprint": "b5dd8e35e776c326",
+  "matches_frozen": true
+ },
+ "test_prevalence": 0.0011810303242011412,
+ "partitions": {
+  "train": {
+   "rows": 179908,
+   "frauds": 244
+  },
+  "val": {
+   "rows": 29960,
+   "frauds": 41
+  },
+  "cal": {
+   "rows": 30015,
+   "frauds": 34
+  },
+  "test": {
+   "rows": 60117,
+   "frauds": 71
+  }
+ },
+ "train_class_ratio_n0_over_n1": 736.327868852459,
+ "decision_threshold_calibrated": 0.09090909090909091,
+ "benchmark_reference": {
+  "0": {
+   "brier_raw": 0.0007512872000000001,
+   "brier_cal": 0.0002739942,
+   "pr_auc": 0.8989683060000001
+  },
+  "1": {
+   "brier_raw": 0.0015856806,
+   "brier_cal": 0.0002852296,
+   "pr_auc": 0.8368540429
+  },
+  "2": {
+   "brier_raw": 0.0017914333000000001,
+   "brier_cal": 0.0004058164,
+   "pr_auc": 0.7968851598000001
+  }
+ },
+ "seeds": {
+  "0": {
+   "summary": {
+    "A_raw": {
+     "brier": 0.0007512871615983421,
+     "logloss": 0.004261031154350471,
+     "mean_prob": 0.0035762667470324665
+    },
+    "A_iso": {
+     "brier": 0.0002739941519355641,
+     "logloss": 0.0017032023330786664,
+     "mean_prob": 0.0009562482111792272
+    },
+    "B_raw": {
+     "brier": 0.003125417686056993,
+     "logloss": 0.026557349345648327,
+     "mean_prob": 0.005382974836588252
+    },
+    "B_iso": {
+     "brier": 0.0008777728647882747,
+     "logloss": 0.005170898236190316,
+     "mean_prob": 0.0013589656431587708
+    },
+    "B2_raw": {
+     "brier": 0.001746594034131906,
+     "logloss": 0.028094092057811028,
+     "mean_prob": 0.0007651745436245457
+    },
+    "B2_iso": {
+     "brier": 0.0011685400901095629,
+     "logloss": 0.00877021924520315,
+     "mean_prob": 0.001129934876888322
+    },
+    "B3_raw": {
+     "brier": 0.000203727771473285,
+     "logloss": 0.001078645176222898,
+     "mean_prob": 0.0012153618182610404
+    },
+    "B3_iso": {
+     "brier": 0.0002555502762468299,
+     "logloss": 0.0017529184225685058,
+     "mean_prob": 0.0010979750497134746
+    },
+    "A_corr": {
+     "brier": 0.0005112350065924429,
+     "logloss": 0.002349271622934744,
+     "mean_prob": 0.0004892239131819388
+    }
+   },
+   "pr_auc": {
+    "A": 0.8989683059554447,
+    "A_n_iter": 59,
+    "A_val_pr_auc": 0.8843083899195424,
+    "A_val_brier_raw": 0.0009200371285811204,
+    "B": 0.3192715679786159,
+    "B_n_iter": 10,
+    "B_val_pr_auc": 0.36797889250592547,
+    "B_val_brier_raw": 0.0020489094037370076,
+    "B2": 0.01624921772350872,
+    "B2_n_iter": 200,
+    "B2_val_pr_auc": 0.03290583981186651,
+    "B2_val_brier_raw": 0.001802403204272363,
+    "B3": 0.9250083720443607,
+    "B3_n_iter": 101,
+    "B3_val_pr_auc": 0.9217507700095462,
+    "B3_val_brier_raw": 0.000325384156011742
+   },
+   "paired_bootstrap": {
+    "brier: A_iso - A_raw (benchmark C3)": {
+     "delta": -0.000477293009662778,
+     "ci95": [
+      -0.0006684742313722278,
+      -0.0003086188259635038
+     ],
+     "excludes_zero": true
+    },
+    "brier: A_corr - A_raw (label-free correction)": {
+     "delta": -0.00024005215500589921,
+     "ci95": [
+      -0.00045931221444813045,
+      -6.15698095309419e-05
+     ],
+     "excludes_zero": true
+    },
+    "brier: A_iso - A_corr (what isotonic adds beyond it)": {
+     "delta": -0.0002372408546568788,
+     "ci95": [
+      -0.00030352440013028644,
+      -0.00016985570293597286
+     ],
+     "excludes_zero": true
+    },
+    "brier: B_iso - B_raw (isotonic on an unweighted, early-stopped model)": {
+     "delta": -0.0022476448212687184,
+     "ci95": [
+      -0.002543677384142884,
+      -0.0019427597972691444
+     ],
+     "excludes_zero": true
+    },
+    "brier: B2_iso - B2_raw (isotonic on an unweighted model)": {
+     "delta": -0.0005780539440223432,
+     "ci95": [
+      -0.0007925978071739041,
+      -0.00036187073092813586
+     ],
+     "excludes_zero": true
+    },
+    "brier: B2_raw - A_iso (unweighted raw vs benchmark calibrated)": {
+     "delta": 0.0014725998821963418,
+     "ci95": [
+      0.0011900468694993704,
+      0.0017615728158164418
+     ],
+     "excludes_zero": true
+    },
+    "logloss: A_iso - A_raw (benchmark C3)": {
+     "delta": -0.0025578288212718047,
+     "ci95": [
+      -0.0034030334621459215,
+      -0.001719599081655169
+     ],
+     "excludes_zero": true
+    },
+    "logloss: A_corr - A_raw (label-free correction)": {
+     "delta": -0.0019117595314157268,
+     "ci95": [
+      -0.0028311378092245026,
+      -0.0010443133277160965
+     ],
+     "excludes_zero": true
+    },
+    "logloss: A_iso - A_corr (what isotonic adds beyond it)": {
+     "delta": -0.0006460692898560777,
+     "ci95": [
+      -0.0010146883086574032,
+      -0.000300801585890468
+     ],
+     "excludes_zero": true
+    },
+    "logloss: B_iso - B_raw (isotonic on an unweighted, early-stopped model)": {
+     "delta": -0.021386451109458013,
+     "ci95": [
+      -0.025403923126783766,
+      -0.01750213941615737
+     ],
+     "excludes_zero": true
+    },
+    "logloss: B2_iso - B2_raw (isotonic on an unweighted model)": {
+     "delta": -0.019323872812607876,
+     "ci95": [
+      -0.02342590175796876,
+      -0.015535332954581944
+     ],
+     "excludes_zero": true
+    },
+    "logloss: B2_raw - A_iso (unweighted raw vs benchmark calibrated)": {
+     "delta": 0.02639088972473236,
+     "ci95": [
+      0.021698808250466568,
+      0.031496238712431235
+     ],
+     "excludes_zero": true
+    },
+    "cost: tuned - 0.5 (benchmark C5, per row)": {
+     "delta": 0.00016634229918325943,
+     "ci95": [
+      -0.0005327112131343879,
+      0.0009814195651812298
+     ],
+     "excludes_zero": false
+    },
+    "cost: bayes - tuned (label-free threshold vs validation-tuned, per row)": {
+     "delta": -6.653691967330373e-05,
+     "ci95": [
+      -0.00013307383934660745,
+      -1.6634229918325878e-05
+     ],
+     "excludes_zero": true
+    },
+    "cost: bayes - 0.5 (per row)": {
+     "delta": 9.98053795099557e-05,
+     "ci95": [
+      -0.0005988322770597337,
+      0.0009315168754262522
+     ],
+     "excludes_zero": false
+    },
+    "cost: calibrated_bayes - tuned (calibrated p >= t vs validation-tuned raw threshold, per row)": {
+     "delta": 0.0003825872881214965,
+     "ci95": [
+      -0.00013307383934660745,
+      0.0010151038807658394
+     ],
+     "excludes_zero": false
+    },
+    "brier: B3_iso - B3_raw (isotonic on an L2-regularized unweighted model)": {
+     "delta": 5.182250477354488e-05,
+     "ci95": [
+      2.1600131881281825e-05,
+      8.872906684761827e-05
+     ],
+     "excludes_zero": true
+    },
+    "brier: B3_raw - A_iso (regularized unweighted raw vs benchmark calibrated)": {
+     "delta": -7.026638046227912e-05,
+     "ci95": [
+      -0.00014941647972818167,
+      5.980437027260418e-06
+     ],
+     "excludes_zero": false
+    },
+    "logloss: B3_iso - B3_raw (isotonic on an L2-regularized unweighted model)": {
+     "delta": 0.0006742732463456077,
+     "ci95": [
+      0.00016271193399690665,
+      0.0012737288512563603
+     ],
+     "excludes_zero": true
+    },
+    "logloss: B3_raw - A_iso (regularized unweighted raw vs benchmark calibrated)": {
+     "delta": -0.0006245571568557684,
+     "ci95": [
+      -0.001149415814307595,
+      -0.0001410475235735628
+     ],
+     "excludes_zero": true
+    }
+   },
+   "c5_thresholds": {
+    "thresholds": {
+     "tuned": 0.9634286526928416,
+     "0.5": 0.5,
+     "bayes": 0.9866010631287616,
+     "calibrated_bayes": 0.09090909090909091
+    },
+    "total_cost": {
+     "tuned": 121.0,
+     "0.5": 111.0,
+     "bayes": 117.0,
+     "calibrated_bayes": 144.0
+    },
+    "total_cost_delta_ci95": {
+     "cost: tuned - 0.5 (benchmark C5, per row)": [
+      -32.025,
+      58.99999999999999
+     ],
+     "cost: bayes - tuned (label-free threshold vs validation-tuned, per row)": [
+      -8.0,
+      -0.9999999999999968
+     ],
+     "cost: bayes - 0.5 (per row)": [
+      -36.00000000000001,
+      56.0
+     ],
+     "cost: calibrated_bayes - tuned (calibrated p >= t vs validation-tuned raw threshold, per row)": [
+      -8.0,
+      61.02499999999997
+     ]
+    }
+   },
+   "share_of_isotonic_gain_from_label_free_correction": {
+    "brier": 0.5029450466402249,
+    "logloss": 0.7474149620634741
+   },
+   "c6_selective_risk": {
+    "observed": {
+     "risk_at_1.00": 0.00029941613852986677,
+     "risk_at_0.95": 0.00012256618574029977,
+     "aurc": 0.0005273049439664243
+    },
+    "predicted_from_calibrated_probabilities": {
+     "risk_at_1.00": 0.0002503772293870094,
+     "risk_at_0.95": 0.00016253286688959422
+    },
+    "observed_delta": -0.000176849952789567,
+    "predicted_delta": -8.78443624974152e-05
+   },
+   "reproduces_benchmark": {
+    "brier_raw_abs_diff": 3.84016579386276e-11,
+    "brier_cal_abs_diff": 4.806443589487619e-11,
+    "pr_auc_abs_diff": 4.455535940195432e-11
+   }
+  }
+ },
+ "bayes_threshold_on_raw_scale": 0.9866010631287616,
+ "n_boot": 1000,
+ "runtime_s": 121.8,
+ "peak_rss_mb": 378.0
+}

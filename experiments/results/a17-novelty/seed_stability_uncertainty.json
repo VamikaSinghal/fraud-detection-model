@@ -1,0 +1,463 @@
+{
+ "source": "benchmarks/results/benchmark-v1/within.json",
+ "threshold": 0.02,
+ "method": "chi-square interval for a normal sd; C7 as published uses the point estimate only",
+ "c7_rows": [
+  {
+   "dataset": "synthetic_paysim",
+   "nature": "synthetic",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.8989683060000001,
+    0.8368540429,
+    0.7968851598000001
+   ],
+   "sd": 0.051440357105435014,
+   "sd_ci95": [
+    0.026782847168883985,
+    0.32328899710012565
+   ],
+   "published_rule_verdict": "contradicted",
+   "interval_rule_verdict": "contradicted",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.06113041595000002,
+   "seed_sd_over_test_sampling_half_width": 0.841485475045831
+  },
+  {
+   "dataset": "handbook_sim",
+   "nature": "synthetic",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7624837173,
+    0.7628488080000001,
+    0.7611961107
+   ],
+   "sd": 0.0008682002784512979,
+   "sd_ci95": [
+    0.00045203565212588334,
+    0.00545640841348114
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.014465153099999961,
+   "seed_sd_over_test_sampling_half_width": 0.060020123703447024
+  },
+  {
+   "dataset": "ulb_creditcard",
+   "nature": "real-anonymized",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7550546826000001,
+    0.7925188305,
+    0.7563475145
+   ],
+   "sd": 0.02126655391832672,
+   "sd_ci95": [
+    0.011072607101772932,
+    0.13365464928518506
+   ],
+   "published_rule_verdict": "contradicted",
+   "interval_rule_verdict": "inconclusive",
+   "seeds_needed_to_decide_at_this_sd": 480,
+   "test_bootstrap_ci_half_width_seed0": 0.094370116,
+   "seed_sd_over_test_sampling_half_width": 0.22535263089352056
+  },
+  {
+   "dataset": "baf_base",
+   "nature": "synthetic-from-real",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.18513563300000002,
+    0.1879885261,
+    0.1913955911
+   ],
+   "sd": 0.003134064623031037,
+   "sd_ci95": [
+    0.001631776654349422,
+    0.01969676467739053
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.012856232000000009,
+   "seed_sd_over_test_sampling_half_width": 0.24377785209780245
+  }
+ ],
+ "all_rows": [
+  {
+   "dataset": "synthetic_paysim",
+   "nature": "synthetic",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.8989683060000001,
+    0.8368540429,
+    0.7968851598000001
+   ],
+   "sd": 0.051440357105435014,
+   "sd_ci95": [
+    0.026782847168883985,
+    0.32328899710012565
+   ],
+   "published_rule_verdict": "contradicted",
+   "interval_rule_verdict": "contradicted",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.06113041595000002,
+   "seed_sd_over_test_sampling_half_width": 0.841485475045831
+  },
+  {
+   "dataset": "synthetic_paysim",
+   "nature": "synthetic",
+   "split": "temporal",
+   "featureset": "common",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.0459311689,
+    0.058504818300000004,
+    0.0486404073
+   ],
+   "sd": 0.006617442057661909,
+   "sd_ci95": [
+    0.0034454259117221047,
+    0.04158886770176941
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "inconclusive",
+   "seeds_needed_to_decide_at_this_sd": 5,
+   "test_bootstrap_ci_half_width_seed0": 0.02247771715,
+   "seed_sd_over_test_sampling_half_width": 0.2944000947027625
+  },
+  {
+   "dataset": "synthetic_paysim",
+   "nature": "synthetic",
+   "split": "random",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7695728062,
+    0.8195858855,
+    0.7846941386
+   ],
+   "sd": 0.02564955099136901,
+   "sd_ci95": [
+    0.01335465076076912,
+    0.1612006230647278
+   ],
+   "published_rule_verdict": "contradicted",
+   "interval_rule_verdict": "inconclusive",
+   "seeds_needed_to_decide_at_this_sd": 25,
+   "test_bootstrap_ci_half_width_seed0": 0.10879424145,
+   "seed_sd_over_test_sampling_half_width": 0.23576202793010065
+  },
+  {
+   "dataset": "synthetic_paysim",
+   "nature": "synthetic",
+   "split": "random",
+   "featureset": "common",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.0565887603,
+    0.0898299233,
+    0.07843053
+   ],
+   "sd": 0.01689173362342506,
+   "sd_ci95": [
+    0.008794820749910625,
+    0.10616006438692818
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "inconclusive",
+   "seeds_needed_to_decide_at_this_sd": 81,
+   "test_bootstrap_ci_half_width_seed0": 0.0333882753,
+   "seed_sd_over_test_sampling_half_width": 0.5059181246006157
+  },
+  {
+   "dataset": "handbook_sim",
+   "nature": "synthetic",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7624837173,
+    0.7628488080000001,
+    0.7611961107
+   ],
+   "sd": 0.0008682002784512979,
+   "sd_ci95": [
+    0.00045203565212588334,
+    0.00545640841348114
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.014465153099999961,
+   "seed_sd_over_test_sampling_half_width": 0.060020123703447024
+  },
+  {
+   "dataset": "handbook_sim",
+   "nature": "synthetic",
+   "split": "temporal",
+   "featureset": "common",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.2918674739,
+    0.29179312020000003,
+    0.2906812735
+   ],
+   "sd": 0.0006644299494008393,
+   "sd_ci95": [
+    0.0003459409457978239,
+    0.00417576595638348
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.014758701200000002,
+   "seed_sd_over_test_sampling_half_width": 0.04501954070327267
+  },
+  {
+   "dataset": "handbook_sim",
+   "nature": "synthetic",
+   "split": "temporal_grouped",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7071948179,
+    0.7105317542,
+    0.7149327224
+   ],
+   "sd": 0.00388112593239791,
+   "sd_ci95": [
+    0.002020740300802127,
+    0.024391846808770316
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "inconclusive",
+   "seeds_needed_to_decide_at_this_sd": 4,
+   "test_bootstrap_ci_half_width_seed0": 0.03638436034999998,
+   "seed_sd_over_test_sampling_half_width": 0.10667017078391244
+  },
+  {
+   "dataset": "handbook_sim",
+   "nature": "synthetic",
+   "split": "temporal_grouped",
+   "featureset": "common",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.2094357695,
+    0.2113071191,
+    0.2098594842
+   ],
+   "sd": 0.0009812517750399398,
+   "sd_ci95": [
+    0.0005108968483874328,
+    0.006166907076581377
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.03137748925,
+   "seed_sd_over_test_sampling_half_width": 0.031272475857511126
+  },
+  {
+   "dataset": "handbook_sim",
+   "nature": "synthetic",
+   "split": "random",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7471115051,
+    0.7464352715,
+    0.7498773795
+   ],
+   "sd": 0.0018237077873574038,
+   "sd_ci95": [
+    0.0009495285355306411,
+    0.011461519607455657
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.01492971854999997,
+   "seed_sd_over_test_sampling_half_width": 0.12215285782178442
+  },
+  {
+   "dataset": "handbook_sim",
+   "nature": "synthetic",
+   "split": "random",
+   "featureset": "common",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.30678039300000004,
+    0.3065874735,
+    0.3065063668
+   ],
+   "sd": 0.00014076374329091945,
+   "sd_ci95": [
+    7.32898065958874e-05,
+    0.0008846627814676026
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.016174918799999993,
+   "seed_sd_over_test_sampling_half_width": 0.008702593504884828
+  },
+  {
+   "dataset": "ulb_creditcard",
+   "nature": "real-anonymized",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7550546826000001,
+    0.7925188305,
+    0.7563475145
+   ],
+   "sd": 0.02126655391832672,
+   "sd_ci95": [
+    0.011072607101772932,
+    0.13365464928518506
+   ],
+   "published_rule_verdict": "contradicted",
+   "interval_rule_verdict": "inconclusive",
+   "seeds_needed_to_decide_at_this_sd": 480,
+   "test_bootstrap_ci_half_width_seed0": 0.094370116,
+   "seed_sd_over_test_sampling_half_width": 0.22535263089352056
+  },
+  {
+   "dataset": "ulb_creditcard",
+   "nature": "real-anonymized",
+   "split": "temporal",
+   "featureset": "common",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.0037705098000000003,
+    0.0036677235,
+    0.0036581213
+   ],
+   "sd": 6.230088368123966e-05,
+   "sd_ci95": [
+    3.243747011127887e-05,
+    0.0003915445252931867
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.0021364174,
+   "seed_sd_over_test_sampling_half_width": 0.029161381891590874
+  },
+  {
+   "dataset": "ulb_creditcard",
+   "nature": "real-anonymized",
+   "split": "random",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.7233666925000001,
+    0.7219254419000001,
+    0.7223910739
+   ],
+   "sd": 0.0007355098123173226,
+   "sd_ci95": [
+    0.00038294926402110966,
+    0.004622484037076127
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.09357907709999996,
+   "seed_sd_over_test_sampling_half_width": 0.00785976775055546
+  },
+  {
+   "dataset": "ulb_creditcard",
+   "nature": "real-anonymized",
+   "split": "random",
+   "featureset": "common",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.013715535400000001,
+    0.0146935585,
+    0.0144949163
+   ],
+   "sd": 0.0005169497872197482,
+   "sd_ci95": [
+    0.0002691541801841565,
+    0.003248892264080686
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.010145815800000001,
+   "seed_sd_over_test_sampling_half_width": 0.05095201779828766
+  },
+  {
+   "dataset": "baf_base",
+   "nature": "synthetic-from-real",
+   "split": "temporal",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.18513563300000002,
+    0.1879885261,
+    0.1913955911
+   ],
+   "sd": 0.003134064623031037,
+   "sd_ci95": [
+    0.001631776654349422,
+    0.01969676467739053
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.012856232000000009,
+   "seed_sd_over_test_sampling_half_width": 0.24377785209780245
+  },
+  {
+   "dataset": "baf_base",
+   "nature": "synthetic-from-real",
+   "split": "random",
+   "featureset": "native",
+   "n_seeds": 3,
+   "pr_auc_by_seed": [
+    0.1613468888,
+    0.1665691983,
+    0.1660507142
+   ],
+   "sd": 0.002877131548070872,
+   "sd_ci95": [
+    0.0014980023248830651,
+    0.018082008466513703
+   ],
+   "published_rule_verdict": "holds",
+   "interval_rule_verdict": "holds",
+   "seeds_needed_to_decide_at_this_sd": 3,
+   "test_bootstrap_ci_half_width_seed0": 0.013620492799999995,
+   "seed_sd_over_test_sampling_half_width": 0.211235495684185
+  }
+ ],
+ "changed_verdicts": [
+  {
+   "dataset": "ulb_creditcard",
+   "split": "temporal",
+   "featureset": "native",
+   "sd": 0.02126655391832672,
+   "sd_ci95": [
+    0.011072607101772932,
+    0.13365464928518506
+   ],
+   "published_rule_verdict": "contradicted",
+   "interval_rule_verdict": "inconclusive"
+  }
+ ]
+}

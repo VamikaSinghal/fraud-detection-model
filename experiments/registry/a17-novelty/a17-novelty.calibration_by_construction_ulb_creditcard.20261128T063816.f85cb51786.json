@@ -1,0 +1,134 @@
+{
+  "experiment_id": "a17-novelty.calibration_by_construction_ulb_creditcard.20261128T063816.f85cb51786",
+  "study": "a17-novelty",
+  "name": "calibration_by_construction_ulb_creditcard",
+  "timestamp": "2026-11-28T06:38:16+00:00",
+  "git": {
+    "commit": "0f47709dc38c6982214e07eda32606f9b9fc09b4",
+    "branch": "sprint/a17-novelty",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "ulb_creditcard",
+  "dataset_fingerprint": "73f926460b4c5691",
+  "split": "benchmark temporal split, frozen test",
+  "seeds": [
+    1
+  ],
+  "config": {
+    "benchmark_config": "benchmarks/configs/benchmark.toml",
+    "n_boot": 1000,
+    "variants": "A balanced (benchmark), A_corr label-free prior correction, B unweighted (benchmark early stopping), B2 unweighted without early stopping"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "brier_A_raw": 0.0014570279659228982,
+    "logloss_A_raw": 0.013529080748176629,
+    "brier_A_iso": 0.0004974784927198382,
+    "logloss_A_iso": 0.003640261110628289,
+    "brier_A_corr": 0.0009452988534191288,
+    "logloss_A_corr": 0.004425045609362238,
+    "brier_B_raw": 0.002177310920858428,
+    "logloss_B_raw": 0.028929082481454538,
+    "brier_B_iso": 0.0010221854905326576,
+    "logloss_B_iso": 0.006510969278623537,
+    "brier_B2_raw": 0.000983111548049577,
+    "logloss_B2_raw": 0.015845985868903383,
+    "brier_B2_iso": 0.0008729163487266611,
+    "logloss_B2_iso": 0.005973565639029382,
+    "pr_auc_A": 0.792518830499244,
+    "rounds_A": 44.0,
+    "pr_auc_B": 0.24629886895297412,
+    "rounds_B": 11.0,
+    "pr_auc_B2": 0.34436081384021106,
+    "rounds_B2": 200.0,
+    "share_brier_gain_label_free": 0.5333014365539412,
+    "share_logloss_gain_label_free": 0.9206392140317653,
+    "c6_observed_delta": -0.00017001262519917377,
+    "c6_predicted_delta": -3.272605830212497e-05,
+    "c5_cost_0.5": 201.0,
+    "c5_cost_tuned": 201.0,
+    "c5_cost_bayes": 257.0,
+    "bayes_threshold_raw_scale": 0.9793248412032943,
+    "test_frauds": 75
+  },
+  "ci": {
+    "brier:A_iso-A_raw:seed1": [
+      -0.0011425643766874423,
+      -0.0007800501069940599
+    ],
+    "brier:A_corr-A_raw:seed1": [
+      -0.0007641763574751985,
+      -0.0002298326819817254
+    ],
+    "brier:A_iso-A_corr:seed1": [
+      -0.0006089591068286986,
+      -0.0002964561623103022
+    ],
+    "brier:B_iso-B_raw:seed1": [
+      -0.001457201990549476,
+      -0.0008677884816310956
+    ],
+    "brier:B2_iso-B2_raw:seed1": [
+      -0.00022677064500851058,
+      -1.0063069150501278e-06
+    ],
+    "brier:B2_raw-A_iso:seed1": [
+      0.0002767344150634416,
+      0.0007096934755192248
+    ],
+    "logloss:A_iso-A_raw:seed1": [
+      -0.010930230289918262,
+      -0.008810018458408673
+    ],
+    "logloss:A_corr-A_raw:seed1": [
+      -0.010205821887207275,
+      -0.007944520354253467
+    ],
+    "logloss:A_iso-A_corr:seed1": [
+      -0.001569350887426689,
+      0.0002083389211334639
+    ],
+    "logloss:B_iso-B_raw:seed1": [
+      -0.027419316800527845,
+      -0.017939429070772863
+    ],
+    "logloss:B2_iso-B2_raw:seed1": [
+      -0.012879129602168079,
+      -0.007026375398470492
+    ],
+    "logloss:B2_raw-A_iso:seed1": [
+      0.008701148696429038,
+      0.015859455431749273
+    ],
+    "cost:tuned-0.5:seed1": [
+      -36.999999999999986,
+      44.00000000000001
+    ],
+    "cost:bayes-tuned:seed1": [
+      6.000000000000003,
+      126.00000000000001
+    ],
+    "cost:bayes-0.5:seed1": [
+      -7.00000000000002,
+      129.025
+    ]
+  },
+  "runtime_s": 113.9,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-5/experiments/results/a17-novelty/calibration_by_construction/ulb_creditcard.seeds1.json",
+      "sha256": "0903c312f12d864f6f235ead634d86c04e0cf3877abb10e7ea8e32185bf5daf1"
+    }
+  ],
+  "notes": "real-anonymized data; C3 re-analysis; frozen test hash 56e396613f17dc63"
+}
