@@ -123,6 +123,26 @@ def shifts(legit: pd.DataFrame, frauds: pd.DataFrame, rng: np.random.Generator) 
     return out
 
 
+FRAUD_DERIVED = ("combined_attack",)  # shifted copies of the test frauds; their control is the unshifted frauds
+
+
+def shift_verdicts(rates: dict[str, dict], factor: float = 5.0) -> tuple[list[str], list[str]]:
+    """(caught, missed) shifts. A shift of legitimate traffic is caught when it is flagged at least `factor` times as
+    often as legitimate traffic. A shift built from the test frauds (an evasion attack) must also be flagged more often
+    than the same frauds were before the attack: unattacked frauds are already flagged far above the legitimate rate,
+    so comparing attacked frauds with legitimate traffic measures fraud, not the attack."""
+    legit = max(rates["test legit"]["flag_rate"], 1e-4)
+    caught, missed = [], []
+    for g, r in rates.items():
+        if g in ("test legit", "test fraud"):
+            continue
+        ok = r["flag_rate"] >= factor * legit
+        if g in FRAUD_DERIVED and "test fraud" in rates:
+            ok = ok and r["flag_rate"] > rates["test fraud"]["flag_rate"]
+        (caught if ok else missed).append(g)
+    return caught, missed
+
+
 def flag_rates(bundle: dict, groups: dict[str, pd.DataFrame]) -> pd.DataFrame:
     rows = []
     for name, df in groups.items():
@@ -203,15 +223,20 @@ def write_report(summary: dict, rates: pd.DataFrame, auc: dict, policy: pd.DataF
          "|---|---|---|---|---|---|---|"]
     L += [f"| {r.group} | {r.n:,} | {r.flag_rate:.1%} | {r.by_isolation_forest:.1%} | {r.by_range_envelope:.1%} | "
           f"{r.mean_score:.4f} | {', '.join(r.top_out_of_range) or '-'} |" for r in rates.itertuples()]
-    base = rates.set_index("group")
-    caught = [g for g in rates.group if g not in ("test legit", "test fraud")
-              and base.loc[g, "flag_rate"] >= 5 * max(base.loc["test legit", "flag_rate"], 1e-4)]
-    missed = [g for g in rates.group if g not in ("test legit", "test fraud") and g not in caught]
-    L += ["", ("Shifts the detector catches (flag rate at least 5x the legitimate baseline): " + ", ".join(caught) + "."
-               if caught else "No shift is flagged much above the legitimate baseline."),
+    by_group = {r["group"]: r for r in rates.to_dict(orient="records")}
+    caught, missed = shift_verdicts(by_group)
+    evasions = [g for g in missed if g in FRAUD_DERIVED and "test fraud" in by_group]
+    missed = [g for g in missed if g not in evasions]
+    L += ["", ("Shifts the detector catches (flag rate at least 5x the legitimate baseline, and for an evasion attack "
+               "above the same frauds' own rate before the attack): " + ", ".join(caught) + "."
+               if caught else "No shift is flagged much above its baseline."),
           ("Shifts it mostly misses: " + ", ".join(missed) + ". Those inputs stay inside the training envelope "
            "feature-by-feature and form no unusual combination; the detector is a guard against novelty, not against "
            "every wrong input." if missed else "")]
+    for g in evasions:
+        L.append(f"Attacked frauds ({g}) are flagged {by_group[g]['flag_rate']:.1%} of the time against "
+                 f"{by_group['test fraud']['flag_rate']:.1%} for the same frauds unattacked: the detector flags "
+                 "fraud-like rows, not the evasion, so it is not counted as catching the attack.")
     L += ["", "## OOD score vs ensemble disagreement as an attack signal", "",
           "ROC-AUC for separating combined-attack frauds from legitimate test traffic:", ""]
     L += [f"- {k.replace('_', ' ')}: {v:.3f}" for k, v in auc.items()]

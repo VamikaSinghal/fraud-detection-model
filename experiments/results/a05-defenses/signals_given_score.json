@@ -1,0 +1,1184 @@
+[
+ {
+  "seed": 42,
+  "signal": "ood_score",
+  "logloss_score_only": 0.0016814245005663093,
+  "logloss_with_signal": 0.0017037051641599918,
+  "d_logloss": 2.2280660773534586e-05,
+  "d_logloss_ci": [
+   -9.66808754562056e-05,
+   0.0001432719258917301
+  ],
+  "auc_score_only": 0.9846495636521555,
+  "auc_with_signal": 0.9844562109937868,
+  "d_auc_ci": [
+   -0.0006798703250623483,
+   8.357694093380193e-05
+  ],
+  "signal_coef": 0.2951681366028606,
+  "raw_auc_clean_fraud_vs_legit": 0.8755875388815317,
+  "raw_auc_combined_vs_legit": 0.8209324201768103,
+  "raw_auc_small_amounts_vs_legit": 0.7545775474596376,
+  "raw_auc_partial_drain_vs_legit": 0.8255172567247594,
+  "raw_auc_consistent_dest_vs_legit": 0.8753209117038205,
+  "matched_auc_clean_fraud": 0.5670576600776439,
+  "matched_auc_clean_fraud_ci": [
+   0.3860561581673917,
+   0.8570983096594766
+  ],
+  "matched_auc_combined": 0.7373509097416097,
+  "matched_auc_combined_ci": [
+   0.6176708820832844,
+   0.8335275585408868
+  ],
+  "strata_combined": [
+   {
+    "lo": -Infinity,
+    "hi": 0.10075546703075754,
+    "n_fraud": 12,
+    "n_legit": 44796,
+    "auc": 0.4404652945203441
+   },
+   {
+    "lo": 0.10075546703075754,
+    "hi": 0.5596987257700415,
+    "n_fraud": 11,
+    "n_legit": 104,
+    "auc": 0.6118881118881119
+   },
+   {
+    "lo": 0.5596987257700415,
+    "hi": 0.8838918005030896,
+    "n_fraud": 12,
+    "n_legit": 19,
+    "auc": 0.9342105263157896
+   },
+   {
+    "lo": 0.8838918005030896,
+    "hi": 0.9952406455475837,
+    "n_fraud": 11,
+    "n_legit": 19,
+    "auc": 0.8899521531100478
+   },
+   {
+    "lo": 0.9952406455475837,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 4,
+    "auc": 0.8125
+   }
+  ],
+  "flags_combined": {
+   "flagged_clean": 19,
+   "flagged_attacked": 17,
+   "gained": 0,
+   "lost": 2,
+   "p_exact": 0.5
+  },
+  "matched_auc_small_amounts": 0.6401456267455429,
+  "matched_auc_small_amounts_ci": [
+   0.5554944038803575,
+   0.7230086590606905
+  ],
+  "strata_small_amounts": [
+   {
+    "lo": -Infinity,
+    "hi": 0.00044775602269174296,
+    "n_fraud": 12,
+    "n_legit": 41297,
+    "auc": 0.793669435229355
+   },
+   {
+    "lo": 0.00044775602269174296,
+    "hi": 0.0009818604664866863,
+    "n_fraud": 11,
+    "n_legit": 1158,
+    "auc": 0.5505573873449521
+   },
+   {
+    "lo": 0.0009818604664866863,
+    "hi": 0.0019586442324652214,
+    "n_fraud": 12,
+    "n_legit": 838,
+    "auc": 0.7158910103420844
+   },
+   {
+    "lo": 0.0019586442324652214,
+    "hi": 0.8754971620223099,
+    "n_fraud": 11,
+    "n_legit": 1625,
+    "auc": 0.5946293706293707
+   },
+   {
+    "lo": 0.8754971620223099,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 24,
+    "auc": 0.5347222222222221
+   }
+  ],
+  "flags_small_amounts": {
+   "flagged_clean": 19,
+   "flagged_attacked": 3,
+   "gained": 0,
+   "lost": 16,
+   "p_exact": 3.0517578125e-05
+  },
+  "matched_auc_partial_drain": 0.7223387148073229,
+  "matched_auc_partial_drain_ci": [
+   0.45475366269092016,
+   0.8133038187290185
+  ],
+  "strata_partial_drain": [
+   {
+    "lo": -Infinity,
+    "hi": 0.8233873480986563,
+    "n_fraud": 12,
+    "n_legit": 44916,
+    "auc": 0.6234879181880251
+   },
+   {
+    "lo": 0.8233873480986563,
+    "hi": 0.9972195043332307,
+    "n_fraud": 11,
+    "n_legit": 25,
+    "auc": 0.6181818181818182
+   },
+   {
+    "lo": 0.9972195043332307,
+    "hi": 0.9985442076361947,
+    "n_fraud": 12,
+    "n_legit": 1,
+    "auc": 0.9166666666666666
+   }
+  ],
+  "flags_partial_drain": {
+   "flagged_clean": 19,
+   "flagged_attacked": 17,
+   "gained": 0,
+   "lost": 2,
+   "p_exact": 0.5
+  },
+  "matched_auc_consistent_dest": 0.646640578133566,
+  "matched_auc_consistent_dest_ci": [
+   0.47867035440591915,
+   0.8403877827167816
+  ],
+  "strata_consistent_dest": [
+   {
+    "lo": -Infinity,
+    "hi": 0.2738389038530352,
+    "n_fraud": 12,
+    "n_legit": 44864,
+    "auc": 0.5620913575844032
+   },
+   {
+    "lo": 0.2738389038530352,
+    "hi": 0.9923840165831029,
+    "n_fraud": 11,
+    "n_legit": 71,
+    "auc": 0.8079385403329066
+   },
+   {
+    "lo": 0.9923840165831029,
+    "hi": 0.9981436808519842,
+    "n_fraud": 12,
+    "n_legit": 7,
+    "auc": 0.5833333333333334
+   }
+  ],
+  "flags_consistent_dest": {
+   "flagged_clean": 19,
+   "flagged_attacked": 19,
+   "gained": 0,
+   "lost": 0,
+   "p_exact": 1.0
+  },
+  "legit_flag_rate": 0.008433091540207379
+ },
+ {
+  "seed": 42,
+  "signal": "log_ensemble_std",
+  "logloss_score_only": 0.0016814245005663093,
+  "logloss_with_signal": 0.0015954814705718275,
+  "d_logloss": -8.594303706337234e-05,
+  "d_logloss_ci": [
+   -0.00020597178031136085,
+   2.672485926465284e-05
+  ],
+  "auc_score_only": 0.9846495636521555,
+  "auc_with_signal": 0.9836371476493074,
+  "d_auc_ci": [
+   -0.0028228912930503003,
+   -2.0394161094125562e-05
+  ],
+  "signal_coef": -0.3423847114226579,
+  "raw_auc_clean_fraud_vs_legit": 0.9345428360538257,
+  "raw_auc_combined_vs_legit": 0.989771107281569,
+  "raw_auc_small_amounts_vs_legit": 0.8584267231788405,
+  "raw_auc_partial_drain_vs_legit": 0.9330113602359515,
+  "raw_auc_consistent_dest_vs_legit": 0.9695435035808606,
+  "matched_auc_clean_fraud": 0.5508844282568055,
+  "matched_auc_clean_fraud_ci": [
+   0.4394996314133698,
+   0.9915014874390291
+  ],
+  "matched_auc_combined": 0.4716247478743571,
+  "matched_auc_combined_ci": [
+   0.398694608654041,
+   0.5940365143328593
+  ],
+  "strata_combined": [
+   {
+    "lo": -Infinity,
+    "hi": 0.10075546703075754,
+    "n_fraud": 12,
+    "n_legit": 44796,
+    "auc": 0.9795870911093252
+   },
+   {
+    "lo": 0.10075546703075754,
+    "hi": 0.5596987257700415,
+    "n_fraud": 11,
+    "n_legit": 104,
+    "auc": 0.4527972027972028
+   },
+   {
+    "lo": 0.5596987257700415,
+    "hi": 0.8838918005030896,
+    "n_fraud": 12,
+    "n_legit": 19,
+    "auc": 0.4692982456140351
+   },
+   {
+    "lo": 0.8838918005030896,
+    "hi": 0.9952406455475837,
+    "n_fraud": 11,
+    "n_legit": 19,
+    "auc": 0.43062200956937796
+   },
+   {
+    "lo": 0.9952406455475837,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 4,
+    "auc": 0.020833333333333332
+   }
+  ],
+  "flags_combined": {
+   "flagged_clean": 8,
+   "flagged_attacked": 19,
+   "gained": 16,
+   "lost": 5,
+   "p_exact": 0.02660369873046875
+  },
+  "matched_auc_small_amounts": 0.4473935643867667,
+  "matched_auc_small_amounts_ci": [
+   0.36243577012248124,
+   0.5621826832335177
+  ],
+  "strata_small_amounts": [
+   {
+    "lo": -Infinity,
+    "hi": 0.00044775602269174296,
+    "n_fraud": 12,
+    "n_legit": 41297,
+    "auc": 0.7137100354343737
+   },
+   {
+    "lo": 0.00044775602269174296,
+    "hi": 0.0009818604664866863,
+    "n_fraud": 11,
+    "n_legit": 1158,
+    "auc": 0.560684565865913
+   },
+   {
+    "lo": 0.0009818604664866863,
+    "hi": 0.0019586442324652214,
+    "n_fraud": 12,
+    "n_legit": 838,
+    "auc": 0.37062450278440734
+   },
+   {
+    "lo": 0.0019586442324652214,
+    "hi": 0.8754971620223099,
+    "n_fraud": 11,
+    "n_legit": 1625,
+    "auc": 0.3956923076923077
+   },
+   {
+    "lo": 0.8754971620223099,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 24,
+    "auc": 0.20138888888888887
+   }
+  ],
+  "flags_small_amounts": {
+   "flagged_clean": 8,
+   "flagged_attacked": 7,
+   "gained": 0,
+   "lost": 1,
+   "p_exact": 1.0
+  },
+  "matched_auc_partial_drain": 0.413848173733827,
+  "matched_auc_partial_drain_ci": [
+   0.35798716396702585,
+   0.7165953037280565
+  ],
+  "strata_partial_drain": [
+   {
+    "lo": -Infinity,
+    "hi": 0.8233873480986563,
+    "n_fraud": 12,
+    "n_legit": 44916,
+    "auc": 0.8937238400569953
+   },
+   {
+    "lo": 0.8233873480986563,
+    "hi": 0.9972195043332307,
+    "n_fraud": 11,
+    "n_legit": 25,
+    "auc": 0.34181818181818185
+   },
+   {
+    "lo": 0.9972195043332307,
+    "hi": 0.9985442076361947,
+    "n_fraud": 12,
+    "n_legit": 1,
+    "auc": 0.0
+   }
+  ],
+  "flags_partial_drain": {
+   "flagged_clean": 8,
+   "flagged_attacked": 13,
+   "gained": 7,
+   "lost": 2,
+   "p_exact": 0.1796875
+  },
+  "matched_auc_consistent_dest": 0.5921225449805005,
+  "matched_auc_consistent_dest_ci": [
+   0.42910773499923366,
+   0.7293296952182347
+  ],
+  "strata_consistent_dest": [
+   {
+    "lo": -Infinity,
+    "hi": 0.2738389038530352,
+    "n_fraud": 12,
+    "n_legit": 44864,
+    "auc": 0.9748443443889682
+   },
+   {
+    "lo": 0.2738389038530352,
+    "hi": 0.9923840165831029,
+    "n_fraud": 11,
+    "n_legit": 71,
+    "auc": 0.6517285531370038
+   },
+   {
+    "lo": 0.9923840165831029,
+    "hi": 0.9981436808519842,
+    "n_fraud": 12,
+    "n_legit": 7,
+    "auc": 0.15476190476190477
+   }
+  ],
+  "flags_consistent_dest": {
+   "flagged_clean": 8,
+   "flagged_attacked": 13,
+   "gained": 9,
+   "lost": 4,
+   "p_exact": 0.266845703125
+  },
+  "legit_flag_rate": 0.00255885363357216
+ },
+ {
+  "seed": 0,
+  "signal": "ood_score",
+  "logloss_score_only": 0.0019217646616152084,
+  "logloss_with_signal": 0.0019040461442292591,
+  "d_logloss": -1.771852018860433e-05,
+  "d_logloss_ci": [
+   -0.0001233162214926084,
+   8.344399146516509e-05
+  ],
+  "auc_score_only": 0.9823531171977983,
+  "auc_with_signal": 0.9822875154029944,
+  "d_auc_ci": [
+   -0.000179492536746928,
+   4.569355358066944e-05
+  ],
+  "signal_coef": 0.2509931602741578,
+  "raw_auc_clean_fraud_vs_legit": 0.8787421795755141,
+  "raw_auc_combined_vs_legit": 0.8349819460791611,
+  "raw_auc_small_amounts_vs_legit": 0.7513645940591629,
+  "raw_auc_partial_drain_vs_legit": 0.8363350310515163,
+  "raw_auc_consistent_dest_vs_legit": 0.8814928513225476,
+  "matched_auc_clean_fraud": 0.6572721674419985,
+  "matched_auc_clean_fraud_ci": [
+   0.45471391573701964,
+   0.8617356825714635
+  ],
+  "matched_auc_combined": 0.787157861254964,
+  "matched_auc_combined_ci": [
+   0.6598034504138481,
+   0.8701359583002266
+  ],
+  "strata_combined": [
+   {
+    "lo": -Infinity,
+    "hi": 0.034751582471675445,
+    "n_fraud": 12,
+    "n_legit": 44603,
+    "auc": 0.43857289121060616
+   },
+   {
+    "lo": 0.034751582471675445,
+    "hi": 0.6336322773899621,
+    "n_fraud": 11,
+    "n_legit": 291,
+    "auc": 0.7722586691658857
+   },
+   {
+    "lo": 0.6336322773899621,
+    "hi": 0.9213844735530712,
+    "n_fraud": 12,
+    "n_legit": 18,
+    "auc": 0.888888888888889
+   },
+   {
+    "lo": 0.9213844735530712,
+    "hi": 0.9946657808059144,
+    "n_fraud": 11,
+    "n_legit": 26,
+    "auc": 0.8391608391608392
+   },
+   {
+    "lo": 0.9946657808059144,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 4,
+    "auc": 1.0
+   }
+  ],
+  "flags_combined": {
+   "flagged_clean": 18,
+   "flagged_attacked": 16,
+   "gained": 0,
+   "lost": 2,
+   "p_exact": 0.5
+  },
+  "matched_auc_small_amounts": 0.6301839220004173,
+  "matched_auc_small_amounts_ci": [
+   0.5315982506198836,
+   0.7168903734310327
+  ],
+  "strata_small_amounts": [
+   {
+    "lo": -Infinity,
+    "hi": 0.0016054996430400056,
+    "n_fraud": 12,
+    "n_legit": 42686,
+    "auc": 0.6714613690671414
+   },
+   {
+    "lo": 0.0016054996430400056,
+    "hi": 0.003649281444613979,
+    "n_fraud": 11,
+    "n_legit": 944,
+    "auc": 0.6692026194144839
+   },
+   {
+    "lo": 0.003649281444613979,
+    "hi": 0.008624743301163673,
+    "n_fraud": 12,
+    "n_legit": 594,
+    "auc": 0.7173120089786756
+   },
+   {
+    "lo": 0.008624743301163673,
+    "hi": 0.8284538553097669,
+    "n_fraud": 11,
+    "n_legit": 683,
+    "auc": 0.5021961932650073
+   },
+   {
+    "lo": 0.8284538553097669,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 35,
+    "auc": 0.5833333333333334
+   }
+  ],
+  "flags_small_amounts": {
+   "flagged_clean": 18,
+   "flagged_attacked": 4,
+   "gained": 0,
+   "lost": 14,
+   "p_exact": 0.0001220703125
+  },
+  "matched_auc_partial_drain": 0.5945500025494681,
+  "matched_auc_partial_drain_ci": [
+   0.41383415430751047,
+   0.7339255446358464
+  ],
+  "strata_partial_drain": [
+   {
+    "lo": -Infinity,
+    "hi": 0.709755474159146,
+    "n_fraud": 12,
+    "n_legit": 44903,
+    "auc": 0.6327528227512639
+   },
+   {
+    "lo": 0.709755474159146,
+    "hi": 0.9968428645240917,
+    "n_fraud": 11,
+    "n_legit": 37,
+    "auc": 0.38329238329238324
+   },
+   {
+    "lo": 0.9968428645240917,
+    "hi": 0.9987471035516052,
+    "n_fraud": 12,
+    "n_legit": 2,
+    "auc": 0.75
+   }
+  ],
+  "flags_partial_drain": {
+   "flagged_clean": 18,
+   "flagged_attacked": 16,
+   "gained": 0,
+   "lost": 2,
+   "p_exact": 0.5
+  },
+  "matched_auc_consistent_dest": 0.7142297186343611,
+  "matched_auc_consistent_dest_ci": [
+   0.5729118539118183,
+   0.8399935908414815
+  ],
+  "strata_consistent_dest": [
+   {
+    "lo": -Infinity,
+    "hi": 0.383288254820279,
+    "n_fraud": 12,
+    "n_legit": 44865,
+    "auc": 0.5843604888740295
+   },
+   {
+    "lo": 0.383288254820279,
+    "hi": 0.9934806206239613,
+    "n_fraud": 11,
+    "n_legit": 70,
+    "auc": 0.8168831168831169
+   },
+   {
+    "lo": 0.9934806206239613,
+    "hi": 0.9978462151155971,
+    "n_fraud": 12,
+    "n_legit": 7,
+    "auc": 0.75
+   }
+  ],
+  "flags_consistent_dest": {
+   "flagged_clean": 18,
+   "flagged_attacked": 19,
+   "gained": 1,
+   "lost": 0,
+   "p_exact": 1.0
+  },
+  "legit_flag_rate": 0.008700102354145343
+ },
+ {
+  "seed": 0,
+  "signal": "log_ensemble_std",
+  "logloss_score_only": 0.0019217646616152084,
+  "logloss_with_signal": 0.0018152396801367802,
+  "d_logloss": -0.00010652503213444864,
+  "d_logloss_ci": [
+   -0.00026820020919093927,
+   6.40530655979903e-05
+  ],
+  "auc_score_only": 0.9823531171977983,
+  "auc_with_signal": 0.9821597645394293,
+  "d_auc_ci": [
+   -0.0005717189273185041,
+   7.86023690384301e-05
+  ],
+  "signal_coef": -0.3432731012477171,
+  "raw_auc_clean_fraud_vs_legit": 0.917042885926535,
+  "raw_auc_combined_vs_legit": 0.992799531656894,
+  "raw_auc_small_amounts_vs_legit": 0.847315850774715,
+  "raw_auc_partial_drain_vs_legit": 0.8799306846065197,
+  "raw_auc_consistent_dest_vs_legit": 0.9688571783708965,
+  "matched_auc_clean_fraud": 0.5501770182418305,
+  "matched_auc_clean_fraud_ci": [
+   0.39317564753933737,
+   0.9919342927517352
+  ],
+  "matched_auc_combined": 0.6230644416534592,
+  "matched_auc_combined_ci": [
+   0.49262492467312574,
+   0.7261861983839796
+  ],
+  "strata_combined": [
+   {
+    "lo": -Infinity,
+    "hi": 0.034751582471675445,
+    "n_fraud": 12,
+    "n_legit": 44603,
+    "auc": 0.985785709481425
+   },
+   {
+    "lo": 0.034751582471675445,
+    "hi": 0.6336322773899621,
+    "n_fraud": 11,
+    "n_legit": 291,
+    "auc": 0.7988128709778195
+   },
+   {
+    "lo": 0.6336322773899621,
+    "hi": 0.9213844735530712,
+    "n_fraud": 12,
+    "n_legit": 18,
+    "auc": 0.5787037037037037
+   },
+   {
+    "lo": 0.9213844735530712,
+    "hi": 0.9946657808059144,
+    "n_fraud": 11,
+    "n_legit": 26,
+    "auc": 0.4160839160839161
+   },
+   {
+    "lo": 0.9946657808059144,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 4,
+    "auc": 0.3333333333333333
+   }
+  ],
+  "flags_combined": {
+   "flagged_clean": 7,
+   "flagged_attacked": 27,
+   "gained": 26,
+   "lost": 6,
+   "p_exact": 0.0005350527353584766
+  },
+  "matched_auc_small_amounts": 0.4650625293655103,
+  "matched_auc_small_amounts_ci": [
+   0.36426641305495755,
+   0.5662471658602674
+  ],
+  "strata_small_amounts": [
+   {
+    "lo": -Infinity,
+    "hi": 0.0016054996430400056,
+    "n_fraud": 12,
+    "n_legit": 42686,
+    "auc": 0.5570796045541864
+   },
+   {
+    "lo": 0.0016054996430400056,
+    "hi": 0.003649281444613979,
+    "n_fraud": 11,
+    "n_legit": 944,
+    "auc": 0.3328197226502311
+   },
+   {
+    "lo": 0.003649281444613979,
+    "hi": 0.008624743301163673,
+    "n_fraud": 12,
+    "n_legit": 594,
+    "auc": 0.6052188552188552
+   },
+   {
+    "lo": 0.008624743301163673,
+    "hi": 0.8284538553097669,
+    "n_fraud": 11,
+    "n_legit": 683,
+    "auc": 0.6124051643817383
+   },
+   {
+    "lo": 0.8284538553097669,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 35,
+    "auc": 0.21904761904761905
+   }
+  ],
+  "flags_small_amounts": {
+   "flagged_clean": 7,
+   "flagged_attacked": 10,
+   "gained": 4,
+   "lost": 1,
+   "p_exact": 0.375
+  },
+  "matched_auc_partial_drain": 0.5049826236339386,
+  "matched_auc_partial_drain_ci": [
+   0.40958590378942195,
+   0.6999864063941661
+  ],
+  "strata_partial_drain": [
+   {
+    "lo": -Infinity,
+    "hi": 0.709755474159146,
+    "n_fraud": 12,
+    "n_legit": 44903,
+    "auc": 0.9796227423557445
+   },
+   {
+    "lo": 0.709755474159146,
+    "hi": 0.9968428645240917,
+    "n_fraud": 11,
+    "n_legit": 37,
+    "auc": 0.2653562653562653
+   },
+   {
+    "lo": 0.9968428645240917,
+    "hi": 0.9987471035516052,
+    "n_fraud": 12,
+    "n_legit": 2,
+    "auc": 0.25
+   }
+  ],
+  "flags_partial_drain": {
+   "flagged_clean": 7,
+   "flagged_attacked": 11,
+   "gained": 7,
+   "lost": 3,
+   "p_exact": 0.34375
+  },
+  "matched_auc_consistent_dest": 0.5390792786522833,
+  "matched_auc_consistent_dest_ci": [
+   0.4521753213144476,
+   0.7710351713897784
+  ],
+  "strata_consistent_dest": [
+   {
+    "lo": -Infinity,
+    "hi": 0.383288254820279,
+    "n_fraud": 12,
+    "n_legit": 44865,
+    "auc": 0.9842193246405885
+   },
+   {
+    "lo": 0.383288254820279,
+    "hi": 0.9934806206239613,
+    "n_fraud": 11,
+    "n_legit": 70,
+    "auc": 0.44675324675324674
+   },
+   {
+    "lo": 0.9934806206239613,
+    "hi": 0.9978462151155971,
+    "n_fraud": 12,
+    "n_legit": 7,
+    "auc": 0.1785714285714286
+   }
+  ],
+  "flags_consistent_dest": {
+   "flagged_clean": 7,
+   "flagged_attacked": 15,
+   "gained": 12,
+   "lost": 4,
+   "p_exact": 0.076812744140625
+  },
+  "legit_flag_rate": 0.0035823950870010235
+ },
+ {
+  "seed": 1,
+  "signal": "ood_score",
+  "logloss_score_only": 0.0018030827845430003,
+  "logloss_with_signal": 0.0017593538978974272,
+  "d_logloss": -4.372888700572759e-05,
+  "d_logloss_ci": [
+   -0.0001519218230850048,
+   6.831252447064052e-05
+  ],
+  "auc_score_only": 0.9981900042813803,
+  "auc_with_signal": 0.9976122481236352,
+  "d_auc_ci": [
+   -0.001826471003555194,
+   9.485405020075165e-05
+  ],
+  "signal_coef": 0.3004451706430126,
+  "raw_auc_clean_fraud_vs_legit": 0.8755744952498162,
+  "raw_auc_combined_vs_legit": 0.8258034493500435,
+  "raw_auc_small_amounts_vs_legit": 0.7528204935403333,
+  "raw_auc_partial_drain_vs_legit": 0.8274427269476825,
+  "raw_auc_consistent_dest_vs_legit": 0.8762761659088572,
+  "matched_auc_clean_fraud": 0.6881098192389805,
+  "matched_auc_clean_fraud_ci": [
+   0.45923702227531393,
+   0.8329584048070313
+  ],
+  "matched_auc_combined": 0.7251175389662822,
+  "matched_auc_combined_ci": [
+   0.6244885111009932,
+   0.826259869256907
+  ],
+  "strata_combined": [
+   {
+    "lo": -Infinity,
+    "hi": 0.0952395089728017,
+    "n_fraud": 12,
+    "n_legit": 44752,
+    "auc": 0.420146958050292
+   },
+   {
+    "lo": 0.0952395089728017,
+    "hi": 0.8259820866502287,
+    "n_fraud": 11,
+    "n_legit": 155,
+    "auc": 0.7771260997067448
+   },
+   {
+    "lo": 0.8259820866502287,
+    "hi": 0.9252251737934742,
+    "n_fraud": 12,
+    "n_legit": 9,
+    "auc": 0.7222222222222222
+   },
+   {
+    "lo": 0.9252251737934742,
+    "hi": 0.9886935103469394,
+    "n_fraud": 11,
+    "n_legit": 10,
+    "auc": 0.7090909090909091
+   },
+   {
+    "lo": 0.9886935103469394,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 16,
+    "auc": 1.0
+   }
+  ],
+  "flags_combined": {
+   "flagged_clean": 18,
+   "flagged_attacked": 15,
+   "gained": 0,
+   "lost": 3,
+   "p_exact": 0.25
+  },
+  "matched_auc_small_amounts": 0.6412005667318649,
+  "matched_auc_small_amounts_ci": [
+   0.5364672290398271,
+   0.7277048778981918
+  ],
+  "strata_small_amounts": [
+   {
+    "lo": -Infinity,
+    "hi": 0.0005627066922688709,
+    "n_fraud": 11,
+    "n_legit": 40635,
+    "auc": 0.8033222591362127
+   },
+   {
+    "lo": 0.0005627066922688709,
+    "hi": 0.0008894078852477834,
+    "n_fraud": 12,
+    "n_legit": 1051,
+    "auc": 0.5751665080875357
+   },
+   {
+    "lo": 0.0008894078852477834,
+    "hi": 0.001170794848145222,
+    "n_fraud": 10,
+    "n_legit": 546,
+    "auc": 0.593956043956044
+   },
+   {
+    "lo": 0.001170794848145222,
+    "hi": 0.5825218865817824,
+    "n_fraud": 13,
+    "n_legit": 2653,
+    "auc": 0.6520339818492853
+   },
+   {
+    "lo": 0.5825218865817824,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 57,
+    "auc": 0.5862573099415205
+   }
+  ],
+  "flags_small_amounts": {
+   "flagged_clean": 18,
+   "flagged_attacked": 4,
+   "gained": 0,
+   "lost": 14,
+   "p_exact": 0.0001220703125
+  },
+  "matched_auc_partial_drain": 0.565720697082537,
+  "matched_auc_partial_drain_ci": [
+   0.4230353607110794,
+   0.7356737824390006
+  ],
+  "strata_partial_drain": [
+   {
+    "lo": -Infinity,
+    "hi": 0.8179753662912204,
+    "n_fraud": 12,
+    "n_legit": 44906,
+    "auc": 0.6329091138526403
+   },
+   {
+    "lo": 0.8179753662912204,
+    "hi": 0.9981967950241792,
+    "n_fraud": 11,
+    "n_legit": 36,
+    "auc": 0.49242424242424243
+   }
+  ],
+  "flags_partial_drain": {
+   "flagged_clean": 18,
+   "flagged_attacked": 15,
+   "gained": 0,
+   "lost": 3,
+   "p_exact": 0.25
+  },
+  "matched_auc_consistent_dest": 0.794330760932091,
+  "matched_auc_consistent_dest_ci": [
+   0.583067899269768,
+   0.8584213779485997
+  ],
+  "strata_consistent_dest": [
+   {
+    "lo": -Infinity,
+    "hi": 0.3066582529061951,
+    "n_fraud": 12,
+    "n_legit": 44856,
+    "auc": 0.5674027257594673
+   },
+   {
+    "lo": 0.3066582529061951,
+    "hi": 0.9890903092406942,
+    "n_fraud": 11,
+    "n_legit": 71,
+    "auc": 0.8066581306017926
+   },
+   {
+    "lo": 0.9890903092406942,
+    "hi": 0.9976420061438466,
+    "n_fraud": 12,
+    "n_legit": 14,
+    "auc": 0.8214285714285714
+   },
+   {
+    "lo": 0.9976420061438466,
+    "hi": 0.9988228345594975,
+    "n_fraud": 11,
+    "n_legit": 1,
+    "auc": 1.0
+   }
+  ],
+  "flags_consistent_dest": {
+   "flagged_clean": 18,
+   "flagged_attacked": 19,
+   "gained": 1,
+   "lost": 0,
+   "p_exact": 1.0
+  },
+  "legit_flag_rate": 0.008855858662275822
+ },
+ {
+  "seed": 1,
+  "signal": "log_ensemble_std",
+  "logloss_score_only": 0.0018030827845430003,
+  "logloss_with_signal": 0.0017888801029743039,
+  "d_logloss": -1.4202682141724885e-05,
+  "d_logloss_ci": [
+   -0.00016592022430975088,
+   0.0001493055692015788
+  ],
+  "auc_score_only": 0.9981900042813803,
+  "auc_with_signal": 0.9981405152081074,
+  "d_auc_ci": [
+   -0.00020824492513779047,
+   0.00018203239319664603
+  ],
+  "signal_coef": -0.28870787359545524,
+  "raw_auc_clean_fraud_vs_legit": 0.9257422210082267,
+  "raw_auc_combined_vs_legit": 0.9916662702425655,
+  "raw_auc_small_amounts_vs_legit": 0.6300672591033041,
+  "raw_auc_partial_drain_vs_legit": 0.9278222966305997,
+  "raw_auc_consistent_dest_vs_legit": 0.937125858769694,
+  "matched_auc_clean_fraud": 0.5404250516307977,
+  "matched_auc_clean_fraud_ci": [
+   0.4069116172358941,
+   0.9828864147122958
+  ],
+  "matched_auc_combined": 0.4967917840026438,
+  "matched_auc_combined_ci": [
+   0.3881807389945296,
+   0.6015746152479222
+  ],
+  "strata_combined": [
+   {
+    "lo": -Infinity,
+    "hi": 0.0952395089728017,
+    "n_fraud": 12,
+    "n_legit": 44752,
+    "auc": 0.976529913002026
+   },
+   {
+    "lo": 0.0952395089728017,
+    "hi": 0.8259820866502287,
+    "n_fraud": 11,
+    "n_legit": 155,
+    "auc": 0.6416422287390029
+   },
+   {
+    "lo": 0.8259820866502287,
+    "hi": 0.9252251737934742,
+    "n_fraud": 12,
+    "n_legit": 9,
+    "auc": 0.5
+   },
+   {
+    "lo": 0.9252251737934742,
+    "hi": 0.9886935103469394,
+    "n_fraud": 11,
+    "n_legit": 10,
+    "auc": 0.09999999999999998
+   },
+   {
+    "lo": 0.9886935103469394,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 16,
+    "auc": 0.24479166666666669
+   }
+  ],
+  "flags_combined": {
+   "flagged_clean": 10,
+   "flagged_attacked": 35,
+   "gained": 33,
+   "lost": 8,
+   "p_exact": 0.00011222142620681552
+  },
+  "matched_auc_small_amounts": 0.3935383061333329,
+  "matched_auc_small_amounts_ci": [
+   0.30934486446696086,
+   0.5459750034737085
+  ],
+  "strata_small_amounts": [
+   {
+    "lo": -Infinity,
+    "hi": 0.0005627066922688709,
+    "n_fraud": 11,
+    "n_legit": 40635,
+    "auc": 0.3818114701835632
+   },
+   {
+    "lo": 0.0005627066922688709,
+    "hi": 0.0008894078852477834,
+    "n_fraud": 12,
+    "n_legit": 1051,
+    "auc": 0.4918331747542023
+   },
+   {
+    "lo": 0.0008894078852477834,
+    "hi": 0.001170794848145222,
+    "n_fraud": 10,
+    "n_legit": 546,
+    "auc": 0.18681318681318682
+   },
+   {
+    "lo": 0.001170794848145222,
+    "hi": 0.5825218865817824,
+    "n_fraud": 13,
+    "n_legit": 2653,
+    "auc": 0.6271854794282236
+   },
+   {
+    "lo": 0.5825218865817824,
+    "hi": Infinity,
+    "n_fraud": 12,
+    "n_legit": 57,
+    "auc": 0.22514619883040937
+   }
+  ],
+  "flags_small_amounts": {
+   "flagged_clean": 10,
+   "flagged_attacked": 6,
+   "gained": 0,
+   "lost": 4,
+   "p_exact": 0.125
+  },
+  "matched_auc_partial_drain": 0.5573578711171441,
+  "matched_auc_partial_drain_ci": [
+   0.33635051571931746,
+   0.6762006535628028
+  ],
+  "strata_partial_drain": [
+   {
+    "lo": -Infinity,
+    "hi": 0.8179753662912204,
+    "n_fraud": 12,
+    "n_legit": 44906,
+    "auc": 0.8992877714930446
+   },
+   {
+    "lo": 0.8179753662912204,
+    "hi": 0.9981967950241792,
+    "n_fraud": 11,
+    "n_legit": 36,
+    "auc": 0.18434343434343436
+   }
+  ],
+  "flags_partial_drain": {
+   "flagged_clean": 10,
+   "flagged_attacked": 12,
+   "gained": 6,
+   "lost": 4,
+   "p_exact": 0.75390625
+  },
+  "matched_auc_consistent_dest": 0.35843946051601355,
+  "matched_auc_consistent_dest_ci": [
+   0.25344116897446045,
+   0.573992935971519
+  ],
+  "strata_consistent_dest": [
+   {
+    "lo": -Infinity,
+    "hi": 0.3066582529061951,
+    "n_fraud": 12,
+    "n_legit": 44856,
+    "auc": 0.8261473753046786
+   },
+   {
+    "lo": 0.3066582529061951,
+    "hi": 0.9890903092406942,
+    "n_fraud": 11,
+    "n_legit": 71,
+    "auc": 0.34443021766965426
+   },
+   {
+    "lo": 0.9890903092406942,
+    "hi": 0.9976420061438466,
+    "n_fraud": 12,
+    "n_legit": 14,
+    "auc": 0.23214285714285715
+   },
+   {
+    "lo": 0.9976420061438466,
+    "hi": 0.9988228345594975,
+    "n_fraud": 11,
+    "n_legit": 1,
+    "auc": 0.0
+   }
+  ],
+  "flags_consistent_dest": {
+   "flagged_clean": 10,
+   "flagged_attacked": 10,
+   "gained": 7,
+   "lost": 7,
+   "p_exact": 1.0
+  },
+  "legit_flag_rate": 0.003827154999777491
+ }
+]

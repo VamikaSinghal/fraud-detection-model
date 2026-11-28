@@ -1,0 +1,271 @@
+{
+  "experiment_id": "a05-defenses.adversarial_training_leave_family_out.20261128T100341.e87cc44dad",
+  "study": "a05-defenses",
+  "name": "adversarial_training_leave_family_out",
+  "timestamp": "2026-11-28T10:03:41+00:00",
+  "git": {
+    "commit": "24c74d5bacffbe4c0ec1136463b84c53a4484849",
+    "branch": "sprint/a05-defenses",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15",
+  "seeds": [
+    0,
+    1,
+    42
+  ],
+  "config": {
+    "models": [
+      "hardened (all 5)",
+      "without small_amounts",
+      "without combined family"
+    ],
+    "metric": "average precision, attacked test frauds vs legitimate test rows",
+    "boot": 500
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "all five",
+  "defense": "D7 adversarial training",
+  "metrics": {
+    "s42.hardened.none.d_ap": -0.05422634162746609,
+    "s42.loao_small.none.d_ap": -0.019876552390757585,
+    "s42.loao_family.none.d_ap": -0.03495232608350396,
+    "s42.hardened.small_amounts.d_ap": 0.5814397187291739,
+    "s42.loao_small.small_amounts.d_ap": 0.24873857679662328,
+    "s42.loao_family.small_amounts.d_ap": 0.6565269445541032,
+    "s42.hardened.combined.d_ap": 0.18630418154612427,
+    "s42.loao_small.combined.d_ap": 0.20627274523999206,
+    "s42.loao_family.combined.d_ap": -0.11093414353413211,
+    "s42.hardened.partial_drain.d_ap": 0.010861591018938355,
+    "s42.loao_small.partial_drain.d_ap": 0.04307169757479146,
+    "s42.loao_family.partial_drain.d_ap": 0.0044028978581192035,
+    "s42.hardened.consistent_dest.d_ap": 0.004327745301164088,
+    "s42.loao_small.consistent_dest.d_ap": 0.025341279379347714,
+    "s42.loao_family.consistent_dest.d_ap": -0.16585287302952434,
+    "s0.hardened.none.d_ap": 0.005044102548099949,
+    "s0.loao_small.none.d_ap": -0.05401583380592312,
+    "s0.loao_family.none.d_ap": -0.042604783242150335,
+    "s0.hardened.small_amounts.d_ap": 0.6148571142390553,
+    "s0.loao_small.small_amounts.d_ap": 0.3110405951432442,
+    "s0.loao_family.small_amounts.d_ap": 0.5994211100058189,
+    "s0.hardened.combined.d_ap": 0.2628358515542673,
+    "s0.loao_small.combined.d_ap": 0.25200234734908805,
+    "s0.loao_family.combined.d_ap": -0.060984545463908635,
+    "s0.hardened.partial_drain.d_ap": 0.08034126490076676,
+    "s0.loao_small.partial_drain.d_ap": 0.03700467436207888,
+    "s0.loao_family.partial_drain.d_ap": 0.027566311899547724,
+    "s0.hardened.consistent_dest.d_ap": 0.03452948175055759,
+    "s0.loao_small.consistent_dest.d_ap": 0.03566431698395045,
+    "s0.loao_family.consistent_dest.d_ap": -0.1842260195573474,
+    "s1.hardened.none.d_ap": -0.027160078756702122,
+    "s1.loao_small.none.d_ap": -0.03701256974908951,
+    "s1.loao_family.none.d_ap": -0.015481124808385704,
+    "s1.hardened.small_amounts.d_ap": 0.6224611310307511,
+    "s1.loao_small.small_amounts.d_ap": 0.25047326308245327,
+    "s1.loao_family.small_amounts.d_ap": 0.670050941147188,
+    "s1.hardened.combined.d_ap": 0.3054185597314038,
+    "s1.loao_small.combined.d_ap": 0.30525954082776946,
+    "s1.loao_family.combined.d_ap": -0.028637132200668658,
+    "s1.hardened.partial_drain.d_ap": 0.035623393709004914,
+    "s1.loao_small.partial_drain.d_ap": 0.025761090697939193,
+    "s1.loao_family.partial_drain.d_ap": 0.011965955297588704,
+    "s1.hardened.consistent_dest.d_ap": 0.018631843680393945,
+    "s1.loao_small.consistent_dest.d_ap": 0.041757672979483296,
+    "s1.loao_family.consistent_dest.d_ap": -0.15197489890005855
+  },
+  "ci": {
+    "s42.hardened.none.d_ap": [
+      -0.11684899403514168,
+      0.0024738736615560384
+    ],
+    "s42.loao_small.none.d_ap": [
+      -0.07081775152929798,
+      0.028484497858451946
+    ],
+    "s42.loao_family.none.d_ap": [
+      -0.08019430335594938,
+      0.003976777365117068
+    ],
+    "s42.hardened.small_amounts.d_ap": [
+      0.44376509872412767,
+      0.7235331345759297
+    ],
+    "s42.loao_small.small_amounts.d_ap": [
+      0.1310518695035073,
+      0.37322949598715827
+    ],
+    "s42.loao_family.small_amounts.d_ap": [
+      0.5294132484474897,
+      0.7820300258646015
+    ],
+    "s42.hardened.combined.d_ap": [
+      0.09130329552866653,
+      0.27610427477511457
+    ],
+    "s42.loao_small.combined.d_ap": [
+      0.11867748993313776,
+      0.28950843928410425
+    ],
+    "s42.loao_family.combined.d_ap": [
+      -0.1961664392106127,
+      -0.018866106139386496
+    ],
+    "s42.hardened.partial_drain.d_ap": [
+      -0.05112681951911798,
+      0.07843601340466437
+    ],
+    "s42.loao_small.partial_drain.d_ap": [
+      -0.011042298872914363,
+      0.10514170692682062
+    ],
+    "s42.loao_family.partial_drain.d_ap": [
+      -0.0441521224813193,
+      0.056408132629122906
+    ],
+    "s42.hardened.consistent_dest.d_ap": [
+      -0.08254222172145359,
+      0.08597957547749681
+    ],
+    "s42.loao_small.consistent_dest.d_ap": [
+      -0.04981877319342668,
+      0.09399492135534818
+    ],
+    "s42.loao_family.consistent_dest.d_ap": [
+      -0.24658539106959243,
+      -0.08168039753819976
+    ],
+    "s0.hardened.none.d_ap": [
+      -0.04998161822077463,
+      0.06133986675399434
+    ],
+    "s0.loao_small.none.d_ap": [
+      -0.11920274926431897,
+      0.00540016709835917
+    ],
+    "s0.loao_family.none.d_ap": [
+      -0.0939222696145618,
+      0.004591007596554689
+    ],
+    "s0.hardened.small_amounts.d_ap": [
+      0.49219566714622276,
+      0.7306659377926178
+    ],
+    "s0.loao_small.small_amounts.d_ap": [
+      0.1832216461982563,
+      0.441129349681489
+    ],
+    "s0.loao_family.small_amounts.d_ap": [
+      0.46557270713436605,
+      0.7144614332235885
+    ],
+    "s0.hardened.combined.d_ap": [
+      0.15463283516159645,
+      0.35707706688564506
+    ],
+    "s0.loao_small.combined.d_ap": [
+      0.14256668748330614,
+      0.35694671507183223
+    ],
+    "s0.loao_family.combined.d_ap": [
+      -0.15389506429911406,
+      0.031058852083105725
+    ],
+    "s0.hardened.partial_drain.d_ap": [
+      0.003686990159298586,
+      0.16020177067145758
+    ],
+    "s0.loao_small.partial_drain.d_ap": [
+      -0.04650452060697312,
+      0.11994930752338923
+    ],
+    "s0.loao_family.partial_drain.d_ap": [
+      -0.03403280640021742,
+      0.08712390933442099
+    ],
+    "s0.hardened.consistent_dest.d_ap": [
+      -0.056509698423549776,
+      0.1190413036425864
+    ],
+    "s0.loao_small.consistent_dest.d_ap": [
+      -0.04836395262929852,
+      0.11788348156771246
+    ],
+    "s0.loao_family.consistent_dest.d_ap": [
+      -0.27274577655318955,
+      -0.09460264539455038
+    ],
+    "s1.hardened.none.d_ap": [
+      -0.09283834315952161,
+      0.03564405431803469
+    ],
+    "s1.loao_small.none.d_ap": [
+      -0.10047194876689261,
+      0.019956625468106642
+    ],
+    "s1.loao_family.none.d_ap": [
+      -0.05949557162096325,
+      0.02716987998779126
+    ],
+    "s1.hardened.small_amounts.d_ap": [
+      0.49592821390745945,
+      0.7447790791469767
+    ],
+    "s1.loao_small.small_amounts.d_ap": [
+      0.1298211336724077,
+      0.38499093873580076
+    ],
+    "s1.loao_family.small_amounts.d_ap": [
+      0.5469814184995855,
+      0.7838595025547067
+    ],
+    "s1.hardened.combined.d_ap": [
+      0.1853403606376076,
+      0.397749198864377
+    ],
+    "s1.loao_small.combined.d_ap": [
+      0.19254695193314533,
+      0.394748877824407
+    ],
+    "s1.loao_family.combined.d_ap": [
+      -0.1355071312665141,
+      0.07171508304351515
+    ],
+    "s1.hardened.partial_drain.d_ap": [
+      -0.04344202964974505,
+      0.10877247074770997
+    ],
+    "s1.loao_small.partial_drain.d_ap": [
+      -0.04122741504396392,
+      0.09818351594570314
+    ],
+    "s1.loao_family.partial_drain.d_ap": [
+      -0.036696033900594054,
+      0.06114538492616339
+    ],
+    "s1.hardened.consistent_dest.d_ap": [
+      -0.07688646018025608,
+      0.11707901755197743
+    ],
+    "s1.loao_small.consistent_dest.d_ap": [
+      -0.04373464951893483,
+      0.1288363003619329
+    ],
+    "s1.loao_family.consistent_dest.d_ap": [
+      -0.23609996312530063,
+      -0.07381840065553202
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "Threshold-free leave-one-attack(-family)-out; delta = hardened minus undefended."
+}
