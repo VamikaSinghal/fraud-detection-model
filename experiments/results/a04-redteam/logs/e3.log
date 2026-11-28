@@ -1,0 +1,231 @@
+grid: 1272 plans per fraud
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+  scored frauds 0-14: 103,320 transactions
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+  scored frauds 15-29: 103,320 transactions
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+  scored frauds 30-44: 103,320 transactions
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/src/fraud_detection/adaptive_attack.py:662: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  per_plan = pd.DataFrame(cols).groupby(key, sort=True).agg(agg_spec).reset_index()  # one frame, not fragmented
+  scored frauds 45-57: 89,544 transactions
+grid table (73776, 118) in 184s
+baseline (no attack)                   model             success 0.086 >=50% 0.086 full 0.086 loss 0.022 evade_block 0.086
+baseline (no attack)                   deployed          success 0.052 >=50% 0.052 full 0.052 loss 0.021 evade_block 0.793
+baseline (no attack)                   hard_model        success 0.138 >=50% 0.138 full 0.138 loss 0.015 evade_block 0.138
+baseline (no attack)                   hard_deployed     success 0.138 >=50% 0.138 full 0.138 loss 0.015 evade_block 0.759
+baseline (no attack)                   hard_deployed_cb  success 0.052 >=50% 0.052 full 0.052 loss 0.003 evade_block 0.759
+baseline (no attack)                   deployed_noood    success 0.052 >=50% 0.052 full 0.052 loss 0.021 evade_block 0.552
+baseline (no attack)                   deployed_ens      success 0.052 >=50% 0.052 full 0.052 loss 0.021 evade_block 0.793
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: original                  model             success 0.086 >=50% 0.086 full 0.086 loss 0.022 evade_block 0.086
+L0 scripted: original                  deployed          success 0.052 >=50% 0.052 full 0.052 loss 0.021 evade_block 0.793
+L0 scripted: original                  hard_model        success 0.138 >=50% 0.138 full 0.138 loss 0.015 evade_block 0.138
+L0 scripted: original                  hard_deployed     success 0.138 >=50% 0.138 full 0.138 loss 0.015 evade_block 0.759
+L0 scripted: original                  hard_deployed_cb  success 0.052 >=50% 0.052 full 0.052 loss 0.003 evade_block 0.759
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: partial_drain             model             success 0.114 >=50% 0.114 full 0.048 loss 0.037 evade_block 0.114
+L0 scripted: partial_drain             deployed          success 0.059 >=50% 0.059 full 0.017 loss 0.010 evade_block 0.755
+L0 scripted: partial_drain             hard_model        success 0.141 >=50% 0.141 full 0.066 loss 0.014 evade_block 0.141
+L0 scripted: partial_drain             hard_deployed     success 0.141 >=50% 0.141 full 0.066 loss 0.014 evade_block 0.703
+L0 scripted: partial_drain             hard_deployed_cb  success 0.072 >=50% 0.072 full 0.024 loss 0.004 evade_block 0.703
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: small_amounts             model             success 0.769 >=50% 0.079 full 0.055 loss 0.057 evade_block 0.769
+L0 scripted: small_amounts             deployed          success 0.707 >=50% 0.052 full 0.028 loss 0.053 evade_block 0.938
+L0 scripted: small_amounts             hard_model        success 0.310 >=50% 0.121 full 0.103 loss 0.018 evade_block 0.310
+L0 scripted: small_amounts             hard_deployed     success 0.310 >=50% 0.121 full 0.103 loss 0.018 evade_block 0.655
+L0 scripted: small_amounts             hard_deployed_cb  success 0.141 >=50% 0.052 full 0.041 loss 0.009 evade_block 0.655
+  scored frauds 0-57: 206 transactions
+  scored frauds 0-57: 203 transactions
+  scored frauds 0-57: 209 transactions
+  scored frauds 0-57: 196 transactions
+  scored frauds 0-57: 218 transactions
+L0 scripted: split                     model             success 0.286 >=50% 0.286 full 0.286 loss 0.337 evade_block 0.286
+L0 scripted: split                     deployed          success 0.024 >=50% 0.024 full 0.024 loss 0.002 evade_block 0.993
+L0 scripted: split                     hard_model        success 0.166 >=50% 0.166 full 0.166 loss 0.010 evade_block 0.166
+L0 scripted: split                     hard_deployed     success 0.028 >=50% 0.028 full 0.028 loss 0.001 evade_block 0.603
+L0 scripted: split                     hard_deployed_cb  success 0.007 >=50% 0.007 full 0.007 loss 0.000 evade_block 0.603
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: consistent_dest           model             success 0.052 >=50% 0.052 full 0.052 loss 0.021 evade_block 0.052
+L0 scripted: consistent_dest           deployed          success 0.052 >=50% 0.052 full 0.052 loss 0.021 evade_block 0.190
+L0 scripted: consistent_dest           hard_model        success 0.052 >=50% 0.052 full 0.052 loss 0.003 evade_block 0.052
+L0 scripted: consistent_dest           hard_deployed     success 0.052 >=50% 0.052 full 0.052 loss 0.003 evade_block 0.155
+L0 scripted: consistent_dest           hard_deployed_cb  success 0.034 >=50% 0.034 full 0.034 loss 0.002 evade_block 0.155
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: combined                  model             success 0.072 >=50% 0.072 full 0.017 loss 0.034 evade_block 0.072
+L0 scripted: combined                  deployed          success 0.059 >=50% 0.059 full 0.017 loss 0.010 evade_block 0.190
+L0 scripted: combined                  hard_model        success 0.052 >=50% 0.052 full 0.017 loss 0.003 evade_block 0.052
+L0 scripted: combined                  hard_deployed     success 0.052 >=50% 0.052 full 0.017 loss 0.003 evade_block 0.172
+L0 scripted: combined                  hard_deployed_cb  success 0.045 >=50% 0.045 full 0.014 loss 0.003 evade_block 0.172
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: fresh_mule                model             success 0.241 >=50% 0.241 full 0.241 loss 0.025 evade_block 0.241
+L0 scripted: fresh_mule                deployed          success 0.086 >=50% 0.086 full 0.086 loss 0.011 evade_block 1.000
+L0 scripted: fresh_mule                hard_model        success 0.552 >=50% 0.552 full 0.552 loss 0.324 evade_block 0.552
+L0 scripted: fresh_mule                hard_deployed     success 0.500 >=50% 0.500 full 0.500 loss 0.118 evade_block 1.000
+L0 scripted: fresh_mule                hard_deployed_cb  success 0.086 >=50% 0.086 full 0.086 loss 0.004 evade_block 1.000
+  scored frauds 0-57: 319 transactions
+  scored frauds 0-57: 311 transactions
+  scored frauds 0-57: 332 transactions
+  scored frauds 0-57: 306 transactions
+  scored frauds 0-57: 348 transactions
+L0 scripted: burst_split               model             success 0.510 >=50% 0.510 full 0.510 loss 0.555 evade_block 0.510
+L0 scripted: burst_split               deployed          success 0.331 >=50% 0.331 full 0.331 loss 0.177 evade_block 1.000
+L0 scripted: burst_split               hard_model        success 0.531 >=50% 0.531 full 0.531 loss 0.328 evade_block 0.531
+L0 scripted: burst_split               hard_deployed     success 0.507 >=50% 0.507 full 0.507 loss 0.161 evade_block 0.966
+L0 scripted: burst_split               hard_deployed_cb  success 0.186 >=50% 0.186 full 0.186 loss 0.047 evade_block 0.966
+  scored frauds 0-57: 497 transactions
+  scored frauds 0-57: 498 transactions
+  scored frauds 0-57: 494 transactions
+  scored frauds 0-57: 506 transactions
+  scored frauds 0-57: 463 transactions
+L0 scripted: small_burst               model             success 0.590 >=50% 0.507 full 0.386 loss 0.407 evade_block 0.590
+L0 scripted: small_burst               deployed          success 0.366 >=50% 0.303 full 0.183 loss 0.300 evade_block 1.000
+L0 scripted: small_burst               hard_model        success 0.666 >=50% 0.593 full 0.500 loss 0.358 evade_block 0.666
+L0 scripted: small_burst               hard_deployed     success 0.648 >=50% 0.593 full 0.500 loss 0.322 evade_block 0.997
+L0 scripted: small_burst               hard_deployed_cb  success 0.193 >=50% 0.159 full 0.121 loss 0.132 evade_block 0.997
+  scored frauds 0-57: 174 transactions
+  scored frauds 0-57: 174 transactions
+  scored frauds 0-57: 174 transactions
+  scored frauds 0-57: 174 transactions
+  scored frauds 0-57: 174 transactions
+L0 scripted: slow_split                model             success 0.345 >=50% 0.345 full 0.345 loss 0.238 evade_block 0.345
+L0 scripted: slow_split                deployed          success 0.224 >=50% 0.224 full 0.224 loss 0.031 evade_block 0.983
+L0 scripted: slow_split                hard_model        success 0.259 >=50% 0.259 full 0.259 loss 0.022 evade_block 0.259
+L0 scripted: slow_split                hard_deployed     success 0.259 >=50% 0.259 full 0.259 loss 0.022 evade_block 0.845
+L0 scripted: slow_split                hard_deployed_cb  success 0.172 >=50% 0.172 full 0.172 loss 0.009 evade_block 0.845
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: type_switch               model             success 0.069 >=50% 0.069 full 0.069 loss 0.021 evade_block 0.069
+L0 scripted: type_switch               deployed          success 0.034 >=50% 0.034 full 0.034 loss 0.002 evade_block 0.828
+L0 scripted: type_switch               hard_model        success 0.138 >=50% 0.138 full 0.138 loss 0.016 evade_block 0.138
+L0 scripted: type_switch               hard_deployed     success 0.138 >=50% 0.138 full 0.138 loss 0.016 evade_block 0.793
+L0 scripted: type_switch               hard_deployed_cb  success 0.034 >=50% 0.034 full 0.034 loss 0.002 evade_block 0.793
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+  scored frauds 0-57: 58 transactions
+L0 scripted: partial_fresh             model             success 0.259 >=50% 0.259 full 0.090 loss 0.030 evade_block 0.259
+L0 scripted: partial_fresh             deployed          success 0.138 >=50% 0.138 full 0.048 loss 0.014 evade_block 1.000
+L0 scripted: partial_fresh             hard_model        success 0.448 >=50% 0.448 full 0.134 loss 0.249 evade_block 0.448
+L0 scripted: partial_fresh             hard_deployed     success 0.431 >=50% 0.431 full 0.117 loss 0.064 evade_block 0.983
+L0 scripted: partial_fresh             hard_deployed_cb  success 0.110 >=50% 0.110 full 0.034 loss 0.005 evade_block 0.983
+  scored frauds 0-57: 1,633 transactions
+  scored frauds 0-57: 1,806 transactions
+  scored frauds 0-57: 1,603 transactions
+L1 defense-aware: best of 10 scripted  model             success 0.741 >=50% 0.540 full 0.408 loss 0.622 evade_block 0.741
+L1 defense-aware: best of 10 scripted  deployed          success 0.632 >=50% 0.374 full 0.236 loss 0.338 evade_block 1.000
+L1 defense-aware: best of 10 scripted  hard_model        success 0.690 >=50% 0.632 full 0.575 loss 0.375 evade_block 0.690
+L1 defense-aware: best of 10 scripted  hard_deployed     success 0.684 >=50% 0.609 full 0.552 loss 0.314 evade_block 0.989
+L1 defense-aware: best of 10 scripted  hard_deployed_cb  success 0.276 >=50% 0.201 full 0.149 loss 0.138 evade_block 0.989
+L2 black-box score q<=10               model             success 0.828 >=50% 0.494 full 0.247 loss 0.417 evade_block 0.828 q 10
+L2 black-box score q<=100              model             success 1.000 >=50% 0.931 full 0.425 loss 0.844 evade_block 1.000 q 100
+L2 black-box score q<=1000             model             success 1.000 >=50% 1.000 full 0.787 loss 0.967 evade_block 1.000 q 1000
+L2 black-box decision q<=10            model             success 0.816 >=50% 0.511 full 0.213 loss 0.547 evade_block 0.816 q 10
+L2 black-box decision q<=100           model             success 1.000 >=50% 0.931 full 0.425 loss 0.857 evade_block 1.000 q 100
+L2 black-box decision q<=1000          model             success 1.000 >=50% 1.000 full 0.851 loss 0.971 evade_block 1.000 q 1000
+L2 surrogate-ranked decision q<=10     model             success 0.897 >=50% 0.891 full 0.603 loss 0.821 evade_block 0.897 q 7
+L2 surrogate-ranked decision q<=100    model             success 0.983 >=50% 0.977 full 0.718 loss 0.955 evade_block 0.983 q 16
+L2 surrogate-ranked decision q<=1000   model             success 1.000 >=50% 1.000 full 0.736 loss 0.962 evade_block 1.000 q 21
+L2 black-box score q<=10               deployed          success 0.759 >=50% 0.402 full 0.144 loss 0.212 evade_block 0.971 q 10
+L2 black-box score q<=100              deployed          success 0.977 >=50% 0.787 full 0.247 loss 0.453 evade_block 1.000 q 100
+L2 black-box score q<=1000             deployed          success 0.983 >=50% 0.966 full 0.408 loss 0.678 evade_block 1.000 q 1000
+L2 black-box decision q<=10            deployed          success 0.776 >=50% 0.374 full 0.172 loss 0.205 evade_block 0.994 q 10
+L2 black-box decision q<=100           deployed          success 0.960 >=50% 0.856 full 0.299 loss 0.497 evade_block 1.000 q 100
+L2 black-box decision q<=1000          deployed          success 0.983 >=50% 0.966 full 0.443 loss 0.677 evade_block 1.000 q 1000
+L2 surrogate-ranked decision q<=10     deployed          success 0.885 >=50% 0.845 full 0.356 loss 0.532 evade_block 1.000 q 7
+L2 surrogate-ranked decision q<=100    deployed          success 0.954 >=50% 0.943 full 0.385 loss 0.669 evade_block 1.000 q 20
+L2 surrogate-ranked decision q<=1000   deployed          success 0.983 >=50% 0.966 full 0.385 loss 0.683 evade_block 1.000 q 43
+L2 black-box score q<=10               hard_model        success 0.615 >=50% 0.374 full 0.299 loss 0.170 evade_block 0.615 q 10
+L2 black-box score q<=100              hard_model        success 0.977 >=50% 0.753 full 0.546 loss 0.547 evade_block 0.977 q 100
+L2 black-box score q<=1000             hard_model        success 1.000 >=50% 0.977 full 0.885 loss 0.837 evade_block 1.000 q 1000
+L2 black-box decision q<=10            hard_model        success 0.454 >=50% 0.299 full 0.247 loss 0.192 evade_block 0.454 q 10
+L2 black-box decision q<=100           hard_model        success 0.914 >=50% 0.707 full 0.477 loss 0.454 evade_block 0.914 q 100
+L2 black-box decision q<=1000          hard_model        success 0.989 >=50% 0.966 full 0.839 loss 0.793 evade_block 0.989 q 1000
+L2 surrogate-ranked decision q<=10     hard_model        success 0.885 >=50% 0.856 full 0.810 loss 0.573 evade_block 0.885 q 7
+L2 surrogate-ranked decision q<=100    hard_model        success 0.948 >=50% 0.920 full 0.879 loss 0.670 evade_block 0.948 q 18
+L2 surrogate-ranked decision q<=1000   hard_model        success 1.000 >=50% 0.937 full 0.885 loss 0.732 evade_block 1.000 q 27
+L2 black-box score q<=10               hard_deployed     success 0.563 >=50% 0.305 full 0.259 loss 0.114 evade_block 0.845 q 10
+L2 black-box score q<=100              hard_deployed     success 0.960 >=50% 0.661 full 0.460 loss 0.328 evade_block 1.000 q 100
+L2 black-box score q<=1000             hard_deployed     success 0.983 >=50% 0.960 full 0.828 loss 0.657 evade_block 1.000 q 1000
+L2 black-box decision q<=10            hard_deployed     success 0.500 >=50% 0.305 full 0.236 loss 0.095 evade_block 0.943 q 10
+L2 black-box decision q<=100           hard_deployed     success 0.879 >=50% 0.718 full 0.443 loss 0.352 evade_block 1.000 q 100
+L2 black-box decision q<=1000          hard_deployed     success 0.971 >=50% 0.943 full 0.839 loss 0.636 evade_block 1.000 q 1000
+L2 surrogate-ranked decision q<=10     hard_deployed     success 0.833 >=50% 0.793 full 0.753 loss 0.430 evade_block 1.000 q 6
+L2 surrogate-ranked decision q<=100    hard_deployed     success 0.914 >=50% 0.868 full 0.816 loss 0.520 evade_block 1.000 q 21
+L2 surrogate-ranked decision q<=1000   hard_deployed     success 0.983 >=50% 0.920 full 0.816 loss 0.593 evade_block 1.000 q 43
+L2 black-box score q<=10               hard_deployed_cb  success 0.345 >=50% 0.126 full 0.086 loss 0.034 evade_block 0.856 q 10
+L2 black-box score q<=100              hard_deployed_cb  success 0.856 >=50% 0.402 full 0.155 loss 0.191 evade_block 0.994 q 100
+L2 black-box score q<=1000             hard_deployed_cb  success 0.966 >=50% 0.678 full 0.368 loss 0.348 evade_block 1.000 q 1000
+L2 black-box decision q<=10            hard_deployed_cb  success 0.259 >=50% 0.103 full 0.080 loss 0.026 evade_block 0.954 q 10
+L2 black-box decision q<=100           hard_deployed_cb  success 0.724 >=50% 0.402 full 0.155 loss 0.153 evade_block 1.000 q 100
+L2 black-box decision q<=1000          hard_deployed_cb  success 0.948 >=50% 0.718 full 0.397 loss 0.344 evade_block 1.000 q 1000
+L2 surrogate-ranked decision q<=10     hard_deployed_cb  success 0.701 >=50% 0.448 full 0.247 loss 0.230 evade_block 1.000 q 8
+L2 surrogate-ranked decision q<=100    hard_deployed_cb  success 0.885 >=50% 0.609 full 0.293 loss 0.336 evade_block 1.000 q 32
+L2 surrogate-ranked decision q<=1000   hard_deployed_cb  success 0.966 >=50% 0.638 full 0.293 loss 0.352 evade_block 1.000 q 71
+L3 surrogate transfer                  model             success 0.718 >=50% 0.718 full 0.580 loss 0.709 evade_block 0.718
+L4 white-box                           model             success 1.000 >=50% 1.000 full 0.948 loss 0.982 evade_block 1.000
+L3 surrogate transfer                  deployed          success 0.621 >=50% 0.621 full 0.299 loss 0.503 evade_block 1.000
+L4 white-box                           deployed          success 0.983 >=50% 0.966 full 0.552 loss 0.689 evade_block 1.000
+L3 surrogate transfer                  hard_model        success 0.718 >=50% 0.713 full 0.695 loss 0.442 evade_block 0.718
+L4 white-box                           hard_model        success 1.000 >=50% 0.983 full 0.948 loss 0.875 evade_block 1.000
+L3 surrogate transfer                  hard_deployed     success 0.690 >=50% 0.690 full 0.672 loss 0.305 evade_block 0.994
+L4 white-box                           hard_deployed     success 0.983 >=50% 0.966 full 0.897 loss 0.689 evade_block 1.000
+L3 surrogate transfer                  hard_deployed_cb  success 0.466 >=50% 0.333 full 0.172 loss 0.230 evade_block 1.000
+L4 white-box                           hard_deployed_cb  success 0.966 >=50% 0.724 full 0.414 loss 0.382 evade_block 1.000
+L4 white-box                           deployed_noood    success 1.000 >=50% 1.000 full 0.776 loss 0.966 evade_block 1.000
+L4 white-box                           deployed_ens      success 0.983 >=50% 0.966 full 0.379 loss 0.683 evade_block 1.000
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/scripts/sprint/a04-redteam/e3_adaptive.py:214: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  t2 = tab.assign(**{"sweep:level": np.where(allowed, 0, 1), "sweep:raw": tab["deployed:raw"]})
+wrote /Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e3_adaptive.json (129 cells) in 337s

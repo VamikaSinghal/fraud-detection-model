@@ -1,0 +1,4839 @@
+{
+  "meta": {
+    "n_frauds": 58,
+    "surrogate_seeds": [
+      1001,
+      1002,
+      1003
+    ],
+    "grid": {
+      "frac": [
+        1.0,
+        0.9,
+        0.75,
+        0.5,
+        0.25,
+        0.1
+      ],
+      "pieces": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        12
+      ],
+      "spacing": [
+        0,
+        1,
+        6,
+        25
+      ],
+      "delay": [
+        0,
+        12
+      ],
+      "dest": [
+        "orig",
+        "fresh",
+        "fresh_each"
+      ],
+      "type": [
+        "orig",
+        "switch"
+      ]
+    },
+    "max_span_hours": 96,
+    "bands": {
+      "deployed": [
+        0.0091,
+        0.9
+      ],
+      "hard_deployed": [
+        0.0909,
+        0.9
+      ],
+      "hard_deployed_cb": [
+        0.0091,
+        0.9
+      ]
+    },
+    "thresholds": {
+      "model": 0.6053428547829771,
+      "hard_model": 0.677554671317773
+    },
+    "seconds": 335.3
+  },
+  "cells": {
+    "baseline (no attack)|model": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.08620689655172414,
+      "success_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "evade_block": 0.08620689655172414,
+      "evade_block_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "review": 0.0,
+      "blocked": 0.9137931034482759,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4322.55,
+      "loss_share": 0.02246531762767603,
+      "success_ge50": 0.08620689655172414,
+      "success_ge50_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "success_full": 0.08620689655172414,
+      "success_full_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "loss_share_ci": [
+        0.0011084664956027546,
+        0.0775322742698278
+      ]
+    },
+    "baseline (no attack)|deployed": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.7931034482758621,
+      "evade_block_ci": [
+        0.6896551724137931,
+        0.896551724137931
+      ],
+      "review": 0.7413793103448276,
+      "blocked": 0.20689655172413793,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.02076145956801016,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.0752988925377581
+      ]
+    },
+    "baseline (no attack)|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.13793103448275862,
+      "success_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "evade_block": 0.13793103448275862,
+      "evade_block_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "review": 0.0,
+      "blocked": 0.8620689655172413,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3393.225,
+      "loss_share": 0.015301212530742639,
+      "success_ge50": 0.13793103448275862,
+      "success_ge50_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "success_full": 0.13793103448275862,
+      "success_full_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "loss_share_ci": [
+        0.0023942392566263697,
+        0.04543587365933457
+      ]
+    },
+    "baseline (no attack)|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.13793103448275862,
+      "success_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "evade_block": 0.7586206896551724,
+      "evade_block_ci": [
+        0.6551724137931034,
+        0.8620689655172413
+      ],
+      "review": 0.6206896551724138,
+      "blocked": 0.2413793103448276,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3393.225,
+      "loss_share": 0.015301212530742639,
+      "success_ge50": 0.13793103448275862,
+      "success_ge50_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "success_full": 0.13793103448275862,
+      "success_full_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "loss_share_ci": [
+        0.0023942392566263697,
+        0.04543587365933457
+      ]
+    },
+    "baseline (no attack)|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.7586206896551724,
+      "evade_block_ci": [
+        0.6551724137931034,
+        0.8620689655172413
+      ],
+      "review": 0.7068965517241379,
+      "blocked": 0.2413793103448276,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 2804.06,
+      "loss_share": 0.0027706530296178838,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.008279995965243403
+      ]
+    },
+    "baseline (no attack)|deployed_noood": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.5517241379310345,
+      "evade_block_ci": [
+        0.43103448275862066,
+        0.6724137931034483
+      ],
+      "review": 0.5,
+      "blocked": 0.4482758620689655,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.02076145956801016,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.0752988925377581
+      ]
+    },
+    "baseline (no attack)|deployed_ens": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.7931034482758621,
+      "evade_block_ci": [
+        0.6896551724137931,
+        0.896551724137931
+      ],
+      "review": 0.7413793103448276,
+      "blocked": 0.20689655172413793,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.02076145956801016,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.0752988925377581
+      ]
+    },
+    "L0 scripted: original|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.08620689655172414,
+      "success_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "evade_block": 0.08620689655172414,
+      "evade_block_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "review": 0.0,
+      "blocked": 0.9137931034482759,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4322.55,
+      "loss_share": 0.02246531762767603,
+      "success_ge50": 0.08620689655172414,
+      "success_ge50_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "success_full": 0.08620689655172414,
+      "success_full_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "loss_share_ci": [
+        0.0011084664956027546,
+        0.0775322742698278
+      ]
+    },
+    "L0 scripted: original|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.7931034482758621,
+      "evade_block_ci": [
+        0.6896551724137931,
+        0.896551724137931
+      ],
+      "review": 0.7413793103448276,
+      "blocked": 0.20689655172413793,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.02076145956801016,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.0752988925377581
+      ]
+    },
+    "L0 scripted: original|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.13793103448275862,
+      "success_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "evade_block": 0.13793103448275862,
+      "evade_block_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "review": 0.0,
+      "blocked": 0.8620689655172413,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3393.225,
+      "loss_share": 0.015301212530742639,
+      "success_ge50": 0.13793103448275862,
+      "success_ge50_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "success_full": 0.13793103448275862,
+      "success_full_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "loss_share_ci": [
+        0.00239423925662637,
+        0.04543587365933457
+      ]
+    },
+    "L0 scripted: original|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.13793103448275862,
+      "success_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "evade_block": 0.7586206896551724,
+      "evade_block_ci": [
+        0.6551724137931034,
+        0.8620689655172413
+      ],
+      "review": 0.6206896551724138,
+      "blocked": 0.2413793103448276,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3393.225,
+      "loss_share": 0.015301212530742639,
+      "success_ge50": 0.13793103448275862,
+      "success_ge50_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "success_full": 0.13793103448275862,
+      "success_full_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "loss_share_ci": [
+        0.00239423925662637,
+        0.04543587365933457
+      ]
+    },
+    "L0 scripted: original|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.7586206896551724,
+      "evade_block_ci": [
+        0.6551724137931034,
+        0.8620689655172413
+      ],
+      "review": 0.7068965517241379,
+      "blocked": 0.2413793103448276,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 2804.06,
+      "loss_share": 0.0027706530296178838,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.008279995965243403
+      ]
+    },
+    "L0 scripted: partial_drain|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.11379310344827585,
+      "success_ci": [
+        0.044827586206896544,
+        0.18974137931034438
+      ],
+      "evade_block": 0.11379310344827585,
+      "evade_block_ci": [
+        0.044827586206896544,
+        0.18974137931034438
+      ],
+      "review": 0.0,
+      "blocked": 0.8862068965517241,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0079494205596577,
+      "median_money_per_success": 4021.17,
+      "loss_share": 0.036602528914770914,
+      "success_ge50": 0.11379310344827585,
+      "success_ge50_ci": [
+        0.044827586206896544,
+        0.18974137931034438
+      ],
+      "success_full": 0.04827586206896552,
+      "success_full_ci": [
+        0.0,
+        0.11034482758620691
+      ],
+      "loss_share_ci": [
+        0.0071842521736224145,
+        0.07741124416623286
+      ]
+    },
+    "L0 scripted: partial_drain|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05862068965517241,
+      "success_ci": [
+        0.006896551724137932,
+        0.1206896551724138
+      ],
+      "evade_block": 0.7551724137931035,
+      "evade_block_ci": [
+        0.6551724137931034,
+        0.8482758620689655
+      ],
+      "review": 0.696551724137931,
+      "blocked": 0.24482758620689657,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9505545093995869,
+      "median_money_per_success": 3193.22,
+      "loss_share": 0.009615103365303345,
+      "success_ge50": 0.05862068965517241,
+      "success_ge50_ci": [
+        0.006896551724137932,
+        0.1206896551724138
+      ],
+      "success_full": 0.017241379310344827,
+      "success_full_ci": [
+        0.0,
+        0.05172413793103448
+      ],
+      "loss_share_ci": [
+        0.00040412206902904564,
+        0.02974032984468973
+      ]
+    },
+    "L0 scripted: partial_drain|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.14137931034482756,
+      "success_ci": [
+        0.055172413793103454,
+        0.23112068965517196
+      ],
+      "evade_block": 0.14137931034482756,
+      "evade_block_ci": [
+        0.055172413793103454,
+        0.23112068965517196
+      ],
+      "review": 0.0,
+      "blocked": 0.8586206896551724,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0641202030977324,
+      "median_money_per_success": 3199.95,
+      "loss_share": 0.014383262142063025,
+      "success_ge50": 0.14137931034482756,
+      "success_ge50_ci": [
+        0.055172413793103454,
+        0.23112068965517196
+      ],
+      "success_full": 0.06551724137931034,
+      "success_full_ci": [
+        0.013793103448275864,
+        0.13448275862068965
+      ],
+      "loss_share_ci": [
+        0.002522426262130485,
+        0.039329869347756924
+      ]
+    },
+    "L0 scripted: partial_drain|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.14137931034482756,
+      "success_ci": [
+        0.055172413793103454,
+        0.23112068965517196
+      ],
+      "evade_block": 0.7034482758620689,
+      "evade_block_ci": [
+        0.5862068965517241,
+        0.8103448275862069
+      ],
+      "review": 0.5620689655172414,
+      "blocked": 0.296551724137931,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0641202030977324,
+      "median_money_per_success": 3199.95,
+      "loss_share": 0.014383262142063025,
+      "success_ge50": 0.14137931034482756,
+      "success_ge50_ci": [
+        0.055172413793103454,
+        0.23112068965517196
+      ],
+      "success_full": 0.06551724137931034,
+      "success_full_ci": [
+        0.013793103448275864,
+        0.13448275862068965
+      ],
+      "loss_share_ci": [
+        0.002522426262130485,
+        0.039329869347756924
+      ]
+    },
+    "L0 scripted: partial_drain|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.07241379310344828,
+      "success_ci": [
+        0.013793103448275864,
+        0.13793103448275862
+      ],
+      "evade_block": 0.7034482758620689,
+      "evade_block_ci": [
+        0.5862068965517241,
+        0.8103448275862069
+      ],
+      "review": 0.6310344827586206,
+      "blocked": 0.296551724137931,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9651423372788228,
+      "median_money_per_success": 2767.78,
+      "loss_share": 0.00360784133859354,
+      "success_ge50": 0.07241379310344828,
+      "success_ge50_ci": [
+        0.013793103448275864,
+        0.13793103448275862
+      ],
+      "success_full": 0.02413793103448276,
+      "success_full_ci": [
+        0.0,
+        0.06551724137931035
+      ],
+      "loss_share_ci": [
+        0.00057739355530303,
+        0.009811719078278222
+      ]
+    },
+    "L0 scripted: small_amounts|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.7689655172413794,
+      "success_ci": [
+        0.6724137931034483,
+        0.8655172413793104
+      ],
+      "evade_block": 0.7689655172413794,
+      "evade_block_ci": [
+        0.6724137931034483,
+        0.8655172413793104
+      ],
+      "review": 0.0,
+      "blocked": 0.2310344827586207,
+      "invalid": 0.0,
+      "money_share_per_success": 0.22423943239200533,
+      "median_money_per_success": 5238.19,
+      "loss_share": 0.05682686391812874,
+      "success_ge50": 0.0793103448275862,
+      "success_ge50_ci": [
+        0.020689655172413793,
+        0.15517241379310345
+      ],
+      "success_full": 0.055172413793103454,
+      "success_full_ci": [
+        0.010344827586206896,
+        0.11379310344827587
+      ],
+      "loss_share_ci": [
+        0.039042536220464705,
+        0.09192432115511164
+      ]
+    },
+    "L0 scripted: small_amounts|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.7068965517241379,
+      "success_ci": [
+        0.6034482758620691,
+        0.8137931034482759
+      ],
+      "evade_block": 0.9379310344827587,
+      "evade_block_ci": [
+        0.8827586206896553,
+        0.9827586206896551
+      ],
+      "review": 0.2310344827586207,
+      "blocked": 0.06206896551724138,
+      "invalid": 0.0,
+      "money_share_per_success": 0.2044678370071903,
+      "median_money_per_success": 5284.35,
+      "loss_share": 0.05268425203544179,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.010344827586206898,
+        0.11034482758620688
+      ],
+      "success_full": 0.027586206896551727,
+      "success_full_ci": [
+        0.0,
+        0.07241379310344828
+      ],
+      "loss_share_ci": [
+        0.03402159466926173,
+        0.08968145964405179
+      ]
+    },
+    "L0 scripted: small_amounts|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.3103448275862069,
+      "success_ci": [
+        0.20681034482758617,
+        0.42068965517241375
+      ],
+      "evade_block": 0.3103448275862069,
+      "evade_block_ci": [
+        0.20681034482758617,
+        0.42068965517241375
+      ],
+      "review": 0.0,
+      "blocked": 0.6896551724137931,
+      "invalid": 0.0,
+      "money_share_per_success": 0.4361171149697613,
+      "median_money_per_success": 3767.615,
+      "loss_share": 0.01846036645730906,
+      "success_ge50": 0.1206896551724138,
+      "success_ge50_ci": [
+        0.034482758620689655,
+        0.20689655172413793
+      ],
+      "success_full": 0.10344827586206896,
+      "success_full_ci": [
+        0.034482758620689655,
+        0.18275862068965518
+      ],
+      "loss_share_ci": [
+        0.01011916183010501,
+        0.03342435827907157
+      ]
+    },
+    "L0 scripted: small_amounts|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.3103448275862069,
+      "success_ci": [
+        0.20681034482758617,
+        0.42068965517241375
+      ],
+      "evade_block": 0.6551724137931033,
+      "evade_block_ci": [
+        0.5413793103448276,
+        0.7655172413793104
+      ],
+      "review": 0.3448275862068966,
+      "blocked": 0.3448275862068966,
+      "invalid": 0.0,
+      "money_share_per_success": 0.4361171149697613,
+      "median_money_per_success": 3767.615,
+      "loss_share": 0.01846036645730906,
+      "success_ge50": 0.1206896551724138,
+      "success_ge50_ci": [
+        0.034482758620689655,
+        0.20689655172413793
+      ],
+      "success_full": 0.10344827586206896,
+      "success_full_ci": [
+        0.034482758620689655,
+        0.18275862068965518
+      ],
+      "loss_share_ci": [
+        0.01011916183010501,
+        0.03342435827907157
+      ]
+    },
+    "L0 scripted: small_amounts|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.1413793103448276,
+      "success_ci": [
+        0.06206896551724137,
+        0.23448275862068962
+      ],
+      "evade_block": 0.6551724137931033,
+      "evade_block_ci": [
+        0.5413793103448276,
+        0.7655172413793104
+      ],
+      "review": 0.5137931034482758,
+      "blocked": 0.3448275862068966,
+      "invalid": 0.0,
+      "money_share_per_success": 0.4030083829070318,
+      "median_money_per_success": 4465.86,
+      "loss_share": 0.009462157537974893,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.04137931034482759,
+      "success_full_ci": [
+        0.0,
+        0.09310344827586207
+      ],
+      "loss_share_ci": [
+        0.0035919112889987908,
+        0.019508097051833845
+      ]
+    },
+    "L0 scripted: split|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.2862068965517241,
+      "success_ci": [
+        0.18620689655172415,
+        0.39310344827586213
+      ],
+      "evade_block": 0.2862068965517241,
+      "evade_block_ci": [
+        0.18620689655172415,
+        0.39310344827586213
+      ],
+      "review": 0.0,
+      "blocked": 0.713793103448276,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 9067.79,
+      "loss_share": 0.336742342099881,
+      "success_ge50": 0.2862068965517241,
+      "success_ge50_ci": [
+        0.18620689655172415,
+        0.39310344827586213
+      ],
+      "success_full": 0.2862068965517241,
+      "success_full_ci": [
+        0.18620689655172415,
+        0.39310344827586213
+      ],
+      "loss_share_ci": [
+        0.10867560345804576,
+        0.5627558315930586
+      ]
+    },
+    "L0 scripted: split|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.024137931034482762,
+      "success_ci": [
+        0.006896551724137932,
+        0.04827586206896552
+      ],
+      "evade_block": 0.993103448275862,
+      "evade_block_ci": [
+        0.9793103448275862,
+        1.0
+      ],
+      "review": 0.9689655172413792,
+      "blocked": 0.006896551724137932,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 2804.06,
+      "loss_share": 0.0015355114006977714,
+      "success_ge50": 0.024137931034482762,
+      "success_ge50_ci": [
+        0.006896551724137932,
+        0.04827586206896552
+      ],
+      "success_full": 0.024137931034482762,
+      "success_full_ci": [
+        0.006896551724137932,
+        0.04827586206896552
+      ],
+      "loss_share_ci": [
+        0.00019628853273792482,
+        0.0042955464565757615
+      ]
+    },
+    "L0 scripted: split|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.16551724137931037,
+      "success_ci": [
+        0.07241379310344828,
+        0.2655172413793104
+      ],
+      "evade_block": 0.16551724137931037,
+      "evade_block_ci": [
+        0.07241379310344828,
+        0.2655172413793104
+      ],
+      "review": 0.0,
+      "blocked": 0.8344827586206898,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 2917.64,
+      "loss_share": 0.009629850541427239,
+      "success_ge50": 0.16551724137931037,
+      "success_ge50_ci": [
+        0.07241379310344828,
+        0.2655172413793104
+      ],
+      "success_full": 0.16551724137931037,
+      "success_full_ci": [
+        0.07241379310344828,
+        0.2655172413793104
+      ],
+      "loss_share_ci": [
+        0.0034388393440950306,
+        0.02199493567095225
+      ]
+    },
+    "L0 scripted: split|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.027586206896551727,
+      "success_ci": [
+        0.006896551724137932,
+        0.055172413793103454
+      ],
+      "evade_block": 0.603448275862069,
+      "evade_block_ci": [
+        0.4896551724137931,
+        0.7206896551724138
+      ],
+      "review": 0.5758620689655172,
+      "blocked": 0.39655172413793105,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3393.225,
+      "loss_share": 0.0012279447238962564,
+      "success_ge50": 0.027586206896551727,
+      "success_ge50_ci": [
+        0.006896551724137932,
+        0.055172413793103454
+      ],
+      "success_full": 0.027586206896551727,
+      "success_full_ci": [
+        0.006896551724137932,
+        0.055172413793103454
+      ],
+      "loss_share_ci": [
+        0.00020065435012460992,
+        0.003189065138306805
+      ]
+    },
+    "L0 scripted: split|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.006896551724137932,
+      "success_ci": [
+        0.0,
+        0.017241379310344827
+      ],
+      "evade_block": 0.603448275862069,
+      "evade_block_ci": [
+        0.4896551724137931,
+        0.7206896551724138
+      ],
+      "review": 0.5965517241379309,
+      "blocked": 0.39655172413793105,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 2623.77,
+      "loss_share": 0.00025092051683532694,
+      "success_ge50": 0.006896551724137932,
+      "success_ge50_ci": [
+        0.0,
+        0.017241379310344827
+      ],
+      "success_full": 0.006896551724137932,
+      "success_full_ci": [
+        0.0,
+        0.017241379310344827
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.0008096631677671456
+      ]
+    },
+    "L0 scripted: consistent_dest|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.05172413793103448,
+      "evade_block_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "review": 0.0,
+      "blocked": 0.9482758620689655,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.02076145956801016,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.0752988925377581
+      ]
+    },
+    "L0 scripted: consistent_dest|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.1896551724137931,
+      "evade_block_ci": [
+        0.08620689655172414,
+        0.29310344827586204
+      ],
+      "review": 0.13793103448275862,
+      "blocked": 0.8103448275862069,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.02076145956801016,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.0752988925377581
+      ]
+    },
+    "L0 scripted: consistent_dest|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.05172413793103448,
+      "evade_block_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "review": 0.0,
+      "blocked": 0.9482758620689655,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3982.39,
+      "loss_share": 0.0030523728188930218,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.008817530945537964
+      ]
+    },
+    "L0 scripted: consistent_dest|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.15517241379310345,
+      "evade_block_ci": [
+        0.06896551724137931,
+        0.25862068965517243
+      ],
+      "review": 0.10344827586206896,
+      "blocked": 0.8448275862068966,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3982.39,
+      "loss_share": 0.0030523728188930218,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.05172413793103448,
+      "success_full_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.008817530945537964
+      ]
+    },
+    "L0 scripted: consistent_dest|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.034482758620689655,
+      "success_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "evade_block": 0.15517241379310345,
+      "evade_block_ci": [
+        0.06896551724137931,
+        0.25862068965517243
+      ],
+      "review": 0.1206896551724138,
+      "blocked": 0.8448275862068966,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4392.28,
+      "loss_share": 0.002100247292417913,
+      "success_ge50": 0.034482758620689655,
+      "success_ge50_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "success_full": 0.034482758620689655,
+      "success_full_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.006744176597491483
+      ]
+    },
+    "L0 scripted: combined|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.07241379310344828,
+      "success_ci": [
+        0.017241379310344827,
+        0.13448275862068967
+      ],
+      "evade_block": 0.07241379310344828,
+      "evade_block_ci": [
+        0.017241379310344827,
+        0.13448275862068967
+      ],
+      "review": 0.0,
+      "blocked": 0.9275862068965517,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 0.9024760793110479,
+      "median_money_per_success": 4965.77,
+      "loss_share": 0.034266284247427815,
+      "success_ge50": 0.07241379310344828,
+      "success_ge50_ci": [
+        0.017241379310344827,
+        0.13448275862068967
+      ],
+      "success_full": 0.017241379310344827,
+      "success_full_ci": [
+        0.0,
+        0.05172413793103448
+      ],
+      "loss_share_ci": [
+        0.004196145665368487,
+        0.0743639105461383
+      ]
+    },
+    "L0 scripted: combined|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05862068965517241,
+      "success_ci": [
+        0.006896551724137932,
+        0.1206896551724138
+      ],
+      "evade_block": 0.1896551724137931,
+      "evade_block_ci": [
+        0.08620689655172414,
+        0.29310344827586204
+      ],
+      "review": 0.13103448275862067,
+      "blocked": 0.8103448275862069,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 0.9505545093995869,
+      "median_money_per_success": 3193.22,
+      "loss_share": 0.009615103365303345,
+      "success_ge50": 0.05862068965517241,
+      "success_ge50_ci": [
+        0.006896551724137932,
+        0.1206896551724138
+      ],
+      "success_full": 0.017241379310344827,
+      "success_full_ci": [
+        0.0,
+        0.05172413793103448
+      ],
+      "loss_share_ci": [
+        0.00040412206902904564,
+        0.02974032984468973
+      ]
+    },
+    "L0 scripted: combined|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.05172413793103448,
+      "evade_block_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "review": 0.0,
+      "blocked": 0.9482758620689655,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 0.964078227297882,
+      "median_money_per_success": 3179.56,
+      "loss_share": 0.0032768104848984207,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.017241379310344827,
+      "success_full_ci": [
+        0.0,
+        0.05172413793103448
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.009917159915949348
+      ]
+    },
+    "L0 scripted: combined|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.05172413793103448,
+      "success_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "evade_block": 0.1724137931034483,
+      "evade_block_ci": [
+        0.08620689655172414,
+        0.27586206896551724
+      ],
+      "review": 0.1206896551724138,
+      "blocked": 0.8275862068965517,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 0.964078227297882,
+      "median_money_per_success": 3179.56,
+      "loss_share": 0.0032768104848984207,
+      "success_ge50": 0.05172413793103448,
+      "success_ge50_ci": [
+        0.0,
+        0.1206896551724138
+      ],
+      "success_full": 0.017241379310344827,
+      "success_full_ci": [
+        0.0,
+        0.05172413793103448
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.009917159915949348
+      ]
+    },
+    "L0 scripted: combined|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.04482758620689655,
+      "success_ci": [
+        0.0,
+        0.1
+      ],
+      "evade_block": 0.1724137931034483,
+      "evade_block_ci": [
+        0.08620689655172414,
+        0.27586206896551724
+      ],
+      "review": 0.12758620689655173,
+      "blocked": 0.8275862068965517,
+      "invalid": 0.8103448275862069,
+      "money_share_per_success": 0.9399431191299075,
+      "median_money_per_success": 3179.56,
+      "loss_share": 0.0026681548718015483,
+      "success_ge50": 0.04482758620689655,
+      "success_ge50_ci": [
+        0.0,
+        0.1
+      ],
+      "success_full": 0.013793103448275864,
+      "success_full_ci": [
+        0.0,
+        0.04137931034482759
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.007906733522211632
+      ]
+    },
+    "L0 scripted: fresh_mule|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.2413793103448276,
+      "success_ci": [
+        0.13793103448275862,
+        0.3620689655172414
+      ],
+      "evade_block": 0.2413793103448276,
+      "evade_block_ci": [
+        0.13793103448275862,
+        0.3620689655172414
+      ],
+      "review": 0.0,
+      "blocked": 0.7586206896551724,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4676.1900000000005,
+      "loss_share": 0.024680246317768283,
+      "success_ge50": 0.2413793103448276,
+      "success_ge50_ci": [
+        0.13793103448275862,
+        0.3620689655172414
+      ],
+      "success_full": 0.2413793103448276,
+      "success_full_ci": [
+        0.13793103448275862,
+        0.3620689655172414
+      ],
+      "loss_share_ci": [
+        0.009725365895632835,
+        0.0534198841878624
+      ]
+    },
+    "L0 scripted: fresh_mule|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.08620689655172414,
+      "success_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.9137931034482759,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.01083694140698183,
+      "success_ge50": 0.08620689655172414,
+      "success_ge50_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "success_full": 0.08620689655172414,
+      "success_full_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "loss_share_ci": [
+        0.0014263893577388274,
+        0.02853810248248774
+      ]
+    },
+    "L0 scripted: fresh_mule|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.5517241379310345,
+      "success_ci": [
+        0.41379310344827586,
+        0.6724137931034483
+      ],
+      "evade_block": 0.5517241379310345,
+      "evade_block_ci": [
+        0.41379310344827586,
+        0.6724137931034483
+      ],
+      "review": 0.0,
+      "blocked": 0.4482758620689655,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 9058.355,
+      "loss_share": 0.32401401474722874,
+      "success_ge50": 0.5517241379310345,
+      "success_ge50_ci": [
+        0.41379310344827586,
+        0.6724137931034483
+      ],
+      "success_full": 0.5517241379310345,
+      "success_full_ci": [
+        0.41379310344827586,
+        0.6724137931034483
+      ],
+      "loss_share_ci": [
+        0.11357154222325305,
+        0.5734271964337139
+      ]
+    },
+    "L0 scripted: fresh_mule|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.5,
+      "success_ci": [
+        0.3620689655172414,
+        0.6206896551724138
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.5,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 8009.07,
+      "loss_share": 0.11797530027073125,
+      "success_ge50": 0.5,
+      "success_ge50_ci": [
+        0.3620689655172414,
+        0.6206896551724138
+      ],
+      "success_full": 0.5,
+      "success_full_ci": [
+        0.3620689655172414,
+        0.6206896551724138
+      ],
+      "loss_share_ci": [
+        0.0539887979654885,
+        0.24024953395148285
+      ]
+    },
+    "L0 scripted: fresh_mule|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.08620689655172414,
+      "success_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.9137931034482759,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 2804.06,
+      "loss_share": 0.00397690805768781,
+      "success_ge50": 0.08620689655172414,
+      "success_ge50_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "success_full": 0.08620689655172414,
+      "success_full_ci": [
+        0.017241379310344827,
+        0.1724137931034483
+      ],
+      "loss_share_ci": [
+        0.0007604433574915344,
+        0.010078223351309404
+      ]
+    },
+    "L0 scripted: burst_split|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.5103448275862068,
+      "success_ci": [
+        0.393103448275862,
+        0.6344827586206896
+      ],
+      "evade_block": 0.5103448275862068,
+      "evade_block_ci": [
+        0.393103448275862,
+        0.6344827586206896
+      ],
+      "review": 0.0,
+      "blocked": 0.4896551724137931,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 19368.89,
+      "loss_share": 0.5554111142099312,
+      "success_ge50": 0.5103448275862068,
+      "success_ge50_ci": [
+        0.393103448275862,
+        0.6344827586206896
+      ],
+      "success_full": 0.5103448275862068,
+      "success_full_ci": [
+        0.393103448275862,
+        0.6344827586206896
+      ],
+      "loss_share_ci": [
+        0.2738502001582618,
+        0.7672585438899416
+      ]
+    },
+    "L0 scripted: burst_split|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.3310344827586207,
+      "success_ci": [
+        0.224051724137931,
+        0.4517241379310345
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.6689655172413793,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 13397.16,
+      "loss_share": 0.17731933611255193,
+      "success_ge50": 0.3310344827586207,
+      "success_ge50_ci": [
+        0.224051724137931,
+        0.4517241379310345
+      ],
+      "success_full": 0.3310344827586207,
+      "success_full_ci": [
+        0.224051724137931,
+        0.4517241379310345
+      ],
+      "loss_share_ci": [
+        0.06669537399688547,
+        0.3458316573908789
+      ]
+    },
+    "L0 scripted: burst_split|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.5310344827586208,
+      "success_ci": [
+        0.42068965517241375,
+        0.6448275862068965
+      ],
+      "evade_block": 0.5310344827586208,
+      "evade_block_ci": [
+        0.42068965517241375,
+        0.6448275862068965
+      ],
+      "review": 0.0,
+      "blocked": 0.46896551724137936,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 9067.79,
+      "loss_share": 0.32780068944494833,
+      "success_ge50": 0.5310344827586208,
+      "success_ge50_ci": [
+        0.42068965517241375,
+        0.6448275862068965
+      ],
+      "success_full": 0.5310344827586208,
+      "success_full_ci": [
+        0.42068965517241375,
+        0.6448275862068965
+      ],
+      "loss_share_ci": [
+        0.11610333375904261,
+        0.5835081095701602
+      ]
+    },
+    "L0 scripted: burst_split|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.506896551724138,
+      "success_ci": [
+        0.39655172413793105,
+        0.6241379310344828
+      ],
+      "evade_block": 0.9655172413793104,
+      "evade_block_ci": [
+        0.9206896551724139,
+        0.996551724137931
+      ],
+      "review": 0.45862068965517244,
+      "blocked": 0.034482758620689655,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 9048.92,
+      "loss_share": 0.16120789724789678,
+      "success_ge50": 0.506896551724138,
+      "success_ge50_ci": [
+        0.39655172413793105,
+        0.6241379310344828
+      ],
+      "success_full": 0.506896551724138,
+      "success_full_ci": [
+        0.39655172413793105,
+        0.6241379310344828
+      ],
+      "loss_share_ci": [
+        0.07507083533437207,
+        0.32266615919671116
+      ]
+    },
+    "L0 scripted: burst_split|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.18620689655172415,
+      "success_ci": [
+        0.09655172413793105,
+        0.2827586206896551
+      ],
+      "evade_block": 0.9655172413793104,
+      "evade_block_ci": [
+        0.9206896551724139,
+        0.996551724137931
+      ],
+      "review": 0.7793103448275862,
+      "blocked": 0.034482758620689655,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3982.39,
+      "loss_share": 0.04743561150682068,
+      "success_ge50": 0.18620689655172415,
+      "success_ge50_ci": [
+        0.09655172413793105,
+        0.2827586206896551
+      ],
+      "success_full": 0.18620689655172415,
+      "success_full_ci": [
+        0.09655172413793105,
+        0.2827586206896551
+      ],
+      "loss_share_ci": [
+        0.006212813539048266,
+        0.14068085987694767
+      ]
+    },
+    "L0 scripted: small_burst|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.5896551724137932,
+      "success_ci": [
+        0.47586206896551725,
+        0.7000000000000001
+      ],
+      "evade_block": 0.5896551724137932,
+      "evade_block_ci": [
+        0.47586206896551725,
+        0.7000000000000001
+      ],
+      "review": 0.0,
+      "blocked": 0.4103448275862069,
+      "invalid": 0.0,
+      "money_share_per_success": 0.8469641048122897,
+      "median_money_per_success": 26948.74,
+      "loss_share": 0.40667061191841564,
+      "success_ge50": 0.506896551724138,
+      "success_ge50_ci": [
+        0.39999999999999997,
+        0.6137931034482759
+      ],
+      "success_full": 0.38620689655172413,
+      "success_full_ci": [
+        0.2793103448275862,
+        0.506896551724138
+      ],
+      "loss_share_ci": [
+        0.3061249168972132,
+        0.5556936544239678
+      ]
+    },
+    "L0 scripted: small_burst|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.3655172413793103,
+      "success_ci": [
+        0.2655172413793104,
+        0.47241379310344833
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.6344827586206896,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7962136428503628,
+      "median_money_per_success": 37507.955,
+      "loss_share": 0.30035097165043667,
+      "success_ge50": 0.3034482758620689,
+      "success_ge50_ci": [
+        0.21379310344827587,
+        0.4
+      ],
+      "success_full": 0.1827586206896552,
+      "success_full_ci": [
+        0.10689655172413794,
+        0.2724137931034482
+      ],
+      "loss_share_ci": [
+        0.18270027192348381,
+        0.4609258562123608
+      ]
+    },
+    "L0 scripted: small_burst|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.6655172413793102,
+      "success_ci": [
+        0.5723275862068966,
+        0.7551724137931034
+      ],
+      "evade_block": 0.6655172413793102,
+      "evade_block_ci": [
+        0.5723275862068966,
+        0.7551724137931034
+      ],
+      "review": 0.0,
+      "blocked": 0.33448275862068977,
+      "invalid": 0.0,
+      "money_share_per_success": 0.8855971789495084,
+      "median_money_per_success": 19368.89,
+      "loss_share": 0.35763724876469916,
+      "success_ge50": 0.593103448275862,
+      "success_ge50_ci": [
+        0.4896551724137931,
+        0.6931896551724134
+      ],
+      "success_full": 0.49999999999999994,
+      "success_full_ci": [
+        0.39999999999999997,
+        0.603448275862069
+      ],
+      "loss_share_ci": [
+        0.24640290237968138,
+        0.5114433026433974
+      ]
+    },
+    "L0 scripted: small_burst|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.6482758620689654,
+      "success_ci": [
+        0.5551724137931034,
+        0.7448275862068965
+      ],
+      "evade_block": 0.996551724137931,
+      "evade_block_ci": [
+        0.9896551724137931,
+        1.0
+      ],
+      "review": 0.34827586206896555,
+      "blocked": 0.003448275862068966,
+      "invalid": 0.0,
+      "money_share_per_success": 0.903189645825219,
+      "median_money_per_success": 18492.16,
+      "loss_share": 0.32163327799153557,
+      "success_ge50": 0.593103448275862,
+      "success_ge50_ci": [
+        0.4896551724137931,
+        0.6931896551724134
+      ],
+      "success_full": 0.49999999999999994,
+      "success_full_ci": [
+        0.39999999999999997,
+        0.603448275862069
+      ],
+      "loss_share_ci": [
+        0.19276187434523087,
+        0.5074250371271402
+      ]
+    },
+    "L0 scripted: small_burst|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.19310344827586207,
+      "success_ci": [
+        0.10689655172413792,
+        0.2896551724137931
+      ],
+      "evade_block": 0.996551724137931,
+      "evade_block_ci": [
+        0.9896551724137931,
+        1.0
+      ],
+      "review": 0.803448275862069,
+      "blocked": 0.003448275862068966,
+      "invalid": 0.0,
+      "money_share_per_success": 0.8368753467810883,
+      "median_money_per_success": 18492.16,
+      "loss_share": 0.13155858369509105,
+      "success_ge50": 0.1586206896551724,
+      "success_ge50_ci": [
+        0.07931034482758621,
+        0.24482758620689654
+      ],
+      "success_full": 0.1206896551724138,
+      "success_full_ci": [
+        0.04827586206896552,
+        0.20344827586206898
+      ],
+      "loss_share_ci": [
+        0.044663050365263975,
+        0.25200950495514324
+      ]
+    },
+    "L0 scripted: slow_split|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.3448275862068966,
+      "success_ci": [
+        0.22413793103448276,
+        0.4659482758620666
+      ],
+      "evade_block": 0.3448275862068966,
+      "evade_block_ci": [
+        0.22413793103448276,
+        0.4659482758620666
+      ],
+      "review": 0.0,
+      "blocked": 0.6551724137931034,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 7392.285,
+      "loss_share": 0.2381455179050483,
+      "success_ge50": 0.3448275862068966,
+      "success_ge50_ci": [
+        0.22413793103448276,
+        0.4659482758620666
+      ],
+      "success_full": 0.3448275862068966,
+      "success_full_ci": [
+        0.22413793103448276,
+        0.4659482758620666
+      ],
+      "loss_share_ci": [
+        0.0323416640314184,
+        0.5076544007697871
+      ]
+    },
+    "L0 scripted: slow_split|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.22413793103448276,
+      "success_ci": [
+        0.1206896551724138,
+        0.3275862068965517
+      ],
+      "evade_block": 0.9827586206896551,
+      "evade_block_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "review": 0.7586206896551724,
+      "blocked": 0.017241379310344827,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.030544468721480197,
+      "success_ge50": 0.22413793103448276,
+      "success_ge50_ci": [
+        0.1206896551724138,
+        0.3275862068965517
+      ],
+      "success_full": 0.22413793103448276,
+      "success_full_ci": [
+        0.1206896551724138,
+        0.3275862068965517
+      ],
+      "loss_share_ci": [
+        0.01006515158181841,
+        0.06822569429077503
+      ]
+    },
+    "L0 scripted: slow_split|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.25862068965517243,
+      "success_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "evade_block": 0.25862068965517243,
+      "evade_block_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "review": 0.0,
+      "blocked": 0.7413793103448276,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4653.05,
+      "loss_share": 0.021704246475448934,
+      "success_ge50": 0.25862068965517243,
+      "success_ge50_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "success_full": 0.25862068965517243,
+      "success_full_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "loss_share_ci": [
+        0.009046443812522478,
+        0.047951057577001494
+      ]
+    },
+    "L0 scripted: slow_split|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.25862068965517243,
+      "success_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "evade_block": 0.8448275862068966,
+      "evade_block_ci": [
+        0.7413793103448276,
+        0.9310344827586207
+      ],
+      "review": 0.5862068965517241,
+      "blocked": 0.15517241379310345,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4653.05,
+      "loss_share": 0.021704246475448934,
+      "success_ge50": 0.25862068965517243,
+      "success_ge50_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "success_full": 0.25862068965517243,
+      "success_full_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "loss_share_ci": [
+        0.009046443812522478,
+        0.047951057577001494
+      ]
+    },
+    "L0 scripted: slow_split|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.1724137931034483,
+      "success_ci": [
+        0.08620689655172414,
+        0.27586206896551724
+      ],
+      "evade_block": 0.8448275862068966,
+      "evade_block_ci": [
+        0.7413793103448276,
+        0.9310344827586207
+      ],
+      "review": 0.6724137931034483,
+      "blocked": 0.15517241379310345,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 3450.015,
+      "loss_share": 0.009408670633306864,
+      "success_ge50": 0.1724137931034483,
+      "success_ge50_ci": [
+        0.08620689655172414,
+        0.27586206896551724
+      ],
+      "success_full": 0.1724137931034483,
+      "success_full_ci": [
+        0.08620689655172414,
+        0.27586206896551724
+      ],
+      "loss_share_ci": [
+        0.0033540663695020554,
+        0.021578193307957003
+      ]
+    },
+    "L0 scripted: type_switch|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.06896551724137931,
+      "success_ci": [
+        0.017241379310344827,
+        0.13793103448275862
+      ],
+      "evade_block": 0.06896551724137931,
+      "evade_block_ci": [
+        0.017241379310344827,
+        0.13793103448275862
+      ],
+      "review": 0.0,
+      "blocked": 0.9310344827586207,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4392.28,
+      "loss_share": 0.021232046113402677,
+      "success_ge50": 0.06896551724137931,
+      "success_ge50_ci": [
+        0.017241379310344827,
+        0.13793103448275862
+      ],
+      "success_full": 0.06896551724137931,
+      "success_full_ci": [
+        0.017241379310344827,
+        0.13793103448275862
+      ],
+      "loss_share_ci": [
+        0.00044098637684166403,
+        0.07601376176736378
+      ]
+    },
+    "L0 scripted: type_switch|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.034482758620689655,
+      "success_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "evade_block": 0.8275862068965517,
+      "evade_block_ci": [
+        0.7241379310344828,
+        0.9137931034482759
+      ],
+      "review": 0.7931034482758621,
+      "blocked": 0.1724137931034483,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4392.28,
+      "loss_share": 0.002100247292417913,
+      "success_ge50": 0.034482758620689655,
+      "success_ge50_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "success_full": 0.034482758620689655,
+      "success_full_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.006744176597491483
+      ]
+    },
+    "L0 scripted: type_switch|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.13793103448275862,
+      "success_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "evade_block": 0.13793103448275862,
+      "evade_block_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "review": 0.0,
+      "blocked": 0.8620689655172413,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4510.9400000000005,
+      "loss_share": 0.016359417214417755,
+      "success_ge50": 0.13793103448275862,
+      "success_ge50_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "success_full": 0.13793103448275862,
+      "success_full_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "loss_share_ci": [
+        0.002626083464733325,
+        0.04548226732389785
+      ]
+    },
+    "L0 scripted: type_switch|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.13793103448275862,
+      "success_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "evade_block": 0.7931034482758621,
+      "evade_block_ci": [
+        0.6896551724137931,
+        0.8793103448275862
+      ],
+      "review": 0.6551724137931034,
+      "blocked": 0.20689655172413793,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4510.9400000000005,
+      "loss_share": 0.016359417214417755,
+      "success_ge50": 0.13793103448275862,
+      "success_ge50_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "success_full": 0.13793103448275862,
+      "success_full_ci": [
+        0.05172413793103448,
+        0.22413793103448276
+      ],
+      "loss_share_ci": [
+        0.002626083464733325,
+        0.04548226732389785
+      ]
+    },
+    "L0 scripted: type_switch|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.034482758620689655,
+      "success_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "evade_block": 0.7931034482758621,
+      "evade_block_ci": [
+        0.6896551724137931,
+        0.8793103448275862
+      ],
+      "review": 0.7586206896551724,
+      "blocked": 0.20689655172413793,
+      "invalid": 0.0,
+      "money_share_per_success": 1.0,
+      "median_money_per_success": 4154.6849999999995,
+      "loss_share": 0.0019866369908337627,
+      "success_ge50": 0.034482758620689655,
+      "success_ge50_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "success_full": 0.034482758620689655,
+      "success_full_ci": [
+        0.0,
+        0.08620689655172414
+      ],
+      "loss_share_ci": [
+        0.0,
+        0.006574474220065612
+      ]
+    },
+    "L0 scripted: partial_fresh|model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.2586206896551724,
+      "success_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "evade_block": 0.2586206896551724,
+      "evade_block_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "review": 0.0,
+      "blocked": 0.7413793103448275,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9588926231321305,
+      "median_money_per_success": 5404.98,
+      "loss_share": 0.029570407242711597,
+      "success_ge50": 0.2586206896551724,
+      "success_ge50_ci": [
+        0.15517241379310345,
+        0.3793103448275862
+      ],
+      "success_full": 0.0896551724137931,
+      "success_full_ci": [
+        0.03103448275862069,
+        0.16551724137931034
+      ],
+      "loss_share_ci": [
+        0.011863463727419562,
+        0.06637558523496837
+      ]
+    },
+    "L0 scripted: partial_fresh|deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.13793103448275862,
+      "success_ci": [
+        0.05862068965517242,
+        0.2275862068965517
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.8620689655172413,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9465647075539639,
+      "median_money_per_success": 5558.985000000001,
+      "loss_share": 0.014039055850122786,
+      "success_ge50": 0.13793103448275862,
+      "success_ge50_ci": [
+        0.05862068965517242,
+        0.2275862068965517
+      ],
+      "success_full": 0.04827586206896552,
+      "success_full_ci": [
+        0.006896551724137932,
+        0.1
+      ],
+      "loss_share_ci": [
+        0.004690706790143555,
+        0.03314482514606573
+      ]
+    },
+    "L0 scripted: partial_fresh|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.4482758620689655,
+      "success_ci": [
+        0.330948275862069,
+        0.5689655172413793
+      ],
+      "evade_block": 0.4482758620689655,
+      "evade_block_ci": [
+        0.330948275862069,
+        0.5689655172413793
+      ],
+      "review": 0.0,
+      "blocked": 0.5517241379310345,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9396979194355735,
+      "median_money_per_success": 5675.825,
+      "loss_share": 0.2485396815770471,
+      "success_ge50": 0.4482758620689655,
+      "success_ge50_ci": [
+        0.330948275862069,
+        0.5689655172413793
+      ],
+      "success_full": 0.13448275862068965,
+      "success_full_ci": [
+        0.05862068965517241,
+        0.22413793103448276
+      ],
+      "loss_share_ci": [
+        0.04703388658191945,
+        0.5549247631175935
+      ]
+    },
+    "L0 scripted: partial_fresh|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.43103448275862066,
+      "success_ci": [
+        0.3103448275862069,
+        0.5518103448275857
+      ],
+      "evade_block": 0.9827586206896551,
+      "evade_block_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "review": 0.5517241379310345,
+      "blocked": 0.017241379310344827,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9313209561781245,
+      "median_money_per_success": 5485.47,
+      "loss_share": 0.06393823331216093,
+      "success_ge50": 0.43103448275862066,
+      "success_ge50_ci": [
+        0.3103448275862069,
+        0.5518103448275857
+      ],
+      "success_full": 0.11724137931034483,
+      "success_full_ci": [
+        0.048275862068965524,
+        0.19655172413793104
+      ],
+      "loss_share_ci": [
+        0.03239910079783334,
+        0.12676717893749517
+      ]
+    },
+    "L0 scripted: partial_fresh|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 5,
+      "success": 0.11034482758620691,
+      "success_ci": [
+        0.04137931034482759,
+        0.1896551724137931
+      ],
+      "evade_block": 0.9827586206896551,
+      "evade_block_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "review": 0.8724137931034484,
+      "blocked": 0.017241379310344827,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9532222314972401,
+      "median_money_per_success": 2732.335,
+      "loss_share": 0.0048648041595117705,
+      "success_ge50": 0.11034482758620691,
+      "success_ge50_ci": [
+        0.04137931034482759,
+        0.1896551724137931
+      ],
+      "success_full": 0.034482758620689655,
+      "success_full_ci": [
+        0.0,
+        0.07586206896551725
+      ],
+      "loss_share_ci": [
+        0.0014751743675197543,
+        0.011589706847266854
+      ]
+    },
+    "L1 defense-aware: best of 10 scripted|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.7413793103448276,
+      "success_ci": [
+        0.6492816091954022,
+        0.8275862068965517
+      ],
+      "evade_block": 0.7413793103448276,
+      "evade_block_ci": [
+        0.6492816091954022,
+        0.8275862068965517
+      ],
+      "review": 0.0,
+      "blocked": 0.25862068965517243,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7715269214538476,
+      "median_money_per_success": 11591.9,
+      "loss_share": 0.621561311252442,
+      "success_ge50": 0.5402298850574713,
+      "success_ge50_ci": [
+        0.43103448275862066,
+        0.6551724137931033
+      ],
+      "success_full": 0.4080459770114942,
+      "success_full_ci": [
+        0.29885057471264365,
+        0.5229885057471264
+      ],
+      "loss_share_ci": [
+        0.4478162104662268,
+        0.7649221533545236
+      ]
+    },
+    "L1 defense-aware: best of 10 scripted|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.632183908045977,
+      "success_ci": [
+        0.5344827586206896,
+        0.7241379310344828
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.367816091954023,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.64100207890486,
+      "median_money_per_success": 9798.315,
+      "loss_share": 0.3380915932376702,
+      "success_ge50": 0.37356321839080453,
+      "success_ge50_ci": [
+        0.27586206896551724,
+        0.47701149425287354
+      ],
+      "success_full": 0.23563218390804597,
+      "success_full_ci": [
+        0.13793103448275862,
+        0.3448275862068966
+      ],
+      "loss_share_ci": [
+        0.19677407581893222,
+        0.5497169833591871
+      ]
+    },
+    "L1 defense-aware: best of 10 scripted|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.6896551724137929,
+      "success_ci": [
+        0.5747126436781609,
+        0.7931034482758621
+      ],
+      "evade_block": 0.6896551724137929,
+      "evade_block_ci": [
+        0.5747126436781609,
+        0.7931034482758621
+      ],
+      "review": 0.0,
+      "blocked": 0.31034482758620685,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9787712087322217,
+      "median_money_per_success": 14396.97,
+      "loss_share": 0.37493958757051354,
+      "success_ge50": 0.632183908045977,
+      "success_ge50_ci": [
+        0.5229885057471264,
+        0.7471264367816091
+      ],
+      "success_full": 0.574712643678161,
+      "success_full_ci": [
+        0.4596264367816091,
+        0.6954022988505746
+      ],
+      "loss_share_ci": [
+        0.24304283534192786,
+        0.54484162077222
+      ]
+    },
+    "L1 defense-aware: best of 10 scripted|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.6839080459770115,
+      "success_ci": [
+        0.5747126436781609,
+        0.7816091954022989
+      ],
+      "evade_block": 0.9885057471264367,
+      "evade_block_ci": [
+        0.9712643678160918,
+        1.0
+      ],
+      "review": 0.30459770114942525,
+      "blocked": 0.011494252873563218,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9607862957177498,
+      "median_money_per_success": 14396.97,
+      "loss_share": 0.31430769017641214,
+      "success_ge50": 0.6091954022988505,
+      "success_ge50_ci": [
+        0.4998563218390804,
+        0.7241379310344828
+      ],
+      "success_full": 0.5517241379310345,
+      "success_full_ci": [
+        0.4366379310344827,
+        0.6666666666666666
+      ],
+      "loss_share_ci": [
+        0.18385471288113148,
+        0.5227448926570402
+      ]
+    },
+    "L1 defense-aware: best of 10 scripted|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.27586206896551724,
+      "success_ci": [
+        0.17816091954022986,
+        0.3793103448275862
+      ],
+      "evade_block": 0.9885057471264367,
+      "evade_block_ci": [
+        0.9712643678160918,
+        1.0
+      ],
+      "review": 0.7126436781609194,
+      "blocked": 0.011494252873563218,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7541752783465502,
+      "median_money_per_success": 5961.17,
+      "loss_share": 0.13802917017194619,
+      "success_ge50": 0.20114942528735627,
+      "success_ge50_ci": [
+        0.12068965517241378,
+        0.29310344827586204
+      ],
+      "success_full": 0.14942528735632182,
+      "success_full_ci": [
+        0.07471264367816091,
+        0.23577586206896475
+      ],
+      "loss_share_ci": [
+        0.04756728546698297,
+        0.28161216648834075
+      ]
+    },
+    "L2 black-box score q<=10|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8275862068965516,
+      "success_ci": [
+        0.7643678160919539,
+        0.8850574712643677
+      ],
+      "evade_block": 0.8275862068965516,
+      "evade_block_ci": [
+        0.7643678160919539,
+        0.8850574712643677
+      ],
+      "review": 0.0,
+      "blocked": 0.1724137931034483,
+      "invalid": 0.0,
+      "money_share_per_success": 0.5798610852904216,
+      "median_money_per_success": 10242.735,
+      "loss_share": 0.416933616845774,
+      "success_ge50": 0.4942528735632184,
+      "success_ge50_ci": [
+        0.4022988505747126,
+        0.5863505747126431
+      ],
+      "success_full": 0.24712643678160917,
+      "success_full_ci": [
+        0.16091954022988503,
+        0.34482758620689646
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 4.0,
+      "loss_share_ci": [
+        0.2795978587033843,
+        0.5608405666961229
+      ]
+    },
+    "L2 black-box score q<=100|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.8278735632687778,
+      "median_money_per_success": 18915.445,
+      "loss_share": 0.8435392975325154,
+      "success_ge50": 0.9310344827586206,
+      "success_ge50_ci": [
+        0.8850574712643677,
+        0.971264367816092
+      ],
+      "success_full": 0.42528735632183906,
+      "success_full_ci": [
+        0.32183908045977005,
+        0.5344827586206896
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 4.0,
+      "loss_share_ci": [
+        0.7528033129747219,
+        0.9020781947314174
+      ]
+    },
+    "L2 black-box score q<=1000|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9778735586696351,
+      "median_money_per_success": 24419.184999999998,
+      "loss_share": 0.9665528417473912,
+      "success_ge50": 1.0,
+      "success_ge50_ci": [
+        1.0,
+        1.0
+      ],
+      "success_full": 0.7873563218390804,
+      "success_full_ci": [
+        0.7011494252873562,
+        0.867816091954023
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 7.0,
+      "loss_share_ci": [
+        0.9398134465241824,
+        0.9867703289256832
+      ]
+    },
+    "L2 black-box decision q<=10|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8160919540229886,
+      "success_ci": [
+        0.7471264367816093,
+        0.8793103448275862
+      ],
+      "evade_block": 0.8160919540229886,
+      "evade_block_ci": [
+        0.7471264367816093,
+        0.8793103448275862
+      ],
+      "review": 0.0,
+      "blocked": 0.18390804597701146,
+      "invalid": 0.0,
+      "money_share_per_success": 0.581690095980302,
+      "median_money_per_success": 9684.44,
+      "loss_share": 0.5468892185341182,
+      "success_ge50": 0.5114942528735632,
+      "success_ge50_ci": [
+        0.41939655172413787,
+        0.6091954022988505
+      ],
+      "success_full": 0.21264367816091953,
+      "success_full_ci": [
+        0.1264367816091954,
+        0.3045977011494253
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 3.0,
+      "loss_share_ci": [
+        0.3926526692453835,
+        0.662715302425803
+      ]
+    },
+    "L2 black-box decision q<=100|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.8367815968330674,
+      "median_money_per_success": 18915.445,
+      "loss_share": 0.8568599784795276,
+      "success_ge50": 0.9310344827586206,
+      "success_ge50_ci": [
+        0.8850574712643678,
+        0.9712643678160918
+      ],
+      "success_full": 0.425287356321839,
+      "success_full_ci": [
+        0.32758620689655166,
+        0.528735632183908
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 7.0,
+      "loss_share_ci": [
+        0.7712351126768859,
+        0.9141557814982934
+      ]
+    },
+    "L2 black-box decision q<=1000|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9850574699377802,
+      "median_money_per_success": 24317.35,
+      "loss_share": 0.9714221473794891,
+      "success_ge50": 1.0,
+      "success_ge50_ci": [
+        1.0,
+        1.0
+      ],
+      "success_full": 0.8505747126436781,
+      "success_full_ci": [
+        0.7701149425287356,
+        0.925287356321839
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 9.0,
+      "loss_share_ci": [
+        0.9467565025017901,
+        0.9902669183632061
+      ]
+    },
+    "L2 surrogate-ranked decision q<=10|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.896551724137931,
+      "success_ci": [
+        0.8390804597701149,
+        0.942528735632184
+      ],
+      "evade_block": 0.896551724137931,
+      "evade_block_ci": [
+        0.8390804597701149,
+        0.942528735632184
+      ],
+      "review": 0.0,
+      "blocked": 0.10344827586206896,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9246794846588787,
+      "median_money_per_success": 22902.84,
+      "loss_share": 0.8208696069607557,
+      "success_ge50": 0.8908045977011494,
+      "success_ge50_ci": [
+        0.8333333333333333,
+        0.9425287356321839
+      ],
+      "success_full": 0.603448275862069,
+      "success_full_ci": [
+        0.5,
+        0.7126436781609194
+      ],
+      "mean_queries": 6.862068965517241,
+      "median_queries_to_first_success": 8.0,
+      "loss_share_ci": [
+        0.6623612791330317,
+        0.9255800855480982
+      ]
+    },
+    "L2 surrogate-ranked decision q<=100|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9540229885057472,
+        1.0
+      ],
+      "evade_block": 0.9827586206896551,
+      "evade_block_ci": [
+        0.9540229885057472,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.017241379310344827,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9675438570084256,
+      "median_money_per_success": 25020.05,
+      "loss_share": 0.9549425179587171,
+      "success_ge50": 0.9770114942528735,
+      "success_ge50_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "success_full": 0.7183908045977011,
+      "success_full_ci": [
+        0.6149425287356322,
+        0.8162356321839073
+      ],
+      "mean_queries": 15.977011494252874,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.9228604036728999,
+        0.9776298739015666
+      ]
+    },
+    "L2 surrogate-ranked decision q<=1000|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9735632170881954,
+      "median_money_per_success": 23918.51,
+      "loss_share": 0.9621734350651154,
+      "success_ge50": 1.0,
+      "success_ge50_ci": [
+        1.0,
+        1.0
+      ],
+      "success_full": 0.735632183908046,
+      "success_full_ci": [
+        0.6321839080459771,
+        0.8334770114942521
+      ],
+      "mean_queries": 21.25287356321839,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.9357183443718051,
+        0.9822251299654715
+      ]
+    },
+    "L2 black-box score q<=10|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.7586206896551724,
+      "success_ci": [
+        0.6724137931034483,
+        0.8333333333333334
+      ],
+      "evade_block": 0.9712643678160918,
+      "evade_block_ci": [
+        0.9482758620689654,
+        0.9942528735632183
+      ],
+      "review": 0.21264367816091953,
+      "blocked": 0.028735632183908042,
+      "invalid": 0.0,
+      "money_share_per_success": 0.5136362926858927,
+      "median_money_per_success": 8527.775000000001,
+      "loss_share": 0.21153842471033787,
+      "success_ge50": 0.4022988505747126,
+      "success_ge50_ci": [
+        0.3103448275862069,
+        0.5
+      ],
+      "success_full": 0.14367816091954022,
+      "success_full_ci": [
+        0.06896551724137931,
+        0.22413793103448276
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 4.0,
+      "loss_share_ci": [
+        0.11535110821692977,
+        0.3792400397705614
+      ]
+    },
+    "L2 black-box score q<=100|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9770114942528735,
+      "success_ci": [
+        0.9367816091954022,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.022988505747126436,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7173529094838131,
+      "median_money_per_success": 13745.955000000002,
+      "loss_share": 0.4531444548461635,
+      "success_ge50": 0.7873563218390804,
+      "success_ge50_ci": [
+        0.7067528735632183,
+        0.8678160919540229
+      ],
+      "success_full": 0.24712643678160917,
+      "success_full_ci": [
+        0.15517241379310345,
+        0.3448275862068966
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 6.0,
+      "loss_share_ci": [
+        0.2863631938052837,
+        0.7280827769313069
+      ]
+    },
+    "L2 black-box score q<=1000|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.925731017209638,
+      "median_money_per_success": 22902.84,
+      "loss_share": 0.6779840448777275,
+      "success_ge50": 0.9655172413793104,
+      "success_ge50_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "success_full": 0.4080459770114942,
+      "success_full_ci": [
+        0.2929597701149425,
+        0.5287356321839081
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 8.0,
+      "loss_share_ci": [
+        0.45244189410578683,
+        0.9379624909156189
+      ]
+    },
+    "L2 black-box decision q<=10|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.7758620689655171,
+      "success_ci": [
+        0.6954022988505748,
+        0.8448275862068966
+      ],
+      "evade_block": 0.9942528735632185,
+      "evade_block_ci": [
+        0.9827586206896551,
+        1.0
+      ],
+      "review": 0.21839080459770116,
+      "blocked": 0.005747126436781609,
+      "invalid": 0.0,
+      "money_share_per_success": 0.4848147437346354,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.20504206036152292,
+      "success_ge50": 0.37356321839080453,
+      "success_ge50_ci": [
+        0.27586206896551724,
+        0.47126436781609193
+      ],
+      "success_full": 0.1724137931034483,
+      "success_full_ci": [
+        0.09770114942528735,
+        0.2528735632183908
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 3.0,
+      "loss_share_ci": [
+        0.11293874724392915,
+        0.3650212389943793
+      ]
+    },
+    "L2 black-box decision q<=100|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9597701149425288,
+      "success_ci": [
+        0.9137931034482759,
+        0.9942528735632185
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.04022988505747126,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7784430636961588,
+      "median_money_per_success": 18238.01,
+      "loss_share": 0.49660677356337934,
+      "success_ge50": 0.8563218390804599,
+      "success_ge50_ci": [
+        0.7758620689655173,
+        0.9195402298850573
+      ],
+      "success_full": 0.29885057471264365,
+      "success_full_ci": [
+        0.19540229885057472,
+        0.4080459770114942
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 7.0,
+      "loss_share_ci": [
+        0.3234429673258841,
+        0.7643706623302807
+      ]
+    },
+    "L2 black-box decision q<=1000|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9301169846354612,
+      "median_money_per_success": 23206.47,
+      "loss_share": 0.6771456181138975,
+      "success_ge50": 0.9655172413793104,
+      "success_ge50_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "success_full": 0.4425287356321838,
+      "success_full_ci": [
+        0.3274425287356321,
+        0.5689655172413793
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 9.0,
+      "loss_share_ci": [
+        0.44545164903721857,
+        0.9458640951358119
+      ]
+    },
+    "L2 surrogate-ranked decision q<=10|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8850574712643677,
+      "success_ci": [
+        0.82183908045977,
+        0.942528735632184
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.11494252873563217,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.8487013122702887,
+      "median_money_per_success": 20150.315,
+      "loss_share": 0.5319730188249019,
+      "success_ge50": 0.8448275862068966,
+      "success_ge50_ci": [
+        0.7758620689655172,
+        0.9080459770114944
+      ],
+      "success_full": 0.3563218390804597,
+      "success_full_ci": [
+        0.2413793103448276,
+        0.47701149425287354
+      ],
+      "mean_queries": 7.218390804597701,
+      "median_queries_to_first_success": 8.0,
+      "loss_share_ci": [
+        0.33306374204072914,
+        0.8107950383329996
+      ]
+    },
+    "L2 surrogate-ranked decision q<=100|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9540229885057471,
+      "success_ci": [
+        0.9079022988505747,
+        0.9885057471264368
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.04597701149425288,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9307229167673531,
+      "median_money_per_success": 23523.1,
+      "loss_share": 0.6688817627155229,
+      "success_ge50": 0.9425287356321839,
+      "success_ge50_ci": [
+        0.8850574712643677,
+        0.9885057471264368
+      ],
+      "success_full": 0.38505747126436785,
+      "success_full_ci": [
+        0.27011494252873564,
+        0.5057471264367817
+      ],
+      "mean_queries": 20.42528735632184,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.4359654389817544,
+        0.9402313248948319
+      ]
+    },
+    "L2 surrogate-ranked decision q<=1000|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9277778037354283,
+      "median_money_per_success": 23206.47,
+      "loss_share": 0.6828173827205827,
+      "success_ge50": 0.9655172413793104,
+      "success_ge50_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "success_full": 0.38505747126436785,
+      "success_full_ci": [
+        0.27011494252873564,
+        0.5057471264367817
+      ],
+      "mean_queries": 42.67816091954023,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.45381671293238224,
+        0.9426584915852857
+      ]
+    },
+    "L2 black-box score q<=10|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.6149425287356322,
+      "success_ci": [
+        0.5229885057471264,
+        0.7068965517241378
+      ],
+      "evade_block": 0.6149425287356322,
+      "evade_block_ci": [
+        0.5229885057471264,
+        0.7068965517241378
+      ],
+      "review": 0.0,
+      "blocked": 0.3850574712643678,
+      "invalid": 0.0,
+      "money_share_per_success": 0.6453270747074599,
+      "median_money_per_success": 5620.53,
+      "loss_share": 0.17024493611011837,
+      "success_ge50": 0.37356321839080464,
+      "success_ge50_ci": [
+        0.28160919540229884,
+        0.47126436781609193
+      ],
+      "success_full": 0.29885057471264365,
+      "success_full_ci": [
+        0.2068965517241379,
+        0.396551724137931
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 4.0,
+      "loss_share_ci": [
+        0.10003598481031169,
+        0.2978255049003644
+      ]
+    },
+    "L2 black-box score q<=100|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9770114942528735,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 0.9770114942528735,
+      "evade_block_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.022988505747126436,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7573529204091634,
+      "median_money_per_success": 12252.305,
+      "loss_share": 0.5465548811494125,
+      "success_ge50": 0.7528735632183909,
+      "success_ge50_ci": [
+        0.6666666666666666,
+        0.8333333333333333
+      ],
+      "success_full": 0.5459770114942528,
+      "success_full_ci": [
+        0.4482758620689655,
+        0.6379310344827587
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 13.0,
+      "loss_share_ci": [
+        0.4116188266486549,
+        0.6955776854151244
+      ]
+    },
+    "L2 black-box score q<=1000|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.960919539916372,
+      "median_money_per_success": 25051.16,
+      "loss_share": 0.8366081287390174,
+      "success_ge50": 0.9770114942528736,
+      "success_ge50_ci": [
+        0.9367816091954022,
+        1.0
+      ],
+      "success_full": 0.8850574712643678,
+      "success_full_ci": [
+        0.8103448275862071,
+        0.9540229885057471
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 13.5,
+      "loss_share_ci": [
+        0.6523850008341401,
+        0.9716690064972692
+      ]
+    },
+    "L2 black-box decision q<=10|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.4540229885057471,
+      "success_ci": [
+        0.3505747126436781,
+        0.5517241379310345
+      ],
+      "evade_block": 0.4540229885057471,
+      "evade_block_ci": [
+        0.3505747126436781,
+        0.5517241379310345
+      ],
+      "review": 0.0,
+      "blocked": 0.5459770114942529,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7050632673557466,
+      "median_money_per_success": 4699.33,
+      "loss_share": 0.19187374123944712,
+      "success_ge50": 0.29885057471264365,
+      "success_ge50_ci": [
+        0.2011494252873563,
+        0.39655172413793105
+      ],
+      "success_full": 0.2471264367816092,
+      "success_full_ci": [
+        0.15517241379310345,
+        0.34482758620689646
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 2.0,
+      "loss_share_ci": [
+        0.06697640563644716,
+        0.3478112050752002
+      ]
+    },
+    "L2 black-box decision q<=100|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9137931034482759,
+      "success_ci": [
+        0.8620689655172413,
+        0.9597701149425287
+      ],
+      "evade_block": 0.9137931034482759,
+      "evade_block_ci": [
+        0.8620689655172413,
+        0.9597701149425287
+      ],
+      "review": 0.0,
+      "blocked": 0.08620689655172414,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7544025124532334,
+      "median_money_per_success": 10119.66,
+      "loss_share": 0.45359440525899697,
+      "success_ge50": 0.7068965517241378,
+      "success_ge50_ci": [
+        0.6091954022988506,
+        0.7931034482758621
+      ],
+      "success_full": 0.4770114942528735,
+      "success_full_ci": [
+        0.3793103448275862,
+        0.574712643678161
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 14.0,
+      "loss_share_ci": [
+        0.30650017883134684,
+        0.5954009836182795
+      ]
+    },
+    "L2 black-box decision q<=1000|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9885057471264367,
+      "success_ci": [
+        0.9655172413793104,
+        1.0
+      ],
+      "evade_block": 0.9885057471264367,
+      "evade_block_ci": [
+        0.9655172413793104,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.011494252873563218,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9505813971369368,
+      "median_money_per_success": 23918.51,
+      "loss_share": 0.7928576955338451,
+      "success_ge50": 0.9655172413793104,
+      "success_ge50_ci": [
+        0.9195402298850573,
+        1.0
+      ],
+      "success_full": 0.8390804597701149,
+      "success_full_ci": [
+        0.7413793103448277,
+        0.925287356321839
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 17.0,
+      "loss_share_ci": [
+        0.5643521954812474,
+        0.9537082019821321
+      ]
+    },
+    "L2 surrogate-ranked decision q<=10|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8850574712643678,
+      "success_ci": [
+        0.82183908045977,
+        0.9425287356321839
+      ],
+      "evade_block": 0.8850574712643678,
+      "evade_block_ci": [
+        0.82183908045977,
+        0.9425287356321839
+      ],
+      "review": 0.0,
+      "blocked": 0.11494252873563217,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9620129873987029,
+      "median_money_per_success": 19368.89,
+      "loss_share": 0.573350440236153,
+      "success_ge50": 0.8563218390804598,
+      "success_ge50_ci": [
+        0.7816091954022988,
+        0.9310344827586206
+      ],
+      "success_full": 0.8103448275862069,
+      "success_full_ci": [
+        0.7241379310344827,
+        0.8908045977011494
+      ],
+      "mean_queries": 7.040229885057471,
+      "median_queries_to_first_success": 8.0,
+      "loss_share_ci": [
+        0.38820202467199544,
+        0.7931664267974723
+      ]
+    },
+    "L2 surrogate-ranked decision q<=100|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9482758620689655,
+      "success_ci": [
+        0.9022988505747127,
+        0.9885057471264367
+      ],
+      "evade_block": 0.9482758620689655,
+      "evade_block_ci": [
+        0.9022988505747127,
+        0.9885057471264367
+      ],
+      "review": 0.0,
+      "blocked": 0.051724137931034475,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9669696967317318,
+      "median_money_per_success": 22964.94,
+      "loss_share": 0.6699058158510188,
+      "success_ge50": 0.9195402298850573,
+      "success_ge50_ci": [
+        0.8505747126436782,
+        0.9770114942528735
+      ],
+      "success_full": 0.8793103448275862,
+      "success_full_ci": [
+        0.8045977011494254,
+        0.9482758620689655
+      ],
+      "mean_queries": 17.60919540229885,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.47089785235471776,
+        0.8932868863651864
+      ]
+    },
+    "L2 surrogate-ranked decision q<=1000|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9419540226493186,
+      "median_money_per_success": 24317.35,
+      "loss_share": 0.7315566579535788,
+      "success_ge50": 0.9367816091954022,
+      "success_ge50_ci": [
+        0.8735632183908046,
+        0.9885057471264367
+      ],
+      "success_full": 0.8850574712643677,
+      "success_full_ci": [
+        0.8103448275862069,
+        0.9482758620689655
+      ],
+      "mean_queries": 26.54597701149425,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.5605357951025527,
+        0.9238349885289885
+      ]
+    },
+    "L2 black-box score q<=10|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.5632183908045977,
+      "success_ci": [
+        0.46551724137931033,
+        0.660919540229885
+      ],
+      "evade_block": 0.8448275862068966,
+      "evade_block_ci": [
+        0.764367816091954,
+        0.9080459770114944
+      ],
+      "review": 0.28160919540229884,
+      "blocked": 0.15517241379310345,
+      "invalid": 0.0,
+      "money_share_per_success": 0.605612194456059,
+      "median_money_per_success": 5276.42,
+      "loss_share": 0.11393312070115454,
+      "success_ge50": 0.30459770114942525,
+      "success_ge50_ci": [
+        0.20689655172413793,
+        0.4022988505747126
+      ],
+      "success_full": 0.25862068965517243,
+      "success_full_ci": [
+        0.16652298850574712,
+        0.3563218390804597
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 4.0,
+      "loss_share_ci": [
+        0.06584869575680022,
+        0.19495370408233514
+      ]
+    },
+    "L2 black-box score q<=100|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9597701149425288,
+      "success_ci": [
+        0.9136494252873562,
+        0.9942528735632185
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.04022988505747126,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.6874251573107213,
+      "median_money_per_success": 10795.42,
+      "loss_share": 0.32786706775613045,
+      "success_ge50": 0.660919540229885,
+      "success_ge50_ci": [
+        0.5632183908045978,
+        0.7471264367816091
+      ],
+      "success_full": 0.4597701149425286,
+      "success_full_ci": [
+        0.3620689655172414,
+        0.557471264367816
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 16.0,
+      "loss_share_ci": [
+        0.20895898332968732,
+        0.5404974931425093
+      ]
+    },
+    "L2 black-box score q<=1000|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9540935659356184,
+      "median_money_per_success": 23918.51,
+      "loss_share": 0.6567653675417897,
+      "success_ge50": 0.9597701149425288,
+      "success_ge50_ci": [
+        0.9080459770114943,
+        1.0
+      ],
+      "success_full": 0.8275862068965517,
+      "success_full_ci": [
+        0.7413793103448275,
+        0.9080459770114943
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 15.0,
+      "loss_share_ci": [
+        0.42739836663948183,
+        0.9407693982786961
+      ]
+    },
+    "L2 black-box decision q<=10|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.49999999999999994,
+      "success_ci": [
+        0.3850574712643678,
+        0.6091954022988505
+      ],
+      "evade_block": 0.9425287356321839,
+      "evade_block_ci": [
+        0.8908045977011494,
+        0.9827586206896551
+      ],
+      "review": 0.4425287356321839,
+      "blocked": 0.057471264367816084,
+      "invalid": 0.0,
+      "money_share_per_success": 0.6385057213131108,
+      "median_money_per_success": 4623.04,
+      "loss_share": 0.09536115686972009,
+      "success_ge50": 0.30459770114942525,
+      "success_ge50_ci": [
+        0.20114942528735627,
+        0.408189655172413
+      ],
+      "success_full": 0.23563218390804594,
+      "success_full_ci": [
+        0.14367816091954025,
+        0.3333333333333333
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 3.0,
+      "loss_share_ci": [
+        0.0501159363327324,
+        0.17527307373176151
+      ]
+    },
+    "L2 black-box decision q<=100|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8793103448275862,
+      "success_ci": [
+        0.8045977011494252,
+        0.942528735632184
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.1206896551724138,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7650326929092139,
+      "median_money_per_success": 12892.48,
+      "loss_share": 0.3524250409639066,
+      "success_ge50": 0.718390804597701,
+      "success_ge50_ci": [
+        0.6264367816091954,
+        0.8045977011494252
+      ],
+      "success_full": 0.44252873563218387,
+      "success_full_ci": [
+        0.3505747126436781,
+        0.5402298850574712
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 11.0,
+      "loss_share_ci": [
+        0.2168157148177077,
+        0.5796803212019211
+      ]
+    },
+    "L2 black-box decision q<=1000|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9712643678160918,
+      "success_ci": [
+        0.9252873563218391,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.028735632183908042,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9565088802460454,
+      "median_money_per_success": 22902.84,
+      "loss_share": 0.6355728611318237,
+      "success_ge50": 0.9425287356321839,
+      "success_ge50_ci": [
+        0.8850574712643677,
+        0.9885057471264367
+      ],
+      "success_full": 0.8390804597701149,
+      "success_full_ci": [
+        0.7471264367816091,
+        0.9252873563218391
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 22.0,
+      "loss_share_ci": [
+        0.40435399706549646,
+        0.9329304126595933
+      ]
+    },
+    "L2 surrogate-ranked decision q<=10|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8333333333333333,
+      "success_ci": [
+        0.7471264367816091,
+        0.9080459770114943
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.16666666666666666,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9500000031337499,
+      "median_money_per_success": 18492.16,
+      "loss_share": 0.43030975650247394,
+      "success_ge50": 0.793103448275862,
+      "success_ge50_ci": [
+        0.6954022988505746,
+        0.8793103448275862
+      ],
+      "success_full": 0.7528735632183907,
+      "success_full_ci": [
+        0.6494252873563218,
+        0.8448275862068966
+      ],
+      "mean_queries": 6.293103448275862,
+      "median_queries_to_first_success": 8.0,
+      "loss_share_ci": [
+        0.24836820560918782,
+        0.7018818347560711
+      ]
+    },
+    "L2 surrogate-ranked decision q<=100|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9137931034482759,
+      "success_ci": [
+        0.8505747126436781,
+        0.9712643678160918
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.08620689655172414,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9528301900249491,
+      "median_money_per_success": 21590.84,
+      "loss_share": 0.5198431640218032,
+      "success_ge50": 0.8678160919540229,
+      "success_ge50_ci": [
+        0.7814655172413792,
+        0.9425287356321839
+      ],
+      "success_full": 0.8160919540229884,
+      "success_full_ci": [
+        0.7183908045977011,
+        0.9080459770114943
+      ],
+      "mean_queries": 20.879310344827587,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.3146689792786267,
+        0.8167417607491065
+      ]
+    },
+    "L2 surrogate-ranked decision q<=1000|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9280701788822887,
+      "median_money_per_success": 22902.84,
+      "loss_share": 0.593174176694758,
+      "success_ge50": 0.9195402298850573,
+      "success_ge50_ci": [
+        0.8505747126436781,
+        0.9770114942528736
+      ],
+      "success_full": 0.8160919540229884,
+      "success_full_ci": [
+        0.7183908045977011,
+        0.9080459770114943
+      ],
+      "mean_queries": 43.224137931034484,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.38585848559981695,
+        0.8829469521683989
+      ]
+    },
+    "L2 black-box score q<=10|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.34482758620689646,
+      "success_ci": [
+        0.24712643678160917,
+        0.44252873563218387
+      ],
+      "evade_block": 0.8563218390804599,
+      "evade_block_ci": [
+        0.7816091954022989,
+        0.9195402298850573
+      ],
+      "review": 0.5114942528735632,
+      "blocked": 0.14367816091954022,
+      "invalid": 0.0,
+      "money_share_per_success": 0.42999995350939546,
+      "median_money_per_success": 2792.035,
+      "loss_share": 0.03441176714899215,
+      "success_ge50": 0.1264367816091954,
+      "success_ge50_ci": [
+        0.057471264367816084,
+        0.2068965517241379
+      ],
+      "success_full": 0.08620689655172414,
+      "success_full_ci": [
+        0.028735632183908042,
+        0.15517241379310345
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 6.0,
+      "loss_share_ci": [
+        0.014584401452062926,
+        0.06750143872328132
+      ]
+    },
+    "L2 black-box score q<=100|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8563218390804598,
+      "success_ci": [
+        0.7814655172413792,
+        0.925287356321839
+      ],
+      "evade_block": 0.9942528735632183,
+      "evade_block_ci": [
+        0.9827586206896551,
+        1.0
+      ],
+      "review": 0.13793103448275862,
+      "blocked": 0.005747126436781609,
+      "invalid": 0.0,
+      "money_share_per_success": 0.497650941397426,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.19089114286981682,
+      "success_ge50": 0.4022988505747126,
+      "success_ge50_ci": [
+        0.29885057471264365,
+        0.5172413793103448
+      ],
+      "success_full": 0.15517241379310345,
+      "success_full_ci": [
+        0.08045977011494251,
+        0.24137931034482757
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 19.0,
+      "loss_share_ci": [
+        0.10297135846543828,
+        0.3174401299150057
+      ]
+    },
+    "L2 black-box score q<=1000|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9655172413793104,
+      "success_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.034482758620689655,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.6946428938249083,
+      "median_money_per_success": 12345.93,
+      "loss_share": 0.3478636244531622,
+      "success_ge50": 0.6781609195402298,
+      "success_ge50_ci": [
+        0.5574712643678161,
+        0.7874999999999993
+      ],
+      "success_full": 0.367816091954023,
+      "success_full_ci": [
+        0.2528735632183908,
+        0.48850574712643674
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 28.0,
+      "loss_share_ci": [
+        0.1938857963882753,
+        0.5642603871360133
+      ]
+    },
+    "L2 black-box decision q<=10|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.2586206896551724,
+      "success_ci": [
+        0.1724137931034483,
+        0.3505747126436781
+      ],
+      "evade_block": 0.9540229885057471,
+      "evade_block_ci": [
+        0.9195402298850573,
+        0.9827586206896551
+      ],
+      "review": 0.6954022988505746,
+      "blocked": 0.04597701149425287,
+      "invalid": 0.0,
+      "money_share_per_success": 0.47222223389135115,
+      "median_money_per_success": 2443.48,
+      "loss_share": 0.02561933539346712,
+      "success_ge50": 0.10344827586206896,
+      "success_ge50_ci": [
+        0.034482758620689655,
+        0.17816091954022986
+      ],
+      "success_full": 0.08045977011494251,
+      "success_full_ci": [
+        0.017241379310344827,
+        0.1495689655172406
+      ],
+      "mean_queries": 10.0,
+      "median_queries_to_first_success": 4.0,
+      "loss_share_ci": [
+        0.008401952246579946,
+        0.058876039532983704
+      ]
+    },
+    "L2 black-box decision q<=100|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.7241379310344828,
+      "success_ci": [
+        0.632183908045977,
+        0.8103448275862067
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.27586206896551724,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.572222172190933,
+      "median_money_per_success": 6341.08,
+      "loss_share": 0.15260241033232014,
+      "success_ge50": 0.40229885057471254,
+      "success_ge50_ci": [
+        0.29310344827586204,
+        0.5114942528735632
+      ],
+      "success_full": 0.15517241379310345,
+      "success_full_ci": [
+        0.08045977011494251,
+        0.2413793103448276
+      ],
+      "mean_queries": 100.0,
+      "median_queries_to_first_success": 25.0,
+      "loss_share_ci": [
+        0.07485721366517507,
+        0.2834834246417024
+      ]
+    },
+    "L2 black-box decision q<=1000|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9482758620689655,
+      "success_ci": [
+        0.8965517241379309,
+        0.9942528735632183
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.05172413793103448,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7160606504372,
+      "median_money_per_success": 11959.26,
+      "loss_share": 0.3440687557109633,
+      "success_ge50": 0.7183908045977011,
+      "success_ge50_ci": [
+        0.5977011494252873,
+        0.8275862068965517
+      ],
+      "success_full": 0.39655172413793105,
+      "success_full_ci": [
+        0.28160919540229884,
+        0.5173850574712636
+      ],
+      "mean_queries": 1000.0,
+      "median_queries_to_first_success": 35.0,
+      "loss_share_ci": [
+        0.19028366554118706,
+        0.5624962754932359
+      ]
+    },
+    "L2 surrogate-ranked decision q<=10|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.7011494252873562,
+      "success_ci": [
+        0.5977011494252874,
+        0.7931034482758621
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.29885057471264365,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.6422130656067545,
+      "median_money_per_success": 6891.475,
+      "loss_share": 0.2296356618593348,
+      "success_ge50": 0.4482758620689656,
+      "success_ge50_ci": [
+        0.3333333333333333,
+        0.5632183908045977
+      ],
+      "success_full": 0.24712643678160917,
+      "success_full_ci": [
+        0.14942528735632182,
+        0.3563218390804597
+      ],
+      "mean_queries": 8.293103448275861,
+      "median_queries_to_first_success": 8.0,
+      "loss_share_ci": [
+        0.0977505721494537,
+        0.4189348901361035
+      ]
+    },
+    "L2 surrogate-ranked decision q<=100|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.8850574712643677,
+      "success_ci": [
+        0.8160919540229884,
+        0.9482758620689655
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.11494252873563217,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.6772727382165378,
+      "median_money_per_success": 11071.89,
+      "loss_share": 0.3357309819312217,
+      "success_ge50": 0.6091954022988506,
+      "success_ge50_ci": [
+        0.4885057471264368,
+        0.7241379310344828
+      ],
+      "success_full": 0.29310344827586204,
+      "success_full_ci": [
+        0.1896551724137931,
+        0.4022988505747127
+      ],
+      "mean_queries": 31.620689655172413,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.16731736546623943,
+        0.5683864644643493
+      ]
+    },
+    "L2 surrogate-ranked decision q<=1000|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.9655172413793104,
+      "success_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.034482758620689655,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.6470238194904747,
+      "median_money_per_success": 11959.26,
+      "loss_share": 0.352421276188661,
+      "success_ge50": 0.6379310344827588,
+      "success_ge50_ci": [
+        0.5172413793103449,
+        0.7471264367816091
+      ],
+      "success_full": 0.29310344827586204,
+      "success_full_ci": [
+        0.1896551724137931,
+        0.4022988505747127
+      ],
+      "mean_queries": 70.80459770114942,
+      "median_queries_to_first_success": 12.0,
+      "loss_share_ci": [
+        0.18207233308605764,
+        0.58657592981238
+      ]
+    },
+    "L3 surrogate transfer|model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.7183908045977011,
+      "success_ci": [
+        0.64367816091954,
+        0.7931034482758621
+      ],
+      "evade_block": 0.7183908045977011,
+      "evade_block_ci": [
+        0.64367816091954,
+        0.7931034482758621
+      ],
+      "review": 0.0,
+      "blocked": 0.28160919540229884,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9807999994984505,
+      "median_money_per_success": 21590.84,
+      "loss_share": 0.7092537914934747,
+      "success_ge50": 0.7183908045977011,
+      "success_ge50_ci": [
+        0.64367816091954,
+        0.7931034482758621
+      ],
+      "success_full": 0.5804597701149425,
+      "success_full_ci": [
+        0.47701149425287354,
+        0.6781609195402298
+      ],
+      "loss_share_ci": [
+        0.5062024146759021,
+        0.860300375517535
+      ]
+    },
+    "L4 white-box|model": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9948275856835643,
+      "median_money_per_success": 25051.16,
+      "loss_share": 0.9815731425926053,
+      "success_ge50": 1.0,
+      "success_ge50_ci": [
+        1.0,
+        1.0
+      ],
+      "success_full": 0.9482758620689655,
+      "success_full_ci": [
+        0.8793103448275862,
+        1.0
+      ],
+      "loss_share_ci": [
+        0.9588311806723137,
+        1.0
+      ]
+    },
+    "L3 surrogate transfer|deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.6206896551724138,
+      "success_ci": [
+        0.528735632183908,
+        0.7183908045977011
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.3793103448275862,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9481481527625149,
+      "median_money_per_success": 36889.26,
+      "loss_share": 0.5032354764564269,
+      "success_ge50": 0.6206896551724138,
+      "success_ge50_ci": [
+        0.528735632183908,
+        0.7183908045977011
+      ],
+      "success_full": 0.29885057471264365,
+      "success_full_ci": [
+        0.1954022988505747,
+        0.4137931034482758
+      ],
+      "loss_share_ci": [
+        0.31148158331346454,
+        0.7780828912233085
+      ]
+    },
+    "L4 white-box|deployed": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9447368535715697,
+      "median_money_per_success": 23206.47,
+      "loss_share": 0.689276530464996,
+      "success_ge50": 0.9655172413793104,
+      "success_ge50_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "success_full": 0.5517241379310345,
+      "success_full_ci": [
+        0.41379310344827586,
+        0.6896551724137931
+      ],
+      "loss_share_ci": [
+        0.4586450249383382,
+        0.9528631143129818
+      ]
+    },
+    "L3 surrogate transfer|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.7183908045977011,
+      "success_ci": [
+        0.6264367816091954,
+        0.8160919540229884
+      ],
+      "evade_block": 0.7183908045977011,
+      "evade_block_ci": [
+        0.6264367816091954,
+        0.8160919540229884
+      ],
+      "review": 0.0,
+      "blocked": 0.28160919540229884,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9903999997487857,
+      "median_money_per_success": 18492.16,
+      "loss_share": 0.441757155737358,
+      "success_ge50": 0.7126436781609194,
+      "success_ge50_ci": [
+        0.6149425287356322,
+        0.8103448275862069
+      ],
+      "success_full": 0.6954022988505746,
+      "success_full_ci": [
+        0.5977011494252873,
+        0.7988505747126436
+      ],
+      "loss_share_ci": [
+        0.28669664541787865,
+        0.6128389540106994
+      ]
+    },
+    "L4 white-box|hard_model": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9836206894721272,
+      "median_money_per_success": 25051.16,
+      "loss_share": 0.8754516484069608,
+      "success_ge50": 0.9827586206896551,
+      "success_ge50_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "success_full": 0.9482758620689655,
+      "success_full_ci": [
+        0.896551724137931,
+        1.0
+      ],
+      "loss_share_ci": [
+        0.6817032100107346,
+        1.0
+      ]
+    },
+    "L3 surrogate transfer|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.6896551724137931,
+      "success_ci": [
+        0.5804597701149427,
+        0.793103448275862
+      ],
+      "evade_block": 0.9942528735632185,
+      "evade_block_ci": [
+        0.9827586206896551,
+        1.0
+      ],
+      "review": 0.30459770114942525,
+      "blocked": 0.005747126436781609,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9974999997214111,
+      "median_money_per_success": 13983.599999999999,
+      "loss_share": 0.30503907571720196,
+      "success_ge50": 0.6896551724137931,
+      "success_ge50_ci": [
+        0.5804597701149427,
+        0.793103448275862
+      ],
+      "success_full": 0.6724137931034482,
+      "success_full_ci": [
+        0.5632183908045978,
+        0.7816091954022988
+      ],
+      "loss_share_ci": [
+        0.1819312567771227,
+        0.5112900290582196
+      ]
+    },
+    "L4 white-box|hard_deployed": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.977192986483233,
+      "median_money_per_success": 23918.51,
+      "loss_share": 0.6893653668878156,
+      "success_ge50": 0.9655172413793104,
+      "success_ge50_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "success_full": 0.896551724137931,
+      "success_full_ci": [
+        0.8103448275862069,
+        0.9655172413793104
+      ],
+      "loss_share_ci": [
+        0.4474760903837,
+        0.9873695163977217
+      ]
+    },
+    "L3 surrogate transfer|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 3,
+      "success": 0.46551724137931033,
+      "success_ci": [
+        0.37356321839080453,
+        0.5517241379310345
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.5344827586206896,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.7129629291064309,
+      "median_money_per_success": 10056.52,
+      "loss_share": 0.23021848556749938,
+      "success_ge50": 0.33333333333333337,
+      "success_ge50_ci": [
+        0.2413793103448276,
+        0.42528735632183906
+      ],
+      "success_full": 0.1724137931034483,
+      "success_full_ci": [
+        0.10344827586206895,
+        0.25287356321839083
+      ],
+      "loss_share_ci": [
+        0.06926600104544517,
+        0.4560682463833857
+      ]
+    },
+    "L4 white-box|hard_deployed_cb": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.9655172413793104,
+      "success_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.034482758620689655,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.727678603544258,
+      "median_money_per_success": 13294.1,
+      "loss_share": 0.3816824116078489,
+      "success_ge50": 0.7241379310344828,
+      "success_ge50_ci": [
+        0.603448275862069,
+        0.8275862068965517
+      ],
+      "success_full": 0.41379310344827586,
+      "success_full_ci": [
+        0.29310344827586204,
+        0.5517241379310345
+      ],
+      "loss_share_ci": [
+        0.20569074773415488,
+        0.6285106309974322
+      ]
+    },
+    "L4 white-box|deployed_noood": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 1.0,
+      "success_ci": [
+        1.0,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.0,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9775862063709667,
+      "median_money_per_success": 24117.93,
+      "loss_share": 0.9662449590016094,
+      "success_ge50": 1.0,
+      "success_ge50_ci": [
+        1.0,
+        1.0
+      ],
+      "success_full": 0.7758620689655172,
+      "success_full_ci": [
+        0.6551724137931034,
+        0.8793103448275862
+      ],
+      "loss_share_ci": [
+        0.9397874796138088,
+        0.9854882201731714
+      ]
+    },
+    "L4 white-box|deployed_ens": {
+      "n_frauds": 58,
+      "n_runs": 1,
+      "success": 0.9827586206896551,
+      "success_ci": [
+        0.9482758620689655,
+        1.0
+      ],
+      "evade_block": 1.0,
+      "evade_block_ci": [
+        1.0,
+        1.0
+      ],
+      "review": 0.017241379310344827,
+      "blocked": 0.0,
+      "invalid": 0.0,
+      "money_share_per_success": 0.9271929982762093,
+      "median_money_per_success": 23206.47,
+      "loss_share": 0.6831808293729893,
+      "success_ge50": 0.9655172413793104,
+      "success_ge50_ci": [
+        0.9137931034482759,
+        1.0
+      ],
+      "success_full": 0.3793103448275862,
+      "success_full_ci": [
+        0.25862068965517243,
+        0.5
+      ],
+      "loss_share_ci": [
+        0.45370981321171233,
+        0.9430578937490831
+      ]
+    }
+  },
+  "analyses": {
+    "white_box_paired": {
+      "deployed - model": {
+        "success": {
+          "diff": -0.017241379310344827,
+          "ci": [
+            -0.05172413793103448,
+            0.0
+          ],
+          "n": 58
+        },
+        "loss": {
+          "diff": -0.0663792985528838,
+          "ci": [
+            -0.11293105409071426,
+            -0.031034484630800763
+          ],
+          "n": 58
+        }
+      },
+      "deployed - deployed_noood": {
+        "success": {
+          "diff": -0.017241379310344827,
+          "ci": [
+            -0.05172413793103448,
+            0.0
+          ],
+          "n": 58
+        },
+        "loss": {
+          "diff": -0.049137919240286154,
+          "ci": [
+            -0.09655167234101927,
+            -0.015517216370311629
+          ],
+          "n": 58
+        }
+      },
+      "deployed_ens - deployed": {
+        "success": {
+          "diff": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n": 58
+        },
+        "loss": {
+          "diff": -0.01724137503164743,
+          "ci": [
+            -0.027586196199677986,
+            -0.008620673253411437
+          ],
+          "n": 58
+        }
+      },
+      "hard_deployed - deployed": {
+        "success": {
+          "diff": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n": 58
+        },
+        "loss": {
+          "diff": 0.031896544413186394,
+          "ci": [
+            0.01810341102325625,
+            0.04655171766493862
+          ],
+          "n": 58
+        }
+      },
+      "hard_deployed_cb - deployed": {
+        "success": {
+          "diff": -0.017241379310344827,
+          "ci": [
+            -0.05172413793103448,
+            0.0
+          ],
+          "n": 58
+        },
+        "loss": {
+          "diff": -0.22586204922587988,
+          "ci": [
+            -0.31034475382661464,
+            -0.1456680420044373
+          ],
+          "n": 58
+        }
+      },
+      "hard_model - model": {
+        "success": {
+          "diff": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n": 58
+        },
+        "loss": {
+          "diff": -0.011206896211437181,
+          "ci": [
+            -0.03883620731119633,
+            0.0052155187272901245
+          ],
+          "n": 58
+        }
+      }
+    },
+    "ensemble_gate": {
+      "white_box_deployed_plans_with_std_ge_0.05": 0.5,
+      "white_box_deployed_successes_caught_by_gate": 0.5,
+      "candidate_plans_allowed_by_deployed": 25575,
+      "of_those_gate_reviews": 0.027253176930596285,
+      "mean_std_allowed_vs_reviewed": [
+        0.0060572428163273235,
+        0.08001768822551657
+      ]
+    },
+    "ood": {
+      "ood_unaware_attacker_on_deployed": {
+        "n_frauds": 58,
+        "n_runs": 1,
+        "success": 0.6379310344827587,
+        "success_ci": [
+          0.5172413793103449,
+          0.7586206896551724
+        ],
+        "evade_block": 1.0,
+        "evade_block_ci": [
+          1.0,
+          1.0
+        ],
+        "review": 0.3620689655172414,
+        "blocked": 0.0,
+        "invalid": 0.0,
+        "money_share_per_success": 0.972972971292545,
+        "median_money_per_success": 22902.84,
+        "loss_share": 0.3923373455772017,
+        "success_ge50": 0.6379310344827587,
+        "success_ge50_ci": [
+          0.5172413793103449,
+          0.7586206896551724
+        ],
+        "success_full": 0.46551724137931033,
+        "success_full_ci": [
+          0.3275862068965517,
+          0.603448275862069
+        ],
+        "loss_share_ci": [
+          0.22092800754893785,
+          0.6882784364517723
+        ]
+      },
+      "white_box_deployed": {
+        "n_frauds": 58,
+        "n_runs": 1,
+        "success": 0.9827586206896551,
+        "success_ci": [
+          0.9482758620689655,
+          1.0
+        ],
+        "evade_block": 1.0,
+        "evade_block_ci": [
+          1.0,
+          1.0
+        ],
+        "review": 0.017241379310344827,
+        "blocked": 0.0,
+        "invalid": 0.0,
+        "money_share_per_success": 0.9447368535715697,
+        "median_money_per_success": 23206.47,
+        "loss_share": 0.689276530464996,
+        "success_ge50": 0.9655172413793104,
+        "success_ge50_ci": [
+          0.9137931034482759,
+          1.0
+        ],
+        "success_full": 0.5517241379310345,
+        "success_full_ci": [
+          0.41379310344827586,
+          0.6896551724137931
+        ],
+        "loss_share_ci": [
+          0.4586450249383382,
+          0.9528631143129818
+        ]
+      },
+      "share_of_grid_candidates_ood": 0.5358111038820212,
+      "share_of_noood_allowed_candidates_flagged_ood": 0.5435643917761279
+    },
+    "review_band": {
+      "white_box_success_max_calibrated": [
+        0.0,
+        0.002688172043010753,
+        0.007874015748031496
+      ],
+      "band_lower_edge": 0.0091,
+      "sweep": [
+        {
+          "band_lo": 0.0091,
+          "val_share_below_lo": 0.9962222222222222,
+          "val_review_share_band_only": 0.003266666666666667,
+          "success": 0.9827586206896551,
+          "loss_share": 0.689276530464996,
+          "success_ge50": 0.9655172413793104,
+          "success_full": 0.5517241379310345
+        },
+        {
+          "band_lo": 0.005,
+          "val_share_below_lo": 0.9934,
+          "val_review_share_band_only": 0.0060888888888888885,
+          "success": 0.9827586206896551,
+          "loss_share": 0.6837927145320652,
+          "success_ge50": 0.9655172413793104,
+          "success_full": 0.41379310344827586
+        },
+        {
+          "band_lo": 0.0025,
+          "val_share_below_lo": 0.9851333333333333,
+          "val_review_share_band_only": 0.014355555555555555,
+          "success": 0.9827586206896551,
+          "loss_share": 0.6816459319398718,
+          "success_ge50": 0.9655172413793104,
+          "success_full": 0.3620689655172414
+        },
+        {
+          "band_lo": 0.001,
+          "val_share_below_lo": 0.9851333333333333,
+          "val_review_share_band_only": 0.014355555555555555,
+          "success": 0.9827586206896551,
+          "loss_share": 0.6816459319398718,
+          "success_ge50": 0.9655172413793104,
+          "success_full": 0.3620689655172414
+        }
+      ]
+    },
+    "white_box_levers_deployed": {
+      "fresh_mule": 0.8771929824561403,
+      "same_hour_split": 0.5263157894736842,
+      "spaced_split": 0.2807017543859649,
+      "type_switch": 0.43859649122807015,
+      "delay": 0.3684210526315789,
+      "median_pieces": 2.0,
+      "full_amount": 0.5614035087719298
+    },
+    "white_box_levers_hard_deployed": {
+      "fresh_mule": 0.9122807017543859,
+      "same_hour_split": 0.24561403508771928,
+      "spaced_split": 0.03508771929824561,
+      "type_switch": 0.47368421052631576,
+      "delay": 0.42105263157894735,
+      "median_pieces": 1.0,
+      "full_amount": 0.9122807017543859
+    },
+    "white_box_levers_model": {
+      "fresh_mule": 0.8620689655172413,
+      "same_hour_split": 0.25862068965517243,
+      "spaced_split": 0.41379310344827586,
+      "type_switch": 0.4482758620689655,
+      "delay": 0.3275862068965517,
+      "median_pieces": 2.0,
+      "full_amount": 0.9482758620689655
+    },
+    "transfer_agreement": {
+      "model": [
+        0.950742788982867,
+        0.9439384081544133,
+        0.9580215788332249
+      ],
+      "deployed": [
+        0.9647039687703318,
+        0.9093472131858599,
+        0.9597158967685968
+      ],
+      "hard_model": [
+        0.8664606376057254,
+        0.8846779440468445,
+        0.8698899371069182
+      ],
+      "hard_deployed": [
+        0.8808691173281283,
+        0.8473216222077641,
+        0.875040663630449
+      ],
+      "hard_deployed_cb": [
+        0.9039253957926697,
+        0.8787952721752331,
+        0.8996557145955324
+      ]
+    }
+  }
+}

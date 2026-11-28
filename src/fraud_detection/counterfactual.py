@@ -37,7 +37,8 @@ the original transaction (a destination whose balance did not move still does no
 follows the new amount), because the sender does not write the recipient's books (audit AUD-15); and the
 transaction can only be delayed, by up to a day. The default (`realistic=False`) is the published search, in which
 an amount edit also re-books a frozen customer destination as old + amount and amounts up to twice the original are
-allowed, i.e. it grants both of those capabilities implicitly.
+allowed, i.e. it grants both of those capabilities implicitly. In both modes the amount grid starts above zero: it
+used to start at zero, and a quarter of the published flips of detected frauds were transfers of nothing.
 """
 
 import argparse
@@ -68,8 +69,9 @@ def _grid(rows: pd.DataFrame, field: str, n: int, realistic: bool = False) -> np
         out = rows["type"].isin(OUTGOING).to_numpy()
         hi = np.where(out, bal, np.maximum(2 * rows["amount"].to_numpy(), 100.0))
         lo = hi / n
-    elif field == "amount":
-        lo, hi = np.zeros(len(rows)), np.maximum(2 * rows["amount"].to_numpy(), 100.0)
+    elif field == "amount":  # starts above zero: "send nothing" is not a transaction, let alone a counterfactual
+        hi = np.maximum(2 * rows["amount"].to_numpy(), 100.0)
+        lo = hi / n
     elif field == "newbalanceDest":
         lo, hi = np.zeros(len(rows)), rows["oldbalanceDest"].to_numpy() + 2 * rows["amount"].to_numpy()
     elif field == "step":

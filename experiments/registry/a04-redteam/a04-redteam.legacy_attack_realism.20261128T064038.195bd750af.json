@@ -1,0 +1,94 @@
+{
+  "experiment_id": "a04-redteam.legacy_attack_realism.20261128T064038.195bd750af",
+  "study": "a04-redteam",
+  "name": "legacy_attack_realism",
+  "timestamp": "2026-11-28T06:40:38+00:00",
+  "git": {
+    "commit": "879b5e79cf42907831544a4ae924b0db25beb180",
+    "branch": "sprint/a04-redteam",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (published); attacks on the 58 test frauds",
+  "seeds": [
+    42,
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "script": "scripts/sprint/a04-redteam/e1_realism.py",
+    "capability": "realistic"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "adversarial.ATTACKS (published, fixed, repaired)",
+  "defense": "model / deployed / hardened",
+  "metrics": {
+    "partial_drain.invalid_share_published": 0.1896551724137931,
+    "partial_drain.model_caught_published_seed42": 0.8620689655172413,
+    "partial_drain.model_caught_realistic_mean5": 0.8862068965517242,
+    "partial_drain.deployed_allowed_realistic_mean5": 0.05862068965517242,
+    "partial_drain.hardened_model_caught_realistic_mean5": 0.8586206896551725,
+    "consistent_dest.invalid_share_published": 0.8103448275862069,
+    "consistent_dest.model_caught_published_seed42": 0.7758620689655172,
+    "consistent_dest.model_caught_realistic_mean5": 0.913793103448276,
+    "consistent_dest.deployed_allowed_realistic_mean5": 0.051724137931034475,
+    "consistent_dest.hardened_model_caught_realistic_mean5": 0.8620689655172413,
+    "small_amounts.invalid_share_published": 0.13793103448275862,
+    "small_amounts.model_caught_published_seed42": 0.22413793103448276,
+    "small_amounts.model_caught_realistic_mean5": 0.23103448275862068,
+    "small_amounts.deployed_allowed_realistic_mean5": 0.7068965517241379,
+    "small_amounts.hardened_model_caught_realistic_mean5": 0.689655172413793,
+    "split_transaction.invalid_share_published": 1.0,
+    "split_transaction.model_caught_published_seed42": 0.603448275862069,
+    "split_transaction.model_caught_realistic_mean5": 0.7137931034482758,
+    "split_transaction.deployed_allowed_realistic_mean5": 0.024137931034482696,
+    "split_transaction.hardened_model_caught_realistic_mean5": 0.8344827586206897,
+    "combined.invalid_share_published": 0.8103448275862069,
+    "combined.model_caught_published_seed42": 0.5517241379310345,
+    "combined.model_caught_realistic_mean5": 0.8862068965517242,
+    "combined.deployed_allowed_realistic_mean5": 0.05862068965517242,
+    "combined.hardened_model_caught_realistic_mean5": 0.8586206896551725
+  },
+  "ci": {
+    "partial_drain.model_caught_realistic_range5": [
+      0.8620689655172413,
+      0.9137931034482759
+    ],
+    "consistent_dest.model_caught_realistic_range5": [
+      0.9137931034482759,
+      0.9137931034482759
+    ],
+    "small_amounts.model_caught_realistic_range5": [
+      0.1896551724137931,
+      0.25862068965517243
+    ],
+    "split_transaction.model_caught_realistic_range5": [
+      0.6896551724137931,
+      0.7241379310344828
+    ],
+    "combined.model_caught_realistic_range5": [
+      0.8620689655172413,
+      0.9137931034482759
+    ]
+  },
+  "runtime_s": 86.3,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e1_realism.json",
+      "sha256": "75324f231c7a79cb171b323f1c1e378db8879f87dc6e7ac153b4a0bd31ac6802"
+    }
+  ],
+  "notes": "caught = share of attacked frauds not auto-allowed; published = attack code at the audit commit"
+}

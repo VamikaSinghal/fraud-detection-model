@@ -274,6 +274,27 @@ def test_published_counterfactual_amount_edit_rebooks_a_frozen_destination(world
     assert np.isclose(real["newbalanceDest"].iloc[0], fr["oldbalanceDest"].iloc[0])
 
 
+def test_counterfactual_amount_grid_never_sends_nothing(world):
+    """Regression: the published amount grid started at zero, so 12 of the 53 published flips of detected test
+    frauds (and 21 of the full-stack flips) were 'transfers' of nothing."""
+    full, _ = world
+    rows = _frauds(full, 5)
+    for realistic in (False, True):
+        assert (counterfactual._grid(rows, "amount", 24, realistic) > 0).all()
+
+
+def test_a_template_outside_the_ledger_is_not_subtracted(world):
+    """Regression: realizing a plan from a row that is not in the ledger (a flood account's template) subtracted that
+    row from every later piece's history, so the k-th transfer of the day looked like the (k-1)-th."""
+    _, ledger = world
+    row = pd.Series({"step": 100, "type": "TRANSFER", "amount": 50.0, "nameOrig": "Cnotinledger",
+                     "oldbalanceOrg": 1_000.0, "newbalanceOrig": 950.0, "nameDest": "Cnotinledgersink",
+                     "oldbalanceDest": 0.0, "newbalanceDest": 50.0})
+    t = aa.with_history(aa.realize(row, [aa.Plan(pieces=5, spacing=1, dest="fresh")], exclude_original=False), ledger)
+    assert (t["orig_prior_txns_24h"].to_numpy() == np.arange(5)).all()
+    assert (t["orig_prior_txns"].to_numpy() == np.arange(5)).all()
+
+
 # ----------------------------------------------------------------------------------------------- open issues elsewhere
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="SPRINT-a04-redteam: monitor.build_reference drops every feature with fewer than three "

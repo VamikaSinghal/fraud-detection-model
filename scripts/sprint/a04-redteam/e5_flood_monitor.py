@@ -41,7 +41,8 @@ def flood_account(seed: int, step: int, n: int, amounts: np.ndarray, balance: fl
     row = pd.Series({"step": step, "type": "TRANSFER", "amount": total, "nameOrig": f"Cflood{seed}",
                      "oldbalanceOrg": max(balance, total), "newbalanceOrig": max(balance, total) - total,
                      "nameDest": f"Cfloodsink{seed}", "oldbalanceDest": 0.0, "newbalanceDest": total})
-    t = aa.realize(row, [aa.Plan(pieces=n, spacing=1, dest="fresh")], fraud_id=seed, tag=f"F{seed}")
+    t = aa.realize(row, [aa.Plan(pieces=n, spacing=1, dest="fresh")], fraud_id=seed, tag=f"F{seed}",
+                   exclude_original=False)  # the template is not a ledger transaction: nothing to remove
     t["amount"] = np.round(amounts, 2)  # unequal amounts: rebuild the chain and the consistent destination books
     t["oldbalanceOrg"] = row["oldbalanceOrg"] - np.r_[0, np.cumsum(t["amount"].to_numpy())[:-1]]
     t["newbalanceOrig"] = t["oldbalanceOrg"] - t["amount"]

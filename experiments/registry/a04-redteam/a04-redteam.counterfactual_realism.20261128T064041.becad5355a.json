@@ -1,0 +1,98 @@
+{
+  "experiment_id": "a04-redteam.counterfactual_realism.20261128T064041.becad5355a",
+  "study": "a04-redteam",
+  "name": "counterfactual_realism",
+  "timestamp": "2026-11-28T06:40:41+00:00",
+  "git": {
+    "commit": "879b5e79cf42907831544a4ae924b0db25beb180",
+    "branch": "sprint/a04-redteam",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (published); attacks on the 58 test frauds",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "script": "scripts/sprint/a04-redteam/e1_realism.py",
+    "max_steps": 3,
+    "grid": 24,
+    "n_detected": 53
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "counterfactual.search",
+  "defense": "model / full stack",
+  "metrics": {
+    "published/model.flip_rate": 1.0,
+    "published/model.fragile_share": 0.49056603773584906,
+    "published/model.median_distance": 0.1033954632551348,
+    "published/model.flips_invalid_share": 1.0,
+    "published/model.fragile_and_valid_share": 0.0,
+    "realistic/model.flip_rate": 1.0,
+    "realistic/model.fragile_share": 0.018867924528301886,
+    "realistic/model.median_distance": 0.5416131457829826,
+    "realistic/model.flips_invalid_share": 0.0,
+    "realistic/model.fragile_and_valid_share": 0.018867924528301886,
+    "published/full_stack.flip_rate": 0.9622641509433962,
+    "published/full_stack.fragile_share": 0.33962264150943394,
+    "published/full_stack.median_distance": 0.999435888757263,
+    "published/full_stack.flips_invalid_share": 0.9411764705882353,
+    "published/full_stack.fragile_and_valid_share": 0.0,
+    "realistic/full_stack.flip_rate": 0.9622641509433962,
+    "realistic/full_stack.fragile_share": 0.018867924528301886,
+    "realistic/full_stack.median_distance": 0.5416443926774088,
+    "realistic/full_stack.flips_invalid_share": 0.0,
+    "realistic/full_stack.fragile_and_valid_share": 0.018867924528301886
+  },
+  "ci": {
+    "published/model.fragile_share": [
+      0.3584905660377358,
+      0.6226415094339622
+    ],
+    "published/model.fragile_and_valid_share": [
+      0.0,
+      0.0
+    ],
+    "realistic/model.fragile_share": [
+      0.0,
+      0.05660377358490566
+    ],
+    "realistic/model.fragile_and_valid_share": [
+      0.0,
+      0.05660377358490566
+    ],
+    "published/full_stack.fragile_share": [
+      0.20754716981132076,
+      0.4716981132075472
+    ],
+    "published/full_stack.fragile_and_valid_share": [
+      0.0,
+      0.0
+    ],
+    "realistic/full_stack.fragile_share": [
+      0.0,
+      0.05660377358490566
+    ],
+    "realistic/full_stack.fragile_and_valid_share": [
+      0.0,
+      0.05660377358490566
+    ]
+  },
+  "runtime_s": 95.2,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e2_counterfactual.json",
+      "sha256": "e5f621de13efe41dfa8c006393665a06e81b254610051f40d26d845a64b47155"
+    }
+  ],
+  "notes": ""
+}

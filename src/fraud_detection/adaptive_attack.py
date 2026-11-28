@@ -271,12 +271,17 @@ def scripted_plan(name: str, fraud: pd.Series, rng: np.random.Generator) -> Plan
     raise ValueError(f"unknown script {name!r}")
 
 
-def realize(fraud: pd.Series, plans: list[Plan], fraud_id: int = 0, tag: str = "") -> pd.DataFrame:
+def realize(fraud: pd.Series, plans: list[Plan], fraud_id: int = 0, tag: str = "",
+            exclude_original: bool = True) -> pd.DataFrame:
     """The transactions each plan makes the bank record, without history columns (see `with_history`).
 
     Pieces are equal to the cent (the last takes the remainder); each starts from the balance the previous left; the
     destination is booked by the bank's rule for this transaction (`booking_mode` of the original), replayed per
-    destination account, so a frozen mule stays frozen and a consistent one accumulates."""
+    destination account, so a frozen mule stays frozen and a consistent one accumulates.
+
+    `exclude_original` marks `fraud` as the ledger transaction the plan replaces, so the history leaves it out. Pass
+    False when `fraud` is only a template that is not in the ledger (a flood account's first transfer, say):
+    subtracting a transaction the ledger never held would undercount every later piece's history."""
     mode0 = booking_mode(fraud.to_frame().T)[0]
     A, B = float(fraud["amount"]), float(fraud["oldbalanceOrg"])
     B_c = int(round(B * 100))
@@ -336,8 +341,9 @@ def realize(fraud: pd.Series, plans: list[Plan], fraud_id: int = 0, tag: str = "
         cols["money"] += [total_c / 100] * k
     out = pd.DataFrame(cols)
     out["fraud"] = fraud_id
-    out["_x_step"], out["_x_orig"] = int(fraud["step"]), str(fraud["nameOrig"])
-    out["_x_dest"], out["_x_amount"] = str(fraud["nameDest"]), A
+    if exclude_original:
+        out["_x_step"], out["_x_orig"] = int(fraud["step"]), str(fraud["nameOrig"])
+        out["_x_dest"], out["_x_amount"] = str(fraud["nameDest"]), A
     return out
 
 

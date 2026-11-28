@@ -1,0 +1,32 @@
+{
+  "hardened_refit_band": [
+    0.0909,
+    0.9
+  ],
+  "seeds": {
+    "1001": {
+      "seconds": 155.4,
+      "attacker_val_pr_auc": 0.8620248394307222,
+      "attacker_threshold": 0.5859606610074387,
+      "attacker_ood_cutoff": 0.5281368598583919,
+      "agreement_with_target_decision_on_test_rows": 0.9950888888888889,
+      "agreement_on_test_frauds": 0.7413793103448276
+    },
+    "1002": {
+      "seconds": 404.9,
+      "attacker_val_pr_auc": 0.8731768604775663,
+      "attacker_threshold": 0.7240494113536067,
+      "attacker_ood_cutoff": 0.5233359602144568,
+      "agreement_with_target_decision_on_test_rows": 0.9959333333333333,
+      "agreement_on_test_frauds": 0.8103448275862069
+    },
+    "1003": {
+      "seconds": 217.6,
+      "attacker_val_pr_auc": 0.889318812432227,
+      "attacker_threshold": 0.29387591389765827,
+      "attacker_ood_cutoff": 0.5319418570582756,
+      "agreement_with_target_decision_on_test_rows": 0.9953333333333333,
+      "agreement_on_test_frauds": 0.7586206896551724
+    }
+  }
+}

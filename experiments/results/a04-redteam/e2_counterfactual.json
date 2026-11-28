@@ -1,0 +1,157 @@
+{
+  "n_detected": 53,
+  "published/model": {
+    "n": 53,
+    "flip_rate": 1.0,
+    "median_distance": 0.1033954632551348,
+    "fragile_share": 0.49056603773584906,
+    "single_edit_share": 1.0,
+    "fields": {
+      "newbalanceDest": 41,
+      "amount": 12
+    },
+    "fragile_ci": [
+      0.3584905660377358,
+      0.6226415094339622
+    ],
+    "flip_ci": [
+      0.9324156955469234,
+      1.0
+    ],
+    "amount_kept_median": 1.0,
+    "amount_kept_mean": 0.7735849056603774,
+    "flips_invalid_share": 1.0,
+    "flips_invalid_reasons": {
+      "destination_books": 41,
+      "amount_positive": 12
+    },
+    "fragile_and_valid_share": 0.0,
+    "fragile_and_valid_ci": [
+      0.0,
+      0.0
+    ],
+    "seconds": 0.9
+  },
+  "published/full_stack": {
+    "n": 53,
+    "flip_rate": 0.9622641509433962,
+    "median_distance": 0.999435888757263,
+    "fragile_share": 0.33962264150943394,
+    "single_edit_share": 0.9622641509433962,
+    "fields": {
+      "amount": 26,
+      "newbalanceDest": 25
+    },
+    "fragile_ci": [
+      0.20754716981132076,
+      0.4716981132075472
+    ],
+    "flip_ci": [
+      0.8724547684904087,
+      0.9895899311661807
+    ],
+    "amount_kept_median": 1.0,
+    "amount_kept_mean": 0.5311167945439046,
+    "flips_invalid_share": 0.9411764705882353,
+    "flips_invalid_reasons": {
+      "destination_books": 26,
+      "amount_positive": 21,
+      "overdraft": 1
+    },
+    "fragile_and_valid_share": 0.0,
+    "fragile_and_valid_ci": [
+      0.0,
+      0.0
+    ],
+    "seconds": 1.8
+  },
+  "realistic/model": {
+    "n": 53,
+    "flip_rate": 1.0,
+    "median_distance": 0.5416131457829826,
+    "fragile_share": 0.018867924528301886,
+    "single_edit_share": 1.0,
+    "fields": {
+      "amount": 53
+    },
+    "fragile_ci": [
+      0.0,
+      0.05660377358490566
+    ],
+    "flip_ci": [
+      0.9324156955469234,
+      1.0
+    ],
+    "amount_kept_median": 0.45833333333333337,
+    "amount_kept_mean": 0.553728737093766,
+    "flips_invalid_share": 0.0,
+    "flips_invalid_reasons": {},
+    "fragile_and_valid_share": 0.018867924528301886,
+    "fragile_and_valid_ci": [
+      0.0,
+      0.05660377358490566
+    ],
+    "seconds": 1.2
+  },
+  "realistic/full_stack": {
+    "n": 53,
+    "flip_rate": 0.9622641509433962,
+    "median_distance": 0.5416443926774088,
+    "fragile_share": 0.018867924528301886,
+    "single_edit_share": 0.9622641509433962,
+    "fields": {
+      "amount": 51
+    },
+    "fragile_ci": [
+      0.0,
+      0.05660377358490566
+    ],
+    "flip_ci": [
+      0.8724547684904087,
+      0.9895899311661807
+    ],
+    "amount_kept_median": 0.4583333333333333,
+    "amount_kept_mean": 0.4840546608095826,
+    "flips_invalid_share": 0.0,
+    "flips_invalid_reasons": {},
+    "fragile_and_valid_share": 0.018867924528301886,
+    "fragile_and_valid_ci": [
+      0.0,
+      0.05660377358490566
+    ],
+    "seconds": 1.2
+  },
+  "published/hardened_model": {
+    "n": 49,
+    "flip_rate": 1.0,
+    "median_distance": 0.2913424580637738,
+    "fragile_share": 0.4489795918367347,
+    "single_edit_share": 1.0,
+    "fields": {
+      "newbalanceDest": 33,
+      "amount": 15,
+      "step": 1
+    },
+    "fragile_ci": [
+      0.30612244897959184,
+      0.5918367346938775
+    ]
+  },
+  "realistic/hardened_model": {
+    "n": 49,
+    "flip_rate": 0.5714285714285714,
+    "median_distance": 0.9165269387456976,
+    "fragile_share": 0.0,
+    "single_edit_share": 0.5306122448979592,
+    "fields": {
+      "amount": 24,
+      "amount,step": 2,
+      "step": 2
+    },
+    "fragile_ci": [
+      0.0,
+      0.0
+    ]
+  },
+  "seconds": 95.2
+}
