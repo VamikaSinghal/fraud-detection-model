@@ -6,6 +6,33 @@
     "sha256": "217e2fbd62a0f501c05ece5560841bdba6f4d7a3d302383c662c4d9efb22a872",
     "url": "https://data.openml.org/datasets/0004/46793/dataset_46793.pq"
   },
+  "elliptic": {
+    "files": {
+      "elliptic_txs_classes.csv.zip": {
+        "bytes": 925698,
+        "sha256": "4ca957f0ceffd5dd164e255c7d5ad9ee69a6fa64ae1dd94d6f113e5ebf3b07ba",
+        "url": "https://data.pyg.org/datasets/elliptic/elliptic_txs_classes.csv.zip"
+      },
+      "elliptic_txs_edgelist.csv.zip": {
+        "bytes": 1690631,
+        "sha256": "a2f9f6b67a39da2d8cf87fe77b9db89571ba6d880e5dd5b5991dc45c80fa34ec",
+        "url": "https://data.pyg.org/datasets/elliptic/elliptic_txs_edgelist.csv.zip"
+      },
+      "elliptic_txs_features.csv.zip": {
+        "bytes": 150601883,
+        "sha256": "d33d62159e64b5e889f1a7ea880227c612775b58d409598855e0c4400fa52b3e",
+        "url": "https://data.pyg.org/datasets/elliptic/elliptic_txs_features.csv.zip"
+      }
+    },
+    "recorded": "2026-11-28"
+  },
+  "paysim_mirror": {
+    "bytes": 185380299,
+    "file": "paysim.zip",
+    "recorded": "2026-11-28",
+    "sha256": "75752bf75e5b064a7550399d802c77e10e873cb87831047b28371cf448979be4",
+    "url": "https://huggingface.co/datasets/LordNR/AMLGraphX-Paysim/resolve/9dc258656e186b03c4fad26ecb02c3ca9d19c337/paysim.zip"
+  },
   "ulb_creditcard": {
     "bytes": 73231184,
     "file": "dataset_1597.pq",
