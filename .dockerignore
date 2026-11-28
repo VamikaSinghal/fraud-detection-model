@@ -9,3 +9,19 @@ models/*
 .pytest_cache
 .ruff_cache
 __pycache__
+# keep credentials, request logs and other agents' worktrees out of the build context (docs/security_audit.md);
+# the Dockerfile copies only pyproject.toml, README.md, src/ and models/best.joblib
+.env
+.env.*
+**/kaggle.json
+**/*.pem
+**/*.key
+**/.netrc
+runs
+.claude
+site
+experiments
+benchmarks
+docs
+scripts
+.hypothesis

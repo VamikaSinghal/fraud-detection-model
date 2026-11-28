@@ -126,6 +126,18 @@ def record_phase(phase: str) -> list[Path]:
     return out
 
 
+def record_secrets() -> list[Path]:
+    sc = _load(RES / "secret_scan.json")
+    return [tracking.record(
+        "secret_scan", study=STUDY, dataset="repository", dataset_fingerprint=None, split="none", seeds=[],
+        config={"artifact": str(RES / "secret_scan.json")},
+        metrics={"self_test_planted": sc.get("self_test", {}).get("planted"),
+                 "self_test_detected": sc.get("self_test", {}).get("detected"),
+                 "commits_scanned": sc["history"]["commits_scanned"], "tree_files_scanned": sc["tree"]["files_scanned"],
+                 "high_signal_hits": len(sc["high_signal_hits"]), "generic_hits": len(sc["generic_hits_for_review"]),
+                 "gitignore_misses": sum(not v for v in sc["gitignore_covers"].values())})]
+
+
 def record_static() -> list[Path]:
     out = []
     fp = _load(RES / "fingerprint.json")
@@ -141,7 +153,9 @@ def record_static() -> list[Path]:
     out.append(tracking.record(
         "secret_scan", study=STUDY, dataset="repository", dataset_fingerprint=None, split="none", seeds=[],
         config={"artifact": str(RES / "secret_scan.json")},
-        metrics={"commits_scanned": sc["history"]["commits_scanned"], "tree_files_scanned": sc["tree"]["files_scanned"],
+        metrics={"self_test_planted": sc.get("self_test", {}).get("planted"),
+                 "self_test_detected": sc.get("self_test", {}).get("detected"),
+                 "commits_scanned": sc["history"]["commits_scanned"], "tree_files_scanned": sc["tree"]["files_scanned"],
                  "high_signal_hits": len(sc["high_signal_hits"]), "generic_hits": len(sc["generic_hits_for_review"]),
                  "gitignore_misses": sum(not v for v in sc["gitignore_covers"].values())}))
     li = _load(RES / "log_interleave.json")
@@ -157,9 +171,10 @@ def record_static() -> list[Path]:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--phase", choices=["before", "after", "static"], required=True)
+    p.add_argument("--phase", choices=["before", "after", "static", "secrets"], required=True)
     a = p.parse_args()
-    paths = record_static() if a.phase == "static" else record_phase(a.phase)
+    paths = (record_static() if a.phase == "static" else record_secrets() if a.phase == "secrets"
+             else record_phase(a.phase))
     for path in paths:
         print("recorded", path)
 

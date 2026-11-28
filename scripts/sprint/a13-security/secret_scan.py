@@ -101,6 +101,24 @@ def gitignore_coverage() -> dict:
     return out
 
 
+def self_test() -> dict:
+    """Plant six fake credentials (built at run time, never stored) and check the patterns find every one."""
+    planted = {
+        "anthropic_key": "ANTHROPIC_API_KEY=sk-ant-" + "a1" * 20,
+        "aws_access_key_id": "aws = 'AKIA" + "ABCDEFGHIJKLMNOP" + "'",
+        "github_token": "gh = 'ghp_" + "x" * 36 + "'",
+        "kaggle_json_key": '{"username": "u", "key": "' + "0123456789abcdef" * 2 + '"}',
+        "generic_password": "password = '" + "hunter2" * 2 + "'",
+        "private_key_block": "-----BEGIN OPENSSH " + "PRIVATE KEY-----",
+    }
+    found = {}
+    for name, line in planted.items():
+        hits, generic = [], []
+        scan_text(line, "self-test", hits, generic)
+        found[name] = name in {h["pattern"] for h in hits + generic}
+    return {"planted": len(planted), "detected": sum(found.values()), "by_pattern": found}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", default="experiments/results/a13-security/secret_scan.json")
@@ -108,11 +126,11 @@ def main():
     hits, generic = [], []
     hist = scan_history(hits, generic)
     tree = scan_tree(hits, generic)
-    res = {"history": hist, "tree": tree, "high_signal_hits": hits, "generic_hits_for_review": generic,
-           "gitignore_covers": gitignore_coverage()}
+    res = {"self_test": self_test(), "history": hist, "tree": tree, "high_signal_hits": hits,
+           "generic_hits_for_review": generic, "gitignore_covers": gitignore_coverage()}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res, indent=2))
-    print(json.dumps({"history": hist, "tree": tree, "high_signal_hits": len(hits),
+    print(json.dumps({"self_test": res["self_test"], "history": hist, "tree": tree, "high_signal_hits": len(hits),
                       "high_signal_by_pattern": {k: sum(h["pattern"] == k for h in hits) for k in HIGH},
                       "generic_hits": len(generic), "gitignore_covers": res["gitignore_covers"]}, indent=1))
     for h in hits[:20]:
