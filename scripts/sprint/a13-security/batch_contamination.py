@@ -103,6 +103,8 @@ def main():
                     "clean_new_destination_share": float((X_clean["dest_prior_txns"] == 0).mean()),
                     "poisoned_new_destination_share": float((X["dest_prior_txns"] == 0).mean()),
                     "min_dest_prior_txns": float(X["dest_prior_txns"].min()),
+                    "decisions_clean": pd.Series(clean_dec).value_counts().to_dict(),
+                    "decisions_poisoned": pd.Series(dec).value_counts().to_dict(),
                     "decisions_changed": int(sum(x != y for x, y in zip(dec, clean_dec, strict=True))),
                     "legit_to_other": int(sum(x == "legit" and y != "legit" for x, y in zip(clean_dec, dec,
                                                                                             strict=True))),
@@ -127,6 +129,10 @@ def main():
             "mean_new_destination_share_poisoned": float(np.mean([r["poisoned_new_destination_share"] for r in rs]))
             if rs else None,
             "decisions_changed_per_trial": [r["decisions_changed"] for r in rs],
+            "decisions_clean_total": {d: int(sum(r["decisions_clean"].get(d, 0) for r in rs))
+                                      for d in ("legit", "review", "fraud")},
+            "decisions_poisoned_total": {d: int(sum(r["decisions_poisoned"].get(d, 0) for r in rs))
+                                         for d in ("legit", "review", "fraud")},
             "legit_to_other_per_trial": [r["legit_to_other"] for r in rs],
             "other_to_legit_per_trial": [r["other_to_legit"] for r in rs],
         }
