@@ -43,7 +43,8 @@ def main():
     steps = []
     for line in (SPRINT / "baseline" / "steps.tsv").read_text().splitlines():
         name, rc, secs, rss = line.split("\t")
-        steps.append({"step": name, "exit_code": int(rc), "seconds": int(secs), "peak_rss_mb": round(int(rss) / 2**20, 1)})
+        steps.append({"step": name, "exit_code": int(rc), "seconds": int(secs),
+                      "peak_rss_mb": round(int(rss) / 2**20, 1)})
     tests_log = (SPRINT / "baseline_tests.log").read_text().splitlines()
     tests_summary = next((ln for ln in reversed(tests_log) if " passed" in ln), "unknown")
     models = ROOT / "models"
