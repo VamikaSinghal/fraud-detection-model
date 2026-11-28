@@ -202,8 +202,10 @@ Reading:
   higher, so attacked frauds fall below it). Its location is itself unstable (A05-08).
 - **D2 = D1 for decisions.** Isotonic calibration is monotone, so "calibrated p >= 1/11" is a raw-score cut; on seed
   42 it is the D1 threshold itself (the map jumps from 0.0128 to 0.111 at raw 0.6053). The pooled -1.4 is one or two
-  rows on two seeds. On the forward-in-time split the decisions are identical on every seed.
-- **D3** is the only clean-data saving, and it is suggestive only, with a break-even review cost of 0.45 [0.26, 0.69].
+  rows on three seeds (seeds 42 and 0 identical; seed 1 one more fraud blocked; seeds 2 and 3 one or two more false
+  blocks). On the forward-in-time split the decisions are identical on every seed.
+- **D3** saves on clean data only suggestively, with a break-even review cost of 0.45 [0.26, 0.69]; the ensemble
+  router (4.4) and the proposal band (4.10) are the other clean-data savers.
 - **D4 and D6** cost more on every seed; the conformal set is ambiguous only in a narrow low-score region that holds
   almost no fraud. **D5** is discussed in 4.4. **D7** costs on clean data (more false blocks). **D9**: 4.10.
 - **DEPLOYED** costs +104; **FULL** +252: each router adds review volume at a 5% analyst error rate and a review cost.
@@ -258,8 +260,9 @@ Every test fraud replaced by its attacked copy; legitimate rows and every operat
 verdicts are in `tables.md`.
 
 Reading: under the attacks, the band and the ensemble router lower cost because they send intermediate-score frauds
-to analysts; that is what an attack that pushes frauds just under the threshold rewards. The OOD router, the conformal
-router and the segment caps cost more under every attack. Hardening helps on the attacks it was trained on and hurts
+to analysts; that is what an attack that pushes frauds just under the threshold rewards. The OOD router and the
+conformal router cost more under every attack, the segment caps under every attack (significantly under three).
+Hardening helps on the attacks it was trained on and hurts
 on the family it was not (4.6). DEPLOYED is not cheaper than B under any attack (-1.3 [-49.1, +42.5] under
 `combined`, costlier under the other three): its band helps and its OOD override gives the gain back (+95 [+74, +114]
 vs the band alone under `combined`, every seed).
@@ -333,7 +336,9 @@ leave both components in training; the honest hold-out removes all three (the mo
 `split_transaction` only). Each model gets its own validation threshold.
 
 Auto-block recall at each model's own threshold (mean; per seed in `tables.md`) and the paired difference in frauds
-blocked vs the undefended model:
+blocked vs the undefended model. The first two columns average 5 seeds and the leave-out columns 3 (42, 0, 1), so
+compare them through the delta column, which pairs each model with the undefended model on the same seeds (on seeds
+42 / 0 / 1 the undefended `combined` recall is 0.55 / 0.60 / 0.38, the family-held-out one 0.45 / 0.45 / 0.38):
 
 | Attack | undefended | hardened on all 5 | without small_amounts | without combined family | delta frauds blocked: all / no small / no family |
 |---|---|---|---|---|---|
