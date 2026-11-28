@@ -1,0 +1,60 @@
+{
+  "experiment_id": "a02-data-realism.temporal_split_row_order.20261128T102225.f27474b11b",
+  "study": "a02-data-realism",
+  "name": "temporal_split_row_order",
+  "timestamp": "2026-11-28T10:22:25+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "drift.temporal_split",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "orders": "drift.py concat order, generator order, 5 random permutations"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "drift_py_row_order": {
+      "pr_auc": 0.9380687355846479,
+      "recall": 0.9622641509433962,
+      "n_frauds": 53
+    },
+    "generator_row_order": {
+      "pr_auc": 0.9276138075095658,
+      "recall": 0.9245283018867925,
+      "n_frauds": 53
+    },
+    "random_permutations_pr_auc": [
+      0.931656846799065,
+      0.925343646249499,
+      0.9398446998925575,
+      0.8921437860206356,
+      0.9282209831216475
+    ],
+    "permutation_range": [
+      0.8921437860206356,
+      0.9398446998925575
+    ],
+    "shipped_drift_json": 0.9381,
+    "seconds": 147.3
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}
