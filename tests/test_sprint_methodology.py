@@ -69,6 +69,40 @@ def test_history_ignores_labels_and_same_step_rows():
         assert np.allclose(a[x], c[x], rtol=1e-12, atol=0)
 
 
+# ------------------------------------------------------------------------------------------------ open issues
+def _tiny_matrices(seed: int = 3):
+    from fraud_detection.data import split
+    from fraud_detection.features import to_matrix
+
+    raw = synth.generate(6_000, 0.03, seed=seed).drop(columns=config.LEAKAGE_COLS)
+    parts = [to_matrix(engineer(add_account_history(raw.loc[p.index]))) for p in split(raw, seed=seed)]
+    cols = list(parts[0][0].columns)
+    return [(X.reindex(columns=cols, fill_value=0).astype(float), y) for X, y in parts]
+
+
+@open_issue("experiments.py:93 names the 'lowest cost' weighting scheme by TEST cost; the study records no "
+            "validation cost to choose with, so its recommendation is selected on the test split")
+def test_weighting_study_can_choose_without_test_labels():
+    from sklearn.linear_model import LogisticRegression
+
+    from fraud_detection import experiments
+
+    (Xtr, ytr), (Xva, yva), (Xte, yte) = _tiny_matrices()
+    w = experiments.weighting_study({"model": LogisticRegression(max_iter=200)}, Xtr, ytr, Xva, yva.to_numpy(), Xte,
+                                    yte.to_numpy())
+    assert "val_cost" in w.columns
+
+
+@open_issue("privacy.py:140-141 picks the recommended leaf size by TEST PR-AUC and the test-based attack AUC; "
+            "the sweep records nothing measured on validation to pick with")
+def test_privacy_leaf_sweep_can_choose_without_test_labels():
+    from fraud_detection import privacy
+
+    (Xtr, ytr), (Xva, yva), (Xte, yte) = _tiny_matrices()
+    sweep = privacy.leaf_sweep(Xtr, ytr, Xva, yva, Xte, yte, leaves=(5, 50))
+    assert "val_pr_auc" in sweep.columns
+
+
 # ------------------------------------------------------------------------------------------------ audit helpers
 def test_fast_bootstrap_average_precision_matches_sklearn():
     common = _common()
