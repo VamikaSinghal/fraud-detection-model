@@ -111,10 +111,11 @@ def plot(boot: pd.DataFrame, seeds: pd.DataFrame, path):
 
 
 def write_report(summary: pd.DataFrame, seeds: pd.DataFrame, n_frauds: int, n_test: int, tolerances: dict,
-                 path=None):
+                 path=None, n_boot: int = B):
     path = path or CONFIDENCE_PATH
     L = ["# Confidence in the headline numbers", "", f"_Data: {config.data_source()}._", "",
-         f"Test split: {n_test:,} rows, {n_frauds} frauds. {B} bootstrap resamples; 95% percentile intervals.", "",
+         f"Test split: {n_test:,} rows, {n_frauds} frauds. {n_boot} bootstrap resamples; 95% percentile intervals.",
+         "",
          "| Metric | Point | 95% CI | Width | Bootstrap std |", "|---|---|---|---|---|"]
     L += [f"| {r.metric} | {r.point:.4f} | [{r.ci_lo:.4f}, {r.ci_hi:.4f}] | {r.width:.4f} | {r.boot_std:.4f} |"
           for r in summary.itertuples()]
@@ -174,7 +175,7 @@ def main():
                               X_val.reindex(columns=cols, fill_value=0), y_val, X_te, y_te, a.seeds)
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     plot(boot, seeds, config.FIGURES_DIR / "confidence.png")
-    write_report(summary, seeds, int(y.sum()), len(y), TOLERANCE)
+    write_report(summary, seeds, int(y.sum()), len(y), TOLERANCE, n_boot=a.boot)
     (config.MODELS_DIR / "confidence.json").write_text(json.dumps(
         {"n_test": int(len(y)), "n_frauds": int(y.sum()), "boot": a.boot, "summary": summary.to_dict(orient="records"),
          "seeds": seeds.to_dict(orient="records")}, indent=2))

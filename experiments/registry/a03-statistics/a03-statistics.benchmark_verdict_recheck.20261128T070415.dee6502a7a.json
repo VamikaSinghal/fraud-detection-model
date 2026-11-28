@@ -1,0 +1,75 @@
+{
+  "experiment_id": "a03-statistics.benchmark_verdict_recheck.20261128T070415.dee6502a7a",
+  "study": "a03-statistics",
+  "name": "benchmark_verdict_recheck",
+  "timestamp": "2026-11-28T07:04:15+00:00",
+  "git": {
+    "commit": "66bee249cda2700af95c4c1d24ad4d1ad765a94a",
+    "branch": "sprint/a03-statistics",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "benchmark-v1 (four datasets)",
+  "dataset_fingerprint": "7bd2aa597bf8f78589c072e34e8b77ecce08142f3e761efc77bf785362c0fbcc",
+  "split": "benchmark-v1 frozen splits",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "synthetic_paysim_verdicts": {
+      "C1": "contradicted",
+      "C7": "contradicted"
+    },
+    "handbook_sim_verdicts": {
+      "C1": "inconclusive",
+      "C7": "holds"
+    },
+    "ulb_creditcard_verdicts": {
+      "C1": "inconclusive",
+      "C7": "inconclusive"
+    },
+    "baf_base_verdicts": {
+      "C1": "contradicted",
+      "C7": "holds"
+    }
+  },
+  "model": "benchmark booster",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "synthetic_paysim_C1_p_unpaired": 0.04212722196446795,
+    "handbook_sim_C1_p_unpaired": 0.14723950550262394,
+    "ulb_creditcard_C1_p_unpaired": 0.6402716402631882,
+    "baf_base_C1_p_unpaired": 0.012796963002141453
+  },
+  "ci": {
+    "synthetic_paysim_C7_sd": [
+      0.026782847168883985,
+      0.3232889971001258
+    ],
+    "handbook_sim_C7_sd": [
+      0.00045203565212586095,
+      0.005456408413480872
+    ],
+    "ulb_creditcard_C7_sd": [
+      0.011072607101772951,
+      0.13365464928518533
+    ],
+    "baf_base_C7_sd": [
+      0.0016317766543494292,
+      0.019696764677390625
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "ulb_creditcard is real-anonymized; baf_base synthetic-from-real; the other two synthetic"
+}

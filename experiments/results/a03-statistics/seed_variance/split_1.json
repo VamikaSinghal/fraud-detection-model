@@ -1,0 +1,23 @@
+{
+  "n_iter": 122,
+  "val_pr_auc": 0.928642642111514,
+  "threshold": 0.9766573279962986,
+  "val_cost": 49.0,
+  "test_frauds": 59,
+  "val_frauds": 58,
+  "test_pr_auc": 0.8741458437695909,
+  "test_recall": 0.8305084745762712,
+  "test_precision": 0.7777777777777778,
+  "test_cost": 114.0,
+  "boot_sd_pr_auc": 0.036742097541262904,
+  "boot_sd_recall": 0.050862261238392256,
+  "boot_sd_precision": 0.04534936964916166,
+  "boot_sd_cost": 30.177735612976775,
+  "pop_pr_auc": 0.9002574789769456,
+  "pop_recall": 0.8814102564102564,
+  "pop_precision": 0.7476889613920609,
+  "pop_fpr": 0.0003871699876506125,
+  "pop_cost": 86.775,
+  "factor": "split",
+  "seed": 1
+}
