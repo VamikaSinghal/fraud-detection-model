@@ -311,10 +311,6 @@ def test_fast_weighted_average_precision_equals_sklearn_with_ties_and_weights():
 
 
 # ------------------------------------------------------------------------------------------------ integration gap
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "SPRINT-a16-datasets: benchmark/features.py NATIVE has no builder for the new datasets, so runner.prepare() "
-    "raises KeyError for them; add 'elliptic': _native_raw and 'paysim_mirror': _native_paysim (file not owned by "
-    "this branch)"))
 def test_every_registered_dataset_has_a_native_feature_builder():
     missing = sorted(k for k in registry.REGISTRY if k not in features.NATIVE)
     assert not missing, f"no native feature builder for {missing}"
