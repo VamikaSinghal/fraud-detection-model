@@ -1,0 +1,48 @@
+# Multi-dataset benchmark: the full run. `uv run fraud-benchmark run benchmarks/configs/benchmark.toml`
+# Every field here is recorded verbatim in benchmarks/results/<name>/manifest.json.
+name = "benchmark-v1"
+seeds = [0, 1, 2]
+bootstrap = 200
+cost = { fn = 10.0, fp = 1.0 }          # a missed fraud costs ten false alarms, as in the main pipeline
+
+[model]                                  # one fixed configuration for every dataset: no per-dataset tuning
+kind = "hist_gradient_boosting"
+learning_rate = 0.1
+max_leaf_nodes = 31
+max_iter = 200
+min_samples_leaf = 20
+l2_regularization = 0.0
+class_weight = "balanced"
+early_stopping = true
+
+[datasets.synthetic_paysim]              # synthetic, this project's generator
+params = { rows = 300000, fraud_rate = 0.0013, seed = 42 }
+splits = ["temporal", "temporal_grouped", "random"]
+group = "dst_id"                         # mule destinations are the entity that leaks across a random split
+
+[datasets.handbook_sim]                  # synthetic, re-implemented Fraud Detection Handbook simulator
+params = { n_customers = 5000, n_terminals = 10000, n_days = 183, seed = 0 }
+splits = ["temporal", "temporal_grouped", "random"]
+group = "src_id"                         # customers
+gap_days = 7                             # the handbook's label-feedback delay before the test window
+
+[datasets.ulb_creditcard]                # real, PCA-anonymised (OpenML 1597)
+splits = ["temporal", "random"]
+
+[datasets.baf_base]                      # synthetic-from-real account applications (OpenML mirror 46793)
+splits = ["temporal", "random"]
+time_boundaries_months = [4, 5, 6]       # train months 0-3, validation 4, calibration 5, test 6-7
+
+[datasets.paysim]                        # needs a Kaggle account: recorded as unavailable if absent
+splits = ["temporal", "temporal_grouped", "random"]
+group = "dst_id"
+
+[datasets.ieee_cis]                      # needs the competition rules accepted: recorded as unavailable if absent
+splits = ["temporal", "random"]
+
+[transfer]
+split = "temporal"
+pairs = [["synthetic_paysim", "handbook_sim"], ["handbook_sim", "ulb_creditcard"],
+         ["synthetic_paysim", "ulb_creditcard"], ["handbook_sim", "baf_base"]]
+finetune_fractions = [0.01, 0.05, 0.2]
+finetune_rounds = 100

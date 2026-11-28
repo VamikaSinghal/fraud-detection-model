@@ -1,0 +1,332 @@
+"""Write reports/benchmark_datasets.md and reports/benchmark_transfer.md from a benchmark run's results.
+
+Nothing is computed from data here: every number comes from within.json, transfer.json and manifest.json in the
+run's results folder. Results are always grouped by dataset nature (synthetic, synthetic-from-real, real-anonymized),
+and a dataset that could not be obtained is listed with its reason and no numbers.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from fraud_detection import config
+from fraud_detection.benchmark.registry import REGISTRY
+
+REPORTS = config.ROOT / "reports"
+NATURE_ORDER = ["real", "real-anonymized", "synthetic-from-real", "synthetic"]
+NATURE_LABEL = {"real": "real", "real-anonymized": "REAL (anonymized)", "synthetic-from-real": "SYNTHETIC (from real)",
+                "synthetic": "SYNTHETIC"}
+
+
+def _load(results_dir: Path):
+    within = pd.read_json(results_dir / "within.json")
+    transfer = pd.read_json(results_dir / "transfer.json")
+    manifest = json.loads((results_dir / "manifest.json").read_text())
+    return within, transfer, manifest
+
+
+def _ms(s: pd.Series, fmt: str = ".3f") -> str:
+    s = s.dropna()
+    if s.empty:
+        return "-"
+    return f"{s.mean():{fmt}}" + (f" ± {s.std(ddof=1):{fmt}}" if len(s) > 1 else "")
+
+
+def _agg(df: pd.DataFrame, keys) -> pd.DataFrame:
+    return df.groupby(keys, sort=False)
+
+
+def _order(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+    df["_n"] = df["nature"].map({n: i for i, n in enumerate(NATURE_ORDER)})
+    return df.sort_values(["_n", "dataset"], kind="stable").drop(columns="_n")
+
+
+def _header(manifest: dict, title: str) -> list[str]:
+    code = manifest["code"]
+    return [f"# {title}", "",
+            f"_Generated from `{manifest['config_path']}` (run `{manifest['config']['name']}`), code "
+            f"`{code['commit'][:10]}`{' with uncommitted changes in src/' if code['dirty'] else ''}, finished "
+            f"{manifest['finished']}. Seeds {manifest['seeds']}. Reproduce: `uv run fraud-benchmark run "
+            f"{manifest['config_path']}` then `uv run fraud-benchmark report {manifest['config_path']}`._", ""]
+
+
+# ------------------------------------------------------------------------------------------------ dataset comparison
+def conclusions(within: pd.DataFrame) -> pd.DataFrame:
+    """Re-test, on every dataset, conclusions the project drew from its synthetic data."""
+    rows = []
+    w = within[within.get("skipped").isna()] if "skipped" in within else within
+    for ds, g in w.groupby("dataset", sort=False):
+        nat = g[g.featureset == "native"]
+        nature = g["nature"].iloc[0]
+
+        def mean(split, col, frame=nat):
+            v = frame.loc[frame.split == split, col].dropna()
+            return (float(v.mean()), float(v.std(ddof=1)) if len(v) > 1 else 0.0) if len(v) else (np.nan, np.nan)
+
+        t_pr, t_sd = mean("temporal", "pr_auc")
+        r_pr, r_sd = mean("random", "pr_auc")
+        g_pr, g_sd = mean("temporal_grouped", "pr_auc")
+        band = 2 * max(t_sd, r_sd, 0.005)
+
+        def verdict(cond, value):
+            return {"value": value, "holds": None if cond is None else bool(cond)}
+        res = {
+            "C1 random split overstates PR-AUC vs temporal": verdict(
+                None if np.isnan(r_pr) or np.isnan(t_pr) else (r_pr - t_pr) > band,
+                f"{r_pr - t_pr:+.3f} (random {r_pr:.3f}, temporal {t_pr:.3f})" if not np.isnan(r_pr + t_pr) else "n/a"),
+            "C2 entity-grouped split lowers PR-AUC vs temporal": verdict(
+                None if np.isnan(g_pr) else (t_pr - g_pr) > 2 * max(t_sd, g_sd, 0.005),
+                f"{g_pr - t_pr:+.3f} (grouped {g_pr:.3f})" if not np.isnan(g_pr) else "n/a (no entities)"),
+        }
+        tt = nat[nat.split == "temporal"]
+        if len(tt):
+            b_raw, b_cal = tt.brier_raw.mean(), tt.brier_cal.mean()
+            e_raw, e_cal = tt.ece_raw.mean(), tt.ece_cal.mean()
+            c_t, c_05 = tt.cost.mean(), tt["cost_at_0.5"].mean()
+            r100, r95 = tt["risk_at_1.00"].mean(), tt["risk_at_0.95"].mean()
+            early, late = tt.pr_auc_test_early.mean(), tt.pr_auc_test_late.mean()
+            res.update({
+                "C3 isotonic calibration on a held-out split improves Brier": verdict(
+                    b_cal < b_raw, f"{b_raw:.5f} -> {b_cal:.5f}"),
+                "C4 ECE and Brier agree on whether calibration helped": verdict(
+                    (e_cal < e_raw) == (b_cal < b_raw), f"ECE {e_raw:.4f} -> {e_cal:.4f}"),
+                "C5 a cost-tuned threshold beats 0.5 on test cost": verdict(
+                    c_t < c_05, f"{c_05:.0f} -> {c_t:.0f}"),
+                "C6 abstaining on the 5% least certain lowers the error rate": verdict(
+                    r95 < r100, f"{r100:.4f} -> {r95:.4f}"),
+                "C7 PR-AUC is stable across seeds (sd < 0.02)": verdict(
+                    t_sd < 0.02 if len(tt) > 1 else None, f"sd {t_sd:.4f}"),
+                "C8 no decay inside the test window (late >= early - 0.05)": verdict(
+                    None if np.isnan(early) or np.isnan(late) else late >= early - 0.05,
+                    f"early {early:.3f}, late {late:.3f}"),
+            })
+        for k, v in res.items():
+            rows.append({"dataset": ds, "nature": nature, "conclusion": k, **v})
+    return pd.DataFrame(rows)
+
+
+def datasets_report(results_dir: Path, path: Path | None = None) -> Path:
+    within, _, manifest = _load(results_dir)
+    path = path or REPORTS / "benchmark_datasets.md"
+    L = _header(manifest, "Multi-dataset benchmark: within-dataset results")
+    L += ["Central question: how much of the fraud-detection performance, and of the project's trust conclusions, "
+          "survives when the data-generating process changes? Every table is split by what the data is. A result on "
+          "synthetic data is a statement about that generator; only rows marked REAL describe real transactions.", "",
+          "## Datasets", "",
+          "| Dataset | Nature | Domain | Rows | Frauds | Prevalence | Status | Entities | Time of day |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for key, d in manifest["datasets"].items():
+        spec = REGISTRY[key]
+        rows = d.get("rows")
+        L.append(f"| `{key}` | {NATURE_LABEL.get(d['nature'], d['nature'])} | {spec.domain} | "
+                 f"{rows:,} | {d.get('frauds', 0):,} | {d['frauds'] / rows:.3%} | {d['status']} | "
+                 f"{', '.join(e for e in spec.entities if e) or 'none'} | {spec.time_of_day} |" if rows else
+                 f"| `{key}` | {NATURE_LABEL.get(d['nature'], d['nature'])} | {spec.domain} | - | - | - | "
+                 f"{d['status']} | {', '.join(e for e in spec.entities if e) or 'none'} | {spec.time_of_day} |")
+    L += ["", "Unavailable datasets produce no numbers; see `docs/dataset_provenance.md` for how to obtain them.", ""]
+    w = within[within["pr_auc"].notna()] if "pr_auc" in within else within
+    w = _order(w)
+    skipped = within[within["skipped"].notna()] if "skipped" in within else pd.DataFrame()
+    for nature in NATURE_ORDER:
+        part = w[w.nature == nature]
+        if part.empty:
+            continue
+        L += [f"## {NATURE_LABEL[nature]} data", ""]
+        L += ["### Ranking and threshold metrics (mean ± sd over seeds; threshold chosen on validation)", "",
+              "| Dataset | Split | Features | PR-AUC | PR-AUC 95% CI (seed 0) | Prevalence | ROC-AUC | Precision | "
+              "Recall | F1 | FP / 1,000 | Cost / 1,000 |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for (ds, sp, fs), g in _agg(part, ["dataset", "split", "featureset"]):
+            ci = g.pr_auc_ci95.dropna()
+            ci_s = f"[{ci.iloc[0][0]:.3f}, {ci.iloc[0][1]:.3f}]" if len(ci) else "-"
+            L.append(f"| `{ds}` | {sp} | {fs} | {_ms(g.pr_auc)} | {ci_s} | {g.prevalence.mean():.4f} | "
+                     f"{_ms(g.roc_auc)} | {_ms(g.precision)} | {_ms(g.recall)} | {_ms(g.f1)} | "
+                     f"{_ms(g.fp_per_1000, '.2f')} | {_ms(g.cost_per_1000, '.2f')} |")
+        L += ["", "### Operating points", "",
+              "| Dataset | Split | Features | Recall @ P 0.5 | Recall @ P 0.8 | Recall @ P 0.9 | Precision @ R 0.5 | "
+              "Precision @ R 0.8 | Precision @ R 0.9 |", "|---|---|---|---|---|---|---|---|---|"]
+        for (ds, sp, fs), g in _agg(part, ["dataset", "split", "featureset"]):
+            ops = [f"recall_at_precision_{t}" for t in ("0.5", "0.8", "0.9")]
+            ops += [f"precision_at_recall_{t}" for t in ("0.5", "0.8", "0.9")]
+            cells = [_ms(g[c]) if c in g else "-" for c in ops]
+            L.append(f"| `{ds}` | {sp} | {fs} | " + " | ".join(cells) + " |")
+        L += ["", "### Calibration and selective prediction (calibrator fitted on the calibration partition)", "",
+              "| Dataset | Split | Features | Brier raw | Brier calibrated | Log loss raw | Log loss calibrated | "
+              "ECE raw | ECE calibrated | Adaptive ECE calibrated | Risk @ 100% | Risk @ 95% | Risk @ 90% | AURC |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for (ds, sp, fs), g in _agg(part, ["dataset", "split", "featureset"]):
+            L.append(f"| `{ds}` | {sp} | {fs} | {_ms(g.brier_raw, '.5f')} | {_ms(g.brier_cal, '.5f')} | "
+                     f"{_ms(g.logloss_raw, '.4f')} | {_ms(g.logloss_cal, '.4f')} | {_ms(g.ece_raw, '.4f')} | "
+                     f"{_ms(g.ece_cal, '.4f')} | {_ms(g.ece_adaptive_cal, '.4f')} | {_ms(g['risk_at_1.00'], '.4f')} | "
+                     f"{_ms(g['risk_at_0.95'], '.4f')} | {_ms(g['risk_at_0.90'], '.4f')} | {_ms(g.aurc, '.4f')} |")
+        L.append("")
+    L += ["## Performance under temporal shift", "",
+          "Native features. 'Random' is the stratified random split the main pipeline uses; 'temporal' trains on the "
+          "past and tests on the future; 'grouped' also keeps test entities out of training. Early and late are the "
+          "two halves of the temporal test window.", "",
+          "| Dataset | Nature | Random PR-AUC | Temporal PR-AUC | Grouped PR-AUC | Random - temporal | Test early | "
+          "Test late |", "|---|---|---|---|---|---|---|---|"]
+    nat = w[w.featureset == "native"]
+    for ds, g in _order(nat).groupby("dataset", sort=False):
+        def m(split, col="pr_auc", g=g):
+            v = g.loc[g.split == split, col].dropna()
+            return v.mean() if len(v) else np.nan
+        r, t, gr = m("random"), m("temporal"), m("temporal_grouped")
+        L.append(f"| `{ds}` | {NATURE_LABEL[g.nature.iloc[0]]} | {r:.3f} | {t:.3f} | "
+                 f"{'-' if np.isnan(gr) else f'{gr:.3f}'} | {r - t:+.3f} | {m('temporal', 'pr_auc_test_early'):.3f} | "
+                 f"{m('temporal', 'pr_auc_test_late'):.3f} |")
+    if len(skipped):
+        L += ["", "Splits not run: " + "; ".join(f"`{r.dataset}` {r.split} ({r.skipped})"
+                                                 for r in skipped.itertuples()) + "."]
+    C = conclusions(within)
+    L += ["", "## Do the trust conclusions survive?", "",
+          "Each conclusion is one the project drew from its own synthetic data. It is re-tested here on every dataset "
+          "with the same code. 'holds' means the stated direction is observed beyond seed noise where seeds allow. "
+          "C1 and C2 compare different test sets (the random split tests on all periods, the grouped split only on "
+          "held-out entities), so they measure how much the evaluation design changes the headline number, not a "
+          "paired difference.", ""]
+    datasets = list(dict.fromkeys(_order(w)["dataset"]))
+    L += ["| Conclusion | " + " | ".join(f"`{d}` ({NATURE_LABEL[REGISTRY[d].nature]})" for d in datasets) + " |",
+          "|---|" + "---|" * len(datasets)]
+    for concl, g in C.groupby("conclusion", sort=False):
+        cells = []
+        for d in datasets:
+            r = g[g.dataset == d]
+            if r.empty:
+                cells.append("-")
+                continue
+            h = r.holds.iloc[0]
+            mark = "n/a" if h is None or (isinstance(h, float) and np.isnan(h)) else ("holds" if h else "fails")
+            cells.append(f"{mark}: {r.value.iloc[0]}")
+        L.append(f"| {concl} | " + " | ".join(cells) + " |")
+    L += ["", "## Answer to the central question", ""] + answer(w, C) + [""]
+    path.write_text("\n".join(L))
+    return path
+
+
+def answer(w: pd.DataFrame, C: pd.DataFrame) -> list[str]:
+    out = []
+    nat = w[(w.featureset == "native") & (w.split == "temporal")]
+    by = nat.groupby("dataset").agg(pr=("pr_auc", "mean"), prev=("prevalence", "mean"), nature=("nature", "first"))
+    if len(by):
+        lo, hi = by.pr.idxmin(), by.pr.idxmax()
+        out.append(f"- **Performance does not transfer as a number.** With one fixed model configuration and a "
+                   f"forward-in-time split, test PR-AUC ranges from {by.pr.min():.3f} (`{lo}`, "
+                   f"{NATURE_LABEL[by.nature[lo]]}) to {by.pr.max():.3f} (`{hi}`, {NATURE_LABEL[by.nature[hi]]}). "
+                   "A single dataset's PR-AUC says more about its generator than about the method.")
+    for concl, g in C.groupby("conclusion", sort=False):
+        known = g[g.holds.notna()]
+        if known.empty:
+            continue
+        n_hold = int(known.holds.astype(bool).sum())
+        real = known[known.nature.isin(["real", "real-anonymized"])]
+        real_s = ""
+        if len(real):
+            real_s = " On real data it " + ("holds." if bool(real.holds.astype(bool).all()) else "fails.")
+        out.append(f"- **{concl[3:]}**: holds on {n_hold} of {len(known)} datasets where it can be tested.{real_s}")
+    out.append("- Conclusions that hold only on the synthetic generators are properties of those generators until a "
+               "real dataset reproduces them.")
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ transfer
+VALIDITY = {
+    "1-2 within": "Valid baseline: the model is trained and tested on the same dataset, but only on the shared "
+                  "features, so it is weaker than the native model and is the reference for transfer.",
+    "3 transfer, target-adapted": "Valid as 'reuse a model, re-choose its threshold and calibration with a few target "
+                                  "labels'. Not zero-shot: target validation and calibration labels are used. Ranking "
+                                  "metrics (PR-AUC, ROC-AUC) are identical to zero-shot because adaptation only moves "
+                                  "the threshold and the calibration.",
+    "5 transfer, zero-shot": "Valid as a strict out-of-distribution test: nothing from the target is used except its "
+                             "unlabelled training amounts, which define amount_pct. Threshold metrics are only "
+                             "meaningful if the two datasets' fraud prevalence and cost structure are similar.",
+    "4 pooled A+B": "Valid, with a caveat: the larger dataset dominates the loss, so pooled training can hide a "
+                    "regression on the smaller one; it is reported for each target separately.",
+    "6 target-only small": "The low-resource baseline the fine-tuned model must beat: a model trained only on the "
+                           "small labelled target sample.",
+    "6 source + fine-tune": "Valid low-resource adaptation: the source model is continued with extra boosting rounds "
+                            "on the same small target sample. A gain over target-only means the source helped.",
+}
+
+
+def transfer_report(results_dir: Path, path: Path | None = None) -> Path:
+    _, transfer, manifest = _load(results_dir)
+    path = path or REPORTS / "benchmark_transfer.md"
+    L = _header(manifest, "Multi-dataset benchmark: cross-dataset generalisation")
+    L += ["Models are trained on one dataset and evaluated on another, using only the common features both datasets "
+          "genuinely have (`common:v1`, see `src/fraud_detection/benchmark/features.py`). Amounts are compared as "
+          "percentiles within each dataset because currencies and scales differ; entity counts are compared as "
+          "'transactions by the sender / receiver in the last day or week' although customers, accounts and terminals "
+          "are not the same thing. A pair with no shared feature is refused by the schema guard and not run.", "",
+          "## Which features transfer", "", "| Pair | Shared features | Dropped (source) | Dropped (target) | Status |",
+          "|---|---|---|---|---|"]
+    for (a, b), g in transfer.groupby(["source", "target"], sort=False):
+        r = g.iloc[0]
+        if r.experiment == "not run":
+            reason = r.get("reason", "")
+            guard = r.get("guard") if isinstance(r.get("guard"), str) else ""
+            L.append(f"| `{a}` - `{b}` | none | {', '.join(r.get('source_features') or []) or '-'} | "
+                     f"{', '.join(r.get('target_features') or []) or '-'} | not run: {reason}"
+                     + (f" (guard: {guard[:140]}...)" if guard else "") + " |")
+        else:
+            L.append(f"| `{a}` - `{b}` | {', '.join(r.shared_features)} | {', '.join(r.dropped_from_source) or '-'} | "
+                     f"{', '.join(r.dropped_from_target) or '-'} | run |")
+    ran = transfer[transfer.experiment != "not run"]
+    if ran.empty:
+        L += ["", "No pair could be run.", ""]
+        path.write_text("\n".join(L))
+        return path
+    L += ["", "## Results (mean ± sd over seeds)", "",
+          "PR-AUC lift is PR-AUC divided by the target's fraud prevalence (1.0 = no better than chance).", ""]
+    for (a, b), g in ran.groupby(["source", "target"], sort=False):
+        src_nat, tgt_nat = REGISTRY[a].nature, REGISTRY[b].nature
+        L += [f"### `{a}` ({NATURE_LABEL[src_nat]}) and `{b}` ({NATURE_LABEL[tgt_nat]})", "",
+              f"Shared features: {', '.join(g.shared_features.iloc[0])}.", "",
+              "| Experiment | Direction | Fine-tune fraction | PR-AUC | Lift | ROC-AUC | Recall | Precision | "
+              "Cost / 1,000 | Brier (cal) |", "|---|---|---|---|---|---|---|---|---|---|"]
+        g = g.copy()
+        g["finetune_fraction"] = g.get("finetune_fraction", pd.Series(np.nan, index=g.index))
+        for (exp, d, f), h in g.groupby(["experiment", "direction", "finetune_fraction"], sort=False, dropna=False):
+            lift = (h.pr_auc / h.prevalence)
+            L.append(f"| {exp} | {d} | {'-' if pd.isna(f) else f'{f:.0%}'} | {_ms(h.pr_auc)} | {_ms(lift, '.1f')} | "
+                     f"{_ms(h.roc_auc)} | {_ms(h.recall)} | {_ms(h.precision)} | {_ms(h.cost_per_1000, '.2f')} | "
+                     f"{_ms(h.brier_cal, '.5f')} |")
+        L += ["", "Reading it:"] + transfer_reading(g) + [""]
+    L += ["## Why each comparison is valid (or not)", ""]
+    L += [f"- **{k}.** {v}" for k, v in VALIDITY.items()]
+    L += ["- **Invalid comparisons the benchmark refuses.** A model trained on native features of one dataset cannot "
+          "be evaluated on another dataset's native features: the schema fingerprints differ and "
+          "`schema.check_compatible` raises unless a written justification is passed, which is then recorded. Pairs "
+          "with no shared common feature (for example account applications against card payments) are not run.", ""]
+    path.write_text("\n".join(L))
+    return path
+
+
+def transfer_reading(g: pd.DataFrame) -> list[str]:
+    out = []
+    for d in [x for x in g.direction.unique() if "->" in x and not x.startswith("->")]:
+        s, t = d.split("->")
+        if s == t:
+            continue
+        within_t = g[(g.experiment == "1-2 within") & (g.direction == f"{t}->{t}")].pr_auc.mean()
+        zs = g[(g.experiment == "5 transfer, zero-shot") & (g.direction == d)].pr_auc.mean()
+        if np.isfinite(within_t) and np.isfinite(zs) and within_t > 0:
+            out.append(f"- `{d}` zero-shot reaches {zs:.3f} PR-AUC, {zs / within_t:.0%} of the {within_t:.3f} a model "
+                       f"trained on `{t}` itself gets with the same features.")
+        ft = g[(g.direction == d) & g.experiment.str.startswith("6")]
+        for f, h in ft.groupby("finetune_fraction"):
+            own = h[h.experiment == "6 target-only small"].pr_auc.mean()
+            tuned = h[h.experiment == "6 source + fine-tune"].pr_auc.mean()
+            if np.isfinite(own) and np.isfinite(tuned):
+                effect = ("source helps" if tuned > own + 0.01 else
+                          "no clear gain" if tuned > own - 0.01 else "source hurts")
+                out.append(f"  - with {f:.0%} of `{t}`'s training labels: target-only {own:.3f}, source + fine-tune "
+                           f"{tuned:.3f} ({effect}).")
+    return out or ["- See the table."]
+
+
+def write_all(results_dir) -> list[Path]:
+    results_dir = Path(results_dir)
+    return [datasets_report(results_dir), transfer_report(results_dir)]

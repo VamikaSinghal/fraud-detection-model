@@ -21,6 +21,8 @@ jobs:
         run: uv run ruff check src tests
       - name: Test
         run: uv run pytest -q
+      - name: Benchmark smoke run (generated datasets only)
+        run: uv run fraud-benchmark run benchmarks/configs/smoke.toml
       - name: Smoke run on synthetic data
         run: |
           uv run python -m fraud_detection.synth --rows 60000

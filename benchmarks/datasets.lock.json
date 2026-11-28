@@ -1,0 +1,16 @@
+{
+  "baf_base": {
+    "bytes": 69498475,
+    "file": "dataset_46793.pq",
+    "recorded": "2026-11-27",
+    "sha256": "217e2fbd62a0f501c05ece5560841bdba6f4d7a3d302383c662c4d9efb22a872",
+    "url": "https://data.openml.org/datasets/0004/46793/dataset_46793.pq"
+  },
+  "ulb_creditcard": {
+    "bytes": 73231184,
+    "file": "dataset_1597.pq",
+    "recorded": "2026-11-27",
+    "sha256": "b7efcb35a428bbe22347a05d2437d9177bab07ce61e51214a17bec584ad9496d",
+    "url": "https://data.openml.org/datasets/0000/1597/dataset_1597.pq"
+  }
+}

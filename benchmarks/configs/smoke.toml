@@ -1,0 +1,35 @@
+# A seconds-long run of the whole benchmark on small generated data, for CI and tests. Results are not findings.
+name = "smoke"
+seeds = [0]
+bootstrap = 20
+cost = { fn = 10.0, fp = 1.0 }
+results_dir = "benchmarks/results/smoke"
+frozen_path = "benchmarks/frozen_splits_smoke.json"
+
+[model]
+learning_rate = 0.1
+max_leaf_nodes = 15
+max_iter = 60
+min_samples_leaf = 20
+class_weight = "balanced"
+early_stopping = false
+
+[datasets.synthetic_paysim]
+params = { rows = 30000, fraud_rate = 0.01, seed = 7 }
+splits = ["temporal", "temporal_grouped", "random"]
+group = "dst_id"
+
+[datasets.handbook_sim]
+params = { n_customers = 400, n_terminals = 800, n_days = 90, seed = 1 }
+splits = ["temporal", "temporal_grouped", "random"]
+group = "src_id"
+gap_days = 3
+
+[datasets.paysim]
+splits = ["temporal"]
+
+[transfer]
+split = "temporal"
+pairs = [["synthetic_paysim", "handbook_sim"], ["synthetic_paysim", "paysim"]]
+finetune_fractions = [0.2]
+finetune_rounds = 30

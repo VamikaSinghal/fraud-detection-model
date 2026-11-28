@@ -41,3 +41,8 @@ kaggle.json
 
 # generated results site (CI uploads it as an artifact)
 site/
+
+# benchmark datasets (downloaded or generated; never committed)
+data/benchmarks/
+benchmarks/results/smoke/
+benchmarks/frozen_splits_smoke.json
