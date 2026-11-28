@@ -1,0 +1,65 @@
+{
+ "files": {
+  "daily_calib_5001.parquet": {
+   "rows": 31,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "daily_scen_6002.parquet": {
+   "rows": 434,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "daily_scenx_6002.parquet": {
+   "rows": 31,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "daily_verify_7001.parquet": {
+   "rows": 31,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "frauds_scen_6002.parquet": {
+   "rows": 9529,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "frauds_scenx_6002.parquet": {
+   "rows": 682,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "windows_calib_5001.parquet": {
+   "rows": 205,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "windows_scen_6002.parquet": {
+   "rows": 2243,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "windows_scenx_6002.parquet": {
+   "rows": 148,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  },
+  "windows_verify_7001.parquet": {
+   "rows": 205,
+   "same_shape": true,
+   "max_rel_diff": 0.0,
+   "text_columns_equal": true
+  }
+ },
+ "all_reproduced": true
+}

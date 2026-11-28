@@ -1,0 +1,42 @@
+{
+  "experiment_id": "a07-observability.drift_report_checks.20261128T103936.882744f414",
+  "study": "a07-observability",
+  "name": "drift_report_checks",
+  "timestamp": "2026-11-28T10:39:36+00:00",
+  "git": {
+    "commit": "ac2ae434b9a19ac73e4be0a4c0f240017c353ada",
+    "branch": "sprint/a07-observability",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "temporal 70/15/15 by step (drift.temporal_split)",
+  "seeds": [],
+  "config": {},
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "features_zeroed_before_fix": 9,
+    "hourOfDay_psi_shipped_split": 0.014779299796264222,
+    "hourOfDay_psi_day_aligned": 0.0003241906447697977,
+    "any_feature_over_0.10_after_fix": false
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a07-observability/drift_checks.json",
+      "sha256": "966630dd3c980551e5545d631ba4ae315c5e3504c94aa0277f4b7334ff2da6a6"
+    }
+  ],
+  "notes": ""
+}
