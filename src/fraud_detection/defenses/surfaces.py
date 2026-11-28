@@ -9,7 +9,7 @@ Applying a plan to a fraud yields one or more transactions (several if the fraud
 Plans have two costs to the attacker. Value: taking less (`amount_frac` < 1) leaves money behind, which the attack
 outcome counts directly. Effort: each extra piece, a fresh mule account, a delay, a fabricated application detail;
 budgets cap effort. Parameters are *realistic* (the fraudster controls them) or *unrealistic* (the bank records or
-computes them); unrealistic ones are only open to the unconstrained adaptive attacker.
+computes them); unrealistic ones are only open to the unconstrained adaptive attacker and the white-box bound.
 
 Choices that need randomness (which terminal, which legitimate applicant to imitate) are fixed per fraud from a salted
 hash, so every plan and every defended system sees the same choice for the same fraud.
@@ -50,9 +50,9 @@ class Surface:
     def identity(self) -> dict:
         return {p.name: p.identity for p in self.params}
 
-    def plans(self, realistic_only: bool = False) -> list[dict]:
-        """Every plan in the grid, the identity plan first."""
-        axes = [(p.identity,) if (realistic_only and not p.realistic) else
+    def plans(self, realistic_only: bool = False, exclude: tuple[str, ...] = ()) -> list[dict]:
+        """Every plan in the grid, the identity plan first; `exclude` holds the named levers at identity."""
+        axes = [(p.identity,) if ((realistic_only and not p.realistic) or p.name in exclude) else
                 (p.identity, *[v for v in p.values if v != p.identity]) for p in self.params]
         return [dict(zip([p.name for p in self.params], combo, strict=True)) for combo in itertools.product(*axes)]
 
@@ -241,6 +241,11 @@ BAF = Surface(
           "plausible. The profile group costs more because it must survive identity checks. Unrealistic: what the "
           "bank computes (credit risk score, application velocity, identity linkage counts).",
     robust_drop=BAF_CONTROLLED)  # expanded to one-hot column names in `robust_columns`
+
+# the lever adversarial training's red team does not get in the generalisation control (`a`): the one a defender is
+# most likely not to anticipate, and a different kind of action from the remaining ones
+HOLDOUT = {"synthetic_paysim": "fresh_dst", "paysim": "fresh_dst", "handbook_sim": "other_terminal",
+           "ulb_creditcard": "pieces", "baf_base": "profile"}
 
 APPLY = {"synthetic_paysim": _paysim_apply, "paysim": _paysim_apply, "handbook_sim": _handbook_apply,
          "ulb_creditcard": _ulb_apply, "baf_base": _baf_apply}

@@ -1,6 +1,7 @@
 """Tests for the unified defense framework: each one checks a property a reported claim depends on."""
 
 import itertools
+import pathlib
 
 import numpy as np
 import pandas as pd
@@ -119,10 +120,11 @@ def test_stronger_threats_never_do_worse():
         val = {k: u_t[c, np.arange(n)] for k, c in ch.items()}
         assert np.all(val["whitebox"] >= val["adaptive"] - 1e-12)
         assert np.all(val["adaptive"] >= val["realistic"] - 1e-12)
-        assert np.all(val["adaptive"] >= val["limited_budget"] - 1e-12)
+        assert np.all(val["realistic"] >= val["limited_budget"] - 1e-12)
         assert np.all(val["realistic"] >= val["defense_aware"] - 1e-12)
         assert grid.realistic[ch["realistic"]].all() and (grid.effort[ch["realistic"]] <= 0.5 + 1e-9).all()
-        assert (grid.effort[ch["limited_budget"]] <= 0.2 + 1e-9).all()
+        # the limited-budget attacker is realistic too: bank-side levers are only for the unconstrained attacker
+        assert grid.realistic[ch["limited_budget"]].all() and (grid.effort[ch["limited_budget"]] <= 0.2 + 1e-9).all()
 
 
 def _signals(n, rng, fraud_rate=0.05):
@@ -165,24 +167,19 @@ def test_human_review_only_matters_with_something_to_review():
     assert system.resolution(frozenset("B"), CFG).name == "stepup"
 
 
-def test_design_is_resolution_iv_with_only_the_planned_aliases():
+def test_design_is_resolution_vi_with_every_two_factor_interaction_clear():
     runs, X = design.factorial()
-    assert len(runs) == 64 and design.resolution() == 4
+    assert len(runs) == 128 and design.resolution() == 6
     assert frozenset() in runs
-    assert (X.sum(axis=0) == 0).all() and np.allclose(X.T @ X, 64 * np.eye(9))
-    for e in design.effects():
-        al = [a for a in design.aliases(e) if len(a) <= 2]
-        if len(e) == 1:
-            assert al == []
-        elif al:
-            assert {frozenset(e), *al} <= {frozenset(p) for p in ("AR", "SH", "AS", "RH", "AH", "RS")}
+    assert (X.sum(axis=0) == 0).all() and np.allclose(X.T @ X, 128 * np.eye(9))
+    assert all(len(a) > 2 for e in design.effects() for a in design.aliases(e))
 
 
 def test_holm():
     assert stats.holm([0.01, 0.04, 0.03, 0.5]) == pytest.approx([0.04, 0.09, 0.09, 0.5])
 
 
-def _seed_outcome(diff_per_legit: float, seed: int, n_legit=4000, n_fraud=200):
+def _seed_outcome(diff_per_legit: float, seed: int, n_legit=4000, n_fraud=200, test_hash=None):
     rng = np.random.default_rng(seed)
     cells = ["-", "B"]
     act = np.zeros((2, n_legit), np.int8)
@@ -196,7 +193,7 @@ def _seed_outcome(diff_per_legit: float, seed: int, n_legit=4000, n_fraud=200):
         arrays[f"{pre}.stolen"] = np.vstack([stolen, stolen])
         arrays[f"{pre}.catch"] = 1 - arrays[f"{pre}.stolen"]
         arrays[f"{pre}.deferred"] = np.zeros((2, n_fraud), np.float32)
-    meta = {"n_legit": n_legit, "n_fraud_total": n_fraud}
+    meta = {"n_legit": n_legit, "n_fraud_total": n_fraud, "test_hash": test_hash}
     return stats.SeedOutcome("toy", seed, "screen", cells, meta, arrays)
 
 
@@ -226,3 +223,127 @@ def test_every_cell_code_round_trips():
     for r in range(len(system.FACTORS) + 1):
         for combo in itertools.islice(itertools.combinations(system.FACTORS, r), 20):
             assert system.parse(system.code(frozenset(combo))) == frozenset(combo)
+
+
+def test_conformal_does_not_flood_legitimate_traffic_under_imbalance():
+    """Regression: one significance level for both classes blocked 10-16% of legitimate traffic on three datasets
+    (the level excludes about that share of legitimate rows from the "legitimate" set). With a level per class and
+    the threshold rule for overflow, conformal sets must stay near the threshold rule's false-block rate."""
+    rng = np.random.default_rng(4)
+    val, cal, test = (_signals(60000, rng, 0.002) for _ in range(3))
+    base = system.fit_policy(frozenset(), val, cal, CFG).actions(test)
+    conf = system.fit_policy(frozenset("Q"), val, cal, CFG).actions(test)
+    legit = test["y"] == 0
+    base_fp = (base[legit] == system.BLOCK).mean()
+    conf_fp = (conf[legit] == system.BLOCK).mean()
+    assert conf_fp <= max(3 * base_fp, 0.002)
+    assert (conf[legit] == system.DEFER).mean() <= CFG["budget"] + 0.005
+
+
+def test_seeds_that_reuse_test_rows_do_not_shrink_intervals():
+    """Regression: ULB reuses one test set on every seed; independent weights per seed made its intervals about
+    sqrt(n_seeds) too narrow. Same test hash, same weights, same interval as one seed."""
+    cfg = {**CFG, "shift": {"prevalence_factor": 3.0}}
+    one = _seed_outcome(0.003, 7, test_hash="h")
+    copies = [stats.SeedOutcome("toy", k, "screen", one.cells, one.meta, one.arrays) for k in range(3)]
+    se = {}
+    for name, seeds in (("one", [one]), ("shared", copies)):
+        cells, rep, _ = stats.pooled(seeds, cfg, 300, "none")
+        se[name] = stats.compare(rep, cells, "B", "-")["cost"]["se"]
+    assert se["shared"] == pytest.approx(se["one"], rel=1e-6)
+    fresh = [_seed_outcome(0.003, 7, test_hash=f"h{k}") for k in range(3)]  # same rows, but claimed different
+    cells, rep, _ = stats.pooled(fresh, cfg, 300, "none")
+    assert stats.compare(rep, cells, "B", "-")["cost"]["se"] < 0.75 * se["one"]
+
+
+def test_psi_sees_binary_and_out_of_range_shifts():
+    from fraud_detection.defenses.process import _edges, _psi
+
+    rng = np.random.default_rng(8)
+    ref = (rng.random(5000) < 0.1).astype(float)
+    assert _psi(ref, (rng.random(2000) < 0.9).astype(float), _edges(ref)) > 1.0
+    assert _psi(ref, (rng.random(2000) < 0.1).astype(float), _edges(ref)) < 0.02
+    zero = np.zeros(5000)
+    assert _psi(zero, np.ones(2000), _edges(zero)) > 1.0 and _psi(zero, np.zeros(2000), _edges(zero)) == 0.0
+
+
+def test_the_budget_is_filled_split_by_validation_and_capped_on_shifted_traffic():
+    rng = np.random.default_rng(9)
+    val, cal, test = (_signals(30000, rng, 0.02) for _ in range(3))
+    pol = system.fit_policy(frozenset("BEOH"), val, cal, CFG)
+    assert sum(pol.shares.values()) == pytest.approx(CFG["budget"])  # used whenever a source is on
+    _, defer = pol.decide(val)
+    assert defer.mean() <= CFG["budget"] + 0.002
+    shifted = {**test, "std": test["std"] * 3 + 0.2, "ood": test["ood"] + 1.0}  # a shift that floods two signals
+    frozen = pol.cutoffs(val)  # cut-offs learned on validation would defer far more than capacity
+    assert pol.decide(shifted, cut=frozen)[1].mean() > 3 * CFG["budget"]
+    assert pol.decide(shifted, ref=shifted)[1].mean() <= CFG["budget"] + 0.002  # capacity enforced on the traffic
+
+
+def test_abstention_can_move_borderline_blocks_into_review():
+    rng = np.random.default_rng(10)
+    val, cal, test = (_signals(40000, rng, 0.02) for _ in range(3))
+    legit = test["y"] == 0
+    base = system.fit_policy(frozenset(), val, cal, CFG)
+    pol = system.fit_policy(frozenset("BH"), val, cal, CFG)
+    pol.rho, pol.shares = 1.0, {"B": CFG["budget"]}  # the mechanism: the band taken entirely from would-be blocks
+    assert (pol.actions(test)[legit] == system.BLOCK).mean() < (base.actions(test)[legit] == system.BLOCK).mean()
+    # the optimiser uses it where it pays: false blocks expensive relative to fraud, review cheap and accurate
+    costly_fp = {**CFG, "cost": {"fraud": 2.0, "false_block": 1.0},
+                 "review": {**CFG["review"], "cost": 0.01, "friction": 0.01, "legit_clear": 1.0, "fraud_catch": 1.0}}
+    tuned = system.fit_policy(frozenset("BH"), val, cal, costly_fp)
+    assert tuned.rho > 0
+
+
+def test_the_attacker_reproduces_the_defenders_operating_point():
+    rng = np.random.default_rng(11)
+    dval, dcal, aval, acal = (_signals(40000, rng, 0.02) for _ in range(4))
+    aval = {**aval, "p": np.clip(aval["p"] * 0.7, 0, 1)}  # a surrogate on a different score scale
+    d = system.fit_policy(frozenset("SBQ"), dval, dcal, CFG)
+    a = system.fit_policy(frozenset("SBQ"), aval, acal, CFG, template=d)
+    own = [k for k in d.thr if k is not None]
+    for g in d.thr:
+        m_d = ~np.isin(dval["seg"], own) if g is None else dval["seg"] == g
+        m_a = ~np.isin(aval["seg"], own) if g is None else aval["seg"] == g
+        if m_d.any() and m_a.any():
+            assert a._rule(aval)[m_a].mean() == pytest.approx(d._rule(dval)[m_d].mean(), abs=0.002)
+    assert a.alpha == d.alpha and a.shares == d.shares and a.rho == d.rho
+
+
+def test_the_unaware_attacker_chooses_from_the_undefended_view():
+    rng = np.random.default_rng(12)
+    surf = surfaces.SURFACES["synthetic_paysim"]
+    plans = surf.plans()
+    n = 30
+    grid = attacks.Grid(plans=plans, effort=np.array([surf.effort(p) for p in plans]),
+                        realistic=np.array([surf.is_realistic(p) for p in plans]),
+                        k=np.array([surf.pieces(p) for p in plans]), n=n, rows=pd.DataFrame(),
+                        start=np.zeros(len(plans), int), scripted={"a": 1})
+    u_t, u_s, u_b = (rng.random((len(plans), n)) for _ in range(3))
+    probes = {"unaware": 1, "realistic": 1, "limited_budget": 1, "adaptive": 1}
+    ch = attacks.choose_all(grid, u_s, u_t, {"small": 0.2, "realistic": 0.5}, probes, np.ones(n, int), u_b)
+    ok = grid.realistic & (grid.effort <= 0.5 + 1e-9)
+    assert np.array_equal(ch["unaware"], np.argmax(np.where(ok[:, None], u_b, -np.inf), axis=0))
+
+
+def test_allow_all_reference_is_the_cost_of_letting_every_fraud_through():
+    cfg = {**CFG, "shift": {"prevalence_factor": 3.0}}
+    so = _seed_outcome(0.0, 3, n_legit=4000, n_fraud=200)
+    cells, rep, _ = stats.pooled([so], cfg, 50, "none")
+    i = cells.index(stats.ALLOW_ALL)
+    assert rep["cost"][0, i] == pytest.approx(10.0 * 200 / 4200 * 1000)
+    assert rep["loss"][0, i] == pytest.approx(1.0) and rep["legit_blocked"][0, i] == 0.0
+
+
+def test_config_schema_rejects_typos_and_accepts_the_shipped_configs(tmp_path):
+    from fraud_detection.defenses import runner
+
+    for cfg in ("defenses/configs/defense.toml", "defenses/configs/smoke.toml"):
+        path = pathlib.Path(__file__).resolve().parents[1] / cfg
+        assert runner.validate_config(__import__("tomllib").loads(path.read_text())) == []
+    bad = tmp_path / "bad.toml"
+    bad.write_text('name = "x"\nbudjet = 0.01\n[review]\nfraud_catch = "high"\n[datasets.nope]\n')
+    with pytest.raises(ValueError) as e:
+        runner.load_config(bad)
+    msg = str(e.value)
+    assert "budjet: unknown key" in msg and "review.fraud_catch: expected float" in msg and "datasets.nope" in msg

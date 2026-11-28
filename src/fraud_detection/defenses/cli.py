@@ -1,6 +1,7 @@
 """`fraud-defense`: list the registries, run an experiment, compare two systems, write the reports.
 
     fraud-defense list
+    fraud-defense schema
     fraud-defense run defenses/configs/defense.toml [--only DATASET ...] [--phase screen|confirm|all] [--force]
     fraud-defense compare RUN --dataset synthetic_paysim --a BH --b - [--threat realistic] [--phase confirm]
     fraud-defense report RUN [--docs docs]
@@ -35,6 +36,12 @@ def cmd_list(_args):
     print(f"\nDesign: {len(design.prespecified()['singles'])} singles, a {len(runs)}-run resolution "
           f"{design.resolution()} fraction, the full stack and {len(system.FACTORS)} leave-one-out ablations "
           f"({len(design.all_cells())} pre-specified systems), plus the systems selected for confirmation.")
+
+
+def cmd_schema(_args):
+    print("Run configuration keys (TOML); anything else is rejected:")
+    for k, (t, doc) in runner.SCHEMA.items():
+        print(f"  {k:40} {getattr(t, '__name__', 'any'):6} {doc}")
 
 
 def cmd_run(args):
@@ -74,6 +81,7 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list").set_defaults(fn=cmd_list)
+    sub.add_parser("schema").set_defaults(fn=cmd_schema)
     r = sub.add_parser("run")
     r.add_argument("config")
     r.add_argument("--only", nargs="*")

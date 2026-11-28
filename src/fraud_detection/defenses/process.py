@@ -6,24 +6,28 @@ on validation for cost) so the effect measured is the process defense's own.
 
 1. Data cleaning vs poisoning. The attacker plants transactions shaped like its planned evasion (the defense-aware
    plan against the baseline) and they enter training as legitimate (unreported fraud). Cleaning drops training rows
-   labelled legitimate whose out-of-fold score is above the 99.9th percentile of legitimate out-of-fold scores.
-   Reference cleaning instead screens the new training labels with the current production model (trained before the
-   poison arrived), at the same percentile. An adaptive poisoner, knowing the rules, keeps only poison its surrogate
+   labelled legitimate whose out-of-fold score is above the 99.9th percentile of the same fold model's scores on
+   validation legitimate rows (clean, out of sample). Reference cleaning instead screens the training labels with the
+   current production model (trained before the poison arrived), cut at the 99.9th percentile of its validation
+   legitimate scores. A cut-off taken from the training labels themselves would include the poison and could never
+   remove more than 0.1% of rows. An adaptive poisoner, knowing the rules, keeps only poison its surrogate
    scores below its estimate of the cut-off.
 2. Targeted audits vs selective labels. A model trained on the first half of the training window is deployed on the
    second half, where half the frauds adapt to it. Only flagged transactions are investigated; an allowed fraud is
    labelled fraud only if the victim reports it (probability `report_rate`), else it becomes a legitimate label. The
    model is retrained with no audit, a random audit, or a targeted audit (highest-scoring allowed transactions), at
    the same audit budget, and against an oracle with every true label; at two victim report rates.
-3. Drift detection. PSI of the model score and the largest PSI over features, between the validation window and
-   monitoring windows; alarm thresholds are the 99th percentile over null windows resampled from validation. Alarm
-   rates per scenario: the calibration period, the test period, an amount shift, a tripled fraud rate, and attack
-   campaigns that make up a given share of traffic (an attacker who knows the monitor stays below the share at which
-   it starts to fire).
+3. Drift detection. PSI of the model score and the largest PSI over features, between recent clean traffic (the
+   first half of the test window) and monitoring windows from the second half; alarm thresholds are the 99th
+   percentile over null windows resampled from the reference. Alarm rates per scenario, next to the clean second
+   half's: an amount shift, a tripled fraud rate, and attack campaigns that make up a given share of traffic (an
+   attacker who knows the monitor stays below the share at which it starts to fire).
 4. Release gates. A challenger replaces the champion only if its cost on the gate partition (calibration rows, never
    test) is non-inferior by paired bootstrap and its catch rate against the defender's own red team is not worse by
-   more than a margin. Challengers: an equivalent retrain, a model trained on 30% of the data, a model with 40% of
-   training frauds mislabelled, and the poisoned model from experiment 1. Two gate rules: strict (promote only if
+   more than a margin, measured with the scripted playbook (the non-adaptive attacker's plans; the adaptive red team
+   saturates near zero catch on most datasets, which would make the check vacuous). Challengers: an equivalent
+   retrain, a model trained on 30% of the data, a model with 40% of training frauds mislabelled, and the model
+   poisoned with unreported frauds from experiment 1. Two gate rules: strict (promote only if
    the upper interval bound of the cost increase is within a margin) and lenient (hold only if the cost increase is
    significant). Ground truth: whether the challenger is significantly worse on the test window, clean (paired
    bootstrap) or against the realistic attacker (more value moved by more than the margin).
@@ -89,64 +93,83 @@ def _attack_metrics(ctx, model, cols, t, plan: int | None = None, choice: np.nda
 
 
 # ------------------------------------------------------------------------------------------------ 1. poisoning
+def _val_legit(ctx) -> pd.DataFrame:
+    va = ctx.idx["def"]["val"]
+    return ctx.X.iloc[va[ctx.y[va] == 0]]
+
+
 def _oof_clean(ctx, X, y, cols, seed, q) -> np.ndarray:
-    oof = np.zeros(len(X))
+    """Keep mask: drop rows labelled legitimate whose out-of-fold score exceeds the fold model's q-quantile on clean
+    validation legitimate rows."""
+    keep = np.ones(len(X), bool)
+    vl = _val_legit(ctx)
     folds = StratifiedKFold(_p(ctx)["oof_folds"], shuffle=True, random_state=seed)
     for a, b in folds.split(X, y):
         m = _fit(ctx, X.iloc[a], y[a], seed + 3, cols)
-        oof[b] = m.predict_proba(X.iloc[b][cols])[:, 1]
-    legit = y == 0
-    cut = np.quantile(oof[legit], q)
-    return ~(legit & (oof > cut))
+        cut = np.quantile(m.predict_proba(vl[cols])[:, 1], q)
+        keep[b] = ~((y[b] == 0) & (m.predict_proba(X.iloc[b][cols])[:, 1] > cut))
+    return keep
 
 
-def poisoning(ctx, log=print) -> dict:
-    P, seed, cols = _p(ctx), ctx.seed, ctx.cols[0]
-    tr = ctx.idx["def"]["train"]
-    Xtr, ytr = ctx.X.iloc[tr].reset_index(drop=True), ctx.y[tr]
-    clean = ctx._fitted["def"][(0, 0)].base
-    plan_idx = int(ctx._poison_plan)
-    plan = ctx._grid.plans[plan_idx]
+def _poison(ctx, plan: dict, replicates: int) -> pd.DataFrame:
+    """Attacker-pool frauds edited by `plan`, in `replicates` copies two days apart, as new transactions."""
     pool = ctx.idx["pool"]
     pool_f = ctx.df.iloc[pool[ctx.y[pool] == 1]]
     parts = []
-    for r in range(P["poison_replicates"]):  # distinct copies two days apart (same time of day)
+    for r in range(replicates):
         rows = pool_f.copy()
         rows["event_time"] = rows["event_time"].to_numpy(float) + r * 2 * 86400.0
         a = ctx.surfaces["atk"].apply(rows, plan)
         a["unit"] = a["unit"].to_numpy() + r * len(rows)  # pieces of one copy see each other, not other copies
         parts.append(a)
-    poison_rows = pd.concat(parts, ignore_index=True)
-    Xp = ctx.feat.transform_full(poison_rows)
+    return ctx.feat.transform_full(pd.concat(parts, ignore_index=True))
+
+
+def poisoning(ctx, log=print) -> dict:
+    """Two poisons. `unreported`: the attacker's past frauds as they were, labelled legitimate (the positive control:
+    a pattern the clean model catches, so poisoning can hurt and cleaning can help). `evasion`: shaped like the
+    attacker's planned evasion (the defense-aware plan against the baseline), which a clean model often scores low
+    already. Each with an adaptive variant that keeps only poison its surrogate scores below its estimate of the
+    cleaning cut-off."""
+    P, seed, cols = _p(ctx), ctx.seed, ctx.cols[0]
+    tr = ctx.idx["def"]["train"]
+    Xtr, ytr = ctx.X.iloc[tr].reset_index(drop=True), ctx.y[tr]
+    n_tr = len(Xtr)
+    clean = ctx._fitted["def"][(0, 0)].base
     sur = ctx._fitted["atk"][(0, 0)].base
     a_tr = ctx.idx["atk"]["train"]
     est_cut = np.quantile(sur.predict_proba(ctx.X.iloc[a_tr][cols])[:, 1][ctx.y[a_tr] == 0], P["clean_quantile"])
-    Xp_adapt = Xp[sur.predict_proba(Xp[cols])[:, 1] < est_cut]
-    out = {"plan": plan, "poison_rows": len(Xp), "adaptive_poison_rows": len(Xp_adapt),
-           "training_frauds": int(ytr.sum()), "training_rows": len(Xtr)}
+    ref_cut = np.quantile(clean.predict_proba(_val_legit(ctx)[cols])[:, 1], P["clean_quantile"])
     t = _threshold(ctx, clean, cols)
-    out["clean"] = {**_clean_metrics(ctx, clean, cols, t), **_attack_metrics(ctx, clean, cols, t, plan_idx)}
-    models = {}
-    for name, Xpp in (("poisoned", Xp), ("adaptive_poisoned", Xp_adapt)):
-        X = pd.concat([Xtr, Xpp], ignore_index=True)
-        y = np.concatenate([ytr, np.zeros(len(Xpp), ytr.dtype)])
-        m = _fit(ctx, X, y, seed, cols)
-        tm = _threshold(ctx, m, cols)
-        out[name] = {**_clean_metrics(ctx, m, cols, tm), **_attack_metrics(ctx, m, cols, tm, plan_idx)}
-        n_tr = len(Xtr)
-        ref = clean.predict_proba(X[cols])[:, 1]  # the production model, trained before the poison arrived
-        ref_cut = np.quantile(ref[:n_tr][ytr == 0], P["clean_quantile"])
-        for how, keep in (("cleaning", _oof_clean(ctx, X, y, cols, seed, P["clean_quantile"])),
-                          ("reference_cleaning", ~((y == 0) & (ref > ref_cut)))):
-            mc = _fit(ctx, X[keep], y[keep], seed, cols)
-            tc = _threshold(ctx, mc, cols)
-            out[f"{name}+{how}"] = {
-                **_clean_metrics(ctx, mc, cols, tc), **_attack_metrics(ctx, mc, cols, tc, plan_idx),
-                "poison_removed": float((~keep[n_tr:]).mean()) if len(Xpp) else None,
-                "legit_removed": int((~keep[:n_tr] & (ytr == 0)).sum()),
-                "frauds_removed": int((~keep[:n_tr] & (ytr == 1)).sum())}
-        models[name] = m
-    ctx._poisoned_model = models["poisoned"]
+    out = {"training_frauds": int(ytr.sum()), "training_rows": n_tr}
+    plans = {"unreported": 0, "evasion": int(ctx._poison_plan)}
+    for kind, plan_idx in plans.items():
+        plan = ctx._grid.plans[plan_idx]
+        Xp = _poison(ctx, plan, P["poison_replicates"])
+        rec = {"plan": plan, "poison_rows": len(Xp),
+               "clean": {**_clean_metrics(ctx, clean, cols, t), **_attack_metrics(ctx, clean, cols, t, plan_idx)},
+               "poison_scored_above_reference_cut": float((clean.predict_proba(Xp[cols])[:, 1] > ref_cut).mean())}
+        variants = [("poisoned", Xp), ("adaptive_poisoned", Xp[sur.predict_proba(Xp[cols])[:, 1] < est_cut])]
+        rec["adaptive_poison_rows"] = len(variants[1][1])
+        for name, Xpp in variants:
+            X = pd.concat([Xtr, Xpp], ignore_index=True)
+            y = np.concatenate([ytr, np.zeros(len(Xpp), ytr.dtype)])
+            m = _fit(ctx, X, y, seed, cols)
+            tm = _threshold(ctx, m, cols)
+            rec[name] = {**_clean_metrics(ctx, m, cols, tm), **_attack_metrics(ctx, m, cols, tm, plan_idx)}
+            ref = clean.predict_proba(X[cols])[:, 1]  # the production model, trained before the poison arrived
+            for how, keep in (("cleaning", _oof_clean(ctx, X, y, cols, seed, P["clean_quantile"])),
+                              ("reference_cleaning", ~((y == 0) & (ref > ref_cut)))):
+                mc = _fit(ctx, X[keep], y[keep], seed, cols)
+                tc = _threshold(ctx, mc, cols)
+                rec[f"{name}+{how}"] = {
+                    **_clean_metrics(ctx, mc, cols, tc), **_attack_metrics(ctx, mc, cols, tc, plan_idx),
+                    "poison_removed": float((~keep[n_tr:]).mean()) if len(Xpp) else None,
+                    "legit_removed": int((~keep[:n_tr] & (ytr == 0)).sum()),
+                    "frauds_removed": int((~keep[:n_tr] & (ytr == 1)).sum())}
+            if kind == "unreported" and name == "poisoned":
+                ctx._poisoned_model = m  # the release gates' poisoned challenger
+        out[kind] = rec
     return out
 
 
@@ -221,45 +244,47 @@ def _psi(ref: np.ndarray, cur: np.ndarray, edges: np.ndarray) -> float:
 
 
 def _edges(x: np.ndarray, bins: int = 10) -> np.ndarray:
+    """Reference-quantile bin edges, open at both ends. The quantiles stay as inner edges, so a binary or few-valued
+    feature keeps one bin per value (overwriting the outer quantiles with infinities left such features one bin
+    and a PSI of zero whatever happened)."""
     x = x[np.isfinite(x)]
-    e = np.unique(np.quantile(x, np.linspace(0, 1, bins + 1))) if len(x) else np.array([0.0, 1.0])
-    if len(e) < 2:
-        e = np.array([e[0] - 0.5, e[0] + 0.5])
-    e[0], e[-1] = -np.inf, np.inf
-    return e
+    q = np.quantile(x, np.linspace(0, 1, bins + 1)) if len(x) else np.array([0.0])
+    above = np.nextafter(q[-1], np.inf)  # values beyond the reference maximum get a bin of their own
+    return np.unique(np.concatenate([[-np.inf], q, [above, np.inf]]))
 
 
 def drift(ctx, log=print) -> dict:
+    """Monitor against recent clean traffic: the reference is the first half of the test window (unlabelled traffic,
+    which a monitor has), null windows are resampled from it, and every scenario is applied to the second half. The
+    clean second half gives the false-alarm rate under natural drift; each scenario's alarms are reported next to it
+    (an alarm rate that merely matches the clean background detects nothing)."""
     P, seed = _p(ctx), ctx.seed
     rng = np.random.default_rng(seed + 505)
     m = ctx._fitted["def"][(0, 0)]
     cols, fcols = m.cols, ctx.ood_cols[0]
-    va, ca, test = ctx.idx["def"]["val"], ctx.idx["def"]["cal"], ctx.idx["test"]
+    test = ctx.idx["test"]
+    cut = float(np.median(ctx.t[test]))
+    first, second = test[ctx.t[test] <= cut], test[ctx.t[test] > cut]
 
     def view(X):  # (score, feature matrix)
         return m.base.predict_proba(X[cols])[:, 1], np.nan_to_num(X[fcols].to_numpy(float), nan=-1.0)
 
-    ref_s, ref_F = view(ctx.X.iloc[va])
+    ref_s, ref_F = view(ctx.X.iloc[first])
     e_s = _edges(ref_s)
     e_F = [_edges(ref_F[:, j]) for j in range(ref_F.shape[1])]
-    w = int(min(P["window"], len(va) // 2))
+    w = int(min(P["window"], len(first) // 2, len(second) // 2))
 
     def stats(s, F):
         return _psi(ref_s, s, e_s), max(_psi(ref_F[:, j], F[:, j], e_F[j]) for j in range(F.shape[1]))
 
-    null = np.array([stats(ref_s[i], ref_F[i]) for i in (rng.integers(0, len(va), w)
+    null = np.array([stats(ref_s[i], ref_F[i]) for i in (rng.integers(0, len(first), w)
                                                          for _ in range(P["null_windows"]))])
     thr = np.quantile(null, 0.99, axis=0)
-    pools = {"calibration_period": view(ctx.X.iloc[ca]), "test_period": view(ctx.X.iloc[test])}
-    y_test = ctx.y[test]
-    sl, sf = view(ctx._X_shift_legit), view(ctx._X_shift_fraud)
-    att = view(ctx._Xg.iloc[ctx._campaign_rows])
-    ts, tF = pools["test_period"]
 
     def windows(draw):
         alarms = np.array([np.array(stats(*draw())) > thr for _ in range(P["windows"])])
         return {"score_psi": float(alarms[:, 0].mean()), "feature_psi": float(alarms[:, 1].mean()),
-                "either": float(alarms.any(axis=1).mean())}
+                "either": float(alarms.any(axis=1).mean()), "n": int(len(alarms))}
 
     def sample(pool):
         s, F = pool
@@ -270,33 +295,43 @@ def drift(ctx, log=print) -> dict:
 
         return draw
 
-    out = {"window": w, "thresholds": {"score_psi": float(thr[0]), "feature_psi": float(thr[1])},
-           "null_false_alarm": windows(sample((ref_s, ref_F)))}
-    for name, pool in pools.items():
-        out[name] = windows(sample(pool))
-    fraud_share = float(y_test.mean())
+    later = view(ctx.X.iloc[second])
+    out = {"window": w, "reference": "first half of the test window",
+           "thresholds": {"score_psi": float(thr[0]), "feature_psi": float(thr[1])},
+           "null_false_alarm": windows(sample((ref_s, ref_F))), "clean_later": windows(sample(later))}
+    y2 = ctx.y[second]
+    legit_late = ctx.t[ctx._test_l] > cut
+    fraud_late = ctx.t[ctx._att] > cut
+    sl, sf = view(ctx._X_shift_legit[legit_late]), view(ctx._X_shift_fraud[fraud_late])
+    fraud_share = float(y2.mean())
 
     def shifted():
-        nf = rng.binomial(w, fraud_share)
-        i, j = rng.integers(0, len(sl[0]), w - nf), rng.integers(0, len(sf[0]), nf)
+        nf = rng.binomial(w, fraud_share) if len(sf[0]) else 0
+        i, j = rng.integers(0, len(sl[0]), w - nf), rng.integers(0, max(len(sf[0]), 1), nf)
         return np.concatenate([sl[0][i], sf[0][j]]), np.vstack([sl[1][i], sf[1][j]])
 
     out["amount_shift"] = windows(shifted)
-    leg, fr = np.flatnonzero(y_test == 0), np.flatnonzero(y_test == 1)
+    ls, lF = later
+    leg, fr = np.flatnonzero(y2 == 0), np.flatnonzero(y2 == 1)
 
     def prevalence():
         nf = rng.binomial(w, min(1.0, fraud_share * ctx.cfg["shift"]["prevalence_factor"]))
         i = np.concatenate([rng.choice(leg, w - nf), rng.choice(fr, nf)])
-        return ts[i], tF[i]
+        return ls[i], lF[i]
 
     out["prevalence_x3"] = windows(prevalence)
+    att = view(ctx._Xg.iloc[ctx._campaign_rows])
     for share in P["campaign_shares"]:
         def campaign(share=share):
             na = rng.binomial(w, share)
-            i, j = rng.integers(0, len(ts), w - na), rng.integers(0, len(att[0]), na)
-            return np.concatenate([ts[i], att[0][j]]), np.vstack([tF[i], att[1][j]])
+            i, j = rng.integers(0, len(ls), w - na), rng.integers(0, len(att[0]), na)
+            return np.concatenate([ls[i], att[0][j]]), np.vstack([lF[i], att[1][j]])
 
         out[f"campaign_{share:g}"] = windows(campaign)
+    base = out["clean_later"]["either"]
+    for v in out.values():
+        if isinstance(v, dict) and "either" in v:
+            v["excess_over_clean_later"] = v["either"] - base
     return out
 
 
@@ -343,10 +378,12 @@ def gates(ctx, log=print) -> dict:
         block = model.predict_proba(ctx.X.iloc[ca][cols])[:, 1] >= t
         cost = np.where(yc == 1, c["fraud"] * (~block), c["false_block"] * block).astype(float)
         out = attacks.outcomes(rgrid, model.predict_proba(Xr[cols])[:, 1] >= t, np.zeros(len(Xr), bool), 0.0)
+        scripted = np.array(sorted(rgrid.scripted.values()))
+        catch = 1 - float(out["stolen"][scripted].mean())  # the scripted playbook: does not saturate
         u = attacks.utility(rgrid, out["stolen"])
         u[rgrid.effort > cfg["budgets"]["realistic"] + 1e-9] = -np.inf
         best = np.argmax(u, axis=0)
-        catch = 1 - float(out["stolen"][best, np.arange(rgrid.n)].mean())
+        gate_view.adaptive_catch = 1 - float(out["stolen"][best, np.arange(rgrid.n)].mean())
         return t, cost, catch
 
     t0, cost0, catch0 = gate_view(champion)
@@ -354,7 +391,8 @@ def gates(ctx, log=print) -> dict:
     truth0 = {**_clean_metrics(ctx, champion, cols, t0), **_attack_metrics(ctx, champion, cols, t0,
                                                                             int(ctx._poison_plan))}
     out = {"gate_rows": int(len(ca)), "gate_frauds": int(yc.sum()), "redteam_frauds": int(rgrid.n),
-           "champion": {"gate_cost_per_1000": float(cost0.mean() * 1000), "gate_redteam_catch": catch0, **truth0}}
+           "champion": {"gate_cost_per_1000": float(cost0.mean() * 1000), "gate_redteam_catch": catch0,
+                        "gate_adaptive_catch": gate_view.adaptive_catch, **truth0}}
     for name, model in challengers.items():
         t, cost, catch = gate_view(model)
         diff, lo, hi = _poisson_ci_diff(cost, cost0, rng)
@@ -367,6 +405,7 @@ def gates(ctx, log=print) -> dict:
         worse = (tlo > 0 or truth["adaptive_success"] > truth0["adaptive_success"] + P["gate_catch_margin"])
         out[name] = {"gate_cost_diff_per_1000": diff * 1000, "gate_cost_ci95_per_1000": [lo * 1000, hi * 1000],
                      "noninferior": bool(noninferior), "gate_redteam_catch": catch, "robust": bool(robust),
+                     "gate_adaptive_catch": gate_view.adaptive_catch,
                      "promoted": bool(noninferior and robust), "promoted_clean_only": bool(noninferior),
                      "promoted_lenient": bool(not_worse and robust),
                      "promoted_lenient_clean_only": bool(not_worse), "truly_worse": bool(worse), **truth}

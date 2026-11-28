@@ -1,20 +1,22 @@
 """The staged experimental design.
 
 Stage 1, singles: the baseline and each decision-time defense on its own, against every threat. Human review needs
-something to review, so its single is the abstention band resolved by humans ({B, H}); abstention alone ({B}) is
-resolved by the automated step-up challenge.
+something to review, so its single is the abstention band resolved by analysts ({B, H}), and its effect is reported
+against the same band resolved by the automated step-up challenge ({B}). Two controls run beside the singles: `c`
+(the baseline tuned on the more recent calibration partition) and `a` (adversarial training with one lever withheld
+from its red team).
 
-Stage 2, screening factorial: a 2^(9-3) fraction of the nine factors in 64 runs, resolution IV. Main effects are
-clear of every two-factor interaction; of the 36 two-factor interactions, 30 are clear of each other and 6 are aliased
-in three pairs (A×R = S×H, A×S = R×H, A×H = R×S), chosen so that the likely interactions (calibration with conformal
-sets, the deferral sources with each other and with human review) are all clear. The fraction contains the baseline
-run (every factor off). The full design is 512 runs; testing all of them would invite exactly the search over
-combinations the design is meant to avoid.
+Stage 2, screening factorial: a 2^(9-2) fraction of the nine factors in 128 runs, resolution VI. Main effects are
+clear of every interaction up to four factors and every two-factor interaction is clear of every other two- and
+three-factor interaction; only three-factor interactions are aliased with each other. (A 64-run resolution IV fraction
+was tried first: with one shared review budget, the interplay of deferral sources is a three-factor effect, and that
+design confounded it with the two-factor interactions the study is about.) The fraction contains the baseline run.
+The full design is 512 runs; testing all of them would invite the search over combinations the design avoids.
 
 Stage 3, confirmation: on seeds the selection never saw, the baseline, the full stack, every leave-one-out ablation of
-the full stack (all pre-specified), and the systems selected from stages 1 and 2 (best single, best screened run, and
-the minimal combination: the factors whose main effect was beneficial). Selection uses screening seeds only, so the
-confirmation estimates are free of the winner's curse that selection on the same data would cause.
+the full stack (all pre-specified), and the systems selected from screening seeds (best single, best screened run,
+minimal combination: the factors whose main effect was beneficial). Selection never sees the confirmation seeds, so
+those estimates are free of the winner's curse, except where a dataset is one fixed file (ULB), which the reports flag.
 """
 
 import itertools
@@ -23,13 +25,13 @@ import numpy as np
 
 from fraud_detection.defenses.system import FACTORS
 
-# base factors of the fraction, and generated factors as (sign, product of base factors)
-BASE = ("A", "C", "B", "R", "Q", "E")
-GENERATORS = {"O": (-1, ("A", "C", "B", "R")), "S": (-1, ("A", "B", "Q", "E")), "H": (-1, ("B", "R", "Q", "E"))}
+# base factors of the fraction, and generated factors as (sign, product of base factors); signs keep the baseline
+BASE = ("A", "R", "C", "S", "B", "Q", "E")
+GENERATORS = {"O": (1, ("A", "C", "S", "Q", "E")), "H": (1, ("R", "C", "B", "Q", "E"))}
 
 
 def factorial() -> tuple[list[frozenset], np.ndarray]:
-    """The 64 runs as factor sets, and the +-1 design matrix (runs x FACTORS)."""
+    """The 128 runs as factor sets, and the +-1 design matrix (runs x FACTORS)."""
     runs, rows = [], []
     for levels in itertools.product((-1, 1), repeat=len(BASE)):
         x = dict(zip(BASE, levels, strict=True))
@@ -85,11 +87,17 @@ def single(f: str) -> frozenset:
     return frozenset({"B", "H"}) if f == "H" else frozenset({f})
 
 
+def reference(f: str) -> frozenset:
+    """What a single defense is compared with: the baseline, except human review against the same band without it."""
+    return frozenset({"B"}) if f == "H" else frozenset()
+
+
 def prespecified() -> dict[str, list[frozenset]]:
     runs, _ = factorial()
     full = frozenset(FACTORS)
-    return {"baseline": [frozenset()], "singles": [single(f) for f in FACTORS], "factorial": runs,
-            "full": [full], "leave_one_out": [full - {f} for f in FACTORS]}
+    return {"baseline": [frozenset()], "singles": [single(f) for f in FACTORS] + [frozenset({"B"})],
+            "controls": [frozenset({"c"}), frozenset({"a"})], "factorial": runs, "full": [full],
+            "leave_one_out": [full - {f} for f in FACTORS]}
 
 
 def all_cells(extra: list[frozenset] = ()) -> list[frozenset]:

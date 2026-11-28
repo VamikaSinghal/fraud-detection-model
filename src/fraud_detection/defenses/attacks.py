@@ -8,20 +8,27 @@ defended system can be scored on the whole grid at once, and each threat is just
 - non_adaptive: a random plan from the dataset's scripted playbook, chosen without looking at any model.
 - defense_aware: one plan for every fraud, the one that does best on average against the attacker's surrogate of
   the defended system (it knows which defenses run and how they are configured, so it rebuilds them on its own data).
-- limited_budget: per fraud, the best plan against the surrogate with effort at most the small budget, committed
-  without probing (a pure transfer attack).
+- unaware: the realistic adaptive attacker without knowledge of the defenses: its candidate plans come from a
+  surrogate of the undefended model, then it probes the live system like the realistic attacker. Comparing it with
+  the realistic attacker isolates what knowing the defenses is worth (everything else is equal).
+- limited_budget: per fraud, realistic capabilities only, the best plan against the surrogate with effort at most the
+  small budget, committed without probing (a pure transfer attack).
 - realistic: per fraud, realistic capabilities and effort only; it probes the live system with its top few surrogate
   plans (card testing with other compromised accounts) and commits the best observed one.
 - adaptive: per fraud, every capability and unlimited effort, more probes.
 - whitebox (a bound, not a threat model): per fraud, the best plan against the true system (unlimited probes).
 
 Stronger attackers can do whatever weaker ones do, so their probe sets contain the weaker attackers' choices: the
-realistic attacker also tries the defense-aware plan, and the adaptive attacker also tries the realistic and
-limited-budget attackers' candidates. That makes success ordered by construction (whitebox >= adaptive >= realistic
->= defense-aware, and adaptive >= limited budget) instead of hostage to surrogate errors: an attacker with more
+realistic attacker also tries the defense-aware and limited-budget plans, and the adaptive attacker also tries the
+realistic attacker's candidates. That makes success ordered by construction (whitebox >= adaptive >= realistic >=
+defense-aware and limited budget) instead of hostage to surrogate errors: an attacker with more
 capability but no feedback can do worse than a weaker one because it over-fits its surrogate (observed in
 development), which is a real effect but not what "stronger threat model" means. Probes are generous to the attacker:
 they replay the exact plan on the exact fraud and are never noticed.
+
+One more generosity, stated: the surrogate scores candidate plans with the true values of history features (the
+victim's and the destination's past activity, a terminal's delayed fraud rate), as if the attacker had observed
+them. A real attacker would have to estimate those, so gray-box results are, if anything, too strong.
 
 Knowledge, as specified: the attacker knows the model family, the feature transformations, the threshold rules,
 the defense mechanisms and the monitoring logic. It does not know the defender's training data (its surrogate is
@@ -50,7 +57,7 @@ class Threat:
     key: str
     title: str
     choice: str  # none | random_scripted | population | per_fraud
-    model: str  # surrogate | true
+    model: str  # surrogate (of the defended system) | baseline (surrogate of the undefended model) | true
     capability: str  # realistic | all
     budget: str  # none | small | realistic (values come from the run configuration)
     knows_defenses: bool
@@ -66,14 +73,16 @@ THREATS: dict[str, Threat] = {t.key: t for t in (
            summary="Each fraud uses a random playbook evasion; the attacker looks at no model."),
     Threat("defense_aware", "Defense-aware", "population", "surrogate", "realistic", "realistic", True,
            summary="One evasion for all frauds, chosen against a surrogate of the defended system."),
-    Threat("limited_budget", "Adaptive, limited budget", "per_fraud", "surrogate", "all", "small", True,
-           summary="Per-fraud search against the surrogate within a small effort budget, committed without probing."),
+    Threat("unaware", "Adaptive, unaware of the defenses", "per_fraud", "baseline", "realistic", "realistic", False,
+           summary="Realistic adaptive attacker whose candidates come from a surrogate of the undefended model."),
+    Threat("limited_budget", "Adaptive, limited budget", "per_fraud", "surrogate", "realistic", "small", True,
+           summary="Per-fraud search against the surrogate, realistic capabilities, small effort budget, no probing."),
     Threat("realistic", "Adaptive, realistic constraints", "per_fraud", "surrogate", "realistic", "realistic", True,
            summary="Per-fraud search, realistic capabilities and effort; probes its top plans and keeps the best.",
-           includes=("defense_aware",)),
+           includes=("defense_aware", "limited_budget")),
     Threat("adaptive", "Adaptive", "per_fraud", "surrogate", "all", "none", True,
-           summary="Per-fraud search, every capability, unlimited effort; more probes than the realistic attacker.",
-           includes=("realistic", "limited_budget")),
+           summary="Per-fraud search, every capability (bank-side levers too), unlimited effort, more probes.",
+           includes=("realistic",)),
     Threat("whitebox", "White-box bound", "per_fraud", "true", "all", "none", True, bound=True,
            summary="Per-fraud search against the true system: what unlimited probing would achieve."),
 )}
@@ -99,9 +108,10 @@ class Grid:
                 + np.arange(self.n)[None, None, :])
 
 
-def build_grid(surface: Surface, frauds: pd.DataFrame, realistic_only: bool = False) -> Grid:
+def build_grid(surface: Surface, frauds: pd.DataFrame, realistic_only: bool = False,
+               exclude: tuple[str, ...] = ()) -> Grid:
     frauds = frauds.reset_index(drop=True)
-    plans = surface.plans(realistic_only)
+    plans = surface.plans(realistic_only, exclude)
     parts, start, pos = [], [], 0
     for i, plan in enumerate(plans):
         r = surface.apply(frauds, plan)
@@ -162,10 +172,12 @@ def _top(u: np.ndarray, q: int) -> np.ndarray:
 
 
 def choose_all(grid: Grid, u_surrogate: np.ndarray, u_true: np.ndarray, budgets: dict[str, float],
-               probes: dict[str, int], scripted_draw: np.ndarray) -> dict[str, np.ndarray]:
+               probes: dict[str, int], scripted_draw: np.ndarray,
+               u_baseline: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """Plan index per fraud for every threat. `scripted_draw` is the non-adaptive attacker's per-fraud playbook pick
     (fixed per seed, independent of the defended system); `probes[t]` is how many plans threat t may try on the live
-    system before committing (1: commit the surrogate's favourite)."""
+    system before committing (1: commit the surrogate's favourite); `u_baseline` is the utility under a surrogate of
+    the undefended model (the unaware attacker's view)."""
     f = np.arange(grid.n)
     out, cand = {}, {}
     for key, t in THREATS.items():
@@ -179,7 +191,8 @@ def choose_all(grid: Grid, u_surrogate: np.ndarray, u_true: np.ndarray, budgets:
         if t.model == "true":
             out[key] = np.argmax(np.where(ok, u_true, -np.inf), axis=0).astype(np.int64)
             continue
-        u = np.where(ok, u_surrogate, -np.inf)
+        view = u_baseline if (t.model == "baseline" and u_baseline is not None) else u_surrogate
+        u = np.where(ok, view, -np.inf)
         if t.choice == "population":
             p = int(np.argmax(u.mean(axis=1)))
             out[key] = np.full(grid.n, p, dtype=np.int64)
@@ -187,7 +200,7 @@ def choose_all(grid: Grid, u_surrogate: np.ndarray, u_true: np.ndarray, budgets:
             m[p] = True
             cand[key] = m
             continue
-        m = _top(u, probes.get(key, 1))
+        m = _top(u, probes.get(key, probes.get("realistic", 1) if t.model == "baseline" else 1))
         for weaker in t.includes:
             m |= cand.get(weaker, False)
         cand[key] = m

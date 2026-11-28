@@ -30,6 +30,7 @@ realistic = 0.5
 
 [probes]                     # plans an attacker may try on the live system before committing
 limited_budget = 1
+unaware = 5                  # the unaware attacker probes like the realistic one: only its knowledge differs
 realistic = 5
 adaptive = 20
 
