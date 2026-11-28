@@ -14,6 +14,7 @@
   id is written on each logged row, so a decision a customer disputes can be found in the log from the response.
 """
 
+import hmac
 import json
 import os
 import re
@@ -90,7 +91,7 @@ class MonitorStatus(BaseModel):
 # --------------------------------------------------------------------------- auth + models
 def require_api_key(x_api_key: str | None = Header(default=None)):
     expected = os.environ.get("FRAUD_API_KEY")
-    if expected and x_api_key != expected:
+    if expected and not hmac.compare_digest((x_api_key or "").encode(), expected.encode()):
         raise HTTPException(status_code=401, detail="missing or invalid X-API-Key")
 
 

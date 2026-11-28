@@ -27,7 +27,7 @@ Disagreement on the `combined` attack is 80x the disagreement on legitimate traf
 
 | Review % | Std cutoff | Frauds in review | Auto FN | Auto FP | Auto cost |
 |---|---|---|---|---|---|
-| 0.10% | 0.2399 | 4 | 5 | 17 | 67 |
+| 0.10% | 0.2399 | 4 | 5 | 19 | 69 |
 | 0.25% | 0.1128 | 7 | 4 | 7 | 47 |
 | 0.50% | 0.0352 | 10 | 2 | 1 | 21 |
 | 1.00% | 0.0116 | 14 | 2 | 0 | 20 |
@@ -35,6 +35,6 @@ Disagreement on the `combined` attack is 80x the disagreement on legitimate traf
 
 For comparison, isotonic band: review 0.30%, auto cost 30.
 
-For comparison, conformal (chosen alpha): review 0.00%, auto cost 618.
+For comparison, conformal (chosen alpha): review 0.60%, auto cost 618.
 
 Figure: `reports/figures/uncertainty.png`.

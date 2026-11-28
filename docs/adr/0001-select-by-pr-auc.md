@@ -14,7 +14,7 @@ completeness with a note that it is uninformative.
 
 ## Consequences
 - Every model in the results table has 99.6%+ accuracy, and the table shows why that is meaningless: logistic
-  regression's PR-AUC is a third of the booster's.
+  regression's PR-AUC is under half the booster's.
 - PR-AUC is threshold-free, so it cannot be the whole story: the operating point is set separately (ADR 0002), and
   the scorecard shows the PR-AUC winner is not the winner on every axis.
 - On a test split with a few dozen frauds PR-AUC is noisy; see ADR 0008 and `reports/confidence.md`.

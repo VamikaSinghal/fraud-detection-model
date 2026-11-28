@@ -15,4 +15,6 @@ and `searchsorted`, on the full time-ordered file before splitting. Same-step tr
 - The feature is available at scoring time from a feature store with the same definition; nothing peeks ahead.
 - Cumulative counts grow by construction and shift in any time-based split (ADR 0009); the 24-hour windowed count is
   the stationary variant.
-- The ablation shows history is the second most valuable feature group after balance arithmetic.
+- The ablation shows history is the third most valuable feature group, after balance errors and raw balances.
+- Audit note (AUD-25): serving computes history from the request only, so a lone transaction always looks like a
+  first-time destination; test recall falls from 0.914 to 0.845 when frauds are scored one at a time.

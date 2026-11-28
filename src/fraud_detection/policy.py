@@ -34,14 +34,20 @@ ACCURACIES = (0.6, 0.7, 0.8, 0.9, 0.95, 1.0)
 REVIEW_BUDGET = 0.005
 
 
-def cost_ratio_sweep(y: np.ndarray, p: np.ndarray, ratios=RATIOS, review_budget: float = REVIEW_BUDGET) -> pd.DataFrame:
+def cost_ratio_sweep(y: np.ndarray, p: np.ndarray, ratios=RATIOS, review_budget: float = REVIEW_BUDGET,
+                     y_val: np.ndarray | None = None, p_val: np.ndarray | None = None) -> pd.DataFrame:
+    """Bands are chosen on validation (`y_val`, `p_val`) and scored on (`y`, `p`). Choosing them on the scored rows
+    is test-set contamination (audit AUD-29); passing no validation data falls back to it only for unit tests."""
+    sel_y, sel_p = (y, p) if y_val is None else (y_val, p_val)
     rows = []
     for r in ratios:
         t = 1.0 / (1.0 + r)
         pred = p >= t
         fn = int((~pred & (y == 1)).sum()); fp = int((pred & (y == 0)).sum()); tp = int((pred & (y == 1)).sum())
+        chosen = choose_band(selective_table(sel_y, sel_p, t, c_fn=float(r), c_fp=1.0), review_budget)
         table = selective_table(y, p, t, c_fn=float(r), c_fp=1.0)
-        band = choose_band(table, review_budget)
+        match = table[(table.lo == chosen.lo) & (table.hi == chosen.hi)]
+        band = match.iloc[0] if len(match) else chosen
         rows.append({"ratio": r, "threshold": t, "recall": tp / max(tp + fn, 1), "precision": tp / max(tp + fp, 1),
                      "alert_rate": float(pred.mean()), "cost_no_review": r * fn + fp,
                      "band_lo": float(band.lo), "band_hi": float(band.hi), "review_rate": float(band.review_rate),
@@ -135,12 +141,14 @@ def main():
     bundle = joblib.load(a.model)
     if "calibrator" not in bundle:
         raise SystemExit("run fraud-calibrate first: the policy sweep needs calibrated probabilities")
-    X_te, y_te = load_split("test")
+    X_te, y_te = load_split("test"); X_val, y_val = load_split("val")
     X_te = X_te.reindex(columns=bundle["columns"], fill_value=0)
+    X_val = X_val.reindex(columns=bundle["columns"], fill_value=0)
     y = y_te.to_numpy()
     p_cal = bundle["calibrator"].predict(bundle["model"].predict_proba(X_te)[:, 1])
+    p_cal_val = bundle["calibrator"].predict(bundle["model"].predict_proba(X_val)[:, 1])
     ratio = config.COST_FALSE_NEGATIVE / config.COST_FALSE_POSITIVE
-    sweep = cost_ratio_sweep(y, p_cal, review_budget=a.review_budget)
+    sweep = cost_ratio_sweep(y, p_cal, review_budget=a.review_budget, y_val=y_val.to_numpy(), p_val=p_cal_val)
     print(sweep.round(4).to_string(index=False))
     band = tuple(bundle["review_band"])
     analysts, info = analyst_sweep(y, p_cal, bundle["cost_threshold"], band, config.COST_FALSE_NEGATIVE,

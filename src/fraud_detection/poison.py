@@ -149,12 +149,13 @@ def write_report(df: pd.DataFrame, path=None):
             L.append(f"- Dose {d:.2%}: removes {int(s.poison_removed)} of {int(s.poison_rows):,} poison rows and "
                      f"{int(s.genuine_removed)} genuine rows; target recall {n_.recall_target:.3f} -> "
                      f"{s.recall_target:.3f}, PR-AUC {n_.pr_auc:.4f} -> {s.pr_auc:.4f}.")
-        L += ["", "Loss-based sanitisation works while the planted rows are outnumbered by the genuine frauds they "
-              "imitate, so the cross-fitted model still calls them fraud. Once the poison outnumbers the genuine "
-              "pattern the model learns the attacker's label and the defence sees nothing wrong; it also removes "
-              "genuine rows with surprising labels along with the planted ones. Provenance (who supplied each label) "
-              "is the stronger control; "
-              "this measures what a purely statistical defence can do without it."]
+        share = san.poison_removed / san.poison_rows.clip(lower=1)
+        L += ["", f"Across doses the sanitiser removes {share.min():.0%} to {share.max():.0%} of the planted rows and "
+              f"{int(san.genuine_removed.min())} to {int(san.genuine_removed.max())} genuine rows. Each dose is a "
+              "single run on a few dozen target frauds, so the recall changes are within a few frauds of each other "
+              "(audit AUD-17). The poison is built in feature space from the defender's own training frauds, which "
+              "flatters a cross-fitted sanitiser (audit AUD-34). Label provenance (who supplied each label) is the "
+              "stronger control; this measures what a purely statistical defence can do without it."]
     L += ["", "Figure: `reports/figures/poison.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L))

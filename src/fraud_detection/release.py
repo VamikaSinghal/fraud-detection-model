@@ -39,7 +39,11 @@ from fraud_detection.features import matrix
 
 RELEASE_PATH = config.ROOT / "reports" / "release.md"
 TOLERANCE = {"pr_auc": 0.005, "recall": 0.02, "attack_recall": 0.02, "ece": 0.01}
-CARRY_OVER = ("calibrator", "cost_threshold", "review_band", "conformal", "ood")
+# Only attachments fitted on the feature space may move to a new model. The calibrator, review band and conformal
+# quantiles are fitted to one model's scores and are invalid for another (audit AUD-28): after a promotion, run
+# fraud-calibrate and fraud-conformal on the new champion.
+CARRY_OVER = ("ood",)
+REFIT_AFTER_PROMOTION = ("calibrator", "cost_threshold", "review_band", "conformal")
 
 
 def measure(bundle: dict, test: pd.DataFrame, seed: int = config.SEED) -> dict:
@@ -110,9 +114,9 @@ def decide(table: pd.DataFrame) -> tuple[str, list[str]]:
     failed = table[~table.passed]
     if failed.empty:
         return "promote", []
+    noise_note = "; within bootstrap noise: not shown to be worse, nor to be at least as good"
     return "hold", [(f"{r.check}: {r.challenger:.4f} vs champion {r.champion:.4f} (rule {r.rule})"
-                     + ("; within bootstrap noise, so not shown to be worse" if getattr(r, "within_noise", False)
-                        else ""))
+                     + (noise_note if getattr(r, "within_noise", False) else ""))
                     if r.check != "feature contract" else "feature contract: the challenger's columns differ"
                     for r in failed.itertuples()]
 
@@ -125,6 +129,7 @@ def promote(challenger_path, champion_path=None) -> dict:
         for key in CARRY_OVER:
             if key in champion and key not in challenger:
                 challenger[key] = champion[key]
+    challenger["needs_refit"] = [k for k in REFIT_AFTER_PROMOTION if k not in challenger]
     challenger["promoted_from"] = str(challenger_path)
     challenger["promoted_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     shutil.copy(champion_path, champion_path.with_name(f"{champion_path.stem}.previous.joblib"))
@@ -183,6 +188,8 @@ def main():
                       attack_recall=challenger["attack_recall"])
         promoted = True
         print(f"promoted {a.challenger} -> {a.champion}; previous champion kept as best.previous.joblib")
+        print("the new champion has no calibrator, review band or conformal quantiles of its own: "
+              "run fraud-calibrate and fraud-conformal before serving it")
     write_report(champion, challenger, table, verdict, reasons, a.challenger, promoted)
     (config.MODELS_DIR / "release.json").write_text(json.dumps(
         {"champion": {k: v for k, v in champion.items() if k not in ("columns", "_proba")},

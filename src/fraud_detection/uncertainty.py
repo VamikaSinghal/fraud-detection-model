@@ -148,7 +148,10 @@ def main():
 
     dis = attack_disagreement(bundle, members, test)
     print(dis.round(4).to_string(index=False))
-    abst = abstain_by_std(mean, std, y, bundle.get("threshold", 0.5))
+    from fraud_detection.evaluate import tune_threshold
+
+    ens_thr, _ = tune_threshold(y_val.to_numpy(), predict(members, X_val)[0])  # the ensemble's own (audit AUD-30)
+    abst = abstain_by_std(mean, std, y, ens_thr)
 
     others = {}
     cal = config.MODELS_DIR / "calibration.json"

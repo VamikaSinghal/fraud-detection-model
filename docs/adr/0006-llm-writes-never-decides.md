@@ -14,7 +14,8 @@ signals must be evidence features, the action must match the decision, no unsupp
 structured text) or it is discarded for the template, with the violations logged.
 
 ## Consequences
-- The gate is red-teamed: the first run caught 71% of fabricated notes; two holes were fixed and later a third
-  (echoed structured text) found by the injection corpus.
+- The gate is red-teamed on a hand-written corpus; holes found by the corpus were fixed (git history; no artifact
+  keeps the earlier runs). The corpus is in-sample, and the independent audit found faithful notes about account
+  history that the gate rejected (AUD-05, fixed) and recommends evaluation on real model output (AUD-24).
 - A fluent, faithful but misleadingly emphasised note passes every rule. Analysts are told the note summarises the
   evidence; it is not an assessment.

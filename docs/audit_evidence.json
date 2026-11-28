@@ -1,0 +1,633 @@
+{
+  "E01": {
+    "doc": "Headline precision/recall use the raw threshold; the deployed rule is the calibrated three-way decision.",
+    "name": "deployed_decision",
+    "result": {
+      "auto_block_precision": 1.0,
+      "auto_block_recall": 0.20689655172413793,
+      "band": [
+        0.0091,
+        0.9
+      ],
+      "cost_threshold": 0.09090909090909091,
+      "fraud": {
+        "frauds": 12,
+        "n": 12,
+        "share": 0.0002666666666666667
+      },
+      "frauds_auto_allowed": 3,
+      "legit": {
+        "frauds": 3,
+        "n": 44462,
+        "share": 0.9880444444444444
+      },
+      "n_frauds": 58,
+      "ood_forced_review": 398,
+      "raw_rule": {
+        "flagged": 92,
+        "precision": 0.5760869565217391,
+        "recall": 0.9137931034482759
+      },
+      "raw_threshold": 0.6053428547829771,
+      "review": {
+        "frauds": 43,
+        "n": 526,
+        "share": 0.01168888888888889
+      }
+    },
+    "seconds": 0.8
+  },
+  "E02": {
+    "doc": "calibration.main chooses the review band with test labels; choose it on validation instead and compare.",
+    "name": "band_selection",
+    "result": {
+      "chosen_on_test (current code)": {
+        "band": [
+          0.0091,
+          0.9
+        ],
+        "cost": 30.0,
+        "fn": 3,
+        "fp": 0,
+        "test_review_rate": 0.0030444444444444442
+      },
+      "chosen_on_validation": {
+        "band": [
+          0.0091,
+          0.9
+        ],
+        "cost": 30.0,
+        "fn": 3,
+        "fp": 0,
+        "test_review_rate": 0.0030444444444444442
+      },
+      "no_review_test": {
+        "cost": 89.0,
+        "fn": 5,
+        "fp": 39
+      },
+      "saved_bundle_band": [
+        0.0091,
+        0.9
+      ]
+    },
+    "seconds": 0.2
+  },
+  "E03": {
+    "doc": "Scores come from an isotonic calibrator fitted on the same validation rows the quantiles use.",
+    "name": "conformal_exchangeability",
+    "result": {
+      "0.01": {
+        "current_coverage_fraud": 0.9655172413793104,
+        "current_coverage_legit": 0.9943927729073028,
+        "nominal": 0.99,
+        "quantile_index_clamped": true,
+        "split_coverage_fraud": 0.9482758620689655,
+        "test_frauds": 58
+      },
+      "0.02": {
+        "current_coverage_fraud": 0.9655172413793104,
+        "current_coverage_legit": 0.9866939611054247,
+        "nominal": 0.98,
+        "quantile_index_clamped": false,
+        "split_coverage_fraud": 0.9482758620689655,
+        "test_frauds": 58
+      },
+      "0.05": {
+        "current_coverage_fraud": 0.9482758620689655,
+        "current_coverage_legit": 0.9866939611054247,
+        "nominal": 0.95,
+        "quantile_index_clamped": false,
+        "split_coverage_fraud": 0.9482758620689655,
+        "test_frauds": 58
+      },
+      "0.1": {
+        "current_coverage_fraud": 0.896551724137931,
+        "current_coverage_legit": 0.9866939611054247,
+        "nominal": 0.9,
+        "quantile_index_clamped": false,
+        "split_coverage_fraud": 0.896551724137931,
+        "test_frauds": 58
+      },
+      "0.2": {
+        "current_coverage_fraud": 0.7931034482758621,
+        "current_coverage_legit": 0.9866939611054247,
+        "nominal": 0.8,
+        "quantile_index_clamped": false,
+        "split_coverage_fraud": 0.8103448275862069,
+        "test_frauds": 58
+      },
+      "test_fraud_scores_mean_calibrated": 0.7618821784721732,
+      "val_fraud_scores_mean_calibrated": 0.7502698709008685
+    },
+    "seconds": 0.2
+  },
+  "E04": {
+    "doc": "`step` and `dayOfMonth` are model inputs and part of the OOD envelope; replay test rows one week and one\n    month after the training window.",
+    "name": "time_index_features",
+    "result": {
+      "baseline_ood_rate": 0.008844444444444445,
+      "baseline_review_share": 0.01168888888888889,
+      "features_out_of_envelope_next_month": [
+        "step",
+        "dayOfMonth"
+      ],
+      "next_month": {
+        "mean_abs_score_change": 0.0003288429539700256,
+        "ood_rate": 0.9697333333333333,
+        "recall_raw": 0.9137931034482759,
+        "review_share": 0.9698
+      },
+      "next_week": {
+        "mean_abs_score_change": 0.00013455413062546932,
+        "ood_rate": 0.20022222222222222,
+        "recall_raw": 0.9137931034482759,
+        "review_share": 0.20262222222222223
+      },
+      "train_step_range": [
+        1,
+        743
+      ]
+    },
+    "seconds": 1.2
+  },
+  "E05": {
+    "doc": "Retrain the selected model class without the absolute time index.",
+    "name": "drop_time_features",
+    "result": {
+      "as_shipped": {
+        "recall": 0.9137931034482759,
+        "test_pr_auc": 0.8886999600131764
+      },
+      "pr_auc_difference_bootstrap_std": 0.0054860194923923656,
+      "without_step_dayOfMonth": {
+        "recall": 0.896551724137931,
+        "test_pr_auc": 0.8935425644543058
+      }
+    },
+    "seconds": 18.5
+  },
+  "E06": {
+    "doc": "Random split: do test frauds go to destination accounts that also received training frauds?",
+    "name": "destination_overlap",
+    "result": {
+      "dest_seen_in_training_fraud=False": {
+        "mean_dest_prior_txns": 0.0,
+        "n": 18,
+        "recall": 0.8333333333333334,
+        "recall_ci95": [
+          0.6077750036164076,
+          0.9416352959953425
+        ]
+      },
+      "dest_seen_in_training_fraud=True": {
+        "mean_dest_prior_txns": 2.525,
+        "n": 40,
+        "recall": 0.95,
+        "recall_ci95": [
+          0.834958291820748,
+          0.9861796228538989
+        ]
+      },
+      "share_dest_received_training_fraud": 0.6896551724137931,
+      "test_frauds": 58
+    },
+    "seconds": 0.6
+  },
+  "E07": {
+    "doc": "",
+    "name": "duplicates_across_splits",
+    "result": {
+      "of_which_frauds": 0,
+      "share": 2.2222222222222223e-05,
+      "test_rows_with_identical_train_feature_vector": 1
+    },
+    "seconds": 0.2
+  },
+  "E08": {
+    "doc": "Rows are not independent: frauds share mule destinations. Resample destinations instead of rows.",
+    "name": "cluster_bootstrap",
+    "result": {
+      "fraud_destinations": 48,
+      "frauds": 58,
+      "largest_cluster": 3,
+      "pr_auc_ci_clusters": [
+        0.8130406822817415,
+        0.9546488644084964
+      ],
+      "pr_auc_ci_rows": [
+        0.8117455320946622,
+        0.9487878880352328
+      ],
+      "recall_ci_clusters": [
+        0.8318502824858758,
+        0.9816582491582492
+      ],
+      "recall_ci_rows": [
+        0.8345149253731343,
+        0.9847423041044776
+      ]
+    },
+    "seconds": 4.6
+  },
+  "E09": {
+    "doc": "Is the tuned model better than the default one on test, beyond noise?",
+    "name": "tuning_significance",
+    "result": {
+      "default_test_pr_auc": 0.8546788648056919,
+      "difference_ci95": [
+        -0.0002741603483527726,
+        0.07627466579054291
+      ],
+      "difference_mean": 0.03569310226811144,
+      "tuned_test_pr_auc": 0.8886999600131764,
+      "val_trials_reported": 13
+    },
+    "seconds": 8.5
+  },
+  "E10": {
+    "doc": "Is ensemble disagreement an attack signal, or just a proxy for an intermediate score?",
+    "name": "disagreement_confound",
+    "result": {
+      "auc_closeness_to_half": 0.9917724137931034,
+      "auc_mean_score": 0.9938336206896552,
+      "auc_std": 0.990171551724138,
+      "score_matched_strata": [
+        {
+          "auc_std_within": 0.755185431934266,
+          "n_legit": 1501,
+          "score_range": [
+            0.00047200574262090477,
+            0.05871190346203239
+          ]
+        },
+        {
+          "auc_std_within": 0.40970350404312667,
+          "n_legit": 53,
+          "score_range": [
+            0.05871190346203239,
+            0.46301649088132896
+          ]
+        },
+        {
+          "auc_std_within": 0.5844155844155845,
+          "n_legit": 11,
+          "score_range": [
+            0.46301649088132896,
+            0.8739029584630373
+          ]
+        },
+        {
+          "auc_std_within": 0.2533333333333333,
+          "n_legit": 5,
+          "score_range": [
+            0.8739029584630373,
+            0.9972324535663345
+          ]
+        }
+      ],
+      "std_mean_correlation_spearman": 0.5096488519825977
+    },
+    "seconds": 0.6
+  },
+  "E11": {
+    "doc": "Replay with no shift at all: how many signals 'detect' a shift that never happened?",
+    "name": "replay_null",
+    "result": {
+      "days": 31,
+      "false_alarms_without_any_shift": {
+        "backlog grows": 13,
+        "ood_rate": 13,
+        "review": 13
+      },
+      "frauds_per_test_day": {
+        "max": 6.0,
+        "mean": 1.8709677419354838,
+        "min": 0.0
+      },
+      "label_detector_needs_frauds": 10,
+      "post_shift_days_with_labels_available_at_lag_14": 2,
+      "signals_checked": 10
+    },
+    "seconds": 3.2
+  },
+  "E12": {
+    "doc": "Bootstrap intervals for the membership-inference AUC on fraud rows.",
+    "name": "mi_ci",
+    "result": {
+      "hist_gradient_boosting": {
+        "auc_ci95": [
+          0.44182520808561243,
+          0.6353076694411415
+        ],
+        "n_per_side": 58
+      },
+      "logistic_regression": {
+        "auc_ci95": [
+          0.37831450653983356,
+          0.5866899524375744
+        ],
+        "n_per_side": 58
+      },
+      "random_forest": {
+        "auc_ci95": [
+          0.6607609988109394,
+          0.8323424494649228
+        ],
+        "n_per_side": 58
+      }
+    },
+    "seconds": 0.8
+  },
+  "E13": {
+    "doc": "",
+    "name": "feedback_noise",
+    "result": {
+      "final_ci95": {
+        "flagged_only": [
+          0.4920257173616557,
+          0.734359110973963
+        ],
+        "flagged_plus_audit": [
+          0.4579817755925391,
+          0.7037216732186171
+        ],
+        "flagged_plus_targeted_audit": [
+          0.5798685554332221,
+          0.8082197217135527
+        ],
+        "implicit_negative": [
+          0.44117876705727427,
+          0.6881839919916508
+        ],
+        "oracle": [
+          0.5979510037164683,
+          0.822477963192538
+        ]
+      },
+      "final_novel_recall": {
+        "flagged_only": 0.621,
+        "flagged_plus_audit": 0.586,
+        "flagged_plus_targeted_audit": 0.707,
+        "implicit_negative": 0.569,
+        "oracle": 0.724
+      },
+      "non_monotonic_across_rounds": {
+        "flagged_only": true,
+        "flagged_plus_audit": true,
+        "flagged_plus_targeted_audit": false,
+        "implicit_negative": true,
+        "oracle": false
+      },
+      "one_fraud_in_recall_points": 0.017241379310344827,
+      "seeds_run": 1,
+      "test_frauds": 58
+    },
+    "seconds": 0.0
+  },
+  "E14": {
+    "doc": "At 0.1% poison, which genuine rows does the sanitiser remove: legit or fraud?",
+    "name": "poison_sanitiser_composition",
+    "result": {
+      "genuine_frauds_in_training": 273,
+      "genuine_frauds_removed": 6,
+      "genuine_removed": 128,
+      "poison_removed": 186,
+      "poison_rows": 210
+    },
+    "seconds": 14.2
+  },
+  "E15": {
+    "doc": "Adversarial training is evaluated on the same attack families it was trained on. Hold one out.",
+    "name": "hardening_holdout",
+    "result": {
+      "baseline": {
+        "clean": 0.914,
+        "combined": 0.552,
+        "consistent_dest": 0.776,
+        "partial_drain": 0.862,
+        "small_amounts": 0.224,
+        "split_transaction": 0.603
+      },
+      "hardened_on_all": {
+        "clean": 0.862,
+        "combined": 0.655,
+        "consistent_dest": 0.759,
+        "partial_drain": 0.862,
+        "small_amounts": 0.776,
+        "split_transaction": 0.862
+      },
+      "held_out=small_amounts": {
+        "clean": 0.879,
+        "combined": 0.741,
+        "consistent_dest": 0.793,
+        "partial_drain": 0.879,
+        "small_amounts": 0.431,
+        "split_transaction": 0.879
+      },
+      "held_out=split_transaction": {
+        "clean": 0.845,
+        "combined": 0.776,
+        "consistent_dest": 0.828,
+        "partial_drain": 0.845,
+        "small_amounts": 0.776,
+        "split_transaction": 0.759
+      }
+    },
+    "seconds": 19.7
+  },
+  "E16": {
+    "doc": "The full-stack target (auto-allow: calibrated p below the band's lower edge) is a stricter goal than the raw\n    target (raw p below the tuned threshold). Search the model alone with the equivalent raw cutoff.",
+    "name": "counterfactual_fair_target",
+    "result": {
+      "band_lower_edge_calibrated": 0.0091,
+      "equivalent_raw_cutoff": 0.16255,
+      "full_stack": {
+        "flipped": 0.975,
+        "median_distance": 0.9994922027735884,
+        "share_of_flips_that_zero_a_field": 0.5128205128205128
+      },
+      "model_alone_auto_allow_cutoff": {
+        "flipped": 1.0,
+        "median_distance": 0.4926174704065619,
+        "share_of_flips_that_zero_a_field": 0.45
+      },
+      "model_alone_tuned_threshold": {
+        "flipped": 1.0,
+        "median_distance": 0.3057989995165533,
+        "share_of_flips_that_zero_a_field": 0.425
+      },
+      "tuned_raw_threshold": 0.6053428547829771
+    },
+    "seconds": 0.6
+  },
+  "E17": {
+    "doc": "The 1% jitter perturbs each money field independently, which breaks the balance identities the model reads.",
+    "name": "stability_perturbation",
+    "result": {
+      "errorBalanceDest_exactly_zero_after": 0.0004,
+      "errorBalanceDest_exactly_zero_before": 0.4608,
+      "errorBalanceOrig_exactly_zero_after": 0.009,
+      "errorBalanceOrig_exactly_zero_before": 0.484,
+      "legit_flagged_after_jitter": 3,
+      "legit_flagged_before": 9,
+      "mean_abs_score_change_consistent_scaling_all": 0.000293778466724572,
+      "mean_abs_score_change_independent_jitter_all": 0.002257147839586093,
+      "mean_abs_score_change_legit": 0.0013682412691410433
+    },
+    "seconds": 0.1
+  },
+  "E18": {
+    "doc": "",
+    "name": "fairness_counts",
+    "result": {
+      "amount_band": {
+        "false_positives_in_group": 31,
+        "flag": true,
+        "fpr_ci95": [
+          0.0024423745454803304,
+          0.004914359008329159
+        ],
+        "negatives": 8946,
+        "overall_fpr": 0.0008677851452983846,
+        "ratio_ci95_from_group_ci": [
+          2.8144922262301795,
+          5.663105706469976
+        ],
+        "worst_group": "q5 largest"
+      },
+      "destination": {
+        "false_positives_in_group": 39,
+        "flag": true,
+        "fpr_ci95": [
+          0.0009739613109613019,
+          0.0018190918055363313
+        ],
+        "negatives": 29298,
+        "overall_fpr": 0.0008677851452983846,
+        "ratio_ci95_from_group_ci": [
+          1.122353057364688,
+          2.0962467672926617
+        ],
+        "worst_group": "customer"
+      },
+      "hour_band": {
+        "false_positives_in_group": 14,
+        "flag": true,
+        "fpr_ci95": [
+          0.0007435684702902626,
+          0.0020938980646143116
+        ],
+        "negatives": 11218,
+        "overall_fpr": 0.0008677851452983846,
+        "ratio_ci95_from_group_ci": [
+          0.8568577997893585,
+          2.4129222261511893
+        ],
+        "worst_group": "afternoon 12-17"
+      },
+      "origin_balance": {
+        "false_positives_in_group": 21,
+        "flag": true,
+        "fpr_ci95": [
+          0.0008747772265433171,
+          0.002043426493837949
+        ],
+        "negatives": 15705,
+        "overall_fpr": 0.0008677851452983846,
+        "ratio_ci95_from_group_ci": [
+          1.008057387572045,
+          2.354760858617054
+        ],
+        "worst_group": "high"
+      },
+      "parity_overstated_groups": 5,
+      "parity_overstated_groups_with_zero_observed_frauds": 5,
+      "total_false_positives": 39,
+      "type": {
+        "false_positives_in_group": 13,
+        "flag": true,
+        "fpr_ci95": [
+          0.002124585820361416,
+          0.006206770876149117
+        ],
+        "negatives": 3578,
+        "overall_fpr": 0.0008677851452983846,
+        "ratio_ci95_from_group_ci": [
+          2.4482855368893013,
+          7.15242812092035
+        ],
+        "worst_group": "TRANSFER"
+      }
+    },
+    "seconds": 0.2
+  },
+  "E19": {
+    "doc": "",
+    "name": "ece_degeneracy",
+    "result": {
+      "brier_cal": 0.00033843942849036917,
+      "brier_raw": 0.0009742176524572686,
+      "distinct_calibrated_values": 24,
+      "ece_cal": 0.00021577433653220828,
+      "ece_constant_base_rate": 2.168404344971009e-19,
+      "ece_raw": 0.0018500133301411832,
+      "logloss_cal": 0.0018069876380590933,
+      "logloss_raw": 0.004339541604123514,
+      "share_of_test_in_first_ece_bin_raw": 0.9950444444444444
+    },
+    "seconds": 0.2
+  },
+  "E20": {
+    "doc": "Faithful notes the gate rejects.",
+    "name": "gate_false_rejections",
+    "result": {
+      "cases": 60,
+      "cases_with_24h_feature_in_evidence": 3,
+      "cases_with_history_evidence": 40,
+      "faithful_24h_feature_notes_rejected": 3,
+      "faithful_history_notes_rejected": 40
+    },
+    "seconds": 0.6
+  },
+  "E21": {
+    "doc": "How much of the task is the generator's own rule? A two-line hand rule on raw fields.",
+    "name": "synthetic_rule_baseline",
+    "result": {
+      "fraud_origin_balance_zero_share": 0.0,
+      "legit_origin_balance_zero_share": 0.30047616928485604,
+      "model_precision": 0.5760869565217391,
+      "model_recall": 0.9137931034482759,
+      "rule": "type in (TRANSFER, CASH_OUT) and oldbalanceOrg > 0 and amount >= 0.5*oldbalanceOrg and (destination balance unchanged or origin emptied)",
+      "rule_precision": 0.020096762188314105,
+      "rule_recall": 0.9310344827586207
+    },
+    "seconds": 0.1
+  },
+  "E22": {
+    "doc": "Novelty overrides an auto-block: can a fraudster turn a block into a review by making the row unusual?",
+    "name": "ood_downgrade",
+    "result": {
+      "blocked_frauds": 12,
+      "decision_after_moving_one_week_later": {
+        "fraud": 9,
+        "review": 3
+      },
+      "raw_score_still_above_threshold": 1.0
+    },
+    "seconds": 0.5
+  },
+  "E23": {
+    "doc": "Training rows carry account history computed over the full file; the API computes it only within the request,\n    so a lone transaction always looks like a first-time destination.",
+    "name": "serving_history_skew",
+    "result": {
+      "frauds": 58,
+      "frauds_with_nonzero_dest_history": 33,
+      "legit_fpr_one_at_a_time_first3000": 0.001,
+      "legit_fpr_with_history_first3000": 0.001,
+      "recall_scored_one_at_a_time": 0.8448275862068966,
+      "recall_with_history": 0.9137931034482759
+    },
+    "seconds": 39.5
+  }
+}

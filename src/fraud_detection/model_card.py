@@ -41,8 +41,10 @@ def build() -> str:
           "- Task: binary classification of mobile-money transactions as fraud / legitimate.",
           f"- Best model: `{best}`, selected by validation PR-AUC among "
           + (", ".join(k for k in val if k != "best") if val else "the trained models") + ".",
-          "- Features: balance deltas and errors, amount ratios, transaction type, hour of day, merchant flag "
-          "(`src/fraud_detection/features.py`). No customer identifiers.",
+          "- Features: balance deltas and errors, amount ratios, transaction type, hour of day, the absolute time "
+          "index (step, day; see audit AUD-07), merchant flag, and per-account history from strictly earlier "
+          "transactions (`src/fraud_detection/features.py`, `sequence.py`). No customer identifiers. Serving computes "
+          "history from the request only (audit AUD-25).",
           "- Decision rule: calibrated probability thresholded by business cost "
           f"(FN costs {config.COST_FALSE_NEGATIVE:g}x a FP), with an abstain band routed to human review.", ""]
     L += ["## Intended use", "",
@@ -198,7 +200,7 @@ def build() -> str:
         pop = lg.get("population", {}); ev = lg.get("evasion", {})
         seen_ev = [k for k, v in ev.items() if v is not None and not k.startswith("labels")]
         L += [f"- Streaming replay (shift on day {rep['shift_day']} of the test period): a population shift is caught "
-              f"by the monitor on day {pop.get('monitor alert', pop.get('monitor warn'))} (lag in days). An evasion "
+              f"by the monitor {pop.get('monitor alert', pop.get('monitor warn'))} day(s) after it starts. An evasion "
               "shift, where only the frauds change, is "
               + (f"seen only by {', '.join(seen_ev)}" if seen_ev else "seen by no label-free signal")
               + "; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).", ""]
@@ -306,7 +308,7 @@ def build() -> str:
               + ". `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`)."]
     L += [
           "- Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.",
-          "- Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.",
+          "- Re-run `make trust` (every trust module, then this card and REPORT.md) after every retrain.",
           "- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, "
           "PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; "
           "the previous champion is kept for rollback."

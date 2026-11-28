@@ -155,8 +155,12 @@ def main():
         "ece_raw": expected_calibration_error(y_te, p_raw), "ece_cal": expected_calibration_error(y_te, p_cal),
     }
     t = cost_threshold()
+    # The band is a decision rule, so it is chosen on validation; the test split only scores it. (Audit AUD-01:
+    # it used to be chosen on test labels.)
+    chosen_val = choose_band(selective_table(y_val, calibrator.predict(p_val), t), a.review_budget)
     table = selective_table(y_te, p_cal, t)
-    chosen = choose_band(table, a.review_budget)
+    match = table[(table.lo == chosen_val.lo) & (table.hi == chosen_val.hi)]
+    chosen = match.iloc[0] if len(match) else chosen_val
     print(f"Brier raw {metrics['brier_raw']:.5f} -> cal {metrics['brier_cal']:.5f}; "
           f"ECE raw {metrics['ece_raw']:.4f} -> cal {metrics['ece_cal']:.4f}")
     print(f"cost threshold {t:.4f}; review band [{chosen.lo}, {chosen.hi}) = {chosen.review_rate:.2%} of traffic, "

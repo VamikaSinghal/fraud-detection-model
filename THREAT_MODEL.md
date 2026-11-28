@@ -1,6 +1,6 @@
 # Threat model
 
-_Generated 2026-11-26 by `fraud-threat-model` from the current artifacts. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Generated 2026-11-27 by `fraud-threat-model` from the current artifacts. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Assets: the customers' money and access to it; the customers' transaction data; the analysts' time; the integrity of the model and its documentation. Trust boundary: everything that reaches the model from outside (transactions, labels, free text) is untrusted; everything the model emits (scores, reasons, notes) is checked before it reaches a person.
 
@@ -48,7 +48,7 @@ Assets: the customers' money and access to it; the customers' transaction data; 
 
 - **Capability assumed.** None; time, a product change, a new fraud ring.
 - **Attack surface.** Any input the training data did not cover; any day without labels.
-- **Measured.** OOD detector flags 0.88% of test traffic; catches currency_x100, far_future, combined_attack. Replay: a population shift is caught by the monitor on day 0; an evasion shift is seen only by ood_rate, review, backlog grows.
+- **Measured.** OOD detector flags 0.88% of test traffic; catches currency_x100, combined_attack. Replay: a population shift is caught by the monitor on day 0; an evasion shift is seen only by ood_rate, review, backlog grows.
 - **Mitigations in place.** OOD detector forces review on novel inputs; label-free monitor on scores, features and alert rate. Time-based evaluation; windowed history features; `/monitor` on the request log.
 - **Residual risk.** Label-free monitoring does not see adaptive evasion. Label latency is the real time-to-detect.
 

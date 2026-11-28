@@ -6,11 +6,11 @@ Class-conditional split conformal on the validation split, evaluated on the test
 
 | alpha | coverage legit | coverage fraud | review % | frauds in review | auto FN | auto FP | auto cost |
 |---|---|---|---|---|---|---|---|
-| 0.01 | 0.9944 | 0.966 | 0.77% | 1 | 2 | 252 | 272 |
-| 0.02 | 0.9867 | 0.966 | 0.00% | 0 | 2 | 598 | 618 |
-| 0.05 | 0.9867 | 0.948 | 1.09% | 1 | 2 | 108 | 128 |
-| 0.1 | 0.9867 | 0.897 | 1.28% | 4 | 2 | 27 | 47 |
-| 0.2 | 0.9867 | 0.793 | 1.33% | 10 | 2 | 10 | 30 |
+| 0.01 | 0.9898 | 1.000 | 98.85% | 2 | 0 | 460 | 460 |
+| 0.02 | 0.9807 | 0.966 | 0.60% | 0 | 2 | 598 | 618 |
+| 0.05 | 0.9506 | 0.948 | 4.70% | 1 | 2 | 108 | 128 |
+| 0.1 | 0.9010 | 0.897 | 9.84% | 5 | 1 | 26 | 36 |
+| 0.2 | 0.8027 | 0.793 | 19.71% | 11 | 1 | 10 | 20 |
 
 Chosen alpha for the saved bundle: **0.02** (lowest auto cost within the review budget).
 

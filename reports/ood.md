@@ -11,13 +11,13 @@ Two detectors on the feature matrix of `hist_gradient_boosting`: an Isolation Fo
 | test legit | 20,000 | 0.9% | 0.9% | 0.0% | 0.3892 | amountToOrigBalance |
 | test fraud | 58 | 32.8% | 32.8% | 0.0% | 0.4977 | - |
 | currency_x100 | 20,000 | 87.3% | 87.3% | 16.4% | 0.6482 | oldbalanceOrg, amountToOrigBalance, newbalanceOrig |
-| far_future | 20,000 | 100.0% | 1.4% | 100.0% | 0.4114 | step, dayOfMonth, amountToOrigBalance |
+| far_future | 20,000 | 1.4% | 1.4% | 0.0% | 0.4114 | amountToOrigBalance |
 | payment_to_customer | 20,000 | 1.1% | 1.1% | 0.0% | 0.4092 | amountToOrigBalance |
 | corrupted_balances | 20,000 | 4.2% | 2.3% | 2.4% | 0.4013 | errorBalanceOrig, deltaOrig, errorBalanceDest |
 | combined_attack | 58 | 27.6% | 27.6% | 0.0% | 0.4811 | - |
 
-Shifts the detector catches (flag rate at least 5x the legitimate baseline): currency_x100, far_future, combined_attack.
-Shifts it mostly misses: payment_to_customer, corrupted_balances. Those inputs stay inside the training envelope feature-by-feature and form no unusual combination; the detector is a guard against novelty, not against every wrong input.
+Shifts the detector catches (flag rate at least 5x the legitimate baseline): currency_x100, combined_attack.
+Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances. Those inputs stay inside the training envelope feature-by-feature and form no unusual combination; the detector is a guard against novelty, not against every wrong input.
 
 ## OOD score vs ensemble disagreement as an attack signal
 

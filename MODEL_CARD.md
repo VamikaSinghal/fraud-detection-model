@@ -1,12 +1,12 @@
 # Model card: fraud detection (hist_gradient_boosting)
 
-_Generated 2026-11-26 by `fraud-model-card`._
+_Generated 2026-11-27 by `fraud-model-card`._
 
 ## Model details
 
 - Task: binary classification of mobile-money transactions as fraud / legitimate.
 - Best model: `hist_gradient_boosting`, selected by validation PR-AUC among logistic_regression, random_forest, hist_gradient_boosting.
-- Features: balance deltas and errors, amount ratios, transaction type, hour of day, merchant flag (`src/fraud_detection/features.py`). No customer identifiers.
+- Features: balance deltas and errors, amount ratios, transaction type, hour of day, the absolute time index (step, day; see audit AUD-07), merchant flag, and per-account history from strictly earlier transactions (`src/fraud_detection/features.py`, `sequence.py`). No customer identifiers. Serving computes history from the request only (audit AUD-25).
 - Decision rule: calibrated probability thresholded by business cost (FN costs 10x a FP), with an abstain band routed to human review.
 
 ## Intended use
@@ -76,7 +76,7 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 
 - Policy sensitivity: moving the FN:FP cost ratio from 1 to 100 moves recall 0.78 -> 0.95 and the alert rate 0.11% -> 0.36% with no retraining. The review band pays only if analysts decide its cases correctly at least 85% of the time (the model alone: 70%); see `reports/policy.md`.
 
-- Conformal prediction sets (alpha 0.02): test coverage legit 0.9867, fraud 0.966; 0.00% of traffic gets an ambiguous set and goes to review. This is a distribution-free guarantee, independent of calibration.
+- Conformal prediction sets (alpha 0.02): test coverage legit 0.9807, fraud 0.966; 0.60% of traffic gets an ambiguous set and goes to review. This is a distribution-free guarantee, independent of calibration.
 
 - Bootstrap ensemble (5 members): PR-AUC 0.8887 -> 0.8891. Members disagree 80x more on combined-attack frauds than on legitimate traffic (33% vs 0.3% with std > 0.1), so disagreement doubles as an evasion signal.
 
@@ -85,7 +85,7 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 ## Inputs the model has never seen
 
 - Out-of-distribution detector (isolation forest + per-feature training envelope) flags 0.88% of test traffic and routes it to review regardless of score.
-- Shifts it catches: currency_x100, far_future, combined_attack. Shifts it mostly misses: payment_to_customer, corrupted_balances.
+- Shifts it catches: currency_x100, combined_attack. Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances.
 - Attack-detection ROC-AUC: OOD score 0.820, ensemble disagreement 0.987.
 - Fraud rate among flagged rows 4.77% vs 0.09% in-distribution.
 
@@ -95,7 +95,7 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 - Largest feature PSI (early vs late): hourOfDay 0.015, deltaOrig 0.000, amountToOrigBalance 0.000.
 - Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).
 
-- Streaming replay (shift on day 15 of the test period): a population shift is caught by the monitor on day 0 (lag in days). An evasion shift, where only the frauds change, is seen only by ood_rate, review, backlog grows; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).
+- Streaming replay (shift on day 15 of the test period): a population shift is caught by the monitor 0 day(s) after it starts. An evasion shift, where only the frauds change, is seen only by ood_rate, review, backlog grows; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).
 
 - Retraining feedback loop (50% of new frauds use the evasion pattern): after 4 rounds, recall on that pattern is 0.72 with full labels, 0.62 when only flagged rows are labelled, 0.59 with a 2% random audit, 0.71 when that budget goes to the highest-scoring unflagged rows. The review queue must include unflagged traffic or the model never learns what it misses (`reports/feedback.md`).
 
@@ -149,5 +149,5 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 
 - Artifact lineage: model fingerprint `32dbb8fc4dbd2364`, data fingerprint `56e4cae20497e1ce`; every artifact postdates the model and data. `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`).
 - Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.
-- Re-run `make trust` (attack, calibrate, drift, explain) after every retrain and regenerate this card.
-- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise, so not shown to be worse; recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise, so not shown to be worse; worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))).
+- Re-run `make trust` (every trust module, then this card and REPORT.md) after every retrain.
+- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise: not shown to be worse, nor to be at least as good; recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise: not shown to be worse, nor to be at least as good; worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))).

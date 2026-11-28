@@ -18,6 +18,9 @@ same review-rate vs cost axis. The isotonic band is the default because it is ch
 conformal is the option when a coverage guarantee is required.
 
 ## Consequences
-- Against the full stack an evader has to move roughly ten times further than against the model alone
-  (`reports/counterfactual.md`).
+- Audit note (AUD-13): the "ten times further" comparison used a stricter target for the full stack (auto-allow)
+  than for the model alone, on a distance that saturates near 1.0. Against the same target the gap is about 2x, and
+  96% of detected frauds can still be edited into an automatic allow.
+- Audit note (AUD-09, AUD-26): the deployed rule auto-blocks 21% of test frauds and sends 1.17% of traffic to review,
+  because the OOD detector adds its own review load on top of the band's budget.
 - The band only pays if reviewers are accurate on hard cases; `reports/policy.md` gives the break-even accuracy.

@@ -7,7 +7,8 @@ other half, with two complementary detectors attached to the saved best model:
 - an Isolation Forest fitted on the training feature matrix, which scores unusual *combinations* of feature
   values; its cutoff is chosen so that a fixed share of validation traffic (1% by default) is flagged;
 - a per-feature envelope, the training range of every feature widened by a margin, which catches a value the
-  model has simply never seen (a date past the training window, an amount a hundred times the largest ever).
+  model has simply never seen (an amount a hundred times the largest ever). Features that grow with time (the time
+  index and cumulative account counts) are exempt, so a later date is not novel by itself (audit AUD-04).
   Isolation forests are weak at exactly this case: a shift confined to one of thirty features rarely gets
   isolated by random axis-aligned splits.
 
@@ -60,9 +61,15 @@ def choose_cutoff(scores_val: np.ndarray, flag_rate: float = FLAG_RATE) -> float
 
 
 def fit_envelope(X: pd.DataFrame, margin: float = RANGE_MARGIN) -> dict[str, tuple[float, float]]:
+    """Training range per feature. Features that grow with time by construction (the absolute time index and the
+    cumulative per-account counts) get an unbounded envelope: every transaction after the training window would
+    otherwise be out of range, and the detector would send all production traffic to review (audit AUD-04)."""
+    from fraud_detection.drift import EXPECTED_SHIFT
+
     lo, hi = X.min(), X.max()
     pad = (hi - lo) * margin
-    return {c: (float(lo[c] - pad[c]), float(hi[c] + pad[c])) for c in X.columns}
+    unbounded = (float("-inf"), float("inf"))
+    return {c: unbounded if c in EXPECTED_SHIFT else (float(lo[c] - pad[c]), float(hi[c] + pad[c])) for c in X.columns}
 
 
 def range_violations(bounds: dict, X: pd.DataFrame) -> pd.DataFrame:

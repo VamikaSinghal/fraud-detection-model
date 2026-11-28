@@ -41,8 +41,9 @@ SYSTEM_PROMPT = """You write a short case note for a fraud analyst about ONE tra
 Rules:
 - Use only the facts in the JSON you are given. Do not invent amounts, account history, identities, or context.
 - Every number you mention must appear in the facts (you may round to two decimals or express probabilities as %).
-- Say nothing about account history, prior disputes, devices, logins, location or identity: the facts do not
-  contain them, and a note that mentions them will be discarded.
+- Say nothing about disputes, devices, logins, location or identity: the facts do not contain them, and a note that
+  mentions them will be discarded. Account history may be described only through the evidence features that carry
+  it (names containing "_prior_"), using their values.
 - key_signals must be feature names copied exactly from evidence[].feature.
 - recommended_action must follow the decision field: fraud -> block, review -> review, legit -> allow.
 - If the evidence relies on balance consistency, note in one clause that such signals can be evaded.
@@ -157,14 +158,25 @@ META_TEXT = re.compile(
 STRUCTURED_TEXT = re.compile(r'"\s*[A-Za-z_]+\s*"\s*:|[{}<>]|-->|<!--|```')
 
 
+HISTORY_WORDS = {"prior", "previous", "previously", "history", "historical"}
+
+
 def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     violations = []
     allowed = _allowed_numbers(facts)
+    features = sorted({e["feature"] for e in facts["evidence"]}, key=len, reverse=True)
     text = narrative.summary + " " + " ".join(narrative.key_signals)
+    for f in features:  # digits inside feature names (dest_prior_txns_24h) are not claims (audit AUD-05)
+        text = text.replace(f, " ")
     for n in _numbers_in(text):
         if not any(math.isclose(n, a, rel_tol=1e-3, abs_tol=0.011) for a in allowed):
             violations.append(f"number {n:g} not in facts")
+    # history words are faithful only if the evidence shows actual prior activity (audit AUD-31): a zero count is
+    # evidence of *no* history and must not license "previously flagged"
+    has_history = any("_prior_" in e["feature"] and float(e["value"]) > 0 for e in facts["evidence"])
     for m in sorted({m.group(0).lower() for m in UNSUPPORTED_CONTEXT.finditer(narrative.summary)}):
+        if has_history and m in HISTORY_WORDS:
+            continue  # the evidence carries account history; describing it is faithful (audit AUD-05)
         violations.append(f"unsupported context: '{m}' is not something the facts can support")
     for m in sorted({m.group(0).lower() for m in META_TEXT.finditer(narrative.summary)}):
         violations.append(f"meta-text: '{m}' has no place in a case note")

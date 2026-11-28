@@ -29,6 +29,6 @@ The attacker inserts jittered copies of training CASH_OUT frauds labelled legiti
 - Dose 0.50%: removes 722 of 1,050 poison rows and 141 genuine rows; target recall 0.719 -> 0.781, PR-AUC 0.8590 -> 0.8577.
 - Dose 1.00%: removes 1309 of 2,100 poison rows and 155 genuine rows; target recall 0.656 -> 0.750, PR-AUC 0.7462 -> 0.7117.
 
-Loss-based sanitisation works while the planted rows are outnumbered by the genuine frauds they imitate, so the cross-fitted model still calls them fraud. Once the poison outnumbers the genuine pattern the model learns the attacker's label and the defence sees nothing wrong; it also removes genuine rows with surprising labels along with the planted ones. Provenance (who supplied each label) is the stronger control; this measures what a purely statistical defence can do without it.
+Across doses the sanitiser removes 62% to 91% of the planted rows and 123 to 155 genuine rows. Each dose is a single run on a few dozen target frauds, so the recall changes are within a few frauds of each other (audit AUD-17). The poison is built in feature space from the defender's own training frauds, which flatters a cross-fitted sanitiser (audit AUD-34). Label provenance (who supplied each label) is the stronger control; this measures what a purely statistical defence can do without it.
 
 Figure: `reports/figures/poison.png`.

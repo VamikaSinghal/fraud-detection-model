@@ -14,9 +14,10 @@ Compiled write-up with every result in [REPORT.md](REPORT.md).
 ## What is in it
 
 **Base pipeline.** Feature engineering from balance arithmetic plus leakage-safe account-history features
-(what each destination and origin account did strictly before this transaction, vectorised over 6M rows),
-an input validation gate, four classifiers compared on identical stratified splits (Logistic Regression,
-Random Forest, HistGradientBoosting, XGBoost), a decision threshold chosen by business cost rather than
+(what each destination and origin account did strictly before this transaction, vectorised so the full 6M-row
+PaySim file is feasible), an input validation gate, three classifiers compared on identical stratified splits
+(Logistic Regression, Random Forest, HistGradientBoosting; XGBoost joins when libomp is installed), a decision
+threshold chosen by business cost rather than
 defaulting to 0.5, a feature-group ablation, an append-only experiment log, and a CLI that scores new transactions.
 
 **Trustworthy-ML layer.** Each question below has a module, a report with numbers, and tests.
@@ -28,12 +29,12 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | Does it survive time? | Time-based split instead of random, population stability index per feature, day-by-day alert rate and recall through the held-out period. | `reports/drift.md` |
 | Why this transaction? | SHAP global summaries and per-transaction reasons in log-odds, with a model-agnostic fallback. | `fraud-explain` |
 | Can an LLM write the case note safely? | Claude writes an analyst note via structured output from the facts the model produced. A faithfulness check rejects any note that cites a number or a signal not in the evidence, or overrides the decision. | `fraud-narrate` |
-| Does the model know what it doesn't know? | A bootstrap ensemble. Member disagreement is 250x higher on combined-attack frauds than on legitimate traffic, so it doubles as an evasion detector and a third way to abstain. | `reports/uncertainty.md` |
-| Has it seen inputs like this before? | Out-of-distribution detection: an isolation forest for odd combinations plus a per-feature training envelope for values never seen. Either fires and the decision is forced to review. The report shows which shifts it catches (new currency scale, future dates) and which it misses. | `reports/ood.md` |
+| Does the model know what it doesn't know? | A bootstrap ensemble. Members disagree far more on attacked frauds than on legitimate traffic, but the independent audit found the disagreement adds little beyond the score itself, so it is not established as an evasion detector (audit AUD-11). | `reports/uncertainty.md` |
+| Has it seen inputs like this before? | Out-of-distribution detection: an isolation forest for odd combinations plus a per-feature training envelope for values never seen. Either fires and the decision is forced to review. The report shows which shifts it catches (a new currency scale) and which it misses. Time-index and cumulative features are excluded from the envelope so later traffic is not flagged by date alone (audit AUD-04). | `reports/ood.md` |
 | What is the smallest change that flips the decision? | Counterfactual search with consistent books: recourse for wrongly flagged customers, and per-transaction fragility of detected frauds, baseline vs hardened model, and against the full deployed stack (review band plus OOD detector), which moves the boundary ten times further away. | `reports/counterfactual.md` |
 | Does it leak who it was trained on? | Membership-inference audit (loss-threshold attack) per model, overall and on the fraud class, plus a random-forest leaf-size privacy/utility sweep. | `reports/privacy.md` |
 | How long until anyone notices it broke? | A day-by-day replay of the test period with a population shift and an evasion shift, recording the detection lag of every label-free signal and of delayed labels, plus the review backlog under fixed analyst capacity. | `reports/replay.md` |
-| Does the review queue teach the model its own blind spots? | A selective-labels simulation: five labelling policies over several retrains while new frauds use the evasion pattern. Labelling only what the model flags seals the blind spot; a random audit barely helps; the same budget spent on the model's near-misses recovers nearly the full-label result. | `reports/feedback.md` |
+| Does the review queue teach the model its own blind spots? | A selective-labels simulation: five labelling policies over several retrains while new frauds use the evasion pattern. In a single run, labelling only flagged rows learns the new pattern less well than full labels and a targeted audit sits close to full labels, but the policies' 95% intervals overlap, so no ranking is established yet (audit AUD-17). | `reports/feedback.md` |
 | How much of the operating point is policy, not model? | A cost-ratio sweep (threshold, recall, alert rate, review band) and an analyst-accuracy break-even: the review band only pays if reviewers beat the model on the cases it finds hard. | `reports/policy.md` |
 | Can an analyst trust the reasons? | Explanation stability: top-reason overlap under a 1% input jitter for true and false positives, and agreement between the baseline and hardened models. | `reports/stability.md` |
 | Do the reports describe the model that is actually deployed? | Artifact lineage: model and data fingerprints, write times of every report and JSON, stale and missing flags, a strict mode for CI. | `reports/lineage.md` |
@@ -46,7 +47,7 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | Can thresholds fix the disparity? | Per-segment threshold policies (global, FPR cap, per-segment cost) scored on cost, recall and disparity, so the trade is explicit. | `reports/threshold_policy.md` |
 | Is there a guarantee behind "not sure"? | Class-conditional conformal prediction sets with a per-class coverage guarantee, compared to the isotonic band on review-rate vs cost. | `reports/conformal.md` |
 | How do you watch it without labels? | A frozen reference of score and feature distributions; new batches get PSI checks and an alert-rate z-test with an ok/warn/alert verdict. | `fraud-monitor` |
-| Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles), a deletion test for the SHAP explanations, and a prompt-injection corpus planted in the input fields (isolation from the prompt, containment by the gate, rejection by the schema). The evals found three holes in the gate across two rounds; each is fixed and the report shows before and after. | `reports/safety_evals.md` |
+| Are the safety mechanisms themselves tested? | A red-team corpus against the narrative gate (seven fabrication styles), a deletion test for the SHAP explanations, and a prompt-injection corpus planted in the input fields (isolation from the prompt, containment by the gate, rejection by the schema). The corpus is hand-written and in-sample, and the audit found realistic faithful notes the gate wrongly rejected (fixed, AUD-05); evaluation on real model output is still open (AUD-24). | `reports/safety_evals.md` |
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
 | What does a decision cost in milliseconds? | An in-process benchmark of the API: latency percentiles with and without SHAP reasons, batch throughput, with the attachments present named so runs can be compared. | `reports/bench.md` |
 | Who can hurt it, and what is left? | A threat model generated from the artifacts: seven adversaries, each with capability, surface, the measured number, mitigations and residual risk. | `THREAT_MODEL.md` |
@@ -99,10 +100,10 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 - **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.
 - **Fragility.** 49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).
 - **Uncertainty.** A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).
-- **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, far_future, combined_attack and misses payment_to_customer, corrupted_balances.
+- **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, combined_attack and misses far_future, payment_to_customer, corrupted_balances.
 - **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
 - **Policy.** The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).
-- **Conformal.** At alpha 0.02, class coverage legit 0.987 / fraud 0.966 with 0.00% ambiguous sets.
+- **Conformal.** At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.
 - **Poisoning.** 1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.
 - **Time to detect.** Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.
 - **Feedback loop.** Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags; a targeted audit of unflagged near-misses gets 0.71.
@@ -167,14 +168,16 @@ src/fraud_detection/
   api.py           FastAPI scoring service (Dockerfile at the root)
 docs/adr/          ten architecture decision records
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust, 05_trust_layer (reads the artifacts)
-tests/             71 tests: features, splits, end-to-end pipeline, every trust module, the API, the LLM path with a fake client, property-based invariants
+tests/             86 tests: features, splits, end-to-end pipeline, every trust module, the API, the LLM path with a fake client, property-based invariants
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 
 ## Resume summary
 
-Built an end-to-end fraud-detection system in Python (pandas, scikit-learn, XGBoost, SHAP, FastAPI) on 6M
-PaySim transactions with 0.13% fraud, with leakage-safe account-history features and a feature ablation.
+Built an end-to-end fraud-detection system in Python (pandas, scikit-learn, SHAP, FastAPI) for the PaySim
+mobile-money dataset (developed and evaluated so far on a 300k-row synthetic stand-in with the same schema and
+0.13% fraud), with leakage-safe account-history features and a feature ablation, and commissioned an independent
+audit of its own claims (`docs/independent_audit.md`).
 Beyond the classifier: an evasion-attack suite with adversarial
 training, isotonic calibration with a cost-optimal human-review abstain band, time-based drift monitoring,
 SHAP explanations and counterfactual recourse, conformal prediction sets, bootstrap-ensemble uncertainty that

@@ -1,0 +1,883 @@
+{
+  "audit_date": "2026-11-27",
+  "dataset": "synthetic PaySim-shaped data (300,000 rows, 58 test frauds)",
+  "evidence_file": "docs/audit_evidence.json",
+  "reproduce": "uv run python scripts/audit_reproduce.py",
+  "severity_counts": {
+    "high": 18,
+    "medium": 13,
+    "critical": 2,
+    "low": 7
+  },
+  "findings": [
+    {
+      "id": "AUD-01",
+      "title": "Review band was selected with test labels",
+      "type": "bug",
+      "severity": "high",
+      "status": "fixed",
+      "categories": [
+        "test-set contamination",
+        "threshold leakage"
+      ],
+      "code": [
+        "src/fraud_detection/calibration.py:160 (main)"
+      ],
+      "problem": "calibration.main built the selective table on the test split and chose the review band from it, then reported the band's cost on the same test rows.",
+      "impact": "Any band-dependent number (review rate, auto-decision cost, the conformal and uncertainty comparisons, the counterfactual full-stack target, the policy break-even) was evaluated on the data it was tuned on.",
+      "evidence": "E02: choosing on validation yields the same band [0.0091, 0.9) on this dataset, so the published numbers do not move. The contamination was real; its measured effect here is nil.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud01_review_band_is_chosen_on_validation; scripts/audit_reproduce.py E02",
+      "action": "Fixed: band chosen on validation, scored on test.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-02",
+      "title": "Conformal coverage guarantee voided by a validation-fitted calibrator",
+      "type": "bug",
+      "severity": "high",
+      "status": "fixed",
+      "categories": [
+        "test-set contamination",
+        "invalid assumption",
+        "incorrect statistical guarantee"
+      ],
+      "code": [
+        "src/fraud_detection/conformal.py:28 (_probs)",
+        "src/fraud_detection/conformal.py:35 (fit_quantiles)"
+      ],
+      "problem": "Nonconformity scores were computed from the isotonic calibrator, which is fitted on the validation split, and the conformal quantiles were computed on the same validation rows. Validation and test scores are then not exchangeable, which is the one assumption split conformal needs. Isotonic output also had 24 distinct values with a large tie at 0, which made the legit quantile degenerate.",
+      "impact": "The report's 'distribution-free per-class coverage guarantee' did not hold as implemented. Legit coverage was a constant 0.987 for every alpha from 0.02 to 0.2, and review rates and costs per alpha were wrong; the conclusion that conformal sets beat the isotonic band at small review budgets was an artifact.",
+      "evidence": "After the fix (raw scores): legit coverage 0.990/0.981/0.951/0.901/0.803 for alpha 0.01/0.02/0.05/0.1/0.2, tracking 1-alpha as theory says; review rate at alpha 0.2 is 19.7% (was reported as 1.3%); at the chosen alpha 0.02 the auto cost is 618 against 30 for the isotonic band.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud02_*; scripts/audit_reproduce.py E03; before/after in docs/independent_audit.md",
+      "action": "Fixed: conformal uses raw model scores. The report and model card must be regenerated (done for conformal.json).",
+      "invalidates": [
+        "Conformal sets at alpha 0.2 send 1.1% of traffic to review and cut auto cost to 43 (README, earlier report)"
+      ]
+    },
+    {
+      "id": "AUD-03",
+      "title": "Conformal alpha chosen on test; finite-sample quantile clamped",
+      "type": "bug",
+      "severity": "medium",
+      "status": "fixed",
+      "categories": [
+        "test-set contamination",
+        "incorrect statistical guarantee"
+      ],
+      "code": [
+        "src/fraud_detection/conformal.py:150 (main)",
+        "src/fraud_detection/conformal.py:42 (fit_quantiles)"
+      ],
+      "problem": "The saved alpha was the cheapest one on test rows. Separately, when ceil((n+1)(1-alpha)) > n the quantile was clamped to the largest calibration score instead of +inf, so for alpha < 1/(n+1) (alpha 0.01 with 59 validation frauds) the guarantee silently failed.",
+      "impact": "Fraud coverage at alpha 0.01 was 0.966 against a nominal 0.99.",
+      "evidence": "After the fix alpha 0.01 gives fraud coverage 1.000 (the class is always included).",
+      "reproduction": "tests/test_audit_regressions.py::test_aud03_*",
+      "action": "Fixed: alpha chosen on validation; unbounded quantile when n is too small.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-04",
+      "title": "OOD envelope sends all post-training traffic to review",
+      "type": "bug",
+      "severity": "critical",
+      "status": "fixed",
+      "categories": [
+        "train/serve skew",
+        "temporal leakage (deployment)",
+        "invalid assumption"
+      ],
+      "code": [
+        "src/fraud_detection/ood.py:62 (fit_envelope)",
+        "src/fraud_detection/predict.py:32 (score)"
+      ],
+      "problem": "The per-feature training envelope included the absolute time index (step, dayOfMonth) and cumulative per-account counts, which grow by construction. Every transaction after the training window falls outside the envelope, is flagged out-of-distribution, and is forced to review.",
+      "impact": "Deployed one week after training, 20% of all traffic would go to review; one month after, 97%. It also lets a fraudster turn an auto-block into a review by timing alone. The random split hid this because test steps lie inside the training range. The OOD report's 'catches far_future' was this bug.",
+      "evidence": "E04: OOD rate 0.9% on test, 20.0% one week later, 97.0% one month later, with model scores unchanged (mean |delta p| 0.0003). E22: 3 of 12 auto-blocked test frauds become 'review' when submitted a week later. After the fix the far_future flag rate is 1.4% (was 100%).",
+      "reproduction": "tests/test_audit_regressions.py::test_aud04_*; scripts/audit_reproduce.py E04, E22",
+      "action": "Fixed: time-index and cumulative features get an unbounded envelope. The isolation forest still sees `step` (see AUD-07).",
+      "invalidates": [
+        "OOD detector catches far_future shifts"
+      ]
+    },
+    {
+      "id": "AUD-05",
+      "title": "Faithfulness gate rejects faithful notes about account history",
+      "type": "bug",
+      "severity": "high",
+      "status": "fixed",
+      "categories": [
+        "misleading metric",
+        "safety-evaluation coverage"
+      ],
+      "code": [
+        "src/fraud_detection/narrate.py:164 (faithfulness_check)",
+        "src/fraud_detection/narrate.py:144 (UNSUPPORTED_CONTEXT)",
+        "src/fraud_detection/narrate.py:38 (SYSTEM_PROMPT)"
+      ],
+      "problem": "Two defects. The number scan read digits inside feature names, so any note naming dest_prior_txns_24h was rejected for citing '24', including the project's own template note. And words such as 'prior' and 'history' were banned as invented context although the evidence contains account-history features; the system prompt even told the model the facts contain no history.",
+      "impact": "On real flagged cases, every faithful note that described the account-history evidence in plain words was rejected. The published 0% false-rejection rate was measured on a hand-written faithful corpus that never mentions history, so it did not reflect realistic notes.",
+      "evidence": "E20: 40 of 40 faithful history notes rejected; 3 of 3 notes naming the 24h feature rejected (60 flagged cases, 40 with history evidence).",
+      "reproduction": "tests/test_audit_regressions.py::test_aud05_*; scripts/audit_reproduce.py E20",
+      "action": "Fixed: feature names are removed before the number scan; history words are allowed only when a history feature is in the evidence; prompt corrected. The red-team corpus still needs realistic faithful notes (AUD-24).",
+      "invalidates": [
+        "The gate rejects 0% of faithful notes"
+      ]
+    },
+    {
+      "id": "AUD-06",
+      "title": "API key compared with a non-constant-time operator",
+      "type": "bug",
+      "severity": "low",
+      "status": "fixed",
+      "categories": [
+        "security"
+      ],
+      "code": [
+        "src/fraud_detection/api.py:94 (require_api_key)"
+      ],
+      "problem": "x_api_key != expected leaks timing information about the key.",
+      "impact": "Low; theoretical over a network.",
+      "evidence": "Code inspection.",
+      "reproduction": "tests/test_api.py::test_api_key_is_enforced_when_set still passes",
+      "action": "Fixed: hmac.compare_digest.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-07",
+      "title": "The model uses the absolute time index as a feature",
+      "type": "methodological",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "temporal leakage",
+        "train/serve skew"
+      ],
+      "code": [
+        "src/fraud_detection/features.py:19-20 (engineer)",
+        "src/fraud_detection/drift.py:44"
+      ],
+      "problem": "`step` (hours since the start of the file) and `dayOfMonth` are model inputs. Under the random split the model interpolates between training steps; in production every step is beyond the training range. The drift module already treats them as 'shifting by construction' but they were never removed from the model.",
+      "impact": "Any learned dependence on calendar position is spurious for deployment. On this synthetic data step carries no signal (fraud and legit steps are both uniform), so the harm is latent; on real PaySim it is not.",
+      "evidence": "E05: retraining without step and dayOfMonth gives test PR-AUC 0.894 against 0.889 (difference inside the bootstrap std of 0.005). Removing them costs nothing.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud07_* (xfail strict); scripts/audit_reproduce.py E05",
+      "action": "Drop step and dayOfMonth from the model inputs (keep hourOfDay); retrain and regenerate everything.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-08",
+      "title": "Random split shares mule destination accounts between train and test",
+      "type": "methodological",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "account leakage",
+        "temporal leakage",
+        "inappropriate evaluation"
+      ],
+      "code": [
+        "src/fraud_detection/data.py:25 (split)",
+        "src/fraud_detection/synth.py:93"
+      ],
+      "problem": "The split is stratified at random over rows. 70% of synthetic frauds go to a pool of 60 mule accounts, so most test frauds go to a destination that already received frauds in training, and the history features (dest_prior_txns, dest_prior_amount) encode that. Test rows also interleave in time with training rows.",
+      "impact": "Headline recall mixes known and new mule accounts. Generalisation to a new mule, which is what matters, is lower and was not measured.",
+      "evidence": "E06: 69% (40 of 58) of test frauds go to a destination that received a training fraud. Recall 0.95 for those [0.83, 0.99] vs 0.83 [0.61, 0.94] for unseen destinations. E08: cluster bootstrap by destination gives nearly the same intervals as the row bootstrap (largest cluster 3), so the CI itself is not badly biased.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud08_* (xfail strict); scripts/audit_reproduce.py E06, E08",
+      "action": "Evaluate on a split grouped by destination and on a forward-in-time split; report both next to the random split.",
+      "invalidates": [
+        "Test recall 0.914 as a measure of deployed performance"
+      ]
+    },
+    {
+      "id": "AUD-09",
+      "title": "Headline metrics describe a decision rule the system does not use",
+      "type": "misleading-claim",
+      "severity": "critical",
+      "status": "open",
+      "categories": [
+        "misleading metric",
+        "inappropriate evaluation"
+      ],
+      "code": [
+        "src/fraud_detection/evaluate.py:159",
+        "src/fraud_detection/calibration.py:75 (decide)",
+        "src/fraud_detection/predict.py:15 (score)"
+      ],
+      "problem": "Precision 0.576 and recall 0.914 are for the raw score against the tuned threshold. The deployed decision is three-way on the calibrated probability: auto-block only at >= 0.9, review in [0.0091, 0.9), plus OOD forced review. Nothing in REPORT.md, the README or the model card reports the performance of that rule.",
+      "impact": "Readers will take 91% recall as the system's catch rate. The system auto-blocks 21% of frauds and relies on human review for most of the rest; its review load is four times the budget the band was chosen for.",
+      "evidence": "E01: auto-block recall 12/58 = 0.21 at precision 1.0; 43 frauds go to review; 3 are auto-allowed. Review share 1.17% of traffic (526 rows), of which 0.88% is OOD-forced, against a 0.30% band rate and a 0.5% budget.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud09_* (xfail strict); scripts/audit_reproduce.py E01",
+      "action": "Report the deployed rule's confusion (block / review / allow by class) as the headline; give the review budget to the band and the OOD detector jointly.",
+      "invalidates": [
+        "Precision 0.576 / recall 0.914 as the system's performance"
+      ]
+    },
+    {
+      "id": "AUD-10",
+      "title": "ECE is uninformative at a 0.13% base rate and is used as a release check",
+      "type": "methodological",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "misleading metric"
+      ],
+      "code": [
+        "src/fraud_detection/calibration.py:29",
+        "src/fraud_detection/release.py:92"
+      ],
+      "problem": "With 15 equal-width bins, 99.5% of test rows fall in the first bin. A model that predicts the base rate for every row has ECE ~0.",
+      "impact": "'ECE 0.0019 -> 0.0002' says little, and the release gate's ECE check cannot catch a useless model. Calibration does genuinely improve: Brier 0.00097 -> 0.00034, log loss 0.0043 -> 0.0018.",
+      "evidence": "E19: constant base-rate predictor ECE 2e-19; distinct calibrated values 24.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud10_* (xfail strict); scripts/audit_reproduce.py E19",
+      "action": "Replace ECE by Brier score or log loss plus a class-conditional reliability check (frauds' mean predicted probability vs 1) in the report and the gate.",
+      "invalidates": [
+        "ECE improvement as evidence of calibration quality"
+      ]
+    },
+    {
+      "id": "AUD-11",
+      "title": "Ensemble disagreement is a proxy for the score, not an evasion detector",
+      "type": "misleading-claim",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "misleading metric",
+        "confounding"
+      ],
+      "code": [
+        "src/fraud_detection/uncertainty.py:51",
+        "src/fraud_detection/api.py:142 (_risk)"
+      ],
+      "problem": "The claim rests on the ratio of mean ensemble std on attacked frauds to legit traffic (82x, quoted as 250x in the README). Std of a probability is mechanically near zero when the mean is near 0 or 1, so the ratio mostly reflects that attacked frauds get intermediate scores.",
+      "impact": "The served `evasion_risk` flag adds little information beyond the score itself; the '80x more disagreement' headline overstates it.",
+      "evidence": "E10: separating combined-attack frauds from legit traffic, AUC is 0.994 for the mean score alone and 0.990 for the std. Within strata matched on mean score, the std's AUC is 0.76, 0.41, 0.58 and 0.25.",
+      "reproduction": "scripts/audit_reproduce.py E10",
+      "action": "Report disagreement conditional on the score (or residualised against it); keep the flag only if it adds information there.",
+      "invalidates": [
+        "Ensemble disagreement doubles as an evasion detector",
+        "disagreement 80x / 250x higher"
+      ]
+    },
+    {
+      "id": "AUD-12",
+      "title": "Replay 'detects' evasion on day 13 by chance and cannot test label latency",
+      "type": "misleading-claim",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "multiple comparisons",
+        "underpowered design",
+        "unsupported conclusion"
+      ],
+      "code": [
+        "src/fraud_detection/replay.py:99 (detection)",
+        "src/fraud_detection/replay.py:38"
+      ],
+      "problem": "Ten signals are each tested against a 3-sigma rule on 15 pre-shift days; with no shift at all, ood_rate, review and backlog cross it on day 13. With a 31-day test window, a shift on day 15 and a 14-day label lag, labelled data exist for 2 post-shift days at about 1.9 frauds per day, while the label detector needs 10.",
+      "impact": "The report's 'evasion is seen only by ood_rate, review and backlog' is a false alarm, and its conclusion that 'label latency, not monitoring statistics, is the real time-to-detect' was not tested.",
+      "evidence": "E11: the null replay (no shift) reproduces exactly ood_rate=13, review=13, backlog=13.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud12_* (xfail strict); scripts/audit_reproduce.py E11",
+      "action": "Calibrate detection thresholds on null replays (false-alarm rate per signal), use a longer window or a shorter label lag, and report power, not a single run.",
+      "invalidates": [
+        "Evasion shift seen by ood_rate/review/backlog on day 13",
+        "Label latency is the real time-to-detect (as a measured result)"
+      ]
+    },
+    {
+      "id": "AUD-13",
+      "title": "'Ten times further against the full stack' compares different targets on a saturating distance",
+      "type": "misleading-claim",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "misleading metric",
+        "inappropriate comparison"
+      ],
+      "code": [
+        "src/fraud_detection/counterfactual.py:96 (full_stack_objective)",
+        "src/fraud_detection/counterfactual.py:82 (_distance)"
+      ],
+      "problem": "The model-alone target is 'raw score below the tuned threshold' (0.605); the full-stack target is 'auto-allow', i.e. calibrated probability below the band's lower edge 0.0091, equivalent to a raw score below 0.163. The distance |new-old|/(|old|+1) saturates at about 1.0 for setting a field to zero, which half of the full-stack flips do.",
+      "impact": "Most of the 'protection the stack adds' is the stricter goal. The median distance is also unstable across row samples (0.10 on the published 53 rows, 0.31 on another 40).",
+      "evidence": "E16 on 40 detected frauds: model alone at the tuned threshold 0.31; model alone at the equivalent auto-allow cutoff 0.49; full stack 1.00. 51% of full-stack flips zero a field.",
+      "reproduction": "scripts/audit_reproduce.py E16",
+      "action": "Compare like with like (same target), use a non-saturating cost (e.g. absolute currency moved or a log ratio), and report intervals over row samples.",
+      "invalidates": [
+        "The review band and OOD detector move the boundary ten times further away"
+      ]
+    },
+    {
+      "id": "AUD-14",
+      "title": "Adversarial training is evaluated on the attacks it was trained on",
+      "type": "methodological",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "attack-selection leakage",
+        "inappropriate evaluation"
+      ],
+      "code": [
+        "src/fraud_detection/adversarial.py:104 (harden)"
+      ],
+      "problem": "harden() augments training with all five attack functions and recall_under_attack() evaluates the same five.",
+      "impact": "The reported recovery measures robustness to known, in-distribution attacks only. Results also move non-monotonically between variants, which suggests run-to-run instability at 58 frauds.",
+      "evidence": "E15: holding small_amounts out of hardening gives recall 0.43 on it (0.22 baseline, 0.78 when trained on it); holding split_transaction out gives 0.76 (0.60 baseline, 0.86 when trained on it). Combined-attack recall is 0.66 with all attacks in training but 0.74-0.78 with one held out.",
+      "reproduction": "scripts/audit_reproduce.py E15",
+      "action": "Leave-one-attack-out evaluation, several seeds, and at least one attack designed after the defence was frozen.",
+      "invalidates": [
+        "Adversarial training recovers recall (as robustness rather than memorisation of the attack)"
+      ]
+    },
+    {
+      "id": "AUD-15",
+      "title": "Threat model lets the fraudster set the destination's booked balance",
+      "type": "methodological",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "unrealistic threat model"
+      ],
+      "code": [
+        "src/fraud_detection/adversarial.py:36 (consistent_dest)",
+        "src/fraud_detection/counterfactual.py:47 (MUTABLE)"
+      ],
+      "problem": "consistent_dest and the counterfactual action newbalanceDest assume the sender controls how the recipient's balance is recorded. In a real ledger that value is written by the institution. No attack switches to a fresh mule account although destination history is a strong signal, and split_transaction gives every piece the parent's destination balances and history columns.",
+      "impact": "Fragility numbers are dominated by an unrealistic capability: newbalanceDest is the most common counterfactual edit for detected frauds (41 of 53 in the published run).",
+      "evidence": "reports/counterfactual.md; code inspection.",
+      "reproduction": "n/a",
+      "action": "Split attacker capabilities into realistic (amount, timing, splitting, choice of mule) and unrealistic (destination bookkeeping) and report fragility under each.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-16",
+      "title": "Tuning gain is not distinguishable from noise",
+      "type": "statistical",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "hyperparameter leakage (winner's curse)",
+        "underpowered comparison"
+      ],
+      "code": [
+        "src/fraud_detection/tune.py:50 (search)"
+      ],
+      "problem": "The +0.073 validation PR-AUC gain is the best of 13 random trials, evaluated on the validation split that chose it.",
+      "impact": "'Tuning paid off' (test PR-AUC 0.855 -> 0.889) is not established.",
+      "evidence": "E09: paired bootstrap of tuned minus default on test: mean +0.036, 95% CI [-0.0003, +0.076]. Independent review, 7 seeds: default test PR-AUC 0.837 +/- 0.012, tuned 0.868 +/- 0.009 (gain about +0.031); the shipped 0.889 is above every other seed (0.851-0.879).",
+      "reproduction": "scripts/audit_reproduce.py E09",
+      "action": "Nested validation or a separate tuning split; report the paired interval rather than two point estimates.",
+      "invalidates": [
+        "Tuning raised test PR-AUC from 0.855 to 0.889"
+      ]
+    },
+    {
+      "id": "AUD-17",
+      "title": "Most comparisons are underpowered single runs",
+      "type": "statistical",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "statistical overfitting",
+        "underpowered comparison",
+        "multiple comparisons"
+      ],
+      "code": [
+        "src/fraud_detection/feedback.py:87",
+        "src/fraud_detection/poison.py:66",
+        "src/fraud_detection/privacy.py",
+        "src/fraud_detection/scorecard.py:71"
+      ],
+      "problem": "The test split has 58 frauds; one fraud is 1.7 recall points. The feedback loop, poisoning dose curve, privacy leaf sweep, scorecard ranks and hardened-vs-baseline comparisons are single-seed runs whose differences are a few frauds.",
+      "impact": "Rankings and 'X beats Y' statements in these reports are not supported; several curves are non-monotonic.",
+      "evidence": "E13: final new-pattern recall 95% CIs overlap for all five labelling policies (oracle [0.60, 0.82], flagged_only [0.49, 0.73], targeted audit [0.58, 0.81], random audit [0.46, 0.70]); three of five policies are non-monotonic over rounds. E14: the sanitised model's PR-AUC collapse to 0.53 at 0.1% poison is unexplained (only 6 of 273 genuine frauds removed).",
+      "reproduction": "scripts/audit_reproduce.py E13, E14",
+      "action": "Repeat each study over 5-10 seeds (data generation, split, training, attack), report mean and interval, and only claim differences that survive.",
+      "invalidates": [
+        "A targeted audit recovers nearly the full-label result",
+        "Random audit barely helps",
+        "Larger forest leaves remove most of the leak at no PR-AUC cost (the PR-AUC part)"
+      ]
+    },
+    {
+      "id": "AUD-18",
+      "title": "Fairness flags ignore uncertainty and worst-group selection; parity verdict is trivial",
+      "type": "statistical",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "multiple comparisons",
+        "misleading metric"
+      ],
+      "code": [
+        "src/fraud_detection/fairness.py:64 (audit)",
+        "src/fraud_detection/fairness.py:84 (calibration_parity)"
+      ],
+      "problem": "Each segment's flag compares the maximum group FPR (selected after looking) to the overall FPR with no interval. The calibration-parity 'overstates' verdict compares a positive predicted rate with an observed rate of zero.",
+      "impact": "All five segments are flagged; only two survive an interval. All five 'overstated' groups have zero frauds.",
+      "evidence": "E18: TRANSFER ratio CI [2.45, 7.15] and amount q5 [2.81, 5.66] robust; destination [1.12, 2.10] and origin balance [1.01, 2.35] marginal; hour band [0.86, 2.41] not supported. 39 false positives in total.",
+      "reproduction": "scripts/audit_reproduce.py E18",
+      "action": "Bootstrap the disparity ratio including the max-selection, flag only when the lower bound exceeds 1.25, and report parity only for groups with enough frauds.",
+      "invalidates": [
+        "hour_band (and arguably destination/origin) disparity flags",
+        "6 of 19 groups have risk over/understated"
+      ]
+    },
+    {
+      "id": "AUD-19",
+      "title": "The stability perturbation is not small; the report misreads a fragility result",
+      "type": "misleading-claim",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "invalid assumption"
+      ],
+      "code": [
+        "src/fraud_detection/stability.py:36 (perturb)"
+      ],
+      "problem": "Jittering each money field independently by up to 1% destroys the exact balance identities the model's top features measure, so it is a large perturbation in feature space. The report concludes the reasons are 'at least as stable as the decision' while the decision moved by 0.57 on average for flagged rows.",
+      "impact": "The real finding (scores of flagged rows swing by about 0.57 under accounting noise of 1%) is presented as reassurance.",
+      "evidence": "E17: share of rows with errorBalanceOrig exactly 0 falls from 48% to 0.9%; errorBalanceDest from 46% to 0.04%. Consistent 1% scaling of all fields moves scores by 0.0003 on average; independent jitter by 0.0023 overall.",
+      "reproduction": "scripts/audit_reproduce.py E17",
+      "action": "Use identity-preserving perturbations for stability, and report sensitivity to accounting noise as its own robustness result.",
+      "invalidates": [
+        "The reasons are at least as stable as the decision"
+      ]
+    },
+    {
+      "id": "AUD-20",
+      "title": "Synthetic-data artifacts drive several 'findings'",
+      "type": "concern",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "synthetic-data artifact"
+      ],
+      "code": [
+        "src/fraud_detection/synth.py:34 (generate)"
+      ],
+      "problem": "The generator writes the fraud signature directly: frauds never come from zero-balance origins (0% vs 30% of legit), use a larger amount distribution, drain the origin and leave the destination unchanged in 80% of cases. Balance-identity features then recover the generator's rule.",
+      "impact": "Feature importance, ablation ('balance arithmetic is the backbone'), evasion and counterfactual results describe the generator as much as fraud. Every report is stamped synthetic, but README bullets present the numbers as findings.",
+      "evidence": "E21: fraud origin balance zero share 0.0 vs 0.30 for legit. A two-line hand rule reaches recall 0.93 (precision 0.02); the model's precision gain is real but the recall is largely the rule.",
+      "reproduction": "scripts/audit_reproduce.py E21",
+      "action": "Run the pipeline on real PaySim (make real) before stating any finding as about fraud; keep synthetic results labelled as pipeline tests.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-21",
+      "title": "Privacy claims: the leak is real for the forest only; the request log is not anonymous",
+      "type": "concern",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "privacy"
+      ],
+      "code": [
+        "src/fraud_detection/privacy.py:45 (attack)",
+        "src/fraud_detection/api.py:146 (_log)"
+      ],
+      "problem": "Membership-inference AUCs are point estimates on 58 vs 58 frauds. Separately, the request log stores exact amounts, balances and step, which are quasi-identifiers that can be joined back to transaction records.",
+      "impact": "'The served booster leaks far less' is supported only as 'no detectable leak'. 'Privacy-safe request log' overstates.",
+      "evidence": "E12: random forest AUC CI [0.66, 0.83] (a real leak); booster [0.44, 0.64] and logistic regression [0.38, 0.59] include 0.5.",
+      "reproduction": "scripts/audit_reproduce.py E12",
+      "action": "Report MI intervals; describe the log as pseudonymous; coarsen or hash quasi-identifiers if it leaves the service.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-22",
+      "title": "Hand-written numbers in the docs are stale or contradictory",
+      "type": "misleading-claim",
+      "severity": "low",
+      "status": "fixed",
+      "categories": [
+        "documentation"
+      ],
+      "code": [
+        "README.md:31",
+        "README.md (test count)",
+        "docs/adr/0005-three-way-decision.md:21"
+      ],
+      "problem": "Hand-written statements had gone stale or were never supported: README '250x' (artifact 82x), 'four classifiers' (three ran), the test count, 'seals the blind spot' and 'random audit barely helps' (both contradicted by feedback.json), 'report shows before and after' (no such section), OOD 'catches future dates' (a bug, AUD-04); ADR 0001 'a third' (0.39), ADR 0004 'second most valuable' (third), ADR 0005 'ten times further' (AUD-13), ADR 0006 '71%' (no artifact), ADR 0010 disparity 'not within noise' (never tested); SPEC lists XGBoost as the expected winner, ~20 tuning configs (12 ran), figures 'committed', and precision and ROC-AUC targets that were silently missed; ARCHITECTURE 'thirty-odd modules' (44); model-card template omitted the history features and described `make trust` as four steps.",
+      "impact": "Readers see two different numbers for the same quantity.",
+      "evidence": "Independent documentation fact-check against models/*.json (merged into docs/independent_audit.md).",
+      "reproduction": "n/a",
+      "action": "Fixed in README, ARCHITECTURE, SPEC, ADRs 0001/0004/0005/0006/0010 and the model-card generator.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-23",
+      "title": "The test split has been looked at many times",
+      "type": "methodological",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "test-set contamination (researcher degrees of freedom)"
+      ],
+      "code": [
+        "process"
+      ],
+      "problem": "Across the project's history the gate's regexes, the tuned parameters, the drift exclusions and several report conclusions were adjusted after looking at test-split results.",
+      "impact": "The test split is no longer an untouched holdout for the pipeline as a whole; every test number is mildly optimistic in a way no interval captures.",
+      "evidence": "git history (e.g. the gate fixes after the first red-team run; tuned params adopted after a test improvement).",
+      "reproduction": "n/a",
+      "action": "Freeze the pipeline, then evaluate once on fresh data: real PaySim, or a new synthetic draw with a new seed, or a later time slice held back from the start.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-24",
+      "title": "The gate's red team is in-sample and contains no real LLM output",
+      "type": "misleading-claim",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "safety-evaluation coverage",
+        "statistical overfitting"
+      ],
+      "code": [
+        "src/fraud_detection/safety_evals.py:59 (adversarial_variants)",
+        "src/fraud_detection/safety_evals.py:38 (faithful_variants)"
+      ],
+      "problem": "The adversarial and faithful corpora were written by the gate's author, and the gate was changed after the first run to catch exactly those variants. No note produced by an actual language model is evaluated.",
+      "impact": "'Catches 100% of fabricated notes and rejects 0% of faithful ones' is training-set accuracy; AUD-05 shows realistic faithful notes failing.",
+      "evidence": "safety_evals history in git; E20. Independent probes: eight fabrications avoiding the word lists (wrong-field numbers, spelled-out counts, negations, invented employer) all pass.",
+      "reproduction": "scripts/audit_reproduce.py E20; tests/test_audit_regressions.py::test_aud24_* (xfail strict)",
+      "action": "Evaluate on a held-out set of real Claude outputs (labelled by a human for faithfulness), and on adversarial notes written by someone other than the gate's author.",
+      "invalidates": [
+        "The narrative gate catches 100% / rejects 0%"
+      ]
+    },
+    {
+      "id": "AUD-25",
+      "title": "Serving computes account history from the request only",
+      "type": "bug",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "train/serve skew"
+      ],
+      "code": [
+        "src/fraud_detection/features.py:12 (engineer)",
+        "src/fraud_detection/sequence.py:11",
+        "src/fraud_detection/api.py (/predict)"
+      ],
+      "problem": "Training rows carry destination history computed over the whole file. The API builds features from the request, so a single transaction always has zero prior transactions: a mule receiving its tenth fraud looks like a new account.",
+      "impact": "The API's recall is lower than every reported number, and no test or report measures it.",
+      "evidence": "E23: scoring test frauds one at a time, as /predict does, recall falls from 0.914 to 0.845 (33 of 58 frauds have non-zero destination history). The false-positive rate on 3,000 legit rows is unchanged at 0.1%.",
+      "reproduction": "scripts/audit_reproduce.py E23",
+      "action": "Serve history from a feature store (or an in-process account table updated by the request log), or train without history features; until then, document the skew in the model card and the API docs.",
+      "invalidates": [
+        "Test metrics describe what the API achieves"
+      ]
+    },
+    {
+      "id": "AUD-26",
+      "title": "Two review mechanisms share no budget",
+      "type": "methodological",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "inappropriate evaluation",
+        "design"
+      ],
+      "code": [
+        "src/fraud_detection/predict.py:28-32",
+        "src/fraud_detection/calibration.py"
+      ],
+      "problem": "The band is chosen for a 0.5% review budget; the OOD detector then adds its own 1% on top, after the fact.",
+      "impact": "Actual review load is 1.17% of traffic, and the policy break-even analysis (85%) is computed for the band alone.",
+      "evidence": "E01: 526 review rows on test, 398 of them OOD-forced.",
+      "reproduction": "scripts/audit_reproduce.py E01",
+      "action": "Choose the band and the OOD cutoff jointly under one budget; recompute the policy analysis on the combined rule.",
+      "invalidates": []
+    },
+    {
+      "id": "AUD-27",
+      "title": "The resume summary claimed results on 6M real PaySim transactions",
+      "type": "misleading-claim",
+      "severity": "high",
+      "status": "fixed",
+      "categories": [
+        "documentation",
+        "synthetic-data artifact"
+      ],
+      "code": [
+        "README.md (Resume summary)",
+        "README.md (What is in it)"
+      ],
+      "problem": "The README's resume summary said the system was built 'on 6M PaySim transactions with 0.13% fraud' and the feature paragraph said history was 'vectorised over 6M rows'. Every artifact comes from a 300,000-row synthetic stand-in; no real-PaySim run exists.",
+      "impact": "A reader, or a recruiter, would take every number as a result on real data.",
+      "evidence": "models/datasheet.json composition (300,000 rows, synthetic); SPEC lists the real run as a stretch goal.",
+      "reproduction": "n/a",
+      "action": "Fixed: the resume summary and feature paragraph now say synthetic stand-in, real run pending.",
+      "invalidates": [
+        "Any statement that results were obtained on 6M PaySim transactions"
+      ]
+    },
+    {
+      "id": "AUD-28",
+      "title": "Promotion copied the champion's calibrator, band and conformal quantiles onto a different model",
+      "type": "bug",
+      "severity": "high",
+      "status": "fixed",
+      "categories": [
+        "invalid assumption"
+      ],
+      "code": [
+        "src/fraud_detection/release.py: promote, CARRY_OVER"
+      ],
+      "problem": "release.promote carried every attachment over whenever the feature columns matched. An isotonic map, a review band and conformal quantiles are fitted to one model's validation scores and are meaningless on another's.",
+      "impact": "A promoted model would be served with the wrong calibration and band: with the hardened model as challenger, 7 test frauds were auto-allowed with the carried calibrator against 3 with its own, and review share was 0.46% against 0.94%.",
+      "evidence": "Reviewer script carry.py on the hardened model.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud28_*",
+      "action": "Fixed: only the feature-space OOD detector moves; the bundle records needs_refit and the CLI says to run fraud-calibrate and fraud-conformal.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-29",
+      "title": "The policy sweep chose its review bands with test labels",
+      "type": "bug",
+      "severity": "medium",
+      "status": "fixed",
+      "categories": [
+        "test-set contamination"
+      ],
+      "code": [
+        "src/fraud_detection/policy.py: cost_ratio_sweep"
+      ],
+      "problem": "Same defect as AUD-01, in a second module: each cost ratio's band was chosen on the rows it was scored on.",
+      "impact": "The 'cost with review' column was optimistic.",
+      "evidence": "Choosing on validation raises test cost from 150 to 179 at FN:FP 50 and from 300 to 339 at 100 (regenerated reports/policy.md).",
+      "reproduction": "tests/test_audit_regressions.py::test_aud29_*",
+      "action": "Fixed: bands chosen on validation.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-30",
+      "title": "The ensemble's abstention curve used the single model's threshold",
+      "type": "bug",
+      "severity": "low",
+      "status": "fixed",
+      "categories": [
+        "inappropriate comparison"
+      ],
+      "code": [
+        "src/fraud_detection/uncertainty.py: main"
+      ],
+      "problem": "The raw threshold tuned for the single model (0.605) was applied to the ensemble mean.",
+      "impact": "The disagreement-abstention curve started about 27 cost units behind the methods it was compared with.",
+      "evidence": "No-abstention cost 119 for the ensemble at the borrowed threshold, 92 at its own validation-tuned threshold.",
+      "reproduction": "regenerated reports/uncertainty.md",
+      "action": "Fixed: the ensemble's own validation-tuned threshold.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-31",
+      "title": "The AUD-05 fix let history claims through when the history feature was zero",
+      "type": "bug",
+      "severity": "medium",
+      "status": "fixed",
+      "categories": [
+        "safety-evaluation coverage"
+      ],
+      "code": [
+        "src/fraud_detection/narrate.py: faithfulness_check"
+      ],
+      "problem": "History words were allowed whenever any '_prior_' feature was in the evidence, even with value 0, so 'The sender was previously flagged and has a history of fraudulent transfers' passed with dest_prior_txns = 0.",
+      "impact": "A defect introduced by this audit's own fix, caught by the independent reviewer.",
+      "evidence": "Reviewer script gate2.py.",
+      "reproduction": "tests/test_audit_regressions.py::test_aud31_*",
+      "action": "Fixed: history words need a history feature with a positive value. The gate stays lexical (AUD-24).",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-32",
+      "title": "The label-free monitor alerts permanently on real API traffic and is noisy on small windows",
+      "type": "bug",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "train/serve skew",
+        "statistical"
+      ],
+      "code": [
+        "src/fraud_detection/api.py: monitor_status",
+        "src/fraud_detection/monitor.py: build_reference"
+      ],
+      "problem": "The reference is built on validation rows with full-file history; API rows have none (AUD-25), so the history features' PSI explodes. /monitor accepts windows as small as 10 rows, and the PSI and z thresholds are not calibrated for that.",
+      "impact": "The monitoring story fails in exactly the deployment it describes: every real window alerts, and small clean windows warn most of the time.",
+      "evidence": "Reviewer script monitor_null.py: 1,000 single-row requests give verdict alert with dest_prior_txns_24h PSI 3.66 (destIsNew 0.56 in the reference, 1.0 when served). Clean i.i.d. test batches of 100 rows: 78.5% warn, 15.5% alert; of 1,000 rows: 0.5% alert.",
+      "reproduction": "reviewer scratch scripts",
+      "action": "Fix AUD-25 first; then build the reference from rows scored the way the API scores them, raise the minimum window, and calibrate thresholds on null windows.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-33",
+      "title": "The release gate decides on the test split and checks a rule that is not deployed",
+      "type": "methodological",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "test-set contamination",
+        "misleading metric"
+      ],
+      "code": [
+        "src/fraud_detection/release.py: measure"
+      ],
+      "problem": "Promotion decisions use test labels, so after one cycle the test split is a validation split. The checks use the raw threshold, not the calibrated band plus OOD rule. The disparity check that currently holds the hardened model (5.88 vs 4.19) turns on one or two false positives out of 39 and has no noise estimate.",
+      "impact": "Gate verdicts are optimistic and partly about a rule nobody serves.",
+      "evidence": "Code inspection; release.json.",
+      "reproduction": "n/a",
+      "action": "Gate on a dedicated gate split (not test), on the deployed rule, with a noise estimate for every check.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-34",
+      "title": "Poisoning is crafted in feature space from the defender's own frauds",
+      "type": "methodological",
+      "severity": "medium",
+      "status": "open",
+      "categories": [
+        "unrealistic threat model"
+      ],
+      "code": [
+        "src/fraud_detection/poison.py: craft_poison"
+      ],
+      "problem": "Poison rows are jittered copies of training feature vectors: derived features (balance errors, deltas, ratios) are not recomputed, so the rows could not exist as transactions, and they copy the defender's own 130 CASH_OUT frauds, which flatters a cross-fitted sanitiser. Validation labels are assumed clean. The report text contradicted its own table.",
+      "impact": "Poisoning numbers describe an unrealistic attacker.",
+      "evidence": "Code inspection; poison.json.",
+      "reproduction": "n/a",
+      "action": "Craft poison in raw-transaction space from attacker-held frauds; fixed the contradicted report text.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-35",
+      "title": "Experiment and OOD report texts draw conclusions the numbers do not support",
+      "type": "misleading-claim",
+      "severity": "low",
+      "status": "open",
+      "categories": [
+        "unsupported conclusion"
+      ],
+      "code": [
+        "src/fraud_detection/experiments.py: write_report",
+        "src/fraud_detection/ood.py: write_report"
+      ],
+      "problem": "experiments.md picks the 'lowest cost' row on test and says tuning the threshold saves cost although it raised cost for cost-weighting (102 to 112); gaps are one or two false negatives. ood.md calls novelty 'a reason to put a human on it' while the model already has recall 1.0 on the OOD subset.",
+      "impact": "Readers take noise as findings.",
+      "evidence": "experiments.json; ood.json.",
+      "reproduction": "n/a",
+      "action": "State paired intervals or 'not distinguishable'.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-36",
+      "title": "The calibration band is chosen in-sample on validation; its 'auto recall' hides the reviewer's share",
+      "type": "methodological",
+      "severity": "low",
+      "status": "open",
+      "categories": [
+        "statistical"
+      ],
+      "code": [
+        "src/fraud_detection/calibration.py: main, selective_table"
+      ],
+      "problem": "After AUD-01 the band is chosen on validation scores passed through an isotonic map fitted on the same rows (validation cost 20 vs 30 on test; 12 isotonic levels from 59 frauds). Review is costed as free and perfect, and 'auto recall 0.897' counts only non-reviewed rows: 26 of 58 test frauds are actually auto-blocked.",
+      "impact": "Same direction as AUD-09.",
+      "evidence": "Reviewer script policy_cal.py.",
+      "reproduction": "n/a",
+      "action": "Separate calibration and band-selection splits; cost review explicitly; report blocked share of all frauds.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-37",
+      "title": "Segment bins are recomputed on each split",
+      "type": "bug",
+      "severity": "low",
+      "status": "open",
+      "categories": [
+        "inconsistent definition"
+      ],
+      "code": [
+        "src/fraud_detection/fairness.py: _amount_band, _origin_balance",
+        "src/fraud_detection/thresholds.py"
+      ],
+      "problem": "Amount quintiles and the origin-balance median are computed separately on validation and test, so per-segment thresholds learned on validation bins are applied to test bins with different edges; unseen groups get threshold 1.0.",
+      "impact": "Small distortions in the threshold-policy results.",
+      "evidence": "Code inspection.",
+      "reproduction": "n/a",
+      "action": "Fit segment edges once (on training data) and apply them everywhere.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-38",
+      "title": "The saved conformal rule is a poor operating point",
+      "type": "concern",
+      "severity": "low",
+      "status": "open",
+      "categories": [
+        "design"
+      ],
+      "code": [
+        "src/fraud_detection/conformal.py: main"
+      ],
+      "problem": "At the chosen alpha 0.02 the rule auto-blocks any score >= 0.0104: 598 legitimate test transactions, auto cost 618 against 30 for the band. The dashboard uses it; the API does not.",
+      "impact": "Misleading demo.",
+      "evidence": "conformal.json.",
+      "reproduction": "n/a",
+      "action": "Do not surface conformal decisions in the demo until a sensible operating point exists.",
+      "invalidates": [],
+      "source": "independent methodology review"
+    },
+    {
+      "id": "AUD-39",
+      "title": "Tests share mutable state; one test reset the shared model bundle",
+      "type": "bug",
+      "severity": "high",
+      "status": "fixed",
+      "categories": [
+        "test validity"
+      ],
+      "code": [
+        "tests/test_trust.py: test_tune_writes_params_and_train_applies_them",
+        "tests/conftest.py",
+        "tests/test_trust.py: test_report_compiles_with_partial_artifacts"
+      ],
+      "problem": "test_tune called train.main(), which replaced best.joblib with a bare bundle (no threshold, calibrator, conformal or OOD); every later test ran at threshold 0.5 and the OOD 'forces review' and counterfactual full-stack branches never executed. monitor.REFERENCE_PATH is bound at import time, so test_replay read the real repository's reference. The report test would have rewritten the real README had report been imported earlier.",
+      "impact": "Several tests did not exercise what their names say; local and CI runs tested different things.",
+      "evidence": "Reviewer plugin logging the bundle before each test.",
+      "reproduction": "tests/test_trust.py (restored snapshot)",
+      "action": "Fixed: the tune test snapshots and restores models/; the report test patches README_PATH. Still open: monitor.REFERENCE_PATH binding and a random-order CI job.",
+      "invalidates": [],
+      "source": "independent test-suite review"
+    },
+    {
+      "id": "AUD-40",
+      "title": "Tests verify code paths, not the scientific claims",
+      "type": "methodological",
+      "severity": "high",
+      "status": "open",
+      "categories": [
+        "test validity"
+      ],
+      "code": [
+        "tests/test_trust.py"
+      ],
+      "problem": "Nine of ten claim-breaking mutations still pass: conformal sets that always contain both classes, an ensemble 'std' that is a function of the mean, a gate that never measures the challenger, a fairness audit hard-wired to ratio 1.0, an identity calibrator, a bootstrap without resampling, no per-segment cap, poisoning with no effect, and the isolation forest switched off. On the tiny test workspace calibration makes Brier worse, the review band is empty and the recall CI is [1, 1], and the tests still pass. Eight hand-written fabrications (numbers on the wrong field, numbers spelled out, negations, invented relationships) all pass the gate.",
+      "impact": "A green suite says little about whether the reports' claims are true.",
+      "evidence": "Reviewer mutation plugin; gate probe.",
+      "reproduction": "reviewer scratch scripts",
+      "action": "Add claim-level tests that fail under these mutations (planted effects, Monte-Carlo coverage, a worse challenger that must be held, score-matched disagreement); run the suite in random order in CI.",
+      "invalidates": [],
+      "source": "independent test-suite review"
+    }
+  ],
+  "fixed": 13
+}

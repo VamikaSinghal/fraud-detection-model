@@ -26,10 +26,10 @@ ALPHAS = (0.01, 0.02, 0.05, 0.10, 0.20)
 
 
 def _probs(bundle, X):
-    p = bundle["model"].predict_proba(X)[:, 1]
-    if "calibrator" in bundle:
-        p = bundle["calibrator"].predict(p)
-    return p
+    """Raw model scores. The isotonic calibrator is fitted on the validation split, which is also the conformal
+    calibration set; scoring with it would make validation and test scores non-exchangeable and void the coverage
+    guarantee (audit AUD-02). Conformal sets need any fixed score function, not a calibrated one."""
+    return bundle["model"].predict_proba(X)[:, 1]
 
 
 def fit_quantiles(p_fraud_val: np.ndarray, y_val: np.ndarray, alpha: float) -> dict:
@@ -39,8 +39,10 @@ def fit_quantiles(p_fraud_val: np.ndarray, y_val: np.ndarray, alpha: float) -> d
         pc = p_fraud_val if c == 1 else 1 - p_fraud_val
         scores = 1 - pc[y_val == c]
         n = len(scores)
-        k = min(int(np.ceil((n + 1) * (1 - alpha))), n)
-        q[name] = float(np.sort(scores)[k - 1]) if n else 1.0
+        k = int(np.ceil((n + 1) * (1 - alpha)))
+        # with too few calibration points for this alpha the valid quantile is +inf: always include the class
+        # (audit AUD-03: it used to be clamped to the largest score, which silently under-covers)
+        q[name] = float(np.sort(scores)[k - 1]) if 0 < k <= n else 1.0
     return {"alpha": alpha, "q_legit": q["legit"], "q_fraud": q["fraud"], "n_legit": int((y_val == 0).sum()),
             "n_fraud": int((y_val == 1).sum())}
 
@@ -73,10 +75,11 @@ def evaluate(p_fraud: np.ndarray, y: np.ndarray, quantiles: dict,
     }
 
 
-def isotonic_band_point(bundle, p_cal_test, y, c_fn=config.COST_FALSE_NEGATIVE, c_fp=config.COST_FALSE_POSITIVE):
+def isotonic_band_point(bundle, p_raw_test, y, c_fn=config.COST_FALSE_NEGATIVE, c_fp=config.COST_FALSE_POSITIVE):
     """The calibration.py review band, scored on the same test rows, for the comparison."""
-    if "review_band" not in bundle:
+    if "review_band" not in bundle or "calibrator" not in bundle:
         return None
+    p_cal_test = bundle["calibrator"].predict(p_raw_test)
     lo, hi = bundle["review_band"]
     t = bundle["cost_threshold"]
     review = (p_cal_test >= lo) & (p_cal_test < hi)
@@ -140,8 +143,12 @@ def main():
     for r in rows:
         print(f"alpha {r['alpha']:.2f}: coverage legit {r['coverage_legit']:.4f} fraud {r['coverage_fraud']:.3f} | "
               f"review {r['review_rate']:.2%} | auto cost {r['auto_cost']:.0f}")
-    within = [r for r in rows if r["review_rate"] <= a.review_budget] or [min(rows, key=lambda r: r["review_rate"])]
-    chosen = min(within, key=lambda r: r["auto_cost"])
+    # alpha is chosen on validation (in-sample there), never on test (audit AUD-03)
+    val_rows = [evaluate(p_val, y_val, fit_quantiles(p_val, y_val, alpha)) for alpha in ALPHAS]
+    within = ([r for r in val_rows if r["review_rate"] <= a.review_budget]
+              or [min(val_rows, key=lambda r: r["review_rate"])])
+    chosen_alpha = min(within, key=lambda r: r["auto_cost"])["alpha"]
+    chosen = next(r for r in rows if r["alpha"] == chosen_alpha)
     iso = isotonic_band_point(bundle, p_te, y_te)
     if iso:
         print(f"isotonic band: review {iso['review_rate']:.2%} | auto cost {iso['auto_cost']:.0f}")

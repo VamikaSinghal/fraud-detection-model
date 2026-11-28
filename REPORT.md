@@ -1,6 +1,6 @@
 # Fraud detection: project report
 
-_Generated 2026-11-26 by `fraud-report`. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Generated 2026-11-27 by `fraud-report`. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 ## Executive summary
 
@@ -13,10 +13,10 @@ _Generated 2026-11-26 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.
 - **Fragility.** 49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).
 - **Uncertainty.** A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).
-- **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, far_future, combined_attack and misses payment_to_customer, corrupted_balances.
+- **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, combined_attack and misses far_future, payment_to_customer, corrupted_balances.
 - **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
 - **Policy.** The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).
-- **Conformal.** At alpha 0.02, class coverage legit 0.987 / fraud 0.966 with 0.00% ambiguous sets.
+- **Conformal.** At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.
 - **Poisoning.** 1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.
 - **Time to detect.** Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.
 - **Feedback loop.** Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags; a targeted audit of unflagged near-misses gets 0.71.
@@ -274,7 +274,7 @@ The attacker inserts jittered copies of training CASH_OUT frauds labelled legiti
 - Dose 0.50%: removes 722 of 1,050 poison rows and 141 genuine rows; target recall 0.719 -> 0.781, PR-AUC 0.8590 -> 0.8577.
 - Dose 1.00%: removes 1309 of 2,100 poison rows and 155 genuine rows; target recall 0.656 -> 0.750, PR-AUC 0.7462 -> 0.7117.
 
-Loss-based sanitisation works while the planted rows are outnumbered by the genuine frauds they imitate, so the cross-fitted model still calls them fraud. Once the poison outnumbers the genuine pattern the model learns the attacker's label and the defence sees nothing wrong; it also removes genuine rows with surprising labels along with the planted ones. Provenance (who supplied each label) is the stronger control; this measures what a purely statistical defence can do without it.
+Across doses the sanitiser removes 62% to 91% of the planted rows and 123 to 155 genuine rows. Each dose is a single run on a few dozen target frauds, so the recall changes are within a few frauds of each other (audit AUD-17). The poison is built in feature space from the defender's own training frauds, which flatters a cross-fitted sanitiser (audit AUD-34). Label provenance (who supplied each label) is the stronger control; this measures what a purely statistical defence can do without it.
 
 Figure: `reports/figures/poison.png`.
 
@@ -306,7 +306,7 @@ Disagreement on the `combined` attack is 80x the disagreement on legitimate traf
 
 | Review % | Std cutoff | Frauds in review | Auto FN | Auto FP | Auto cost |
 |---|---|---|---|---|---|
-| 0.10% | 0.2399 | 4 | 5 | 17 | 67 |
+| 0.10% | 0.2399 | 4 | 5 | 19 | 69 |
 | 0.25% | 0.1128 | 7 | 4 | 7 | 47 |
 | 0.50% | 0.0352 | 10 | 2 | 1 | 21 |
 | 1.00% | 0.0116 | 14 | 2 | 0 | 20 |
@@ -314,7 +314,7 @@ Disagreement on the `combined` attack is 80x the disagreement on legitimate traf
 
 For comparison, isotonic band: review 0.30%, auto cost 30.
 
-For comparison, conformal (chosen alpha): review 0.00%, auto cost 618.
+For comparison, conformal (chosen alpha): review 0.60%, auto cost 618.
 
 Figure: `reports/figures/uncertainty.png`.
 
@@ -330,13 +330,13 @@ Two detectors on the feature matrix of `hist_gradient_boosting`: an Isolation Fo
 | test legit | 20,000 | 0.9% | 0.9% | 0.0% | 0.3892 | amountToOrigBalance |
 | test fraud | 58 | 32.8% | 32.8% | 0.0% | 0.4977 | - |
 | currency_x100 | 20,000 | 87.3% | 87.3% | 16.4% | 0.6482 | oldbalanceOrg, amountToOrigBalance, newbalanceOrig |
-| far_future | 20,000 | 100.0% | 1.4% | 100.0% | 0.4114 | step, dayOfMonth, amountToOrigBalance |
+| far_future | 20,000 | 1.4% | 1.4% | 0.0% | 0.4114 | amountToOrigBalance |
 | payment_to_customer | 20,000 | 1.1% | 1.1% | 0.0% | 0.4092 | amountToOrigBalance |
 | corrupted_balances | 20,000 | 4.2% | 2.3% | 2.4% | 0.4013 | errorBalanceOrig, deltaOrig, errorBalanceDest |
 | combined_attack | 58 | 27.6% | 27.6% | 0.0% | 0.4811 | - |
 
-Shifts the detector catches (flag rate at least 5x the legitimate baseline): currency_x100, far_future, combined_attack.
-Shifts it mostly misses: payment_to_customer, corrupted_balances. Those inputs stay inside the training envelope feature-by-feature and form no unusual combination; the detector is a guard against novelty, not against every wrong input.
+Shifts the detector catches (flag rate at least 5x the legitimate baseline): currency_x100, combined_attack.
+Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances. Those inputs stay inside the training envelope feature-by-feature and form no unusual combination; the detector is a guard against novelty, not against every wrong input.
 
 ### OOD score vs ensemble disagreement as an attack signal
 
@@ -412,8 +412,8 @@ Calibrated test scores; the threshold for a cost ratio r is 1/(1+r); the review 
 | 5 | 0.167 | 0.897 | 0.642 | 0.180% | 59 | [0.0833, 1.0000) | 0.15% | 25 |
 | 10 | 0.091 | 0.914 | 0.576 | 0.204% | 89 | [0.0091, 0.9000) | 0.30% | 30 |
 | 20 | 0.048 | 0.914 | 0.576 | 0.204% | 139 | [0.0119, 0.9000) | 0.30% | 60 |
-| 50 | 0.020 | 0.914 | 0.576 | 0.204% | 289 | [0.0098, 0.9000) | 0.30% | 150 |
-| 100 | 0.010 | 0.948 | 0.337 | 0.362% | 408 | [0.0099, 0.9000) | 0.30% | 300 |
+| 50 | 0.020 | 0.914 | 0.576 | 0.204% | 289 | [0.0049, 0.1569) | 0.49% | 179 |
+| 100 | 0.010 | 0.948 | 0.337 | 0.362% | 408 | [0.0074, 0.0198) | 0.47% | 339 |
 
 Moving the ratio from 1.0 to 100.0 moves recall 0.78 -> 0.95 and the alert rate 0.11% -> 0.36% without retraining anything. The project's default is 10; whoever owns the fraud budget should own that number.
 
@@ -442,11 +442,11 @@ Class-conditional split conformal on the validation split, evaluated on the test
 
 | alpha | coverage legit | coverage fraud | review % | frauds in review | auto FN | auto FP | auto cost |
 |---|---|---|---|---|---|---|---|
-| 0.01 | 0.9944 | 0.966 | 0.77% | 1 | 2 | 252 | 272 |
-| 0.02 | 0.9867 | 0.966 | 0.00% | 0 | 2 | 598 | 618 |
-| 0.05 | 0.9867 | 0.948 | 1.09% | 1 | 2 | 108 | 128 |
-| 0.1 | 0.9867 | 0.897 | 1.28% | 4 | 2 | 27 | 47 |
-| 0.2 | 0.9867 | 0.793 | 1.33% | 10 | 2 | 10 | 30 |
+| 0.01 | 0.9898 | 1.000 | 98.85% | 2 | 0 | 460 | 460 |
+| 0.02 | 0.9807 | 0.966 | 0.60% | 0 | 2 | 598 | 618 |
+| 0.05 | 0.9506 | 0.948 | 4.70% | 1 | 2 | 108 | 128 |
+| 0.1 | 0.9010 | 0.897 | 9.84% | 5 | 1 | 26 | 36 |
+| 0.2 | 0.8027 | 0.793 | 19.71% | 11 | 1 | 10 | 20 |
 
 Chosen alpha for the saved bundle: **0.02** (lowest auto cost within the review budget).
 
@@ -832,8 +832,8 @@ Champion `hist_gradient_boosting` (models/best.joblib, threshold 0.6053) vs chal
 
 Held because:
 
-- test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise, so not shown to be worse
-- recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise, so not shown to be worse
+- test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise: not shown to be worse, nor to be at least as good
+- recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise: not shown to be worse, nor to be at least as good
 - worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))
 
 Tolerances: pr_auc 0.005, recall 0.02, attack_recall 0.02, ece 0.01. A gate is only as honest as its tolerances; they are listed so that loosening them is a visible act. 'Within noise' means the margin is inside two bootstrap standard deviations of the paired difference on this test split (`reports/confidence.md`); such a hold says the challenger is not shown to be at least as good, not that it is worse.
@@ -856,7 +856,7 @@ A single decision with calibration, OOD check and ensemble disagreement takes 63
 
 ## lineage
 
-_Checked 2026-11-26T12:27:05+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-11-28T02:23:43+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `32dbb8fc4dbd2364`, written 2026-11-24T04:33:26+00:00.
 Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00.
@@ -865,34 +865,34 @@ Processed data fingerprint `56e4cae20497e1ce`, written 2026-11-23T04:21:00+00:00
 |---|---|---|---|---|
 | evaluate | test_metrics.json | results.md | 2026-11-24T04:33:33+00:00 | fresh |
 | attack | robustness.json | robustness.md | 2026-11-24T04:33:52+00:00 | fresh |
-| calibrate | calibration.json | calibration.md | 2026-11-24T04:33:54+00:00 | fresh |
+| calibrate | calibration.json | calibration.md | 2026-11-28T01:50:06+00:00 | fresh |
 | drift | drift.json | drift.md | 2026-11-24T04:35:40+00:00 | fresh |
 | fairness | fairness.json | fairness.md | 2026-11-26T11:28:30+00:00 | fresh |
-| conformal | conformal.json | conformal.md | 2026-11-24T04:34:11+00:00 | fresh |
-| safety-evals | safety_evals.json | safety_evals.md | 2026-11-24T07:30:41+00:00 | fresh |
+| conformal | conformal.json | conformal.md | 2026-11-28T01:50:08+00:00 | fresh |
+| safety-evals | safety_evals.json | safety_evals.md | 2026-11-28T01:50:21+00:00 | fresh |
 | ablation | ablation.json | ablation.md | 2026-11-25T06:45:49+00:00 | fresh |
-| uncertainty | uncertainty.json | uncertainty.md | 2026-11-24T04:34:46+00:00 | fresh |
+| uncertainty | uncertainty.json | uncertainty.md | 2026-11-28T02:15:47+00:00 | fresh |
 | experiments | experiments.json | experiments.md | 2026-11-25T06:45:22+00:00 | fresh |
 | thresholds | threshold_policy.json | threshold_policy.md | 2026-11-24T04:34:48+00:00 | fresh |
-| ood | ood.json | ood.md | 2026-11-24T07:17:31+00:00 | fresh |
+| ood | ood.json | ood.md | 2026-11-28T01:50:14+00:00 | fresh |
 | counterfactual | counterfactual.json | counterfactual.md | 2026-11-26T11:45:29+00:00 | fresh |
 | privacy | privacy.json | privacy.md | 2026-11-24T07:25:50+00:00 | fresh |
-| release | release.json | release.md | 2026-11-26T12:26:40+00:00 | fresh |
+| release | release.json | release.md | 2026-11-28T02:03:10+00:00 | fresh |
 | replay | replay.json | replay.md | 2026-11-25T05:40:05+00:00 | fresh |
 | feedback | feedback.json | feedback.md | 2026-11-25T06:39:23+00:00 | fresh |
 | poison | poison.json | poison.md | 2026-11-25T05:54:24+00:00 | fresh |
-| policy | policy.json | policy.md | 2026-11-25T06:41:02+00:00 | fresh |
+| policy | policy.json | policy.md | 2026-11-28T02:15:11+00:00 | fresh |
 | stability | stability.json | stability.md | 2026-11-25T06:41:45+00:00 | fresh |
 | scorecard | scorecard.json | scorecard.md | 2026-11-26T11:26:55+00:00 | fresh |
 | confidence | confidence.json | confidence.md | 2026-11-26T12:25:54+00:00 | fresh |
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-11-26T11:46:58+00:00 | stale |
-| report (REPORT.md) | 2026-11-26T11:46:59+00:00 | stale |
+| model card (MODEL_CARD.md) | 2026-11-28T02:03:14+00:00 | stale |
+| report (REPORT.md) | 2026-11-28T02:03:14+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-11-25T05:51:46+00:00 | fresh |
-| threat model (THREAT_MODEL.md) | 2026-11-26T11:46:58+00:00 | stale |
-| readme summary (README.md) | 2026-11-26T12:26:41+00:00 | fresh |
+| threat model (THREAT_MODEL.md) | 2026-11-28T02:03:14+00:00 | stale |
+| readme summary (README.md) | 2026-11-28T02:23:41+00:00 | fresh |
 
 **Stale:** model card, report, threat model. These were written before the current model or data; re-run them before quoting their numbers.
 

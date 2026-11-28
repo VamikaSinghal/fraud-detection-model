@@ -9,8 +9,8 @@ moves the decision boundary further from the frauds. It is the obvious mitigatio
 
 ## Decision
 Keep the baseline as champion. The release gate holds the hardened model: its PR-AUC and recall are lower (within
-bootstrap noise on this split) and its worst false-positive disparity across segments is materially higher, which is
-not within noise.
+bootstrap noise on this split) and its worst false-positive disparity across segments is higher (5.9 vs 4.2). The gate
+does not estimate noise for the disparity check, so whether that difference is real is untested (audit).
 
 ## Consequences
 - The deployed model stays more evadable than it needs to be. The evasion-risk flag from ensemble disagreement and the

@@ -94,6 +94,10 @@ Targets on the held-out test set for the best model:
 | Precision at that recall | ≥ 0.80 |
 | ROC-AUC | ≥ 0.99 |
 
+Status (synthetic data, audit 2026-11-27): PR-AUC 0.889 and raw-threshold recall 0.914 meet their targets; precision
+0.576 and ROC-AUC 0.985 do not. The deployed three-way decision auto-blocks 21% of frauds and routes most of the rest to
+review (`docs/independent_audit.md`).
+
 ## 7. Tech stack
 
 - Python 3.11 managed with `uv` (system Python is 3.9, too old for current xgboost/sklearn).
@@ -127,7 +131,7 @@ fraud-detection-model/
 │   └── predict.py
 ├── models/              saved .joblib (ignored)
 ├── reports/
-│   ├── figures/         saved PNGs (committed, small)
+│   ├── figures/         saved PNGs (generated, git-ignored)
 │   └── results.md       final metrics table
 └── tests/
     ├── test_features.py

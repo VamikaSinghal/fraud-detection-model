@@ -285,27 +285,36 @@ def test_threshold_policies_equalise_fpr(trained_workspace, monkeypatch):
 
 
 def test_tune_writes_params_and_train_applies_them(trained_workspace, monkeypatch):
+    """Retrains in the shared workspace, so it snapshots models/ and restores it afterwards: train.main() replaces
+    best.joblib with a bare bundle, which silently changed what every later test exercised (audit AUD-40)."""
     from fraud_detection import train, tune
 
-    monkeypatch.setattr(tune, "TUNING_PATH", trained_workspace[0] / "tuning.md")
-    monkeypatch.setattr(tune, "PARAMS_PATH", config.MODELS_DIR / "tuned_params.json")
-    monkeypatch.setattr(sys, "argv", ["tune", "--models", "hist_gradient_boosting", "--n-iter", "2"])
-    tune.main()
-    assert (config.MODELS_DIR / "tuned_params.json").exists()
-    params = json.loads((config.MODELS_DIR / "tuned_params.json").read_text())
-    if "hist_gradient_boosting" in params:
+    snapshot = {f: f.read_bytes() for f in config.MODELS_DIR.iterdir() if f.is_file()}
+    try:
+        monkeypatch.setattr(tune, "TUNING_PATH", trained_workspace[0] / "tuning.md")
+        monkeypatch.setattr(tune, "PARAMS_PATH", config.MODELS_DIR / "tuned_params.json")
+        monkeypatch.setattr(sys, "argv", ["tune", "--models", "hist_gradient_boosting", "--n-iter", "2"])
+        tune.main()
+        params = json.loads((config.MODELS_DIR / "tuned_params.json").read_text())
+        assert "hist_gradient_boosting" in params
         monkeypatch.setattr(sys, "argv", ["train", "--models", "hist_gradient_boosting"])
         train.main()
-        model = _load_best()["model"] if _load_best()["name"] == "hist_gradient_boosting" else None
-        if model is not None:
-            for k, v in params["hist_gradient_boosting"].items():
-                assert model.get_params()[k] == v
+        model = joblib.load(config.MODELS_DIR / "hist_gradient_boosting.joblib")["model"]
+        for k, v in params["hist_gradient_boosting"].items():
+            assert model.get_params()[k] == v
+    finally:
+        for f in config.MODELS_DIR.iterdir():
+            if f.is_file() and f not in snapshot:
+                f.unlink()
+        for f, data in snapshot.items():
+            f.write_bytes(data)
 
 
 def test_report_compiles_with_partial_artifacts(trained_workspace, monkeypatch):
     from fraud_detection import report
 
     monkeypatch.setattr(report, "REPORT_PATH", trained_workspace[0] / "REPORT.md")
+    monkeypatch.setattr(report, "README_PATH", trained_workspace[0] / "README.md")  # never touch the real README
     report.main()
     text = report.REPORT_PATH.read_text()
     assert "## Executive summary" in text and "**Model.**" in text and "_Not generated._" in text
@@ -322,10 +331,11 @@ def test_ood_detector_flags_shifted_inputs_and_forces_review(trained_workspace, 
     assert "ood" in b and b["ood"]["flag_rate"] == 0.02
     res = json.loads((config.MODELS_DIR / "ood.json").read_text())
     rates = {r["group"]: r["flag_rate"] for r in res["rates"]}
-    assert rates["far_future"] > 0.5 and rates["far_future"] > 5 * rates["test legit"]
     assert rates["currency_x100"] > 5 * rates["test legit"]
     raw = pd.read_csv(trained_workspace[1]).head(200)
-    shifted = raw.copy(); shifted["step"] = shifted["step"] + 10_000
+    shifted = raw.copy()
+    for c in ("amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"):
+        shifted[c] = shifted[c] * 100.0
     out = score(pd.concat([raw, shifted], ignore_index=True), b)
     assert {"ood_score", "is_ood"} <= set(out.columns)
     assert out["is_ood"].iloc[200:].mean() > out["is_ood"].iloc[:200].mean()
