@@ -1,0 +1,101 @@
+{
+  "experiment_id": "a04-redteam.hardening_leave_one_attack_out.20261128T084846.1da18a19d5",
+  "study": "a04-redteam",
+  "name": "hardening_leave_one_attack_out",
+  "timestamp": "2026-11-28T08:48:46+00:00",
+  "git": {
+    "commit": "0f7e0a63b6778593d226cd412af7d06408e01187",
+    "branch": "sprint/a04-redteam",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (published); attacks on the 58 test frauds",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "script": "scripts/sprint/a04-redteam/e4_hardening.py"
+  },
+  "model": "hist_gradient_boosting (adversarially trained)",
+  "features": null,
+  "attack": "legacy attacks held out one at a time; adaptive white-box",
+  "defense": "adversarial training",
+  "metrics": {
+    "seed0.all.clean_recall": 0.8275862068965517,
+    "seed0.all.white_box_deployed_loss_share": 0.6429391778539445,
+    "seed0.all.white_box_deployed_cb_loss_share": 0.32758606760954095,
+    "seed0.all.white_box_model_loss_share": 0.8437709666910227,
+    "seed0.holdout:small_amounts.clean_recall": 0.8620689655172413,
+    "seed0.holdout:small_amounts.white_box_deployed_loss_share": 0.6201022042280098,
+    "seed0.holdout:small_amounts.white_box_deployed_cb_loss_share": 0.6201022042280098,
+    "seed0.holdout:small_amounts.white_box_model_loss_share": 0.9176872481039907,
+    "seed0.holdout:small_amounts.recall_on_held_out_realistic": 0.44252873563218387,
+    "seed0.holdout:split_transaction.clean_recall": 0.8793103448275862,
+    "seed0.holdout:split_transaction.white_box_deployed_loss_share": 0.3862550021054091,
+    "seed0.holdout:split_transaction.white_box_deployed_cb_loss_share": 0.3862550021054091,
+    "seed0.holdout:split_transaction.white_box_model_loss_share": 0.7475071882202993,
+    "seed0.holdout:split_transaction.recall_on_held_out_realistic": 0.8160919540229884,
+    "seed0.holdout:partial_drain.clean_recall": 0.8620689655172413,
+    "seed0.holdout:partial_drain.white_box_deployed_loss_share": 0.5566851700986781,
+    "seed0.holdout:partial_drain.white_box_deployed_cb_loss_share": 0.35623757482212864,
+    "seed0.holdout:partial_drain.white_box_model_loss_share": 0.7391232863804416,
+    "seed0.holdout:partial_drain.recall_on_held_out_realistic": 0.839080459770115,
+    "seed0.realistic.clean_recall": 0.8275862068965517,
+    "seed0.realistic.white_box_deployed_loss_share": 0.3438949879031531,
+    "seed0.realistic.white_box_deployed_cb_loss_share": 0.3438949879031531,
+    "seed0.realistic.white_box_model_loss_share": 0.6693827902262108,
+    "seed1.all.clean_recall": 0.8620689655172413,
+    "seed1.all.white_box_deployed_loss_share": 0.3942068912041582,
+    "seed1.all.white_box_deployed_cb_loss_share": 0.3475951610718963,
+    "seed1.all.white_box_model_loss_share": 0.7186287712136767,
+    "seed1.holdout:small_amounts.clean_recall": 0.8448275862068966,
+    "seed1.holdout:small_amounts.white_box_deployed_loss_share": 0.6081544405419221,
+    "seed1.holdout:small_amounts.white_box_deployed_cb_loss_share": 0.5382850111958349,
+    "seed1.holdout:small_amounts.white_box_model_loss_share": 0.8970972954065826,
+    "seed1.holdout:small_amounts.recall_on_held_out_realistic": 0.41954022988505746,
+    "seed1.realistic.clean_recall": 0.896551724137931,
+    "seed1.realistic.white_box_deployed_loss_share": 0.3479967001729033,
+    "seed1.realistic.white_box_deployed_cb_loss_share": 0.3479967001729033,
+    "seed1.realistic.white_box_model_loss_share": 0.6224469889740004,
+    "seed2.all.clean_recall": 0.8620689655172413,
+    "seed2.all.white_box_deployed_loss_share": 0.5214679323142917,
+    "seed2.all.white_box_deployed_cb_loss_share": 0.30621170438483325,
+    "seed2.all.white_box_model_loss_share": 0.6497802661911434,
+    "seed2.holdout:small_amounts.clean_recall": 0.8793103448275862,
+    "seed2.holdout:small_amounts.white_box_deployed_loss_share": 0.5564219314986377,
+    "seed2.holdout:small_amounts.white_box_deployed_cb_loss_share": 0.5564219314986377,
+    "seed2.holdout:small_amounts.white_box_model_loss_share": 0.797707635366098,
+    "seed2.holdout:small_amounts.recall_on_held_out_realistic": 0.4597701149425288,
+    "seed2.realistic.clean_recall": 0.9137931034482759,
+    "seed2.realistic.white_box_deployed_loss_share": 0.38242445406859876,
+    "seed2.realistic.white_box_deployed_cb_loss_share": 0.3120998112750206,
+    "seed2.realistic.white_box_model_loss_share": 0.5169293730259898
+  },
+  "ci": {},
+  "runtime_s": 3139.7,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e4_hardening_seed0.json",
+      "sha256": "0ebae858193d5da1b1f4bfa995c3d4e0a0a5c31c978a5537424e94a294cf3c3d"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e4_hardening_seed1.json",
+      "sha256": "0f871e0c1cfd2238e316a3b804c50cc097cfbbcd24870459969e333f5bafd5ca"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e4_hardening_seed2.json",
+      "sha256": "a48b9d0ac0a7f92fd18123eb29ad3c5c935a240eda45fcb0ac2961318d5802bd"
+    }
+  ],
+  "notes": ""
+}
