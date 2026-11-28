@@ -39,6 +39,12 @@ jobs:
           uv run fraud-model-card
           uv run fraud-threat-model
           uv run fraud-report
+          uv run fraud-site
+      - name: Upload results site
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-site
+          path: site/index.html
       - name: Upload reports
         uses: actions/upload-artifact@v4
         with:

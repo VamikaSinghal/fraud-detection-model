@@ -50,8 +50,8 @@ defaulting to 0.5, a feature-group ablation, an append-only experiment log, and 
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
 | What does a decision cost in milliseconds? | An in-process benchmark of the API: latency percentiles with and without SHAP reasons, batch throughput, with the attachments present named so runs can be compared. | `reports/bench.md` |
 | Who can hurt it, and what is left? | A threat model generated from the artifacts: seven adversaries, each with capability, surface, the measured number, mitigations and residual risk. | `THREAT_MODEL.md` |
-| Can it be served? | FastAPI with pydantic validation, optional API-key auth, three-way decisions, an evasion-risk flag from ensemble disagreement, SHAP reasons on request, a privacy-safe request log, and a `/monitor` endpoint that runs the drift check on recent traffic. Dockerfile. | `fraud_detection/api.py` |
-| Can a reviewer read it in one sitting? | `fraud-report` compiles an executive summary from every artifact plus all reports into one file. | `REPORT.md` |
+| Can it be served? | FastAPI with pydantic validation, optional API-key auth, three-way decisions, an evasion-risk flag from ensemble disagreement, SHAP reasons on request, request IDs and the model fingerprint on every response, a privacy-safe request log, a `/version` route and a `/monitor` endpoint that runs the drift check on recent traffic. Dockerfile. | `fraud_detection/api.py` |
+| Can a reviewer read it in one sitting? | `fraud-report` compiles an executive summary from every artifact plus all reports into one file; `fraud-site` builds the same content as a single self-contained HTML page with every figure embedded. | `REPORT.md`, `site/index.html` |
 
 ## Quick start
 
@@ -68,6 +68,7 @@ make release CHALLENGER=models/hardened.joblib  # champion vs challenger gate; a
 make replay && make feedback && make poison   # time-to-detect, selective-labels loop, data poisoning (slow)
 make scorecard                               # every saved model on nine trust axes
 make threat-model && make bench              # THREAT_MODEL.md from the artifacts; API latency and throughput
+make site                                    # site/index.html: every report and figure in one offline page
 make lineage STRICT=1                        # fail if any report predates the current model or data
 make narrate INPUT=some.csv                  # template case notes; add LLM=1 with ANTHROPIC_API_KEY set
 make monitor BATCH=some.csv                  # label-free drift verdict for a new batch
@@ -143,6 +144,7 @@ src/fraud_detection/
   confidence.py    bootstrap intervals, seed variance, paired bootstrap for the gate
   threat_model.py  THREAT_MODEL.md generator
   bench.py         API latency and throughput benchmark
+  site.py          self-contained HTML results site
   poison.py        label-flip data poisoning at several doses, loss-based sanitisation
   datasheet.py     DATASHEET.md generator (Gebru et al.)
   thresholds.py    per-segment threshold policies as a fairness lever
@@ -163,8 +165,9 @@ src/fraud_detection/
   dashboard.py     Streamlit demo
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
+docs/adr/          ten architecture decision records
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust, 05_trust_layer (reads the artifacts)
-tests/             67 tests: features, splits, end-to-end pipeline, every trust module, the API, the LLM path with a fake client, property-based invariants
+tests/             71 tests: features, splits, end-to-end pipeline, every trust module, the API, the LLM path with a fake client, property-based invariants
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 

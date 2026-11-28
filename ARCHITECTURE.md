@@ -45,7 +45,8 @@ of quietly disappearing, and `fraud-lineage` can tell when a report predates the
           │
           ├─ gates:                    release.py (champion vs challenger; --promote)   lineage.py (--strict)
           │
-          └─ documents:                model_card.py -> MODEL_CARD.md    report.py -> REPORT.md
+          └─ documents:                model_card.py -> MODEL_CARD.md    report.py -> REPORT.md (+ README summary)
+                                       site.py -> site/index.html        threat_model.py -> THREAT_MODEL.md
                                        datasheet.py  -> DATASHEET.md     runlog.py  -> runs/runs.jsonl
 
  serving:  predict.py (score())  <─ api.py (FastAPI)  <─ monitor.py (label-free checks on the request log)
