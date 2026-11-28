@@ -54,12 +54,15 @@ The label world, stated:
    calibration window, never test): its cost is non-inferior by paired bootstrap, and its scripted-playbook value
    moved on a red-team grid of gate frauds is not worse by more than a margin, also by paired bootstrap. Strict:
    promote only if both upper bounds are within their margins. Lenient: hold only if a lower bound exceeds its
-   margin. Ground truth uses the same metrics and margins on the test window: truly worse when the paired lower bound
-   of the test cost increase exceeds the cost margin, or that of the scripted value-moved increase exceeds the attack
-   margin. Challengers: an equivalent retrain (the production procedure with another seed), a model trained on 30%
-   of the data, a model with 40% of training frauds mislabelled, the models poisoned in experiment 1 (the evasion
-   poison is a poisoner that targets the gate: it keeps clean metrics intact and opens only its own evasion), and
-   the poisoned models after reference cleaning (cleaning, then the gate).
+   margin. The champion is the clean data refitted like every challenger (the early-stopped production model is only
+   reported beside it). Ground truth on the test window: truly worse when the paired lower bound of the test cost
+   increase exceeds the cost margin, or that of the value-moved increase exceeds the attack margin, either on the
+   playbook the gate checks or against the strongest realistic attacker (white-box within the realistic budget),
+   which the gate cannot see. Challengers: an equivalent retrain (90% of the same training rows), a model trained on
+   30% of the data, a model with 40% of training frauds mislabelled, the models poisoned in experiment 1 (unreported
+   fraud, and the evasion-shaped poison, which keeps clean metrics intact), a gate-aware poisoner (it knows the gate
+   checks the scripted playbook, so it shapes its poison like its best evasion outside the playbook), and the
+   poisoned models after reference cleaning (cleaning, then the gate).
 
 Questions the experiments leave unmeasured are listed in UNMEASURED.
 """
@@ -264,9 +267,17 @@ def _pool_frauds(ctx) -> np.ndarray:
 
 
 def _poison(ctx, plan: dict, copies: int, window: tuple | None = None, units: int | None = None,
-            rng=None) -> tuple[pd.DataFrame, np.ndarray]:
-    """Attacker-pool frauds edited by `plan`, as new transactions: (features, original df position of every row)."""
+            rng=None, keep: float = 1.0) -> tuple[pd.DataFrame, np.ndarray]:
+    """Attacker-pool frauds edited by `plan`, as new transactions: (features, original df position of every row).
+    `keep` < 1 drops each (copy, fraud) unit with probability 1 - keep: training poison is labelled legitimate, so
+    the pipeline's negative downsampling of legitimate training rows applies to it too."""
     rows, orig = _poison_rows(ctx, plan, copies, window, units, rng)
+    if keep < 1.0 and len(rows):
+        u = rows["unit"].to_numpy()
+        uniq = np.unique(u)
+        kept = uniq[np.random.default_rng([int(ctx.seed), 41, len(uniq)]).random(len(uniq)) < keep]
+        sel = np.isin(u, kept)
+        rows, orig = rows[sel].reset_index(drop=True), orig[sel]
     if not len(rows):
         return ctx.X.iloc[:0], orig
     return ctx.feat.transform_full(rows).reset_index(drop=True), orig
@@ -403,20 +414,33 @@ def poisoning(ctx, log=print) -> dict:
     window = (float(ctx.t[va].min()), float(ctx.t[va].max()))
     keep_fn = _attacker_filter(ctx, cols, k, q)
     models = {}
-    for kind, plan_idx in (("unreported", 0), ("evasion", int(ctx._poison_plan))):
+    gate_plan = getattr(ctx, "_gate_aware_plan", None)
+    kinds = [("unreported", 0, True), ("evasion", int(ctx._poison_plan), True)]
+    if gate_plan is not None and gate_plan not in (0, int(ctx._poison_plan)):
+        kinds.append(("gate_aware", int(gate_plan), False))  # only what the release gates need: no adaptive/OOF
+        ctx._gate_aware_name = "gate_aware_poisoned"
+    else:  # the evasion poison is already shaped outside the gate's playbook: it is the gate-aware poisoner
+        ctx._gate_aware_name = "evasion_poisoned" if gate_plan == int(ctx._poison_plan) else None
+    out["gate_aware_poison"] = {"plan_index": gate_plan, "challenger": ctx._gate_aware_name}
+    for kind, plan_idx, full in kinds:
         plan = ctx._grid.plans[plan_idx]
-        Xp, op = _poison(ctx, plan, copies)
+        Xp, op = _poison(ctx, plan, copies, keep=keep_frac)
         Xq, oq = _poison(ctx, plan, copies_va, window=window, units=units_va, rng=rng)
         fp = _orig_folds(op, k, seed)
-        kp, kq = keep_fn(Xp, op), keep_fn(Xq, oq)
+        kp, kq = (keep_fn(Xp, op), keep_fn(Xq, oq)) if full else (None, None)
         rec = {"plan": plan, "plan_index": int(plan_idx), "poison_rows_train": int(len(Xp)),
-               "poison_rows_validation": int(len(Xq)), "adaptive_poison_rows_train": int(kp.sum()),
-               "adaptive_poison_rows_validation": int(kq.sum()),
+               "poison_rows_validation": int(len(Xq)),
+               "adaptive_poison_rows_train": int(kp.sum()) if full else None,
+               "adaptive_poison_rows_validation": int(kq.sum()) if full else None,
                "poison_share_of_training_rows": float(len(Xp) / max(len(Xp) + len(Xtr), 1)),
+               "poison_share_of_validation_rows": float(len(Xq) / max(len(Xq) + len(Xva), 1)),
                "poison_scored_above_reference_cut": float((prod.predict_proba(Xp[cols])[:, 1] > ref_cut).mean())
                if len(Xp) else None}
         K = {name: E[name] for name in ("clean",)}
-        for name, (Pt, Pv, fpt) in (("poisoned", (Xp, Xq, fp)), ("adaptive_poisoned", (Xp[kp], Xq[kq], fp[kp]))):
+        poisons = [("poisoned", (Xp, Xq, fp))]
+        if full:
+            poisons.append(("adaptive_poisoned", (Xp[kp], Xq[kq], fp[kp])))
+        for name, (Pt, Pv, fpt) in poisons:
             X = pd.concat([Xtr, Pt], ignore_index=True)
             y = np.concatenate([ytr, np.zeros(len(Pt), ytr.dtype)])
             XV = pd.concat([Xva, Pv], ignore_index=True)
@@ -424,9 +448,12 @@ def poisoning(ctx, log=print) -> dict:
             K[name], m = _variant(ctx, cols, X, y, XV, yV)
             models[(kind, name)] = (m, K[name].t)
             n_tr, n_va = len(Xtr), len(Xva)
-            for how, (a, b, s) in (("reference_cleaning", (ref_keep(X, y), ref_keep(XV, yV), 0.0)),
-                                   ("cleaning", _oof_keep(ctx, X, y, np.concatenate([fold_tr, fpt]), XV, yV, cols, q,
-                                                          trusted))):
+            cleanings = [("reference_cleaning", lambda X=X, y=y, XV=XV, yV=yV: (ref_keep(X, y), ref_keep(XV, yV), 0.0))]
+            if full:
+                cleanings.append(("cleaning", lambda X=X, y=y, XV=XV, yV=yV, fpt=fpt: _oof_keep(
+                    ctx, X, y, np.concatenate([fold_tr, fpt]), XV, yV, cols, q, trusted)))
+            for how, make in cleanings:
+                a, b, s = make()
                 n_poison = len(Pt) + len(Pv)
                 removed = int((~a[n_tr:]).sum() + (~b[n_va:]).sum())
                 K[f"{name}+{how}"], mc = _variant(
@@ -446,6 +473,7 @@ def poisoning(ctx, log=print) -> dict:
                      ("adaptive_poisoned+reference_cleaning", "adaptive_poisoned"),
                  "(adaptive poisoned + out-of-fold cleaning) minus adaptive poisoned":
                      ("adaptive_poisoned+cleaning", "adaptive_poisoned")}
+        pairs = {n: (x, y) for n, (x, y) in pairs.items() if x in K and y in K}
         rec["variants"] = {name: e.summary() for name, e in K.items()}
         rec["comparisons"] = {name: boot.diff(K[a], K[b]) for name, (a, b) in pairs.items()}
         out[kind] = rec
@@ -453,8 +481,10 @@ def poisoning(ctx, log=print) -> dict:
     ctx._process_models = {  # the release gates' poisoned challengers
         "poisoned": models.get(("unreported", "poisoned")),
         "poisoned+reference_cleaning": models.get(("unreported", "poisoned+reference_cleaning")),
-        "gate_targeting_poisoned": models.get(("evasion", "poisoned")),
-        "gate_targeting_poisoned+reference_cleaning": models.get(("evasion", "poisoned+reference_cleaning"))}
+        "evasion_poisoned": models.get(("evasion", "poisoned")),
+        "evasion_poisoned+reference_cleaning": models.get(("evasion", "poisoned+reference_cleaning")),
+        "gate_aware_poisoned": models.get(("gate_aware", "poisoned")),
+        "gate_aware_poisoned+reference_cleaning": models.get(("gate_aware", "poisoned+reference_cleaning"))}
     return out
 
 
@@ -484,7 +514,7 @@ def audits(ctx, log=print) -> dict:
     va = ctx.idx["def"]["val"]
     Xva, yva = ctx.X.iloc[va].reset_index(drop=True), ctx.y[va]
     m1, s1 = _fit(ctx, ctx.X.iloc[p1], ctx.y[p1], cols)
-    t1 = _tune(ctx, m1, cols, Xva, yva)  # its deployment threshold, set before the selective labels began
+    t1 = _tune(ctx, m1, cols, Xva, yva)  # its deployment threshold, on true labels: shared by every policy compared
     deployed = _Eval(ctx, m1, cols, t1, s1)
     p2f = p2[ctx.y[p2] == 1]
     adapt = np.sort(rng.choice(p2f, int(round(P["adapt_share"] * len(p2f))), replace=False))
@@ -694,12 +724,15 @@ def gates(ctx, log=print) -> dict:
     tr, va, ca = (ctx.idx["def"][s] for s in ("train", "val", "cal"))
     Xtr, ytr = ctx.X.iloc[tr].reset_index(drop=True), ctx.y[tr]
     Xva, yva = ctx.X.iloc[va].reset_index(drop=True), ctx.y[va]
-    champion = ctx._fitted["def"][(0, 0)].base
+    # the champion is refitted like every challenger (deterministic, fixed iterations): comparing deterministic
+    # challengers with the early-stopped production model would let its early-stopping draw decide every call
+    champion, _ = _fit(ctx, Xtr, ytr, cols)
     t_ch = _tune(ctx, champion, cols, Xva, yva)
+    production = ctx._fitted["def"][(0, 0)].base  # reported beside it, never used to decide
     challengers = {}
-    t0 = time.perf_counter()
-    eq = system.hgb(cfg["model"], seed + 1).fit(Xtr[cols], ytr)  # the production procedure, another seed
-    challengers["equivalent"] = (eq, _tune(ctx, eq, cols, Xva, yva), time.perf_counter() - t0)
+    eq_rows = np.sort(rng.choice(len(tr), int(round(0.9 * len(tr))), replace=False))
+    m, s = _fit(ctx, Xtr.iloc[eq_rows], ytr[eq_rows], cols)  # an equivalent retrain: 90% of the same rows
+    challengers["equivalent"] = (m, _tune(ctx, m, cols, Xva, yva), s)
     sub = np.sort(rng.choice(len(tr), int(0.3 * len(tr)), replace=False))
     m, s = _fit(ctx, Xtr.iloc[sub], ytr[sub], cols)
     challengers["degraded_30pct_data"] = (m, _tune(ctx, m, cols, Xva, yva), s)
@@ -742,6 +775,9 @@ def gates(ctx, log=print) -> dict:
                        "value_moved": margin_att},
            "champion": {"gate_cost_per_1000": float(cost0.mean() * 1000), "gate_scripted_value_moved":
                         float(scr0.mean()), "gate_whitebox_value_moved": float(wb0.mean()), "test": e0.summary()},
+           "gate_aware_challenger": getattr(ctx, "_gate_aware_name", None),
+           "production_model": {"test": _Eval(ctx, production, cols, _tune(ctx, production, cols, Xva, yva))
+                                .summary(), "note": "the early-stopped deployed model; reported, never used to decide"},
            "challengers": {}}
     errors = dict.fromkeys(RULES, 0)
     promoted = dict.fromkeys(RULES, 0)
@@ -754,8 +790,10 @@ def gates(ctx, log=print) -> dict:
         e = _Eval(ctx, model, cols, t, secs)
         truth = boot.diff(e, e0, ("cost_per_1000", "scripted_success", "whitebox_success", "recall",
                                   "legit_blocked_per_1000"))
-        worse = truly_worse(truth["cost_per_1000"]["ci95"][0], truth["scripted_success"]["ci95"][0], margin_test,
-                            margin_att)
+        # truly worse on clean cost, on the playbook the gate checks, or on the strongest realistic attack (which
+        # the gate cannot see: a poison shaped outside the playbook is caught only there)
+        attack_lo = max(truth["scripted_success"]["ci95"][0], truth["whitebox_success"]["ci95"][0])
+        worse = truly_worse(truth["cost_per_1000"]["ci95"][0], attack_lo, margin_test, margin_att)
         dec = gate_decisions(gc, ga, margin_gate, margin_att)
         for r in RULES:
             promoted[r] += dec[r]
@@ -765,6 +803,9 @@ def gates(ctx, log=print) -> dict:
             "gate_scripted_diff": ga[0], "gate_scripted_ci95": [ga[1], ga[2]],
             "gate_whitebox_value_moved": float(wb.mean()), "gate_seconds": gate_seconds,
             "decisions": {r: bool(v) for r, v in dec.items()}, "truly_worse": bool(worse),
+            "truly_worse_by": {"cost": bool(truth["cost_per_1000"]["ci95"][0] > margin_test),
+                               "playbook": bool(truth["scripted_success"]["ci95"][0] > margin_att),
+                               "whitebox": bool(truth["whitebox_success"]["ci95"][0] > margin_att)},
             "test_vs_champion": truth, "test": e.summary(), "fit_seconds": float(secs)}
     out["rules"] = {r: {"promoted": int(promoted[r]), "errors": int(errors[r])} for r in RULES}
     out["n_challengers"] = len(challengers)

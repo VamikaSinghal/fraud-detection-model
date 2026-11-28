@@ -102,7 +102,7 @@ SCHEMA = {
     "seeds": (list, "screening seeds (stages 1-2; the process experiments run on every seed)", _seed_list),
     "confirm_seeds": (list, "confirmation seeds (stage 3); disjoint from seeds; the selection never sees them",
                       _seed_list),
-    "bootstrap": (int, "bootstrap replicates for every interval", _rng(1)),
+    "bootstrap": (int, "bootstrap replicates for every interval", _rng(20)),
     "budget": (float, "share of traffic all deferral sources together may defer (a capacity)", _rng(0, 0.5)),
     "threads": (int, "BLAS/OpenMP threads per process", _rng(1)),
     "cost.fraud": (float, "cost of a fraud that goes through, scaled by the share of its value moved", POS),
@@ -140,7 +140,8 @@ SCHEMA = {
     "model.max_iter": (int, "HistGradientBoosting max_iter", _rng(1)),
     "model.min_samples_leaf": (int, "HistGradientBoosting min_samples_leaf", _rng(1)),
     "model.l2_regularization": (float, "HistGradientBoosting l2_regularization", NONNEG),
-    "model.class_weight": (str, "HistGradientBoosting class_weight ('balanced')", None),
+    "model.class_weight": (str, "HistGradientBoosting class_weight ('balanced')",
+                           lambda v: None if v == "balanced" else "must be 'balanced'"),
     "model.early_stopping": (bool, "HistGradientBoosting early_stopping (production models only)", None),
     "datasets.<key>.params": (dict, "loader parameters (checked against the loader's signature)", None),
     "datasets.<key>.fresh_per_seed": (bool, "a new generator draw per seed (generator seed = seed_offset + seed)",
@@ -154,6 +155,26 @@ SCHEMA = {
                                             _rng(0, 1, lo_open=True)),
 }
 _TYPES = {float: (int, float), int: (int,), str: (str,), list: (list,), bool: (bool,), dict: (dict,)}
+
+
+def _shares(lo_open=True, hi=1.0, hi_open=False):
+    inner = _rng(0, hi, lo_open, hi_open)
+
+    def check(v):
+        if not v or not all(isinstance(x, int | float) and not isinstance(x, bool) for x in v):
+            return "must be a non-empty list of numbers"
+        bad = [x for x in v if inner(x)]
+        return f"values {bad} {inner(bad[0])}" if bad else None
+    check.text = f"list in {inner.text}"
+    return check
+
+
+PROCESS_RANGES = {  # allowed values of every process.DEFAULTS key (its type comes from the default)
+    "poison_replicates": _rng(1), "oof_folds": _rng(2), "clean_quantile": _rng(0, 1, True, True),
+    "report_rates": _shares(), "adapt_share": _rng(0, 1, lo_open=True), "audit_budget": _rng(0, 1, True, True),
+    "window": _rng(10), "null_windows": _rng(20), "windows": _rng(10), "campaign_shares": _shares(hi_open=True),
+    "gate_margin": NONNEG, "gate_catch_margin": NONNEG, "gate_redteam_frauds": _rng(1), "boot": _rng(20),
+}
 
 
 def _check(name: str, v, spec) -> list[str]:
@@ -199,7 +220,7 @@ def validate_config(raw: dict) -> list[str]:
                     else:
                         d = process.DEFAULTS[kk]
                         typ = float if isinstance(d, float) else type(d)
-                        problems += _check(f"process.{kk}", vv, (typ, "", None))
+                        problems += _check(f"process.{kk}", vv, (typ, "", PROCESS_RANGES.get(kk)))
                     continue
                 spec = SCHEMA.get(f"{k}.{kk}")
                 if spec is None:
@@ -560,7 +581,7 @@ def evaluate_seed(ctx: Context, cells: list[frozenset], log=print) -> tuple[dict
     sa0 = S["atk"][(0, 0)]
     out_base = attacks.outcomes(grid, *base_a.decide(sa0["grid"], cut=base_a.cutoffs(sa0["val"])), 0.0)
     u_base = attacks.utility(grid, out_base["stolen"])
-    policies, decide_ms = {}, []
+    policies, decide_ms, u_s_base = {}, [], None
     for ci, cell in enumerate(cells):
         v = variant(cell)
         sd, sa = S["def"][v], S["atk"][v]
@@ -579,6 +600,8 @@ def evaluate_seed(ctx: Context, cells: list[frozenset], log=print) -> tuple[dict
         out_t = attacks.outcomes(grid, *pol_d.decide(sd["grid"], cut=cut_d), res.stop)
         out_s = attacks.outcomes(grid, *pol_a.decide(sa["grid"], cut=cut_a), res.stop)
         u_t, u_s = attacks.utility(grid, out_t["stolen"]), attacks.utility(grid, out_s["stolen"])
+        if system.code(cell) == "-":
+            u_s_base = u_s  # the attacker's view of the undefended system, for the process-layer poisoners
         for th, ch in attacks.choose_all(grid, u_s, u_t, cfg["budgets"], cfg["probes"], draw, u_base).items():
             r = attacks.realised(out_t, ch)
             for m in ("stolen", "catch", "deferred", "blocked"):
@@ -612,6 +635,13 @@ def evaluate_seed(ctx: Context, cells: list[frozenset], log=print) -> tuple[dict
     ctx._test_l, ctx._att = test_l, att
     bi = [system.code(c) for c in cells].index("-")
     ctx._poison_plan = int(arrays["defense_aware.plan"][bi][0])
+    # a poisoner that knows the release gate's scripted-playbook check shapes its poison like its best evasion
+    # outside the playbook (the defense-aware rule, playbook plans excluded)
+    ok = grid.realistic & (grid.effort <= cfg["budgets"]["realistic"] + 1e-9)
+    ok[sorted(grid.scripted.values())] = False
+    ok[0] = False  # the identity plan is the unreported poison already
+    ctx._gate_aware_plan = (int(np.argmax(np.where(ok, u_s_base.mean(axis=1), -np.inf)))
+                            if ok.any() and u_s_base is not None else None)
     ch = arrays["realistic.plan"][bi].astype(np.int64)
     ctx._campaign_rows = np.array([grid.start[ch[i]] + j * grid.n + i for i in range(grid.n)
                                    for j in range(grid.k[ch[i]])])

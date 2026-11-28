@@ -468,11 +468,18 @@ def test_config_schema_rejects_typos_and_accepts_the_shipped_configs(tmp_path):
                      '[review]\nfraud_catch = 1.7\n[model]\nmax_iterr = 5\n[process]\nwindow = "big"\n'
                      '[datasets.synthetic_paysim]\nparams = { rowz = 10 }\n')
     msg = "\n".join(runner.validate_config(__import__("tomllib").loads(worse.read_text())))
-    for needle in ("confirm_seeds: overlap", "budget: must be <= 0.5", "bootstrap: must be >= 1",
+    for needle in ("confirm_seeds: overlap", "budget: must be <= 0.5", "bootstrap: must be >= 20",
                    "review.fraud_catch: must be <= 1", "model.max_iterr: unknown key", "process.window: expected int",
                    "params.rowz: not a parameter"):
         assert needle in msg, needle
     assert "datasets: needs" in "\n".join(runner.validate_config({"name": "x"}))
+    msg = "\n".join(runner.validate_config({"name": "x", "datasets": {"synthetic_paysim": {}}, "bootstrap": 1,
+                                             "model": {"class_weight": "banana"},
+                                             "process": {"report_rates": [1.5], "audit_budget": 2.0, "boot": 1,
+                                                         "campaign_shares": [2.0], "gate_margin": -1}}))
+    for needle in ("bootstrap: must be >= 20", "class_weight: must be 'balanced'", "process.report_rates",
+                   "process.audit_budget", "process.boot", "process.campaign_shares", "process.gate_margin"):
+        assert needle in msg, needle
 
 
 def test_the_code_hash_covers_what_results_depend_on_and_is_taken_at_import():

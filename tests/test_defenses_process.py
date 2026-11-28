@@ -169,6 +169,9 @@ def ctx(tmp_path_factory):
     c._X_shift_legit, c._X_shift_fraud = feat_s.transform_full(df_s.iloc[test_l]), feat_s.transform_full(df_s.iloc[att])
     p = grid.scripted["split_3"]
     c._poison_plan = int(grid.scripted["fresh_mule"])
+    ok = grid.realistic & (grid.effort <= cfg["budgets"]["realistic"] + 1e-9)
+    ok[sorted(grid.scripted.values())], ok[0] = False, False
+    c._gate_aware_plan = int(np.flatnonzero(ok)[0])  # a realistic evasion outside the playbook
     c._campaign_rows = np.array([grid.start[p] + j * grid.n + i for i in range(grid.n) for j in range(grid.k[p])])
     return c
 
@@ -188,8 +191,12 @@ def test_every_process_experiment_runs_and_reports_paired_differences(results):
         assert p[kind]["poison_rows_validation"] > 0  # the routine validation window is poisoned too
     assert set(results["drift"]["scenarios"]) >= {"clean_later", "amount_shift", "campaign_0.01"}
     g = results["gates"]
-    assert {"gate_targeting_poisoned", "poisoned+reference_cleaning"} <= set(g["challengers"])
+    assert {"evasion_poisoned", "gate_aware_poisoned", "poisoned+reference_cleaning"} <= set(g["challengers"])
     assert g["rules"]["no_gate"]["promoted"] == g["n_challengers"] and g["rules"]["always_hold"]["promoted"] == 0
+    for rec in g["challengers"].values():  # truth on cost, the gate's playbook, and the attack the gate cannot see
+        assert set(rec["truly_worse_by"]) == {"cost", "playbook", "whitebox"}
+        assert rec["truly_worse"] == any(rec["truly_worse_by"].values())
+    assert "production_model" in g and "gate_aware" in p and p["gate_aware"]["adaptive_poison_rows_train"] is None
 
 
 def test_validation_poison_sits_in_the_validation_window(ctx):
@@ -223,8 +230,39 @@ def test_the_process_summary_and_its_section_render_from_several_seeds(results):
     v = ps["verdicts"]["data_cleaning"]["synthetic_paysim"]
     assert v and all(r["n_seeds"] == 3 and r["verdict"] in report.PROCESS_MARK for r in v.values())
     assert set(ps["verdicts"]) == {"data_cleaning", "targeted_audits", "drift_detection", "release_gates"}
+    a = {"datasets": {"synthetic_paysim": {"process": ps}}}
+    report._holm_process(a)  # as analyse does: Holm across each defense's comparisons, then the measured answers
+    assert all("p_holm" in r and "verdict_unadjusted" in r for r in v.values() if r.get("p") is not None)
+    ps["questions"] = report._process_questions(ps, "synthetic_paysim")
     assert all(q for q in ps["questions"].values())
+    roles = {r["role"] for d in ps["verdicts"].values() for r in d["synthetic_paysim"].values()}
+    assert {"primary", "control", "side_effect", "threat"} <= roles  # controls never count for the defense
+    gates = ps["verdicts"]["release_gates"]["synthetic_paysim"]
+    assert gates["always_hold: errors minus no gate"]["role"] == "control"
     lines = []
-    report._process_md({"datasets": {"synthetic_paysim": {"process": ps}}}, lines.append)
+    report._process_md(a, lines.append)
     text = "\n".join(lines)
     assert "### Release gates" in text and "seed 0: boom" in text and "Not measured" in text
+
+
+def test_training_poison_is_downsampled_like_legitimate_rows(ctx):
+    """Regression: with negative downsampling of legitimate training rows, the poison (labelled legitimate) was
+    kept whole, so the model trained on about 1/keep times the poison share the validation window carried."""
+    plan = ctx._grid.plans[int(ctx._poison_plan)]
+    full, _ = process._poison(ctx, plan, 3)
+    half, _ = process._poison(ctx, plan, 3, keep=0.5)
+    assert 0.3 * len(full) < len(half) < 0.7 * len(full)
+
+
+def test_across_seed_verdicts_need_every_seed_and_honest_intervals():
+    """Regression: a seed pointing the other way still gave 'helps'; identical seeds gave a zero-width interval and a
+    verdict; the fixed-data interval used z and came out narrower than the fresh-data t-interval."""
+    agg = report._across_seeds([-3, -3, -3, -3, 0.5], [0.0] * 5, False)
+    assert agg["ci95"][1] < 0 and report._process_verdict(agg, True) == "no measurable effect"
+    same = report._across_seeds([-2.0] * 5, [0.0] * 5, False)
+    assert same["all_equal"] and same["p"] == pytest.approx(2 * 0.5 ** 5)
+    assert report._process_verdict(same, True) == "no measurable effect"  # 5 unanimous seeds: p = 0.0625
+    fresh = report._across_seeds([-1.0, -2.0, 0.0, -1.0, -2.0], [0.0] * 5, False)
+    fixed = report._across_seeds([-1.0, -2.0, 0.0, -1.0, -2.0], [0.0] * 5, True)
+    assert fixed["ci95"][1] - fixed["ci95"][0] >= fresh["ci95"][1] - fresh["ci95"][0] - 1e-12
+    assert report._process_verdict(report._across_seeds([-3.0, -2.5, -3.5], [0.0] * 3, False), True) == "helps"

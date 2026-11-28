@@ -5,7 +5,8 @@
     fraud-defense run defenses/configs/defense.toml [--only DATASET ...] [--phase screen|confirm|all] [--force]
     fraud-defense compare RUN --dataset synthetic_paysim --a BH --b - [--threat realistic] [--phase confirm]
     fraud-defense compare RUN --run-b OTHER_RUN --dataset synthetic_paysim --a BH --b BH   (across runs)
-    fraud-defense report RUN [--docs docs]
+    fraud-defense report RUN [--docs docs] [--allow-other-code]
+    fraud-defense show RUN --dataset synthetic_paysim --section stage2|stage3|process [--threat realistic]
 
 RUN is a results directory or a run name under defenses/results. Systems are written as factor letters in the order
 ARCSBQEOH ("-" is the baseline): A adversarial training, R robust features, C calibration, S segment thresholds,
@@ -85,13 +86,14 @@ def cmd_compare(args):
     boot = args.boot or int(cfg["bootstrap"])
     cells, rep, pts = stats.pooled(seeds, cfg, boot, args.threat, args.scenario)
     if args.run_b:  # across runs: paired only when both runs scored the same test rows
-        seeds_b, _ = _load(args.run_b, args.dataset, args.phase)
+        seeds_b, cfg_b = _load(args.run_b, args.dataset, args.phase)
         ha = [(s.seed, s.meta.get("test_hash")) for s in seeds]
         hb = [(s.seed, s.meta.get("test_hash")) for s in seeds_b]
         if ha != hb or any(h is None for _, h in ha):
             raise SystemExit(f"the runs scored different test rows ({ha} vs {hb}); an unpaired comparison of two runs "
                              "is not supported")
-        cells_b, rep_b, pts_b = stats.pooled(seeds_b, cfg, boot, args.threat, args.scenario)
+        # each run is costed with the configuration that produced it (a run with other costs compares as such)
+        cells_b, rep_b, pts_b = stats.pooled(seeds_b, cfg_b, boot, args.threat, args.scenario)
         if args.a not in cells or args.b not in cells_b:
             raise SystemExit(f"system {args.a!r} or {args.b!r} missing; have {', '.join(cells)} / {', '.join(cells_b)}")
         ia, ib = cells.index(args.a), cells_b.index(args.b)
@@ -116,10 +118,51 @@ def cmd_compare(args):
               f"{report._verdict(s, seed_diff[m], stats.LOWER_IS_BETTER[m])}")
 
 
+def cmd_show(args):
+    """Print one part of a reported run (analysis.json): stage-2 factorial effects, stage-3 confirmations or the
+    process-layer verdicts, for one dataset and threat."""
+    from fraud_detection.defenses import report
+
+    path = _run_dir(args.run) / "analysis.json"
+    if not path.exists():
+        raise SystemExit(f"{path}: no analysis yet; run `fraud-defense report {args.run}` first")
+    a = json.loads(path.read_text())
+    if args.dataset not in a["datasets"]:
+        raise SystemExit(f"{args.dataset}: not in this run ({', '.join(a['datasets'])})")
+    rec = a["datasets"][args.dataset]
+    if args.section == "stage2":
+        e = rec["stage2"][args.threat]["effects"]
+        print(f"{args.dataset}, {args.threat}: screening main effects and two-factor interactions on cost per 1,000")
+        for k, v in sorted(e.items(), key=lambda kv: (len(kv[0]), kv[1]["point"])):
+            print(f"  {k:3} {v['point']:+9.3f} [{v['ci95'][0]:+9.3f}, {v['ci95'][1]:+9.3f}] p_holm={v['p_holm']:.3f} "
+                  f"seeds {[round(x, 3) for x in v.get('seeds', [])]} {v['verdict']}")
+    elif args.section == "stage3":
+        s3 = rec.get("stage3")
+        if not s3:
+            raise SystemExit(f"{args.dataset}: no confirmation seeds")
+        t = s3["threats"][args.threat]
+        print(f"{args.dataset}, {args.threat}: confirmation seeds{' (in-sample)' if s3['in_sample'] else ''}; "
+              "cost per 1,000 minus the baseline's")
+        for fam in ("rows", "confirmatory", "ablation"):
+            for name, r in t[fam].items():
+                d = r["diff"]["cost"]
+                print(f"  [{fam}] {name} ({report._cell_label(r['cell'])}): {d['point']:+.3f} "
+                      f"[{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}] {r['verdict']['cost']}")
+    else:
+        for defense, per in (rec.get("process", {}).get("verdicts") or {}).items():
+            for name, v in (per.get(args.dataset) or {}).items():
+                ci = v.get("ci95") or [None, None]
+                lo = "–" if ci[0] is None else f"{ci[0]:+.4f}"
+                hi = "–" if ci[1] is None else f"{ci[1]:+.4f}"
+                print(f"  {defense:16} [{v.get('role', 'primary')}] {name}: {v['point']:+.4f} [{lo}, {hi}] "
+                      f"p_holm={v.get('p_holm')} {v['verdict']}")
+
+
 def cmd_report(args):
     from fraud_detection.defenses import report
 
-    a = report.write_all(_run_dir(args.run), Path(args.docs), Path(args.config) if args.config else None)
+    a = report.write_all(_run_dir(args.run), Path(args.docs), Path(args.config) if args.config else None,
+                         allow_other_code=args.allow_other_code)
     print(f"wrote {args.docs}/defense_comparison.md, {args.docs}/defense_ablation_report.md and "
           f"{_run_dir(args.run)}/analysis.json ({len(a['datasets'])} datasets)")
 
@@ -150,10 +193,18 @@ def main(argv=None):
     c.add_argument("--phase", default="screen", choices=("screen", "confirm"))
     c.add_argument("--boot", type=int, default=None, help="bootstrap replicates (default: the run's configuration)")
     c.set_defaults(fn=cmd_compare)
+    sh = sub.add_parser("show", help="print stage-2 effects, stage-3 confirmations or process verdicts of a run")
+    sh.add_argument("run")
+    sh.add_argument("--dataset", required=True)
+    sh.add_argument("--section", choices=("stage2", "stage3", "process"), default="stage2")
+    sh.add_argument("--threat", default="realistic", choices=list(attacks.THREATS))
+    sh.set_defaults(fn=cmd_show)
     p = sub.add_parser("report")
     p.add_argument("run")
     p.add_argument("--docs", default="docs")
     p.add_argument("--config")
+    p.add_argument("--allow-other-code", action="store_true",
+                   help="report outcomes produced by other code (both hashes are printed in the reports)")
     p.set_defaults(fn=cmd_report)
     args = ap.parse_args(argv)
     args.fn(args)
