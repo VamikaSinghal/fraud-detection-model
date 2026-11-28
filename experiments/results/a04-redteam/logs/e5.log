@@ -1,0 +1,112 @@
+clean                            {'ok': 0.995, 'warn': 0.0, 'alert': 0.005}
+flood_constant_10_n10            {'ok': 1.0, 'warn': 0.0, 'alert': 0.0}
+flood_constant_10_n50            {'ok': 1.0, 'warn': 0.0, 'alert': 0.0}
+flood_constant_10_n100           {'ok': 0.9, 'warn': 0.1, 'alert': 0.0}
+flood_legit_like_n10             {'ok': 0.99, 'warn': 0.0, 'alert': 0.01}
+flood_legit_like_n50             {'ok': 0.99, 'warn': 0.0, 'alert': 0.01}
+flood_legit_like_n100            {'ok': 1.0, 'warn': 0.0, 'alert': 0.0}
+white_box_evasions_n5            {'ok': 0.99, 'warn': 0.0, 'alert': 0.01}
+white_box_evasions_n20           {'ok': 0.995, 'warn': 0.0, 'alert': 0.005}
+white_box_evasions_n50           {'ok': 0.995, 'warn': 0.0, 'alert': 0.005}
+{
+ "baseline_review_load": {
+  "val": {
+   "review_share": 0.013044444444444444,
+   "days": 31,
+   "days_over_capacity": 26,
+   "per_day_review_share_quantiles": [
+    0.008971704623878536,
+    0.01209103840682788,
+    0.019204389574759947
+   ]
+  },
+  "test": {
+   "review_share": 0.01168888888888889,
+   "days": 31,
+   "days_over_capacity": 20,
+   "per_day_review_share_quantiles": [
+    0.007503410641200546,
+    0.01154891304347826,
+    0.014545454545454545
+   ]
+  }
+ },
+ "flood": {
+  "constant_10": {
+   "accounts": 20,
+   "transfers_per_account_day": 24,
+   "reviews_per_account_day_mean": 22.0,
+   "reviews_per_account_day_min": 22,
+   "review_share_by_piece_index": [
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "ood_share": 0.9166666666666666,
+   "blocked": 0,
+   "money_moved_per_account_day": 240.0
+  },
+  "legit_like": {
+   "accounts": 20,
+   "transfers_per_account_day": 24,
+   "reviews_per_account_day_mean": 22.0,
+   "reviews_per_account_day_min": 22,
+   "review_share_by_piece_index": [
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "ood_share": 0.9166666666666666,
+   "blocked": 0,
+   "money_moved_per_account_day": 14288.196
+  }
+ },
+ "flood_needed_per_day": {
+  "reviews": 0.0,
+  "accounts_at_24_transfers": 0.0,
+  "note": "zero when the baseline load already exceeds the capacity"
+ }
+}
+wrote e5_flood_monitor.json in 610s

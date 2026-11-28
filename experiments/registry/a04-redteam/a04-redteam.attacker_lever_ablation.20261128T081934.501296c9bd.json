@@ -1,0 +1,195 @@
+{
+  "experiment_id": "a04-redteam.attacker_lever_ablation.20261128T081934.501296c9bd",
+  "study": "a04-redteam",
+  "name": "attacker_lever_ablation",
+  "timestamp": "2026-11-28T08:19:34+00:00",
+  "git": {
+    "commit": "d96b5f7ad12769fbc706122357b6f495237b1688",
+    "branch": "sprint/a04-redteam",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (published); attacks on the 58 test frauds",
+  "seeds": [],
+  "config": {
+    "script": "scripts/sprint/a04-redteam/e6_mechanisms.py"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "white-box on the E3 grid with one lever removed",
+  "defense": "model / deployed / hardened",
+  "metrics": {
+    "model.all_realistic_levers.loss_share": 0.9815731425926053,
+    "model.all_realistic_levers.success_full": 0.9482758620689655,
+    "model.no_fresh_mule.loss_share": 0.9540788542902084,
+    "model.no_fresh_mule.success_full": 0.5172413793103449,
+    "model.no_same-hour_split.loss_share": 0.9815731425926053,
+    "model.no_same-hour_split.success_full": 0.9482758620689655,
+    "model.no_split.loss_share": 0.6067219284189974,
+    "model.no_split.success_full": 0.3275862068965517,
+    "model.no_type_switch.loss_share": 0.9660031423233727,
+    "model.no_type_switch.success_full": 0.8103448275862069,
+    "model.no_delay.loss_share": 0.9786674812479944,
+    "model.no_delay.success_full": 0.9310344827586207,
+    "model.one_transaction_original_mule.loss_share": 0.48930421256091255,
+    "model.one_transaction_original_mule.success_full": 0.10344827586206896,
+    "deployed.all_realistic_levers.loss_share": 0.689276530464996,
+    "deployed.all_realistic_levers.success_full": 0.5517241379310345,
+    "deployed.no_fresh_mule.loss_share": 0.6463751776044079,
+    "deployed.no_fresh_mule.success_full": 0.3620689655172414,
+    "deployed.no_same-hour_split.loss_share": 0.4768920043960748,
+    "deployed.no_same-hour_split.success_full": 0.3793103448275862,
+    "deployed.no_split.loss_share": 0.3142074892965642,
+    "deployed.no_split.success_full": 0.15517241379310345,
+    "deployed.no_type_switch.loss_share": 0.6862699589581559,
+    "deployed.no_type_switch.success_full": 0.43103448275862066,
+    "deployed.no_delay.loss_share": 0.6666582899620506,
+    "deployed.no_delay.success_full": 0.5344827586206896,
+    "deployed.one_transaction_original_mule.loss_share": 0.22014785922068617,
+    "deployed.one_transaction_original_mule.success_full": 0.05172413793103448,
+    "hard_deployed.all_realistic_levers.loss_share": 0.6893653668878156,
+    "hard_deployed.all_realistic_levers.success_full": 0.896551724137931,
+    "hard_deployed.no_fresh_mule.loss_share": 0.2530894386011703,
+    "hard_deployed.no_fresh_mule.success_full": 0.3275862068965517,
+    "hard_deployed.no_same-hour_split.loss_share": 0.4573861252655914,
+    "hard_deployed.no_same-hour_split.success_full": 0.7758620689655172,
+    "hard_deployed.no_split.loss_share": 0.39619927577311875,
+    "hard_deployed.no_split.success_full": 0.7068965517241379,
+    "hard_deployed.no_type_switch.loss_share": 0.589461791117915,
+    "hard_deployed.no_type_switch.success_full": 0.7931034482758621,
+    "hard_deployed.no_delay.loss_share": 0.628478386047164,
+    "hard_deployed.no_delay.success_full": 0.8275862068965517,
+    "hard_deployed.one_transaction_original_mule.loss_share": 0.06908375884637806,
+    "hard_deployed.one_transaction_original_mule.success_full": 0.1724137931034483,
+    "hard_deployed_cb.all_realistic_levers.loss_share": 0.3816824116078489,
+    "hard_deployed_cb.all_realistic_levers.success_full": 0.41379310344827586,
+    "hard_deployed_cb.no_fresh_mule.loss_share": 0.1314790581575698,
+    "hard_deployed_cb.no_fresh_mule.success_full": 0.1896551724137931,
+    "hard_deployed_cb.no_same-hour_split.loss_share": 0.1611415557556428,
+    "hard_deployed_cb.no_same-hour_split.success_full": 0.25862068965517243,
+    "hard_deployed_cb.no_split.loss_share": 0.08304540792093297,
+    "hard_deployed_cb.no_split.success_full": 0.1206896551724138,
+    "hard_deployed_cb.no_type_switch.loss_share": 0.35820996958213813,
+    "hard_deployed_cb.no_type_switch.success_full": 0.3275862068965517,
+    "hard_deployed_cb.no_delay.loss_share": 0.3688977034784134,
+    "hard_deployed_cb.no_delay.success_full": 0.3793103448275862,
+    "hard_deployed_cb.one_transaction_original_mule.loss_share": 0.029561620907596755,
+    "hard_deployed_cb.one_transaction_original_mule.success_full": 0.06896551724137931,
+    "ood_unaware_successes_stopped_by_ood": 21,
+    "ood_stopped_pieces_flagged_by_envelope": 0.64
+  },
+  "ci": {
+    "model.no_fresh_mule.paired_loss_vs_all": [
+      -0.05517241230709814,
+      -0.031034478951139848
+    ],
+    "model.no_same-hour_split.paired_loss_vs_all": [
+      0.0,
+      0.0
+    ],
+    "model.no_split.paired_loss_vs_all": [
+      -0.3051723997883786,
+      -0.18793106050085479
+    ],
+    "model.no_type_switch.paired_loss_vs_all": [
+      -0.024137927115355652,
+      -0.005172414509758282
+    ],
+    "model.no_delay.paired_loss_vs_all": [
+      -0.005172412090715509,
+      0.0
+    ],
+    "model.one_transaction_original_mule.paired_loss_vs_all": [
+      -0.5612284022283376,
+      -0.41982766451259074
+    ],
+    "deployed.no_fresh_mule.paired_loss_vs_all": [
+      -0.037068895938609236,
+      -0.012068953207497206
+    ],
+    "deployed.no_same-hour_split.paired_loss_vs_all": [
+      -0.1336206969270663,
+      -0.05948275204102991
+    ],
+    "deployed.no_split.paired_loss_vs_all": [
+      -0.39913800967923607,
+      -0.2792887584745286
+    ],
+    "deployed.no_type_switch.paired_loss_vs_all": [
+      -0.02068963695815183,
+      -0.0051723900191459225
+    ],
+    "deployed.no_delay.paired_loss_vs_all": [
+      -0.01120690142876673,
+      0.0
+    ],
+    "deployed.one_transaction_original_mule.paired_loss_vs_all": [
+      -0.5689871731304527,
+      -0.4335991363901917
+    ],
+    "hard_deployed.no_fresh_mule.paired_loss_vs_all": [
+      -0.5405172083536851,
+      -0.3396551728684207
+    ],
+    "hard_deployed.no_same-hour_split.paired_loss_vs_all": [
+      -0.16467672254380092,
+      -0.04741379266390121
+    ],
+    "hard_deployed.no_split.paired_loss_vs_all": [
+      -0.23189654183956743,
+      -0.08103447755103377
+    ],
+    "hard_deployed.no_type_switch.paired_loss_vs_all": [
+      -0.1206896572536051,
+      -0.029310345378650696
+    ],
+    "hard_deployed.no_delay.paired_loss_vs_all": [
+      -0.07068965489761525,
+      -0.004310350454276533
+    ],
+    "hard_deployed.one_transaction_original_mule.paired_loss_vs_all": [
+      -0.8095044027205488,
+      -0.6051724625191223
+    ],
+    "hard_deployed_cb.no_fresh_mule.paired_loss_vs_all": [
+      -0.4370905780874212,
+      -0.2560345384495047
+    ],
+    "hard_deployed_cb.no_same-hour_split.paired_loss_vs_all": [
+      -0.31034481747383197,
+      -0.18015085207342707
+    ],
+    "hard_deployed_cb.no_split.paired_loss_vs_all": [
+      -0.5439655805452569,
+      -0.3784267052042
+    ],
+    "hard_deployed_cb.no_type_switch.paired_loss_vs_all": [
+      -0.12155192408245002,
+      -0.03879313823891634
+    ],
+    "hard_deployed_cb.no_delay.paired_loss_vs_all": [
+      -0.0508621009518531,
+      -0.0043103445523457904
+    ],
+    "hard_deployed_cb.one_transaction_original_mule.paired_loss_vs_all": [
+      -0.6681034712665486,
+      -0.48359921141196793
+    ]
+  },
+  "runtime_s": 11.0,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e6_mechanisms.json",
+      "sha256": "b84c89a56700012316855db4014164966f90755973ca2c1bb9a6262f9e34bde1"
+    }
+  ],
+  "notes": ""
+}

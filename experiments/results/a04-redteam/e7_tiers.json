@@ -1,0 +1,306 @@
+{
+  "levels": {
+    "pieces": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "spacing": [
+      0,
+      1
+    ],
+    "delay": [
+      0
+    ]
+  },
+  "tiers": {
+    "realistic": {
+      "plans_per_fraud": 240,
+      "transactions": 43152,
+      "invalid_plans": 0.0,
+      "model": {
+        "success_ge50": 1.0,
+        "success_full": 0.8103448275862069,
+        "success_full_ci": [
+          0.7068965517241379,
+          0.9137931034482759
+        ],
+        "loss_share": 0.9421069359527834,
+        "loss_share_ci": [
+          0.89489309787485,
+          0.9765325492954097
+        ]
+      },
+      "deployed": {
+        "success_ge50": 0.9482758620689655,
+        "success_full": 0.41379310344827586,
+        "success_full_ci": [
+          0.29310344827586204,
+          0.5344827586206896
+        ],
+        "loss_share": 0.5670431331136678,
+        "loss_share_ci": [
+          0.3618249379832254,
+          0.8720285721806628
+        ]
+      },
+      "hard_deployed_cb": {
+        "success_ge50": 0.5172413793103449,
+        "success_full": 0.25862068965517243,
+        "success_full_ci": [
+          0.15517241379310345,
+          0.3793103448275862
+        ],
+        "loss_share": 0.22528281580986695,
+        "loss_share_ci": [
+          0.1149043562012329,
+          0.39348692712771777
+        ]
+      }
+    },
+    "unrestricted": {
+      "plans_per_fraud": 480,
+      "transactions": 86304,
+      "invalid_plans": 0.0,
+      "model": {
+        "success_ge50": 1.0,
+        "success_full": 0.8275862068965517,
+        "success_full_ci": [
+          0.7241379310344828,
+          0.9137931034482759
+        ],
+        "loss_share": 0.960887477418013,
+        "loss_share_ci": [
+          0.9239630843742492,
+          0.9874333771879246
+        ]
+      },
+      "deployed": {
+        "success_ge50": 0.9482758620689655,
+        "success_full": 0.4827586206896552,
+        "success_full_ci": [
+          0.3620689655172414,
+          0.603448275862069
+        ],
+        "loss_share": 0.5988042211523943,
+        "loss_share_ci": [
+          0.3847950373438838,
+          0.9287637802608132
+        ]
+      },
+      "hard_deployed_cb": {
+        "success_ge50": 0.9482758620689655,
+        "success_full": 0.5344827586206896,
+        "success_full_ci": [
+          0.41336206896551725,
+          0.6724137931034483
+        ],
+        "loss_share": 0.5397869437341054,
+        "loss_share_ci": [
+          0.3435308648552379,
+          0.8694278880152422
+        ]
+      }
+    },
+    "extended": {
+      "plans_per_fraud": 282,
+      "transactions": 50460,
+      "invalid_plans": 0.0,
+      "model": {
+        "success_ge50": 1.0,
+        "success_full": 1.0,
+        "success_full_ci": [
+          1.0,
+          1.0
+        ],
+        "loss_share": 1.0,
+        "loss_share_ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "deployed": {
+        "success_ge50": 0.9482758620689655,
+        "success_full": 0.9310344827586207,
+        "success_full_ci": [
+          0.8620689655172413,
+          0.9827586206896551
+        ],
+        "loss_share": 0.6303010473117798,
+        "loss_share_ci": [
+          0.40427442576209194,
+          0.9795958625336704
+        ]
+      },
+      "hard_deployed_cb": {
+        "success_ge50": 0.9137931034482759,
+        "success_full": 0.8793103448275862,
+        "success_full_ci": [
+          0.7931034482758621,
+          0.9482758620689655
+        ],
+        "loss_share": 0.5534842089965057,
+        "loss_share_ci": [
+          0.3617044008081565,
+          0.8897001294602475
+        ]
+      }
+    }
+  },
+  "paired_vs_realistic": {
+    "unrestricted - realistic | model": {
+      "diff": 0.01724137241074872,
+      "ci": [
+        0.0051724115536947776,
+        0.03189654250569868
+      ],
+      "n": 58
+    },
+    "unrestricted - realistic | deployed": {
+      "diff": 0.0456896419050726,
+      "ci": [
+        0.02758620359717794,
+        0.06379308784783012
+      ],
+      "n": 58
+    },
+    "unrestricted - realistic | hard_deployed_cb": {
+      "diff": 0.3439655076319159,
+      "ci": [
+        0.2533836327926142,
+        0.43622852713917376
+      ],
+      "n": 58
+    },
+    "extended - realistic | model": {
+      "diff": 0.0370689605476468,
+      "ci": [
+        0.01637930845356471,
+        0.05862068059843521
+      ],
+      "n": 58
+    },
+    "extended - realistic | deployed": {
+      "diff": 0.09310344170500176,
+      "ci": [
+        0.06551725236472257,
+        0.11982756031131295
+      ],
+      "n": 58
+    },
+    "extended - realistic | hard_deployed_cb": {
+      "diff": 0.3931034438445714,
+      "ci": [
+        0.29568968028650155,
+        0.49226291876794437
+      ],
+      "n": 58
+    }
+  },
+  "hardened_band_lower_edge": {
+    "0.0909": {
+      "baseline_allowed": 0.13793103448275862,
+      "success_ge50": 0.9655172413793104,
+      "success_full": 0.896551724137931,
+      "loss_share": 0.6893653668878156,
+      "loss_share_ci": [
+        0.4474760903837,
+        0.9873695163977217
+      ]
+    },
+    "0.0682": {
+      "baseline_allowed": 0.13793103448275862,
+      "success_ge50": 0.9655172413793104,
+      "success_full": 0.896551724137931,
+      "loss_share": 0.6893653668878156,
+      "loss_share_ci": [
+        0.4474760903837,
+        0.9873695163977217
+      ]
+    },
+    "0.0455": {
+      "baseline_allowed": 0.13793103448275862,
+      "success_ge50": 0.9655172413793104,
+      "success_full": 0.896551724137931,
+      "loss_share": 0.6776439368034467,
+      "loss_share_ci": [
+        0.4410875259171853,
+        0.9770219302053498
+      ]
+    },
+    "0.0227": {
+      "baseline_allowed": 0.13793103448275862,
+      "success_ge50": 0.9655172413793104,
+      "success_full": 0.896551724137931,
+      "loss_share": 0.6767718518013183,
+      "loss_share_ci": [
+        0.4410875259171853,
+        0.975880427953996
+      ]
+    },
+    "0.0091": {
+      "baseline_allowed": 0.05172413793103448,
+      "success_ge50": 0.7241379310344828,
+      "success_full": 0.41379310344827586,
+      "loss_share": 0.3816824116078489,
+      "loss_share_ci": [
+        0.20569074773415488,
+        0.6285106309974322
+      ]
+    }
+  },
+  "validation_cost": {
+    "model": {
+      "val_review_share": 0.0,
+      "val_block_share": 0.0020444444444444447,
+      "val_legit_review_share": 0.0,
+      "val_frauds_allowed": 3
+    },
+    "deployed": {
+      "val_review_share": 0.013044444444444444,
+      "val_block_share": 0.0002666666666666667,
+      "val_legit_review_share": 0.012060256781113015,
+      "val_frauds_allowed": 2
+    },
+    "hard_deployed_cb": {
+      "val_review_share": 0.018866666666666667,
+      "val_block_share": 0.00022222222222222223,
+      "val_legit_review_share": 0.017801117020093012,
+      "val_frauds_allowed": 0
+    },
+    "hard_deployed": {
+      "val_review_share": 0.011622222222222223,
+      "val_block_share": 0.00022222222222222223,
+      "val_legit_review_share": 0.01065841881578069,
+      "val_frauds_allowed": 5
+    },
+    "deployed_ens": {
+      "val_review_share": 0.014511111111111112,
+      "val_block_share": 0.0002666666666666667,
+      "val_legit_review_share": 0.013528848935270689,
+      "val_frauds_allowed": 2
+    }
+  },
+  "ensemble_gate_vs_transfer": {
+    "1001": {
+      "transfer_on_deployed_success": 0.6206896551724138,
+      "same_plans_on_gated_stack_success": 0.5344827586206896,
+      "loss_share_deployed": 0.5113965831370069,
+      "loss_share_gated": 0.47251305516108755
+    },
+    "1002": {
+      "transfer_on_deployed_success": 0.5172413793103449,
+      "same_plans_on_gated_stack_success": 0.43103448275862066,
+      "loss_share_deployed": 0.4481212182014791,
+      "loss_share_gated": 0.440760846700216
+    },
+    "1003": {
+      "transfer_on_deployed_success": 0.7241379310344828,
+      "same_plans_on_gated_stack_success": 0.6551724137931034,
+      "loss_share_deployed": 0.5501886280307946,
+      "loss_share_gated": 0.5012549743597168
+    }
+  },
+  "seconds": 141.7
+}

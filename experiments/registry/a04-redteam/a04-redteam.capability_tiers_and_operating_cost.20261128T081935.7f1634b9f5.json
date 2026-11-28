@@ -1,0 +1,124 @@
+{
+  "experiment_id": "a04-redteam.capability_tiers_and_operating_cost.20261128T081935.7f1634b9f5",
+  "study": "a04-redteam",
+  "name": "capability_tiers_and_operating_cost",
+  "timestamp": "2026-11-28T08:19:35+00:00",
+  "git": {
+    "commit": "d96b5f7ad12769fbc706122357b6f495237b1688",
+    "branch": "sprint/a04-redteam",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (published); attacks on the 58 test frauds",
+  "seeds": [
+    1001,
+    1002,
+    1003
+  ],
+  "config": {
+    "script": "scripts/sprint/a04-redteam/e7_tiers.py",
+    "levels": {
+      "pieces": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "spacing": [
+        0,
+        1
+      ],
+      "delay": [
+        0
+      ]
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "white-box realistic / unrestricted (attacker-set books) / extended (colluding merchant)",
+  "defense": "model / deployed / hardened (champion band)",
+  "metrics": {
+    "realistic.model.loss_share": 0.9421069359527834,
+    "realistic.model.success_full": 0.8103448275862069,
+    "realistic.deployed.loss_share": 0.5670431331136678,
+    "realistic.deployed.success_full": 0.41379310344827586,
+    "realistic.hard_deployed_cb.loss_share": 0.22528281580986695,
+    "realistic.hard_deployed_cb.success_full": 0.25862068965517243,
+    "unrestricted.model.loss_share": 0.960887477418013,
+    "unrestricted.model.success_full": 0.8275862068965517,
+    "unrestricted.deployed.loss_share": 0.5988042211523943,
+    "unrestricted.deployed.success_full": 0.4827586206896552,
+    "unrestricted.hard_deployed_cb.loss_share": 0.5397869437341054,
+    "unrestricted.hard_deployed_cb.success_full": 0.5344827586206896,
+    "extended.model.loss_share": 1.0,
+    "extended.model.success_full": 1.0,
+    "extended.deployed.loss_share": 0.6303010473117798,
+    "extended.deployed.success_full": 0.9310344827586207,
+    "extended.hard_deployed_cb.loss_share": 0.5534842089965057,
+    "extended.hard_deployed_cb.success_full": 0.8793103448275862,
+    "hardened_band_lo_0.0909.white_box_loss_share": 0.6893653668878156,
+    "hardened_band_lo_0.0682.white_box_loss_share": 0.6893653668878156,
+    "hardened_band_lo_0.0455.white_box_loss_share": 0.6776439368034467,
+    "hardened_band_lo_0.0227.white_box_loss_share": 0.6767718518013183,
+    "hardened_band_lo_0.0091.white_box_loss_share": 0.3816824116078489,
+    "model.val_review_share": 0.0,
+    "deployed.val_review_share": 0.013044444444444444,
+    "hard_deployed_cb.val_review_share": 0.018866666666666667,
+    "hard_deployed.val_review_share": 0.011622222222222223,
+    "deployed_ens.val_review_share": 0.014511111111111112
+  },
+  "ci": {
+    "realistic.model.loss_share": [
+      0.89489309787485,
+      0.9765325492954097
+    ],
+    "realistic.deployed.loss_share": [
+      0.3618249379832254,
+      0.8720285721806628
+    ],
+    "realistic.hard_deployed_cb.loss_share": [
+      0.1149043562012329,
+      0.39348692712771777
+    ],
+    "unrestricted.model.loss_share": [
+      0.9239630843742492,
+      0.9874333771879246
+    ],
+    "unrestricted.deployed.loss_share": [
+      0.3847950373438838,
+      0.9287637802608132
+    ],
+    "unrestricted.hard_deployed_cb.loss_share": [
+      0.3435308648552379,
+      0.8694278880152422
+    ],
+    "extended.model.loss_share": [
+      1.0,
+      1.0
+    ],
+    "extended.deployed.loss_share": [
+      0.40427442576209194,
+      0.9795958625336704
+    ],
+    "extended.hard_deployed_cb.loss_share": [
+      0.3617044008081565,
+      0.8897001294602475
+    ]
+  },
+  "runtime_s": 141.7,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e7_tiers.json",
+      "sha256": "5433dd3b036298add55b890b9ed504f079671f4b007233ae784818b05816c35d"
+    }
+  ],
+  "notes": ""
+}
