@@ -34,7 +34,7 @@ from fraud_detection.evaluate import tune_threshold
 
 RESULTS_DIR = config.ROOT / "benchmarks" / "results"
 DAY, MONTH = 86400.0, 30 * 86400.0
-MIN_FRAUDS = {"train": 10, "val": 3, "cal": 3, "test": 5}
+MIN_FRAUDS = {"train": 30, "val": 10, "cal": 10, "test": 30}  # below this a split is reported as underpowered
 
 
 def load_config(path) -> dict:
@@ -83,6 +83,32 @@ def adapt_and_score(model, X_val, y_val, X_cal, y_cal, X_te, y_te, cost, thresho
     out["cost_at_0.5"] = float(cost["fn"] * ((~pred05) & (y_te == 1)).sum() + cost["fp"] * (pred05 & (y_te == 0)).sum())
     out["_p"], out["_threshold"], out["_calibrator"] = p, threshold, calibrator
     return out
+
+
+def paired_cis(y, p, p_cal, threshold, t, cost, n_boot: int, seed: int = 0) -> dict:
+    """95% bootstrap intervals for the paired differences the trust conclusions are about, on one test set:
+    Brier calibrated - raw, cost at the tuned threshold - cost at 0.5, selective risk at 95% - at 100% coverage, and
+    PR-AUC late half - early half of the test window (each half resampled within itself)."""
+    rng = np.random.default_rng(seed)
+    y, p, p_cal, t = map(np.asarray, (y, p, p_cal, t))
+    t_cal = cost["fp"] / (cost["fn"] + cost["fp"])
+    early, late = np.flatnonzero(t <= np.median(t)), np.flatnonzero(t > np.median(t))
+    out = {"brier_delta": [], "cost_delta": [], "risk_delta": [], "late_minus_early": []}
+    for _ in range(n_boot):
+        i = rng.integers(0, len(y), len(y))
+        yb, pb, cb = y[i], p[i], p_cal[i]
+        out["brier_delta"].append(np.mean((cb - yb) ** 2) - np.mean((pb - yb) ** 2))
+        def c(thr, yb=yb, pb=pb):
+            return cost["fn"] * ((pb < thr) & (yb == 1)).sum() + cost["fp"] * ((pb >= thr) & (yb == 0)).sum()
+        out["cost_delta"].append(c(threshold) - c(0.5))
+        s = metrics.selective(yb, cb, t_cal, (1.0, 0.95))
+        out["risk_delta"].append(s["risk_at_0.95"] - s["risk_at_1.00"])
+        ie, il = rng.choice(early, len(early)), rng.choice(late, len(late))
+        if 0 < y[ie].sum() < len(ie) and 0 < y[il].sum() < len(il):
+            out["late_minus_early"].append(metrics.average_precision_score(y[il], p[il])
+                                           - metrics.average_precision_score(y[ie], p[ie]))
+    return {f"{k}_ci95": [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))] if v else None
+            for k, v in out.items()}
 
 
 def _strip(r: dict) -> dict:
@@ -163,6 +189,8 @@ def run_dataset(prep: dict, cfg: dict, log) -> list[dict]:
                 if seed == cfg["seeds"][0]:
                     r["pr_auc_ci95"] = metrics.bootstrap_ci(y[te], r["_p"], metrics.average_precision_score,
                                                             cfg.get("bootstrap", 200))
+                    r.update(paired_cis(y[te], r["_p"], r["_calibrator"].predict(r["_p"]), r["_threshold"], t[te],
+                                        cfg["cost"], cfg.get("bootstrap", 200)))
                 row = {"dataset": spec.key, "nature": spec.nature, "split": split_name, "featureset": fs_name,
                        "schema": fschema.name, "schema_fingerprint": fschema.fingerprint, "seed": seed,
                        "seconds": round(time.time() - t0, 1), **_strip(r)}
@@ -239,6 +267,15 @@ def run_transfer(pa: dict, pb: dict, cfg: dict, log) -> list[dict]:
                 warm.set_params(max_iter=warm.max_iter + tcfg.get("finetune_rounds", 100))
                 warm.fit(Xt[idx], yt[idx])
                 rec("6 source + fine-tune", d, adapt_and_score(warm, *tgt["val"], *tgt["cal"], *tgt["test"], cost),
+                    finetune_fraction=frac, finetune_rows=int(len(idx)), finetune_frauds=int(yt[idx].sum()))
+                # stacking: the source model's score as one more input to a model trained on the target sample
+                def with_score(X, m=m_src):
+                    return np.column_stack([X, m.predict_proba(X)[:, 1]])
+                stacked = make_model(cfg, seed)
+                rec("6 target + source score", d,
+                    fit_and_score(stacked, with_score(Xt[idx]), yt[idx], with_score(tgt["val"][0]), tgt["val"][1],
+                                  with_score(tgt["cal"][0]), tgt["cal"][1], with_score(tgt["test"][0]),
+                                  tgt["test"][1], cost),
                     finetune_fraction=frac, finetune_rows=int(len(idx)), finetune_frauds=int(yt[idx].sum()))
         both = make_model(cfg, seed)
         both.fit(np.vstack([A["train"][0], B["train"][0]]), np.concatenate([A["train"][1], B["train"][1]]))

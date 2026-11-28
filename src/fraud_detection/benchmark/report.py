@@ -54,57 +54,85 @@ def _header(manifest: dict, title: str) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ dataset comparison
+def _ci(g: pd.DataFrame, col: str):
+    v = g[col].dropna() if col in g else pd.Series(dtype=object)
+    return v.iloc[0] if len(v) else None
+
+
+def _three(ci, holds_if: str, bound: float = 0.0) -> str:
+    """'holds' / 'contradicted' / 'inconclusive' from a 95% interval of a difference."""
+    if ci is None:
+        return "inconclusive"
+    lo, hi = ci
+    if holds_if == "negative":
+        return "holds" if hi < bound else "contradicted" if lo > bound else "inconclusive"
+    return "holds" if lo > bound else "contradicted" if hi < bound else "inconclusive"
+
+
+def _unpaired(ci_a, ci_b) -> str:
+    """Does A exceed B? Only when their 95% intervals do not overlap."""
+    if ci_a is None or ci_b is None:
+        return "inconclusive"
+    return "holds" if ci_a[0] > ci_b[1] else "contradicted" if ci_b[0] > ci_a[1] else "inconclusive"
+
+
 def conclusions(within: pd.DataFrame) -> pd.DataFrame:
-    """Re-test, on every dataset, conclusions the project drew from its synthetic data."""
+    """Re-test, on every dataset, conclusions the project drew from its synthetic data. Verdicts are three-valued and
+    come from 95% bootstrap intervals on the test set (seed 0): 'holds', 'contradicted' (the interval excludes the
+    claim's direction) or 'inconclusive' (it does not exclude either)."""
     rows = []
-    w = within[within.get("skipped").isna()] if "skipped" in within else within
+    w = within[within["pr_auc"].notna()] if "pr_auc" in within else within
     for ds, g in w.groupby("dataset", sort=False):
         nat = g[g.featureset == "native"]
         nature = g["nature"].iloc[0]
 
-        def mean(split, col, frame=nat):
-            v = frame.loc[frame.split == split, col].dropna()
-            return (float(v.mean()), float(v.std(ddof=1)) if len(v) > 1 else 0.0) if len(v) else (np.nan, np.nan)
+        def first(split, frame=nat):
+            return frame[(frame.split == split) & (frame.seed == frame.seed.min())]
 
-        t_pr, t_sd = mean("temporal", "pr_auc")
-        r_pr, r_sd = mean("random", "pr_auc")
-        g_pr, g_sd = mean("temporal_grouped", "pr_auc")
-        band = 2 * max(t_sd, r_sd, 0.005)
-
-        def verdict(cond, value):
-            return {"value": value, "holds": None if cond is None else bool(cond)}
-        res = {
-            "C1 random split overstates PR-AUC vs temporal": verdict(
-                None if np.isnan(r_pr) or np.isnan(t_pr) else (r_pr - t_pr) > band,
-                f"{r_pr - t_pr:+.3f} (random {r_pr:.3f}, temporal {t_pr:.3f})" if not np.isnan(r_pr + t_pr) else "n/a"),
-            "C2 entity-grouped split lowers PR-AUC vs temporal": verdict(
-                None if np.isnan(g_pr) else (t_pr - g_pr) > 2 * max(t_sd, g_sd, 0.005),
-                f"{g_pr - t_pr:+.3f} (grouped {g_pr:.3f})" if not np.isnan(g_pr) else "n/a (no entities)"),
-        }
-        tt = nat[nat.split == "temporal"]
-        if len(tt):
-            b_raw, b_cal = tt.brier_raw.mean(), tt.brier_cal.mean()
-            e_raw, e_cal = tt.ece_raw.mean(), tt.ece_cal.mean()
-            c_t, c_05 = tt.cost.mean(), tt["cost_at_0.5"].mean()
-            r100, r95 = tt["risk_at_1.00"].mean(), tt["risk_at_0.95"].mean()
-            early, late = tt.pr_auc_test_early.mean(), tt.pr_auc_test_late.mean()
-            res.update({
-                "C3 isotonic calibration on a held-out split improves Brier": verdict(
-                    b_cal < b_raw, f"{b_raw:.5f} -> {b_cal:.5f}"),
-                "C4 ECE and Brier agree on whether calibration helped": verdict(
-                    (e_cal < e_raw) == (b_cal < b_raw), f"ECE {e_raw:.4f} -> {e_cal:.4f}"),
-                "C5 a cost-tuned threshold beats 0.5 on test cost": verdict(
-                    c_t < c_05, f"{c_05:.0f} -> {c_t:.0f}"),
-                "C6 abstaining on the 5% least certain lowers the error rate": verdict(
-                    r95 < r100, f"{r100:.4f} -> {r95:.4f}"),
-                "C7 PR-AUC is stable across seeds (sd < 0.02)": verdict(
-                    t_sd < 0.02 if len(tt) > 1 else None, f"sd {t_sd:.4f}"),
-                "C8 no decay inside the test window (late >= early - 0.05)": verdict(
-                    None if np.isnan(early) or np.isnan(late) else late >= early - 0.05,
-                    f"early {early:.3f}, late {late:.3f}"),
-            })
-        for k, v in res.items():
-            rows.append({"dataset": ds, "nature": nature, "conclusion": k, **v})
+        def fmt(ci):
+            return f"[{ci[0]:+.4f}, {ci[1]:+.4f}]" if ci else "no interval"
+        t0, r0, g0 = first("temporal"), first("random"), first("temporal_grouped")
+        res = {}
+        if len(t0) and len(r0):
+            res["C1 random split overstates PR-AUC vs temporal"] = (
+                _unpaired(_ci(r0, "pr_auc_ci95"), _ci(t0, "pr_auc_ci95")),
+                f"random {r0.pr_auc.iloc[0]:.3f} {fmt(_ci(r0, 'pr_auc_ci95'))}, temporal {t0.pr_auc.iloc[0]:.3f} "
+                f"{fmt(_ci(t0, 'pr_auc_ci95'))}")
+        if len(t0) and len(g0):
+            res["C2 entity-grouped split lowers PR-AUC vs temporal"] = (
+                _unpaired(_ci(t0, "pr_auc_ci95"), _ci(g0, "pr_auc_ci95")),
+                f"grouped {g0.pr_auc.iloc[0]:.3f} {fmt(_ci(g0, 'pr_auc_ci95'))}")
+        elif len(t0):
+            res["C2 entity-grouped split lowers PR-AUC vs temporal"] = (None, "no entities, or too few test frauds")
+        if len(t0):
+            tt = nat[nat.split == "temporal"]
+            res["C3 isotonic calibration on a held-out split improves Brier"] = (
+                _three(_ci(t0, "brier_delta_ci95"), "negative"),
+                f"Brier {tt.brier_raw.mean():.5f} -> {tt.brier_cal.mean():.5f}, "
+                f"delta CI {fmt(_ci(t0, 'brier_delta_ci95'))}")
+            agree = (tt.ece_cal.mean() < tt.ece_raw.mean()) == (tt.brier_cal.mean() < tt.brier_raw.mean())
+            res["C4 ECE and Brier agree on whether calibration helped"] = (
+                "holds" if agree else "contradicted", f"ECE {tt.ece_raw.mean():.4f} -> {tt.ece_cal.mean():.4f}")
+            res["C5 a cost-tuned threshold beats 0.5 on test cost"] = (
+                _three(_ci(t0, "cost_delta_ci95"), "negative"),
+                f"cost {tt['cost_at_0.5'].mean():.0f} -> {tt.cost.mean():.0f}, "
+                f"delta CI {fmt(_ci(t0, 'cost_delta_ci95'))}")
+            res["C6 abstaining on the 5% least certain lowers the error rate"] = (
+                _three(_ci(t0, "risk_delta_ci95"), "negative"),
+                f"risk {tt['risk_at_1.00'].mean():.4f} -> {tt['risk_at_0.95'].mean():.4f}, "
+                f"delta CI {fmt(_ci(t0, 'risk_delta_ci95'))}")
+            sd = tt.pr_auc.std(ddof=1) if len(tt) > 1 else np.nan
+            res["C7 PR-AUC is stable across seeds (sd < 0.02)"] = (
+                None if np.isnan(sd) else ("holds" if sd < 0.02 else "contradicted"),
+                f"sd {sd:.4f} over {len(tt)} seeds")
+            le = _ci(t0, "late_minus_early_ci95")
+            verdict = None if le is None else ("contradicted" if le[1] < 0 else "holds" if le[0] > -0.05 else
+                                               "inconclusive")
+            res["C8 no decay inside the test window (late - early PR-AUC)"] = (
+                verdict or "inconclusive", f"early {tt.pr_auc_test_early.mean():.3f}, late "
+                                           f"{tt.pr_auc_test_late.mean():.3f}, delta CI {fmt(le)}")
+        for k, (v, val) in res.items():
+            rows.append({"dataset": ds, "nature": nature, "conclusion": k, "verdict": v or "n/a", "value": val})
     return pd.DataFrame(rows)
 
 
@@ -183,7 +211,8 @@ def datasets_report(results_dir: Path, path: Path | None = None) -> Path:
     C = conclusions(within)
     L += ["", "## Do the trust conclusions survive?", "",
           "Each conclusion is one the project drew from its own synthetic data. It is re-tested here on every dataset "
-          "with the same code. 'holds' means the stated direction is observed beyond seed noise where seeds allow. "
+          "with the same code. Verdicts come from 95% bootstrap intervals on the test set: **holds**, **contradicted** "
+          "(the interval excludes the claim) or **inconclusive** (the test set cannot tell). "
           "C1 and C2 compare different test sets (the random split tests on all periods, the grouped split only on "
           "held-out entities), so they measure how much the evaluation design changes the headline number, not a "
           "paired difference.", ""]
@@ -197,9 +226,7 @@ def datasets_report(results_dir: Path, path: Path | None = None) -> Path:
             if r.empty:
                 cells.append("-")
                 continue
-            h = r.holds.iloc[0]
-            mark = "n/a" if h is None or (isinstance(h, float) and np.isnan(h)) else ("holds" if h else "fails")
-            cells.append(f"{mark}: {r.value.iloc[0]}")
+            cells.append(f"**{r.verdict.iloc[0]}**: {r.value.iloc[0]}")
         L.append(f"| {concl} | " + " | ".join(cells) + " |")
     L += ["", "## Answer to the central question", ""] + answer(w, C) + [""]
     path.write_text("\n".join(L))
@@ -217,15 +244,10 @@ def answer(w: pd.DataFrame, C: pd.DataFrame) -> list[str]:
                    f"{NATURE_LABEL[by.nature[lo]]}) to {by.pr.max():.3f} (`{hi}`, {NATURE_LABEL[by.nature[hi]]}). "
                    "A single dataset's PR-AUC says more about its generator than about the method.")
     for concl, g in C.groupby("conclusion", sort=False):
-        known = g[g.holds.notna()]
-        if known.empty:
-            continue
-        n_hold = int(known.holds.astype(bool).sum())
-        real = known[known.nature.isin(["real", "real-anonymized"])]
-        real_s = ""
-        if len(real):
-            real_s = " On real data it " + ("holds." if bool(real.holds.astype(bool).all()) else "fails.")
-        out.append(f"- **{concl[3:]}**: holds on {n_hold} of {len(known)} datasets where it can be tested.{real_s}")
+        counts = g.verdict.value_counts().to_dict()
+        real = g[g.nature.isin(["real", "real-anonymized"])]
+        real_s = f" On real data: {real.verdict.iloc[0]}." if len(real) else ""
+        out.append(f"- **{concl[3:]}**: " + ", ".join(f"{v} on {n}" for v, n in counts.items()) + "." + real_s)
     out.append("- Conclusions that hold only on the synthetic generators are properties of those generators until a "
                "real dataset reproduces them.")
     return out
@@ -247,7 +269,14 @@ VALIDITY = {
     "6 target-only small": "The low-resource baseline the fine-tuned model must beat: a model trained only on the "
                            "small labelled target sample.",
     "6 source + fine-tune": "Valid low-resource adaptation: the source model is continued with extra boosting rounds "
-                            "on the same small target sample. A gain over target-only means the source helped.",
+                            "on the same small target sample. A gain over target-only means the source helped. With "
+                            "gradient boosting this is a weak method: the source's trees keep their (possibly "
+                            "wrong-signed) contribution and the extra rounds start from it, so it can do worse than "
+                            "training on the target sample alone (negative transfer).",
+    "6 target + source score": "Valid alternative: a model trained on the small target sample with the source "
+                               "model's score as one extra input (schema: the shared features plus source_score, "
+                               "documented here because it differs from the shared schema). It can use the source "
+                               "where it helps and ignore it where it does not.",
 }
 
 

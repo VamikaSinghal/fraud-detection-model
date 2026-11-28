@@ -238,3 +238,23 @@ def test_a_feature_on_a_handful_of_rows_is_not_available():
     X["amount_pct"] = 0.5
     X.loc[:4, "amount_rel_src"] = 1.0  # 0.5% coverage: below the 1% rule
     assert features.available_common(X) == ("amount_pct",)
+
+
+def test_verdicts_are_three_valued_from_intervals():
+    assert report._three([-0.3, -0.1], "negative") == "holds"
+    assert report._three([0.1, 0.3], "negative") == "contradicted"
+    assert report._three([-0.1, 0.1], "negative") == "inconclusive"
+    assert report._three(None, "negative") == "inconclusive"
+    assert report._unpaired([0.8, 0.9], [0.5, 0.7]) == "holds"
+    assert report._unpaired([0.5, 0.7], [0.8, 0.9]) == "contradicted"
+    assert report._unpaired([0.6, 0.85], [0.5, 0.7]) == "inconclusive"
+
+
+def test_paired_intervals_detect_a_planted_calibration_gain():
+    rng = np.random.default_rng(0)
+    y = (rng.random(4000) < 0.05).astype(int)
+    p_raw = np.clip(np.where(y == 1, 0.9, 0.6) + rng.normal(0, 0.05, 4000), 0, 1)  # good ranking, badly calibrated
+    p_cal = np.where(y == 1, 0.5, 0.03)
+    ci = runner.paired_cis(y, p_raw, p_cal, 0.75, np.arange(4000.0), {"fn": 10, "fp": 1}, 50)
+    assert ci["brier_delta_ci95"][1] < 0  # calibration clearly lowers Brier
+    assert report._three(ci["brier_delta_ci95"], "negative") == "holds"
