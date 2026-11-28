@@ -18,12 +18,17 @@ T  Transfer: the model trained on the generator scored on PaySim's test window, 
 Reserved holdout: the audit's proposal 8 (docs/proposed_methodology_changes.md) calls a frozen evaluation on PaySim
 "the most valuable single step". To keep one clean, no model here is fitted or scored on the last 20% of PaySim rows
 by time (rows with a step at or after the 0.8 quantile of `step`); every PaySim number below, including the fraud
-signature, comes from the earlier 80%. (The integrity counts in verify_provenance.py did read every row.)
+signature, comes from the earlier 80%. The holdout's row and fraud counts are reported; nothing else about it is.
+(The integrity counts in verify_provenance.py did read every row.)
 
-Memory: history features use all rows of the 80% prefix (only earlier rows matter, so they equal the full-data
-values); matrices are built only for the rows used. The PaySim training partition keeps every fraud and a fixed 20%
-sample of legitimate rows (sample seed 12345; model seeds vary); validation, calibration and test partitions are
-complete. Class weighting is "balanced" in every model.
+Memory (the machine is shared and swapping): PaySim is read straight from the checksum-verified archive in two
+passes of a few columns each, with the loader's own dtypes (`loaders.PAYSIM_COLUMNS`), instead of building the
+766 MB canonical frame; ids become integer codes at once. `arrays_from_frame` gives the same arrays from a canonical
+frame, which is how `synthetic_paysim` enters; `tests/test_sprint_datasets.py` checks the two paths agree, and this
+script checks on `synthetic_paysim` that its features equal `benchmark.features.native`. History features use every
+row of the 80% prefix (only earlier rows matter, so they equal the full-data values). The PaySim training partition
+keeps every fraud and a fixed 20% sample of legitimate rows (sample seed 12345; model seeds vary); validation,
+calibration and test partitions are complete. Class weighting is "balanced" in every model.
 Intervals: 95% Poisson-bootstrap percentile intervals over test rows, the same weights for every model compared.
 
     $PY scripts/sprint/a16-datasets/paysim_vs_generator.py [--seeds 0 1 2] [--boot 500]
@@ -36,6 +41,7 @@ import json
 import resource
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -43,7 +49,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score
 
 from fraud_detection import config
-from fraud_detection.benchmark import loaders, runner, splits
+from fraud_detection.benchmark import features, loaders, registry, runner, splits
 
 OUT = config.ROOT / "experiments" / "results" / "a16-datasets"
 HERE = Path(__file__).resolve().parent
@@ -51,8 +57,10 @@ _spec = importlib.util.spec_from_file_location("a16_paysim_features", HERE / "pa
 pf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pf)
 TC = ("TRANSFER", "CASH_OUT")
+TC_CODES = tuple(pf.TYPES.index(t) for t in TC)
 SUBSAMPLE_LEGIT, SUBSAMPLE_SEED = 0.20, 12345
 RESERVE_FROM = 0.8  # PaySim rows from this time quantile on are never used by a model here
+BALANCES = ("oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest")
 
 
 def rss_mb() -> float:
@@ -60,37 +68,87 @@ def rss_mb() -> float:
     return r / 2**20 if sys.platform == "darwin" else r / 2**10
 
 
+# ------------------------------------------------------------------------------------------------ data as arrays
+def _codes(names: pd.Series) -> np.ndarray:
+    return pd.factorize(names.astype(str))[0].astype(np.int32)  # the grouping (and order) add_history() uses
+
+
+def arrays_from_frame(df: pd.DataFrame) -> dict:
+    """Every array the experiment needs, one entry per row, from a canonical PaySim-schema frame."""
+    a = {"step": df["raw__step"].to_numpy().astype(np.int64), "amount": df["amount"].to_numpy(dtype=np.float64),
+         "type": pd.Categorical(df["raw__type"], categories=pf.TYPES).codes.astype(np.int8),
+         "orig": _codes(df["src_id"]), "dest": _codes(df["dst_id"]),
+         "merchant": df["dst_id"].astype(str).str.startswith("M").to_numpy(dtype=bool),
+         "label": df["label"].to_numpy().astype(np.int8)}
+    for b in BALANCES:
+        a[b] = df[f"raw__{b}"].to_numpy(dtype=np.float64)
+    return a
+
+
+def arrays_from_paysim_zip(path, reserve_from: float = RESERVE_FROM) -> tuple[dict, dict]:
+    """The same arrays for the time-ordered prefix of the PaySim file before the `reserve_from` quantile of `step`,
+    read in two passes of a few columns. Returns (arrays, holdout description)."""
+    dt = loaders.PAYSIM_COLUMNS
+
+    def read(cols):
+        with zipfile.ZipFile(path) as zf, zf.open("paysim.csv") as f:
+            return pd.read_csv(f, usecols=list(cols), dtype={c: dt[c] for c in cols}, engine="pyarrow")
+
+    first = read(("step", "type", "amount", "nameOrig", "nameDest"))
+    step = first["step"].to_numpy().astype(np.int64)
+    if not (np.diff(step) >= 0).all():
+        raise ValueError("PaySim file is not ordered by step")
+    t = step * 3600.0
+    n = int((t < np.quantile(t, reserve_from)).sum()) if reserve_from < 1 else len(t)
+    head = first.iloc[:n]
+    a = {"step": step[:n].copy(), "amount": head["amount"].to_numpy(dtype=np.float64).copy(),
+         "type": pd.Categorical(head["type"], categories=pf.TYPES).codes.astype(np.int8),
+         "orig": _codes(head["nameOrig"]), "dest": _codes(head["nameDest"]),
+         "merchant": head["nameDest"].astype(str).str.startswith("M").to_numpy(dtype=bool)}
+    total = len(step)
+    from_step = int(step[n]) if n < total else None
+    del first, head, step, t
+    gc.collect()
+    second = read((*BALANCES, "isFraud"))
+    for b in BALANCES:
+        a[b] = second[b].to_numpy(dtype=np.float64)[:n].copy()
+    label = second["isFraud"].to_numpy().astype(np.int8)
+    a["label"] = label[:n].copy()
+    holdout = {"rule": f"rows at or after the {reserve_from} quantile of step (file order is time order)",
+               "from_step": from_step, "rows": int(total - n), "frauds": int(label[n:].sum()), "used_rows": n,
+               "total_rows": int(total)}
+    del second, label
+    gc.collect()
+    return a, holdout
+
+
 # ------------------------------------------------------------------------------------------------ fraud signature
-def signature(df: pd.DataFrame) -> dict:
-    """Pandas operations on the (Arrow-backed) string columns throughout: converting 6.4M ids to NumPy unicode
-    arrays would cost about 280 MB each."""
-    y = df["label"].to_numpy().astype(bool)
-    t = df["raw__type"]
-    a = df["amount"].to_numpy()
-    ob_o, nb_o = df["raw__oldbalanceOrg"].to_numpy(), df["raw__newbalanceOrig"].to_numpy()
-    ob_d, nb_d = df["raw__oldbalanceDest"].to_numpy(), df["raw__newbalanceDest"].to_numpy()
-    step = df["raw__step"].to_numpy().astype(int)
-    tc = t.isin(TC).to_numpy()
+def signature(a: dict) -> dict:
+    y = a["label"].astype(bool)
+    amt, step = a["amount"], a["step"]
+    ob_o, nb_o, ob_d, nb_d = (a[b] for b in BALANCES)
+    tc = np.isin(a["type"], TC_CODES)
     legit_tc = tc & ~y
-    err_o = np.abs(nb_o + a - ob_o)
-    err_d = np.abs(ob_d + a - nb_d)
+    err_o, err_d = np.abs(nb_o + amt - ob_o), np.abs(ob_d + amt - nb_d)
 
     def share(mask, within):
         return float(mask[within].mean()) if within.any() else float("nan")
 
-    fraud_dst = df["dst_id"][y].value_counts()
-    src_counts = np.bincount(pd.factorize(df["src_id"])[0])
+    fraud_dst = np.sort(np.bincount(a["dest"][y]))[::-1]
+    fraud_dst = fraud_dst[fraud_dst > 0]
+    origin_counts = np.bincount(a["orig"])
     per_step_f = np.bincount(step[y], minlength=step.max() + 1)[1:]
     per_step_all = np.bincount(step, minlength=step.max() + 1)[1:]
-    half = (step.min() + step.max()) / 2
+    mid = (step.min() + step.max()) / 2
+    types = np.array(pf.TYPES)
     return {
-        "rows": int(len(df)), "frauds": int(y.sum()), "fraud_rate": float(y.mean()),
+        "rows": int(len(y)), "frauds": int(y.sum()), "fraud_rate": float(y.mean()),
         "fraud_rate_transfer_cashout": float(y[tc].mean()),
-        "fraud_types": {str(k): int(v) for k, v in t[y].value_counts().items()},
-        "type_shares": {str(k): float(v) for k, v in t.value_counts(normalize=True).items()},
-        "fraud_amount_median": float(np.median(a[y])), "legit_tc_amount_median": float(np.median(a[legit_tc])),
-        "fraud_amount_max": float(a[y].max()), "fraud_amount_eq_10M": int((a[y] == 1e7).sum()),
-        "amount_eq_oldbalance": {"fraud": share(a == ob_o, y), "legit_tc": share(a == ob_o, legit_tc)},
+        "fraud_types": {str(types[k]): int(v) for k, v in enumerate(np.bincount(a["type"][y], minlength=5)) if v},
+        "type_shares": {str(types[k]): float(v) for k, v in enumerate(np.bincount(a["type"], minlength=5) / len(y))},
+        "fraud_amount_median": float(np.median(amt[y])), "legit_tc_amount_median": float(np.median(amt[legit_tc])),
+        "fraud_amount_max": float(amt[y].max()), "fraud_amount_eq_10M": int((amt[y] == 1e7).sum()),
+        "amount_eq_oldbalance": {"fraud": share(amt == ob_o, y), "legit_tc": share(amt == ob_o, legit_tc)},
         "origin_emptied": {"fraud": share((nb_o == 0) & (ob_o > 0), y),
                            "legit_tc": share((nb_o == 0) & (ob_o > 0), legit_tc)},
         "origin_balance_zero_before": {"fraud": share(ob_o == 0, y), "legit_tc": share(ob_o == 0, legit_tc)},
@@ -99,14 +157,14 @@ def signature(df: pd.DataFrame) -> dict:
         "dest_balances_both_zero": {"fraud": share((ob_d == 0) & (nb_d == 0), y),
                                     "legit_tc": share((ob_d == 0) & (nb_d == 0), legit_tc)},
         "dest_balance_unchanged": {"fraud": share(ob_d == nb_d, y), "legit_tc": share(ob_d == nb_d, legit_tc)},
-        "fraud_to_top60_destinations": float(fraud_dst.iloc[:60].sum() / max(y.sum(), 1)),
-        "fraud_destinations_receiving_2plus_frauds": float((fraud_dst >= 2).sum() / max(len(fraud_dst), 1)),
-        "origins_seen_more_than_once": float((src_counts > 1).mean()),
+        "fraud_to_top60_destinations": float(fraud_dst[:60].sum() / max(y.sum(), 1)),
+        "fraud_destinations_receiving_2plus_frauds": float((fraud_dst >= 2).mean()) if len(fraud_dst) else 0.0,
+        "origins_seen_more_than_once": float((origin_counts[origin_counts > 0] > 1).mean()),
         "steps": int(len(np.unique(step))), "step_max": int(step.max()),
-        "fraud_share_in_later_half_of_step_range": float((step[y] > half).mean()),
-        "rows_share_in_later_half_of_step_range": float((step > half).mean()),
-        "fraud_per_step_cv": float(per_step_f[per_step_all > 0].std() / max(per_step_f[per_step_all > 0].mean(),
-                                                                            1e-9)),
+        "fraud_share_in_later_half_of_step_range": float((step[y] > mid).mean()),
+        "rows_share_in_later_half_of_step_range": float((step > mid).mean()),
+        "fraud_per_step_cv": float(per_step_f[per_step_all > 0].std() /
+                                   max(per_step_f[per_step_all > 0].mean(), 1e-9)),
     }
 
 
@@ -149,10 +207,10 @@ def ap_ci(y, scores, n_boot, seed=0) -> list[float]:
 
 
 # ------------------------------------------------------------------------------------------------ data preparation
-def prepare(df: pd.DataFrame, subsample: bool) -> dict:
-    """Temporal split of the TRANSFER / CASH_OUT rows, feature matrices for the rows used, labels and partitions."""
-    tc = np.flatnonzero(df["raw__type"].isin(TC).to_numpy())
-    sub = df.iloc[tc][["row_id", "event_time", "label"]].reset_index(drop=True)
+def prepare(a: dict, subsample: bool) -> dict:
+    """Temporal split of the TRANSFER / CASH_OUT rows; the compact inputs of the native features for the rows used."""
+    tc = np.flatnonzero(np.isin(a["type"], TC_CODES))
+    sub = pd.DataFrame({"row_id": tc, "event_time": a["step"][tc] * 3600.0, "label": a["label"][tc].astype(int)})
     parts = splits.make_split(sub, splits.SplitSpec("temporal", "temporal"))
     splits.assert_disjoint(parts)
     desc = splits.describe(sub, parts)
@@ -164,15 +222,15 @@ def prepare(df: pd.DataFrame, subsample: bool) -> dict:
         parts["train"] = np.sort(np.concatenate([tr[y_sub[tr] == 1],
                                                  rng.choice(legit, int(SUBSAMPLE_LEGIT * len(legit)), replace=False)]))
     used = np.sort(np.concatenate(list(parts.values())))
-    pos = {p: np.searchsorted(used, idx) for p, idx in parts.items()}  # positions inside the matrix
-    c = pf.compact(df, tc[used])
-    return {"c": c, "pos": pos, "describe": desc, "rows_tc": int(len(tc)), "train_rows_used": int(len(parts["train"])),
-            "train_frauds": int(y_sub[parts["train"]].sum())}
-
-
-def matrices(prep: dict) -> tuple[pd.DataFrame, np.ndarray]:
-    X = pf.native_from_compact(prep["c"])
-    return X, prep["c"]["label"].astype(int)
+    keep = tc[used]
+    c = {"keep": keep, "step": a["step"], "amount": a["amount"], "dest_codes": a["dest"], "orig_codes": a["orig"],
+         "type_code": a["type"][keep], "dest_is_merchant": a["merchant"][keep].astype(np.float64),
+         "label": a["label"][keep]}
+    for b in BALANCES:
+        c[b] = a[b][keep]
+    return {"c": c, "pos": {p: np.searchsorted(used, idx) for p, idx in parts.items()}, "describe": desc,
+            "rows_tc": int(len(tc)), "train_rows_used": int(len(parts["train"])),
+            "train_frauds": int(y_sub[parts["train"]].sum()), "keep": keep}
 
 
 def partitions(X: pd.DataFrame, y: np.ndarray, pos: dict, cols: list[str]) -> dict:
@@ -195,29 +253,27 @@ def main(argv=None):
            "data": "both SYNTHETIC: synthetic_paysim (this project's generator) and paysim_mirror (PaySim, Kaggle)"}
 
     syn = loaders.load("synthetic_paysim")
-    res["signature"] = {"synthetic_paysim": signature(syn)}
-    sp = prepare(syn, subsample=False)
-    del syn
-    pay = loaders.load("paysim_mirror")
-    t_all = pay["event_time"].to_numpy()
-    cut = float(np.quantile(t_all, RESERVE_FROM))
-    research = t_all < cut  # rows at the cut step belong to the reserved part
-    res["reserved_holdout"] = {"rule": f"event_time >= quantile {RESERVE_FROM} of event_time (all PaySim rows)",
-                               "from_step": int(cut // 3600), "rows": int((~research).sum()),
-                               "frauds": int(pay["label"].to_numpy()[~research].sum()),
-                               "used_rows": int(research.sum())}
-    assert pay["event_time"].is_monotonic_increasing  # the canonical frame is time-ordered, so this is a prefix
-    pay = pay.iloc[:int(research.sum())]  # a view of the prefix, not a 600 MB copy
-    del t_all, research
+    sa = arrays_from_frame(syn)
+    res["signature"] = {"synthetic_paysim": signature(sa)}
+    sp = prepare(sa, subsample=False)
+    Xs = pf.native_from_compact(sp["c"])
+    ref, _ = features.native(syn, registry.get("paysim"))  # self-check: the array path is the benchmark's features
+    pd.testing.assert_frame_equal(Xs.reset_index(drop=True), ref.iloc[sp["keep"]].reset_index(drop=True))
+    res["self_check"] = "synthetic_paysim: array-path features equal benchmark.features.native exactly"
+    del syn, sa, ref
     gc.collect()
-    res["load"] = {"paysim_rows_used": int(len(pay)), "peak_rss_mb_after_load": round(rss_mb())}
-    res["signature"]["paysim"] = signature(pay)
+
+    spec = registry.get("paysim_mirror")
+    loaders.verify("paysim_mirror")  # checksum against the committed lock before reading
+    pa, holdout = arrays_from_paysim_zip(spec._file(spec.files[0]))
+    res["reserved_holdout"] = holdout
+    res["signature"]["paysim"] = signature(pa)
     print("signatures done", round(time.time() - t0), "s, peak RSS", round(rss_mb()), "MB", flush=True)
-    pp = prepare(pay, subsample=True)
-    del pay
+    pp = prepare(pa, subsample=True)
+    del pa
     gc.collect()
-    Xs, ys = matrices(sp)
-    Xp, yp = matrices(pp)
+    Xp = pf.native_from_compact(pp["c"])
+    ys, yp = sp["c"]["label"].astype(int), pp["c"]["label"].astype(int)
     del sp["c"], pp["c"]
     gc.collect()
     res["splits"] = {"synthetic_paysim": {"describe": sp["describe"], "rows_tc": sp["rows_tc"]},
@@ -242,16 +298,15 @@ def main(argv=None):
                 scores.setdefault((d, d, fs, "within"), []).append(own["_p"])
                 rows.append({"train": d, "eval": d, "features": fs, "mode": "within", "seed": seed,
                              **{k: v for k, v in own.items() if not k.startswith("_")}})
-            if fs != "native":
-                continue
-            for src, tgt in (("synthetic_paysim", "paysim"), ("paysim", "synthetic_paysim")):
-                m, own = models[src]
-                for mode, kw in (("zero-shot", {"threshold": own["_threshold"], "calibrator": own["_calibrator"]}),
-                                 ("target-adapted", {})):
-                    r = runner.adapt_and_score(m, *P[tgt]["val"], *P[tgt]["cal"], *P[tgt]["test"], cost, **kw)
-                    scores.setdefault((src, tgt, fs, mode), []).append(r["_p"])
-                    rows.append({"train": src, "eval": tgt, "features": fs, "mode": mode, "seed": seed,
-                                 **{k: v for k, v in r.items() if not k.startswith("_")}})
+            if fs == "native":
+                for src, tgt in (("synthetic_paysim", "paysim"), ("paysim", "synthetic_paysim")):
+                    m, own = models[src]
+                    for mode, kw in (("zero-shot", {"threshold": own["_threshold"],
+                                                    "calibrator": own["_calibrator"]}), ("target-adapted", {})):
+                        r = runner.adapt_and_score(m, *P[tgt]["val"], *P[tgt]["cal"], *P[tgt]["test"], cost, **kw)
+                        scores.setdefault((src, tgt, fs, mode), []).append(r["_p"])
+                        rows.append({"train": src, "eval": tgt, "features": fs, "mode": mode, "seed": seed,
+                                     **{k: v for k, v in r.items() if not k.startswith("_")}})
             print(f"{fs} seed {seed} done ({round(time.time() - t0)}s, peak RSS {round(rss_mb())} MB)", flush=True)
         del P
         gc.collect()
@@ -260,10 +315,9 @@ def main(argv=None):
     table.to_csv(OUT / "paysim_vs_generator_runs.csv", index=False)
     keys = ["pr_auc", "roc_auc", "precision", "recall", "f1", "threshold", "fp_per_1000", "brier_raw", "brier_cal",
             "prevalence", "n", "frauds"]
-    res["summary"] = (table.groupby(["train", "eval", "features", "mode"])[keys].agg(["mean", "std"])
-                      .round(6).reset_index().to_dict(orient="records"))
+    summary = table.groupby(["train", "eval", "features", "mode"])[keys].agg(["mean", "std"]).round(6).reset_index()
     res["summary"] = [{(k if isinstance(k, str) else "_".join(x for x in k if x)): v for k, v in r.items()}
-                      for r in res["summary"]]
+                      for r in summary.to_dict(orient="records")]
     yt = {d: data[d][1][data[d][2]["test"]] for d in data}
     ci = {}
     for d in data:

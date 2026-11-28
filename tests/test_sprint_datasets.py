@@ -267,17 +267,39 @@ def test_lean_paysim_features_equal_the_benchmark_native_features():
     assert set(mod.BALANCE_FEATURES) <= set(ref.columns)
 
 
-def test_fast_weighted_average_precision_equals_sklearn_with_ties_and_weights():
-    """The PaySim experiment's bootstrap computes PR-AUC from score groups; it must equal scikit-learn's
-    average_precision_score with sample weights, including tied scores."""
+def _experiment_module():
     import importlib.util
-
-    from sklearn.metrics import average_precision_score
 
     path = REPO / "scripts" / "sprint" / "a16-datasets" / "paysim_vs_generator.py"
     spec = importlib.util.spec_from_file_location("a16_paysim_vs_generator", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def test_paysim_experiment_reads_the_archive_exactly_like_the_loader(sandbox):
+    """The experiment reads PaySim straight from the archive to save memory; it must give the canonical loader's
+    values, and its reserved holdout must be a time suffix the arrays never include."""
+    mod = _experiment_module()
+    z = sandbox / "benchmarks" / "paysim_mirror" / "paysim.zip"
+    _zip(z, {"paysim.csv": _fake_paysim_csv(n=500), "__MACOSX/._paysim.csv": b"resource fork"})
+    full = mod.arrays_from_frame(loaders.load("paysim_mirror"))
+    whole, _ = mod.arrays_from_paysim_zip(z, reserve_from=1.0)
+    prefix, hold = mod.arrays_from_paysim_zip(z, reserve_from=0.8)
+    n = hold["used_rows"]
+    assert 0 < n < 500 and hold["rows"] == 500 - n and hold["total_rows"] == 500
+    for k in full:
+        np.testing.assert_array_equal(whole[k], full[k])
+        np.testing.assert_array_equal(prefix[k], full[k][:n])  # codes of a prefix equal the full-data codes
+    assert (full["step"][:n] < hold["from_step"]).all() and (full["step"][n:] >= hold["from_step"]).all()
+
+
+def test_fast_weighted_average_precision_equals_sklearn_with_ties_and_weights():
+    """The PaySim experiment's bootstrap computes PR-AUC from score groups; it must equal scikit-learn's
+    average_precision_score with sample weights, including tied scores."""
+    from sklearn.metrics import average_precision_score
+
+    mod = _experiment_module()
     rng = np.random.default_rng(3)
     y = (rng.random(3000) < 0.05).astype(float)
     score = np.round(rng.random(3000) + y * 0.3, 2)  # coarse rounding: many ties
