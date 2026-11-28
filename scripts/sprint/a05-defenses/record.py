@@ -99,6 +99,34 @@ def main():
             model="hist_gradient_boosting", defense="D1-D7, D9", metrics=m, ci=c,
             notes="Validation rows resampled and every operating point re-chosen per replicate; delta vs B."))
 
+    lr = RES / "loao_ranking.json"
+    if lr.exists():
+        rows = [r for r in json.loads(lr.read_text()) if r["model"] != "base"]
+        m = {f"s{r['seed']}.{r['model']}.{r['attack']}.d_ap": r["d_ap_vs_base"] for r in rows}
+        c = {f"s{r['seed']}.{r['model']}.{r['attack']}.d_ap": r["d_ap_ci"] for r in rows}
+        written.append(tracking.record(
+            "adversarial_training_leave_family_out", study=STUDY, dataset="synthetic_paysim", data_paths=DATA,
+            split="random 70/15/15", seeds=sorted({r["seed"] for r in rows}),
+            config={"models": ["hardened (all 5)", "without small_amounts", "without combined family"],
+                    "metric": "average precision, attacked test frauds vs legitimate test rows", "boot": 500},
+            model="hist_gradient_boosting", attack="all five", defense="D7 adversarial training", metrics=m, ci=c,
+            notes="Threshold-free leave-one-attack(-family)-out; delta = hardened minus undefended."))
+    p8 = {k: pooled(deltas, cond, s, ref) for k, (cond, s, ref) in {
+        "poisoning_damage_B": ("poisoned", B, "clean-trained B (reference)"),
+        "sanitiser_under_poison_B": ("poisoned", "B+D8: sanitised training", B),
+        "sanitiser_under_poison_deployed": ("poisoned", "DEPLOYED+D8", "DEPLOYED: D2+D3+D6"),
+        "sanitiser_without_poison_B": ("clean", "B+D8: sanitised training (no poison)", B),
+        "sanitiser_without_poison_deployed": ("clean", "DEPLOYED+D8 (no poison)", "DEPLOYED: D2+D3+D6")}.items()}
+    p8 = {k: v for k, v in p8.items() if v}
+    if p8:
+        written.append(tracking.record(
+            "poisoning_sanitiser_decision", study=STUDY, dataset="synthetic_paysim", data_paths=DATA,
+            split="random 70/15/15",
+            seeds=sorted(int(s) for s in outcomes[outcomes.condition == "poisoned"].seed.unique()),
+            config={**COSTS, "dose": 0.01, "poison": "poison.craft_poison (feature space, AUD-34)"},
+            model="hist_gradient_boosting", attack="label-flip poisoning", defense="D8 poison.sanitise",
+            metrics={k: v["delta"] for k, v in p8.items()}, ci={k: v["ci"] for k, v in p8.items()},
+            notes="Seed-averaged deltas over the seeds with poisoned/sanitised models; per seed in deltas.csv."))
     gates = {}
     for s in seeds:
         f = RES / "cache" / f"s{s}_gate.json"

@@ -194,12 +194,12 @@ def main():
                "B+D8: sanitised training (no poison)", "B+D9: segment caps", "DEPLOYED: D2+D3+D6",
                "DEPLOYED, OOD escalates allows only", "DEPLOYED+D7 (hardened, own calibration)",
                "DEPLOYED+D7 without small attacks", "DEPLOYED+D7 without family attacks", "DEPLOYED+D8 (no poison)",
-               "DEPLOYED via gate (D10)", "FULL"]
+               "DEPLOYED via gate (D10)", "FULL", "PROPOSAL: band chosen for total cost"]
     for cond in ("clean", "small_amounts", "combined", "partial_drain", "consistent_dest", "temporal",
                  "temporal_small_amounts", "temporal_combined"):
         print(f"## Outcomes: {cond}\n")
         print(outcome_table(out, deltas, cond, singles))
-    for fam in ("placebo", "increment", "deployed", "full-minus-one"):
+    for fam in ("placebo", "increment", "deployed", "full-minus-one", "proposal"):
         for cond in ("clean", "small_amounts", "combined", "temporal"):
             print(f"## {fam}: {cond}\n")
             print(comparison_table(deltas, cond, fam))
