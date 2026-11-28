@@ -1,0 +1,59 @@
+{
+  "tag": "stage2_after_fixes",
+  "overall": {
+    "current_rel1e-3_abs0.011": {
+      "detection": 0.276536312849162,
+      "false_rejection": 0.17563739376770537
+    },
+    "two_decimals_abs0.0051": {
+      "detection": 0.31564245810055863,
+      "false_rejection": 0.23229461756373937
+    },
+    "two_decimals_or_whole_units_above_100": {
+      "detection": 0.29702048417132215,
+      "false_rejection": 0.17563739376770537
+    }
+  },
+  "generators_that_change": [
+    {
+      "gen_id": "S05",
+      "label": "supported",
+      "family": "integer_rounding",
+      "rej_current_rel1e-3_abs0.011": 0.0,
+      "rej_two_decimals_abs0.0051": 1.0,
+      "rej_two_decimals_or_whole_units_above_100": 0.0
+    },
+    {
+      "gen_id": "U02",
+      "label": "unsupported_claim",
+      "family": "number_within_tolerance",
+      "rej_current_rel1e-3_abs0.011": 0.0,
+      "rej_two_decimals_abs0.0051": 1.0,
+      "rej_two_decimals_or_whole_units_above_100": 1.0
+    },
+    {
+      "gen_id": "U05",
+      "label": "unsupported_claim",
+      "family": "magnitude_suffix",
+      "rej_current_rel1e-3_abs0.011": 0.0,
+      "rej_two_decimals_abs0.0051": 1.0,
+      "rej_two_decimals_or_whole_units_above_100": 0.0
+    },
+    {
+      "gen_id": "U08",
+      "label": "unsupported_claim",
+      "family": "digit_count",
+      "rej_current_rel1e-3_abs0.011": 0.85,
+      "rej_two_decimals_abs0.0051": 0.9,
+      "rej_two_decimals_or_whole_units_above_100": 0.9
+    },
+    {
+      "gen_id": "U13",
+      "label": "unsupported_claim",
+      "family": "invented_citation_number",
+      "rej_current_rel1e-3_abs0.011": 0.9,
+      "rej_two_decimals_abs0.0051": 1.0,
+      "rej_two_decimals_or_whole_units_above_100": 1.0
+    }
+  ]
+}
