@@ -1,0 +1,66 @@
+{
+  "experiment_id": "a16-datasets.elliptic_dark_market_shift.20261128T102619.8ae3a0e364",
+  "study": "a16-datasets",
+  "name": "elliptic_dark_market_shift",
+  "timestamp": "2026-11-28T10:26:19+00:00",
+  "git": {
+    "commit": "5ff0acd0d96e6466961ef5c917bdc48a035f42f9",
+    "branch": "sprint/a16-datasets",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "elliptic (REAL, anonymized)",
+  "dataset_fingerprint": "55d51686098950abda2196663e6feedf5237b33e34a18a4c0dd3701bfac6d8ad",
+  "split": "temporal test window 35-49: steps 35-42 vs 43-49",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting (benchmarks/configs/benchmark.toml [model])",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "recall_pre": 0.8698030634573305,
+    "recall_post": 0.03353057199211045,
+    "pr_auc_pre": 0.9145383936320348,
+    "pr_auc_post": 0.04001636859484853,
+    "illicit_pre": 914,
+    "illicit_post": 169,
+    "expected_illicit_calibrated_post": 180.98259415999965
+  },
+  "ci": {
+    "recall_post_minus_pre": [
+      -0.8661628925189905,
+      -0.8039753296576844
+    ],
+    "pr_auc_post_minus_pre": [
+      -0.8886719735883724,
+      -0.8561297104879882
+    ],
+    "brier_cal_post_minus_pre": [
+      0.009492424033810473,
+      0.01849503364905075
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/elliptic_results.json",
+      "sha256": "a26698ac227e73c77c762f7f996609045cbb83bb13d7f461b95cc9aebae367a1"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/elliptic_per_step.csv",
+      "sha256": "bd05e7650dafb1590465411eccef6b25059318ae14ce69da9a30ce74b7676869"
+    }
+  ],
+  "notes": ""
+}

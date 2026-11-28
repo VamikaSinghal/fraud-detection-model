@@ -18,7 +18,7 @@ Every result in `REPORT.md`, `MODEL_CARD.md` and the trust-layer reports before 
 | Data-generating process | Legitimate rows: five types with fixed shares; log-normal amounts; 30% of origins start at a zero balance; balances updated consistently, except 25% of destination balances replaced by noise and 8% of TRANSFER and CASH_OUT origins drained. Fraud rows: TRANSFER or CASH_OUT; origin balance log-normal and never zero; 70% drain the account completely, 30% take 50-95%; 80% leave the destination balance unchanged; 70% go to a pool of 60 "mule" destination accounts. `step` is uniform over 1-743 for both classes. |
 | What it represents | The generator's own definition of fraud. A classifier that recovers that definition is measuring the generator. |
 | Temporal structure | None that matters: steps are drawn uniformly at random and independently for every row, so there is no seasonality, no trend, and no fraud campaign over time. A temporal split is technically possible but tests nothing about drift. |
-| Fraud patterns representative? | No evidence that they are. They copy the two PaySim artefacts the PaySim author warns about (balance arithmetic and destination balances), on purpose. |
+| Fraud patterns representative? | No evidence that they are. They copy the two PaySim artefacts the PaySim author warns about (balance arithmetic and destination balances), on purpose. Measured against PaySim itself (`docs/dataset_research.md`, section 7), the copy is loose. The mule pool is the generator's invention, the fraud-to-legitimate amount gap is 28x instead of 2.4x, and models do not transfer: one trained on the generator reaches PR-AUC 0.56 on PaySim, against 1.00 for one trained on PaySim. |
 | Features available in deployment? | Amount, type and time: yes. Account history: only with a feature store (audit AUD-25). Balances before and after: depends on the ledger; the PaySim author says they should not be used (section 2.1). |
 | License | Same as this repository. |
 
@@ -52,8 +52,11 @@ real fraud until another dataset reproduces it.
   - `isFlaggedFraud` is meant to flag transfers above 200,000. It is set on 16 rows, all of them frauds and TRANSFERs
     above 200,000, but 409,110 TRANSFERs exceed 200,000 (2,740 of them frauds): the rule is applied to 0.004% of the
     rows it describes.
-  - Origin accounts almost never repeat (measured share in `docs/dataset_research.md`), so there is effectively no
-    origin history; destinations do repeat.
+  - Origin accounts almost never repeat: 0.12% of the origin accounts in steps 1-354 appear more than once. There is
+    effectively no origin history.
+  - Fraud destinations do not repeat either: only 0.6% of the accounts that receive a fraud in steps 1-354 receive
+    a second one, and the 60 busiest take 2% of the frauds. This project's generator sends 70% of its frauds to a
+    pool of 60 mule accounts, a mechanism PaySim does not have (`docs/dataset_research.md`, section 7.1).
 - **License.** CC BY-SA 4.0 (Kaggle metadata). [EdgarLopezPhD/PaySim](https://github.com/EdgarLopezPhD/PaySim)
   (GPL-3.0) can regenerate data, but not byte-identical to the Kaggle file.
 - **Download.**

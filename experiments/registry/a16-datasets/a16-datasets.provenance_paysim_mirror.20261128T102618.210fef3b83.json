@@ -1,0 +1,50 @@
+{
+  "experiment_id": "a16-datasets.provenance_paysim_mirror.20261128T102618.210fef3b83",
+  "study": "a16-datasets",
+  "name": "provenance_paysim_mirror",
+  "timestamp": "2026-11-28T10:26:18+00:00",
+  "git": {
+    "commit": "5ff0acd0d96e6466961ef5c917bdc48a035f42f9",
+    "branch": "sprint/a16-datasets",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "paysim_mirror",
+  "dataset_fingerprint": "454fbcfe7a38307766fa1cb48bd2aac1fd82a2d1036b542caab3d66e34ab606b",
+  "split": null,
+  "seeds": [],
+  "config": {
+    "script": "scripts/sprint/a16-datasets/verify_provenance.py"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "member_bytes_total": 493534783,
+    "kaggle_total_bytes": 493534783,
+    "matches_kaggle_byte_count": true,
+    "all_members_identical_to_independent_copies": true,
+    "rows": 6362620,
+    "frauds": 8213,
+    "flagged": 16,
+    "steps": 743,
+    "step_min": 1,
+    "step_max": 743
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/provenance_checks.json",
+      "sha256": "3f2d3a65e53f07e4afa79799d8a9a5857a7ffea595b1fe3fc1bc18793f5ddd3c"
+    }
+  ],
+  "notes": "Copy verification: byte count vs Kaggle metadata, SHA-256 / blob SHA-1 vs independent Hugging Face uploads, counts vs the publisher's description."
+}
