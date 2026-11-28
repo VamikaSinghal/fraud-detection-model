@@ -156,6 +156,43 @@ def interval_chart(rows: list[dict], x_label: str, width: int = 660) -> str:
     return "".join(parts)
 
 
+def dumbbell_chart(rows: list[dict], name_a: str, name_b: str, x_label: str, width: int = 660) -> str:
+    """Two estimates per row (a in series slot 1, b in slot 2) joined by a neutral line, e.g. tuned vs default."""
+    rows = [r for r in rows if r.get("a") is not None and r.get("b") is not None]
+    if not rows:
+        return '<p class="missing">nothing to plot</p>'
+    longest = max(len(str(r["label"])) for r in rows)
+    lab_w, pad_r, row_h, top = min(max(120, int(longest * 6.6) + 16), 360), 24, 22, 10
+    vals = [v for r in rows for v in (r["a"], r["b"])]
+    lo, hi = min(vals), max(vals)
+    span = (hi - lo) or abs(hi) or 1.0
+    lo, hi = lo - 0.06 * span, hi + 0.06 * span
+    plot_w = width - lab_w - pad_r
+    height = top + row_h * len(rows) + 34
+
+    def x(v):
+        return lab_w + (v - lo) / (hi - lo) * plot_w
+
+    parts = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{_esc(x_label)}">']
+    for t in _ticks(lo, hi):
+        parts.append(f'<line class="gridline" x1="{x(t):.1f}" x2="{x(t):.1f}" y1="{top}" y2="{height - 30}"/>')
+        parts.append(f'<text x="{x(t):.1f}" y="{height - 16}" text-anchor="middle">{_esc(_fmt(t, 3))}</text>')
+    parts.append(f'<text x="{lab_w + plot_w / 2:.1f}" y="{height - 2}" text-anchor="middle">{_esc(x_label)}</text>')
+    for i, r in enumerate(rows):
+        y = top + row_h * i + row_h / 2
+        tip = f"{r['label']}: {name_a} {_fmt(r['a'])}, {name_b} {_fmt(r['b'])}, difference {_fmt(r['a'] - r['b'])}"
+        parts.append(f"<g><title>{_esc(tip)}</title>")
+        parts.append(f'<text class="label" x="{lab_w - 8}" y="{y + 4:.1f}" text-anchor="end">{_esc(r["label"])}</text>')
+        parts.append(f'<line x1="{x(r["b"]):.1f}" x2="{x(r["a"]):.1f}" y1="{y:.1f}" y2="{y:.1f}" '
+                     'stroke="var(--neutral)" stroke-width="2"/>')
+        parts.append(f'<circle class="dot" cx="{x(r["b"]):.1f}" cy="{y:.1f}" r="5" fill="var(--series-2)"/>')
+        parts.append(f'<circle class="dot" cx="{x(r["a"]):.1f}" cy="{y:.1f}" r="5" fill="var(--series-1)"/>')
+        parts.append(f'<rect x="{lab_w}" y="{y - row_h / 2:.1f}" width="{plot_w}" height="{row_h}" '
+                     'fill="transparent"/></g>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def line_chart(series: dict[str, list[tuple]], x_label: str, y_label: str, log_x: bool = False,
                width: int = 640, height: int = 260) -> str:
     """Lines with error bars. `series` maps a name to [(x, y, lo, hi)]; lo/hi may be None. One y-axis only."""
@@ -271,7 +308,32 @@ def section_headline(root: Path) -> str:
         out.append('<div class="pair"><div>' + interval_chart(seed_rows, "test PR-AUC (no interval: one run per seed)")
                    + "</div><div>" + table(["seed", "test PR-AUC"], [[r["label"], r["value"]] for r in seed_rows],
                                            numeric={1}) + "</div></div>")
+    out.append(section_seed_tuning(root))
     return "".join(out)
+
+
+def section_seed_tuning(root: Path) -> str:
+    """Tuned vs default configuration over many training seeds (experiments/results/orchestrator/seed_optimism.csv)."""
+    df = _csv(root / "experiments" / "results" / "orchestrator" / "seed_optimism.csv")
+    if df is None:
+        return '<p class="missing">seed-conditioned tuning experiment not run</p>'
+    wide = df.pivot(index="seed", columns="config", values="test_pr_auc").sort_values("tuned", ascending=False)
+    rows = [{"label": f"seed {seed}" + (" (reported)" if seed == config.SEED else ""), "a": float(r["tuned"]),
+             "b": float(r["default"])} for seed, r in wide.iterrows()]
+    others = wide.drop(index=config.SEED, errors="ignore")
+    gain = others["tuned"] - others["default"]
+    note = (f'<p class="note">{len(wide)} training seeds on the same data and test split. Tuned configuration: mean '
+            f'{others["tuned"].mean():.4f}, sd {others["tuned"].std(ddof=1):.4f} over the {len(others)} seeds other '
+            f"than the reported one; the reported seed ranks "
+            f'{int((wide["tuned"] > wide.loc[config.SEED, "tuned"]).sum()) + 1} of {len(wide)}. Tuning gain over '
+            f"the default configuration, paired by seed: mean {gain.mean():+.4f}, positive on {int((gain > 0).sum())} "
+            f"of {len(gain)} seeds.</p>") if config.SEED in wide.index else ""
+    chart = dumbbell_chart(rows, "tuned", "default", "test PR-AUC (one run per seed)")
+    return ("<h3>Tuned vs default configuration across training seeds</h3>" + legend([("tuned", 1), ("default", 2)])
+            + note + '<div class="pair"><div>' + chart + "</div><div>"
+            + table(["seed", "tuned", "default", "gain"], [[s, r["tuned"], r["default"], r["tuned"] - r["default"]]
+                                                          for s, r in wide.iterrows()], numeric={1, 2, 3})
+            + "</div></div>")
 
 
 def _csv(p: Path) -> pd.DataFrame | None:
