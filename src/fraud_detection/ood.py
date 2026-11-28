@@ -143,6 +143,20 @@ def shift_verdicts(rates: dict[str, dict], factor: float = 5.0) -> tuple[list[st
     return caught, missed
 
 
+def describe_shifts(rates: dict[str, dict]) -> tuple[list[str], list[str], list[str]]:
+    """(caught, missed, evasion notes): the one rule every generated document uses to say what the detector catches.
+
+    `rates` maps group -> {"flag_rate": ...} as stored in models/ood.json. Evasion attacks built from the test frauds
+    are never listed as caught unless they are flagged more often than the same frauds before the attack; they get a
+    note instead, so a document cannot credit the detector with catching an attack that lowers its flag count."""
+    caught, missed = shift_verdicts(rates)
+    evasions = [g for g in missed if g in FRAUD_DERIVED and "test fraud" in rates]
+    notes = [f"attacked frauds ({g}) are flagged {rates[g]['flag_rate']:.1%} of the time against "
+             f"{rates['test fraud']['flag_rate']:.1%} for the same frauds unattacked, so it does not catch that evasion"
+             for g in evasions]
+    return caught, [g for g in missed if g not in evasions], notes
+
+
 def flag_rates(bundle: dict, groups: dict[str, pd.DataFrame]) -> pd.DataFrame:
     rows = []
     for name, df in groups.items():

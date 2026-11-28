@@ -48,7 +48,7 @@ Assets: the customers' money and access to it; the customers' transaction data; 
 
 - **Capability assumed.** None; time, a product change, a new fraud ring.
 - **Attack surface.** Any input the training data did not cover; any day without labels.
-- **Measured.** OOD detector flags 0.88% of test traffic; catches currency_x100, combined_attack. Replay: a population shift is caught by the monitor on day 0; an evasion shift is seen only by ood_rate, review, backlog grows.
+- **Measured.** OOD detector flags 0.88% of test traffic; catches currency_x100; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion. Replay: a population shift is caught by the monitor on day 0; an evasion shift is seen only by ood_rate, review, backlog grows.
 - **Mitigations in place.** OOD detector forces review on novel inputs; label-free monitor on scores, features and alert rate. Time-based evaluation; windowed history features; `/monitor` on the request log.
 - **Residual risk.** Label-free monitoring does not see adaptive evasion. Label latency is the real time-to-detect.
 

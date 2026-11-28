@@ -145,11 +145,11 @@ def _llm(ev) -> dict:
 def _novelty(ood, rep) -> dict:
     m = []
     if ood:
-        rates = {r["group"]: r for r in ood["rates"]}
-        base = max(rates["test legit"]["flag_rate"], 1e-4)
-        caught = [g for g, r in rates.items() if g not in ("test legit", "test fraud") and r["flag_rate"] >= 5 * base]
+        from fraud_detection.ood import describe_shifts
+
+        caught, _, notes = describe_shifts({r["group"]: r for r in ood["rates"]})
         m.append(f"OOD detector flags {ood['test_flag_rate']:.2%} of test traffic; catches "
-                 f"{', '.join(caught) or 'nothing'}.")
+                 f"{', '.join(caught) or 'nothing'}" + "".join(f"; {n}" for n in notes) + ".")
     if rep:
         ev_l = rep["lags"].get("evasion", {})
         pop = rep["lags"].get("population", {})

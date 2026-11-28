@@ -130,12 +130,12 @@ def executive_summary() -> list[str]:
                    f"frauds than on legitimate traffic (PR-AUC {unc['ensemble_pr_auc']:.3f} as an ensemble).")
     ood = art("ood.json")
     if ood:
-        rates = {r["group"]: r for r in ood["rates"]}
-        caught = [g for g, r in rates.items() if g not in ("test legit", "test fraud")
-                  and r["flag_rate"] >= 5 * max(rates["test legit"]["flag_rate"], 1e-4)]
-        missed = [g for g in rates if g not in caught and g not in ("test legit", "test fraud")]
+        from fraud_detection.ood import describe_shifts
+
+        caught, missed, notes = describe_shifts({r["group"]: r for r in ood["rates"]})
         out.append(f"**Novelty.** The OOD detector flags {ood['test_flag_rate']:.2%} of test traffic for review; "
-                   f"it catches {', '.join(caught) or 'no shift'} and misses {', '.join(missed) or 'nothing'}.")
+                   f"it catches {', '.join(caught) or 'no shift'} and misses {', '.join(missed) or 'nothing'}"
+                   + "".join(f"; {n}" for n in notes) + ".")
     cal = art("calibration.json")
     if cal:
         out.append(f"**Calibration.** ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f}; a review band of "
