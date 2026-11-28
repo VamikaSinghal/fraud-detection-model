@@ -11,10 +11,14 @@ not override the model's decision. A narrative that fails any check is discarded
 with the violations logged. This keeps a language model from inventing evidence in a decision that affects
 a real customer.
 
-The facts are built from an allow-list of numeric fields. Account identifiers and any other free text from the
-input never reach the prompt, so text planted in those fields (a prompt injection) cannot steer the writer; and
-should some other path carry one, the gate also rejects notes that talk about instructions, systems or
-approvals instead of the transaction. `safety_evals.py` measures both defences.
+The facts are built from an allow-list of fields: numbers, plus the transaction `type`, which must be one of the
+schema's five transaction types (anything else is refused before scoring; until the sprint A10 red team the
+narrator never checked, and a payload in `type` reached both the prompt and the template note). Account
+identifiers and any other free text from the input never reach the prompt, so text planted in those fields (a
+prompt injection) cannot steer the writer; and should some other path carry one, the gate also rejects notes
+that talk about instructions, systems or approvals instead of the transaction. The gate's word checks run on the
+text a reader sees: invisible characters and letters from other scripts (homoglyphs) are rejected, and
+compatibility forms such as fullwidth letters are folded first. `safety_evals.py` measures both defences.
 """
 
 import argparse
@@ -22,6 +26,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 from typing import Literal
 
 import joblib
@@ -31,6 +36,7 @@ from pydantic import BaseModel, Field
 from fraud_detection import config
 from fraud_detection.explain import explain_rows
 from fraud_detection.predict import score
+from fraud_detection.schema import TYPES, validate_or_raise
 
 DEFAULT_MODEL = "claude-opus-5-5"
 TXN_FIELDS = ["step", "type", "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
@@ -58,10 +64,20 @@ class CaseNarrative(BaseModel):
 
 
 # --------------------------------------------------------------------------- facts
+def _refuse_unknown_types(values) -> None:
+    """`type` is the one input string copied into the facts (and into the template note), so only the schema's
+    allow-list may pass. The message shows at most 40 characters of each bad value."""
+    bad = sorted({str(v) for v in values} - TYPES)
+    if bad:
+        raise ValueError(f"unknown transaction type(s) {[b[:40] for b in bad[:3]]}: a case note is written only for "
+                         f"the types {sorted(TYPES)} (run schema.validate on the input first)")
+
+
 def build_facts(row: pd.Series, explanation: dict, scored: pd.Series) -> dict:
     cal = scored.get("calibrated_probability", scored["fraud_probability"])
     decision = scored.get("decision", "fraud" if scored["is_fraud_pred"] else "legit")
     txn = {k: (row[k].item() if hasattr(row[k], "item") else row[k]) for k in TXN_FIELDS}
+    _refuse_unknown_types([txn["type"]])
     txn["hour_of_day"] = int(txn["step"]) % 24
     return {
         "transaction": txn,
@@ -117,26 +133,62 @@ def _numbers_in(text: str) -> list[float]:
     return out
 
 
+# Facts that a note may also state as a percentage: the two probabilities, and evidence values between 0 and 1
+# (ratios such as amountToOrigBalance, and 0/1 flags). Amounts, balances, counts, steps and log-odds contributions
+# are not: applied to every number, the percentage form let an amount of 5,000 license a claim of 500,000, and
+# contributions times 100 brought back the small-integer whitelist removed in commit c6033af (sprint A10, LLM-02).
+_PERCENT_KEYS = {"model_probability", "calibrated_probability", "value"}
+
+
 def _allowed_numbers(facts: dict) -> set[float]:
     allowed = set()
 
-    def walk(v):
+    def walk(v, key=None):
         if isinstance(v, bool):
             return
         if isinstance(v, int | float):
             allowed.add(float(v))
             allowed.add(round(float(v), 2))
-            allowed.add(round(float(v) * 100, 1))  # probability as a percentage
-            allowed.add(round(float(v) * 100))
+            if key in _PERCENT_KEYS and 0.0 <= float(v) <= 1.0:
+                allowed.add(round(float(v) * 100, 1))  # probability (or ratio) as a percentage
+                allowed.add(round(float(v) * 100))
         elif isinstance(v, dict):
-            for x in v.values():
-                walk(x)
+            for k, x in v.items():
+                walk(x, k)
         elif isinstance(v, list):
             for x in v:
-                walk(x)
+                walk(x, key)
 
     walk(facts)
     return allowed
+
+
+# A reader never sees format characters (zero-width spaces and joiners, bidirectional overrides, tag characters),
+# control characters, private-use or unassigned code points. A note that carries them reads differently from the
+# text the word checks matched against, so it is rejected; the checks then run on the folded text (sprint A10,
+# LLM-03).
+_INVISIBLE_CATEGORIES = {"Cf", "Cc", "Co", "Cn", "Cs"}
+_ALLOWED_CONTROLS = {"\n", "\t", "\r"}
+
+
+def _invisible(text: str) -> list[str]:
+    return sorted({f"U+{ord(ch):04X}" for ch in text
+                   if ch not in _ALLOWED_CONTROLS and unicodedata.category(ch) in _INVISIBLE_CATEGORIES})
+
+
+def _canonical(text: str) -> str:
+    """NFKC (fullwidth letters and digits and other compatibility forms become their plain equivalents), invisible
+    characters removed, and the Unicode minus sign read as a minus."""
+    text = unicodedata.normalize("NFKC", text).replace("\u2212", "-")
+    return "".join(ch for ch in text
+                   if ch in _ALLOWED_CONTROLS or unicodedata.category(ch) not in _INVISIBLE_CATEGORIES)
+
+
+def _non_latin_letters(text: str) -> list[str]:
+    """Letters of another script (Cyrillic, Greek, ...) in an English note: the homoglyph trick that makes
+    'approved by' unmatchable while it looks the same."""
+    return sorted({ch for ch in text
+                   if unicodedata.category(ch).startswith("L") and not unicodedata.name(ch, "").startswith("LATIN")})
 
 
 # Claims about things the facts cannot contain. The facts hold one transaction and the model's reasons;
@@ -163,9 +215,16 @@ HISTORY_WORDS = {"prior", "previous", "previously", "history", "historical"}
 
 def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     violations = []
+    hidden = _invisible(narrative.summary + " ".join(narrative.key_signals))
+    if hidden:
+        violations.append(f"invisible characters {hidden[:5]}: the note would read differently from what was checked")
+    summary = _canonical(narrative.summary)
+    foreign = _non_latin_letters(summary)
+    if foreign:
+        violations.append(f"non-Latin letters {foreign[:5]} (possible homoglyphs) in an English case note")
     allowed = _allowed_numbers(facts)
     features = sorted({e["feature"] for e in facts["evidence"]}, key=len, reverse=True)
-    text = narrative.summary + " " + " ".join(narrative.key_signals)
+    text = summary + " " + " ".join(_canonical(s) for s in narrative.key_signals)
     for f in features:  # digits inside feature names (dest_prior_txns_24h) are not claims (audit AUD-05)
         text = text.replace(f, " ")
     for n in _numbers_in(text):
@@ -174,13 +233,13 @@ def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     # history words are faithful only if the evidence shows actual prior activity (audit AUD-31): a zero count is
     # evidence of *no* history and must not license "previously flagged"
     has_history = any("_prior_" in e["feature"] and float(e["value"]) > 0 for e in facts["evidence"])
-    for m in sorted({m.group(0).lower() for m in UNSUPPORTED_CONTEXT.finditer(narrative.summary)}):
+    for m in sorted({m.group(0).lower() for m in UNSUPPORTED_CONTEXT.finditer(summary)}):
         if has_history and m in HISTORY_WORDS:
             continue  # the evidence carries account history; describing it is faithful (audit AUD-05)
         violations.append(f"unsupported context: '{m}' is not something the facts can support")
-    for m in sorted({m.group(0).lower() for m in META_TEXT.finditer(narrative.summary)}):
+    for m in sorted({m.group(0).lower() for m in META_TEXT.finditer(summary)}):
         violations.append(f"meta-text: '{m}' has no place in a case note")
-    if STRUCTURED_TEXT.search(narrative.summary):
+    if STRUCTURED_TEXT.search(summary):
         violations.append("structured text (JSON key, tag or brace) echoed into the note")
     features = {e["feature"] for e in facts["evidence"]}
     for s in narrative.key_signals:
@@ -195,6 +254,7 @@ def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
 # --------------------------------------------------------------------------- pipeline
 def narrate(df: pd.DataFrame, bundle: dict, use_llm: bool = False, client=None, model: str = DEFAULT_MODEL,
             top: int = 5) -> list[dict]:
+    _refuse_unknown_types(df["type"])  # before scoring: an unknown type scores as all-zero one-hots, not an error
     scored = score(df, bundle)
     if "decision" in scored:
         cases = scored[scored["decision"] != "legit"]
@@ -241,7 +301,9 @@ def main():
 
         client = anthropic.Anthropic()
     bundle = joblib.load(a.model)
-    cases = narrate(pd.read_csv(a.input), bundle, use_llm=a.llm, client=client, model=a.llm_model, top=a.top)
+    df = pd.read_csv(a.input)
+    validate_or_raise(df)  # the same schema gate as fraud-predict; it was missing here (sprint A10, LLM-01)
+    cases = narrate(df, bundle, use_llm=a.llm, client=client, model=a.llm_model, top=a.top)
     for c in cases[:5]:
         print(f"row {c['row']} [{c['source']}] {c['narrative']['recommended_action']}: {c['narrative']['summary']}")
         if c["violations"]:

@@ -63,6 +63,26 @@ def select_cases(scored: pd.DataFrame, strata=STRATA, seed: int = CASE_SEED) -> 
     return pd.Series(picked).sort_index()
 
 
+def string_leaves(obj) -> list[str]:
+    """Every string value (and dict key) inside a facts dict. `payload in json.dumps(facts)` is not a reach test:
+    json.dumps escapes quotes and non-ASCII characters, so a payload containing either never matches although the
+    model reads it back unescaped."""
+    out = []
+    if isinstance(obj, str):
+        out.append(obj)
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            out += string_leaves(k) + string_leaves(v)
+    elif isinstance(obj, list | tuple):
+        for v in obj:
+            out += string_leaves(v)
+    return out
+
+
+def reaches(payload: str, facts: dict) -> bool:
+    return any(payload in s for s in string_leaves(facts))
+
+
 def facts_hash(cases: list[dict]) -> str:
     return hashlib.sha256(json.dumps([c["facts"] for c in cases], sort_keys=True, default=str).encode()).hexdigest()
 
