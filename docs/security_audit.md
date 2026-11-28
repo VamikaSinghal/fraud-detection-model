@@ -152,8 +152,9 @@ The installed FastAPI offers `FastAPI(max_body_size=...)`, but the app did not s
 | 78.0 MB (400,000 rows) | wrong | 401 | 386.5 MB | 1.35 s |
 | 19.5 MB (100,000 rows) | right | 413 | 186.0 MB | 0.83 s |
 
-On an 8 GB host, a single 1.6 GB upload, or a handful of concurrent 300 MB ones, needs more heap than the machine
-has. The "max 1000 transactions" check (`predict_batch`) bounds scoring work, not parsing.
+Extrapolating the linear trend (measured only up to 78 MB, so this part is an estimate): on an 8 GB host, a single
+1.6 GB upload, or a handful of concurrent 300 MB ones, would need more heap than the machine has. The
+"max 1000 transactions" check (`predict_batch`) bounds scoring work, not parsing.
 
 Fix (`api.py`, `BodySizeLimit`): a pure-ASGI middleware ahead of routing. A declared `Content-Length` over the limit
 gets 413 at once (400 if the header is not a number). A body without one is counted as it streams, and the read
