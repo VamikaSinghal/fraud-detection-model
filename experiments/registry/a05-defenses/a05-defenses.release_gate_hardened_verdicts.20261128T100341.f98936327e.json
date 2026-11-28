@@ -1,0 +1,54 @@
+{
+  "experiment_id": "a05-defenses.release_gate_hardened_verdicts.20261128T100341.f98936327e",
+  "study": "a05-defenses",
+  "name": "release_gate_hardened_verdicts",
+  "timestamp": "2026-11-28T10:03:41+00:00",
+  "git": {
+    "commit": "24c74d5bacffbe4c0ec1136463b84c53a4484849",
+    "branch": "sprint/a05-defenses",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    42
+  ],
+  "config": {
+    "champion": "base",
+    "challenger": "hardened (all attacks)"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": "D10 release gate",
+  "metrics": {
+    "verdicts": {
+      "s0.test": "hold",
+      "s0.val": "hold",
+      "s1.test": "hold",
+      "s1.val": "hold",
+      "s2.test": "hold",
+      "s2.val": "hold",
+      "s3.test": "hold",
+      "s3.val": "hold",
+      "s42.test": "hold",
+      "s42.val": "hold"
+    }
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "release.measure/checks/decide on test (as coded) and on validation (AUD-33 proposal)."
+}

@@ -1,0 +1,161 @@
+{
+  "experiment_id": "a05-defenses.router_signal_given_score.20261128T100341.77198fd73f",
+  "study": "a05-defenses",
+  "name": "router_signal_given_score",
+  "timestamp": "2026-11-28T10:03:41+00:00",
+  "git": {
+    "commit": "24c74d5bacffbe4c0ec1136463b84c53a4484849",
+    "branch": "sprint/a05-defenses",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15",
+  "seeds": [
+    0,
+    1,
+    42
+  ],
+  "config": {
+    "strata": 5,
+    "boot": 1000
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "combined, small_amounts",
+  "defense": "D5 ensemble std, D6 OOD score",
+  "metrics": {
+    "s42.ood_score.d_logloss": 2.2280660773534586e-05,
+    "s42.ood_score.matched_auc_clean_fraud": 0.5670576600776439,
+    "s42.ood_score.matched_auc_combined": 0.7373509097416097,
+    "s42.ood_score.matched_auc_small_amounts": 0.6401456267455429,
+    "s42.log_ensemble_std.d_logloss": -8.594303706337234e-05,
+    "s42.log_ensemble_std.matched_auc_clean_fraud": 0.5508844282568055,
+    "s42.log_ensemble_std.matched_auc_combined": 0.4716247478743571,
+    "s42.log_ensemble_std.matched_auc_small_amounts": 0.4473935643867667,
+    "s0.ood_score.d_logloss": -1.771852018860433e-05,
+    "s0.ood_score.matched_auc_clean_fraud": 0.6572721674419985,
+    "s0.ood_score.matched_auc_combined": 0.787157861254964,
+    "s0.ood_score.matched_auc_small_amounts": 0.6301839220004173,
+    "s0.log_ensemble_std.d_logloss": -0.00010652503213444864,
+    "s0.log_ensemble_std.matched_auc_clean_fraud": 0.5501770182418305,
+    "s0.log_ensemble_std.matched_auc_combined": 0.6230644416534592,
+    "s0.log_ensemble_std.matched_auc_small_amounts": 0.4650625293655103,
+    "s1.ood_score.d_logloss": -4.372888700572759e-05,
+    "s1.ood_score.matched_auc_clean_fraud": 0.6881098192389805,
+    "s1.ood_score.matched_auc_combined": 0.7251175389662822,
+    "s1.ood_score.matched_auc_small_amounts": 0.6412005667318649,
+    "s1.log_ensemble_std.d_logloss": -1.4202682141724885e-05,
+    "s1.log_ensemble_std.matched_auc_clean_fraud": 0.5404250516307977,
+    "s1.log_ensemble_std.matched_auc_combined": 0.4967917840026438,
+    "s1.log_ensemble_std.matched_auc_small_amounts": 0.3935383061333329
+  },
+  "ci": {
+    "s42.ood_score.d_logloss": [
+      -9.66808754562056e-05,
+      0.0001432719258917301
+    ],
+    "s42.ood_score.matched_auc_clean_fraud": [
+      0.3860561581673917,
+      0.8570983096594766
+    ],
+    "s42.ood_score.matched_auc_combined": [
+      0.6176708820832844,
+      0.8335275585408868
+    ],
+    "s42.ood_score.matched_auc_small_amounts": [
+      0.5554944038803575,
+      0.7230086590606905
+    ],
+    "s42.log_ensemble_std.d_logloss": [
+      -0.00020597178031136085,
+      2.672485926465284e-05
+    ],
+    "s42.log_ensemble_std.matched_auc_clean_fraud": [
+      0.4394996314133698,
+      0.9915014874390291
+    ],
+    "s42.log_ensemble_std.matched_auc_combined": [
+      0.398694608654041,
+      0.5940365143328593
+    ],
+    "s42.log_ensemble_std.matched_auc_small_amounts": [
+      0.36243577012248124,
+      0.5621826832335177
+    ],
+    "s0.ood_score.d_logloss": [
+      -0.0001233162214926084,
+      8.344399146516509e-05
+    ],
+    "s0.ood_score.matched_auc_clean_fraud": [
+      0.45471391573701964,
+      0.8617356825714635
+    ],
+    "s0.ood_score.matched_auc_combined": [
+      0.6598034504138481,
+      0.8701359583002266
+    ],
+    "s0.ood_score.matched_auc_small_amounts": [
+      0.5315982506198836,
+      0.7168903734310327
+    ],
+    "s0.log_ensemble_std.d_logloss": [
+      -0.00026820020919093927,
+      6.40530655979903e-05
+    ],
+    "s0.log_ensemble_std.matched_auc_clean_fraud": [
+      0.39317564753933737,
+      0.9919342927517352
+    ],
+    "s0.log_ensemble_std.matched_auc_combined": [
+      0.49262492467312574,
+      0.7261861983839796
+    ],
+    "s0.log_ensemble_std.matched_auc_small_amounts": [
+      0.36426641305495755,
+      0.5662471658602674
+    ],
+    "s1.ood_score.d_logloss": [
+      -0.0001519218230850048,
+      6.831252447064052e-05
+    ],
+    "s1.ood_score.matched_auc_clean_fraud": [
+      0.45923702227531393,
+      0.8329584048070313
+    ],
+    "s1.ood_score.matched_auc_combined": [
+      0.6244885111009932,
+      0.826259869256907
+    ],
+    "s1.ood_score.matched_auc_small_amounts": [
+      0.5364672290398271,
+      0.7277048778981918
+    ],
+    "s1.log_ensemble_std.d_logloss": [
+      -0.00016592022430975088,
+      0.0001493055692015788
+    ],
+    "s1.log_ensemble_std.matched_auc_clean_fraud": [
+      0.4069116172358941,
+      0.9828864147122958
+    ],
+    "s1.log_ensemble_std.matched_auc_combined": [
+      0.3881807389945296,
+      0.6015746152479222
+    ],
+    "s1.log_ensemble_std.matched_auc_small_amounts": [
+      0.30934486446696086,
+      0.5459750034737085
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "AUD-11 control: information in the router signal beyond the classifier score."
+}

@@ -1,0 +1,1732 @@
+[
+ {
+  "seed": 42,
+  "condition": "clean",
+  "t1": 0.6053428547829771,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.1513,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.6053428547829771,
+   "CASH_OUT": 0.8887308435555308,
+   "DEBIT": 0.6053428547829771,
+   "PAYMENT": 0.6053428547829771,
+   "TRANSFER": 0.9926941433693361
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.16253305824748018,
+   0.6053428547829771,
+   0.9990329424064409
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.5
+  ],
+  "val_review": {
+   "D4": 287,
+   "D5": 121,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.013044444444444444,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.677554671317773,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "clean",
+  "t1": 0.630815385892229,
+  "band": [
+   0.0909,
+   0.9
+  ],
+  "band_raw": [
+   0.3154,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.630815385892229,
+   "CASH_OUT": 0.97021132793464,
+   "DEBIT": 0.630815385892229,
+   "PAYMENT": 0.630815385892229,
+   "TRANSFER": 0.9916978452177225
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.630815385892229,
+   0.630815385892229,
+   0.9985975618362493
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 644,
+   "D5": 162,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.01131111111111111,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8748317857491216,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "clean",
+  "t1": 0.9392961001530807,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2348,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9392961001530807,
+   "CASH_OUT": 0.9879968832946194,
+   "DEBIT": 0.9392961001530807,
+   "PAYMENT": 0.9392961001530807,
+   "TRANSFER": 0.9977066497786321
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.30983888434876583,
+   0.9392961001530807,
+   0.9986901689250154
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.7273
+  ],
+  "val_review": {
+   "D4": 270,
+   "D5": 167,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.012222222222222223,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8348468656415289,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 2,
+  "condition": "clean",
+  "t1": 0.9736057341969732,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2434,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9736057341969732,
+   "CASH_OUT": 0.9943241089953821,
+   "DEBIT": 0.9736057341969732,
+   "PAYMENT": 0.9736057341969732,
+   "TRANSFER": 0.9952033413412661
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.1982608945641247,
+   0.9736057341969732,
+   0.9968340381180503
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.0909
+  ],
+  "val_review": {
+   "D4": 428,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.014355555555555555,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7742225029555858,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 3,
+  "condition": "clean",
+  "t1": 0.9621587872974658,
+  "band": [
+   0.0455,
+   0.9
+  ],
+  "band_raw": [
+   0.4811,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9621587872974658,
+   "CASH_OUT": 0.9856405225990391,
+   "DEBIT": 0.9621587872974658,
+   "PAYMENT": 0.9621587872974658,
+   "TRANSFER": 0.9953246684106477
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 11,
+  "band_raw_equivalent": [
+   0.8806588653878907,
+   0.9621587872974658,
+   0.9972998346743598
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 579,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.011333333333333334,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.6796337229475439,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "small_amounts",
+  "t1": 0.6053428547829771,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.1513,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.6053428547829771,
+   "CASH_OUT": 0.8887308435555308,
+   "DEBIT": 0.6053428547829771,
+   "PAYMENT": 0.6053428547829771,
+   "TRANSFER": 0.9926941433693361
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.16253305824748018,
+   0.6053428547829771,
+   0.9990329424064409
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.5
+  ],
+  "val_review": {
+   "D4": 287,
+   "D5": 121,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.013044444444444444,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.677554671317773,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "small_amounts",
+  "t1": 0.630815385892229,
+  "band": [
+   0.0909,
+   0.9
+  ],
+  "band_raw": [
+   0.3154,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.630815385892229,
+   "CASH_OUT": 0.97021132793464,
+   "DEBIT": 0.630815385892229,
+   "PAYMENT": 0.630815385892229,
+   "TRANSFER": 0.9916978452177225
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.630815385892229,
+   0.630815385892229,
+   0.9985975618362493
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 644,
+   "D5": 162,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.01131111111111111,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8748317857491216,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "small_amounts",
+  "t1": 0.9392961001530807,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2348,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9392961001530807,
+   "CASH_OUT": 0.9879968832946194,
+   "DEBIT": 0.9392961001530807,
+   "PAYMENT": 0.9392961001530807,
+   "TRANSFER": 0.9977066497786321
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.30983888434876583,
+   0.9392961001530807,
+   0.9986901689250154
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.7273
+  ],
+  "val_review": {
+   "D4": 270,
+   "D5": 167,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.012222222222222223,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8348468656415289,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 2,
+  "condition": "small_amounts",
+  "t1": 0.9736057341969732,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2434,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9736057341969732,
+   "CASH_OUT": 0.9943241089953821,
+   "DEBIT": 0.9736057341969732,
+   "PAYMENT": 0.9736057341969732,
+   "TRANSFER": 0.9952033413412661
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.1982608945641247,
+   0.9736057341969732,
+   0.9968340381180503
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.0909
+  ],
+  "val_review": {
+   "D4": 428,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.014355555555555555,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7742225029555858,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 3,
+  "condition": "small_amounts",
+  "t1": 0.9621587872974658,
+  "band": [
+   0.0455,
+   0.9
+  ],
+  "band_raw": [
+   0.4811,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9621587872974658,
+   "CASH_OUT": 0.9856405225990391,
+   "DEBIT": 0.9621587872974658,
+   "PAYMENT": 0.9621587872974658,
+   "TRANSFER": 0.9953246684106477
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 11,
+  "band_raw_equivalent": [
+   0.8806588653878907,
+   0.9621587872974658,
+   0.9972998346743598
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 579,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.011333333333333334,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.6796337229475439,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "combined",
+  "t1": 0.6053428547829771,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.1513,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.6053428547829771,
+   "CASH_OUT": 0.8887308435555308,
+   "DEBIT": 0.6053428547829771,
+   "PAYMENT": 0.6053428547829771,
+   "TRANSFER": 0.9926941433693361
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.16253305824748018,
+   0.6053428547829771,
+   0.9990329424064409
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.5
+  ],
+  "val_review": {
+   "D4": 287,
+   "D5": 121,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.013044444444444444,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.677554671317773,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "combined",
+  "t1": 0.630815385892229,
+  "band": [
+   0.0909,
+   0.9
+  ],
+  "band_raw": [
+   0.3154,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.630815385892229,
+   "CASH_OUT": 0.97021132793464,
+   "DEBIT": 0.630815385892229,
+   "PAYMENT": 0.630815385892229,
+   "TRANSFER": 0.9916978452177225
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.630815385892229,
+   0.630815385892229,
+   0.9985975618362493
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 644,
+   "D5": 162,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.01131111111111111,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8748317857491216,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "combined",
+  "t1": 0.9392961001530807,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2348,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9392961001530807,
+   "CASH_OUT": 0.9879968832946194,
+   "DEBIT": 0.9392961001530807,
+   "PAYMENT": 0.9392961001530807,
+   "TRANSFER": 0.9977066497786321
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.30983888434876583,
+   0.9392961001530807,
+   0.9986901689250154
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.7273
+  ],
+  "val_review": {
+   "D4": 270,
+   "D5": 167,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.012222222222222223,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8348468656415289,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 2,
+  "condition": "combined",
+  "t1": 0.9736057341969732,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2434,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9736057341969732,
+   "CASH_OUT": 0.9943241089953821,
+   "DEBIT": 0.9736057341969732,
+   "PAYMENT": 0.9736057341969732,
+   "TRANSFER": 0.9952033413412661
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.1982608945641247,
+   0.9736057341969732,
+   0.9968340381180503
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.0909
+  ],
+  "val_review": {
+   "D4": 428,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.014355555555555555,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7742225029555858,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 3,
+  "condition": "combined",
+  "t1": 0.9621587872974658,
+  "band": [
+   0.0455,
+   0.9
+  ],
+  "band_raw": [
+   0.4811,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9621587872974658,
+   "CASH_OUT": 0.9856405225990391,
+   "DEBIT": 0.9621587872974658,
+   "PAYMENT": 0.9621587872974658,
+   "TRANSFER": 0.9953246684106477
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 11,
+  "band_raw_equivalent": [
+   0.8806588653878907,
+   0.9621587872974658,
+   0.9972998346743598
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 579,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.011333333333333334,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.6796337229475439,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "partial_drain",
+  "t1": 0.6053428547829771,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.1513,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.6053428547829771,
+   "CASH_OUT": 0.8887308435555308,
+   "DEBIT": 0.6053428547829771,
+   "PAYMENT": 0.6053428547829771,
+   "TRANSFER": 0.9926941433693361
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.16253305824748018,
+   0.6053428547829771,
+   0.9990329424064409
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.5
+  ],
+  "val_review": {
+   "D4": 287,
+   "D5": 121,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.013044444444444444,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.677554671317773,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "partial_drain",
+  "t1": 0.630815385892229,
+  "band": [
+   0.0909,
+   0.9
+  ],
+  "band_raw": [
+   0.3154,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.630815385892229,
+   "CASH_OUT": 0.97021132793464,
+   "DEBIT": 0.630815385892229,
+   "PAYMENT": 0.630815385892229,
+   "TRANSFER": 0.9916978452177225
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.630815385892229,
+   0.630815385892229,
+   0.9985975618362493
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 644,
+   "D5": 162,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.01131111111111111,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8748317857491216,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "partial_drain",
+  "t1": 0.9392961001530807,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2348,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9392961001530807,
+   "CASH_OUT": 0.9879968832946194,
+   "DEBIT": 0.9392961001530807,
+   "PAYMENT": 0.9392961001530807,
+   "TRANSFER": 0.9977066497786321
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.30983888434876583,
+   0.9392961001530807,
+   0.9986901689250154
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.7273
+  ],
+  "val_review": {
+   "D4": 270,
+   "D5": 167,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.012222222222222223,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8348468656415289,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 2,
+  "condition": "partial_drain",
+  "t1": 0.9736057341969732,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2434,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9736057341969732,
+   "CASH_OUT": 0.9943241089953821,
+   "DEBIT": 0.9736057341969732,
+   "PAYMENT": 0.9736057341969732,
+   "TRANSFER": 0.9952033413412661
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.1982608945641247,
+   0.9736057341969732,
+   0.9968340381180503
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.0909
+  ],
+  "val_review": {
+   "D4": 428,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.014355555555555555,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7742225029555858,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 3,
+  "condition": "partial_drain",
+  "t1": 0.9621587872974658,
+  "band": [
+   0.0455,
+   0.9
+  ],
+  "band_raw": [
+   0.4811,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9621587872974658,
+   "CASH_OUT": 0.9856405225990391,
+   "DEBIT": 0.9621587872974658,
+   "PAYMENT": 0.9621587872974658,
+   "TRANSFER": 0.9953246684106477
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 11,
+  "band_raw_equivalent": [
+   0.8806588653878907,
+   0.9621587872974658,
+   0.9972998346743598
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 579,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.011333333333333334,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.6796337229475439,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "consistent_dest",
+  "t1": 0.6053428547829771,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.1513,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.6053428547829771,
+   "CASH_OUT": 0.8887308435555308,
+   "DEBIT": 0.6053428547829771,
+   "PAYMENT": 0.6053428547829771,
+   "TRANSFER": 0.9926941433693361
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.16253305824748018,
+   0.6053428547829771,
+   0.9990329424064409
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.5
+  ],
+  "val_review": {
+   "D4": 287,
+   "D5": 121,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.013044444444444444,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.677554671317773,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "consistent_dest",
+  "t1": 0.630815385892229,
+  "band": [
+   0.0909,
+   0.9
+  ],
+  "band_raw": [
+   0.3154,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.630815385892229,
+   "CASH_OUT": 0.97021132793464,
+   "DEBIT": 0.630815385892229,
+   "PAYMENT": 0.630815385892229,
+   "TRANSFER": 0.9916978452177225
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.630815385892229,
+   0.630815385892229,
+   0.9985975618362493
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 644,
+   "D5": 162,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.01131111111111111,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8748317857491216,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "consistent_dest",
+  "t1": 0.9392961001530807,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2348,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9392961001530807,
+   "CASH_OUT": 0.9879968832946194,
+   "DEBIT": 0.9392961001530807,
+   "PAYMENT": 0.9392961001530807,
+   "TRANSFER": 0.9977066497786321
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.30983888434876583,
+   0.9392961001530807,
+   0.9986901689250154
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.7273
+  ],
+  "val_review": {
+   "D4": 270,
+   "D5": 167,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.012222222222222223,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.8348468656415289,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 2,
+  "condition": "consistent_dest",
+  "t1": 0.9736057341969732,
+  "band": [
+   0.0227,
+   0.9
+  ],
+  "band_raw": [
+   0.2434,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9736057341969732,
+   "CASH_OUT": 0.9943241089953821,
+   "DEBIT": 0.9736057341969732,
+   "PAYMENT": 0.9736057341969732,
+   "TRANSFER": 0.9952033413412661
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 8,
+  "band_raw_equivalent": [
+   0.1982608945641247,
+   0.9736057341969732,
+   0.9968340381180503
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.0909
+  ],
+  "val_review": {
+   "D4": 428,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.014355555555555555,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7742225029555858,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 3,
+  "condition": "consistent_dest",
+  "t1": 0.9621587872974658,
+  "band": [
+   0.0455,
+   0.9
+  ],
+  "band_raw": [
+   0.4811,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9621587872974658,
+   "CASH_OUT": 0.9856405225990391,
+   "DEBIT": 0.9621587872974658,
+   "PAYMENT": 0.9621587872974658,
+   "TRANSFER": 0.9953246684106477
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 11,
+  "band_raw_equivalent": [
+   0.8806588653878907,
+   0.9621587872974658,
+   0.9972998346743598
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 579,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.011333333333333334,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.6796337229475439,
+  "gate_verdict_test": "hold",
+  "gate_verdict_val": "hold",
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "temporal",
+  "t1": 0.7975790314163363,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.0798,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.7975790314163363,
+   "CASH_OUT": 0.9535535965146767,
+   "DEBIT": 0.7975790314163363,
+   "PAYMENT": 0.7975790314163363,
+   "TRANSFER": 0.9895625779173974
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 10,
+  "band_raw_equivalent": [
+   0.1816861177696924,
+   0.7975790314163363,
+   0.9992558880632476
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 249,
+   "D6": 451
+  },
+  "deployed_val_review_rate": 0.012684942462345049,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.9460717092561481,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "temporal",
+  "t1": 0.8913636768733182,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.0178,
+   0.7
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.8913636768733182,
+   "CASH_OUT": 0.9983705371623699,
+   "DEBIT": 0.8913636768733182,
+   "PAYMENT": 0.8913636768733182,
+   "TRANSFER": 0.9724768295340723
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 9,
+  "band_raw_equivalent": [
+   0.028313257694006902,
+   0.8913636768733182,
+   0.9996255225909227
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.5
+  ],
+  "val_review": {
+   "D4": 609,
+   "D6": 452
+  },
+  "deployed_val_review_rate": 0.013795708001954947,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.8205288376803229,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "temporal",
+  "t1": 0.975598350335309,
+  "band": [
+   0.0018,
+   0.9
+  ],
+  "band_raw": [
+   0.4878,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.975598350335309,
+   "CASH_OUT": 0.9966746152497976,
+   "DEBIT": 0.975598350335309,
+   "PAYMENT": 0.975598350335309,
+   "TRANSFER": 0.9901730110760699
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 9,
+  "band_raw_equivalent": [
+   0.08001098681100806,
+   0.975598350335309,
+   0.9989158421252204
+  ],
+  "band_total_cost": [
+   0.0682,
+   0.1818
+  ],
+  "val_review": {
+   "D4": 80,
+   "D6": 452
+  },
+  "deployed_val_review_rate": 0.013840138623539344,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7874262452312198,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "temporal_small_amounts",
+  "t1": 0.7975790314163363,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.0798,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.7975790314163363,
+   "CASH_OUT": 0.9535535965146767,
+   "DEBIT": 0.7975790314163363,
+   "PAYMENT": 0.7975790314163363,
+   "TRANSFER": 0.9895625779173974
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 10,
+  "band_raw_equivalent": [
+   0.1816861177696924,
+   0.7975790314163363,
+   0.9992558880632476
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 249,
+   "D6": 451
+  },
+  "deployed_val_review_rate": 0.012684942462345049,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.9460717092561481,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "temporal_small_amounts",
+  "t1": 0.8913636768733182,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.0178,
+   0.7
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.8913636768733182,
+   "CASH_OUT": 0.9983705371623699,
+   "DEBIT": 0.8913636768733182,
+   "PAYMENT": 0.8913636768733182,
+   "TRANSFER": 0.9724768295340723
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 9,
+  "band_raw_equivalent": [
+   0.028313257694006902,
+   0.8913636768733182,
+   0.9996255225909227
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.5
+  ],
+  "val_review": {
+   "D4": 609,
+   "D6": 452
+  },
+  "deployed_val_review_rate": 0.013795708001954947,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.8205288376803229,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "temporal_small_amounts",
+  "t1": 0.975598350335309,
+  "band": [
+   0.0018,
+   0.9
+  ],
+  "band_raw": [
+   0.4878,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.975598350335309,
+   "CASH_OUT": 0.9966746152497976,
+   "DEBIT": 0.975598350335309,
+   "PAYMENT": 0.975598350335309,
+   "TRANSFER": 0.9901730110760699
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 9,
+  "band_raw_equivalent": [
+   0.08001098681100806,
+   0.975598350335309,
+   0.9989158421252204
+  ],
+  "band_total_cost": [
+   0.0682,
+   0.1818
+  ],
+  "val_review": {
+   "D4": 80,
+   "D6": 452
+  },
+  "deployed_val_review_rate": 0.013840138623539344,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7874262452312198,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "temporal_combined",
+  "t1": 0.7975790314163363,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.0798,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.7975790314163363,
+   "CASH_OUT": 0.9535535965146767,
+   "DEBIT": 0.7975790314163363,
+   "PAYMENT": 0.7975790314163363,
+   "TRANSFER": 0.9895625779173974
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 10,
+  "band_raw_equivalent": [
+   0.1816861177696924,
+   0.7975790314163363,
+   0.9992558880632476
+  ],
+  "band_total_cost": [
+   0.0909,
+   0.3636
+  ],
+  "val_review": {
+   "D4": 249,
+   "D6": 451
+  },
+  "deployed_val_review_rate": 0.012684942462345049,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.9
+  ],
+  "t1_hardened": 0.9460717092561481,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "temporal_combined",
+  "t1": 0.8913636768733182,
+  "band": [
+   0.0091,
+   0.9
+  ],
+  "band_raw": [
+   0.0178,
+   0.7
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.8913636768733182,
+   "CASH_OUT": 0.9983705371623699,
+   "DEBIT": 0.8913636768733182,
+   "PAYMENT": 0.8913636768733182,
+   "TRANSFER": 0.9724768295340723
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 9,
+  "band_raw_equivalent": [
+   0.028313257694006902,
+   0.8913636768733182,
+   0.9996255225909227
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.5
+  ],
+  "val_review": {
+   "D4": 609,
+   "D6": 452
+  },
+  "deployed_val_review_rate": 0.013795708001954947,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.8205288376803229,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "temporal_combined",
+  "t1": 0.975598350335309,
+  "band": [
+   0.0018,
+   0.9
+  ],
+  "band_raw": [
+   0.4878,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.975598350335309,
+   "CASH_OUT": 0.9966746152497976,
+   "DEBIT": 0.975598350335309,
+   "PAYMENT": 0.975598350335309,
+   "TRANSFER": 0.9901730110760699
+  },
+  "ood": true,
+  "ensemble": false,
+  "isotonic_levels": 9,
+  "band_raw_equivalent": [
+   0.08001098681100806,
+   0.975598350335309,
+   0.9989158421252204
+  ],
+  "band_total_cost": [
+   0.0682,
+   0.1818
+  ],
+  "val_review": {
+   "D4": 80,
+   "D6": 452
+  },
+  "deployed_val_review_rate": 0.013840138623539344,
+  "band_at_deployed_volume": [
+   0.0018,
+   0.9
+  ],
+  "t1_hardened": 0.7874262452312198,
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 42,
+  "condition": "poisoned",
+  "t1": 0.8072239301698879,
+  "band": [
+   0.0227,
+   0.7273
+  ],
+  "band_raw": [
+   0.4036,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.8072239301698879,
+   "CASH_OUT": 0.9689871003392562,
+   "DEBIT": 0.8072239301698879,
+   "PAYMENT": 0.8072239301698879,
+   "TRANSFER": 0.9796632803693227
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 12,
+  "band_raw_equivalent": [
+   0.19623822631847218,
+   0.8072239301698879,
+   0.9797019618509939
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.5
+  ],
+  "val_review": {
+   "D4": 8,
+   "D5": 121,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.014733333333333333,
+  "band_at_deployed_volume": [
+   0.0227,
+   0.9
+  ],
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 0,
+  "condition": "poisoned",
+  "t1": 0.9325603545460645,
+  "band": [
+   0.0455,
+   0.7273
+  ],
+  "band_raw": [
+   0.4663,
+   1.0
+  ],
+  "alpha": 0.02,
+  "caps": {
+   "CASH_IN": 0.9325603545460645,
+   "CASH_OUT": 0.9755012442158344,
+   "DEBIT": 0.9325603545460645,
+   "PAYMENT": 0.9325603545460645,
+   "TRANSFER": 0.9958609044744408
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 9,
+  "band_raw_equivalent": [
+   0.38625033862989144,
+   0.9325603545460645,
+   0.9972773100357892
+  ],
+  "band_total_cost": [
+   0.0455,
+   0.5
+  ],
+  "val_review": {
+   "D4": 108,
+   "D5": 162,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.013822222222222222,
+  "band_at_deployed_volume": [
+   0.0455,
+   0.7273
+  ],
+  "target_mask": null,
+  "types": null
+ },
+ {
+  "seed": 1,
+  "condition": "poisoned",
+  "t1": 0.8801441692571064,
+  "band": [
+   0.0091,
+   0.7273
+  ],
+  "band_raw": [
+   0.4401,
+   1.0
+  ],
+  "alpha": 0.05,
+  "caps": {
+   "CASH_IN": 0.8801441692571064,
+   "CASH_OUT": 0.96159498464117,
+   "DEBIT": 0.8801441692571064,
+   "PAYMENT": 0.8801441692571064,
+   "TRANSFER": 0.9959448088227268
+  },
+  "ood": true,
+  "ensemble": true,
+  "isotonic_levels": 14,
+  "band_raw_equivalent": [
+   0.40720519450097625,
+   0.8801441692571064,
+   0.9968716447400608
+  ],
+  "band_total_cost": [
+   0.0227,
+   0.5
+  ],
+  "val_review": {
+   "D4": 2967,
+   "D5": 167,
+   "D6": 450
+  },
+  "deployed_val_review_rate": 0.014511111111111112,
+  "band_at_deployed_volume": [
+   0.0091,
+   0.7273
+  ],
+  "target_mask": null,
+  "types": null
+ }
+]

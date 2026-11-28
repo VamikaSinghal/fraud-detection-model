@@ -1,0 +1,71 @@
+{
+  "experiment_id": "a05-defenses.poisoning_sanitiser_decision.20261128T100341.05884c2c61",
+  "study": "a05-defenses",
+  "name": "poisoning_sanitiser_decision",
+  "timestamp": "2026-11-28T10:03:41+00:00",
+  "git": {
+    "commit": "24c74d5bacffbe4c0ec1136463b84c53a4484849",
+    "branch": "sprint/a05-defenses",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15",
+  "seeds": [
+    0,
+    1,
+    42
+  ],
+  "config": {
+    "c_fn": 10.0,
+    "c_fp": 1.0,
+    "analyst_accuracy": 0.95,
+    "review_cost": 0.25,
+    "bootstrap": "paired Poisson over test rows, 2000 replicates, seed-averaged",
+    "dose": 0.01,
+    "poison": "poison.craft_poison (feature space, AUD-34)"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "label-flip poisoning",
+  "defense": "D8 poison.sanitise",
+  "metrics": {
+    "poisoning_damage_B": 41.0,
+    "sanitiser_under_poison_B": 0.3333333432674408,
+    "sanitiser_under_poison_deployed": -6.166666507720947,
+    "sanitiser_without_poison_B": 17.66666603088379,
+    "sanitiser_without_poison_deployed": 26.299997329711914
+  },
+  "ci": {
+    "poisoning_damage_B": [
+      3.6583334088325645,
+      85.33333587646484
+    ],
+    "sanitiser_under_poison_B": [
+      -33.0,
+      36.0
+    ],
+    "sanitiser_under_poison_deployed": [
+      -30.18626022338867,
+      13.33708312511442
+    ],
+    "sanitiser_without_poison_B": [
+      -3.3333332538604736,
+      42.67500123977656
+    ],
+    "sanitiser_without_poison_deployed": [
+      7.978332233428964,
+      48.55041580200195
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "Seed-averaged deltas over the seeds with poisoned/sanitised models; per seed in deltas.csv."
+}
