@@ -197,7 +197,16 @@ Design rules for this layer:
 - Nothing in this layer changes the base model's training; hardened and temporal models are saved separately.
 - The LLM never decides. It writes prose from facts the model produced, and its prose is checked against those facts.
 
-## 11. Stretch goals
+## 11. Phase 3: multi-dataset benchmark (implemented)
+
+Research question: how much of the performance, and of the trust conclusions, survives when the data-generating
+process changes? `fraud-benchmark` runs one fixed model configuration on every available dataset (two simulators, one
+real anonymized card dataset, one synthetic-from-real application dataset), with temporal, entity-grouped and random
+splits, separate calibration data and frozen test sets, and re-tests eight of the project's conclusions on each. Cross-
+dataset experiments train on one dataset and test on another through a common, scale-free feature schema.
+Provenance: `docs/dataset_provenance.md`; results: `reports/benchmark_datasets.md`, `reports/benchmark_transfer.md`.
+
+## 12. Stretch goals
 
 - Group fairness on a dataset with real customer segments (PaySim has none).
 - Real PaySim run and a results write-up once Kaggle credentials are in place.

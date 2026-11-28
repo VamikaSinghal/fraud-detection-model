@@ -226,7 +226,9 @@ def run_transfer(pa: dict, pb: dict, cfg: dict, log) -> list[dict]:
                 Xt, yt = tgt["train"]
                 k = max(int(frac * len(yt)), 50)
                 idx = np.sort(rng.choice(len(yt), size=min(k, len(yt)), replace=False))
-                if yt[idx].sum() < 2:
+                if yt[idx].sum() < 2 or np.isnan(Xt[idx]).all(axis=0).any():
+                    rows.append({**base, "experiment": "6 skipped", "direction": d, "seed": seed,
+                                 "finetune_fraction": frac, "reason": "sample has < 2 frauds or an all-missing column"})
                     continue
                 small = make_model(cfg, seed)
                 rec("6 target-only small", d, fit_and_score(small, Xt[idx], yt[idx], *tgt["val"], *tgt["cal"],
@@ -294,11 +296,18 @@ def run(config_path, refreeze: bool = False, only: list[str] | None = None, log=
                 cs = features.common_schema(features.available_common(s["common"]), (key,))
                 manifest["feature_schemas"][cs.name] = cs.to_dict()
         rows += run_dataset(prep, cfg, log)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_json(out_dir / "within.json", orient="records", indent=1)  # saved before transfer starts
     transfer = []
     for a, b in cfg.get("transfer", {}).get("pairs", []):
         if a in prepared and b in prepared:
             log(f"transfer {a} <-> {b}")
-            transfer += run_transfer(prepared[a], prepared[b], cfg, log)
+            try:
+                transfer += run_transfer(prepared[a], prepared[b], cfg, log)
+            except Exception as e:  # noqa: BLE001 - record the failure, keep the other pairs
+                transfer.append({"source": a, "target": b, "experiment": "not run",
+                                 "reason": f"error: {type(e).__name__}: {e}"})
+                log(f"transfer {a} <-> {b} failed: {e}")
         else:
             missing = [k for k in (a, b) if k not in prepared]
             transfer.append({"source": a, "target": b, "experiment": "not run",

@@ -57,6 +57,18 @@ Every module that scores raw rows calls `features.matrix(bundle, df)` (or `featu
 leakage columns and attack bookkeeping, engineers the features and aligns them to the bundle's training columns.
 There is no second definition of the model's input anywhere in the codebase.
 
+## The benchmark layer
+
+`src/fraud_detection/benchmark/` runs the same modelling code against several datasets without any dataset-specific
+code reaching the model. Each loader turns a dataset into one canonical frame (`event_time`, `label`, `amount`,
+`src_id`, `dst_id`, plus `raw__` native columns); `features.py` builds either that dataset's native features or the
+small common schema; `splits.py` freezes temporal, grouped and random splits with separate train, validation,
+calibration and test parts; `runner.py` trains, thresholds on validation, calibrates on the calibration split and
+evaluates once on test, then runs the cross-dataset experiments. Every feature matrix carries a `FeatureSchema` whose
+fingerprint must match the model's, or `schema.check_compatible` raises unless a written justification is recorded.
+The registry (`registry.py`) states each dataset's nature (synthetic, synthetic-from-real, real-anonymized), and every
+result and report is grouped by it. Provenance: `docs/dataset_provenance.md`.
+
 ## The bundle
 
 `models/best.joblib` is a plain dict. Everything downstream reads it through `predict.score()`, which applies

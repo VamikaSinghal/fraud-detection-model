@@ -231,3 +231,10 @@ def test_reports_render_and_label_the_data(smoke_run, tmp_path):
     b = report.transfer_report(out, tmp_path / "b.md").read_text()
     assert "SYNTHETIC data" in a and "Do the trust conclusions survive?" in a and "temporal shift" in a
     assert "Which features transfer" in b and "Why each comparison is valid" in b
+
+
+def test_a_feature_on_a_handful_of_rows_is_not_available():
+    X = pd.DataFrame({c: np.nan for c in features.COMMON_V1}, index=range(1000))
+    X["amount_pct"] = 0.5
+    X.loc[:4, "amount_rel_src"] = 1.0  # 0.5% coverage: below the 1% rule
+    assert features.available_common(X) == ("amount_pct",)

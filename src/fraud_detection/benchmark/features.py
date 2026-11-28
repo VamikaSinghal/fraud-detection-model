@@ -128,8 +128,13 @@ def common(df: pd.DataFrame, spec: DatasetSpec, amount_reference: np.ndarray | N
     return X
 
 
-def available_common(X: pd.DataFrame) -> tuple[str, ...]:
-    return tuple(c for c in COMMON_V1 if X[c].notna().any())
+MIN_COVERAGE = 0.01  # a common feature counts as available only if at least 1% of rows have it
+
+
+def available_common(X: pd.DataFrame, min_coverage: float = MIN_COVERAGE) -> tuple[str, ...]:
+    """Columns the dataset genuinely provides. A column present on a handful of rows (for example the relative amount
+    in a dataset whose senders almost never repeat) is treated as unavailable rather than as signal."""
+    return tuple(c for c in COMMON_V1 if X[c].notna().mean() >= min_coverage)
 
 
 def common_schema(columns, datasets) -> FeatureSchema:
