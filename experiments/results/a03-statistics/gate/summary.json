@@ -1,0 +1,575 @@
+{
+  "test_sets": 30,
+  "champion_population": {
+    "threshold": 0.6053428547829771,
+    "pr_auc": 0.908496914939926,
+    "recall": 0.9442307692307692,
+    "fpr": 0.0010939220987283469,
+    "attack_recall": 0.5666666666666667,
+    "ece": 0.002029168606166146,
+    "disparity": 4.968110347626385,
+    "recall_new_destination": 0.9209370424597365,
+    "recall_known_destination": 0.9623717217787914,
+    "later_pr_auc": 0.9122186569652022,
+    "later_recall": 0.9314102564102564
+  },
+  "challengers": {
+    "default_1": {
+      "population": {
+        "pr_auc": 0.8937229039249232,
+        "recall": 0.8756410256410256,
+        "threshold": 0.1230250157323298,
+        "later_pr_auc": 0.8747932354240472,
+        "recall_new_destination": 0.8096632503660323
+      },
+      "population_delta": {
+        "pr_auc": -0.014774011015002864,
+        "recall": -0.06858974358974357,
+        "attack_recall": -0.18076923076923074,
+        "ece": -0.0016615347857319765,
+        "disparity": -0.6647363113233844,
+        "later_pr_auc": -0.037425421541155024,
+        "later_recall": -0.08846153846153848,
+        "recall_new_destination": -0.11127379209370425
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.5333333333333333,
+        "recall at own threshold": 0.8333333333333334,
+        "recall under combined attack": 1.0,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.5333333333333333
+      },
+      "proposed_rule_promote_rate": 0.06666666666666667,
+      "proposed_rule_promote_wilson95": [
+        0.018477023791270378,
+        0.2132345836261692
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": -0.009931580475665685,
+      "sd_test_delta_pr_auc": 0.02303263116187727,
+      "sd_test_delta_recall": 0.036950908430664155,
+      "mean_boot_sd_d_pr_auc": 0.02009192267971725,
+      "mean_boot_sd_d_recall": 0.03243900930790164,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": 0.01891490782750993,
+      "pr_auc_check_pass_rate": 0.4666666666666667,
+      "pr_auc_holds_within_2_boot_sd": 0.9375
+    },
+    "half_data_1": {
+      "population": {
+        "pr_auc": 0.8728998317987886,
+        "recall": 0.8967948717948718,
+        "threshold": 0.8656349543157368,
+        "later_pr_auc": 0.8774879002743594,
+        "recall_new_destination": 0.8682284040995608
+      },
+      "population_delta": {
+        "pr_auc": -0.03559708314113741,
+        "recall": -0.04743589743589738,
+        "attack_recall": -0.27499999999999997,
+        "ece": 0.0012838438424829933,
+        "disparity": -0.9741086393188811,
+        "later_pr_auc": -0.0347307566908428,
+        "later_recall": -0.06730769230769229,
+        "recall_new_destination": -0.0527086383601757
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.9333333333333333,
+        "recall at own threshold": 0.6666666666666666,
+        "recall under combined attack": 1.0,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.16666666666666666
+      },
+      "proposed_rule_promote_rate": 0.0,
+      "proposed_rule_promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": -0.03702329923786531,
+      "sd_test_delta_pr_auc": 0.022967573290446606,
+      "sd_test_delta_recall": 0.035790692407246694,
+      "mean_boot_sd_d_pr_auc": 0.022237653522975426,
+      "mean_boot_sd_d_recall": 0.03291900659272511,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": 0.04634483585790816,
+      "pr_auc_check_pass_rate": 0.06666666666666667,
+      "pr_auc_holds_within_2_boot_sd": 0.6071428571428571
+    },
+    "half_data_2": {
+      "population": {
+        "pr_auc": 0.7751695420228525,
+        "recall": 0.8826923076923077,
+        "threshold": 0.831711423042097,
+        "later_pr_auc": 0.8100019869873459,
+        "recall_new_destination": 0.8814055636896047
+      },
+      "population_delta": {
+        "pr_auc": -0.13332737291707353,
+        "recall": -0.06153846153846154,
+        "attack_recall": -0.16153846153846152,
+        "ece": 0.004409140278843489,
+        "disparity": -0.9074008503174005,
+        "later_pr_auc": -0.10221666997785628,
+        "later_recall": -0.05769230769230771,
+        "recall_new_destination": -0.039531478770131856
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 1.0,
+        "recall at own threshold": 0.8333333333333334,
+        "recall under combined attack": 1.0,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.13333333333333333
+      },
+      "proposed_rule_promote_rate": 0.0,
+      "proposed_rule_promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": -0.1257829243344152,
+      "sd_test_delta_pr_auc": 0.04592595458362489,
+      "sd_test_delta_recall": 0.04470470061812806,
+      "mean_boot_sd_d_pr_auc": 0.034560727529990766,
+      "mean_boot_sd_d_recall": 0.03673145796274806,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": null,
+      "pr_auc_check_pass_rate": 0.0,
+      "pr_auc_holds_within_2_boot_sd": 0.06666666666666667
+    },
+    "more_data_1": {
+      "population": {
+        "pr_auc": 0.9226344588538118,
+        "recall": 0.9429487179487179,
+        "threshold": 0.9145360521855396,
+        "later_pr_auc": 0.9141131257540965,
+        "recall_new_destination": 0.8931185944363104
+      },
+      "population_delta": {
+        "pr_auc": 0.014137543913885775,
+        "recall": -0.0012820512820512775,
+        "attack_recall": -0.04679487179487174,
+        "ece": 0.0009246811938214412,
+        "disparity": -0.9245508500858515,
+        "later_pr_auc": 0.0018944687888943212,
+        "later_recall": -0.02179487179487183,
+        "recall_new_destination": -0.027818448023426146
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.23333333333333334,
+      "promote_wilson95": [
+        0.11792388144489496,
+        0.40928326158122164
+      ],
+      "error_rate": 0.23333333333333334,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.06666666666666667,
+        "recall at own threshold": 0.06666666666666667,
+        "recall under combined attack": 0.6,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.2
+      },
+      "proposed_rule_promote_rate": 0.36666666666666664,
+      "proposed_rule_promote_wilson95": [
+        0.21873920806100708,
+        0.5448643634520511
+      ],
+      "mean_test_delta_pr_auc_if_promoted": 0.015521617572986424,
+      "mean_test_delta_pr_auc_all": 0.013822484527770466,
+      "sd_test_delta_pr_auc": 0.014821188681774648,
+      "sd_test_delta_recall": 0.020492187529655554,
+      "mean_boot_sd_d_pr_auc": 0.016380989804990448,
+      "mean_boot_sd_d_recall": 0.025848882752455817,
+      "selection_bias_test_pr_auc_if_promoted": 0.0018701162986318742,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": -1.2162694633333082e-05,
+      "pr_auc_check_pass_rate": 0.9333333333333333,
+      "pr_auc_holds_within_2_boot_sd": 1.0
+    },
+    "more_data_2": {
+      "population": {
+        "pr_auc": 0.9132773279666495,
+        "recall": 0.9435897435897436,
+        "threshold": 0.941177927499154,
+        "later_pr_auc": 0.9066245588808136,
+        "recall_new_destination": 0.9077598828696926
+      },
+      "population_delta": {
+        "pr_auc": 0.004780413026723496,
+        "recall": -0.0006410256410256387,
+        "attack_recall": -0.10961538461538461,
+        "ece": 0.0005154195533954393,
+        "disparity": -0.90011996332791,
+        "later_pr_auc": -0.005594098084388599,
+        "later_recall": -0.05769230769230771,
+        "recall_new_destination": -0.013177159590043952
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.03333333333333333,
+      "promote_wilson95": [
+        0.005908590381612455,
+        0.16670390991409173
+      ],
+      "error_rate": 0.03333333333333333,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.36666666666666664,
+        "recall at own threshold": 0.13333333333333333,
+        "recall under combined attack": 0.9666666666666667,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.2
+      },
+      "proposed_rule_promote_rate": 0.26666666666666666,
+      "proposed_rule_promote_wilson95": [
+        0.14182663319596317,
+        0.4444796169518888
+      ],
+      "mean_test_delta_pr_auc_if_promoted": 0.020809211656464766,
+      "mean_test_delta_pr_auc_all": 0.00315233871819904,
+      "sd_test_delta_pr_auc": 0.01594932759233107,
+      "sd_test_delta_recall": 0.01977949154998476,
+      "mean_boot_sd_d_pr_auc": 0.01681104893652289,
+      "mean_boot_sd_d_recall": 0.022880047823281964,
+      "selection_bias_test_pr_auc_if_promoted": 0.024092562918179627,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": -0.0009264025660986608,
+      "pr_auc_check_pass_rate": 0.6333333333333333,
+      "pr_auc_holds_within_2_boot_sd": 1.0
+    },
+    "seed_1": {
+      "population": {
+        "pr_auc": 0.9103115831254582,
+        "recall": 0.9102564102564102,
+        "threshold": 0.9392961001530807,
+        "later_pr_auc": 0.9082337925893806,
+        "recall_new_destination": 0.8784773060029283
+      },
+      "population_delta": {
+        "pr_auc": 0.00181466818553222,
+        "recall": -0.033974358974358965,
+        "attack_recall": -0.22499999999999998,
+        "ece": 0.00034406095581896974,
+        "disparity": -0.5644128371997486,
+        "later_pr_auc": -0.003984864375821573,
+        "later_recall": -0.06858974358974357,
+        "recall_new_destination": -0.04245973645680823
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.3,
+        "recall at own threshold": 0.7666666666666667,
+        "recall under combined attack": 1.0,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.7
+      },
+      "proposed_rule_promote_rate": 0.06666666666666667,
+      "proposed_rule_promote_wilson95": [
+        0.018477023791270378,
+        0.2132345836261692
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": 0.0006439601508474557,
+      "sd_test_delta_pr_auc": 0.016498330098330738,
+      "sd_test_delta_recall": 0.024964610648296245,
+      "mean_boot_sd_d_pr_auc": 0.014224963550276538,
+      "mean_boot_sd_d_recall": 0.02715491642026877,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": 0.007796855991082263,
+      "pr_auc_check_pass_rate": 0.7,
+      "pr_auc_holds_within_2_boot_sd": 0.8888888888888888
+    },
+    "seed_2": {
+      "population": {
+        "pr_auc": 0.8784280410871088,
+        "recall": 0.8756410256410256,
+        "threshold": 0.9736057341969732,
+        "later_pr_auc": 0.8859513523237035,
+        "recall_new_destination": 0.8330893118594437
+      },
+      "population_delta": {
+        "pr_auc": -0.0300688738528172,
+        "recall": -0.06858974358974357,
+        "attack_recall": -0.33397435897435895,
+        "ece": 0.0033577111901441034,
+        "disparity": -0.29392309070009315,
+        "later_pr_auc": -0.026267304641498734,
+        "later_recall": -0.13717948717948725,
+        "recall_new_destination": -0.08784773060029283
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.8333333333333334,
+        "recall at own threshold": 0.9,
+        "recall under combined attack": 1.0,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.6
+      },
+      "proposed_rule_promote_rate": 0.0,
+      "proposed_rule_promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": -0.0236335442613367,
+      "sd_test_delta_pr_auc": 0.016279706063587404,
+      "sd_test_delta_recall": 0.036918529835347436,
+      "mean_boot_sd_d_pr_auc": 0.01702464116608137,
+      "mean_boot_sd_d_recall": 0.033886882908032,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": 0.027480573207350645,
+      "pr_auc_check_pass_rate": 0.16666666666666666,
+      "pr_auc_holds_within_2_boot_sd": 0.76
+    },
+    "seed_3": {
+      "population": {
+        "pr_auc": 0.8892630876311863,
+        "recall": 0.9025641025641026,
+        "threshold": 0.9621587872974658,
+        "later_pr_auc": 0.8925338218615702,
+        "recall_new_destination": 0.8653001464128843
+      },
+      "population_delta": {
+        "pr_auc": -0.01923382730873968,
+        "recall": -0.04166666666666663,
+        "attack_recall": -0.25256410256410255,
+        "ece": 0.0027480237622555955,
+        "disparity": -0.40813783899796086,
+        "later_pr_auc": -0.01968483510363206,
+        "later_recall": -0.10833333333333339,
+        "recall_new_destination": -0.05563689604685218
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.7,
+        "recall at own threshold": 0.7,
+        "recall under combined attack": 1.0,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.7
+      },
+      "proposed_rule_promote_rate": 0.06666666666666667,
+      "proposed_rule_promote_wilson95": [
+        0.018477023791270378,
+        0.2132345836261692
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": -0.015993946547212166,
+      "sd_test_delta_pr_auc": 0.016204845820072422,
+      "sd_test_delta_recall": 0.027015499656647228,
+      "mean_boot_sd_d_pr_auc": 0.015094571243820054,
+      "mean_boot_sd_d_recall": 0.027893377246629023,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": 0.027424580399078136,
+      "pr_auc_check_pass_rate": 0.3,
+      "pr_auc_holds_within_2_boot_sd": 0.6666666666666666
+    },
+    "seed_4": {
+      "population": {
+        "pr_auc": 0.9115873408425628,
+        "recall": 0.9211538461538461,
+        "threshold": 0.852093341699427,
+        "later_pr_auc": 0.9111939261995535,
+        "recall_new_destination": 0.9019033674963397
+      },
+      "population_delta": {
+        "pr_auc": 0.003090425902636751,
+        "recall": -0.023076923076923106,
+        "attack_recall": -0.1474358974358974,
+        "ece": 2.8947732099643582e-05,
+        "disparity": -0.2544680797836891,
+        "later_pr_auc": -0.0010247307656486848,
+        "later_recall": -0.060256410256410264,
+        "recall_new_destination": -0.019033674963396807
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.26666666666666666,
+        "recall at own threshold": 0.43333333333333335,
+        "recall under combined attack": 1.0,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.5333333333333333
+      },
+      "proposed_rule_promote_rate": 0.13333333333333333,
+      "proposed_rule_promote_wilson95": [
+        0.053096554840547455,
+        0.296813266820363
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": 0.001730126276298834,
+      "sd_test_delta_pr_auc": 0.015228134850780764,
+      "sd_test_delta_recall": 0.02290909789068689,
+      "mean_boot_sd_d_pr_auc": 0.013313585713141717,
+      "mean_boot_sd_d_recall": 0.02311844491640636,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": 0.0039032114820785058,
+      "pr_auc_check_pass_rate": 0.7333333333333333,
+      "pr_auc_holds_within_2_boot_sd": 0.875
+    },
+    "planted_segment": {
+      "population": {
+        "pr_auc": 0.8988051579544658,
+        "recall": 0.8647435897435898,
+        "threshold": 0.9145360521855396,
+        "later_pr_auc": 0.891420253899325,
+        "recall_new_destination": 0.7144948755490483
+      },
+      "population_delta": {
+        "pr_auc": -0.00969175698546021,
+        "recall": -0.07948717948717943,
+        "attack_recall": -0.14038461538461539,
+        "ece": -0.0007541609190877556,
+        "disparity": -0.4524594222431393,
+        "later_pr_auc": -0.020798403065877213,
+        "later_recall": -0.1019230769230769,
+        "recall_new_destination": -0.20644216691068817
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.0,
+      "promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "error_rate": 0.0,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.5333333333333333,
+        "recall at own threshold": 0.9666666666666667,
+        "recall under combined attack": 0.9333333333333333,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.5
+      },
+      "proposed_rule_promote_rate": 0.0,
+      "proposed_rule_promote_wilson95": [
+        0.0,
+        0.11351339317396876
+      ],
+      "mean_test_delta_pr_auc_if_promoted": null,
+      "mean_test_delta_pr_auc_all": -0.013366113933191818,
+      "sd_test_delta_pr_auc": 0.026393079195201254,
+      "sd_test_delta_recall": 0.042811137248000036,
+      "mean_boot_sd_d_pr_auc": 0.024444244295770124,
+      "mean_boot_sd_d_recall": 0.042611233122113505,
+      "selection_bias_test_pr_auc_if_promoted": null,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": 0.016806399858017018,
+      "pr_auc_check_pass_rate": 0.4666666666666667,
+      "pr_auc_holds_within_2_boot_sd": 0.75
+    },
+    "planted_later": {
+      "population": {
+        "pr_auc": 0.9226344588538118,
+        "recall": 0.9429487179487179,
+        "threshold": 0.9145360521855396,
+        "later_pr_auc": 0.9141131257540965,
+        "recall_new_destination": 0.8931185944363104
+      },
+      "population_delta": {
+        "pr_auc": 0.014137543913885775,
+        "recall": -0.0012820512820512775,
+        "attack_recall": -0.04679487179487174,
+        "ece": 0.0009246811938214412,
+        "disparity": -0.9245508500858515,
+        "later_pr_auc": 0.0018944687888943212,
+        "later_recall": -0.1564102564102564,
+        "recall_new_destination": -0.027818448023426146
+      },
+      "oracle_verdict": "hold",
+      "promote_rate": 0.23333333333333334,
+      "promote_wilson95": [
+        0.11792388144489496,
+        0.40928326158122164
+      ],
+      "error_rate": 0.23333333333333334,
+      "error_kind": "false promote",
+      "check_failure_rate": {
+        "test PR-AUC": 0.06666666666666667,
+        "recall at own threshold": 0.06666666666666667,
+        "recall under combined attack": 0.6,
+        "calibration error (ECE)": 0.0,
+        "worst FPR disparity": 0.2
+      },
+      "proposed_rule_promote_rate": 0.36666666666666664,
+      "proposed_rule_promote_wilson95": [
+        0.21873920806100708,
+        0.5448643634520511
+      ],
+      "mean_test_delta_pr_auc_if_promoted": 0.015521617572986424,
+      "mean_test_delta_pr_auc_all": 0.013822484527770466,
+      "sd_test_delta_pr_auc": 0.014821188681774648,
+      "sd_test_delta_recall": 0.020492187529655554,
+      "mean_boot_sd_d_pr_auc": 0.016380989804990448,
+      "mean_boot_sd_d_recall": 0.025848882752455817,
+      "selection_bias_test_pr_auc_if_promoted": 0.0018701162986318742,
+      "selection_bias_test_pr_auc_if_pr_auc_check_passed": -1.2162694633333082e-05,
+      "pr_auc_check_pass_rate": 0.9333333333333333,
+      "pr_auc_holds_within_2_boot_sd": 1.0
+    }
+  },
+  "sequential_retrains": {
+    "retrains_gated": [
+      "seed_1",
+      "seed_2",
+      "seed_3",
+      "seed_4"
+    ],
+    "share_ending_with_a_new_champion": 0.0,
+    "final_champion_counts": {
+      "champion": 30
+    },
+    "reported_minus_population_pr_auc_final": -0.016412470512278583,
+    "reported_minus_population_pr_auc_final_se": 0.005880612338568699,
+    "reported_minus_population_pr_auc_no_gating": -0.016412470512278583,
+    "reported_minus_population_pr_auc_no_gating_se": 0.005880612338568699,
+    "population_pr_auc_final_mean": 0.9084969149399257,
+    "population_pr_auc_original": 0.908496914939926
+  }
+}
