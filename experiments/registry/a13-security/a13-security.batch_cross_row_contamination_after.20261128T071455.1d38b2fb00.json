@@ -1,0 +1,63 @@
+{
+  "experiment_id": "a13-security.batch_cross_row_contamination_after.20261128T071455.1d38b2fb00",
+  "study": "a13-security",
+  "name": "batch_cross_row_contamination_after",
+  "timestamp": "2026-11-28T07:14:55+00:00",
+  "git": {
+    "commit": "328df352c6f8d38ffb3d6247e45a3daa55bcc3d0",
+    "branch": "sprint/a13-security",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "random 70/15/15 (test split rows, no labels used)",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "batch_rows": 500,
+    "trials": 5,
+    "artifact": "experiments/results/a13-security/after/batch_contamination.json"
+  },
+  "model": "hist_gradient_boosting (baseline models/best.joblib)",
+  "features": null,
+  "attack": "one extra row with an extreme value, placed first in a /predict/batch request",
+  "defense": "finite + bounded schema",
+  "metrics": {
+    "inf_trials_accepted": 0,
+    "1e308_trials_accepted": 0,
+    "step1e17_trials_accepted": 0,
+    "step2p62_trials_accepted": 0,
+    "step2p63_trials_accepted": 0,
+    "control_trials_accepted": 5,
+    "control_mean_rows_nonfinite": 0.0,
+    "control_mean_rows_history_counts_changed": 0.0,
+    "control_mean_rows_history_amounts_changed": 0.0,
+    "control_new_destination_share": 0.9555999999999999,
+    "control_decisions_changed_total": 0,
+    "control_flipped_to_legit_total": 0,
+    "control_flipped_from_legit_total": 0,
+    "control_legit_after": 2473,
+    "control_review_after": 27,
+    "control_fraud_after": 0,
+    "clean_new_destination_share": 0.9555999999999999,
+    "clean_legit": 2473,
+    "clean_review": 27,
+    "clean_fraud": 0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "Paired: the same batch with and without the extra row; counts are over the original rows."
+}

@@ -1,0 +1,45 @@
+{
+  "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "results": [
+    {
+      "threads": 8,
+      "rows_per_writer": 2000,
+      "lines": 16000,
+      "expected": 16000,
+      "unparseable": 0,
+      "non_strict_json": 0
+    },
+    {
+      "threads": 8,
+      "rows_per_writer": 2000,
+      "lines": 16000,
+      "expected": 16000,
+      "unparseable": 0,
+      "non_strict_json": 0
+    },
+    {
+      "threads": 8,
+      "rows_per_writer": 2000,
+      "lines": 16000,
+      "expected": 16000,
+      "unparseable": 0,
+      "non_strict_json": 0
+    },
+    {
+      "threads": 8,
+      "rows_per_writer": 2000,
+      "lines": 16000,
+      "expected": 16000,
+      "unparseable": 0,
+      "non_strict_json": 0
+    },
+    {
+      "threads": 8,
+      "rows_per_writer": 2000,
+      "lines": 16000,
+      "expected": 16000,
+      "unparseable": 0,
+      "non_strict_json": 0
+    }
+  ]
+}

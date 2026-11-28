@@ -1,0 +1,40 @@
+{
+  "experiment_id": "a13-security.request_log_concurrent_writers.20261128T064249.e7e878c9c6",
+  "study": "a13-security",
+  "name": "request_log_concurrent_writers",
+  "timestamp": "2026-11-28T06:42:49+00:00",
+  "git": {
+    "commit": "c23c827075938250559c1a9000003f11cdff3d1a",
+    "branch": "sprint/a13-security",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "none",
+  "seeds": [],
+  "config": {
+    "artifact": "experiments/results/a13-security/log_interleave.json",
+    "threads": 8,
+    "rows_per_writer": 2000
+  },
+  "model": "hist_gradient_boosting (baseline models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "trials": 5,
+    "unparseable_lines": 0,
+    "lines_lost": 0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}
