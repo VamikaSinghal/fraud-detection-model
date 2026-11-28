@@ -1,0 +1,86 @@
+{
+  "experiment_id": "orchestrator.seed_conditioned_tuning.20261128T061813.c0ae1cd3aa",
+  "study": "orchestrator",
+  "name": "seed_conditioned_tuning",
+  "timestamp": "2026-11-28T06:18:13+00:00",
+  "git": {
+    "commit": "49e86fb20df6be15b7dd960b86f458a12dbd81dd",
+    "branch": "worktree-sprint",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (baseline)",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    42
+  ],
+  "config": {
+    "tuned": {
+      "l2_regularization": 0.1,
+      "learning_rate": 0.05,
+      "max_iter": 1000,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 10
+    },
+    "default": "train.build_models HGB"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "reported_seed": 42,
+    "tuned_test_pr_auc_at_reported_seed": 0.8886999600131764,
+    "tuned_test_pr_auc_other_seeds_mean": 0.8622985098534786,
+    "tuned_test_pr_auc_other_seeds_sd": 0.015800844098219052,
+    "tuned_test_pr_auc_other_seeds_min": 0.8341521619030541,
+    "tuned_test_pr_auc_other_seeds_max": 0.8897991170934944,
+    "rank_of_reported_seed_among_all": 2,
+    "n_seeds_total": 21,
+    "default_test_pr_auc_other_seeds_mean": 0.8294653392199587,
+    "default_test_pr_auc_other_seeds_sd": 0.014442960506765945,
+    "tuning_gain_mean": 0.03283317063351987,
+    "tuning_gain_share_positive": 1.0
+  },
+  "ci": {
+    "tuning_gain_mean": [
+      0.025047460129261595,
+      0.04107955060747647
+    ]
+  },
+  "runtime_s": 3113.026,
+  "artifacts": [
+    {
+      "path": "experiments/results/orchestrator/seed_optimism.csv",
+      "sha256": "16ca09846a864574c7140bd7b0822161ef765a24c6648ed53179ab918cb00cbb"
+    }
+  ],
+  "notes": "tuning gain = tuned minus default test PR-AUC, paired by training seed, seed 42 excluded; interval: bootstrap over seeds"
+}

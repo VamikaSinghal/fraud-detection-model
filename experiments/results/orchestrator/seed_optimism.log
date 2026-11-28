@@ -1,0 +1,61 @@
+seed  0 tuned  : val 0.8833 test 0.8723 iters 149
+seed  0 default: val 0.8160 test 0.8439 iters 82
+seed  1 tuned  : val 0.8750 test 0.8785 iters 152
+seed  1 default: val 0.8727 test 0.8417 iters 106
+seed  2 tuned  : val 0.8417 test 0.8514 iters 111
+seed  2 default: val 0.8445 test 0.8294 iters 74
+seed  3 tuned  : val 0.8413 test 0.8607 iters 116
+seed  3 default: val 0.8278 test 0.8435 iters 75
+seed  4 tuned  : val 0.8818 test 0.8738 iters 164
+seed  4 default: val 0.8384 test 0.8207 iters 97
+seed  5 tuned  : val 0.8748 test 0.8728 iters 185
+seed  5 default: val 0.8519 test 0.8537 iters 109
+seed  6 tuned  : val 0.8586 test 0.8634 iters 126
+seed  6 default: val 0.7631 test 0.8247 iters 66
+seed  7 tuned  : val 0.8272 test 0.8420 iters 123
+seed  7 default: val 0.8037 test 0.8365 iters 67
+seed  8 tuned  : val 0.8710 test 0.8633 iters 151
+seed  8 default: val 0.8360 test 0.8451 iters 109
+seed  9 tuned  : val 0.8452 test 0.8545 iters 115
+seed  9 default: val 0.8322 test 0.8214 iters 72
+seed 10 tuned  : val 0.8670 test 0.8898 iters 137
+seed 10 default: val 0.7580 test 0.8069 iters 66
+seed 11 tuned  : val 0.8478 test 0.8494 iters 107
+seed 11 default: val 0.7964 test 0.8195 iters 77
+seed 12 tuned  : val 0.8900 test 0.8751 iters 169
+seed 12 default: val 0.8240 test 0.8463 iters 96
+seed 13 tuned  : val 0.8229 test 0.8342 iters 111
+seed 13 default: val 0.7716 test 0.8052 iters 77
+seed 14 tuned  : val 0.8180 test 0.8351 iters 105
+seed 14 default: val 0.8362 test 0.8242 iters 71
+seed 15 tuned  : val 0.8722 test 0.8726 iters 139
+seed 15 default: val 0.8301 test 0.8240 iters 74
+seed 16 tuned  : val 0.8076 test 0.8403 iters 97
+seed 16 default: val 0.8067 test 0.8260 iters 65
+seed 17 tuned  : val 0.8836 test 0.8744 iters 164
+seed 17 default: val 0.8391 test 0.8446 iters 101
+seed 18 tuned  : val 0.8692 test 0.8674 iters 135
+seed 18 default: val 0.8275 test 0.8266 iters 72
+seed 19 tuned  : val 0.8629 test 0.8750 iters 137
+seed 19 default: val 0.8200 test 0.8054 iters 64
+seed 42 tuned  : val 0.8859 test 0.8887 iters 161
+seed 42 default: val 0.8126 test 0.8547 iters 78
+python(22248) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+python(22253) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+python(22256) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+python(22257) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+python(22258) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+{
+ "reported_seed": 42,
+ "tuned_test_pr_auc_at_reported_seed": 0.8886999600131764,
+ "tuned_test_pr_auc_other_seeds_mean": 0.8622985098534786,
+ "tuned_test_pr_auc_other_seeds_sd": 0.015800844098219052,
+ "tuned_test_pr_auc_other_seeds_min": 0.8341521619030541,
+ "tuned_test_pr_auc_other_seeds_max": 0.8897991170934944,
+ "rank_of_reported_seed_among_all": 2,
+ "n_seeds_total": 21,
+ "default_test_pr_auc_other_seeds_mean": 0.8294653392199587,
+ "default_test_pr_auc_other_seeds_sd": 0.014442960506765945,
+ "tuning_gain_mean": 0.03283317063351987,
+ "tuning_gain_share_positive": 1.0
+} {'tuning_gain_mean': [0.025047460129261595, 0.04107955060747647]}
