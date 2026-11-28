@@ -28,9 +28,13 @@ from fraud_detection.explain import attributions
 from fraud_detection.features import matrix
 from fraud_detection.ood import MONEY
 
-STABILITY_PATH = config.ROOT / "reports" / "stability.md"
+STABILITY_PATH = None  # report file; None means <config.ROOT>/reports/stability.md, looked up when it is written
 TOP_K = 3
 JITTER = 0.01
+
+
+def stability_path():
+    return STABILITY_PATH or config.under_root("reports", "stability.md")
 
 
 def perturb(df: pd.DataFrame, jitter: float, rng: np.random.Generator) -> pd.DataFrame:
@@ -90,7 +94,7 @@ def plot(results: dict[str, pd.DataFrame], path):
 
 
 def write_report(summary: dict[str, dict], jitter: float, path=None):
-    path = path or STABILITY_PATH
+    path = path or stability_path()
     L = ["# Explanation stability", "", f"_Data: {config.data_source()}._", "",
          f"Top-{TOP_K} reasons compared between each flagged transaction and a copy with its money fields jittered by "
          f"up to {jitter:.0%}, and between the baseline and hardened models on the same rows.", "",
@@ -161,7 +165,7 @@ def main():
     write_report(summary, a.jitter)
     (config.MODELS_DIR / "stability.json").write_text(json.dumps({"jitter": a.jitter, "top_k": TOP_K, **summary},
                                                                  indent=2))
-    print(f"wrote {STABILITY_PATH.relative_to(config.ROOT)}")
+    print(f"wrote {config.shown(stability_path())}")
 
 
 if __name__ == "__main__":

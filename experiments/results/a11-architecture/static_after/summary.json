@@ -1,0 +1,113 @@
+{
+  "modules": 58,
+  "lines": 10052,
+  "functions": 440,
+  "import_edges_top": 146,
+  "import_edges_all": 171,
+  "cycles_top": [],
+  "cycles_all": [
+    [
+      "fraud_detection.confidence",
+      "fraud_detection.release"
+    ]
+  ],
+  "top_fan_in": {
+    "fraud_detection.config": 49,
+    "fraud_detection.features": 21,
+    "fraud_detection.train": 17,
+    "fraud_detection.adversarial": 8,
+    "fraud_detection.evaluate": 8,
+    "fraud_detection.calibration": 6,
+    "fraud_detection.predict": 6,
+    "fraud_detection.benchmark.registry": 5
+  },
+  "top_fan_out": {
+    "fraud_detection.dashboard": 9,
+    "fraud_detection.benchmark.runner": 8,
+    "fraud_detection.release": 7,
+    "fraud_detection.replay": 7,
+    "fraud_detection.scorecard": 7,
+    "fraud_detection.api": 6,
+    "fraud_detection.safety_evals": 6,
+    "fraud_detection.uncertainty": 6
+  },
+  "upward_edges": 4,
+  "measure_to_measure_edges": 15,
+  "functions_complexity_ge_15": 27,
+  "functions_length_ge_60": 12,
+  "top_complexity": [
+    [
+      "model_card",
+      "build",
+      118,
+      297
+    ],
+    [
+      "report",
+      "executive_summary",
+      79,
+      155
+    ],
+    [
+      "research_dashboard",
+      "line_chart",
+      31,
+      58
+    ],
+    [
+      "benchmark.report",
+      "datasets_report",
+      30,
+      95
+    ],
+    [
+      "dashboard",
+      "main",
+      30,
+      134
+    ],
+    [
+      "lineage",
+      "audit",
+      30,
+      36
+    ],
+    [
+      "schema",
+      "validate",
+      26,
+      51
+    ],
+    [
+      "counterfactual",
+      "write_report",
+      23,
+      63
+    ],
+    [
+      "scorecard",
+      "write_report",
+      23,
+      34
+    ],
+    [
+      "benchmark.report",
+      "transfer_report",
+      21,
+      69
+    ]
+  ],
+  "unreferenced_definitions": 1,
+  "test_only_definitions": 1,
+  "module_level_path_bindings": 30,
+  "modules_with_module_level_path_bindings": 27,
+  "test_lines_redirecting_module_paths": 38,
+  "definition_time_config_defaults": 41,
+  "broad_excepts": 3,
+  "clone_groups": 3,
+  "repeated_expressions_in_3plus_modules": 25,
+  "predict_proba_not_via_matrix": 57,
+  "engineer_calls_outside_features": 26,
+  "make_trust_read_before_write": 16,
+  "make_real_read_before_write": 15
+}

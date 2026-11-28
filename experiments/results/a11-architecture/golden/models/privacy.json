@@ -1,0 +1,80 @@
+{
+  "models": [
+    {
+      "model": "logistic_regression",
+      "train_loss": 0.12489715859422115,
+      "test_loss": 0.12321917546200489,
+      "auc_all": 0.5011230400000001,
+      "advantage_all": 0.008599999999999941,
+      "n_all": 5000,
+      "auc_fraud": 0.48216409036860874,
+      "advantage_fraud": 0.12068965517241381,
+      "n_fraud": 58,
+      "auc_legit": 0.50848672,
+      "advantage_legit": 0.02200000000000002,
+      "n_legit": 5000
+    },
+    {
+      "model": "random_forest",
+      "train_loss": 0.008124221989474129,
+      "test_loss": 0.008814035294259616,
+      "auc_all": 0.50024212,
+      "advantage_all": 0.0033999999999999586,
+      "n_all": 5000,
+      "auc_fraud": 0.7508917954815695,
+      "advantage_fraud": 0.4137931034482759,
+      "n_fraud": 58,
+      "auc_legit": 0.5024960399999999,
+      "advantage_legit": 0.006000000000000005,
+      "n_legit": 5000
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "train_loss": 0.003667503121809203,
+      "test_loss": 0.004339541604123514,
+      "auc_all": 0.49680286,
+      "advantage_all": 0.0032000000000000917,
+      "n_all": 5000,
+      "auc_fraud": 0.5377526753864447,
+      "advantage_fraud": 0.15517241379310354,
+      "n_fraud": 58,
+      "auc_legit": 0.50143622,
+      "advantage_legit": 0.012600000000000056,
+      "n_legit": 5000
+    }
+  ],
+  "sweep": [
+    {
+      "min_samples_leaf": 1,
+      "test_pr_auc": 0.7133652274332394,
+      "attack_auc_all": 0.49943952,
+      "attack_auc_fraud": 0.7369203329369798,
+      "train_loss": 0.008619456356691623,
+      "test_loss": 0.009222212614969721
+    },
+    {
+      "min_samples_leaf": 5,
+      "test_pr_auc": 0.743894924394471,
+      "attack_auc_all": 0.50013914,
+      "attack_auc_fraud": 0.746730083234245,
+      "train_loss": 0.00799842199021529,
+      "test_loss": 0.008731586795667176
+    },
+    {
+      "min_samples_leaf": 20,
+      "test_pr_auc": 0.760996396689635,
+      "attack_auc_all": 0.5036605200000001,
+      "attack_auc_fraud": 0.6932223543400713,
+      "train_loss": 0.01018083968646342,
+      "test_loss": 0.010845381088466038
+    },
+    {
+      "min_samples_leaf": 100,
+      "test_pr_auc": 0.7273040377681077,
+      "attack_auc_all": 0.49816392,
+      "attack_auc_fraud": 0.6266349583828776,
+      "train_loss": 0.0210045948428151,
+      "test_loss": 0.020985350808412923
+    }
+  ]
+}

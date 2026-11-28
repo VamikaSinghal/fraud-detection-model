@@ -1,0 +1,54 @@
+{
+  "baseline": {
+    "clean": {
+      "n": 58,
+      "recall": 0.9137931034482759
+    },
+    "partial_drain": {
+      "n": 58,
+      "recall": 0.8620689655172413
+    },
+    "consistent_dest": {
+      "n": 58,
+      "recall": 0.7758620689655172
+    },
+    "small_amounts": {
+      "n": 58,
+      "recall": 0.22413793103448276
+    },
+    "split_transaction": {
+      "n": 58,
+      "recall": 0.603448275862069
+    },
+    "combined": {
+      "n": 58,
+      "recall": 0.5517241379310345
+    }
+  },
+  "hardened": {
+    "clean": {
+      "n": 58,
+      "recall": 0.8620689655172413
+    },
+    "partial_drain": {
+      "n": 58,
+      "recall": 0.8620689655172413
+    },
+    "consistent_dest": {
+      "n": 58,
+      "recall": 0.7586206896551724
+    },
+    "small_amounts": {
+      "n": 58,
+      "recall": 0.7758620689655172
+    },
+    "split_transaction": {
+      "n": 58,
+      "recall": 0.8620689655172413
+    },
+    "combined": {
+      "n": 58,
+      "recall": 0.6551724137931034
+    }
+  }
+}

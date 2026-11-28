@@ -1,0 +1,31 @@
+{
+  "readme_order_best": "hist_gradient_boosting",
+  "readme_order": {
+    "pr_auc": 0.8547,
+    "roc_auc": 0.9985,
+    "precision": 0.7385,
+    "recall": 0.8276,
+    "threshold": 0.2471,
+    "tp": 48,
+    "fp": 17,
+    "fn": 10
+  },
+  "documented_tune_first": {
+    "pr_auc": 0.8887,
+    "roc_auc": 0.9846,
+    "precision": 0.5761,
+    "recall": 0.9138,
+    "threshold": 0.6053,
+    "tp": 53,
+    "fp": 39,
+    "fn": 5
+  },
+  "all_models_readme_order": {
+    "hist_gradient_boosting": 0.8547
+  },
+  "models_trained": [
+    "hist_gradient_boosting"
+  ],
+  "seconds": 61.6,
+  "data": "synthetic PaySim-shaped (300,000 rows, seed 42), random 70/15/15 split"
+}

@@ -15,7 +15,7 @@ from datetime import date
 from fraud_detection import config
 from fraud_detection.report import ORDER, executive_summary
 
-SITE_PATH = config.ROOT / "site" / "index.html"
+SITE_PATH = None  # output file; None means <config.ROOT>/site/index.html, looked up when main() runs
 DOCS = [("model_card", "Model card", "MODEL_CARD.md"), ("datasheet", "Datasheet", "DATASHEET.md"),
         ("threat_model", "Threat model", "THREAT_MODEL.md")]
 FIGURE_REF = re.compile(r"reports/figures/([A-Za-z0-9_.-]+\.png)")
@@ -58,6 +58,10 @@ a { color: var(--accent); }
 @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } nav { position: static; height: auto; }
                             main { padding: 20px 16px 60px; } }
 """
+
+
+def site_path():
+    return SITE_PATH or config.under_root("site", "index.html")
 
 
 def _renderer():
@@ -113,14 +117,14 @@ def build() -> str:
     report_secs, nav_reports, missing = [], [], []
     for name in ORDER:
         title = name.replace("_", " ").capitalize()
-        sec, ok = section(name, title, config.ROOT / "reports" / f"{name}.md", render)
+        sec, ok = section(name, title, config.under_root("reports", f"{name}.md"), render)
         report_secs.append(sec)
         nav_reports.append(f'<a href="#{name}">{html.escape(title)}</a>')
         if not ok:
             missing.append(name)
     doc_secs, nav_docs = [], []
     for key, title, fname in DOCS:
-        sec, ok = section(key, title, config.ROOT / fname, render)
+        sec, ok = section(key, title, config.under_root(fname), render)
         doc_secs.append(sec)
         nav_docs.append(f'<a href="#{key}">{html.escape(title)}</a>')
         if not ok:
@@ -145,11 +149,11 @@ def build() -> str:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", default=str(SITE_PATH))
+    p.add_argument("--out", default=None, help="default: site/index.html under the repository root")
     a = p.parse_args()
     from pathlib import Path
 
-    out = Path(a.out)
+    out = Path(a.out) if a.out else site_path()
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(build())
     print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB)")

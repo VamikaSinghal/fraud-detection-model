@@ -1,0 +1,74 @@
+{
+  "experiment_id": "a11-architecture.missing_artifact_visibility.20261128T085238.5a8315ae31",
+  "study": "a11-architecture",
+  "name": "missing_artifact_visibility",
+  "timestamp": "2026-11-28T08:52:38+00:00",
+  "git": {
+    "commit": "208e9d823ac60422b7c4c4d8e91e53724749e468",
+    "branch": "sprint/a11-architecture",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "01098cec1ef52fc057bd477b76d2487f75624492f780fbc7287304cd7e32bdbd",
+  "split": "random 70/15/15 (baseline)",
+  "seeds": [],
+  "config": {
+    "method": "remove one JSON artifact at a time and rebuild MODEL_CARD.md, THREAT_MODEL.md and the README summary; silent = text changed without a not-available marker"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "model_card_silent_before": 15,
+    "model_card_named_before": 9,
+    "model_card_make_all_absent_named_before": 1,
+    "model_card_make_all_absent_read_before": 5,
+    "model_card_make_all_wrong_make_trust_hints_before": 0,
+    "readme_silent_before": 21,
+    "readme_named_before": 4,
+    "readme_make_all_absent_named_before": 1,
+    "readme_make_all_absent_read_before": 6,
+    "readme_make_all_wrong_make_trust_hints_before": 0,
+    "threat_model_silent_before": 7,
+    "threat_model_named_before": 4,
+    "threat_model_make_all_absent_named_before": 0,
+    "threat_model_make_all_absent_read_before": 3,
+    "threat_model_make_all_wrong_make_trust_hints_before": 2,
+    "model_card_silent_after": 0,
+    "model_card_named_after": 24,
+    "model_card_make_all_absent_named_after": 5,
+    "model_card_make_all_absent_read_after": 5,
+    "model_card_make_all_wrong_make_trust_hints_after": 0,
+    "readme_silent_after": 0,
+    "readme_named_after": 25,
+    "readme_make_all_absent_named_after": 6,
+    "readme_make_all_absent_read_after": 6,
+    "readme_make_all_wrong_make_trust_hints_after": 0,
+    "threat_model_silent_after": 0,
+    "threat_model_named_after": 11,
+    "threat_model_make_all_absent_named_after": 3,
+    "threat_model_make_all_absent_read_after": 3,
+    "threat_model_make_all_wrong_make_trust_hints_after": 0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/missing_artifacts_before.json",
+      "sha256": "e4c0f324de1b1255f0f27626220f9a02589cb5f63d00f2fdac4c450ddbaae415"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/missing_artifacts_after.json",
+      "sha256": "35e107fd03c828a587838d182200207bc031f61c8d0e637c49be0ca26a682b64"
+    }
+  ],
+  "notes": "before = sprint base code; after = this branch"
+}

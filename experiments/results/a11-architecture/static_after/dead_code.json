@@ -1,0 +1,23 @@
+{
+  "unreferenced": [
+    {
+      "module": "fraud_detection.config",
+      "name": "TRAIN_FRAC",
+      "kind": "constant",
+      "line": 19,
+      "refs": {}
+    }
+  ],
+  "referenced_only_by_tests": [
+    {
+      "module": "fraud_detection.tracking",
+      "name": "frame_fingerprint",
+      "kind": "function",
+      "line": 105,
+      "refs": {
+        "tests": 2
+      }
+    }
+  ],
+  "referenced_only_by_scripts": []
+}

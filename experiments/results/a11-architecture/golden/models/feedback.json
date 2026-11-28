@@ -1,0 +1,282 @@
+{
+  "rounds": 4,
+  "audit_rate": 0.02,
+  "novel_share": 0.5,
+  "rows": [
+    {
+      "policy": "oracle",
+      "round": 0,
+      "pool_rows": 63000,
+      "pool_frauds": 90,
+      "pr_auc": 0.8042775448761678,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0006452761336834141,
+      "novel_recall": 0.3793103448275862,
+      "threshold": 0.6850025771810426
+    },
+    {
+      "policy": "oracle",
+      "round": 1,
+      "pool_rows": 99750,
+      "pool_frauds": 138,
+      "pr_auc": 0.7880836338332573,
+      "recall": 0.7586206896551724,
+      "fpr": 0.0004450180232299408,
+      "novel_recall": 0.41379310344827586,
+      "threshold": 0.973854407154693
+    },
+    {
+      "policy": "oracle",
+      "round": 2,
+      "pool_rows": 136500,
+      "pool_frauds": 183,
+      "pr_auc": 0.8302341569391436,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0008455342441368876,
+      "novel_recall": 0.5517241379310345,
+      "threshold": 0.9613538091320042
+    },
+    {
+      "policy": "oracle",
+      "round": 3,
+      "pool_rows": 173250,
+      "pool_frauds": 226,
+      "pr_auc": 0.8538391457755906,
+      "recall": 0.8793103448275862,
+      "fpr": 0.0010012905522673668,
+      "novel_recall": 0.6896551724137931,
+      "threshold": 0.9162984572206683
+    },
+    {
+      "policy": "oracle",
+      "round": 4,
+      "pool_rows": 210000,
+      "pool_frauds": 273,
+      "pr_auc": 0.8746672603156319,
+      "recall": 0.8620689655172413,
+      "fpr": 0.001068043255751858,
+      "novel_recall": 0.7241379310344828,
+      "threshold": 0.8990144888616642
+    },
+    {
+      "policy": "flagged_only",
+      "round": 0,
+      "pool_rows": 63000,
+      "pool_frauds": 90,
+      "pr_auc": 0.8042775448761678,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0006452761336834141,
+      "novel_recall": 0.3793103448275862,
+      "threshold": 0.6850025771810426
+    },
+    {
+      "policy": "flagged_only",
+      "round": 1,
+      "pool_rows": 63047,
+      "pool_frauds": 117,
+      "pr_auc": 0.8401321124133833,
+      "recall": 0.8275862068965517,
+      "fpr": 0.0010012905522673668,
+      "novel_recall": 0.5172413793103449,
+      "threshold": 0.6059822711491848
+    },
+    {
+      "policy": "flagged_only",
+      "round": 2,
+      "pool_rows": 63111,
+      "pool_frauds": 147,
+      "pr_auc": 0.8322979336589658,
+      "recall": 0.8103448275862069,
+      "fpr": 0.0006897779360064083,
+      "novel_recall": 0.5517241379310345,
+      "threshold": 0.5305424619068917
+    },
+    {
+      "policy": "flagged_only",
+      "round": 3,
+      "pool_rows": 63174,
+      "pool_frauds": 174,
+      "pr_auc": 0.8625526128167854,
+      "recall": 0.8103448275862069,
+      "fpr": 0.0003337635174224556,
+      "novel_recall": 0.5,
+      "threshold": 0.8759167668637187
+    },
+    {
+      "policy": "flagged_only",
+      "round": 4,
+      "pool_rows": 63223,
+      "pool_frauds": 206,
+      "pr_auc": 0.8769006684602804,
+      "recall": 0.8620689655172413,
+      "fpr": 0.0009790396511058699,
+      "novel_recall": 0.6206896551724138,
+      "threshold": 0.6089537507795262
+    },
+    {
+      "policy": "implicit_negative",
+      "round": 0,
+      "pool_rows": 63000,
+      "pool_frauds": 90,
+      "pr_auc": 0.8042775448761678,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0006452761336834141,
+      "novel_recall": 0.3793103448275862,
+      "threshold": 0.6850025771810426
+    },
+    {
+      "policy": "implicit_negative",
+      "round": 1,
+      "pool_rows": 99750,
+      "pool_frauds": 117,
+      "pr_auc": 0.849659784449092,
+      "recall": 0.8620689655172413,
+      "fpr": 0.0007342797383294023,
+      "novel_recall": 0.4827586206896552,
+      "threshold": 0.006101006670938496
+    },
+    {
+      "policy": "implicit_negative",
+      "round": 2,
+      "pool_rows": 136500,
+      "pool_frauds": 148,
+      "pr_auc": 0.8424240336148553,
+      "recall": 0.8620689655172413,
+      "fpr": 0.0008010324418138934,
+      "novel_recall": 0.603448275862069,
+      "threshold": 0.2554802516222308
+    },
+    {
+      "policy": "implicit_negative",
+      "round": 3,
+      "pool_rows": 173250,
+      "pool_frauds": 178,
+      "pr_auc": 0.8601838519370404,
+      "recall": 0.8793103448275862,
+      "fpr": 0.0009790396511058699,
+      "novel_recall": 0.6551724137931034,
+      "threshold": 0.3621406138978136
+    },
+    {
+      "policy": "implicit_negative",
+      "round": 4,
+      "pool_rows": 210000,
+      "pool_frauds": 216,
+      "pr_auc": 0.8565903874969237,
+      "recall": 0.8620689655172413,
+      "fpr": 0.00046726892439143787,
+      "novel_recall": 0.5689655172413793,
+      "threshold": 0.9515724488867853
+    },
+    {
+      "policy": "flagged_plus_audit",
+      "round": 0,
+      "pool_rows": 63000,
+      "pool_frauds": 90,
+      "pr_auc": 0.8042775448761678,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0006452761336834141,
+      "novel_recall": 0.3793103448275862,
+      "threshold": 0.6850025771810426
+    },
+    {
+      "policy": "flagged_plus_audit",
+      "round": 1,
+      "pool_rows": 63743,
+      "pool_frauds": 118,
+      "pr_auc": 0.8245455057758022,
+      "recall": 0.8103448275862069,
+      "fpr": 0.001090294156913355,
+      "novel_recall": 0.7241379310344828,
+      "threshold": 0.3602430327968016
+    },
+    {
+      "policy": "flagged_plus_audit",
+      "round": 2,
+      "pool_rows": 64503,
+      "pool_frauds": 152,
+      "pr_auc": 0.8857322914539111,
+      "recall": 0.896551724137931,
+      "fpr": 0.001090294156913355,
+      "novel_recall": 0.6896551724137931,
+      "threshold": 0.33434266107900795
+    },
+    {
+      "policy": "flagged_plus_audit",
+      "round": 3,
+      "pool_rows": 65328,
+      "pool_frauds": 183,
+      "pr_auc": 0.8878608975501755,
+      "recall": 0.8620689655172413,
+      "fpr": 0.0007120288371679053,
+      "novel_recall": 0.6551724137931034,
+      "threshold": 0.6252195756240185
+    },
+    {
+      "policy": "flagged_plus_audit",
+      "round": 4,
+      "pool_rows": 66090,
+      "pool_frauds": 223,
+      "pr_auc": 0.8673869194993191,
+      "recall": 0.8275862068965517,
+      "fpr": 0.000556272529037426,
+      "novel_recall": 0.5862068965517241,
+      "threshold": 0.7327746753131782
+    },
+    {
+      "policy": "flagged_plus_targeted_audit",
+      "round": 0,
+      "pool_rows": 63000,
+      "pool_frauds": 90,
+      "pr_auc": 0.8042775448761678,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0006452761336834141,
+      "novel_recall": 0.3793103448275862,
+      "threshold": 0.6850025771810426
+    },
+    {
+      "policy": "flagged_plus_targeted_audit",
+      "round": 1,
+      "pool_rows": 63781,
+      "pool_frauds": 135,
+      "pr_auc": 0.8527963084341151,
+      "recall": 0.8275862068965517,
+      "fpr": 0.0007565306394908994,
+      "novel_recall": 0.603448275862069,
+      "threshold": 0.782116879275425
+    },
+    {
+      "policy": "flagged_plus_targeted_audit",
+      "round": 2,
+      "pool_rows": 64558,
+      "pool_frauds": 177,
+      "pr_auc": 0.8592761796155655,
+      "recall": 0.8620689655172413,
+      "fpr": 0.0008677851452983846,
+      "novel_recall": 0.6379310344827587,
+      "threshold": 0.85249968065768
+    },
+    {
+      "policy": "flagged_plus_targeted_audit",
+      "round": 3,
+      "pool_rows": 65371,
+      "pool_frauds": 216,
+      "pr_auc": 0.8640524437954276,
+      "recall": 0.8793103448275862,
+      "fpr": 0.0009567887499443727,
+      "novel_recall": 0.7068965517241379,
+      "threshold": 0.6052652242042775
+    },
+    {
+      "policy": "flagged_plus_targeted_audit",
+      "round": 4,
+      "pool_rows": 66183,
+      "pool_frauds": 263,
+      "pr_auc": 0.8791102611610525,
+      "recall": 0.8793103448275862,
+      "fpr": 0.0009345378487828757,
+      "novel_recall": 0.7068965517241379,
+      "threshold": 0.877688762032487
+    }
+  ]
+}

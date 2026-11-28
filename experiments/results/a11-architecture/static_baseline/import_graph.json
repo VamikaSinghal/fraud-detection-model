@@ -1,0 +1,2329 @@
+{
+  "edges": [
+    {
+      "src": "fraud_detection.ablation",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 18,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.ablation",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.ablation",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.adversarial",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 18,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.adversarial",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "test_metrics"
+      ]
+    },
+    {
+      "src": "fraud_detection.adversarial",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.adversarial",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "engineer"
+      ]
+    },
+    {
+      "src": "fraud_detection.adversarial",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "proba"
+      ]
+    },
+    {
+      "src": "fraud_detection.adversarial",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "to_matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.adversarial",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.api",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 33,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.api",
+      "dst": "fraud_detection.monitor",
+      "kind": "top",
+      "line": 33,
+      "names": [
+        "monitor"
+      ]
+    },
+    {
+      "src": "fraud_detection.api",
+      "dst": "fraud_detection.explain",
+      "kind": "top",
+      "line": 34,
+      "names": [
+        "explain_rows"
+      ]
+    },
+    {
+      "src": "fraud_detection.api",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 35,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.api",
+      "dst": "fraud_detection.lineage",
+      "kind": "top",
+      "line": 36,
+      "names": [
+        "model_fingerprint"
+      ]
+    },
+    {
+      "src": "fraud_detection.api",
+      "dst": "fraud_detection.predict",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "score"
+      ]
+    },
+    {
+      "src": "fraud_detection.bench",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 17,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.bench",
+      "dst": "fraud_detection.api",
+      "kind": "lazy",
+      "line": 46,
+      "names": [
+        "api"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 12,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.runner",
+      "kind": "lazy",
+      "line": 16,
+      "names": [
+        "RESULTS_DIR"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.runner",
+      "kind": "lazy",
+      "line": 16,
+      "names": [
+        "load_config"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "lazy",
+      "line": 41,
+      "names": [
+        "REGISTRY"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.loaders",
+      "kind": "lazy",
+      "line": 47,
+      "names": [
+        "loaders"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "lazy",
+      "line": 48,
+      "names": [
+        "REGISTRY"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.report",
+      "kind": "lazy",
+      "line": 57,
+      "names": [
+        "report"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.runner",
+      "kind": "lazy",
+      "line": 57,
+      "names": [
+        "runner"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.cli",
+      "dst": "fraud_detection.benchmark.report",
+      "kind": "lazy",
+      "line": 64,
+      "names": [
+        "report"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.features",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "DatasetSpec"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.features",
+      "dst": "fraud_detection.benchmark.schema",
+      "kind": "top",
+      "line": 22,
+      "names": [
+        "FeatureSchema"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.features",
+      "dst": "fraud_detection.features",
+      "kind": "lazy",
+      "line": 49,
+      "names": [
+        "engineer"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.features",
+      "dst": "fraud_detection.features",
+      "kind": "lazy",
+      "line": 49,
+      "names": [
+        "to_matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.loaders",
+      "dst": "fraud_detection.benchmark.handbook",
+      "kind": "top",
+      "line": 18,
+      "names": [
+        "handbook"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.loaders",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "LOCK_PATH"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.loaders",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "DatasetSpec"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.loaders",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "get"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.loaders",
+      "dst": "fraud_detection.synth",
+      "kind": "lazy",
+      "line": 107,
+      "names": [
+        "synth"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.registry",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 15,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.report",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 14,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.report",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "top",
+      "line": 15,
+      "names": [
+        "REGISTRY"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 31,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.benchmark.features",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "features"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.benchmark.loaders",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "loaders"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.benchmark.metrics",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "metrics"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.benchmark.registry",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "registry"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.benchmark.schema",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "schema"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.benchmark.splits",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "splits"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.runner",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 33,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.benchmark.splits",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 25,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.calibration",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 23,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.calibration",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 24,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 30,
+      "names": [
+        "ATTACKS"
+      ]
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 31,
+      "names": [
+        "engineer"
+      ]
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 31,
+      "names": [
+        "to_matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.release",
+      "kind": "lazy",
+      "line": 148,
+      "names": [
+        "TOLERANCE"
+      ]
+    },
+    {
+      "src": "fraud_detection.conformal",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.conformal",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 22,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.counterfactual",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 43,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.counterfactual",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 44,
+      "names": [
+        "proba"
+      ]
+    },
+    {
+      "src": "fraud_detection.counterfactual",
+      "dst": "fraud_detection.predict",
+      "kind": "lazy",
+      "line": 99,
+      "names": [
+        "score"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 12,
+      "names": [
+        "adversarial"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 12,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.narrate",
+      "kind": "top",
+      "line": 12,
+      "names": [
+        "narrate"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.explain",
+      "kind": "top",
+      "line": 13,
+      "names": [
+        "explain_rows"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 14,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.predict",
+      "kind": "top",
+      "line": 15,
+      "names": [
+        "score"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.lineage",
+      "kind": "lazy",
+      "line": 78,
+      "names": [
+        "model_fingerprint"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.conformal",
+      "kind": "lazy",
+      "line": 97,
+      "names": [
+        "_probs"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.conformal",
+      "kind": "lazy",
+      "line": 98,
+      "names": [
+        "decide"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.counterfactual",
+      "kind": "lazy",
+      "line": 154,
+      "names": [
+        "MUTABLE"
+      ]
+    },
+    {
+      "src": "fraud_detection.dashboard",
+      "dst": "fraud_detection.counterfactual",
+      "kind": "lazy",
+      "line": 154,
+      "names": [
+        "search"
+      ]
+    },
+    {
+      "src": "fraud_detection.data",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 6,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.data",
+      "dst": "fraud_detection.schema",
+      "kind": "lazy",
+      "line": 45,
+      "names": [
+        "validate_or_raise"
+      ]
+    },
+    {
+      "src": "fraud_detection.data",
+      "dst": "fraud_detection.sequence",
+      "kind": "lazy",
+      "line": 50,
+      "names": [
+        "add_account_history"
+      ]
+    },
+    {
+      "src": "fraud_detection.datasheet",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 13,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.datasheet",
+      "dst": "fraud_detection.data",
+      "kind": "top",
+      "line": 14,
+      "names": [
+        "load_raw"
+      ]
+    },
+    {
+      "src": "fraud_detection.drift",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.drift",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "test_metrics"
+      ]
+    },
+    {
+      "src": "fraud_detection.drift",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.drift",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "engineer"
+      ]
+    },
+    {
+      "src": "fraud_detection.drift",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "to_matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.drift",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 22,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.evaluate",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 27,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.evaluate",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.experiments",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.experiments",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "test_metrics"
+      ]
+    },
+    {
+      "src": "fraud_detection.experiments",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.experiments",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 22,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.explain",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 17,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.explain",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 18,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.fairness",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.fairness",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 22,
+      "names": [
+        "proba"
+      ]
+    },
+    {
+      "src": "fraud_detection.fairness",
+      "dst": "fraud_detection.calibration",
+      "kind": "lazy",
+      "line": 88,
+      "names": [
+        "expected_calibration_error"
+      ]
+    },
+    {
+      "src": "fraud_detection.features",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 6,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.features",
+      "dst": "fraud_detection.sequence",
+      "kind": "top",
+      "line": 7,
+      "names": [
+        "add_account_history"
+      ]
+    },
+    {
+      "src": "fraud_detection.feedback",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 34,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.feedback",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 35,
+      "names": [
+        "ATTACKS"
+      ]
+    },
+    {
+      "src": "fraud_detection.feedback",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 36,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.feedback",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "engineer"
+      ]
+    },
+    {
+      "src": "fraud_detection.feedback",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "to_matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.feedback",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 38,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.lineage",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.model_card",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 10,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.monitor",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 18,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.monitor",
+      "dst": "fraud_detection.drift",
+      "kind": "top",
+      "line": 19,
+      "names": [
+        "EXPECTED_SHIFT"
+      ]
+    },
+    {
+      "src": "fraud_detection.monitor",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.monitor",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.narrate",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 31,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.narrate",
+      "dst": "fraud_detection.explain",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "explain_rows"
+      ]
+    },
+    {
+      "src": "fraud_detection.narrate",
+      "dst": "fraud_detection.predict",
+      "kind": "top",
+      "line": 33,
+      "names": [
+        "score"
+      ]
+    },
+    {
+      "src": "fraud_detection.ood",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 36,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.ood",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "ATTACKS"
+      ]
+    },
+    {
+      "src": "fraud_detection.ood",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 38,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.ood",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 39,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.ood",
+      "dst": "fraud_detection.drift",
+      "kind": "lazy",
+      "line": 67,
+      "names": [
+        "EXPECTED_SHIFT"
+      ]
+    },
+    {
+      "src": "fraud_detection.poison",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.poison",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.poison",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 30,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.poison",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 30,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.policy",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 27,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.policy",
+      "dst": "fraud_detection.calibration",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "choose_band"
+      ]
+    },
+    {
+      "src": "fraud_detection.policy",
+      "dst": "fraud_detection.calibration",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "selective_table"
+      ]
+    },
+    {
+      "src": "fraud_detection.policy",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.predict",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 11,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.predict",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 12,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.predict",
+      "dst": "fraud_detection.schema",
+      "kind": "lazy",
+      "line": 43,
+      "names": [
+        "validate_or_raise"
+      ]
+    },
+    {
+      "src": "fraud_detection.predict",
+      "dst": "fraud_detection.calibration",
+      "kind": "lazy",
+      "line": 22,
+      "names": [
+        "decide"
+      ]
+    },
+    {
+      "src": "fraud_detection.predict",
+      "dst": "fraud_detection.ood",
+      "kind": "lazy",
+      "line": 28,
+      "names": [
+        "flag"
+      ]
+    },
+    {
+      "src": "fraud_detection.privacy",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 27,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.privacy",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.privacy",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.privacy",
+      "dst": "fraud_detection.train",
+      "kind": "lazy",
+      "line": 83,
+      "names": [
+        "build_models"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 34,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.runlog",
+      "kind": "top",
+      "line": 34,
+      "names": [
+        "runlog"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 35,
+      "names": [
+        "recall_under_attack"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.calibration",
+      "kind": "top",
+      "line": 36,
+      "names": [
+        "expected_calibration_error"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.fairness",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "DISPARITY_FLAG"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.fairness",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "audit"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 38,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.release",
+      "dst": "fraud_detection.confidence",
+      "kind": "lazy",
+      "line": 75,
+      "names": [
+        "paired_bootstrap"
+      ]
+    },
+    {
+      "src": "fraud_detection.replay",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.replay",
+      "dst": "fraud_detection.monitor",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "monitor"
+      ]
+    },
+    {
+      "src": "fraud_detection.replay",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 30,
+      "names": [
+        "ATTACKS"
+      ]
+    },
+    {
+      "src": "fraud_detection.replay",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 31,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.replay",
+      "dst": "fraud_detection.ood",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "MONEY"
+      ]
+    },
+    {
+      "src": "fraud_detection.replay",
+      "dst": "fraud_detection.predict",
+      "kind": "top",
+      "line": 33,
+      "names": [
+        "score"
+      ]
+    },
+    {
+      "src": "fraud_detection.replay",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 34,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.report",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 8,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.research_dashboard",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.research_dashboard",
+      "dst": "fraud_detection.tracking",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "tracking"
+      ]
+    },
+    {
+      "src": "fraud_detection.runlog",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 8,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.safety_evals",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.safety_evals",
+      "dst": "fraud_detection.narrate",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "narrate"
+      ]
+    },
+    {
+      "src": "fraud_detection.safety_evals",
+      "dst": "fraud_detection.explain",
+      "kind": "top",
+      "line": 30,
+      "names": [
+        "_logit"
+      ]
+    },
+    {
+      "src": "fraud_detection.safety_evals",
+      "dst": "fraud_detection.explain",
+      "kind": "top",
+      "line": 30,
+      "names": [
+        "attributions"
+      ]
+    },
+    {
+      "src": "fraud_detection.safety_evals",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 31,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.safety_evals",
+      "dst": "fraud_detection.predict",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "score"
+      ]
+    },
+    {
+      "src": "fraud_detection.safety_evals",
+      "dst": "fraud_detection.schema",
+      "kind": "lazy",
+      "line": 169,
+      "names": [
+        "validate"
+      ]
+    },
+    {
+      "src": "fraud_detection.schema",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 14,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "recall_under_attack"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.calibration",
+      "kind": "top",
+      "line": 30,
+      "names": [
+        "expected_calibration_error"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.counterfactual",
+      "kind": "top",
+      "line": 31,
+      "names": [
+        "search"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.fairness",
+      "kind": "top",
+      "line": 32,
+      "names": [
+        "audit"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 33,
+      "names": [
+        "engineer"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 33,
+      "names": [
+        "to_matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.scorecard",
+      "dst": "fraud_detection.privacy",
+      "kind": "top",
+      "line": 34,
+      "names": [
+        "attack"
+      ]
+    },
+    {
+      "src": "fraud_detection.site",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 15,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.site",
+      "dst": "fraud_detection.report",
+      "kind": "top",
+      "line": 16,
+      "names": [
+        "ORDER"
+      ]
+    },
+    {
+      "src": "fraud_detection.site",
+      "dst": "fraud_detection.report",
+      "kind": "top",
+      "line": 16,
+      "names": [
+        "executive_summary"
+      ]
+    },
+    {
+      "src": "fraud_detection.site",
+      "dst": "fraud_detection.lineage",
+      "kind": "lazy",
+      "line": 106,
+      "names": [
+        "audit"
+      ]
+    },
+    {
+      "src": "fraud_detection.stability",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 26,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.stability",
+      "dst": "fraud_detection.explain",
+      "kind": "top",
+      "line": 27,
+      "names": [
+        "attributions"
+      ]
+    },
+    {
+      "src": "fraud_detection.stability",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 28,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.stability",
+      "dst": "fraud_detection.ood",
+      "kind": "top",
+      "line": 29,
+      "names": [
+        "MONEY"
+      ]
+    },
+    {
+      "src": "fraud_detection.synth",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 12,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.threat_model",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 12,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.thresholds",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 22,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.thresholds",
+      "dst": "fraud_detection.evaluate",
+      "kind": "top",
+      "line": 23,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.thresholds",
+      "dst": "fraud_detection.fairness",
+      "kind": "top",
+      "line": 24,
+      "names": [
+        "SEGMENTS"
+      ]
+    },
+    {
+      "src": "fraud_detection.thresholds",
+      "dst": "fraud_detection.fairness",
+      "kind": "top",
+      "line": 24,
+      "names": [
+        "audit"
+      ]
+    },
+    {
+      "src": "fraud_detection.thresholds",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 25,
+      "names": [
+        "proba"
+      ]
+    },
+    {
+      "src": "fraud_detection.tracking",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.train",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 20,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.train",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "engineer"
+      ]
+    },
+    {
+      "src": "fraud_detection.train",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 21,
+      "names": [
+        "to_matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.train",
+      "dst": "fraud_detection.runlog",
+      "kind": "lazy",
+      "line": 161,
+      "names": [
+        "record"
+      ]
+    },
+    {
+      "src": "fraud_detection.tune",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 16,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.tune",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 17,
+      "names": [
+        "build_models"
+      ]
+    },
+    {
+      "src": "fraud_detection.tune",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 17,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.tune",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 17,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.uncertainty",
+      "dst": "fraud_detection.config",
+      "kind": "top",
+      "line": 24,
+      "names": [
+        "config"
+      ]
+    },
+    {
+      "src": "fraud_detection.uncertainty",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 25,
+      "names": [
+        "ATTACKS"
+      ]
+    },
+    {
+      "src": "fraud_detection.uncertainty",
+      "dst": "fraud_detection.features",
+      "kind": "top",
+      "line": 26,
+      "names": [
+        "matrix"
+      ]
+    },
+    {
+      "src": "fraud_detection.uncertainty",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 27,
+      "names": [
+        "fit"
+      ]
+    },
+    {
+      "src": "fraud_detection.uncertainty",
+      "dst": "fraud_detection.train",
+      "kind": "top",
+      "line": 27,
+      "names": [
+        "load_split"
+      ]
+    },
+    {
+      "src": "fraud_detection.uncertainty",
+      "dst": "fraud_detection.evaluate",
+      "kind": "lazy",
+      "line": 151,
+      "names": [
+        "tune_threshold"
+      ]
+    },
+    {
+      "src": "fraud_detection.uncertainty",
+      "dst": "fraud_detection.calibration",
+      "kind": "lazy",
+      "line": 160,
+      "names": [
+        "selective_table"
+      ]
+    }
+  ],
+  "top": {
+    "edges": 143,
+    "cycles": [],
+    "fan_in": {
+      "fraud_detection.config": 49,
+      "fraud_detection.features": 20,
+      "fraud_detection.train": 17,
+      "fraud_detection.adversarial": 8,
+      "fraud_detection.evaluate": 7,
+      "fraud_detection.explain": 5,
+      "fraud_detection.predict": 5,
+      "fraud_detection.benchmark.registry": 4,
+      "fraud_detection.calibration": 3,
+      "fraud_detection.fairness": 3,
+      "fraud_detection.benchmark.schema": 2,
+      "fraud_detection.monitor": 2,
+      "fraud_detection.narrate": 2,
+      "fraud_detection.ood": 2,
+      "fraud_detection.benchmark.features": 1,
+      "fraud_detection.benchmark.handbook": 1,
+      "fraud_detection.benchmark.loaders": 1,
+      "fraud_detection.benchmark.metrics": 1,
+      "fraud_detection.benchmark.splits": 1,
+      "fraud_detection.counterfactual": 1,
+      "fraud_detection.data": 1,
+      "fraud_detection.drift": 1,
+      "fraud_detection.lineage": 1,
+      "fraud_detection.privacy": 1,
+      "fraud_detection.report": 1,
+      "fraud_detection.runlog": 1,
+      "fraud_detection.sequence": 1,
+      "fraud_detection.tracking": 1,
+      "fraud_detection": 0,
+      "fraud_detection.ablation": 0,
+      "fraud_detection.api": 0,
+      "fraud_detection.bench": 0,
+      "fraud_detection.benchmark": 0,
+      "fraud_detection.benchmark.cli": 0,
+      "fraud_detection.benchmark.report": 0,
+      "fraud_detection.benchmark.runner": 0,
+      "fraud_detection.confidence": 0,
+      "fraud_detection.conformal": 0,
+      "fraud_detection.dashboard": 0,
+      "fraud_detection.datasheet": 0,
+      "fraud_detection.experiments": 0,
+      "fraud_detection.feedback": 0,
+      "fraud_detection.model_card": 0,
+      "fraud_detection.poison": 0,
+      "fraud_detection.policy": 0,
+      "fraud_detection.release": 0,
+      "fraud_detection.replay": 0,
+      "fraud_detection.research_dashboard": 0,
+      "fraud_detection.safety_evals": 0,
+      "fraud_detection.schema": 0,
+      "fraud_detection.scorecard": 0,
+      "fraud_detection.site": 0,
+      "fraud_detection.stability": 0,
+      "fraud_detection.synth": 0,
+      "fraud_detection.threat_model": 0,
+      "fraud_detection.thresholds": 0,
+      "fraud_detection.tune": 0,
+      "fraud_detection.uncertainty": 0
+    },
+    "fan_out": {
+      "fraud_detection.benchmark.runner": 8,
+      "fraud_detection.replay": 7,
+      "fraud_detection.scorecard": 7,
+      "fraud_detection.api": 6,
+      "fraud_detection.dashboard": 6,
+      "fraud_detection.release": 6,
+      "fraud_detection.feedback": 5,
+      "fraud_detection.safety_evals": 5,
+      "fraud_detection.adversarial": 4,
+      "fraud_detection.confidence": 4,
+      "fraud_detection.drift": 4,
+      "fraud_detection.monitor": 4,
+      "fraud_detection.ood": 4,
+      "fraud_detection.stability": 4,
+      "fraud_detection.thresholds": 4,
+      "fraud_detection.uncertainty": 4,
+      "fraud_detection.experiments": 3,
+      "fraud_detection.narrate": 3,
+      "fraud_detection.poison": 3,
+      "fraud_detection.policy": 3,
+      "fraud_detection.ablation": 2,
+      "fraud_detection.benchmark.features": 2,
+      "fraud_detection.benchmark.loaders": 2,
+      "fraud_detection.benchmark.report": 2,
+      "fraud_detection.calibration": 2,
+      "fraud_detection.conformal": 2,
+      "fraud_detection.counterfactual": 2,
+      "fraud_detection.datasheet": 2,
+      "fraud_detection.evaluate": 2,
+      "fraud_detection.explain": 2,
+      "fraud_detection.fairness": 2,
+      "fraud_detection.features": 2,
+      "fraud_detection.predict": 2,
+      "fraud_detection.privacy": 2,
+      "fraud_detection.research_dashboard": 2,
+      "fraud_detection.site": 2,
+      "fraud_detection.train": 2,
+      "fraud_detection.tune": 2,
+      "fraud_detection.bench": 1,
+      "fraud_detection.benchmark.cli": 1,
+      "fraud_detection.benchmark.registry": 1,
+      "fraud_detection.benchmark.splits": 1,
+      "fraud_detection.data": 1,
+      "fraud_detection.lineage": 1,
+      "fraud_detection.model_card": 1,
+      "fraud_detection.report": 1,
+      "fraud_detection.runlog": 1,
+      "fraud_detection.schema": 1,
+      "fraud_detection.synth": 1,
+      "fraud_detection.threat_model": 1,
+      "fraud_detection.tracking": 1,
+      "fraud_detection": 0,
+      "fraud_detection.benchmark": 0,
+      "fraud_detection.benchmark.handbook": 0,
+      "fraud_detection.benchmark.metrics": 0,
+      "fraud_detection.benchmark.schema": 0,
+      "fraud_detection.config": 0,
+      "fraud_detection.sequence": 0
+    },
+    "instability": {
+      "fraud_detection.ablation": 1.0,
+      "fraud_detection.adversarial": 0.33,
+      "fraud_detection.api": 1.0,
+      "fraud_detection.bench": 1.0,
+      "fraud_detection.benchmark.cli": 1.0,
+      "fraud_detection.benchmark.features": 0.67,
+      "fraud_detection.benchmark.handbook": 0.0,
+      "fraud_detection.benchmark.loaders": 0.67,
+      "fraud_detection.benchmark.metrics": 0.0,
+      "fraud_detection.benchmark.registry": 0.2,
+      "fraud_detection.benchmark.report": 1.0,
+      "fraud_detection.benchmark.runner": 1.0,
+      "fraud_detection.benchmark.schema": 0.0,
+      "fraud_detection.benchmark.splits": 0.5,
+      "fraud_detection.calibration": 0.4,
+      "fraud_detection.confidence": 1.0,
+      "fraud_detection.config": 0.0,
+      "fraud_detection.conformal": 1.0,
+      "fraud_detection.counterfactual": 0.67,
+      "fraud_detection.dashboard": 1.0,
+      "fraud_detection.data": 0.5,
+      "fraud_detection.datasheet": 1.0,
+      "fraud_detection.drift": 0.8,
+      "fraud_detection.evaluate": 0.22,
+      "fraud_detection.experiments": 1.0,
+      "fraud_detection.explain": 0.29,
+      "fraud_detection.fairness": 0.4,
+      "fraud_detection.features": 0.09,
+      "fraud_detection.feedback": 1.0,
+      "fraud_detection.lineage": 0.5,
+      "fraud_detection.model_card": 1.0,
+      "fraud_detection.monitor": 0.67,
+      "fraud_detection.narrate": 0.6,
+      "fraud_detection.ood": 0.67,
+      "fraud_detection.poison": 1.0,
+      "fraud_detection.policy": 1.0,
+      "fraud_detection.predict": 0.29,
+      "fraud_detection.privacy": 0.67,
+      "fraud_detection.release": 1.0,
+      "fraud_detection.replay": 1.0,
+      "fraud_detection.report": 0.5,
+      "fraud_detection.research_dashboard": 1.0,
+      "fraud_detection.runlog": 0.5,
+      "fraud_detection.safety_evals": 1.0,
+      "fraud_detection.schema": 1.0,
+      "fraud_detection.scorecard": 1.0,
+      "fraud_detection.sequence": 0.0,
+      "fraud_detection.site": 1.0,
+      "fraud_detection.stability": 1.0,
+      "fraud_detection.synth": 1.0,
+      "fraud_detection.threat_model": 1.0,
+      "fraud_detection.thresholds": 1.0,
+      "fraud_detection.tracking": 0.5,
+      "fraud_detection.train": 0.11,
+      "fraud_detection.tune": 1.0,
+      "fraud_detection.uncertainty": 1.0
+    }
+  },
+  "all": {
+    "edges": 168,
+    "cycles": [
+      [
+        "fraud_detection.confidence",
+        "fraud_detection.release"
+      ]
+    ],
+    "fan_in": {
+      "fraud_detection.config": 49,
+      "fraud_detection.features": 21,
+      "fraud_detection.train": 17,
+      "fraud_detection.adversarial": 8,
+      "fraud_detection.evaluate": 8,
+      "fraud_detection.calibration": 6,
+      "fraud_detection.predict": 6,
+      "fraud_detection.benchmark.registry": 5,
+      "fraud_detection.explain": 5,
+      "fraud_detection.fairness": 3,
+      "fraud_detection.lineage": 3,
+      "fraud_detection.ood": 3,
+      "fraud_detection.schema": 3,
+      "fraud_detection.benchmark.loaders": 2,
+      "fraud_detection.benchmark.schema": 2,
+      "fraud_detection.counterfactual": 2,
+      "fraud_detection.drift": 2,
+      "fraud_detection.monitor": 2,
+      "fraud_detection.narrate": 2,
+      "fraud_detection.runlog": 2,
+      "fraud_detection.sequence": 2,
+      "fraud_detection.api": 1,
+      "fraud_detection.benchmark.features": 1,
+      "fraud_detection.benchmark.handbook": 1,
+      "fraud_detection.benchmark.metrics": 1,
+      "fraud_detection.benchmark.report": 1,
+      "fraud_detection.benchmark.runner": 1,
+      "fraud_detection.benchmark.splits": 1,
+      "fraud_detection.confidence": 1,
+      "fraud_detection.conformal": 1,
+      "fraud_detection.data": 1,
+      "fraud_detection.privacy": 1,
+      "fraud_detection.release": 1,
+      "fraud_detection.report": 1,
+      "fraud_detection.synth": 1,
+      "fraud_detection.tracking": 1,
+      "fraud_detection": 0,
+      "fraud_detection.ablation": 0,
+      "fraud_detection.bench": 0,
+      "fraud_detection.benchmark": 0,
+      "fraud_detection.benchmark.cli": 0,
+      "fraud_detection.dashboard": 0,
+      "fraud_detection.datasheet": 0,
+      "fraud_detection.experiments": 0,
+      "fraud_detection.feedback": 0,
+      "fraud_detection.model_card": 0,
+      "fraud_detection.poison": 0,
+      "fraud_detection.policy": 0,
+      "fraud_detection.replay": 0,
+      "fraud_detection.research_dashboard": 0,
+      "fraud_detection.safety_evals": 0,
+      "fraud_detection.scorecard": 0,
+      "fraud_detection.site": 0,
+      "fraud_detection.stability": 0,
+      "fraud_detection.threat_model": 0,
+      "fraud_detection.thresholds": 0,
+      "fraud_detection.tune": 0,
+      "fraud_detection.uncertainty": 0
+    },
+    "fan_out": {
+      "fraud_detection.dashboard": 9,
+      "fraud_detection.benchmark.runner": 8,
+      "fraud_detection.release": 7,
+      "fraud_detection.replay": 7,
+      "fraud_detection.scorecard": 7,
+      "fraud_detection.api": 6,
+      "fraud_detection.safety_evals": 6,
+      "fraud_detection.uncertainty": 6,
+      "fraud_detection.benchmark.cli": 5,
+      "fraud_detection.confidence": 5,
+      "fraud_detection.feedback": 5,
+      "fraud_detection.ood": 5,
+      "fraud_detection.predict": 5,
+      "fraud_detection.adversarial": 4,
+      "fraud_detection.drift": 4,
+      "fraud_detection.monitor": 4,
+      "fraud_detection.stability": 4,
+      "fraud_detection.thresholds": 4,
+      "fraud_detection.benchmark.features": 3,
+      "fraud_detection.benchmark.loaders": 3,
+      "fraud_detection.counterfactual": 3,
+      "fraud_detection.data": 3,
+      "fraud_detection.experiments": 3,
+      "fraud_detection.fairness": 3,
+      "fraud_detection.narrate": 3,
+      "fraud_detection.poison": 3,
+      "fraud_detection.policy": 3,
+      "fraud_detection.site": 3,
+      "fraud_detection.train": 3,
+      "fraud_detection.ablation": 2,
+      "fraud_detection.bench": 2,
+      "fraud_detection.benchmark.report": 2,
+      "fraud_detection.calibration": 2,
+      "fraud_detection.conformal": 2,
+      "fraud_detection.datasheet": 2,
+      "fraud_detection.evaluate": 2,
+      "fraud_detection.explain": 2,
+      "fraud_detection.features": 2,
+      "fraud_detection.privacy": 2,
+      "fraud_detection.research_dashboard": 2,
+      "fraud_detection.tune": 2,
+      "fraud_detection.benchmark.registry": 1,
+      "fraud_detection.benchmark.splits": 1,
+      "fraud_detection.lineage": 1,
+      "fraud_detection.model_card": 1,
+      "fraud_detection.report": 1,
+      "fraud_detection.runlog": 1,
+      "fraud_detection.schema": 1,
+      "fraud_detection.synth": 1,
+      "fraud_detection.threat_model": 1,
+      "fraud_detection.tracking": 1,
+      "fraud_detection": 0,
+      "fraud_detection.benchmark": 0,
+      "fraud_detection.benchmark.handbook": 0,
+      "fraud_detection.benchmark.metrics": 0,
+      "fraud_detection.benchmark.schema": 0,
+      "fraud_detection.config": 0,
+      "fraud_detection.sequence": 0
+    },
+    "instability": {
+      "fraud_detection.ablation": 1.0,
+      "fraud_detection.adversarial": 0.33,
+      "fraud_detection.api": 0.86,
+      "fraud_detection.bench": 1.0,
+      "fraud_detection.benchmark.cli": 1.0,
+      "fraud_detection.benchmark.features": 0.75,
+      "fraud_detection.benchmark.handbook": 0.0,
+      "fraud_detection.benchmark.loaders": 0.6,
+      "fraud_detection.benchmark.metrics": 0.0,
+      "fraud_detection.benchmark.registry": 0.17,
+      "fraud_detection.benchmark.report": 0.67,
+      "fraud_detection.benchmark.runner": 0.89,
+      "fraud_detection.benchmark.schema": 0.0,
+      "fraud_detection.benchmark.splits": 0.5,
+      "fraud_detection.calibration": 0.25,
+      "fraud_detection.confidence": 0.83,
+      "fraud_detection.config": 0.0,
+      "fraud_detection.conformal": 0.67,
+      "fraud_detection.counterfactual": 0.6,
+      "fraud_detection.dashboard": 1.0,
+      "fraud_detection.data": 0.75,
+      "fraud_detection.datasheet": 1.0,
+      "fraud_detection.drift": 0.67,
+      "fraud_detection.evaluate": 0.2,
+      "fraud_detection.experiments": 1.0,
+      "fraud_detection.explain": 0.29,
+      "fraud_detection.fairness": 0.5,
+      "fraud_detection.features": 0.09,
+      "fraud_detection.feedback": 1.0,
+      "fraud_detection.lineage": 0.25,
+      "fraud_detection.model_card": 1.0,
+      "fraud_detection.monitor": 0.67,
+      "fraud_detection.narrate": 0.6,
+      "fraud_detection.ood": 0.62,
+      "fraud_detection.poison": 1.0,
+      "fraud_detection.policy": 1.0,
+      "fraud_detection.predict": 0.45,
+      "fraud_detection.privacy": 0.67,
+      "fraud_detection.release": 0.88,
+      "fraud_detection.replay": 1.0,
+      "fraud_detection.report": 0.5,
+      "fraud_detection.research_dashboard": 1.0,
+      "fraud_detection.runlog": 0.33,
+      "fraud_detection.safety_evals": 1.0,
+      "fraud_detection.schema": 0.25,
+      "fraud_detection.scorecard": 1.0,
+      "fraud_detection.sequence": 0.0,
+      "fraud_detection.site": 1.0,
+      "fraud_detection.stability": 1.0,
+      "fraud_detection.synth": 0.5,
+      "fraud_detection.threat_model": 1.0,
+      "fraud_detection.thresholds": 1.0,
+      "fraud_detection.tracking": 0.5,
+      "fraud_detection.train": 0.15,
+      "fraud_detection.tune": 1.0,
+      "fraud_detection.uncertainty": 1.0
+    }
+  },
+  "upward_edges": [
+    {
+      "src": "fraud_detection.bench",
+      "dst": "fraud_detection.api",
+      "kind": "lazy",
+      "line": 46,
+      "names": [
+        "api"
+      ],
+      "src_layer": "measure",
+      "dst_layer": "serving"
+    },
+    {
+      "src": "fraud_detection.confidence",
+      "dst": "fraud_detection.release",
+      "kind": "lazy",
+      "line": 148,
+      "names": [
+        "TOLERANCE"
+      ],
+      "src_layer": "measure",
+      "dst_layer": "gate"
+    },
+    {
+      "src": "fraud_detection.ood",
+      "dst": "fraud_detection.adversarial",
+      "kind": "top",
+      "line": 37,
+      "names": [
+        "ATTACKS"
+      ],
+      "src_layer": "attach",
+      "dst_layer": "measure"
+    },
+    {
+      "src": "fraud_detection.ood",
+      "dst": "fraud_detection.drift",
+      "kind": "lazy",
+      "line": 67,
+      "names": [
+        "EXPECTED_SHIFT"
+      ],
+      "src_layer": "attach",
+      "dst_layer": "measure"
+    }
+  ],
+  "layer_edges": {
+    "attach -> features": 1,
+    "attach -> foundation": 3,
+    "attach -> measure": 2,
+    "attach -> model": 3,
+    "benchmark -> benchmark": 15,
+    "benchmark -> data": 1,
+    "benchmark -> features": 1,
+    "benchmark -> foundation": 5,
+    "benchmark -> model": 1,
+    "data -> data": 1,
+    "data -> foundation": 3,
+    "decision -> attach": 2,
+    "decision -> features": 1,
+    "decision -> foundation": 2,
+    "document -> data": 1,
+    "document -> document": 1,
+    "document -> foundation": 7,
+    "document -> gate": 1,
+    "features -> data": 1,
+    "features -> foundation": 1,
+    "foundation -> foundation": 3,
+    "gate -> attach": 1,
+    "gate -> features": 1,
+    "gate -> foundation": 3,
+    "gate -> measure": 3,
+    "measure -> attach": 6,
+    "measure -> decision": 4,
+    "measure -> features": 14,
+    "measure -> foundation": 22,
+    "measure -> gate": 1,
+    "measure -> measure": 15,
+    "measure -> model": 19,
+    "measure -> serving": 1,
+    "model -> features": 1,
+    "model -> foundation": 4,
+    "model -> model": 2,
+    "serving -> attach": 1,
+    "serving -> decision": 2,
+    "serving -> features": 2,
+    "serving -> foundation": 2,
+    "serving -> gate": 2,
+    "serving -> measure": 6
+  },
+  "measure_to_measure_edges": [
+    [
+      "fraud_detection.confidence",
+      "fraud_detection.adversarial"
+    ],
+    [
+      "fraud_detection.feedback",
+      "fraud_detection.adversarial"
+    ],
+    [
+      "fraud_detection.monitor",
+      "fraud_detection.drift"
+    ],
+    [
+      "fraud_detection.narrate",
+      "fraud_detection.explain"
+    ],
+    [
+      "fraud_detection.replay",
+      "fraud_detection.adversarial"
+    ],
+    [
+      "fraud_detection.replay",
+      "fraud_detection.monitor"
+    ],
+    [
+      "fraud_detection.safety_evals",
+      "fraud_detection.explain"
+    ],
+    [
+      "fraud_detection.safety_evals",
+      "fraud_detection.narrate"
+    ],
+    [
+      "fraud_detection.scorecard",
+      "fraud_detection.adversarial"
+    ],
+    [
+      "fraud_detection.scorecard",
+      "fraud_detection.counterfactual"
+    ],
+    [
+      "fraud_detection.scorecard",
+      "fraud_detection.fairness"
+    ],
+    [
+      "fraud_detection.scorecard",
+      "fraud_detection.privacy"
+    ],
+    [
+      "fraud_detection.stability",
+      "fraud_detection.explain"
+    ],
+    [
+      "fraud_detection.thresholds",
+      "fraud_detection.fairness"
+    ],
+    [
+      "fraud_detection.uncertainty",
+      "fraud_detection.adversarial"
+    ]
+  ],
+  "isolated_from_package": [
+    "fraud_detection",
+    "fraud_detection.benchmark"
+  ]
+}

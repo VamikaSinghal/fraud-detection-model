@@ -1,0 +1,67 @@
+{
+  "command": [
+    "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "exit_code": 0,
+  "seconds": 1612.3,
+  "files_before": 311,
+  "tail": [
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "125 passed, 12 xfailed, 3 warnings in 1580.57s (0:26:20)"
+  ],
+  "created": [
+    "experiments/results/a11-architecture/ece_equivalence.json",
+    "experiments/results/a11-architecture/input_paths.json",
+    "experiments/results/a11-architecture/missing_artifacts_after.json",
+    "experiments/results/a11-architecture/provenance.json",
+    "experiments/results/a11-architecture/scorecard_nan_after.json",
+    "experiments/results/a11-architecture/scorecard_nan_before.json",
+    "experiments/results/a11-architecture/serving.json",
+    "experiments/results/a11-architecture/static_after/artifact_flow.json",
+    "experiments/results/a11-architecture/static_after/clones.json",
+    "experiments/results/a11-architecture/static_after/dead_code.json",
+    "experiments/results/a11-architecture/static_after/error_handling.json",
+    "experiments/results/a11-architecture/static_after/functions.json",
+    "experiments/results/a11-architecture/static_after/import_graph.json",
+    "experiments/results/a11-architecture/static_after/import_time.json",
+    "experiments/results/a11-architecture/static_after/magic_numbers.json",
+    "experiments/results/a11-architecture/static_after/modules.json",
+    "experiments/results/a11-architecture/static_after/repeated_expressions.json",
+    "experiments/results/a11-architecture/static_after/scoring_paths.json",
+    "experiments/results/a11-architecture/static_after/summary.json",
+    "experiments/results/a11-architecture/static_after/test_patch_burden.json"
+  ],
+  "deleted": [],
+  "modified": [
+    "docs/architecture_review.md",
+    "scripts/sprint/a11-architecture/archgraph.py",
+    "scripts/sprint/a11-architecture/make_golden.py",
+    "scripts/sprint/a11-architecture/missing_artifacts.py",
+    "scripts/sprint/a11-architecture/probes.py",
+    "scripts/sprint/a11-architecture/readme_order.py",
+    "scripts/sprint/a11-architecture/record_results.py"
+  ],
+  "rewritten_identical": [
+    "experiments/results/a11-architecture/missing_artifacts_before.json",
+    "experiments/results/a11-architecture/static_baseline/artifact_flow.json",
+    "experiments/results/a11-architecture/static_baseline/clones.json",
+    "experiments/results/a11-architecture/static_baseline/dead_code.json",
+    "experiments/results/a11-architecture/static_baseline/error_handling.json",
+    "experiments/results/a11-architecture/static_baseline/functions.json",
+    "experiments/results/a11-architecture/static_baseline/import_graph.json",
+    "experiments/results/a11-architecture/static_baseline/import_time.json",
+    "experiments/results/a11-architecture/static_baseline/magic_numbers.json",
+    "experiments/results/a11-architecture/static_baseline/modules.json",
+    "experiments/results/a11-architecture/static_baseline/repeated_expressions.json",
+    "experiments/results/a11-architecture/static_baseline/scoring_paths.json",
+    "experiments/results/a11-architecture/static_baseline/summary.json",
+    "experiments/results/a11-architecture/static_baseline/test_patch_burden.json"
+  ],
+  "tracked_changed": []
+}

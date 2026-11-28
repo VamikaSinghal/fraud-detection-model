@@ -1,0 +1,53 @@
+{
+  "probe": "serving",
+  "import_seconds": 10.58,
+  "first_score_seconds": 2.89,
+  "fraud_detection_modules_after_import": [
+    "fraud_detection",
+    "fraud_detection.api",
+    "fraud_detection.config",
+    "fraud_detection.drift",
+    "fraud_detection.evaluate",
+    "fraud_detection.explain",
+    "fraud_detection.features",
+    "fraud_detection.lineage",
+    "fraud_detection.monitor",
+    "fraud_detection.predict",
+    "fraud_detection.sequence",
+    "fraud_detection.train"
+  ],
+  "fraud_detection_modules_after_first_score": [
+    "fraud_detection",
+    "fraud_detection.adversarial",
+    "fraud_detection.api",
+    "fraud_detection.calibration",
+    "fraud_detection.config",
+    "fraud_detection.drift",
+    "fraud_detection.evaluate",
+    "fraud_detection.explain",
+    "fraud_detection.features",
+    "fraud_detection.lineage",
+    "fraud_detection.monitor",
+    "fraud_detection.ood",
+    "fraud_detection.predict",
+    "fraud_detection.sequence",
+    "fraud_detection.train"
+  ],
+  "heavy_after_import": {
+    "matplotlib.pyplot": true,
+    "shap": true,
+    "fraud_detection.adversarial": false,
+    "fraud_detection.drift": true,
+    "fraud_detection.train": true,
+    "fraud_detection.evaluate": true
+  },
+  "heavy_after_first_score": {
+    "matplotlib.pyplot": true,
+    "shap": true,
+    "fraud_detection.adversarial": true,
+    "fraud_detection.drift": true,
+    "fraud_detection.train": true,
+    "fraud_detection.evaluate": true
+  },
+  "seconds": 15.07
+}

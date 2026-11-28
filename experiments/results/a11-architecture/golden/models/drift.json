@@ -1,0 +1,52 @@
+{
+  "random": {
+    "threshold": 0.6053,
+    "pr_auc": 0.8887,
+    "roc_auc": 0.9846,
+    "precision": 0.5761,
+    "recall": 0.9138,
+    "f1": 0.7067,
+    "accuracy": 0.999022,
+    "tp": 53,
+    "fp": 39,
+    "fn": 5,
+    "tn": 44903
+  },
+  "temporal": {
+    "threshold": 0.7976,
+    "pr_auc": 0.9381,
+    "roc_auc": 0.9816,
+    "precision": 0.6375,
+    "recall": 0.9623,
+    "f1": 0.7669,
+    "accuracy": 0.999307,
+    "tp": 51,
+    "fp": 29,
+    "fn": 2,
+    "tn": 44628
+  },
+  "psi": {
+    "hourOfDay": 0.01478,
+    "deltaOrig": 0.00029,
+    "amountToOrigBalance": 0.00025,
+    "logAmount": 0.00021,
+    "amount": 0.00021,
+    "errorBalanceDest": 0.00019,
+    "oldbalanceOrg": 0.00017,
+    "dest_prior_txns_24h": 0.00016,
+    "newbalanceOrig": 0.00012,
+    "errorBalanceOrig": 0.0001,
+    "newbalanceDest": 9e-05,
+    "deltaDest": 6e-05,
+    "oldbalanceDest": 1e-05,
+    "orig_prior_txns_24h": 0.0,
+    "origEmptiedOut": 0.0,
+    "destIsMerchant": 0.0,
+    "destIsNew": 0.0,
+    "type_CASH_IN": 0.0,
+    "type_CASH_OUT": 0.0,
+    "type_DEBIT": 0.0,
+    "type_PAYMENT": 0.0,
+    "type_TRANSFER": 0.0
+  }
+}

@@ -1,0 +1,1129 @@
+{
+  "modules": {
+    "fraud_detection": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "ablation": {
+      "reads": [
+        "best.joblib"
+      ],
+      "writes": [
+        "ablation.json",
+        "ablation.png"
+      ],
+      "reads_and_writes": []
+    },
+    "adversarial": {
+      "reads": [
+        "best.joblib",
+        "test.parquet",
+        "train.parquet",
+        "val.parquet"
+      ],
+      "writes": [
+        "hardened.joblib",
+        "robustness.json",
+        "robustness.png"
+      ],
+      "reads_and_writes": []
+    },
+    "api": {
+      "reads": [
+        "best.joblib",
+        "ensemble.joblib"
+      ],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "bench": {
+      "reads": [
+        "test.parquet"
+      ],
+      "writes": [
+        "bench.json"
+      ],
+      "reads_and_writes": []
+    },
+    "benchmark": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.cli": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.features": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.handbook": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.loaders": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.metrics": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.registry": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.report": {
+      "reads": [
+        "manifest.json"
+      ],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.runner": {
+      "reads": [],
+      "writes": [
+        "manifest.json",
+        "transfer.json",
+        "within.json"
+      ],
+      "reads_and_writes": []
+    },
+    "benchmark.schema": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "benchmark.splits": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "calibration": {
+      "reads": [],
+      "writes": [
+        "calibration.json"
+      ],
+      "reads_and_writes": [
+        "best.joblib"
+      ]
+    },
+    "confidence": {
+      "reads": [
+        "best.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "confidence.json",
+        "confidence.png"
+      ],
+      "reads_and_writes": []
+    },
+    "config": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "conformal": {
+      "reads": [],
+      "writes": [
+        "conformal.json",
+        "conformal.png"
+      ],
+      "reads_and_writes": [
+        "best.joblib"
+      ]
+    },
+    "counterfactual": {
+      "reads": [
+        "best.joblib",
+        "hardened.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "counterfactual.json",
+        "counterfactual.png"
+      ],
+      "reads_and_writes": []
+    },
+    "dashboard": {
+      "reads": [
+        "best.joblib",
+        "ensemble.joblib",
+        "policy.json",
+        "robustness.png",
+        "{}.md"
+      ],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "data": {
+      "reads": [],
+      "writes": [
+        "{}.parquet"
+      ],
+      "reads_and_writes": []
+    },
+    "datasheet": {
+      "reads": [
+        "{}.parquet"
+      ],
+      "writes": [
+        "DATASHEET.md",
+        "datasheet.json"
+      ],
+      "reads_and_writes": []
+    },
+    "drift": {
+      "reads": [
+        "best.joblib",
+        "{}.parquet"
+      ],
+      "writes": [
+        "drift.json",
+        "drift.png",
+        "temporal.joblib"
+      ],
+      "reads_and_writes": []
+    },
+    "evaluate": {
+      "reads": [
+        "metrics_val.json",
+        "{}.joblib"
+      ],
+      "writes": [
+        "best.joblib",
+        "test_metrics.json",
+        "thresholds.json"
+      ],
+      "reads_and_writes": []
+    },
+    "experiments": {
+      "reads": [
+        "best.joblib"
+      ],
+      "writes": [
+        "experiments.json",
+        "experiments.png"
+      ],
+      "reads_and_writes": []
+    },
+    "explain": {
+      "reads": [
+        "best.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "shap_bar.png",
+        "shap_summary.png"
+      ],
+      "reads_and_writes": []
+    },
+    "fairness": {
+      "reads": [
+        "best.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "fairness.json",
+        "fairness.png"
+      ],
+      "reads_and_writes": []
+    },
+    "features": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "feedback": {
+      "reads": [
+        "best.joblib",
+        "test.parquet",
+        "train.parquet",
+        "val.parquet"
+      ],
+      "writes": [
+        "feedback.json",
+        "feedback.png"
+      ],
+      "reads_and_writes": []
+    },
+    "lineage": {
+      "reads": [
+        "best.joblib",
+        "{}.joblib",
+        "{}.parquet"
+      ],
+      "writes": [
+        "lineage.json"
+      ],
+      "reads_and_writes": []
+    },
+    "model_card": {
+      "reads": [
+        "ablation.json",
+        "calibration.json",
+        "confidence.json",
+        "conformal.json",
+        "counterfactual.json",
+        "drift.json",
+        "experiments.json",
+        "fairness.json",
+        "feedback.json",
+        "lineage.json",
+        "metrics_val.json",
+        "ood.json",
+        "poison.json",
+        "policy.json",
+        "privacy.json",
+        "release.json",
+        "replay.json",
+        "robustness.json",
+        "safety_evals.json",
+        "scorecard.json",
+        "stability.json",
+        "test_metrics.json",
+        "threshold_policy.json",
+        "thresholds.json",
+        "uncertainty.json"
+      ],
+      "writes": [
+        "MODEL_CARD.md"
+      ],
+      "reads_and_writes": []
+    },
+    "monitor": {
+      "reads": [
+        "best.joblib"
+      ],
+      "writes": [],
+      "reads_and_writes": [
+        "monitor_reference.json"
+      ]
+    },
+    "narrate": {
+      "reads": [
+        "best.joblib"
+      ],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "ood": {
+      "reads": [
+        "ensemble.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "ood.json",
+        "ood.png"
+      ],
+      "reads_and_writes": [
+        "best.joblib"
+      ]
+    },
+    "poison": {
+      "reads": [
+        "best.joblib"
+      ],
+      "writes": [
+        "poison.json",
+        "poison.png"
+      ],
+      "reads_and_writes": []
+    },
+    "policy": {
+      "reads": [
+        "best.joblib"
+      ],
+      "writes": [
+        "policy.json",
+        "policy.png"
+      ],
+      "reads_and_writes": []
+    },
+    "predict": {
+      "reads": [
+        "best.joblib"
+      ],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "privacy": {
+      "reads": [
+        "{}.joblib"
+      ],
+      "writes": [
+        "privacy.json",
+        "privacy.png"
+      ],
+      "reads_and_writes": []
+    },
+    "release": {
+      "reads": [
+        "best.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "release.json"
+      ],
+      "reads_and_writes": []
+    },
+    "replay": {
+      "reads": [
+        "best.joblib",
+        "ensemble.joblib",
+        "monitor_reference.json",
+        "test.parquet"
+      ],
+      "writes": [
+        "replay.json",
+        "replay.png"
+      ],
+      "reads_and_writes": []
+    },
+    "report": {
+      "reads": [
+        "ablation.json",
+        "calibration.json",
+        "confidence.json",
+        "conformal.json",
+        "counterfactual.json",
+        "drift.json",
+        "experiments.json",
+        "fairness.json",
+        "feedback.json",
+        "lineage.json",
+        "metrics_val.json",
+        "ood.json",
+        "poison.json",
+        "policy.json",
+        "privacy.json",
+        "release.json",
+        "replay.json",
+        "robustness.json",
+        "safety_evals.json",
+        "scorecard.json",
+        "stability.json",
+        "test_metrics.json",
+        "threshold_policy.json",
+        "tuned_params.json",
+        "uncertainty.json",
+        "{}.md"
+      ],
+      "writes": [
+        "REPORT.md"
+      ],
+      "reads_and_writes": []
+    },
+    "research_dashboard": {
+      "reads": [
+        "autonomous_sprint_results.json",
+        "confidence.json"
+      ],
+      "writes": [
+        "research.html"
+      ],
+      "reads_and_writes": []
+    },
+    "runlog": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "safety_evals": {
+      "reads": [
+        "best.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "safety_evals.json"
+      ],
+      "reads_and_writes": []
+    },
+    "schema": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "scorecard": {
+      "reads": [
+        "metrics_val.json",
+        "test.parquet",
+        "thresholds.json",
+        "train.parquet",
+        "{}.joblib"
+      ],
+      "writes": [
+        "scorecard.json",
+        "scorecard.png"
+      ],
+      "reads_and_writes": []
+    },
+    "sequence": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "site": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "stability": {
+      "reads": [
+        "best.joblib",
+        "hardened.joblib",
+        "test.parquet"
+      ],
+      "writes": [
+        "stability.json",
+        "stability.png"
+      ],
+      "reads_and_writes": []
+    },
+    "synth": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "threat_model": {
+      "reads": [
+        "counterfactual.json",
+        "feedback.json",
+        "lineage.json",
+        "ood.json",
+        "poison.json",
+        "privacy.json",
+        "release.json",
+        "replay.json",
+        "robustness.json",
+        "safety_evals.json",
+        "uncertainty.json"
+      ],
+      "writes": [
+        "THREAT_MODEL.md"
+      ],
+      "reads_and_writes": []
+    },
+    "thresholds": {
+      "reads": [
+        "best.joblib",
+        "test.parquet",
+        "val.parquet"
+      ],
+      "writes": [
+        "threshold_policy.json"
+      ],
+      "reads_and_writes": []
+    },
+    "tracking": {
+      "reads": [
+        "{}.json"
+      ],
+      "writes": [],
+      "reads_and_writes": []
+    },
+    "train": {
+      "reads": [
+        "tuned_params.json",
+        "{}.parquet"
+      ],
+      "writes": [
+        "best.joblib",
+        "metrics_val.json"
+      ],
+      "reads_and_writes": [
+        "{}.joblib"
+      ]
+    },
+    "tune": {
+      "reads": [],
+      "writes": [],
+      "reads_and_writes": [
+        "tuned_params.json"
+      ]
+    },
+    "uncertainty": {
+      "reads": [
+        "best.joblib",
+        "calibration.json",
+        "conformal.json",
+        "test.parquet"
+      ],
+      "writes": [
+        "ensemble.joblib",
+        "uncertainty.json",
+        "uncertainty.png"
+      ],
+      "reads_and_writes": []
+    }
+  },
+  "make_order": {
+    "trust": {
+      "order": [
+        "attack",
+        "calibrate",
+        "drift",
+        "explain",
+        "fairness",
+        "conformal",
+        "safety-evals",
+        "stability",
+        "uncertainty",
+        "ood",
+        "counterfactual",
+        "privacy",
+        "replay",
+        "thresholds",
+        "policy",
+        "scorecard",
+        "confidence",
+        "datasheet",
+        "lineage",
+        "model-card",
+        "threat-model",
+        "report",
+        "site"
+      ],
+      "read_before_write": [
+        {
+          "step": "attack",
+          "module": "adversarial",
+          "reads": "best.joblib",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "calibration",
+            "conformal",
+            "ood"
+          ],
+          "written_outside_goal_by": [
+            "evaluate",
+            "train"
+          ]
+        },
+        {
+          "step": "calibrate",
+          "module": "calibration",
+          "reads": "best.joblib",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "conformal",
+            "ood"
+          ],
+          "written_outside_goal_by": [
+            "evaluate",
+            "train"
+          ]
+        },
+        {
+          "step": "replay",
+          "module": "replay",
+          "reads": "monitor_reference.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "monitor"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "ablation.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "ablation"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "experiments.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "experiments"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "feedback.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "feedback"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "poison.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "poison"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "feedback.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "feedback"
+          ]
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "poison.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "poison"
+          ]
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "ablation.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "ablation"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "experiments.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "experiments"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "feedback.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "feedback"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "poison.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "poison"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        }
+      ]
+    },
+    "real": {
+      "order": [
+        "data",
+        "splits",
+        "train",
+        "tune",
+        "evaluate",
+        "attack",
+        "calibrate",
+        "drift",
+        "explain",
+        "fairness",
+        "conformal",
+        "safety-evals",
+        "stability",
+        "uncertainty",
+        "ood",
+        "counterfactual",
+        "privacy",
+        "replay",
+        "thresholds",
+        "policy",
+        "scorecard",
+        "confidence",
+        "datasheet",
+        "lineage",
+        "model-card",
+        "threat-model",
+        "report",
+        "site",
+        "trust",
+        "feedback",
+        "poison"
+      ],
+      "read_before_write": [
+        {
+          "step": "train",
+          "module": "train",
+          "reads": "tuned_params.json",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "tune"
+          ],
+          "written_outside_goal_by": []
+        },
+        {
+          "step": "replay",
+          "module": "replay",
+          "reads": "monitor_reference.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "monitor"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "ablation.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "ablation"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "experiments.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "experiments"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "feedback.json",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "feedback"
+          ],
+          "written_outside_goal_by": []
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "poison.json",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "poison"
+          ],
+          "written_outside_goal_by": []
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "feedback.json",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "feedback"
+          ],
+          "written_outside_goal_by": []
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "poison.json",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "poison"
+          ],
+          "written_outside_goal_by": []
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "ablation.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "ablation"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "experiments.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "experiments"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "feedback.json",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "feedback"
+          ],
+          "written_outside_goal_by": []
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "poison.json",
+          "kind": "read before a later step writes it",
+          "written_later_by": [
+            "poison"
+          ],
+          "written_outside_goal_by": []
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        }
+      ]
+    },
+    "all": {
+      "order": [
+        "splits",
+        "train",
+        "evaluate",
+        "attack",
+        "calibrate",
+        "drift",
+        "explain",
+        "fairness",
+        "conformal",
+        "safety-evals",
+        "stability",
+        "uncertainty",
+        "ood",
+        "counterfactual",
+        "privacy",
+        "replay",
+        "thresholds",
+        "policy",
+        "scorecard",
+        "confidence",
+        "datasheet",
+        "lineage",
+        "model-card",
+        "threat-model",
+        "report",
+        "site",
+        "trust"
+      ],
+      "read_before_write": [
+        {
+          "step": "replay",
+          "module": "replay",
+          "reads": "monitor_reference.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "monitor"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "ablation.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "ablation"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "experiments.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "experiments"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "feedback.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "feedback"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "poison.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "poison"
+          ]
+        },
+        {
+          "step": "model-card",
+          "module": "model_card",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "feedback.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "feedback"
+          ]
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "poison.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "poison"
+          ]
+        },
+        {
+          "step": "threat-model",
+          "module": "threat_model",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "ablation.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "ablation"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "experiments.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "experiments"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "feedback.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "feedback"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "poison.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "poison"
+          ]
+        },
+        {
+          "step": "report",
+          "module": "report",
+          "reads": "release.json",
+          "kind": "never written by this goal",
+          "written_later_by": [],
+          "written_outside_goal_by": [
+            "release"
+          ]
+        }
+      ]
+    }
+  }
+}

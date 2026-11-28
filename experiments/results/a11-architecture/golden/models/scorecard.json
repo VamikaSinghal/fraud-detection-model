@@ -1,0 +1,79 @@
+{
+  "best": "hist_gradient_boosting",
+  "models": [
+    {
+      "name": "logistic_regression",
+      "threshold": 0.9985505428648821,
+      "pr_auc": 0.3452671370682309,
+      "recall": 0.4482758620689655,
+      "precision": 0.3023255813953488,
+      "attack_recall": 0.3275862068965517,
+      "ece": 0.05820191506592129,
+      "mi_auc_fraud": 0.48216409036860874,
+      "disparity": 4.605056263506968,
+      "cf_distance": 0.9999483734806961,
+      "val_cost": 400.0
+    },
+    {
+      "name": "random_forest",
+      "threshold": 0.5419561998856337,
+      "pr_auc": 0.7451382387578155,
+      "recall": 0.8275862068965517,
+      "precision": 0.6075949367088608,
+      "attack_recall": 0.5,
+      "ece": 0.006336291870354625,
+      "mi_auc_fraud": 0.7508917954815695,
+      "disparity": 5.023697742007601,
+      "cf_distance": 0.13470834077820887,
+      "val_cost": 148.0
+    },
+    {
+      "name": "hist_gradient_boosting",
+      "threshold": 0.6053428547829771,
+      "pr_auc": 0.8886999600131764,
+      "recall": 0.9137931034482759,
+      "precision": 0.5760869565217391,
+      "attack_recall": 0.5517241379310345,
+      "ece": 0.0018500133301411832,
+      "mi_auc_fraud": 0.5377526753864447,
+      "disparity": 4.186882802310416,
+      "cf_distance": 0.3057989995165533,
+      "val_cost": 66.0
+    }
+  ],
+  "ranks": {
+    "logistic_regression": {
+      "PR-AUC": 3,
+      "recall": 3,
+      "precision": 3,
+      "attack recall": 3,
+      "boundary distance": 1,
+      "calibration (ECE)": 3,
+      "privacy (MI AUC)": 1,
+      "FPR disparity": 2,
+      "validation cost": 3
+    },
+    "random_forest": {
+      "PR-AUC": 2,
+      "recall": 2,
+      "precision": 1,
+      "attack recall": 2,
+      "boundary distance": 3,
+      "calibration (ECE)": 2,
+      "privacy (MI AUC)": 3,
+      "FPR disparity": 3,
+      "validation cost": 2
+    },
+    "hist_gradient_boosting": {
+      "PR-AUC": 1,
+      "recall": 1,
+      "precision": 2,
+      "attack recall": 1,
+      "boundary distance": 2,
+      "calibration (ECE)": 1,
+      "privacy (MI AUC)": 2,
+      "FPR disparity": 1,
+      "validation cost": 1
+    }
+  }
+}

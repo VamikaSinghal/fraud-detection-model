@@ -1,0 +1,15 @@
+{
+  "probe": "scorecard_nan",
+  "raises": false,
+  "ranks": {
+    "PR-AUC": {
+      "0": 1,
+      "1": 2
+    },
+    "boundary distance": {
+      "0": 1,
+      "1": 2
+    }
+  },
+  "seconds": 7.56
+}

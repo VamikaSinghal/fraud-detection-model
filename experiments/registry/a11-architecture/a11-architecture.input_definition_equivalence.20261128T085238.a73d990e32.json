@@ -1,0 +1,47 @@
+{
+  "experiment_id": "a11-architecture.input_definition_equivalence.20261128T085238.a73d990e32",
+  "study": "a11-architecture",
+  "name": "input_definition_equivalence",
+  "timestamp": "2026-11-28T08:52:38+00:00",
+  "git": {
+    "commit": "208e9d823ac60422b7c4c4d8e91e53724749e468",
+    "branch": "sprint/a11-architecture",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "random 70/15/15 (baseline), test",
+  "seeds": [],
+  "config": {
+    "compare": "train.load_split('test') vs features.matrix(bundle, test)"
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "rows": 45000,
+    "max_abs_score_diff": 0.0,
+    "decisions_differ_at_threshold": 0,
+    "columns_with_different_dtype": 15,
+    "max_abs_score_diff_logistic_regression": 0.0,
+    "max_abs_score_diff_random_forest": 3.3306690738754696e-16,
+    "max_abs_score_diff_hist_gradient_boosting": 0.0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/input_paths.json",
+      "sha256": "65fe65134e9943864b2af3d85be0758da0a08b67236360b48f1007b7e2470e11"
+    }
+  ],
+  "notes": ""
+}

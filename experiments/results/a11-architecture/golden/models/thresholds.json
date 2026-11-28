@@ -1,0 +1,14 @@
+{
+  "logistic_regression": {
+    "threshold": 0.9985505428648821,
+    "val_cost": 400.0
+  },
+  "random_forest": {
+    "threshold": 0.5419561998856337,
+    "val_cost": 148.0
+  },
+  "hist_gradient_boosting": {
+    "threshold": 0.6053428547829771,
+    "val_cost": 66.0
+  }
+}

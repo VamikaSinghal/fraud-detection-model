@@ -1,0 +1,27 @@
+{
+  "jitter": 0.01,
+  "top_k": 3,
+  "perturbation: true positives": {
+    "n": 53,
+    "mean_jaccard": 0.6886792452830188,
+    "same_top1": 0.6981132075471698,
+    "mean_rank_corr": 0.7979493684266159,
+    "share_jaccard_below_half": 0.09433962264150944,
+    "mean_score_change": 0.5742037693156046
+  },
+  "perturbation: false positives": {
+    "n": 39,
+    "mean_jaccard": 0.7307692307692307,
+    "same_top1": 0.6923076923076923,
+    "mean_rank_corr": 0.7900883430295196,
+    "share_jaccard_below_half": 0.0,
+    "mean_score_change": 0.5008496349660657
+  },
+  "baseline vs hardened": {
+    "n": 92,
+    "mean_jaccard": 0.4336956521739131,
+    "same_top1": 0.18478260869565216,
+    "mean_rank_corr": 0.7061571247612989,
+    "share_jaccard_below_half": 0.2391304347826087
+  }
+}

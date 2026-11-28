@@ -1,0 +1,863 @@
+{
+  "module_level_config_bindings": [
+    {
+      "module": "fraud_detection.ablation",
+      "line": 21,
+      "name": "ABLATION_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'ablation.md'"
+    },
+    {
+      "module": "fraud_detection.adversarial",
+      "line": 23,
+      "name": "ROBUSTNESS_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'robustness.md'"
+    },
+    {
+      "module": "fraud_detection.bench",
+      "line": 19,
+      "name": "BENCH_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'bench.md'"
+    },
+    {
+      "module": "fraud_detection.benchmark.registry",
+      "line": 17,
+      "name": "DATA_DIR",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'data' / 'benchmarks'"
+    },
+    {
+      "module": "fraud_detection.benchmark.registry",
+      "line": 18,
+      "name": "LOCK_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'benchmarks' / 'datasets.lock.json'"
+    },
+    {
+      "module": "fraud_detection.benchmark.report",
+      "line": 17,
+      "name": "REPORTS",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports'"
+    },
+    {
+      "module": "fraud_detection.benchmark.runner",
+      "line": 35,
+      "name": "RESULTS_DIR",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'benchmarks' / 'results'"
+    },
+    {
+      "module": "fraud_detection.benchmark.splits",
+      "line": 27,
+      "name": "FROZEN_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'benchmarks' / 'frozen_splits.json'"
+    },
+    {
+      "module": "fraud_detection.calibration",
+      "line": 26,
+      "name": "CALIBRATION_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'calibration.md'"
+    },
+    {
+      "module": "fraud_detection.confidence",
+      "line": 34,
+      "name": "CONFIDENCE_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'confidence.md'"
+    },
+    {
+      "module": "fraud_detection.conformal",
+      "line": 24,
+      "name": "CONFORMAL_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'conformal.md'"
+    },
+    {
+      "module": "fraud_detection.counterfactual",
+      "line": 46,
+      "name": "COUNTERFACTUAL_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'counterfactual.md'"
+    },
+    {
+      "module": "fraud_detection.datasheet",
+      "line": 16,
+      "name": "DATASHEET_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'DATASHEET.md'"
+    },
+    {
+      "module": "fraud_detection.drift",
+      "line": 24,
+      "name": "DRIFT_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'drift.md'"
+    },
+    {
+      "module": "fraud_detection.experiments",
+      "line": 24,
+      "name": "EXPERIMENTS_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'experiments.md'"
+    },
+    {
+      "module": "fraud_detection.fairness",
+      "line": 24,
+      "name": "FAIRNESS_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'fairness.md'"
+    },
+    {
+      "module": "fraud_detection.features",
+      "line": 29,
+      "name": "DROP_BEFORE_SCORING",
+      "config": [
+        "LEAKAGE_COLS",
+        "TARGET"
+      ],
+      "path": false,
+      "expr": "(config.TARGET, 'attack_group', *config.LEAKAGE_COLS)"
+    },
+    {
+      "module": "fraud_detection.feedback",
+      "line": 40,
+      "name": "FEEDBACK_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'feedback.md'"
+    },
+    {
+      "module": "fraud_detection.lineage",
+      "line": 21,
+      "name": "LINEAGE_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'lineage.md'"
+    },
+    {
+      "module": "fraud_detection.lineage",
+      "line": 36,
+      "name": "DOCS",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "{'model card': config.ROOT / 'MODEL_CARD.md', 'report': config.ROOT / 'REPORT.md', 'datasheet': config.ROOT / 'DATASHEET"
+    },
+    {
+      "module": "fraud_detection.model_card",
+      "line": 12,
+      "name": "CARD_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'MODEL_CARD.md'"
+    },
+    {
+      "module": "fraud_detection.monitor",
+      "line": 23,
+      "name": "REFERENCE_PATH",
+      "config": [
+        "MODELS_DIR"
+      ],
+      "path": true,
+      "expr": "config.MODELS_DIR / 'monitor_reference.json'"
+    },
+    {
+      "module": "fraud_detection.ood",
+      "line": 41,
+      "name": "OOD_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'ood.md'"
+    },
+    {
+      "module": "fraud_detection.poison",
+      "line": 32,
+      "name": "POISON_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'poison.md'"
+    },
+    {
+      "module": "fraud_detection.policy",
+      "line": 31,
+      "name": "POLICY_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'policy.md'"
+    },
+    {
+      "module": "fraud_detection.privacy",
+      "line": 30,
+      "name": "PRIVACY_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'privacy.md'"
+    },
+    {
+      "module": "fraud_detection.release",
+      "line": 40,
+      "name": "RELEASE_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'release.md'"
+    },
+    {
+      "module": "fraud_detection.replay",
+      "line": 36,
+      "name": "REPLAY_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'replay.md'"
+    },
+    {
+      "module": "fraud_detection.report",
+      "line": 10,
+      "name": "REPORT_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'REPORT.md'"
+    },
+    {
+      "module": "fraud_detection.report",
+      "line": 11,
+      "name": "README_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'README.md'"
+    },
+    {
+      "module": "fraud_detection.safety_evals",
+      "line": 34,
+      "name": "EVALS_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'safety_evals.md'"
+    },
+    {
+      "module": "fraud_detection.scorecard",
+      "line": 36,
+      "name": "SCORECARD_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'scorecard.md'"
+    },
+    {
+      "module": "fraud_detection.site",
+      "line": 18,
+      "name": "SITE_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'site' / 'index.html'"
+    },
+    {
+      "module": "fraud_detection.stability",
+      "line": 31,
+      "name": "STABILITY_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'stability.md'"
+    },
+    {
+      "module": "fraud_detection.threat_model",
+      "line": 14,
+      "name": "THREAT_MODEL_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'THREAT_MODEL.md'"
+    },
+    {
+      "module": "fraud_detection.thresholds",
+      "line": 27,
+      "name": "THRESHOLDS_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'threshold_policy.md'"
+    },
+    {
+      "module": "fraud_detection.tune",
+      "line": 19,
+      "name": "TUNING_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'tuning.md'"
+    },
+    {
+      "module": "fraud_detection.tune",
+      "line": 20,
+      "name": "PARAMS_PATH",
+      "config": [
+        "MODELS_DIR"
+      ],
+      "path": true,
+      "expr": "config.MODELS_DIR / 'tuned_params.json'"
+    },
+    {
+      "module": "fraud_detection.uncertainty",
+      "line": 29,
+      "name": "UNCERTAINTY_PATH",
+      "config": [
+        "ROOT"
+      ],
+      "path": true,
+      "expr": "config.ROOT / 'reports' / 'uncertainty.md'"
+    }
+  ],
+  "definition_time_defaults": [
+    {
+      "module": "fraud_detection.adversarial",
+      "function": "recall_under_attack",
+      "line": 89,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.adversarial",
+      "function": "harden",
+      "line": 104,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.calibration",
+      "function": "cost_threshold",
+      "line": 44,
+      "arg": "c_fn",
+      "config": [
+        "COST_FALSE_NEGATIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.calibration",
+      "function": "cost_threshold",
+      "line": 44,
+      "arg": "c_fp",
+      "config": [
+        "COST_FALSE_POSITIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.calibration",
+      "function": "selective_table",
+      "line": 49,
+      "arg": "c_fn",
+      "config": [
+        "COST_FALSE_NEGATIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.calibration",
+      "function": "selective_table",
+      "line": 49,
+      "arg": "c_fp",
+      "config": [
+        "COST_FALSE_POSITIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.confidence",
+      "function": "bootstrap",
+      "line": 50,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.confidence",
+      "function": "paired_bootstrap",
+      "line": 75,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.conformal",
+      "function": "evaluate",
+      "line": 62,
+      "arg": "c_fn",
+      "config": [
+        "COST_FALSE_NEGATIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.conformal",
+      "function": "evaluate",
+      "line": 62,
+      "arg": "c_fp",
+      "config": [
+        "COST_FALSE_POSITIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.conformal",
+      "function": "isotonic_band_point",
+      "line": 78,
+      "arg": "c_fn",
+      "config": [
+        "COST_FALSE_NEGATIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.conformal",
+      "function": "isotonic_band_point",
+      "line": 78,
+      "arg": "c_fp",
+      "config": [
+        "COST_FALSE_POSITIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.data",
+      "function": "load_raw",
+      "line": 9,
+      "arg": "path",
+      "config": [
+        "RAW_CSV"
+      ],
+      "path": true
+    },
+    {
+      "module": "fraud_detection.data",
+      "function": "split",
+      "line": 25,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.evaluate",
+      "function": "tune_threshold",
+      "line": 31,
+      "arg": "c_fn",
+      "config": [
+        "COST_FALSE_NEGATIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.evaluate",
+      "function": "tune_threshold",
+      "line": 31,
+      "arg": "c_fp",
+      "config": [
+        "COST_FALSE_POSITIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.evaluate",
+      "function": "feature_importance",
+      "line": 59,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.experiments",
+      "function": "learning_curve",
+      "line": 60,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.explain",
+      "function": "global_figures",
+      "line": 81,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.feedback",
+      "function": "simulate",
+      "line": 87,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.ood",
+      "function": "fit_detector",
+      "line": 48,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.ood",
+      "function": "attach",
+      "line": 82,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.ood",
+      "function": "abstain_policy",
+      "line": 153,
+      "arg": "c_fn",
+      "config": [
+        "COST_FALSE_NEGATIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.ood",
+      "function": "abstain_policy",
+      "line": 153,
+      "arg": "c_fp",
+      "config": [
+        "COST_FALSE_POSITIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.poison",
+      "function": "sanitise",
+      "line": 54,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.poison",
+      "function": "run",
+      "line": 66,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.privacy",
+      "function": "attack",
+      "line": 45,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.privacy",
+      "function": "leaf_sweep",
+      "line": 81,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.release",
+      "function": "measure",
+      "line": 49,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.replay",
+      "function": "replay",
+      "line": 78,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.safety_evals",
+      "function": "red_team_gate",
+      "line": 99,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.safety_evals",
+      "function": "deletion_test",
+      "line": 116,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.scorecard",
+      "function": "measure",
+      "line": 45,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.synth",
+      "function": "generate",
+      "line": 34,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.train",
+      "function": "build_models",
+      "line": 36,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.train",
+      "function": "random_search_xgb",
+      "line": 99,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.tune",
+      "function": "search",
+      "line": 50,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.uncertainty",
+      "function": "train_ensemble",
+      "line": 32,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.uncertainty",
+      "function": "attack_disagreement",
+      "line": 51,
+      "arg": "seed",
+      "config": [
+        "SEED"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.uncertainty",
+      "function": "abstain_by_std",
+      "line": 64,
+      "arg": "c_fn",
+      "config": [
+        "COST_FALSE_NEGATIVE"
+      ],
+      "path": false
+    },
+    {
+      "module": "fraud_detection.uncertainty",
+      "function": "abstain_by_std",
+      "line": 64,
+      "arg": "c_fp",
+      "config": [
+        "COST_FALSE_POSITIVE"
+      ],
+      "path": false
+    }
+  ],
+  "module_level_calls": [
+    {
+      "module": "fraud_detection.api",
+      "line": 39,
+      "call": "FastAPI",
+      "assigned": true
+    },
+    {
+      "module": "fraud_detection.api",
+      "line": 111,
+      "call": "ContextVar",
+      "assigned": true
+    },
+    {
+      "module": "fraud_detection.api",
+      "line": 112,
+      "call": "re.compile",
+      "assigned": true
+    },
+    {
+      "module": "fraud_detection.dashboard",
+      "line": 196,
+      "call": "main",
+      "assigned": false
+    },
+    {
+      "module": "fraud_detection.narrate",
+      "line": 107,
+      "call": "re.compile",
+      "assigned": true
+    },
+    {
+      "module": "fraud_detection.narrate",
+      "line": 144,
+      "call": "re.compile",
+      "assigned": true
+    },
+    {
+      "module": "fraud_detection.narrate",
+      "line": 153,
+      "call": "re.compile",
+      "assigned": true
+    },
+    {
+      "module": "fraud_detection.narrate",
+      "line": 158,
+      "call": "re.compile",
+      "assigned": true
+    },
+    {
+      "module": "fraud_detection.site",
+      "line": 21,
+      "call": "re.compile",
+      "assigned": true
+    }
+  ]
+}

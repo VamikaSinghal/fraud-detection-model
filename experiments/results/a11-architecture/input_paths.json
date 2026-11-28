@@ -1,0 +1,30 @@
+{
+  "probe": "input_paths",
+  "rows": 45000,
+  "columns_equal": true,
+  "dtypes_differ": [
+    "dayOfMonth",
+    "destIsMerchant",
+    "destIsNew",
+    "dest_prior_txns",
+    "dest_prior_txns_24h",
+    "hourOfDay",
+    "origEmptiedOut",
+    "orig_prior_txns",
+    "orig_prior_txns_24h",
+    "step",
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+  ],
+  "max_abs_score_diff": 0.0,
+  "decisions_differ_at_threshold": 0,
+  "max_abs_score_diff_by_saved_model": {
+    "logistic_regression": 0.0,
+    "random_forest": 3.3306690738754696e-16,
+    "hist_gradient_boosting": 0.0
+  },
+  "seconds": 12.32
+}

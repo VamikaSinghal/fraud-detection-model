@@ -1,0 +1,3410 @@
+[
+  {
+    "module": "fraud_detection.model_card",
+    "function": "build",
+    "line": 25,
+    "length": 293,
+    "complexity": 116,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.report",
+    "function": "executive_summary",
+    "line": 23,
+    "length": 162,
+    "complexity": 80,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "line_chart",
+    "line": 196,
+    "length": 58,
+    "complexity": 31,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "datasets_report",
+    "line": 141,
+    "length": 95,
+    "complexity": 30,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.dashboard",
+    "function": "main",
+    "line": 60,
+    "length": 134,
+    "complexity": 30,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "audit",
+    "line": 75,
+    "length": 36,
+    "complexity": 30,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.schema",
+    "function": "validate",
+    "line": 38,
+    "length": 51,
+    "complexity": 26,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "write_report",
+    "line": 195,
+    "length": 63,
+    "complexity": 23,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.scorecard",
+    "function": "write_report",
+    "line": 94,
+    "length": 34,
+    "complexity": 22,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "transfer_report",
+    "line": 285,
+    "length": 69,
+    "complexity": 21,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "write_report",
+    "line": 141,
+    "length": 39,
+    "complexity": 20,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "conclusions",
+    "line": 79,
+    "length": 60,
+    "complexity": 19,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "run",
+    "line": 288,
+    "length": 71,
+    "complexity": 19,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "function": "validate_canonical",
+    "line": 38,
+    "length": 31,
+    "complexity": 19,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "faithfulness_check",
+    "line": 164,
+    "length": 29,
+    "complexity": 19,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "search",
+    "line": 109,
+    "length": 48,
+    "complexity": 18,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "write_report",
+    "line": 192,
+    "length": 48,
+    "complexity": 18,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "interval_chart",
+    "line": 117,
+    "length": 40,
+    "complexity": 18,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "main",
+    "line": 259,
+    "length": 35,
+    "complexity": 17,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "_score",
+    "line": 160,
+    "length": 28,
+    "complexity": 16,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "run_transfer",
+    "line": 213,
+    "length": 72,
+    "complexity": 16,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "write_report",
+    "line": 191,
+    "length": 51,
+    "complexity": 16,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.benchmark.cli",
+    "function": "main",
+    "line": 23,
+    "length": 45,
+    "complexity": 15,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "main",
+    "line": 260,
+    "length": 56,
+    "complexity": 15,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_studies",
+    "line": 435,
+    "length": 23,
+    "complexity": 15,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "_jsonable",
+    "line": 113,
+    "length": 22,
+    "complexity": 15,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "record",
+    "line": 150,
+    "length": 47,
+    "complexity": 15,
+    "args": 18
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "transfer_reading",
+    "line": 356,
+    "length": 24,
+    "complexity": 14,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "write_report",
+    "line": 122,
+    "length": 40,
+    "complexity": 14,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_registry",
+    "line": 414,
+    "length": 19,
+    "complexity": 14,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "write_report",
+    "line": 117,
+    "length": 20,
+    "complexity": 13,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_sensitivity",
+    "line": 343,
+    "length": 44,
+    "complexity": 13,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.train",
+    "function": "main",
+    "line": 113,
+    "length": 52,
+    "complexity": 13,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "write_report",
+    "line": 151,
+    "length": 60,
+    "complexity": 12,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "template_narrative",
+    "line": 76,
+    "length": 15,
+    "complexity": 12,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "dumbbell_chart",
+    "line": 159,
+    "length": 35,
+    "complexity": 12,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_headline",
+    "line": 287,
+    "length": 26,
+    "complexity": 12,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_novelty",
+    "line": 146,
+    "length": 24,
+    "complexity": 12,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "make_split",
+    "line": 73,
+    "length": 24,
+    "complexity": 11,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "_native_raw",
+    "line": 82,
+    "length": 12,
+    "complexity": 10,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "main",
+    "line": 129,
+    "length": 35,
+    "complexity": 10,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.monitor",
+    "function": "check_features",
+    "line": 57,
+    "length": 30,
+    "complexity": 10,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.poison",
+    "function": "write_report",
+    "line": 116,
+    "length": 46,
+    "complexity": 10,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "write_report",
+    "line": 140,
+    "length": 26,
+    "complexity": 10,
+    "args": 8
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "write_report",
+    "line": 92,
+    "length": 36,
+    "complexity": 10,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "file_fingerprint",
+    "line": 82,
+    "length": 21,
+    "complexity": 10,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "table",
+    "line": 227,
+    "length": 14,
+    "complexity": 10,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "monitor_status",
+    "line": 222,
+    "length": 16,
+    "complexity": 9,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "common",
+    "line": 108,
+    "length": 21,
+    "complexity": 9,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "run_dataset",
+    "line": 161,
+    "length": 40,
+    "complexity": 9,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "check_frozen",
+    "line": 111,
+    "length": 20,
+    "complexity": 9,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "write_report",
+    "line": 113,
+    "length": 31,
+    "complexity": 9,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "_fmt",
+    "line": 82,
+    "length": 10,
+    "complexity": 9,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "injection_test",
+    "line": 167,
+    "length": 21,
+    "complexity": 9,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.site",
+    "function": "build",
+    "line": 104,
+    "length": 40,
+    "complexity": 9,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "compare",
+    "line": 243,
+    "length": 14,
+    "complexity": 9,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ablation",
+    "function": "group_columns",
+    "line": 34,
+    "length": 5,
+    "complexity": 8,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.bench",
+    "function": "write_report",
+    "line": 68,
+    "length": 19,
+    "complexity": 8,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.explain",
+    "function": "attributions",
+    "line": 40,
+    "length": 21,
+    "complexity": 8,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.explain",
+    "function": "main",
+    "line": 105,
+    "length": 32,
+    "complexity": 8,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "main",
+    "line": 226,
+    "length": 29,
+    "complexity": 8,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.poison",
+    "function": "run",
+    "line": 66,
+    "length": 34,
+    "complexity": 8,
+    "args": 11
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "promote",
+    "line": 124,
+    "length": 14,
+    "complexity": 8,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "main",
+    "line": 168,
+    "length": 33,
+    "complexity": 8,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_benchmark",
+    "line": 389,
+    "length": 23,
+    "complexity": 8,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "adversarial_variants",
+    "line": 59,
+    "length": 38,
+    "complexity": 8,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.scorecard",
+    "function": "main",
+    "line": 130,
+    "length": 32,
+    "complexity": 8,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_evasion",
+    "line": 22,
+    "length": 33,
+    "complexity": 8,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_feedback",
+    "line": 81,
+    "length": 22,
+    "complexity": 8,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "validate",
+    "line": 199,
+    "length": 18,
+    "complexity": 8,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tune",
+    "function": "main",
+    "line": 89,
+    "length": 31,
+    "complexity": 8,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "function": "main",
+    "line": 125,
+    "length": 58,
+    "complexity": 8,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "write_report",
+    "line": 123,
+    "length": 29,
+    "complexity": 7,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.benchmark.handbook",
+    "function": "generate",
+    "line": 29,
+    "length": 60,
+    "complexity": 7,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_three",
+    "line": 62,
+    "length": 8,
+    "complexity": 7,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.datasheet",
+    "function": "build",
+    "line": 50,
+    "length": 54,
+    "complexity": 7,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "audit",
+    "line": 64,
+    "length": 18,
+    "complexity": 7,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "label",
+    "line": 63,
+    "length": 22,
+    "complexity": 7,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "_allowed_numbers.walk",
+    "line": 123,
+    "length": 14,
+    "complexity": 7,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "narrate",
+    "line": 196,
+    "length": 28,
+    "complexity": 7,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "write_report",
+    "line": 116,
+    "length": 41,
+    "complexity": 7,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "_day_record",
+    "line": 54,
+    "length": 22,
+    "complexity": 7,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "detection",
+    "line": 99,
+    "length": 27,
+    "complexity": 7,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.report",
+    "function": "sync_readme",
+    "line": 210,
+    "length": 19,
+    "complexity": 7,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_baseline",
+    "line": 264,
+    "length": 21,
+    "complexity": 7,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_poisoning",
+    "line": 57,
+    "length": 22,
+    "complexity": 7,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "function": "write_report",
+    "line": 96,
+    "length": 27,
+    "complexity": 7,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "plot",
+    "line": 154,
+    "length": 14,
+    "complexity": 6,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "download",
+    "line": 49,
+    "length": 21,
+    "complexity": 6,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "load_baf_base",
+    "line": 131,
+    "length": 14,
+    "complexity": 6,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.metrics",
+    "function": "evaluate",
+    "line": 58,
+    "length": 26,
+    "complexity": 6,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "paired_cis",
+    "line": 88,
+    "length": 24,
+    "complexity": 6,
+    "args": 8
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "split_spec",
+    "line": 119,
+    "length": 11,
+    "complexity": 6,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "prepare",
+    "line": 132,
+    "length": 27,
+    "complexity": 6,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.monitor",
+    "function": "main",
+    "line": 89,
+    "length": 22,
+    "complexity": 6,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "main",
+    "line": 182,
+    "length": 35,
+    "complexity": 6,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "table",
+    "line": 94,
+    "length": 7,
+    "complexity": 6,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_seed_tuning",
+    "line": 315,
+    "length": 22,
+    "complexity": 6,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "main",
+    "line": 130,
+    "length": 35,
+    "complexity": 6,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_process",
+    "line": 172,
+    "length": 19,
+    "complexity": 6,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "function": "plot",
+    "line": 80,
+    "length": 14,
+    "complexity": 6,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.ablation",
+    "function": "run",
+    "line": 41,
+    "length": 22,
+    "complexity": 5,
+    "args": 8
+  },
+  {
+    "module": "fraud_detection.bench",
+    "function": "run",
+    "line": 43,
+    "length": 23,
+    "complexity": 5,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "verify",
+    "line": 72,
+    "length": 14,
+    "complexity": 5,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "load_ieee_cis",
+    "line": 156,
+    "length": 15,
+    "complexity": 5,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_unpaired",
+    "line": 72,
+    "length": 5,
+    "complexity": 5,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "answer",
+    "line": 238,
+    "length": 18,
+    "complexity": 5,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "selective_table",
+    "line": 49,
+    "length": 19,
+    "complexity": 5,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "plot",
+    "line": 91,
+    "length": 13,
+    "complexity": 5,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "_grid",
+    "line": 53,
+    "length": 14,
+    "complexity": 5,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.drift",
+    "function": "write_report",
+    "line": 88,
+    "length": 32,
+    "complexity": 5,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "main",
+    "line": 140,
+    "length": 38,
+    "complexity": 5,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "calibration_parity",
+    "line": 84,
+    "length": 22,
+    "complexity": 5,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "simulate",
+    "line": 87,
+    "length": 42,
+    "complexity": 5,
+    "args": 10
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "subset_quality",
+    "line": 166,
+    "length": 9,
+    "complexity": 5,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "plot",
+    "line": 178,
+    "length": 12,
+    "complexity": 5,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.policy",
+    "function": "write_report",
+    "line": 101,
+    "length": 32,
+    "complexity": 5,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.predict",
+    "function": "score",
+    "line": 15,
+    "length": 19,
+    "complexity": 5,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "checks",
+    "line": 84,
+    "length": 27,
+    "complexity": 5,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "decide",
+    "line": 113,
+    "length": 9,
+    "complexity": 5,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "replay",
+    "line": 78,
+    "length": 19,
+    "complexity": 5,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "_ticks",
+    "line": 103,
+    "length": 12,
+    "complexity": 5,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "build",
+    "line": 480,
+    "length": 21,
+    "complexity": 5,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.sequence",
+    "function": "add_account_history",
+    "line": 48,
+    "length": 7,
+    "complexity": 5,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_privacy",
+    "line": 105,
+    "length": 16,
+    "complexity": 5,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "load",
+    "line": 219,
+    "length": 6,
+    "complexity": 5,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.train",
+    "function": "random_search_xgb",
+    "line": 99,
+    "length": 12,
+    "complexity": 5,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.tune",
+    "function": "write_report",
+    "line": 71,
+    "length": 16,
+    "complexity": 5,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.ablation",
+    "function": "write_report",
+    "line": 82,
+    "length": 15,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "main",
+    "line": 170,
+    "length": 36,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "require_api_key",
+    "line": 92,
+    "length": 4,
+    "complexity": 4,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.metrics",
+    "function": "ece",
+    "line": 31,
+    "length": 13,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.benchmark.metrics",
+    "function": "bootstrap_ci",
+    "line": 86,
+    "length": 10,
+    "complexity": 4,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "_sub",
+    "line": 204,
+    "length": 7,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "function": "align",
+    "line": 118,
+    "length": 6,
+    "complexity": 4,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "describe",
+    "line": 99,
+    "length": 10,
+    "complexity": 4,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "plot_reliability",
+    "line": 80,
+    "length": 15,
+    "complexity": 4,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "_metrics",
+    "line": 39,
+    "length": 9,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "bootstrap",
+    "line": 50,
+    "length": 13,
+    "complexity": 4,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "fit_quantiles",
+    "line": 35,
+    "length": 13,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "write_report",
+    "line": 106,
+    "length": 21,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "full_stack_objective",
+    "line": 96,
+    "length": 11,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.datasheet",
+    "function": "composition",
+    "line": 19,
+    "length": 17,
+    "complexity": 4,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.drift",
+    "function": "feature_psi",
+    "line": 50,
+    "length": 4,
+    "complexity": 4,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.drift",
+    "function": "plot",
+    "line": 69,
+    "length": 17,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.drift",
+    "function": "main",
+    "line": 122,
+    "length": 42,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "feature_importance",
+    "line": 59,
+    "length": 16,
+    "complexity": 4,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "function": "weighting_study",
+    "line": 44,
+    "length": 14,
+    "complexity": 4,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "function": "plot",
+    "line": 78,
+    "length": 11,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "function": "write_report",
+    "line": 91,
+    "length": 24,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.explain",
+    "function": "explain_rows",
+    "line": 63,
+    "length": 16,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "plot",
+    "line": 108,
+    "length": 12,
+    "complexity": 4,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "main",
+    "line": 164,
+    "length": 22,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.features",
+    "function": "engineer",
+    "line": 10,
+    "length": 17,
+    "complexity": 4,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "estimator_time",
+    "line": 63,
+    "length": 10,
+    "complexity": 4,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "main",
+    "line": 139,
+    "length": 14,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.monitor",
+    "function": "build_reference",
+    "line": 37,
+    "length": 14,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "build_facts",
+    "line": 61,
+    "length": 12,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "flag_rates",
+    "line": 126,
+    "length": 10,
+    "complexity": 4,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "main",
+    "line": 242,
+    "length": 50,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.poison",
+    "function": "craft_poison",
+    "line": 38,
+    "length": 14,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.poison",
+    "function": "main",
+    "line": 164,
+    "length": 23,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.policy",
+    "function": "cost_ratio_sweep",
+    "line": 37,
+    "length": 19,
+    "complexity": 4,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.policy",
+    "function": "analyst_sweep",
+    "line": 58,
+    "length": 22,
+    "complexity": 4,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.predict",
+    "function": "main",
+    "line": 36,
+    "length": 20,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "attack",
+    "line": 45,
+    "length": 19,
+    "complexity": 4,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "main",
+    "line": 159,
+    "length": 25,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "apply_shift",
+    "line": 42,
+    "length": 10,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "section_sprint",
+    "line": 460,
+    "length": 18,
+    "complexity": 4,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.runlog",
+    "function": "load",
+    "line": 32,
+    "length": 4,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "red_team_gate",
+    "line": 99,
+    "length": 14,
+    "complexity": 4,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "deletion_test",
+    "line": 116,
+    "length": 23,
+    "complexity": 4,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "main",
+    "line": 244,
+    "length": 30,
+    "complexity": 4,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.schema",
+    "function": "_kind",
+    "line": 28,
+    "length": 8,
+    "complexity": 4,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.scorecard",
+    "function": "measure",
+    "line": 45,
+    "length": 24,
+    "complexity": 4,
+    "args": 10
+  },
+  {
+    "module": "fraud_detection.scorecard",
+    "function": "plot",
+    "line": 79,
+    "length": 13,
+    "complexity": 4,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "compare",
+    "line": 46,
+    "length": 9,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_llm",
+    "line": 123,
+    "length": 21,
+    "complexity": 4,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "function": "evaluate",
+    "line": 62,
+    "length": 15,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "function": "write_report",
+    "line": 79,
+    "length": 19,
+    "complexity": 4,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.ablation",
+    "function": "plot",
+    "line": 65,
+    "length": 15,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ablation",
+    "function": "main",
+    "line": 99,
+    "length": 20,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "split_transaction",
+    "line": 52,
+    "length": 17,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "recall_under_attack",
+    "line": 89,
+    "length": 13,
+    "complexity": 3,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "request_id_for",
+    "line": 115,
+    "length": 3,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "_risk",
+    "line": 142,
+    "length": 2,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "_log",
+    "line": 146,
+    "length": 12,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.bench",
+    "function": "time_calls",
+    "line": 32,
+    "length": 9,
+    "complexity": 3,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.bench",
+    "function": "main",
+    "line": 89,
+    "length": 12,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "available_common",
+    "line": 134,
+    "length": 4,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "common_schema",
+    "line": 140,
+    "length": 5,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "load_ulb_creditcard",
+    "line": 120,
+    "length": 9,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.registry",
+    "function": "DatasetSpec.available",
+    "line": 43,
+    "length": 4,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_ms",
+    "line": 30,
+    "length": 5,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_ci",
+    "line": 57,
+    "length": 3,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "conclusions.fmt",
+    "line": 92,
+    "length": 4,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "transfer_reading.effect",
+    "line": 369,
+    "length": 2,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "adapt_and_score",
+    "line": 73,
+    "length": 13,
+    "complexity": 3,
+    "args": 10
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "_strip",
+    "line": 114,
+    "length": 2,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "function": "check_compatible",
+    "line": 106,
+    "length": 10,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "assert_disjoint",
+    "line": 133,
+    "length": 7,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "expected_calibration_error",
+    "line": 29,
+    "length": 9,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "write_report",
+    "line": 107,
+    "length": 25,
+    "complexity": 3,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "summarise",
+    "line": 65,
+    "length": 8,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "paired_bootstrap",
+    "line": 75,
+    "length": 11,
+    "complexity": 3,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "seed_variance",
+    "line": 88,
+    "length": 10,
+    "complexity": 3,
+    "args": 8
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "evaluate",
+    "line": 62,
+    "length": 14,
+    "complexity": 3,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "isotonic_band_point",
+    "line": 78,
+    "length": 11,
+    "complexity": 3,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "_distance",
+    "line": 82,
+    "length": 6,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "summarise",
+    "line": 159,
+    "length": 8,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "_example",
+    "line": 169,
+    "length": 10,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "plot",
+    "line": 181,
+    "length": 12,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.data",
+    "function": "main",
+    "line": 37,
+    "length": 20,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.datasheet",
+    "function": "splits_summary",
+    "line": 38,
+    "length": 10,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.datasheet",
+    "function": "main",
+    "line": 106,
+    "length": 12,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "plot_curves",
+    "line": 77,
+    "length": 17,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "plot_confusion",
+    "line": 96,
+    "length": 9,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "write_results",
+    "line": 115,
+    "length": 23,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "function": "_configured",
+    "line": 37,
+    "length": 5,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "function": "learning_curve",
+    "line": 60,
+    "length": 16,
+    "complexity": 3,
+    "args": 9
+  },
+  {
+    "module": "fraud_detection.features",
+    "function": "matrix",
+    "line": 32,
+    "length": 8,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "main",
+    "line": 213,
+    "length": 25,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "data_fingerprint",
+    "line": 48,
+    "length": 9,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "llm_narrative",
+    "line": 93,
+    "length": 11,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "_numbers_in",
+    "line": 110,
+    "length": 8,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "fit_envelope",
+    "line": 63,
+    "length": 10,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "range_violations",
+    "line": 75,
+    "length": 5,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "audit_models",
+    "line": 66,
+    "length": 13,
+    "complexity": 3,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "plot",
+    "line": 98,
+    "length": 16,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "_measure",
+    "line": 59,
+    "length": 12,
+    "complexity": 3,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "noise",
+    "line": 73,
+    "length": 9,
+    "complexity": 3,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.report",
+    "function": "build",
+    "line": 198,
+    "length": 10,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "line_chart.sx",
+    "line": 212,
+    "length": 3,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.runlog",
+    "function": "main",
+    "line": 38,
+    "length": 14,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.schema",
+    "function": "validate_or_raise",
+    "line": 91,
+    "length": 7,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.scorecard",
+    "function": "rank",
+    "line": 71,
+    "length": 6,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.site",
+    "function": "_inline",
+    "line": 81,
+    "length": 4,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.site",
+    "function": "section",
+    "line": 92,
+    "length": 10,
+    "complexity": 3,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "top_sets",
+    "line": 42,
+    "length": 2,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "build",
+    "line": 200,
+    "length": 22,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "function": "threshold_for_fpr",
+    "line": 34,
+    "length": 5,
+    "complexity": 3,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "function": "policies",
+    "line": 41,
+    "length": 12,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "function": "apply",
+    "line": 55,
+    "length": 5,
+    "complexity": 3,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "function": "main",
+    "line": 100,
+    "length": 16,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "git_state",
+    "line": 52,
+    "length": 16,
+    "complexity": 3,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "git_state.run",
+    "line": 55,
+    "length": 6,
+    "complexity": 3,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.tune",
+    "function": "search",
+    "line": 50,
+    "length": 19,
+    "complexity": 3,
+    "args": 8
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "function": "train_ensemble",
+    "line": 32,
+    "length": 12,
+    "complexity": 3,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "function": "attack_disagreement",
+    "line": 51,
+    "length": 11,
+    "complexity": 3,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "function": "abstain_by_std",
+    "line": 64,
+    "length": 14,
+    "complexity": 3,
+    "args": 7
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "harden",
+    "line": 104,
+    "length": 16,
+    "complexity": 2,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "get_bundle",
+    "line": 99,
+    "length": 5,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "trace_headers",
+    "line": 121,
+    "length": 13,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "get_ensemble",
+    "line": 137,
+    "length": 3,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "predict_batch",
+    "line": 215,
+    "length": 4,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.bench",
+    "function": "_payloads",
+    "line": 22,
+    "length": 8,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.cli",
+    "function": "_results_dir",
+    "line": 15,
+    "length": 6,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "entity_window",
+    "line": 29,
+    "length": 16,
+    "complexity": 2,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "_native_paysim",
+    "line": 48,
+    "length": 12,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "_native_handbook",
+    "line": 62,
+    "length": 18,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "sha256",
+    "line": 32,
+    "length": 6,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "_lock",
+    "line": 40,
+    "length": 2,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "_finish",
+    "line": 89,
+    "length": 7,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "_paysim_like",
+    "line": 98,
+    "length": 6,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "load_paysim",
+    "line": 147,
+    "length": 7,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "load",
+    "line": 178,
+    "length": 5,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.metrics",
+    "function": "recall_at_precision",
+    "line": 19,
+    "length": 4,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.metrics",
+    "function": "precision_at_recall",
+    "line": 25,
+    "length": 4,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.metrics",
+    "function": "selective",
+    "line": 46,
+    "length": 10,
+    "complexity": 2,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.benchmark.registry",
+    "function": "DatasetSpec._file",
+    "line": 48,
+    "length": 2,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.registry",
+    "function": "get",
+    "line": 148,
+    "length": 4,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_order",
+    "line": 41,
+    "length": 4,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_header",
+    "line": 47,
+    "length": 7,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "datasets_report.m",
+    "line": 203,
+    "length": 3,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "load_config",
+    "line": 40,
+    "length": 6,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "git_state.run",
+    "line": 49,
+    "length": 6,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "make_model",
+    "line": 59,
+    "length": 7,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "function": "validate_or_raise",
+    "line": 71,
+    "length": 5,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "_time_boundaries",
+    "line": 50,
+    "length": 5,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "_window",
+    "line": 57,
+    "length": 6,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "choose_band",
+    "line": 70,
+    "length": 3,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "main",
+    "line": 134,
+    "length": 46,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "plot",
+    "line": 100,
+    "length": 11,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "function": "main",
+    "line": 146,
+    "length": 36,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.config",
+    "function": "data_source",
+    "line": 26,
+    "length": 5,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "apply",
+    "line": 69,
+    "length": 11,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.dashboard",
+    "function": "transaction_form",
+    "line": 38,
+    "length": 20,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.drift",
+    "function": "psi",
+    "line": 27,
+    "length": 10,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "function": "_fit",
+    "line": 28,
+    "length": 7,
+    "complexity": 2,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "function": "main",
+    "line": 117,
+    "length": 22,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.explain",
+    "function": "_estimator",
+    "line": 28,
+    "length": 2,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.explain",
+    "function": "global_figures",
+    "line": 81,
+    "length": 22,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.features",
+    "function": "to_matrix",
+    "line": 47,
+    "length": 7,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "plot",
+    "line": 140,
+    "length": 9,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "_mtime",
+    "line": 59,
+    "length": 2,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "_iso",
+    "line": 113,
+    "length": 2,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.model_card",
+    "function": "_load",
+    "line": 15,
+    "length": 3,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "shifts",
+    "line": 107,
+    "length": 17,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "attack_detection_auc",
+    "line": 138,
+    "length": 13,
+    "complexity": 2,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "attack_detection_auc.std",
+    "line": 145,
+    "length": 4,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "abstain_policy",
+    "line": 153,
+    "length": 11,
+    "complexity": 2,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.poison",
+    "function": "sanitise",
+    "line": 54,
+    "length": 10,
+    "complexity": 2,
+    "args": 8
+  },
+  {
+    "module": "fraud_detection.poison",
+    "function": "plot",
+    "line": 102,
+    "length": 12,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.policy",
+    "function": "plot",
+    "line": 82,
+    "length": 17,
+    "complexity": 2,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.policy",
+    "function": "main",
+    "line": 135,
+    "length": 29,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "leaf_sweep",
+    "line": 81,
+    "length": 15,
+    "complexity": 2,
+    "args": 8
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "detection.first",
+    "line": 104,
+    "length": 3,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.replay",
+    "function": "plot",
+    "line": 128,
+    "length": 11,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.report",
+    "function": "_load",
+    "line": 18,
+    "length": 3,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.report",
+    "function": "_embed",
+    "line": 187,
+    "length": 9,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.report",
+    "function": "main",
+    "line": 231,
+    "length": 5,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "_esc",
+    "line": 78,
+    "length": 2,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "line_chart.sy",
+    "line": 216,
+    "length": 2,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "legend",
+    "line": 256,
+    "length": 4,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "_csv",
+    "line": 339,
+    "length": 2,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "main",
+    "line": 503,
+    "length": 8,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.runlog",
+    "function": "git_sha",
+    "line": 15,
+    "length": 6,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "faithful_variants",
+    "line": 38,
+    "length": 19,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.schema",
+    "function": "main",
+    "line": 100,
+    "length": 8,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.site",
+    "function": "_renderer",
+    "line": 63,
+    "length": 7,
+    "complexity": 2,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.site",
+    "function": "_figure",
+    "line": 72,
+    "length": 7,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "summarise",
+    "line": 75,
+    "length": 6,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "plot",
+    "line": 83,
+    "length": 7,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.synth",
+    "function": "_ids",
+    "line": 22,
+    "length": 2,
+    "complexity": 2,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.synth",
+    "function": "_pooled_ids",
+    "line": 26,
+    "length": 6,
+    "complexity": 2,
+    "args": 5
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "_load",
+    "line": 17,
+    "length": 3,
+    "complexity": 2,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.train",
+    "function": "build_models",
+    "line": 36,
+    "length": 40,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.train",
+    "function": "fit",
+    "line": 87,
+    "length": 10,
+    "complexity": 2,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.tune",
+    "function": "sample",
+    "line": 46,
+    "length": 2,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "function": "predict",
+    "line": 46,
+    "length": 3,
+    "complexity": 2,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ablation",
+    "function": "run.one",
+    "line": 44,
+    "length": 6,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "partial_drain",
+    "line": 27,
+    "length": 7,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "consistent_dest",
+    "line": 36,
+    "length": 5,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "small_amounts",
+    "line": 43,
+    "length": 7,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "function": "combined",
+    "line": 71,
+    "length": 3,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "requests_log_path",
+    "line": 43,
+    "length": 2,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "get_fingerprint",
+    "line": 107,
+    "length": 2,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "health",
+    "line": 192,
+    "length": 5,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "version",
+    "line": 200,
+    "length": 7,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.api",
+    "function": "predict",
+    "line": 210,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "function": "native",
+    "line": 100,
+    "length": 5,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "_write_lock",
+    "line": 44,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "load_synthetic_paysim",
+    "line": 106,
+    "length": 4,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "function": "load_handbook_sim",
+    "line": 112,
+    "length": 6,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.registry",
+    "function": "DatasetSpec.local_dir",
+    "line": 40,
+    "length": 2,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.registry",
+    "function": "DatasetSpec.to_dict",
+    "line": 51,
+    "length": 4,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_load",
+    "line": 23,
+    "length": 5,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "_agg",
+    "line": 37,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "conclusions.first",
+    "line": 89,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "function": "write_all",
+    "line": 382,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "git_state",
+    "line": 48,
+    "length": 8,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "fit_and_score",
+    "line": 68,
+    "length": 3,
+    "complexity": 1,
+    "args": 10
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "paired_cis.c",
+    "line": 101,
+    "length": 2,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "run_transfer.rec",
+    "line": 239,
+    "length": 4,
+    "complexity": 1,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "function": "run_transfer.with_score",
+    "line": 272,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "function": "content_fingerprint",
+    "line": 78,
+    "length": 6,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "function": "FeatureSchema.fingerprint",
+    "line": 97,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "function": "FeatureSchema.to_dict",
+    "line": 101,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "SplitSpec.to_dict",
+    "line": 46,
+    "length": 2,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "function": "_pool",
+    "line": 65,
+    "length": 6,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "fit_calibrator",
+    "line": 40,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "cost_threshold",
+    "line": 44,
+    "length": 3,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "decide",
+    "line": 75,
+    "length": 3,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "function": "plot_selective",
+    "line": 97,
+    "length": 8,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "_probs",
+    "line": 28,
+    "length": 5,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "prediction_sets",
+    "line": 50,
+    "length": 5,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "function": "decide",
+    "line": 57,
+    "length": 3,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "function": "raw_objective",
+    "line": 90,
+    "length": 4,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.dashboard",
+    "function": "load_bundle",
+    "line": 34,
+    "length": 2,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.data",
+    "function": "load_raw",
+    "line": 9,
+    "length": 14,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.data",
+    "function": "split",
+    "line": 25,
+    "length": 10,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.drift",
+    "function": "temporal_split",
+    "line": 39,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.drift",
+    "function": "daily_monitoring",
+    "line": 56,
+    "length": 11,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "tune_threshold",
+    "line": 31,
+    "length": 11,
+    "complexity": 1,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "test_metrics",
+    "line": 44,
+    "length": 13,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "function": "plot_importance",
+    "line": 107,
+    "length": 6,
+    "complexity": 1,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.explain",
+    "function": "_logit",
+    "line": 32,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "_amount_band",
+    "line": 29,
+    "length": 2,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "_origin_balance",
+    "line": 33,
+    "length": 4,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "_hour_band",
+    "line": 39,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "function": "group_rates",
+    "line": 54,
+    "length": 8,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.features",
+    "function": "proba",
+    "line": 42,
+    "length": 3,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "matrices",
+    "line": 47,
+    "length": 3,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "with_novel_pattern",
+    "line": 52,
+    "length": 9,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "simulate.train_on",
+    "line": 104,
+    "length": 5,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "function": "_eval",
+    "line": 131,
+    "length": 7,
+    "complexity": 1,
+    "args": 9
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "function": "model_fingerprint",
+    "line": 41,
+    "length": 5,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.model_card",
+    "function": "_row",
+    "line": 20,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.model_card",
+    "function": "main",
+    "line": 320,
+    "length": 3,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.monitor",
+    "function": "score_hist",
+    "line": 28,
+    "length": 2,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.monitor",
+    "function": "_psi_from_hist",
+    "line": 32,
+    "length": 3,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.monitor",
+    "function": "check_batch",
+    "line": 53,
+    "length": 2,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "function": "_allowed_numbers",
+    "line": 120,
+    "length": 20,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "fit_detector",
+    "line": 48,
+    "length": 4,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "ood_score",
+    "line": 54,
+    "length": 3,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "choose_cutoff",
+    "line": 59,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "attach",
+    "line": 82,
+    "length": 6,
+    "complexity": 1,
+    "args": 6
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "flag",
+    "line": 90,
+    "length": 6,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.ood",
+    "function": "flag_components",
+    "line": 98,
+    "length": 6,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "per_example_loss",
+    "line": 34,
+    "length": 3,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "function": "_balanced",
+    "line": 39,
+    "length": 4,
+    "complexity": 1,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.release",
+    "function": "measure",
+    "line": 49,
+    "length": 8,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "interval_chart.x",
+    "line": 132,
+    "length": 2,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "function": "dumbbell_chart.x",
+    "line": 173,
+    "length": 2,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.runlog",
+    "function": "runs_path",
+    "line": 11,
+    "length": 2,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.runlog",
+    "function": "record",
+    "line": 23,
+    "length": 7,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "function": "_compliant_notes",
+    "line": 152,
+    "length": 13,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.sequence",
+    "function": "history_columns",
+    "line": 22,
+    "length": 2,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.sequence",
+    "function": "add_history",
+    "line": 26,
+    "length": 20,
+    "complexity": 1,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.site",
+    "function": "_strip_title",
+    "line": 87,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.site",
+    "function": "main",
+    "line": 146,
+    "length": 10,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "perturb",
+    "line": 36,
+    "length": 4,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "perturbation_check",
+    "line": 57,
+    "length": 7,
+    "complexity": 1,
+    "args": 4
+  },
+  {
+    "module": "fraud_detection.stability",
+    "function": "cross_model_check",
+    "line": 66,
+    "length": 7,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.synth",
+    "function": "_balances",
+    "line": 18,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.synth",
+    "function": "generate",
+    "line": 34,
+    "length": 60,
+    "complexity": 1,
+    "args": 3
+  },
+  {
+    "module": "fraud_detection.synth",
+    "function": "main",
+    "line": 96,
+    "length": 10,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "sections",
+    "line": 193,
+    "length": 5,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "function": "main",
+    "line": 224,
+    "length": 3,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "function": "_scores",
+    "line": 30,
+    "length": 2,
+    "complexity": 1,
+    "args": 2
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "registry_dir",
+    "line": 47,
+    "length": 3,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "environment",
+    "line": 70,
+    "length": 10,
+    "complexity": 1,
+    "args": 0
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "frame_fingerprint",
+    "line": 105,
+    "length": 6,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "Timer.__enter__",
+    "line": 140,
+    "length": 4,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "function": "Timer.__exit__",
+    "line": 145,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  },
+  {
+    "module": "fraud_detection.train",
+    "function": "load_split",
+    "line": 31,
+    "length": 3,
+    "complexity": 1,
+    "args": 1
+  }
+]

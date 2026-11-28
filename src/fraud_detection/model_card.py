@@ -1,20 +1,20 @@
 """Generate MODEL_CARD.md from the artifacts the pipeline has written.
 
-Follows the structure of Mitchell et al., "Model Cards for Model Reporting" (2019). Sections whose
-artifact is missing say so instead of being silently dropped, so the card is honest about what was run.
+Follows the structure of Mitchell et al., "Model Cards for Model Reporting" (2019). Every artifact the card needs
+but cannot find is named at the top, with the `make` target that writes it, and the larger sections also say so in
+place, so the card is honest about what was run.
 """
 
-import json
 from datetime import date
 
 from fraud_detection import config
+from fraud_detection.report import Artifacts, make_hint
 
-CARD_PATH = config.ROOT / "MODEL_CARD.md"
+CARD_PATH = None  # output file; None means <config.ROOT>/MODEL_CARD.md, looked up when main() runs
 
 
-def _load(name):
-    p = config.MODELS_DIR / name
-    return json.loads(p.read_text()) if p.exists() else None
+def card_path():
+    return CARD_PATH or config.under_root("MODEL_CARD.md")
 
 
 def _row(m):
@@ -23,15 +23,16 @@ def _row(m):
 
 
 def build() -> str:
-    val, test, _thr = _load("metrics_val.json"), _load("test_metrics.json"), _load("thresholds.json")
-    rob, cal, drift = _load("robustness.json"), _load("calibration.json"), _load("drift.json")
-    fair, conf, evals = _load("fairness.json"), _load("conformal.json"), _load("safety_evals.json")
-    abl = _load("ablation.json")
-    unc, exp, pol = _load("uncertainty.json"), _load("experiments.json"), _load("threshold_policy.json")
-    ood, cf, priv, rel = _load("ood.json"), _load("counterfactual.json"), _load("privacy.json"), _load("release.json")
-    rep, fb, poi = _load("replay.json"), _load("feedback.json"), _load("poison.json")
-    pol_s, stab, lin = _load("policy.json"), _load("stability.json"), _load("lineage.json")
-    sc = _load("scorecard.json"); conf_i = _load("confidence.json")
+    art = Artifacts()
+    val, test = art("metrics_val.json"), art("test_metrics.json")
+    rob, cal, drift = art("robustness.json"), art("calibration.json"), art("drift.json")
+    fair, conf, evals = art("fairness.json"), art("conformal.json"), art("safety_evals.json")
+    abl = art("ablation.json")
+    unc, exp, pol = art("uncertainty.json"), art("experiments.json"), art("threshold_policy.json")
+    ood, cf, priv, rel = art("ood.json"), art("counterfactual.json"), art("privacy.json"), art("release.json")
+    rep, fb, poi = art("replay.json"), art("feedback.json"), art("poison.json")
+    pol_s, stab, lin = art("policy.json"), art("stability.json"), art("lineage.json")
+    sc = art("scorecard.json"); conf_i = art("confidence.json")
     best = val["best"] if val else "unknown"
     data_note = config.data_source()
 
@@ -314,12 +315,16 @@ def build() -> str:
           "the previous champion is kept for rollback."
           + (f" Last run: `{rel['challenger_path']}` -> **{rel['verdict']}**"
              + (" (" + "; ".join(rel["reasons"]) + ")" if rel["reasons"] else "") + "." if rel else ""), ""]
+    if art.missing:  # after the title and date line, before the first section
+        L[4:4] = ["_Missing artifacts; the parts of this card that need them are left out: "
+                  + ", ".join(f"`{n}` ({make_hint([n])})" for n in art.missing) + "._", ""]
     return "\n".join(L)
 
 
 def main():
-    CARD_PATH.write_text(build())
-    print(f"wrote {CARD_PATH.relative_to(config.ROOT)}")
+    out = card_path()
+    out.write_text(build())
+    print(f"wrote {config.shown(out)}")
 
 
 if __name__ == "__main__":

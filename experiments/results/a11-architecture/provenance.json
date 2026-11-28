@@ -1,0 +1,7 @@
+{
+  "probe": "provenance",
+  "processed_splits_unchanged": true,
+  "stamp_without_kaggle_file": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "stamp_with_any_file_at_RAW_CSV": "PaySim (Kaggle ealaxi/paysim1)",
+  "seconds": 0.01
+}

@@ -1,0 +1,89 @@
+{
+  "composition": {
+    "rows": 300000,
+    "columns": [
+      "step",
+      "type",
+      "amount",
+      "nameOrig",
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "nameDest",
+      "oldbalanceDest",
+      "newbalanceDest",
+      "isFraud",
+      "isFlaggedFraud"
+    ],
+    "fraud_rows": 390,
+    "fraud_rate": 0.0013,
+    "steps": [
+      1,
+      743
+    ],
+    "days": 31,
+    "by_type": {
+      "CASH_IN": {
+        "rows": 65938,
+        "fraud_rate": 0.0
+      },
+      "CASH_OUT": {
+        "rows": 104970,
+        "fraud_rate": 0.0018481470896446605
+      },
+      "DEBIT": {
+        "rows": 2997,
+        "fraud_rate": 0.0
+      },
+      "PAYMENT": {
+        "rows": 101893,
+        "fraud_rate": 0.0
+      },
+      "TRANSFER": {
+        "rows": 24202,
+        "fraud_rate": 0.008098504255846625
+      }
+    },
+    "fraud_types": [
+      "CASH_OUT",
+      "TRANSFER"
+    ],
+    "origin_accounts": 299954,
+    "destination_accounts": 166358,
+    "merchant_destinations": 104890,
+    "amount": {
+      "min": 0.0,
+      "50%": 679.695,
+      "mean": 2971.5479655,
+      "max": 1765829.6
+    },
+    "zero_origin_balance_share": 0.2989466666666667,
+    "fraud_full_drain_share": 0.7,
+    "flagged_by_simulator": 36
+  },
+  "splits": {
+    "train": {
+      "rows": 210000,
+      "fraud_rate": 0.0013,
+      "steps": [
+        1,
+        743
+      ]
+    },
+    "val": {
+      "rows": 45000,
+      "fraud_rate": 0.0013111111111111112,
+      "steps": [
+        1,
+        743
+      ]
+    },
+    "test": {
+      "rows": 45000,
+      "fraud_rate": 0.001288888888888889,
+      "steps": [
+        1,
+        743
+      ]
+    }
+  }
+}

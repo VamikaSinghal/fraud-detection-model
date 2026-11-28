@@ -1,0 +1,101 @@
+{
+  "k": 5,
+  "model": "hist_gradient_boosting",
+  "single_pr_auc": 0.8886999600131764,
+  "single_roc_auc": 0.9846495636521555,
+  "ensemble_pr_auc": 0.8891172223267045,
+  "ensemble_roc_auc": 0.9979456280048308,
+  "disagreement": [
+    {
+      "group": "legit",
+      "n": 20000,
+      "mean_score": 0.0016865596503898796,
+      "mean_std": 0.0012422060794998796,
+      "share_std_over_0.1": 0.00285
+    },
+    {
+      "group": "clean fraud",
+      "n": 58,
+      "mean_score": 0.8714066899561438,
+      "mean_std": 0.03759701554816915,
+      "share_std_over_0.1": 0.13793103448275862
+    },
+    {
+      "group": "partial_drain",
+      "n": 58,
+      "mean_score": 0.8044443436332974,
+      "mean_std": 0.055263130933126285,
+      "share_std_over_0.1": 0.22413793103448276
+    },
+    {
+      "group": "consistent_dest",
+      "n": 58,
+      "mean_score": 0.736061525813873,
+      "mean_std": 0.07196290490702882,
+      "share_std_over_0.1": 0.22413793103448276
+    },
+    {
+      "group": "small_amounts",
+      "n": 58,
+      "mean_score": 0.19192139633858557,
+      "mean_std": 0.030142135722854662,
+      "share_std_over_0.1": 0.1206896551724138
+    },
+    {
+      "group": "split_transaction",
+      "n": 191,
+      "mean_score": 0.25396958580080936,
+      "mean_std": 0.0721237007668933,
+      "share_std_over_0.1": 0.225130890052356
+    },
+    {
+      "group": "combined",
+      "n": 58,
+      "mean_score": 0.5157654960645103,
+      "mean_std": 0.09882300217806562,
+      "share_std_over_0.1": 0.3275862068965517
+    }
+  ],
+  "abstain": [
+    {
+      "review_rate": 0.001,
+      "std_cutoff": 0.23993091083551885,
+      "frauds_in_review": 4,
+      "auto_fn": 5,
+      "auto_fp": 19,
+      "auto_cost": 69.0
+    },
+    {
+      "review_rate": 0.002488888888888889,
+      "std_cutoff": 0.11278151390449047,
+      "frauds_in_review": 7,
+      "auto_fn": 4,
+      "auto_fp": 7,
+      "auto_cost": 47.0
+    },
+    {
+      "review_rate": 0.005,
+      "std_cutoff": 0.03523559979513898,
+      "frauds_in_review": 10,
+      "auto_fn": 2,
+      "auto_fp": 1,
+      "auto_cost": 21.0
+    },
+    {
+      "review_rate": 0.01,
+      "std_cutoff": 0.011632905873849202,
+      "frauds_in_review": 14,
+      "auto_fn": 2,
+      "auto_fp": 0,
+      "auto_cost": 20.0
+    },
+    {
+      "review_rate": 0.02,
+      "std_cutoff": 0.004635849224919327,
+      "frauds_in_review": 16,
+      "auto_fn": 2,
+      "auto_fp": 0,
+      "auto_cost": 20.0
+    }
+  ]
+}

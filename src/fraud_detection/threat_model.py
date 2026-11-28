@@ -3,20 +3,19 @@
 A threat model written once in prose goes stale the moment a number changes. This one is assembled from the
 artifacts: each adversary section names the capability assumed, the attack surface, the measurement that exists
 for it (with the current number pulled from the JSON the measuring module wrote), the mitigation in place, and the
-residual risk. Where an artifact is missing the section says so.
+residual risk. Where an artifact is missing the section says so and names the `make` target that writes it.
 """
 
-import json
 from datetime import date
 
 from fraud_detection import config
+from fraud_detection.report import Artifacts, make_hint
 
-THREAT_MODEL_PATH = config.ROOT / "THREAT_MODEL.md"
+THREAT_MODEL_PATH = None  # output file; None means <config.ROOT>/THREAT_MODEL.md, looked up when main() runs
 
 
-def _load(name):
-    p = config.MODELS_DIR / name
-    return json.loads(p.read_text()) if p.exists() else None
+def threat_model_path():
+    return THREAT_MODEL_PATH or config.under_root("THREAT_MODEL.md")
 
 
 def _evasion(rob, cf, unc) -> dict:
@@ -190,11 +189,27 @@ def _process(rel, lin) -> dict:
             "residual": "Tolerances are policy; the gate is only as honest as the people who set them."}
 
 
+SECTIONS = [(_evasion, ("robustness.json", "counterfactual.json", "uncertainty.json")),
+            (_poisoning, ("poison.json",)), (_feedback, ("feedback.json",)), (_privacy, ("privacy.json",)),
+            (_llm, ("safety_evals.json",)), (_novelty, ("ood.json", "replay.json")),
+            (_process, ("release.json", "lineage.json"))]
+
+
 def sections() -> list[dict]:
-    return [_evasion(_load("robustness.json"), _load("counterfactual.json"), _load("uncertainty.json")),
-            _poisoning(_load("poison.json")), _feedback(_load("feedback.json")), _privacy(_load("privacy.json")),
-            _llm(_load("safety_evals.json")), _novelty(_load("ood.json"), _load("replay.json")),
-            _process(_load("release.json"), _load("lineage.json"))]
+    """Each adversary section, with `missing` listing the artifacts it needed but could not find."""
+    out = []
+    for build_section, names in SECTIONS:
+        art = Artifacts()
+        s = build_section(*(art(n) for n in names))
+        s["missing"] = art.missing
+        out.append(s)
+    return out
+
+
+def _measured(s: dict) -> str:
+    if s["measured"]:
+        return " ".join(s["measured"]) + (f" _Not run: {make_hint(s['missing'])}._" if s["missing"] else "")
+    return f"_No artifact yet; run {make_hint(s['missing']) if s['missing'] else '`make trust`'}._"
 
 
 def build() -> str:
@@ -206,7 +221,7 @@ def build() -> str:
          "outside (transactions, labels, free text) is untrusted; everything the model emits (scores, reasons, notes) "
          "is checked before it reaches a person.", ""]
     for s in sections():
-        measured = " ".join(s["measured"]) if s["measured"] else "_No artifact yet; run `make trust`._"
+        measured = _measured(s)
         L += [f"## {s['title']}", "",
               f"- **Capability assumed.** {s['capability']}",
               f"- **Attack surface.** {s['surface']}",
@@ -222,8 +237,9 @@ def build() -> str:
 
 
 def main():
-    THREAT_MODEL_PATH.write_text(build())
-    print(f"wrote {THREAT_MODEL_PATH.relative_to(config.ROOT)}")
+    out = threat_model_path()
+    out.write_text(build())
+    print(f"wrote {config.shown(out)}")
 
 
 if __name__ == "__main__":

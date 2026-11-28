@@ -1,0 +1,47 @@
+{
+  "experiment_id": "a11-architecture.readme_order_untuned_model.20261128T085238.6a6452ac0b",
+  "study": "a11-architecture",
+  "name": "readme_order_untuned_model",
+  "timestamp": "2026-11-28T08:52:38+00:00",
+  "git": {
+    "commit": "208e9d823ac60422b7c4c4d8e91e53724749e468",
+    "branch": "sprint/a11-architecture",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": null,
+  "split": "random 70/15/15",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "order": "synth -> data -> train -> evaluate with no tuned_params.json (README / make real order)"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "test_pr_auc_readme_order": 0.8547,
+    "test_pr_auc_documented_tune_first": 0.8887,
+    "recall_readme_order": 0.8276,
+    "precision_readme_order": 0.7385,
+    "threshold_readme_order": 0.2471
+  },
+  "ci": {},
+  "runtime_s": 61.6,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/readme_order.json",
+      "sha256": "96c6503bd8bc36b7766a4d0dc8b162c5a0bf28faf8478471ecc02bf1a3b173c7"
+    }
+  ],
+  "notes": "single seed (42), the documented configuration; 58 test frauds"
+}

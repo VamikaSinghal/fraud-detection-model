@@ -1,0 +1,174 @@
+[
+  {
+    "module": "api",
+    "line": 131,
+    "type": "HTTPException",
+    "broad": false,
+    "action": "pass",
+    "noqa": false,
+    "guards": [
+      "get_fingerprint"
+    ]
+  },
+  {
+    "module": "benchmark.cli",
+    "line": 54,
+    "type": "loaders.DatasetUnavailable",
+    "broad": false,
+    "action": "fallback: print(f'{k}: {e}')",
+    "noqa": false,
+    "guards": [
+      "print",
+      "loaders.download"
+    ]
+  },
+  {
+    "module": "benchmark.runner",
+    "line": 53,
+    "type": "(subprocess.CalledProcessError, FileNotFoundError)",
+    "broad": false,
+    "action": "return 'unknown'",
+    "noqa": false,
+    "guards": [
+      "subprocess.check_output",
+      "out.strip"
+    ]
+  },
+  {
+    "module": "benchmark.runner",
+    "line": 144,
+    "type": "ValueError",
+    "broad": false,
+    "action": "fallback: prepared['splits'][name] = {'skipped': str(e)}; continue",
+    "noqa": false,
+    "guards": [
+      "splits.make_split"
+    ]
+  },
+  {
+    "module": "benchmark.runner",
+    "line": 228,
+    "type": "schema.IncompatibleFeatureSchema",
+    "broad": false,
+    "action": "fallback: msg = str(e)",
+    "noqa": false,
+    "guards": [
+      "schema.check_compatible"
+    ]
+  },
+  {
+    "module": "benchmark.runner",
+    "line": 344,
+    "type": "Exception",
+    "broad": true,
+    "action": "fallback: transfer.append({'source': a, 'target': b, 'experiment': 'not run', 'reason': f'",
+    "noqa": true,
+    "guards": [
+      "run_transfer"
+    ]
+  },
+  {
+    "module": "explain",
+    "line": 24,
+    "type": "ImportError",
+    "broad": false,
+    "action": "fallback: HAS_SHAP = False",
+    "noqa": false,
+    "guards": []
+  },
+  {
+    "module": "explain",
+    "line": 51,
+    "type": "Exception",
+    "broad": true,
+    "action": "fallback: print(f\"shap unavailable for {bundle['name']} ({type(e).__name__}); using refere",
+    "noqa": true,
+    "guards": [
+      "shap.TreeExplainer(_estimator(model)).sh",
+      "shap.TreeExplainer",
+      "_estimator",
+      "isinstance"
+    ]
+  },
+  {
+    "module": "narrate",
+    "line": 115,
+    "type": "ValueError",
+    "broad": false,
+    "action": "pass",
+    "noqa": false,
+    "guards": [
+      "out.append",
+      "float",
+      "m.replace"
+    ]
+  },
+  {
+    "module": "narrate",
+    "line": 220,
+    "type": "RuntimeError",
+    "broad": false,
+    "action": "fallback: record.update(source='template_fallback', violations=[str(e)])",
+    "noqa": false,
+    "guards": [
+      "llm_narrative",
+      "faithfulness_check",
+      "record.update",
+      "record.update"
+    ]
+  },
+  {
+    "module": "runlog",
+    "line": 19,
+    "type": "(subprocess.CalledProcessError, FileNotFoundError)",
+    "broad": false,
+    "action": "return 'unknown'",
+    "noqa": false,
+    "guards": [
+      "subprocess.check_output(['git', 'rev-par",
+      "subprocess.check_output"
+    ]
+  },
+  {
+    "module": "site",
+    "line": 68,
+    "type": "ImportError",
+    "broad": false,
+    "action": "return lambda text: f'<pre>{html.escape(text)}</pre>'",
+    "noqa": false,
+    "guards": [
+      "mistune.create_markdown"
+    ]
+  },
+  {
+    "module": "site",
+    "line": 110,
+    "type": "Exception",
+    "broad": true,
+    "action": "fallback: fp = None",
+    "noqa": true,
+    "guards": [
+      "audit"
+    ]
+  },
+  {
+    "module": "tracking",
+    "line": 58,
+    "type": "(OSError, subprocess.SubprocessError)",
+    "broad": false,
+    "action": "return None",
+    "noqa": false,
+    "guards": [
+      "subprocess.run"
+    ]
+  },
+  {
+    "module": "train",
+    "line": 27,
+    "type": "(ImportError, ValueError)",
+    "broad": false,
+    "action": "fallback: HAS_XGB = False",
+    "noqa": false,
+    "guards": []
+  }
+]

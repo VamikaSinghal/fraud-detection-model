@@ -1,0 +1,63 @@
+{
+  "experiment_id": "a11-architecture.static_architecture_metrics.20261128T085236.c79af6a88e",
+  "study": "a11-architecture",
+  "name": "static_architecture_metrics",
+  "timestamp": "2026-11-28T08:52:36+00:00",
+  "git": {
+    "commit": "208e9d823ac60422b7c4c4d8e91e53724749e468",
+    "branch": "sprint/a11-architecture",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "source_code",
+  "dataset_fingerprint": null,
+  "split": null,
+  "seeds": [],
+  "config": {
+    "scope": "src/fraud_detection at the sprint base, before this review's changes",
+    "complexity": "McCabe: 1 + decisions (if, loops, except, assert, ternary, comprehension clauses, boolean operands - 1)"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "modules": 58,
+    "lines": 9949,
+    "functions": 426,
+    "import_edges_top": 143,
+    "import_edges_all": 168,
+    "upward_edges": 4,
+    "measure_to_measure_edges": 15,
+    "functions_complexity_ge_15": 27,
+    "functions_length_ge_60": 12,
+    "unreferenced_definitions": 1,
+    "test_only_definitions": 1,
+    "module_level_path_bindings": 38,
+    "modules_with_module_level_path_bindings": 34,
+    "test_lines_redirecting_module_paths": 38,
+    "definition_time_config_defaults": 41,
+    "broad_excepts": 3,
+    "clone_groups": 3,
+    "repeated_expressions_in_3plus_modules": 25,
+    "predict_proba_not_via_matrix": 57,
+    "engineer_calls_outside_features": 26,
+    "make_trust_read_before_write": 16,
+    "make_real_read_before_write": 15
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/static_baseline/summary.json",
+      "sha256": "d38432a847b9360e080712b437a4c3b74cbf10c17615c30881392cb9fd7a17ed"
+    }
+  ],
+  "notes": "ast-only static analysis; no code executed. scripts/sprint/a11-architecture/archgraph.py"
+}

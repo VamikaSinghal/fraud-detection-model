@@ -1,0 +1,47 @@
+{
+  "experiment_id": "a11-architecture.test_suite_repository_writes_this_branch.20261128T085239.a9c2b65b11",
+  "study": "a11-architecture",
+  "name": "test_suite_repository_writes_this_branch",
+  "timestamp": "2026-11-28T08:52:39+00:00",
+  "git": {
+    "commit": "208e9d823ac60422b7c4c4d8e91e53724749e468",
+    "branch": "sprint/a11-architecture",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "repository_files",
+  "dataset_fingerprint": null,
+  "split": null,
+  "seeds": [],
+  "config": {
+    "command": "pytest -q -p no:cacheprovider",
+    "files_before": 311,
+    "code": "this_branch"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "created_by_suite": 0,
+    "modified": 7,
+    "deleted": 0,
+    "tracked_changed": 0,
+    "exit_code": 0
+  },
+  "ci": {},
+  "runtime_s": 1612.3,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/test_writes_after.json",
+      "sha256": "ceafdbafa62228fba09b68cf50dfe87f8e8a371a26c5f6adb81c7a4bf1bef128"
+    }
+  ],
+  "notes": "files this review wrote from other commands during the run are excluded from created_by_suite; pytest tail: 125 passed, 12 xfailed, 3 warnings in 1580.57s (0:26:20)"
+}

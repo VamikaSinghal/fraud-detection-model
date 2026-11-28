@@ -6,61 +6,107 @@ import re
 from datetime import date
 
 from fraud_detection import config
+from fraud_detection.lineage import MODEL_ARTIFACTS
 
-REPORT_PATH = config.ROOT / "REPORT.md"
-README_PATH = config.ROOT / "README.md"
+# Output files. None means the file of that name under config.ROOT, looked up when main() runs (a path computed at
+# import would ignore a ROOT that was pointed elsewhere later); assign a path to write somewhere else.
+REPORT_PATH = None
+README_PATH = None
 MARKERS = ("<!-- summary:start -->", "<!-- summary:end -->")
 ORDER = ["results", "confidence", "tuning", "scorecard", "ablation", "experiments", "robustness", "counterfactual",
          "poison", "uncertainty", "ood", "calibration", "policy", "conformal", "drift", "replay", "feedback",
          "fairness", "threshold_policy", "privacy", "safety_evals", "stability", "release", "bench", "lineage"]
+# The `make` target that writes each JSON artifact the documents read: lineage's registry plus the files it does not
+# track. A document that cannot find an artifact names this target instead of leaving the section out.
+PRODUCERS = {json_name: step for step, (json_name, _) in MODEL_ARTIFACTS.items()} | {
+    "metrics_val.json": "train", "thresholds.json": "evaluate", "tuned_params.json": "tune",
+    "lineage.json": "lineage", "datasheet.json": "datasheet", "bench.json": "bench"}
 
 
-def _load(name):
-    p = config.MODELS_DIR / name
-    return json.loads(p.read_text()) if p.exists() else None
+def report_path():
+    return REPORT_PATH or config.under_root("REPORT.md")
+
+
+def readme_path():
+    return README_PATH or config.under_root("README.md")
+
+
+def targets(names) -> list[str]:
+    """The make targets that write `names`, in order and without repeats."""
+    out = []
+    for name in names:
+        t = PRODUCERS.get(name, name.removesuffix(".json"))
+        if t not in out:
+            out.append(t)
+    return out
+
+
+def make_hint(names) -> str:
+    return ", ".join(f"`make {t}`" for t in targets(names))
+
+
+class Artifacts:
+    """The JSON artifacts one document is built from. Each is read from config.MODELS_DIR when it is asked for, and
+    every name that was asked for but absent is remembered, so the document can say what was not run instead of
+    quietly leaving a section out."""
+
+    def __init__(self):
+        self.missing: list[str] = []
+
+    def __call__(self, name: str):
+        path = config.MODELS_DIR / name
+        if path.exists():
+            return json.loads(path.read_text())
+        self._miss(name)
+        return None
+
+    def exists(self, name: str) -> bool:
+        if (config.MODELS_DIR / name).exists():
+            return True
+        self._miss(name)
+        return False
+
+    def _miss(self, name: str):
+        if name not in self.missing:
+            self.missing.append(name)
 
 
 def executive_summary() -> list[str]:
-    out, missing = [], []
-    val, test = _load("metrics_val.json"), _load("test_metrics.json")
+    out, art = [], Artifacts()
+    val, test = art("metrics_val.json"), art("test_metrics.json")
     if val and test:
         b = val["best"]; m = test[b]
         out.append(f"**Model.** `{b}` wins on validation PR-AUC; on the test split it reaches PR-AUC {m['pr_auc']}, "
                    f"precision {m['precision']} and recall {m['recall']} at a cost-tuned threshold of "
                    f"{m['threshold']}.")
-    else:
-        missing.append("evaluate")
-    conf_i = _load("confidence.json")
+    conf_i = art("confidence.json")
     if conf_i:
         s_ = {r["metric"]: r for r in conf_i["summary"]}
         out.append(f"**Confidence.** With {conf_i['n_frauds']} test frauds the PR-AUC 95% interval is "
                    f"[{s_['pr_auc']['ci_lo']:.2f}, {s_['pr_auc']['ci_hi']:.2f}] and recall's is "
                    f"[{s_['recall']['ci_lo']:.2f}, {s_['recall']['ci_hi']:.2f}]; differences smaller than that are "
                    "noise.")
-    sc = _load("scorecard.json")
+    sc = art("scorecard.json")
     if sc:
         lost = [a for a, r in sc["ranks"].get(sc["best"], {}).items() if r > 1]
         n_axes = len(sc["ranks"].get(sc["best"], {}))
         out.append(f"**Scorecard.** Across {len(sc['models'])} models no single one dominates; `{sc['best']}` is best "
                    f"on {n_axes - len(lost)} of {n_axes} axes" + (f" and loses on {', '.join(lost)}." if lost else "."))
-    tun = config.MODELS_DIR / "tuned_params.json"
-    if tun.exists():
+    if art.exists("tuned_params.json"):
         out.append("**Tuning.** Hyperparameters come from a seeded random search on the validation split "
                    "(`reports/tuning.md`).")
-    abl = _load("ablation.json")
+    abl = art("ablation.json")
     if abl:
         drops = sorted((r for r in abl if r["variant"].startswith("drop")), key=lambda r: r["delta_test"])
         out.append(f"**Features.** Most load-bearing group: `{drops[0]['variant'][5:]}` "
                    f"({drops[0]['delta_test']:+.3f} PR-AUC when removed); account-history features are computed "
                    "from strictly earlier transactions only.")
-    else:
-        missing.append("ablation")
-    exp = _load("experiments.json")
+    exp = art("experiments.json")
     if exp:
         w = sorted(exp["weighting"], key=lambda r: r["test_cost"])[0]
         out.append(f"**Training.** Lowest test cost from `{w['weighting']}` weighting with a `{w['threshold']}` "
                    f"threshold ({w['test_cost']:.0f}).")
-    rob = _load("robustness.json")
+    rob = art("robustness.json")
     if rob:
         b, h = rob["baseline"], rob.get("hardened")
         worst = min(b, key=lambda k: b[k]["recall"])
@@ -68,9 +114,7 @@ def executive_summary() -> list[str]:
         if h:
             line += f"; adversarial training recovers it to {h[worst]['recall']:.0%}"
         out.append(line + ".")
-    else:
-        missing.append("attack")
-    cf = _load("counterfactual.json")
+    cf = art("counterfactual.json")
     if cf and cf["summary"].get("detected frauds/baseline"):
         tp = cf["summary"]["detected frauds/baseline"]; hd = cf["summary"].get("detected frauds/hardened")
         out.append(f"**Fragility.** {tp['fragile_share']:.0%} of detected frauds can be hidden with consistent edits "
@@ -78,13 +122,13 @@ def executive_summary() -> list[str]:
                    f"{tp['median_distance'] if tp['median_distance'] is not None else float('nan'):.3f}"
                    + (f" -> {hd['median_distance']:.3f} after hardening" if hd and hd.get("median_distance") else "")
                    + ").")
-    unc = _load("uncertainty.json")
+    unc = art("uncertainty.json")
     if unc:
         d = {r["group"]: r for r in unc["disagreement"]}
         out.append(f"**Uncertainty.** A {unc['k']}-member bootstrap ensemble disagrees "
                    f"{d['combined']['mean_std'] / max(d['legit']['mean_std'], 1e-9):.0f}x more on combined-attack "
                    f"frauds than on legitimate traffic (PR-AUC {unc['ensemble_pr_auc']:.3f} as an ensemble).")
-    ood = _load("ood.json")
+    ood = art("ood.json")
     if ood:
         rates = {r["group"]: r for r in ood["rates"]}
         caught = [g for g, r in rates.items() if g not in ("test legit", "test fraud")
@@ -92,36 +136,36 @@ def executive_summary() -> list[str]:
         missed = [g for g in rates if g not in caught and g not in ("test legit", "test fraud")]
         out.append(f"**Novelty.** The OOD detector flags {ood['test_flag_rate']:.2%} of test traffic for review; "
                    f"it catches {', '.join(caught) or 'no shift'} and misses {', '.join(missed) or 'nothing'}.")
-    cal = _load("calibration.json")
+    cal = art("calibration.json")
     if cal:
         out.append(f"**Calibration.** ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f}; a review band of "
                    f"[{cal['review_band'][0]:.3f}, {cal['review_band'][1]:.3f}) sends {cal['review_rate']:.2%} of "
                    "traffic to a human.")
-    pol_s = _load("policy.json")
+    pol_s = art("policy.json")
     if pol_s:
         out.append(f"**Policy.** The review band pays only if analysts beat {pol_s['break_even_accuracy']:.0%} "
                    f"accuracy on its cases (the model alone: {pol_s['model_accuracy_in_band']:.0%}); the FN:FP ratio "
                    "moves recall and alert rate without retraining (`reports/policy.md`).")
-    conf = _load("conformal.json")
+    conf = art("conformal.json")
     if conf:
         c = conf["chosen"]; r = next(x for x in conf["rows"] if x["alpha"] == c["alpha"])
         out.append(f"**Conformal.** At alpha {c['alpha']}, class coverage legit {r['coverage_legit']:.3f} / fraud "
                    f"{r['coverage_fraud']:.3f} with {r['review_rate']:.2%} ambiguous sets.")
-    poi = _load("poison.json")
+    poi = art("poison.json")
     if poi:
         rows = [r for r in poi["rows"] if r["defence"] == "none"]
         c, w = rows[0], rows[-1]
         out.append(f"**Poisoning.** {w['dose']:.2%} label-flipped {poi['target_type']} rows take that pattern's recall "
                    f"{c['recall_target']:.2f} -> {w['recall_target']:.2f} while PR-AUC moves {c['pr_auc']:.3f} -> "
                    f"{w['pr_auc']:.3f}.")
-    rep = _load("replay.json")
+    rep = art("replay.json")
     if rep:
         ev = rep["lags"].get("evasion", {}); pop = rep["lags"].get("population", {})
         seen = [k for k, v in ev.items() if v is not None and not k.startswith("labels")]
         lag = pop.get("monitor alert", pop.get("monitor warn"))
         out.append(f"**Time to detect.** Population shift: monitor lag {lag} days. Evasion shift: "
                    + (f"only {', '.join(seen)} react" if seen else "no label-free signal reacts") + ".")
-    fb = _load("feedback.json")
+    fb = art("feedback.json")
     if fb:
         last = max(r["round"] for r in fb["rows"]); fin = {r["policy"]: r for r in fb["rows"] if r["round"] == last}
         if {"oracle", "flagged_only"} <= set(fin):
@@ -130,23 +174,23 @@ def executive_summary() -> list[str]:
             out.append(f"**Feedback loop.** Recall on the new fraud pattern after {last} retrains: {o:.2f} with full "
                        f"labels vs {fo:.2f} labelling only what the model flags"
                        + (f"; a targeted audit of unflagged near-misses gets {ta['novel_recall']:.2f}." if ta else "."))
-    dr = _load("drift.json")
+    dr = art("drift.json")
     if dr:
         out.append(f"**Time.** Temporal-split PR-AUC {dr['temporal']['pr_auc']} vs random-split "
                    f"{dr['random']['pr_auc']}; largest feature PSI {max(dr['psi'].values()):.3f}.")
-    fair = _load("fairness.json")
+    fair = art("fairness.json")
     if fair and fair["summary"]:
         flagged = [r for r in fair["summary"] if r["flag"]]
         names = (": " + ", ".join(r["segment"] for r in flagged)) if flagged else ""
         out.append(f"**Segments.** {len(flagged)} of {len(fair['summary'])} segments exceed the 1.25x "
                    f"false-positive disparity line{names}. PaySim has no demographics; this is an operational audit.")
-    pol = _load("threshold_policy.json")
+    pol = art("threshold_policy.json")
     if pol:
         r = {x["policy"]: x for x in pol["results"]}
         out.append(f"**Thresholds.** Capping per-segment FPR moves disparity {r['global']['disparity_ratio']:.2f} -> "
                    f"{r['capped_fpr']['disparity_ratio']:.2f} at cost {r['global']['test_cost']:.0f} -> "
                    f"{r['capped_fpr']['test_cost']:.0f}; not applied by default.")
-    priv = _load("privacy.json")
+    priv = art("privacy.json")
     if priv and priv["models"]:
         worst = max(priv["models"], key=lambda r: r["auc_fraud"])
         served = next((r for r in priv["models"] if val and r["model"] == val["best"]), None)
@@ -154,24 +198,24 @@ def executive_summary() -> list[str]:
                    f"for `{worst['model']}` (0.5 = none)"
                    + (f"; the served `{served['model']}` scores {served['auc_fraud']:.3f}"
                       if served and served is not worst else "") + ".")
-    rel = _load("release.json")
+    rel = art("release.json")
     if rel:
         out.append(f"**Release gate.** `{rel['challenger_path']}` vs champion: **{rel['verdict']}**"
                    + (" (" + "; ".join(r.split(" (rule")[0] for r in rel["reasons"]) + ")" if rel["reasons"] else "")
                    + ".")
-    stab = _load("stability.json")
+    stab = art("stability.json")
     if stab and stab.get("perturbation: true positives"):
         tp = stab["perturbation: true positives"]; cm = stab.get("baseline vs hardened")
         out.append(f"**Explanations.** Top reason survives a {stab['jitter']:.0%} jitter {tp['same_top1']:.0%} of the "
                    "time" + (f"; baseline and hardened models agree on it {cm['same_top1']:.0%} of the time." if cm
                              else "."))
-    lin = _load("lineage.json")
+    lin = art("lineage.json")
     if lin:
         sa = lin.get("stale_artifacts", lin["stale"])
         out.append(f"**Lineage.** Model fingerprint `{lin['model']['fingerprint']}`; "
                    + (f"stale at report time: {', '.join(sa)}." if sa else
                       "every artifact postdates the current model and data."))
-    ev = _load("safety_evals.json")
+    ev = art("safety_evals.json")
     if ev:
         d5 = ev["deletion"][-1]
         out.append(f"**Safety mechanisms.** The narrative faithfulness gate catches {ev['gate_catch_rate']:.0%} of "
@@ -179,13 +223,13 @@ def executive_summary() -> list[str]:
                    f"explanation deletion test gives a top-{d5['k']} vs random ratio of {d5['ratio']:.1f}"
                    + (f"; {ev['injection']['reached_prompt']} of {ev['injection']['payloads']} injection payloads "
                       "reach the LLM." if ev.get("injection") else "."))
-    if missing:
-        out.append("_Not run: " + ", ".join(f"`make {m}`" for m in missing) + "._")
+    if art.missing:
+        out.append(f"_Not run: {make_hint(art.missing)}._")
     return out
 
 
 def _embed(name: str) -> str:
-    p = config.ROOT / "reports" / f"{name}.md"
+    p = config.under_root("reports", f"{name}.md")
     if not p.exists():
         return f"## {name}\n\n_Not generated._\n"
     text = p.read_text()
@@ -210,7 +254,7 @@ def build() -> str:
 def sync_readme(path=None) -> bool:
     """Replace the block between the summary markers in README.md with the executive summary. Returns True if the
     README changed."""
-    path = path or README_PATH
+    path = path or readme_path()
     if not path.exists():
         return False
     text = path.read_text()
@@ -229,10 +273,11 @@ def sync_readme(path=None) -> bool:
 
 
 def main():
-    REPORT_PATH.write_text(build())
-    print(f"wrote {REPORT_PATH.relative_to(config.ROOT)}")
+    out = report_path()
+    out.write_text(build())
+    print(f"wrote {config.shown(out)}")
     if sync_readme():
-        print(f"updated the summary block in {README_PATH.relative_to(config.ROOT)}")
+        print(f"updated the summary block in {config.shown(readme_path())}")
 
 
 if __name__ == "__main__":

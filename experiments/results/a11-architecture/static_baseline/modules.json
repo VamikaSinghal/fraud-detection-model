@@ -1,0 +1,466 @@
+[
+  {
+    "module": "fraud_detection",
+    "lines": 3,
+    "statement_lines": 2,
+    "functions": 0,
+    "classes": 0,
+    "max_complexity": 0
+  },
+  {
+    "module": "fraud_detection.ablation",
+    "lines": 122,
+    "statement_lines": 84,
+    "functions": 6,
+    "classes": 0,
+    "max_complexity": 8
+  },
+  {
+    "module": "fraud_detection.adversarial",
+    "lines": 209,
+    "statement_lines": 149,
+    "functions": 10,
+    "classes": 0,
+    "max_complexity": 7
+  },
+  {
+    "module": "fraud_detection.api",
+    "lines": 237,
+    "statement_lines": 147,
+    "functions": 15,
+    "classes": 4,
+    "max_complexity": 16
+  },
+  {
+    "module": "fraud_detection.bench",
+    "lines": 104,
+    "statement_lines": 69,
+    "functions": 5,
+    "classes": 0,
+    "max_complexity": 8
+  },
+  {
+    "module": "fraud_detection.benchmark",
+    "lines": 15,
+    "statement_lines": 1,
+    "functions": 0,
+    "classes": 0,
+    "max_complexity": 0
+  },
+  {
+    "module": "fraud_detection.benchmark.cli",
+    "lines": 71,
+    "statement_lines": 49,
+    "functions": 2,
+    "classes": 0,
+    "max_complexity": 15
+  },
+  {
+    "module": "fraud_detection.benchmark.features",
+    "lines": 144,
+    "statement_lines": 89,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 10
+  },
+  {
+    "module": "fraud_detection.benchmark.handbook",
+    "lines": 88,
+    "statement_lines": 55,
+    "functions": 1,
+    "classes": 0,
+    "max_complexity": 7
+  },
+  {
+    "module": "fraud_detection.benchmark.loaders",
+    "lines": 182,
+    "statement_lines": 123,
+    "functions": 14,
+    "classes": 2,
+    "max_complexity": 6
+  },
+  {
+    "module": "fraud_detection.benchmark.metrics",
+    "lines": 95,
+    "statement_lines": 61,
+    "functions": 6,
+    "classes": 0,
+    "max_complexity": 6
+  },
+  {
+    "module": "fraud_detection.benchmark.registry",
+    "lines": 151,
+    "statement_lines": 40,
+    "functions": 5,
+    "classes": 1,
+    "max_complexity": 3
+  },
+  {
+    "module": "fraud_detection.benchmark.report",
+    "lines": 384,
+    "statement_lines": 220,
+    "functions": 18,
+    "classes": 0,
+    "max_complexity": 30
+  },
+  {
+    "module": "fraud_detection.benchmark.runner",
+    "lines": 358,
+    "statement_lines": 258,
+    "functions": 17,
+    "classes": 0,
+    "max_complexity": 19
+  },
+  {
+    "module": "fraud_detection.benchmark.schema",
+    "lines": 123,
+    "statement_lines": 78,
+    "functions": 7,
+    "classes": 3,
+    "max_complexity": 19
+  },
+  {
+    "module": "fraud_detection.benchmark.splits",
+    "lines": 139,
+    "statement_lines": 93,
+    "functions": 8,
+    "classes": 2,
+    "max_complexity": 11
+  },
+  {
+    "module": "fraud_detection.calibration",
+    "lines": 183,
+    "statement_lines": 111,
+    "functions": 10,
+    "classes": 0,
+    "max_complexity": 5
+  },
+  {
+    "module": "fraud_detection.confidence",
+    "lines": 185,
+    "statement_lines": 122,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 9
+  },
+  {
+    "module": "fraud_detection.config",
+    "lines": 30,
+    "statement_lines": 21,
+    "functions": 1,
+    "classes": 0,
+    "max_complexity": 2
+  },
+  {
+    "module": "fraud_detection.conformal",
+    "lines": 167,
+    "statement_lines": 101,
+    "functions": 9,
+    "classes": 0,
+    "max_complexity": 10
+  },
+  {
+    "module": "fraud_detection.counterfactual",
+    "lines": 319,
+    "statement_lines": 211,
+    "functions": 11,
+    "classes": 0,
+    "max_complexity": 23
+  },
+  {
+    "module": "fraud_detection.dashboard",
+    "lines": 196,
+    "statement_lines": 134,
+    "functions": 3,
+    "classes": 0,
+    "max_complexity": 30
+  },
+  {
+    "module": "fraud_detection.data",
+    "lines": 60,
+    "statement_lines": 33,
+    "functions": 3,
+    "classes": 0,
+    "max_complexity": 3
+  },
+  {
+    "module": "fraud_detection.datasheet",
+    "lines": 121,
+    "statement_lines": 49,
+    "functions": 4,
+    "classes": 0,
+    "max_complexity": 7
+  },
+  {
+    "module": "fraud_detection.drift",
+    "lines": 167,
+    "statement_lines": 98,
+    "functions": 7,
+    "classes": 0,
+    "max_complexity": 5
+  },
+  {
+    "module": "fraud_detection.evaluate",
+    "lines": 181,
+    "statement_lines": 113,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 5
+  },
+  {
+    "module": "fraud_detection.experiments",
+    "lines": 142,
+    "statement_lines": 94,
+    "functions": 7,
+    "classes": 0,
+    "max_complexity": 4
+  },
+  {
+    "module": "fraud_detection.explain",
+    "lines": 140,
+    "statement_lines": 101,
+    "functions": 6,
+    "classes": 0,
+    "max_complexity": 8
+  },
+  {
+    "module": "fraud_detection.fairness",
+    "lines": 189,
+    "statement_lines": 114,
+    "functions": 9,
+    "classes": 0,
+    "max_complexity": 14
+  },
+  {
+    "module": "fraud_detection.features",
+    "lines": 53,
+    "statement_lines": 37,
+    "functions": 4,
+    "classes": 0,
+    "max_complexity": 4
+  },
+  {
+    "module": "fraud_detection.feedback",
+    "lines": 241,
+    "statement_lines": 151,
+    "functions": 9,
+    "classes": 0,
+    "max_complexity": 12
+  },
+  {
+    "module": "fraud_detection.lineage",
+    "lines": 156,
+    "statement_lines": 89,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 30
+  },
+  {
+    "module": "fraud_detection.model_card",
+    "lines": 326,
+    "statement_lines": 165,
+    "functions": 4,
+    "classes": 0,
+    "max_complexity": 116
+  },
+  {
+    "module": "fraud_detection.monitor",
+    "lines": 114,
+    "statement_lines": 84,
+    "functions": 6,
+    "classes": 0,
+    "max_complexity": 10
+  },
+  {
+    "module": "fraud_detection.narrate",
+    "lines": 258,
+    "statement_lines": 151,
+    "functions": 9,
+    "classes": 1,
+    "max_complexity": 19
+  },
+  {
+    "module": "fraud_detection.ood",
+    "lines": 295,
+    "statement_lines": 182,
+    "functions": 17,
+    "classes": 0,
+    "max_complexity": 18
+  },
+  {
+    "module": "fraud_detection.poison",
+    "lines": 190,
+    "statement_lines": 122,
+    "functions": 6,
+    "classes": 0,
+    "max_complexity": 10
+  },
+  {
+    "module": "fraud_detection.policy",
+    "lines": 167,
+    "statement_lines": 99,
+    "functions": 5,
+    "classes": 0,
+    "max_complexity": 5
+  },
+  {
+    "module": "fraud_detection.predict",
+    "lines": 59,
+    "statement_lines": 42,
+    "functions": 2,
+    "classes": 0,
+    "max_complexity": 5
+  },
+  {
+    "module": "fraud_detection.privacy",
+    "lines": 187,
+    "statement_lines": 122,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 7
+  },
+  {
+    "module": "fraud_detection.release",
+    "lines": 204,
+    "statement_lines": 114,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 10
+  },
+  {
+    "module": "fraud_detection.replay",
+    "lines": 220,
+    "statement_lines": 149,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 20
+  },
+  {
+    "module": "fraud_detection.report",
+    "lines": 239,
+    "statement_lines": 165,
+    "functions": 6,
+    "classes": 0,
+    "max_complexity": 80
+  },
+  {
+    "module": "fraud_detection.research_dashboard",
+    "lines": 514,
+    "statement_lines": 316,
+    "functions": 23,
+    "classes": 0,
+    "max_complexity": 31
+  },
+  {
+    "module": "fraud_detection.runlog",
+    "lines": 55,
+    "statement_lines": 37,
+    "functions": 5,
+    "classes": 0,
+    "max_complexity": 4
+  },
+  {
+    "module": "fraud_detection.safety_evals",
+    "lines": 277,
+    "statement_lines": 135,
+    "functions": 8,
+    "classes": 0,
+    "max_complexity": 16
+  },
+  {
+    "module": "fraud_detection.schema",
+    "lines": 111,
+    "statement_lines": 83,
+    "functions": 4,
+    "classes": 1,
+    "max_complexity": 26
+  },
+  {
+    "module": "fraud_detection.scorecard",
+    "lines": 165,
+    "statement_lines": 113,
+    "functions": 5,
+    "classes": 0,
+    "max_complexity": 22
+  },
+  {
+    "module": "fraud_detection.sequence",
+    "lines": 54,
+    "statement_lines": 31,
+    "functions": 3,
+    "classes": 0,
+    "max_complexity": 5
+  },
+  {
+    "module": "fraud_detection.site",
+    "lines": 159,
+    "statement_lines": 74,
+    "functions": 7,
+    "classes": 0,
+    "max_complexity": 9
+  },
+  {
+    "module": "fraud_detection.stability",
+    "lines": 168,
+    "statement_lines": 110,
+    "functions": 9,
+    "classes": 0,
+    "max_complexity": 10
+  },
+  {
+    "module": "fraud_detection.synth",
+    "lines": 109,
+    "statement_lines": 58,
+    "functions": 5,
+    "classes": 0,
+    "max_complexity": 2
+  },
+  {
+    "module": "fraud_detection.threat_model",
+    "lines": 230,
+    "statement_lines": 104,
+    "functions": 11,
+    "classes": 0,
+    "max_complexity": 12
+  },
+  {
+    "module": "fraud_detection.thresholds",
+    "lines": 119,
+    "statement_lines": 72,
+    "functions": 7,
+    "classes": 0,
+    "max_complexity": 4
+  },
+  {
+    "module": "fraud_detection.tracking",
+    "lines": 297,
+    "statement_lines": 194,
+    "functions": 15,
+    "classes": 1,
+    "max_complexity": 17
+  },
+  {
+    "module": "fraud_detection.train",
+    "lines": 168,
+    "statement_lines": 89,
+    "functions": 5,
+    "classes": 0,
+    "max_complexity": 13
+  },
+  {
+    "module": "fraud_detection.tune",
+    "lines": 123,
+    "statement_lines": 75,
+    "functions": 4,
+    "classes": 0,
+    "max_complexity": 8
+  },
+  {
+    "module": "fraud_detection.uncertainty",
+    "lines": 186,
+    "statement_lines": 124,
+    "functions": 7,
+    "classes": 0,
+    "max_complexity": 8
+  }
+]
