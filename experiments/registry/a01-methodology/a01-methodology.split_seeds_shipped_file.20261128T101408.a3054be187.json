@@ -1,0 +1,49 @@
+{
+  "experiment_id": "a01-methodology.split_seeds_shipped_file.20261128T101408.a3054be187",
+  "study": "a01-methodology",
+  "name": "split_seeds_shipped_file",
+  "timestamp": "2026-11-28T10:14:08+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "seven random 70/15/15 splits of the shipped file",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    42
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "test_pr_auc_sd": 0.022657943649642725,
+    "truth_pr_auc_sd": 0.016129146629442488,
+    "test_minus_truth_mean": -0.019867556251826377
+  },
+  "ci": {},
+  "runtime_s": 289.9,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/split_seeds_shipped_file.json",
+      "sha256": "652e4fbb5fc472d5c157397d223e8cc0bfb09efd831e44bf74d044ab39913833"
+    }
+  ],
+  "notes": "ran from the working tree before commit; SHA-256 of the script at run time: 025243ad9b8a643decbf8cb9801e8b8d5e3c755ae3d2fb3ad74bed959e57abd4"
+}

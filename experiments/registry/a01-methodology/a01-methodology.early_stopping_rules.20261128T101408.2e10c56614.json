@@ -1,0 +1,53 @@
+{
+  "experiment_id": "a01-methodology.early_stopping_rules.20261128T101408.2e10c56614",
+  "study": "a01-methodology",
+  "name": "early_stopping_rules",
+  "timestamp": "2026-11-28T10:14:08+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random 70/15/15, split seed 0 of the shipped file",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "holdout_25pct_fresh_pr_auc_mean": 0.8268688056052429,
+    "holdout_25pct_fresh_pr_auc_min": 0.7305603892970568,
+    "holdout_25pct_fresh_pr_auc_max": 0.8602893311222704,
+    "patience_200_fresh_pr_auc_mean": 0.9163095502751298,
+    "patience_200_fresh_pr_auc_min": 0.9038153096828294,
+    "patience_200_fresh_pr_auc_max": 0.92329882984118,
+    "shipped_fresh_pr_auc_mean": 0.8260776614875203,
+    "shipped_fresh_pr_auc_min": 0.8020750453962427,
+    "shipped_fresh_pr_auc_max": 0.861234036245457
+  },
+  "ci": {},
+  "runtime_s": 648.8,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/early_stopping_rules.json",
+      "sha256": "1cfe299806e00e5b8e4e3290389e6bb953f3a34bb36b72d22afdcb703bae8138"
+    }
+  ],
+  "notes": "ran from the working tree before commit; SHA-256 of the script at run time: 85d578c2699a80be2aee032d9234f5e44f98fe9a3d4965de0367ad47ad9baa0d"
+}

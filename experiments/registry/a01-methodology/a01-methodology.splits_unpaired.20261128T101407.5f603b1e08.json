@@ -1,0 +1,73 @@
+{
+  "experiment_id": "a01-methodology.splits_unpaired.20261128T101407.5f603b1e08",
+  "study": "a01-methodology",
+  "name": "splits_unpaired",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random / destination-grouped / temporal",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "random_pr_auc": 0.8593715360675276,
+    "random_recall": 0.8967465419832457,
+    "dest_grouped_pr_auc": 0.9119116390138862,
+    "dest_grouped_recall": 0.9098644034728319,
+    "temporal_pr_auc": 0.9150125560927379,
+    "temporal_recall": 0.9353824305132887
+  },
+  "ci": {
+    "random_pr_auc": [
+      0.6353326652857711,
+      1.083410406849284
+    ],
+    "random_recall": [
+      0.7247002577592471,
+      1.0687928262072441
+    ],
+    "dest_grouped_pr_auc": [
+      0.8582194612044702,
+      0.9656038168233021
+    ],
+    "dest_grouped_recall": [
+      0.7747850871718173,
+      1.0449437197738465
+    ],
+    "temporal_pr_auc": [
+      0.8472167655623106,
+      0.9828083466231652
+    ],
+    "temporal_recall": [
+      0.9009018497007296,
+      0.9698630113258478
+    ]
+  },
+  "runtime_s": 535.1,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/splits_unpaired.json",
+      "sha256": "8b20d7027dae2655a282aa97ba3aac1284f4b85f610231db86e79a81741c2a45"
+    }
+  ],
+  "notes": ""
+}

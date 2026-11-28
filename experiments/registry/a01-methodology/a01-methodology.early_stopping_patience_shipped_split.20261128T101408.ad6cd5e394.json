@@ -1,0 +1,49 @@
+{
+  "experiment_id": "a01-methodology.early_stopping_patience_shipped_split.20261128T101408.ad6cd5e394",
+  "study": "a01-methodology",
+  "name": "early_stopping_patience_shipped_split",
+  "timestamp": "2026-11-28T10:14:08+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "shipped random 70/15/15",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    42
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "fresh_pr_auc_mean": 0.9213262643369461,
+    "fresh_pr_auc_min": 0.9185290120288194,
+    "fresh_pr_auc_max": 0.9234056262704774,
+    "test_pr_auc_mean": 0.8828683524738749
+  },
+  "ci": {},
+  "runtime_s": 217.6,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/early_stopping_shipped_split.json",
+      "sha256": "fd1c79af0dc33394817a6aa992de33cc12a6cb42cf835ca3bd34a3fb274b7226"
+    }
+  ],
+  "notes": "ran from the working tree before commit; SHA-256 of the script at run time: 883bd9762533bd54d680066db8bb53ca05ad52472abad37c5fc4cad4b0d71771"
+}

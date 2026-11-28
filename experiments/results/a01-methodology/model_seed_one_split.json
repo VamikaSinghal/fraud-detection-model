@@ -1,0 +1,131 @@
+{
+  "data": "synthetic PaySim-shaped: shipped file, random split seed 0; truth on fresh draws 101-103",
+  "train_frauds": 273,
+  "val_frauds": 59,
+  "test_frauds": 58,
+  "rows": [
+    {
+      "model_seed": 0,
+      "n_iter": 102,
+      "threshold": 0.8897517146499181,
+      "val_pr_auc": 0.8261599367229386,
+      "test_pr_auc": 0.7609870982879545,
+      "test_recall": 0.8275862068965517,
+      "truth_pr_auc": 0.8020750453962427,
+      "truth_recall": 0.9008547008547009,
+      "truth_precision": 0.5164135227829495
+    },
+    {
+      "model_seed": 1,
+      "n_iter": 108,
+      "threshold": 0.8130118322916138,
+      "val_pr_auc": 0.8502251985551122,
+      "test_pr_auc": 0.7807421834603848,
+      "test_recall": 0.8275862068965517,
+      "truth_pr_auc": 0.83763843634225,
+      "truth_recall": 0.9427350427350427,
+      "truth_precision": 0.48805309734513275
+    },
+    {
+      "model_seed": 2,
+      "n_iter": 109,
+      "threshold": 0.8567895499652864,
+      "val_pr_auc": 0.876503525434829,
+      "test_pr_auc": 0.7959607434333091,
+      "test_recall": 0.8275862068965517,
+      "truth_pr_auc": 0.8262318991439561,
+      "truth_recall": 0.8923076923076924,
+      "truth_precision": 0.5503426462836057
+    },
+    {
+      "model_seed": 3,
+      "n_iter": 98,
+      "threshold": 0.7271720609707816,
+      "val_pr_auc": 0.827266968808329,
+      "test_pr_auc": 0.7513681695334686,
+      "test_recall": 0.8793103448275862,
+      "truth_pr_auc": 0.8032088903096956,
+      "truth_recall": 0.9427350427350427,
+      "truth_precision": 0.42115311187476134
+    },
+    {
+      "model_seed": 4,
+      "n_iter": 115,
+      "threshold": 0.8467321483703268,
+      "val_pr_auc": 0.8873698950727394,
+      "test_pr_auc": 0.8029542618264474,
+      "test_recall": 0.7931034482758621,
+      "truth_pr_auc": 0.861234036245457,
+      "truth_recall": 0.9230769230769231,
+      "truth_precision": 0.542713567839196
+    },
+    {
+      "model_seed": 5,
+      "n_iter": 178,
+      "threshold": 0.8845836427183903,
+      "val_pr_auc": 0.9190927083837243,
+      "test_pr_auc": 0.8648662531724564,
+      "test_recall": 0.7931034482758621,
+      "truth_pr_auc": 0.9053276180009545,
+      "truth_recall": 0.9085470085470085,
+      "truth_precision": 0.6884715025906736
+    },
+    {
+      "model_seed": 6,
+      "n_iter": 100,
+      "threshold": 0.8612751207927005,
+      "val_pr_auc": 0.799986561256949,
+      "test_pr_auc": 0.7204012817702722,
+      "test_recall": 0.7931034482758621,
+      "truth_pr_auc": 0.7890597867218893,
+      "truth_recall": 0.9273504273504274,
+      "truth_precision": 0.5134879318504496
+    },
+    {
+      "model_seed": 7,
+      "n_iter": 157,
+      "threshold": 0.974156147636788,
+      "val_pr_auc": 0.9029341967609654,
+      "test_pr_auc": 0.8375808522095719,
+      "test_recall": 0.7586206896551724,
+      "truth_pr_auc": 0.8926321747656563,
+      "truth_recall": 0.8598290598290599,
+      "truth_precision": 0.7768339768339768
+    },
+    {
+      "model_seed": 42,
+      "n_iter": 248,
+      "threshold": 0.35077145680061467,
+      "val_pr_auc": 0.9189017862910803,
+      "test_pr_auc": 0.8771202218351126,
+      "test_recall": 0.9310344827586207,
+      "truth_pr_auc": 0.9198462075569702,
+      "truth_recall": 0.9529914529914529,
+      "truth_precision": 0.5594581033617662
+    }
+  ],
+  "spread": {
+    "n_iter": [
+      98.0,
+      248.0
+    ],
+    "val_pr_auc": [
+      0.799986561256949,
+      0.9190927083837243
+    ],
+    "test_pr_auc": [
+      0.7204012817702722,
+      0.8771202218351126
+    ],
+    "truth_pr_auc": [
+      0.7890597867218893,
+      0.9198462075569702
+    ],
+    "threshold": [
+      0.35077145680061467,
+      0.974156147636788
+    ]
+  },
+  "spearman_niter_truth": 0.9333333333333332,
+  "runtime_s": 357.6
+}

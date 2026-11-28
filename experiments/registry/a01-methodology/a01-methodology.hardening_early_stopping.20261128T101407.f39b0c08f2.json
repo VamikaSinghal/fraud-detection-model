@@ -1,0 +1,102 @@
+{
+  "experiment_id": "a01-methodology.hardening_early_stopping.20261128T101407.f39b0c08f2",
+  "study": "a01-methodology",
+  "name": "hardening_early_stopping",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "e7378b35e044e8d75dc7d3db2105a9694a6e7792a4e4efa58e29101a5bfae7f4",
+  "split": "shipped random 70/15/15 + fresh draws 101-103",
+  "seeds": [
+    42,
+    0,
+    1
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": "adversarial_training",
+  "metrics": {
+    "n_iter|mean": {
+      "fixed": 161.0,
+      "grouped": 854.0,
+      "shipped": 747.0
+    },
+    "test.pr_auc|mean": {
+      "fixed": 0.8683594239259405,
+      "grouped": 0.8331532546762311,
+      "shipped": 0.8543895545107344
+    },
+    "test.recall|mean": {
+      "fixed": 0.867816091954023,
+      "grouped": 0.8505747126436781,
+      "shipped": 0.8563218390804597
+    },
+    "fresh.pr_auc|mean": {
+      "fixed": 0.8864223884421052,
+      "grouped": 0.848517967810341,
+      "shipped": 0.8547578635943004
+    },
+    "fresh.recall|mean": {
+      "fixed": 0.9028490028490029,
+      "grouped": 0.9011396011396012,
+      "shipped": 0.8923076923076922
+    },
+    "fresh.precision|mean": {
+      "fixed": 0.6030524773501466,
+      "grouped": 0.4291498494623848,
+      "shipped": 0.5140782014218094
+    },
+    "attack_recall_fresh.clean|mean": {
+      "fixed": 0.9028490028490029,
+      "grouped": 0.9011396011396012,
+      "shipped": 0.8923076923076922
+    },
+    "attack_recall_fresh.partial_drain|mean": {
+      "fixed": 0.8763532763532763,
+      "grouped": 0.896866096866097,
+      "shipped": 0.8868945868945869
+    },
+    "attack_recall_fresh.consistent_dest|mean": {
+      "fixed": 0.7783475783475784,
+      "grouped": 0.833048433048433,
+      "shipped": 0.8085470085470087
+    },
+    "attack_recall_fresh.small_amounts|mean": {
+      "fixed": 0.7729344729344728,
+      "grouped": 0.8202279202279202,
+      "shipped": 0.8079772079772081
+    },
+    "attack_recall_fresh.split_transaction|mean": {
+      "fixed": 0.8424501424501424,
+      "grouped": 0.9028490028490029,
+      "shipped": 0.8940170940170941
+    },
+    "attack_recall_fresh.combined|mean": {
+      "fixed": 0.6968660968660969,
+      "grouped": 0.7487179487179487,
+      "shipped": 0.7199430199430199
+    }
+  },
+  "ci": {},
+  "runtime_s": 1607.8,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/hardening_early_stopping.json",
+      "sha256": "66693b3a66ea397084a4f7a05e57efeae1d2cdf8789fe0ff07676cec6bd0d7ac"
+    }
+  ],
+  "notes": ""
+}

@@ -1,0 +1,642 @@
+{
+  "data": "synthetic PaySim-shaped: shipped split + fresh draws 101-103",
+  "seeds": [
+    42,
+    0,
+    1
+  ],
+  "clean_shipped_model": {
+    "n_iter": 161,
+    "threshold": 0.6053428547829771,
+    "test": {
+      "pr_auc": 0.8886999600131764,
+      "recall": 0.9137931034482759,
+      "precision": 0.5760869565217391,
+      "tp": 53,
+      "fp": 39,
+      "fn": 5,
+      "cost": 89.0,
+      "n": 45000,
+      "frauds": 58
+    },
+    "fresh": {
+      "pr_auc": 0.9017399088449337,
+      "recall": 0.9418803418803419,
+      "precision": 0.5262655205348615,
+      "tp": 1102,
+      "fp": 992,
+      "fn": 68,
+      "cost": 1672.0,
+      "n": 900000,
+      "frauds": 1170
+    },
+    "attack_recall_test": {
+      "clean": 0.9137931034482759,
+      "partial_drain": 0.8620689655172413,
+      "consistent_dest": 0.7758620689655172,
+      "small_amounts": 0.22413793103448276,
+      "split_transaction": 0.603448275862069,
+      "combined": 0.5517241379310345
+    },
+    "attack_recall_fresh": {
+      "clean": 0.9418803418803419,
+      "partial_drain": 0.8094017094017094,
+      "consistent_dest": 0.8435897435897436,
+      "small_amounts": 0.24615384615384617,
+      "split_transaction": 0.6256410256410256,
+      "combined": 0.5700854700854701
+    }
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "variant": "shipped",
+      "n_iter": 1000,
+      "threshold": 0.677554671317773,
+      "val_pr_auc": 0.7856958706530717,
+      "test": {
+        "pr_auc": 0.8344736183857103,
+        "recall": 0.8620689655172413,
+        "precision": 0.5154639175257731,
+        "tp": 50,
+        "fp": 47,
+        "fn": 8,
+        "cost": 127.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.8445049902685511,
+        "recall": 0.8905982905982905,
+        "precision": 0.4938388625592417,
+        "tp": 1042,
+        "fp": 1068,
+        "fn": 128,
+        "cost": 2348.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8620689655172413,
+        "partial_drain": 0.8620689655172413,
+        "consistent_dest": 0.7586206896551724,
+        "small_amounts": 0.7758620689655172,
+        "split_transaction": 0.8620689655172413,
+        "combined": 0.6551724137931034
+      },
+      "attack_recall_fresh": {
+        "clean": 0.8905982905982905,
+        "partial_drain": 0.8837606837606837,
+        "consistent_dest": 0.8162393162393162,
+        "small_amounts": 0.8025641025641026,
+        "split_transaction": 0.8888888888888888,
+        "combined": 0.7307692307692307
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "grouped",
+      "n_iter": 1000,
+      "threshold": 0.5977206207196004,
+      "val_pr_auc": 0.7307488903368902,
+      "test": {
+        "pr_auc": 0.8291557678860489,
+        "recall": 0.8275862068965517,
+        "precision": 0.46601941747572817,
+        "tp": 48,
+        "fp": 55,
+        "fn": 10,
+        "cost": 155.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.841943204540261,
+        "recall": 0.8905982905982905,
+        "precision": 0.447018447018447,
+        "tp": 1042,
+        "fp": 1289,
+        "fn": 128,
+        "cost": 2569.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8275862068965517,
+        "partial_drain": 0.8103448275862069,
+        "consistent_dest": 0.7586206896551724,
+        "small_amounts": 0.7413793103448276,
+        "split_transaction": 0.8448275862068966,
+        "combined": 0.6724137931034483
+      },
+      "attack_recall_fresh": {
+        "clean": 0.8905982905982905,
+        "partial_drain": 0.8931623931623932,
+        "consistent_dest": 0.823076923076923,
+        "small_amounts": 0.8102564102564103,
+        "split_transaction": 0.8982905982905983,
+        "combined": 0.7427350427350428
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "fixed",
+      "n_iter": 161,
+      "threshold": 0.9804001239419505,
+      "val_pr_auc": 0.8566180413631276,
+      "test": {
+        "pr_auc": 0.8389460861345236,
+        "recall": 0.8448275862068966,
+        "precision": 0.6805555555555556,
+        "tp": 49,
+        "fp": 23,
+        "fn": 9,
+        "cost": 113.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.8687455182348549,
+        "recall": 0.864957264957265,
+        "precision": 0.6601435094585779,
+        "tp": 1012,
+        "fp": 521,
+        "fn": 158,
+        "cost": 2101.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8448275862068966,
+        "partial_drain": 0.8103448275862069,
+        "consistent_dest": 0.7586206896551724,
+        "small_amounts": 0.6896551724137931,
+        "split_transaction": 0.7931034482758621,
+        "combined": 0.6551724137931034
+      },
+      "attack_recall_fresh": {
+        "clean": 0.864957264957265,
+        "partial_drain": 0.8444444444444444,
+        "consistent_dest": 0.7264957264957265,
+        "small_amounts": 0.7316239316239316,
+        "split_transaction": 0.8128205128205128,
+        "combined": 0.6615384615384615
+      }
+    },
+    {
+      "seed": 0,
+      "variant": "shipped",
+      "n_iter": 572,
+      "threshold": 0.8748317857491216,
+      "val_pr_auc": 0.7876019769546128,
+      "test": {
+        "pr_auc": 0.8773625838916862,
+        "recall": 0.8620689655172413,
+        "precision": 0.5747126436781609,
+        "tp": 50,
+        "fp": 37,
+        "fn": 8,
+        "cost": 117.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.8640794656556381,
+        "recall": 0.8991452991452992,
+        "precision": 0.5257371314342829,
+        "tp": 1052,
+        "fp": 949,
+        "fn": 118,
+        "cost": 2129.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8620689655172413,
+        "partial_drain": 0.8620689655172413,
+        "consistent_dest": 0.7241379310344828,
+        "small_amounts": 0.7931034482758621,
+        "split_transaction": 0.8793103448275862,
+        "combined": 0.6379310344827587
+      },
+      "attack_recall_fresh": {
+        "clean": 0.8991452991452992,
+        "partial_drain": 0.8871794871794871,
+        "consistent_dest": 0.8008547008547009,
+        "small_amounts": 0.8145299145299145,
+        "split_transaction": 0.8965811965811966,
+        "combined": 0.7145299145299145
+      }
+    },
+    {
+      "seed": 0,
+      "variant": "grouped",
+      "n_iter": 772,
+      "threshold": 0.6352487123997416,
+      "val_pr_auc": 0.7699681401070713,
+      "test": {
+        "pr_auc": 0.8454415983138311,
+        "recall": 0.8620689655172413,
+        "precision": 0.3937007874015748,
+        "tp": 50,
+        "fp": 77,
+        "fn": 8,
+        "cost": 157.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.8492132869554007,
+        "recall": 0.9076923076923077,
+        "precision": 0.41099071207430343,
+        "tp": 1062,
+        "fp": 1522,
+        "fn": 108,
+        "cost": 2602.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8620689655172413,
+        "partial_drain": 0.8620689655172413,
+        "consistent_dest": 0.7931034482758621,
+        "small_amounts": 0.7758620689655172,
+        "split_transaction": 0.8793103448275862,
+        "combined": 0.7241379310344828
+      },
+      "attack_recall_fresh": {
+        "clean": 0.9076923076923077,
+        "partial_drain": 0.8982905982905983,
+        "consistent_dest": 0.8427350427350427,
+        "small_amounts": 0.8264957264957264,
+        "split_transaction": 0.9025641025641026,
+        "combined": 0.7521367521367521
+      }
+    },
+    {
+      "seed": 0,
+      "variant": "fixed",
+      "n_iter": 161,
+      "threshold": 0.9699166203073216,
+      "val_pr_auc": 0.8551815175569467,
+      "test": {
+        "pr_auc": 0.8773160145102564,
+        "recall": 0.8793103448275862,
+        "precision": 0.5730337078651685,
+        "tp": 51,
+        "fp": 38,
+        "fn": 7,
+        "cost": 108.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.8879329692936206,
+        "recall": 0.923931623931624,
+        "precision": 0.5478966041561074,
+        "tp": 1081,
+        "fp": 892,
+        "fn": 89,
+        "cost": 1782.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8793103448275862,
+        "partial_drain": 0.8793103448275862,
+        "consistent_dest": 0.7931034482758621,
+        "small_amounts": 0.7931034482758621,
+        "split_transaction": 0.8448275862068966,
+        "combined": 0.7068965517241379
+      },
+      "attack_recall_fresh": {
+        "clean": 0.923931623931624,
+        "partial_drain": 0.8982905982905983,
+        "consistent_dest": 0.8,
+        "small_amounts": 0.7923076923076923,
+        "split_transaction": 0.8538461538461538,
+        "combined": 0.7170940170940171
+      }
+    },
+    {
+      "seed": 1,
+      "variant": "shipped",
+      "n_iter": 669,
+      "threshold": 0.8348468656415289,
+      "val_pr_auc": 0.7547986499799252,
+      "test": {
+        "pr_auc": 0.8513324612548065,
+        "recall": 0.8448275862068966,
+        "precision": 0.5444444444444444,
+        "tp": 49,
+        "fp": 41,
+        "fn": 9,
+        "cost": 131.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.8556891348587121,
+        "recall": 0.8871794871794871,
+        "precision": 0.5226586102719033,
+        "tp": 1038,
+        "fp": 948,
+        "fn": 132,
+        "cost": 2268.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8448275862068966,
+        "partial_drain": 0.8275862068965517,
+        "consistent_dest": 0.7413793103448276,
+        "small_amounts": 0.7758620689655172,
+        "split_transaction": 0.8620689655172413,
+        "combined": 0.6551724137931034
+      },
+      "attack_recall_fresh": {
+        "clean": 0.8871794871794871,
+        "partial_drain": 0.8897435897435897,
+        "consistent_dest": 0.8085470085470086,
+        "small_amounts": 0.8068376068376069,
+        "split_transaction": 0.8965811965811966,
+        "combined": 0.7145299145299145
+      }
+    },
+    {
+      "seed": 1,
+      "variant": "grouped",
+      "n_iter": 790,
+      "threshold": 0.625260250502885,
+      "val_pr_auc": 0.7485419115110739,
+      "test": {
+        "pr_auc": 0.8248623978288137,
+        "recall": 0.8620689655172413,
+        "precision": 0.423728813559322,
+        "tp": 50,
+        "fp": 68,
+        "fn": 8,
+        "cost": 148.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.8543974119353611,
+        "recall": 0.9051282051282051,
+        "precision": 0.42944038929440387,
+        "tp": 1059,
+        "fp": 1407,
+        "fn": 111,
+        "cost": 2517.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8620689655172413,
+        "partial_drain": 0.8448275862068966,
+        "consistent_dest": 0.7413793103448276,
+        "small_amounts": 0.7931034482758621,
+        "split_transaction": 0.8620689655172413,
+        "combined": 0.7068965517241379
+      },
+      "attack_recall_fresh": {
+        "clean": 0.9051282051282051,
+        "partial_drain": 0.8991452991452992,
+        "consistent_dest": 0.8333333333333334,
+        "small_amounts": 0.8239316239316239,
+        "split_transaction": 0.9076923076923077,
+        "combined": 0.7512820512820513
+      }
+    },
+    {
+      "seed": 1,
+      "variant": "fixed",
+      "n_iter": 161,
+      "threshold": 0.9704457369144364,
+      "val_pr_auc": 0.8470460184519377,
+      "test": {
+        "pr_auc": 0.8888161711330415,
+        "recall": 0.8793103448275862,
+        "precision": 0.6296296296296297,
+        "tp": 51,
+        "fp": 30,
+        "fn": 7,
+        "cost": 100.0,
+        "n": 45000,
+        "frauds": 58
+      },
+      "fresh": {
+        "pr_auc": 0.9025886777978399,
+        "recall": 0.9196581196581196,
+        "precision": 0.6011173184357542,
+        "tp": 1076,
+        "fp": 714,
+        "fn": 94,
+        "cost": 1654.0,
+        "n": 900000,
+        "frauds": 1170
+      },
+      "attack_recall_test": {
+        "clean": 0.8793103448275862,
+        "partial_drain": 0.8620689655172413,
+        "consistent_dest": 0.7931034482758621,
+        "small_amounts": 0.6896551724137931,
+        "split_transaction": 0.8448275862068966,
+        "combined": 0.7068965517241379
+      },
+      "attack_recall_fresh": {
+        "clean": 0.9196581196581196,
+        "partial_drain": 0.8863247863247863,
+        "consistent_dest": 0.8085470085470086,
+        "small_amounts": 0.7948717948717948,
+        "split_transaction": 0.8606837606837607,
+        "combined": 0.711965811965812
+      }
+    }
+  ],
+  "summary": {
+    "n_iter|mean": {
+      "fixed": 161.0,
+      "grouped": 854.0,
+      "shipped": 747.0
+    },
+    "n_iter|min": {
+      "fixed": 161.0,
+      "grouped": 772.0,
+      "shipped": 572.0
+    },
+    "n_iter|max": {
+      "fixed": 161.0,
+      "grouped": 1000.0,
+      "shipped": 1000.0
+    },
+    "test.pr_auc|mean": {
+      "fixed": 0.8683594239259405,
+      "grouped": 0.8331532546762311,
+      "shipped": 0.8543895545107344
+    },
+    "test.pr_auc|min": {
+      "fixed": 0.8389460861345236,
+      "grouped": 0.8248623978288137,
+      "shipped": 0.8344736183857103
+    },
+    "test.pr_auc|max": {
+      "fixed": 0.8888161711330415,
+      "grouped": 0.8454415983138311,
+      "shipped": 0.8773625838916862
+    },
+    "test.recall|mean": {
+      "fixed": 0.867816091954023,
+      "grouped": 0.8505747126436781,
+      "shipped": 0.8563218390804597
+    },
+    "test.recall|min": {
+      "fixed": 0.8448275862068966,
+      "grouped": 0.8275862068965517,
+      "shipped": 0.8448275862068966
+    },
+    "test.recall|max": {
+      "fixed": 0.8793103448275862,
+      "grouped": 0.8620689655172413,
+      "shipped": 0.8620689655172413
+    },
+    "fresh.pr_auc|mean": {
+      "fixed": 0.8864223884421052,
+      "grouped": 0.848517967810341,
+      "shipped": 0.8547578635943004
+    },
+    "fresh.pr_auc|min": {
+      "fixed": 0.8687455182348549,
+      "grouped": 0.841943204540261,
+      "shipped": 0.8445049902685511
+    },
+    "fresh.pr_auc|max": {
+      "fixed": 0.9025886777978399,
+      "grouped": 0.8543974119353611,
+      "shipped": 0.8640794656556381
+    },
+    "fresh.recall|mean": {
+      "fixed": 0.9028490028490029,
+      "grouped": 0.9011396011396012,
+      "shipped": 0.8923076923076922
+    },
+    "fresh.recall|min": {
+      "fixed": 0.864957264957265,
+      "grouped": 0.8905982905982905,
+      "shipped": 0.8871794871794871
+    },
+    "fresh.recall|max": {
+      "fixed": 0.923931623931624,
+      "grouped": 0.9076923076923077,
+      "shipped": 0.8991452991452992
+    },
+    "fresh.precision|mean": {
+      "fixed": 0.6030524773501466,
+      "grouped": 0.4291498494623848,
+      "shipped": 0.5140782014218094
+    },
+    "fresh.precision|min": {
+      "fixed": 0.5478966041561074,
+      "grouped": 0.41099071207430343,
+      "shipped": 0.4938388625592417
+    },
+    "fresh.precision|max": {
+      "fixed": 0.6601435094585779,
+      "grouped": 0.447018447018447,
+      "shipped": 0.5257371314342829
+    },
+    "attack_recall_fresh.clean|mean": {
+      "fixed": 0.9028490028490029,
+      "grouped": 0.9011396011396012,
+      "shipped": 0.8923076923076922
+    },
+    "attack_recall_fresh.clean|min": {
+      "fixed": 0.864957264957265,
+      "grouped": 0.8905982905982905,
+      "shipped": 0.8871794871794871
+    },
+    "attack_recall_fresh.clean|max": {
+      "fixed": 0.923931623931624,
+      "grouped": 0.9076923076923077,
+      "shipped": 0.8991452991452992
+    },
+    "attack_recall_fresh.partial_drain|mean": {
+      "fixed": 0.8763532763532763,
+      "grouped": 0.896866096866097,
+      "shipped": 0.8868945868945869
+    },
+    "attack_recall_fresh.partial_drain|min": {
+      "fixed": 0.8444444444444444,
+      "grouped": 0.8931623931623932,
+      "shipped": 0.8837606837606837
+    },
+    "attack_recall_fresh.partial_drain|max": {
+      "fixed": 0.8982905982905983,
+      "grouped": 0.8991452991452992,
+      "shipped": 0.8897435897435897
+    },
+    "attack_recall_fresh.consistent_dest|mean": {
+      "fixed": 0.7783475783475784,
+      "grouped": 0.833048433048433,
+      "shipped": 0.8085470085470087
+    },
+    "attack_recall_fresh.consistent_dest|min": {
+      "fixed": 0.7264957264957265,
+      "grouped": 0.823076923076923,
+      "shipped": 0.8008547008547009
+    },
+    "attack_recall_fresh.consistent_dest|max": {
+      "fixed": 0.8085470085470086,
+      "grouped": 0.8427350427350427,
+      "shipped": 0.8162393162393162
+    },
+    "attack_recall_fresh.small_amounts|mean": {
+      "fixed": 0.7729344729344728,
+      "grouped": 0.8202279202279202,
+      "shipped": 0.8079772079772081
+    },
+    "attack_recall_fresh.small_amounts|min": {
+      "fixed": 0.7316239316239316,
+      "grouped": 0.8102564102564103,
+      "shipped": 0.8025641025641026
+    },
+    "attack_recall_fresh.small_amounts|max": {
+      "fixed": 0.7948717948717948,
+      "grouped": 0.8264957264957264,
+      "shipped": 0.8145299145299145
+    },
+    "attack_recall_fresh.split_transaction|mean": {
+      "fixed": 0.8424501424501424,
+      "grouped": 0.9028490028490029,
+      "shipped": 0.8940170940170941
+    },
+    "attack_recall_fresh.split_transaction|min": {
+      "fixed": 0.8128205128205128,
+      "grouped": 0.8982905982905983,
+      "shipped": 0.8888888888888888
+    },
+    "attack_recall_fresh.split_transaction|max": {
+      "fixed": 0.8606837606837607,
+      "grouped": 0.9076923076923077,
+      "shipped": 0.8965811965811966
+    },
+    "attack_recall_fresh.combined|mean": {
+      "fixed": 0.6968660968660969,
+      "grouped": 0.7487179487179487,
+      "shipped": 0.7199430199430199
+    },
+    "attack_recall_fresh.combined|min": {
+      "fixed": 0.6615384615384615,
+      "grouped": 0.7427350427350428,
+      "shipped": 0.7145299145299145
+    },
+    "attack_recall_fresh.combined|max": {
+      "fixed": 0.7170940170940171,
+      "grouped": 0.7521367521367521,
+      "shipped": 0.7307692307692307
+    }
+  },
+  "fresh_frauds": 1170,
+  "test_frauds": 58,
+  "runtime_s": 1607.8
+}

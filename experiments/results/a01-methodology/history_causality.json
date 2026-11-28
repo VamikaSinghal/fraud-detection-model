@@ -1,0 +1,117 @@
+{
+  "data": "synthetic PaySim-shaped (data/raw/synthetic.csv)",
+  "rows": 300000,
+  "frauds": 390,
+  "feature_columns": [
+    "step",
+    "type",
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "dest_prior_txns",
+    "dest_prior_amount",
+    "dest_prior_txns_24h",
+    "orig_prior_txns",
+    "orig_prior_amount",
+    "orig_prior_txns_24h",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "deltaOrig",
+    "deltaDest",
+    "amountToOrigBalance",
+    "logAmount",
+    "hourOfDay",
+    "dayOfMonth",
+    "origEmptiedOut",
+    "destIsMerchant",
+    "destIsNew"
+  ],
+  "truncation": {
+    "24": {
+      "rows_checked": 9532,
+      "columns_with_differences": {}
+    },
+    "100": {
+      "rows_checked": 40080,
+      "columns_with_differences": {}
+    },
+    "250": {
+      "rows_checked": 100642,
+      "columns_with_differences": {}
+    },
+    "372": {
+      "rows_checked": 150212,
+      "columns_with_differences": {}
+    },
+    "500": {
+      "rows_checked": 202203,
+      "columns_with_differences": {}
+    },
+    "650": {
+      "rows_checked": 262434,
+      "columns_with_differences": {}
+    },
+    "742": {
+      "rows_checked": 299591,
+      "columns_with_differences": {}
+    }
+  },
+  "future_rewrite": {
+    "100": {
+      "rows_checked": 40080,
+      "columns_with_differences": {}
+    },
+    "372": {
+      "rows_checked": 150212,
+      "columns_with_differences": {}
+    },
+    "650": {
+      "rows_checked": 262434,
+      "columns_with_differences": {}
+    }
+  },
+  "label_permutation_columns_with_differences": {},
+  "brute_force_oracle": {
+    "dest": {
+      "rows": 1885,
+      "mismatch_prior_txns": 0,
+      "mismatch_prior_amount": 0,
+      "mismatch_prior_txns_24h": 0
+    },
+    "orig": {
+      "rows": 1885,
+      "mismatch_prior_txns": 0,
+      "mismatch_prior_amount": 0,
+      "mismatch_prior_txns_24h": 0
+    }
+  },
+  "shipped_splits_match_recomputed_history": {
+    "rows": 300000,
+    "unmatched": 0,
+    "columns_with_differences": {
+      "dest_prior_amount": 131159,
+      "orig_prior_amount": 44
+    }
+  },
+  "ties": {
+    "dest": {
+      "rows_sharing_account_and_step": 21372,
+      "fraud_rows_sharing_account_and_step": 4,
+      "rows_changed_by_file_order_tie_rule": 11123,
+      "fraud_rows_changed_by_file_order_tie_rule": 2
+    },
+    "orig": {
+      "rows_sharing_account_and_step": 0,
+      "fraud_rows_sharing_account_and_step": 0,
+      "rows_changed_by_file_order_tie_rule": 0,
+      "fraud_rows_changed_by_file_order_tie_rule": 0
+    },
+    "file_position_vs_label_auc": 0.5369015874482981,
+    "step_vs_label_auc": 0.4907155498729545,
+    "fraud_cash_out_with_equal_amount_fraud_transfer": 1,
+    "fraud_cash_out_whose_origin_received_a_fraud_transfer": 0
+  },
+  "runtime_s": 320.7
+}

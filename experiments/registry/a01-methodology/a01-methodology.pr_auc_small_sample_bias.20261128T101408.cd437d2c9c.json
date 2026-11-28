@@ -1,0 +1,48 @@
+{
+  "experiment_id": "a01-methodology.pr_auc_small_sample_bias.20261128T101408.cd437d2c9c",
+  "study": "a01-methodology",
+  "name": "pr_auc_small_sample_bias",
+  "timestamp": "2026-11-28T10:14:08+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "fresh draws 101-103 cut into 45,000-row chunks",
+  "seeds": [
+    0
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "bias": 0.0003406364764247938,
+    "chunk_sd": 0.030421224747766238,
+    "pool": 0.9017399088449337
+  },
+  "ci": {
+    "chunk_pr_auc_central95": [
+      0.8399068514012632,
+      0.9530698142394446
+    ]
+  },
+  "runtime_s": 19.1,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/ap_small_sample_bias.json",
+      "sha256": "34da50a8e8649d50b7e8605e09aff64a7a83a17e1bc6ac905e89e0f7671b6cfb"
+    }
+  ],
+  "notes": "ran from the working tree before commit; SHA-256 of the script at run time: 9a9ce212689b26d914800a03bf996385b5c5f0a647b116d109a03a90f626ba2b"
+}

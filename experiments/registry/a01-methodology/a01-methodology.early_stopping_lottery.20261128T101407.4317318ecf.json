@@ -1,0 +1,53 @@
+{
+  "experiment_id": "a01-methodology.early_stopping_lottery.20261128T101407.4317318ecf",
+  "study": "a01-methodology",
+  "name": "early_stopping_lottery",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random 70/15/15, split seed 0 of the shipped file",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    42
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "fresh_pr_auc_min": 0.7890597867218893,
+    "fresh_pr_auc_max": 0.9198462075569702,
+    "n_iter_min": 98.0,
+    "n_iter_max": 248.0,
+    "spearman_n_iter_fresh_pr_auc": 0.9333333333333332
+  },
+  "ci": {},
+  "runtime_s": 357.6,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/model_seed_one_split.json",
+      "sha256": "ec4ad1a2138401bf6afa2289fa20410d4fd4e7adaeb54a169defbd16b0e8b8fa"
+    }
+  ],
+  "notes": "ran from the working tree before commit; SHA-256 of the script at run time: 023eb9ff932f2239b594d1d801615421e9c7c52c5d4465945054b75d0a58613e"
+}

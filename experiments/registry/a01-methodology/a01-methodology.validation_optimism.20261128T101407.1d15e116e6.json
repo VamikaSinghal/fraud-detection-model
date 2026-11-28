@@ -1,0 +1,61 @@
+{
+  "experiment_id": "a01-methodology.validation_optimism.20261128T101407.1d15e116e6",
+  "study": "a01-methodology",
+  "name": "validation_optimism",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "shipped random 70/15/15 + fresh draws 101-103",
+  "seeds": [
+    42,
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "winners_curse_val_minus_fresh_chosen": -0.01579397674663796,
+    "winners_curse_val_minus_fresh_mean_over_trials": -0.0441019161269272,
+    "winners_curse_val_minus_fresh_sd_over_trials": 0.016165948213706927,
+    "winners_curse_selection_excess": 0.028307939380289242,
+    "winners_curse_test_minus_fresh_chosen": -0.013039948831757298,
+    "winners_curse_test_minus_fresh_mean_over_trials": -0.034635834668962924,
+    "tuning_gain_val": 0.07334873092270677,
+    "tuning_gain_test": 0.03402109520748453,
+    "tuning_gain_fresh": 0.021428919425024118,
+    "spearman_val_fresh": 0.71900826446281,
+    "release_gate_holds_of_5_equivalent": 5
+  },
+  "ci": {
+    "tuning_gain_fresh": [
+      0.011961159625068472,
+      0.03216706760922013
+    ]
+  },
+  "runtime_s": 1362.6,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/validation_optimism.json",
+      "sha256": "5d80db60bb9135ceeb041be947bcb586f650cf14ea7b3249e800646bf3654383"
+    }
+  ],
+  "notes": ""
+}

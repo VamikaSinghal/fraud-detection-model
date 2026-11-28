@@ -1,0 +1,33 @@
+{
+  "data": "synthetic PaySim-shaped, shipped random split",
+  "shipped_history": {
+    "threshold": 0.6053428547829771,
+    "n_iter": 161,
+    "pr_auc": 0.8886999600131764,
+    "recall": 0.9137931034482759,
+    "precision": 0.5760869565217391,
+    "tp": 53,
+    "fp": 39,
+    "fn": 5,
+    "cost": 89.0,
+    "n": 45000,
+    "frauds": 58
+  },
+  "fixed_history": {
+    "threshold": 0.6053428547829771,
+    "n_iter": 161,
+    "pr_auc": 0.8886999600131764,
+    "recall": 0.9137931034482759,
+    "precision": 0.5760869565217391,
+    "tp": 53,
+    "fp": 39,
+    "fn": 5,
+    "cost": 89.0,
+    "n": 45000,
+    "frauds": 58
+  },
+  "max_abs_test_score_difference": 0.0,
+  "test_rows_with_any_score_difference": 0,
+  "max_abs_history_value_change": 3.361492417752743e-07,
+  "runtime_s": 81.2
+}

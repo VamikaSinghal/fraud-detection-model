@@ -24,7 +24,13 @@ def history_columns(prefix: str) -> list[str]:
 
 
 def add_history(df: pd.DataFrame, account_col: str, prefix: str, window: int = WINDOW) -> pd.DataFrame:
-    """Append `{prefix}_prior_*` columns; uses only rows with a strictly smaller `step`."""
+    """Append `{prefix}_prior_*` columns; uses only rows with a strictly smaller `step`.
+
+    The prior amount is a running sum *within* each account. It used to be the difference of two entries of one
+    cumulative sum over every account, so its rounding error grew with the whole file's turnover and the value of a
+    row depended, in its last bits, on other accounts' rows, later ones included: truncating the file after a step
+    changed 2,299 of the 9,532 earlier rows (by up to 7e-8 on the synthetic file; up to 0.125 when another account
+    moves 1e15). Counts were always exact."""
     out = df.copy()
     codes, _ = pd.factorize(out[account_col].astype(str))
     step = out["step"].to_numpy(dtype=np.int64)
@@ -33,14 +39,16 @@ def add_history(df: pd.DataFrame, account_col: str, prefix: str, window: int = W
     key = codes.astype(np.int64) * big + step
     order = np.argsort(key, kind="stable")
     skey, samount = key[order], amount[order]
-    cum = np.concatenate([[0.0], np.cumsum(samount)])
+    # inclusive running total of each account's own rows, in (step, file) order; no other account enters the sum
+    cum_within = pd.Series(samount).groupby(codes[order], sort=False).cumsum().to_numpy()
 
     group_start = np.searchsorted(skey, codes.astype(np.int64) * big, side="left")
     before_now = np.searchsorted(skey, key, side="left")  # rows of this account with step < current step
     before_window = np.searchsorted(skey, codes.astype(np.int64) * big + np.maximum(step - window, 0), side="left")
 
     out[f"{prefix}_prior_txns"] = before_now - group_start
-    out[f"{prefix}_prior_amount"] = cum[before_now] - cum[group_start]
+    has_prior = before_now > group_start
+    out[f"{prefix}_prior_amount"] = np.where(has_prior, cum_within[np.maximum(before_now - 1, 0)], 0.0)
     out[f"{prefix}_prior_txns_{window}h"] = before_now - before_window
     return out
 

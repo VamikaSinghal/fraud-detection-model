@@ -1,0 +1,78 @@
+{
+  "experiment_id": "a01-methodology.decision_time_features.20261128T101407.436a1e513b",
+  "study": "a01-methodology",
+  "name": "decision_time_features",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "shipped random 70/15/15 + fresh draws 101-103",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "variants": {
+      "full": 28,
+      "no_dest_post": 25,
+      "no_post": 21,
+      "no_post_recon": 24
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "full_test_pr_auc": 0.8674099527884939,
+    "full_fresh_pr_auc": 0.895242636244844,
+    "full_fresh_recall": 0.9176638176638177,
+    "no_dest_post_test_pr_auc": 0.44417131633213175,
+    "no_dest_post_fresh_pr_auc": 0.5169118839269442,
+    "no_dest_post_fresh_recall": 0.5575498575498576,
+    "no_post_test_pr_auc": 0.4644596869074204,
+    "no_post_fresh_pr_auc": 0.5142470100685642,
+    "no_post_fresh_recall": 0.5370370370370371,
+    "no_post_recon_test_pr_auc": 0.48155927180996505,
+    "no_post_recon_fresh_pr_auc": 0.5223077906118528,
+    "no_post_recon_fresh_recall": 0.4866096866096867
+  },
+  "ci": {
+    "full_fresh_pr_auc_seed_t95": [
+      0.8464600742749242,
+      0.9440251982147638
+    ],
+    "no_dest_post_fresh_pr_auc_seed_t95": [
+      0.48665988825855233,
+      0.5471638795953361
+    ],
+    "no_post_fresh_pr_auc_seed_t95": [
+      0.4923763812101291,
+      0.5361176389269994
+    ],
+    "no_post_recon_fresh_pr_auc_seed_t95": [
+      0.5082474960674802,
+      0.5363680851562255
+    ]
+  },
+  "runtime_s": 1026.6,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/decision_time.json",
+      "sha256": "e61275d072edd7a51c591d4c2f6c3a1458a2d61f89d2d44c9d19b0312ac5114d"
+    }
+  ],
+  "notes": ""
+}
