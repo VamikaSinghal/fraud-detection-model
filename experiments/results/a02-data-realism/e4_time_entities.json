@@ -1,0 +1,469 @@
+{
+  "data": "synthetic PaySim-shaped, default generator, seed 42 (the shipped file)",
+  "time": {
+    "hour_of_day": {
+      "chi2": 21.19904019980312,
+      "dof": 23,
+      "p_value": 0.5689337034776447,
+      "bins": 24,
+      "fraud_rate_min": 0.0006479831524380366,
+      "fraud_rate_max": 0.0020064205457463883,
+      "max_over_min": 3.096408507223114
+    },
+    "day_of_month": {
+      "chi2": 30.555055336670527,
+      "dof": 30,
+      "p_value": 0.4375084737998656,
+      "bins": 31,
+      "fraud_rate_min": 0.0006141248720573184,
+      "fraud_rate_max": 0.0020383204239706482,
+      "max_over_min": 3.3190650903655388
+    },
+    "step_ks_fraud_vs_legit": {
+      "statistic": 0.03708282305458632,
+      "p_value": 0.6446167995954697
+    },
+    "daily_fraud_counts": {
+      "mean": 12.580645161290322,
+      "variance_over_mean": 1.0374358974358975,
+      "poisson_dispersion_p": 0.4093744462872862
+    },
+    "legit_volume_by_hour_max_over_min": 1.0601635514018692,
+    "step_range": [
+      1,
+      743
+    ],
+    "shipped_ablation_only_time_test_pr_auc": 0.0013126433,
+    "shipped_ablation_drop_time_delta": -0.0022766532,
+    "base_rate": 0.0013
+  },
+  "entities": {
+    "rows": 300000,
+    "origin_unique": 299954,
+    "origin_accounts_seen_more_than_once": 46,
+    "share_rows_whose_origin_repeats": 0.0003066666666666667,
+    "destination_unique": 166358,
+    "mules": {
+      "fraud_destinations": 178,
+      "destinations_receiving_2plus_frauds": 56,
+      "share_frauds_to_destination_with_2plus_frauds": 0.6871794871794872,
+      "max_frauds_per_destination": 10,
+      "fraud_destinations_that_also_receive_legit": 0
+    },
+    "destination_degree": {
+      "legit_merchant": {
+        "rows": 104890,
+        "median_destination_degree": 188.0,
+        "mean_destination_degree": 171.06263704833634,
+        "share_degree_1": 0.09973305367527886
+      },
+      "legit_customer": {
+        "rows": 194720,
+        "median_destination_degree": 1.0,
+        "mean_destination_degree": 1.8755854560394412,
+        "share_degree_1": 0.7158946179129005
+      },
+      "fraud": {
+        "rows": 390,
+        "median_destination_degree": 4.0,
+        "mean_destination_degree": 4.076923076923077,
+        "share_degree_1": 0.3128205128205128
+      }
+    },
+    "history": {
+      "share_with_dest_history": {
+        "fraud": 0.5435897435897435,
+        "legit": 0.44498180968592504
+      },
+      "share_of_rows_with_history_whose_destination_had_an_earlier_fraud": {
+        "fraud": 1.0,
+        "legit": 0.0
+      },
+      "pr_auc_dest_prior_amount_all_rows": 0.0018858551797244821,
+      "roc_auc_dest_prior_amount_among_rows_with_history": 0.5226811958879781,
+      "pr_auc_earlier_fraud_at_dest_label_lookup": 0.5441830769230769,
+      "median_dest_prior_amount_with_history": {
+        "fraud": 91110.24000003934,
+        "legit": 121471.56000003219
+      }
+    }
+  },
+  "bookkeeping": {
+    "default": {
+      "all_rows": {
+        "dest_unchanged": {
+          "fraud": 0.7769230769230769,
+          "legit": 0.3037248422949835
+        },
+        "dest_consistent": {
+          "fraud": 0.2230769230769231,
+          "legit": 0.461847067854878
+        },
+        "orig_consistent": {
+          "fraud": 1.0,
+          "legit": 0.4912452855378659
+        },
+        "dest_zero_before": {
+          "fraud": 0.24358974358974358,
+          "legit": 0.5445913020259671
+        },
+        "dest_zero_after": {
+          "fraud": 0.19487179487179487,
+          "legit": 0.33781248956977405
+        },
+        "amount_zero": {
+          "fraud": 0.0,
+          "legit": 0.010443576649644537
+        },
+        "orig_zero_before": {
+          "fraud": 0.0,
+          "legit": 0.29933580321084075
+        },
+        "orig_zero_after": {
+          "fraud": 0.7,
+          "legit": 0.3232268615867294
+        },
+        "amount_eq_balance": {
+          "fraud": 0.7,
+          "legit": 0.03455158372550983
+        },
+        "dest_funded_unchanged": {
+          "fraud": 0.5820512820512821,
+          "legit": 0.0
+        }
+      },
+      "transfer_cash_out": {
+        "dest_unchanged": {
+          "fraud": 0.7769230769230769,
+          "legit": 0.022083831591371464
+        },
+        "dest_consistent": {
+          "fraud": 0.2230769230769231,
+          "legit": 0.6910360143498315
+        },
+        "orig_consistent": {
+          "fraud": 1.0,
+          "legit": 0.6418288270099859
+        },
+        "dest_zero_before": {
+          "fraud": 0.24358974358974358,
+          "legit": 0.2987529313102763
+        },
+        "dest_zero_after": {
+          "fraud": 0.19487179487179487,
+          "legit": 0.07467658523706729
+        },
+        "amount_zero": {
+          "fraud": 0.0,
+          "legit": 0.024296873786709323
+        },
+        "orig_zero_before": {
+          "fraud": 0.0,
+          "legit": 0.3004301843425323
+        },
+        "orig_zero_after": {
+          "fraud": 0.7,
+          "legit": 0.43855507757295276
+        },
+        "amount_eq_balance": {
+          "fraud": 0.7,
+          "legit": 0.0803839045829386
+        },
+        "dest_funded_unchanged": {
+          "fraud": 0.5820512820512821,
+          "legit": 0.0
+        }
+      },
+      "legit_debits_with_origin_error": 0.3701342052107227,
+      "frauds_with_origin_error": 0.0,
+      "frauds_with_float_residue_in_origin_error": 0.08205128205128205,
+      "zero_amount_rows": {
+        "fraud": 0,
+        "legit": 3129
+      },
+      "merchant_rows_with_positive_new_balance": 0.1740966727047383,
+      "funded_unchanged_destination_counts": {
+        "fraud": 227,
+        "legit": 0
+      },
+      "median_amount": {
+        "fraud": 19860.455,
+        "legit": 677.43
+      },
+      "median_funded_origin_balance": {
+        "fraud": 21831.15,
+        "legit": 8136.29
+      },
+      "is_flagged_fraud": {
+        "fraud": 16,
+        "legit": 20
+      },
+      "type_share_legit": {
+        "CASH_OUT": 0.3497,
+        "PAYMENT": 0.3401,
+        "CASH_IN": 0.2201,
+        "TRANSFER": 0.0801,
+        "DEBIT": 0.01
+      },
+      "type_count_fraud": {
+        "TRANSFER": 196,
+        "CASH_OUT": 194
+      },
+      "fraud_rate_within_type": {
+        "TRANSFER": 0.008098504255846625,
+        "CASH_OUT": 0.0018481470896446605
+      }
+    },
+    "consistent": {
+      "all_rows": {
+        "dest_unchanged": {
+          "fraud": 0.01282051282051282,
+          "legit": 0.3037248422949835
+        },
+        "dest_consistent": {
+          "fraud": 0.7743589743589744,
+          "legit": 0.48770401521978574
+        },
+        "orig_consistent": {
+          "fraud": 1.0,
+          "legit": 0.4912452855378659
+        },
+        "dest_zero_before": {
+          "fraud": 0.24358974358974358,
+          "legit": 0.5445913020259671
+        },
+        "dest_zero_after": {
+          "fraud": 0.07435897435897436,
+          "legit": 0.33781248956977405
+        },
+        "amount_zero": {
+          "fraud": 0.0,
+          "legit": 0.0
+        },
+        "orig_zero_before": {
+          "fraud": 0.0,
+          "legit": 0.28889222656119623
+        },
+        "orig_zero_after": {
+          "fraud": 0.7,
+          "legit": 0.3232268615867294
+        },
+        "amount_eq_balance": {
+          "fraud": 0.7,
+          "legit": 0.03455158372550983
+        },
+        "dest_funded_unchanged": {
+          "fraud": 0.0,
+          "legit": 0.0
+        }
+      },
+      "transfer_cash_out": {
+        "dest_unchanged": {
+          "fraud": 0.01282051282051282,
+          "legit": 0.022083831591371464
+        },
+        "dest_consistent": {
+          "fraud": 0.7743589743589744,
+          "legit": 0.7511919367613487
+        },
+        "orig_consistent": {
+          "fraud": 1.0,
+          "legit": 0.6418288270099859
+        },
+        "dest_zero_before": {
+          "fraud": 0.24358974358974358,
+          "legit": 0.2987529313102763
+        },
+        "dest_zero_after": {
+          "fraud": 0.07435897435897436,
+          "legit": 0.07467658523706729
+        },
+        "amount_zero": {
+          "fraud": 0.0,
+          "legit": 0.0
+        },
+        "orig_zero_before": {
+          "fraud": 0.0,
+          "legit": 0.276133310555823
+        },
+        "orig_zero_after": {
+          "fraud": 0.7,
+          "legit": 0.43855507757295276
+        },
+        "amount_eq_balance": {
+          "fraud": 0.7,
+          "legit": 0.0803839045829386
+        },
+        "dest_funded_unchanged": {
+          "fraud": 0.0,
+          "legit": 0.0
+        }
+      },
+      "legit_debits_with_origin_error": 0.3701342052107227,
+      "frauds_with_origin_error": 0.0,
+      "frauds_with_float_residue_in_origin_error": 0.08205128205128205,
+      "zero_amount_rows": {
+        "fraud": 0,
+        "legit": 0
+      },
+      "merchant_rows_with_positive_new_balance": 0.1740966727047383,
+      "funded_unchanged_destination_counts": {
+        "fraud": 0,
+        "legit": 0
+      },
+      "median_amount": {
+        "fraud": 19860.455,
+        "legit": 705.4300000000001
+      },
+      "median_funded_origin_balance": {
+        "fraud": 21831.15,
+        "legit": 8136.79
+      },
+      "is_flagged_fraud": {
+        "fraud": 16,
+        "legit": 29
+      },
+      "type_share_legit": {
+        "CASH_OUT": 0.3497,
+        "PAYMENT": 0.3401,
+        "CASH_IN": 0.2201,
+        "TRANSFER": 0.0801,
+        "DEBIT": 0.01
+      },
+      "type_count_fraud": {
+        "TRANSFER": 196,
+        "CASH_OUT": 194
+      },
+      "fraud_rate_within_type": {
+        "TRANSFER": 0.008098504255846625,
+        "CASH_OUT": 0.0018481470896446605
+      }
+    },
+    "harder": {
+      "all_rows": {
+        "dest_unchanged": {
+          "fraud": 0.01282051282051282,
+          "legit": 0.31189546410333435
+        },
+        "dest_consistent": {
+          "fraud": 0.5205128205128206,
+          "legit": 0.3411301358432629
+        },
+        "orig_consistent": {
+          "fraud": 0.5923076923076923,
+          "legit": 0.3807750075097627
+        },
+        "dest_zero_before": {
+          "fraud": 0.24358974358974358,
+          "legit": 0.5445913020259671
+        },
+        "dest_zero_after": {
+          "fraud": 0.06923076923076923,
+          "legit": 0.3464303594673075
+        },
+        "amount_zero": {
+          "fraud": 0.0,
+          "legit": 0.0
+        },
+        "orig_zero_before": {
+          "fraud": 0.2512820512820513,
+          "legit": 0.2664563933113047
+        },
+        "orig_zero_after": {
+          "fraud": 0.4846153846153846,
+          "legit": 0.32767931644471143
+        },
+        "amount_eq_balance": {
+          "fraud": 0.3,
+          "legit": 0.10846433697139615
+        },
+        "dest_funded_unchanged": {
+          "fraud": 0.0,
+          "legit": 0.0
+        }
+      },
+      "transfer_cash_out": {
+        "dest_unchanged": {
+          "fraud": 0.01282051282051282,
+          "legit": 0.03348294016244506
+        },
+        "dest_consistent": {
+          "fraud": 0.5205128205128206,
+          "legit": 0.5254693978972217
+        },
+        "orig_consistent": {
+          "fraud": 0.5923076923076923,
+          "legit": 0.534903946203662
+        },
+        "dest_zero_before": {
+          "fraud": 0.24358974358974358,
+          "legit": 0.2987529313102763
+        },
+        "dest_zero_after": {
+          "fraud": 0.06923076923076923,
+          "legit": 0.08626205525616934
+        },
+        "amount_zero": {
+          "fraud": 0.0,
+          "legit": 0.0
+        },
+        "orig_zero_before": {
+          "fraud": 0.2512820512820513,
+          "legit": 0.22393657498718766
+        },
+        "orig_zero_after": {
+          "fraud": 0.4846153846153846,
+          "legit": 0.4697473249367148
+        },
+        "amount_eq_balance": {
+          "fraud": 0.3,
+          "legit": 0.2523411656908574
+        },
+        "dest_funded_unchanged": {
+          "fraud": 0.0,
+          "legit": 0.0
+        }
+      },
+      "legit_debits_with_origin_error": 0.5117771919613817,
+      "frauds_with_origin_error": 0.4076923076923077,
+      "frauds_with_float_residue_in_origin_error": 0.0641025641025641,
+      "zero_amount_rows": {
+        "fraud": 0,
+        "legit": 0
+      },
+      "merchant_rows_with_positive_new_balance": 0.1740966727047383,
+      "funded_unchanged_destination_counts": {
+        "fraud": 0,
+        "legit": 0
+      },
+      "median_amount": {
+        "fraud": 5205.49,
+        "legit": 818.51
+      },
+      "median_funded_origin_balance": {
+        "fraud": 8552.355,
+        "legit": 8135.46
+      },
+      "is_flagged_fraud": {
+        "fraud": 2,
+        "legit": 95
+      },
+      "type_share_legit": {
+        "CASH_OUT": 0.3497,
+        "PAYMENT": 0.3401,
+        "CASH_IN": 0.2201,
+        "TRANSFER": 0.0801,
+        "DEBIT": 0.01
+      },
+      "type_count_fraud": {
+        "TRANSFER": 196,
+        "CASH_OUT": 194
+      },
+      "fraud_rate_within_type": {
+        "TRANSFER": 0.008098504255846625,
+        "CASH_OUT": 0.0018481470896446605
+      }
+    }
+  },
+  "seconds": 20.2
+}

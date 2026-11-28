@@ -1,0 +1,163 @@
+{
+  "experiment_id": "a02-data-realism.adversarial_validation.20261128T102224.dea4fc93be",
+  "study": "a02-data-realism",
+  "name": "adversarial_validation",
+  "timestamp": "2026-11-28T10:22:24+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim + ulb_creditcard (real anonymized)",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random and temporal",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "method": "5-fold out-of-fold ROC-AUC of a HistGradientBoosting separating the two row sets; each side subsampled to at most 40,000 rows"
+  },
+  "model": "hist_gradient_boosting (domain classifier)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "method": "5-fold out-of-fold ROC-AUC of a HistGradientBoosting separating the two row sets; each side subsampled to at most 40,000 rows",
+    "synthetic_default_seed42": {
+      "random_split_train_vs_test": {
+        "auc": 0.4987752328125,
+        "fold_sd": 0.004474250441994206,
+        "oof_auc": 0.49866219093749997,
+        "n_per_side": 40000,
+        "n_features": 28
+      },
+      "temporal_all_features": {
+        "auc": 1.0,
+        "fold_sd": 0.0,
+        "oof_auc": 1.0,
+        "n_per_side": 40000,
+        "n_features": 28
+      },
+      "temporal_without_time_index": {
+        "auc": 0.8021087015624999,
+        "fold_sd": 0.002419550941029238,
+        "oof_auc": 0.8020435678125,
+        "n_per_side": 40000,
+        "n_features": 26
+      },
+      "temporal_stationary_features": {
+        "auc": 0.5549742046875,
+        "fold_sd": 0.0019076536789403146,
+        "oof_auc": 0.5549428459375,
+        "n_per_side": 40000,
+        "n_features": 22
+      },
+      "temporal_only_cumulative_history": {
+        "auc": 0.7849123125,
+        "fold_sd": 0.002027451752439889,
+        "oof_auc": 0.7840250400000001,
+        "n_per_side": 40000,
+        "n_features": 4
+      },
+      "temporal_frauds_stationary_features": {
+        "auc": 0.5314876033057852,
+        "fold_sd": 0.06425076376794833,
+        "oof_auc": 0.5259878960484158,
+        "n_per_side": 53,
+        "n_features": 22
+      }
+    },
+    "synthetic_harder_seed42": {
+      "random_split_train_vs_test": {
+        "auc": 0.5006648968749999,
+        "fold_sd": 0.006026801650760306,
+        "oof_auc": 0.500483090625,
+        "n_per_side": 40000,
+        "n_features": 28
+      },
+      "temporal_all_features": {
+        "auc": 1.0,
+        "fold_sd": 0.0,
+        "oof_auc": 1.0,
+        "n_per_side": 40000,
+        "n_features": 28
+      },
+      "temporal_without_time_index": {
+        "auc": 0.801943409375,
+        "fold_sd": 0.0018549380146709556,
+        "oof_auc": 0.8018491031250001,
+        "n_per_side": 40000,
+        "n_features": 26
+      },
+      "temporal_stationary_features": {
+        "auc": 0.5551484015625,
+        "fold_sd": 0.0028171634933054227,
+        "oof_auc": 0.5551248484375,
+        "n_per_side": 40000,
+        "n_features": 22
+      },
+      "temporal_only_cumulative_history": {
+        "auc": 0.7856745796875001,
+        "fold_sd": 0.002237571295190244,
+        "oof_auc": 0.7847735753124998,
+        "n_per_side": 40000,
+        "n_features": 4
+      },
+      "temporal_frauds_stationary_features": {
+        "auc": 0.47867768595041327,
+        "fold_sd": 0.027471850094964292,
+        "oof_auc": 0.47632609469562126,
+        "n_per_side": 53,
+        "n_features": 22
+      }
+    },
+    "ulb_creditcard_real_anonymized": {
+      "rows": 284807,
+      "frauds": 492,
+      "random_split_train_vs_test": {
+        "auc": 0.502260053125,
+        "fold_sd": 0.0052863868189294205,
+        "oof_auc": 0.5022163725,
+        "n_per_side": 40000,
+        "n_features": 29
+      },
+      "temporal_v_amount": {
+        "auc": 0.9092251062500001,
+        "fold_sd": 0.0016762900399795726,
+        "oof_auc": 0.9091800168749998,
+        "n_per_side": 40000,
+        "n_features": 29
+      },
+      "temporal_amount_only": {
+        "auc": 0.559356246875,
+        "fold_sd": 0.003859545208055951,
+        "oof_auc": 0.5590179818750001,
+        "n_per_side": 40000,
+        "n_features": 1
+      },
+      "temporal_frauds_v_amount": {
+        "auc": 0.8610909090909091,
+        "fold_sd": 0.0721302769958922,
+        "oof_auc": 0.8742603550295858,
+        "n_per_side": 52,
+        "n_features": 29
+      },
+      "temporal_split_seconds": [
+        132929.0,
+        151328.1
+      ]
+    },
+    "seconds": 3115.2
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

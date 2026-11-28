@@ -1,0 +1,28 @@
+{
+  "variant": "harder_mule_legit",
+  "seed": 42,
+  "part": "pr",
+  "data": "synthetic PaySim-shaped",
+  "realism": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.25, fraud_balance='legit_like', fraud_full_drain=0.4, fraud_partial_low=0.1, zero_balance_frauds=0.22, balance_noise=0.3, mule_legit_share=0.002)",
+  "hgb": {
+    "pr_auc": 0.28208945218564146,
+    "roc_auc": 0.9619196926613458,
+    "threshold": 0.9543920529982829,
+    "recall": 0.39655172413793105,
+    "precision": 0.3108108108108108,
+    "alert_rate": 0.0016444444444444445,
+    "tp": 23,
+    "alerts": 74,
+    "n_frauds": 58,
+    "val_pr_auc": 0.14814802386938375,
+    "val_alert_rate": 0.0016222222222222222,
+    "n_features": 28,
+    "pr_auc_ci95": [
+      0.17610185575825915,
+      0.4102040864341869
+    ]
+  },
+  "seconds": 22.7,
+  "rows": 300000,
+  "fraud_rate": 0.0013
+}

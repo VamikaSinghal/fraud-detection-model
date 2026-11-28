@@ -1,0 +1,133 @@
+{
+  "variant": "harder",
+  "seed": 42,
+  "part": "ablation",
+  "data": "synthetic PaySim-shaped",
+  "realism": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.25, fraud_balance='legit_like', fraud_full_drain=0.4, fraud_partial_low=0.1, zero_balance_frauds=0.22, balance_noise=0.3, mule_legit_share=0.0)",
+  "ablation": {
+    "full": {
+      "val_pr_auc": 0.043942373080200256,
+      "test_pr_auc": 0.14712372002937776,
+      "n_features": 28
+    },
+    "drop balance_errors": {
+      "val_pr_auc": 0.04232280377167502,
+      "test_pr_auc": 0.1293600341850416,
+      "n_features": 23,
+      "delta_val": -0.0016195693085252344,
+      "delta_test": -0.017763685844336158,
+      "paired_delta_test": {
+        "mean": -0.0163058790900365,
+        "ci95": [
+          -0.04499662217871135,
+          0.007948873390996002
+        ]
+      }
+    },
+    "drop amount": {
+      "val_pr_auc": 0.026522260132211848,
+      "test_pr_auc": 0.08667704381970451,
+      "n_features": 25,
+      "delta_val": -0.017420112947988408,
+      "delta_test": -0.060446676209673256,
+      "paired_delta_test": {
+        "mean": -0.05058819606313175,
+        "ci95": [
+          -0.09167050947348362,
+          -0.0059868783788897244
+        ]
+      }
+    },
+    "drop raw_balances": {
+      "val_pr_auc": 0.039004065521477435,
+      "test_pr_auc": 0.1337000885402418,
+      "n_features": 24,
+      "delta_val": -0.004938307558722821,
+      "delta_test": -0.013423631489135973,
+      "paired_delta_test": {
+        "mean": -0.01325394356964195,
+        "ci95": [
+          -0.0384431445070969,
+          0.007446680657458361
+        ]
+      }
+    },
+    "drop type": {
+      "val_pr_auc": 0.04871734996117338,
+      "test_pr_auc": 0.09762530163341286,
+      "n_features": 23,
+      "delta_val": 0.004774976880973121,
+      "delta_test": -0.0494984183959649,
+      "paired_delta_test": {
+        "mean": -0.04555623728020986,
+        "ci95": [
+          -0.13095558718639438,
+          0.03902586013449064
+        ]
+      }
+    },
+    "drop time": {
+      "val_pr_auc": 0.05224138513402076,
+      "test_pr_auc": 0.14289199892958837,
+      "n_features": 25,
+      "delta_val": 0.008299012053820505,
+      "delta_test": -0.004231721099789393,
+      "paired_delta_test": {
+        "mean": -0.00354323489635647,
+        "ci95": [
+          -0.04124701388412784,
+          0.028393786536470726
+        ]
+      }
+    },
+    "drop destination": {
+      "val_pr_auc": 0.04483380404389495,
+      "test_pr_auc": 0.13346439721459755,
+      "n_features": 26,
+      "delta_val": 0.0008914309636946921,
+      "delta_test": -0.013659322814780217,
+      "paired_delta_test": {
+        "mean": -0.013818462116662534,
+        "ci95": [
+          -0.037503402793008435,
+          0.0017489168772076293
+        ]
+      }
+    },
+    "drop history": {
+      "val_pr_auc": 0.03292886068134314,
+      "test_pr_auc": 0.05689945340902596,
+      "n_features": 22,
+      "delta_val": -0.011013512398857117,
+      "delta_test": -0.0902242666203518,
+      "paired_delta_test": {
+        "mean": -0.08899556607968762,
+        "ci95": [
+          -0.17062826593705235,
+          0.004588184684082812
+        ]
+      }
+    }
+  },
+  "ranking_by_test_delta": [
+    "drop history",
+    "drop amount",
+    "drop type",
+    "drop balance_errors",
+    "drop destination",
+    "drop raw_balances",
+    "drop time"
+  ],
+  "ranking_by_val_delta": [
+    "drop amount",
+    "drop history",
+    "drop raw_balances",
+    "drop balance_errors",
+    "drop destination",
+    "drop type",
+    "drop time"
+  ],
+  "seconds": 141.5,
+  "rows": 300000,
+  "fraud_rate": 0.0013
+}

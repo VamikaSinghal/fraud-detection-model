@@ -1,0 +1,503 @@
+{
+  "variant": "harder",
+  "seed": 42,
+  "data": "synthetic PaySim-shaped",
+  "n_test": 45000,
+  "n_test_frauds": 58,
+  "hgb": {
+    "pr_auc": 0.14712372002937776,
+    "roc_auc": 0.9467301917106954,
+    "threshold": 0.9668142830975762,
+    "recall": 0.10344827586206896,
+    "precision": 0.4,
+    "alert_rate": 0.0003333333333333333,
+    "tp": 6,
+    "alerts": 15,
+    "n_frauds": 58,
+    "val_pr_auc": 0.043942373080200256,
+    "val_alert_rate": 0.0006222222222222223,
+    "n_features": 28,
+    "pr_auc_ci95": [
+      0.059272659718970354,
+      0.24294460920163827
+    ]
+  },
+  "single_rules": [
+    {
+      "rule": "type in {TRANSFER, CASH_OUT}",
+      "alerts": 19438,
+      "alert_rate": 0.43195555555555554,
+      "tp": 58,
+      "recall": 1.0,
+      "precision": 0.002983846074699043,
+      "pr_auc": 0.002983846074699043
+    },
+    {
+      "rule": "amount == oldbalanceOrg",
+      "alerts": 4862,
+      "alert_rate": 0.10804444444444444,
+      "tp": 22,
+      "recall": 0.3793103448275862,
+      "precision": 0.004524886877828055,
+      "pr_auc": 0.0025163364019347794
+    },
+    {
+      "rule": "amount == oldbalanceOrg and oldbalanceOrg > 0",
+      "alerts": 4862,
+      "alert_rate": 0.10804444444444444,
+      "tp": 22,
+      "recall": 0.3793103448275862,
+      "precision": 0.004524886877828055,
+      "pr_auc": 0.0025163364019347794
+    },
+    {
+      "rule": "newbalanceOrig == 0",
+      "alerts": 14715,
+      "alert_rate": 0.327,
+      "tp": 28,
+      "recall": 0.4827586206896552,
+      "precision": 0.0019028202514441046,
+      "pr_auc": 0.0015852695466741654
+    },
+    {
+      "rule": "origEmptiedOut (newbalanceOrig == 0 < oldbalanceOrg)",
+      "alerts": 6792,
+      "alert_rate": 0.15093333333333334,
+      "tp": 20,
+      "recall": 0.3448275862068966,
+      "precision": 0.002944640753828033,
+      "pr_auc": 0.0018598378078334213
+    },
+    {
+      "rule": "oldbalanceOrg > 0",
+      "alerts": 32944,
+      "alert_rate": 0.7320888888888889,
+      "tp": 48,
+      "recall": 0.8275862068965517,
+      "precision": 0.0014570179698882952,
+      "pr_auc": 0.0014280301973021907
+    },
+    {
+      "rule": "errorBalanceOrig != 0 (|e| >= 0.005)",
+      "alerts": 27769,
+      "alert_rate": 0.6170888888888889,
+      "tp": 21,
+      "recall": 0.3620689655172414,
+      "precision": 0.0007562389715149988,
+      "pr_auc": 0.0010960328843224805
+    },
+    {
+      "rule": "errorBalanceOrig == 0 (|e| < 0.005)",
+      "alerts": 17231,
+      "alert_rate": 0.3829111111111111,
+      "tp": 37,
+      "recall": 0.6379310344827587,
+      "precision": 0.0021472926701874527,
+      "pr_auc": 0.0018364913010965934
+    },
+    {
+      "rule": "errorBalanceOrig == 0 exactly (float)",
+      "alerts": 14209,
+      "alert_rate": 0.31575555555555557,
+      "tp": 37,
+      "recall": 0.6379310344827587,
+      "precision": 0.002603983390808642,
+      "pr_auc": 0.0021278284849411454
+    },
+    {
+      "rule": "errorBalanceDest != 0 (|e| >= 0.005)",
+      "alerts": 29640,
+      "alert_rate": 0.6586666666666666,
+      "tp": 28,
+      "recall": 0.4827586206896552,
+      "precision": 0.0009446693657219973,
+      "pr_auc": 0.0011227139466703894
+    },
+    {
+      "rule": "destination balance unchanged (new == old)",
+      "alerts": 13937,
+      "alert_rate": 0.3097111111111111,
+      "tp": 2,
+      "recall": 0.034482758620689655,
+      "precision": 0.00014350290593384516,
+      "pr_auc": 0.0012493928205111289
+    },
+    {
+      "rule": "destination unchanged and type in {T, C}",
+      "alerts": 634,
+      "alert_rate": 0.014088888888888889,
+      "tp": 2,
+      "recall": 0.034482758620689655,
+      "precision": 0.0031545741324921135,
+      "pr_auc": 0.0013532228628062414
+    },
+    {
+      "rule": "R_dest: oldbalanceDest > 0 and newbalanceDest == oldbalanceDest",
+      "alerts": 0,
+      "alert_rate": 0.0,
+      "tp": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "pr_auc": 0.001288888888888889
+    },
+    {
+      "rule": "errorBalanceDest == amount and amount > 0",
+      "alerts": 13937,
+      "alert_rate": 0.3097111111111111,
+      "tp": 2,
+      "recall": 0.034482758620689655,
+      "precision": 0.00014350290593384516,
+      "pr_auc": 0.0012493928205111289
+    },
+    {
+      "rule": "amount >= 0.5 * oldbalanceOrg > 0",
+      "alerts": 10432,
+      "alert_rate": 0.23182222222222224,
+      "tp": 34,
+      "recall": 0.5862068965517241,
+      "precision": 0.00325920245398773,
+      "pr_auc": 0.002443900289119244
+    },
+    {
+      "rule": "dest_prior_txns > 0",
+      "alerts": 19914,
+      "alert_rate": 0.44253333333333333,
+      "tp": 33,
+      "recall": 0.5689655172413793,
+      "precision": 0.0016571256402530884,
+      "pr_auc": 0.0014984029025961057
+    },
+    {
+      "rule": "amount == 0",
+      "alerts": 0,
+      "alert_rate": 0.0,
+      "tp": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "pr_auc": 0.001288888888888889
+    }
+  ],
+  "hand_rules": [
+    {
+      "rule": "H1: core and destination unchanged",
+      "alerts": 119,
+      "alert_rate": 0.0026444444444444445,
+      "tp": 0,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    {
+      "rule": "H2: core and destination credited exactly",
+      "alerts": 2506,
+      "alert_rate": 0.05568888888888889,
+      "tp": 15,
+      "recall": 0.25862068965517243,
+      "precision": 0.005985634477254589
+    },
+    {
+      "rule": "H1 or H2",
+      "alerts": 2625,
+      "alert_rate": 0.058333333333333334,
+      "tp": 15,
+      "recall": 0.25862068965517243,
+      "precision": 0.005714285714285714
+    }
+  ],
+  "single_feature_pr_auc_best_direction": {
+    "amountToOrigBalance": 0.007513831269956501,
+    "amount": 0.005981052434055497,
+    "logAmount": 0.005981052434055497,
+    "deltaOrig": 0.005803564953562997,
+    "type_TRANSFER": 0.0039450657209316176,
+    "deltaDest": 0.0034241599750049335,
+    "errorBalanceOrig": 0.00278275676051798,
+    "newbalanceDest": 0.0024036295630224915,
+    "destIsMerchant": 0.001975746014443385,
+    "type_PAYMENT": 0.001947681251888915,
+    "origEmptiedOut": 0.0018598378078334213,
+    "newbalanceOrig": 0.0018062743247603116,
+    "type_CASH_OUT": 0.0016927943505826977,
+    "dest_prior_txns_24h": 0.00167449773418958,
+    "type_CASH_IN": 0.001653269482925717,
+    "errorBalanceDest": 0.0016440660422677588,
+    "oldbalanceOrg": 0.0016422569916443557,
+    "oldbalanceDest": 0.0016265271259170142,
+    "hourOfDay": 0.001612678107286134,
+    "step": 0.0015529506785097185,
+    "destIsNew": 0.0014984029025961057,
+    "dayOfMonth": 0.0013437212776804648,
+    "type_DEBIT": 0.0013011194113556317,
+    "orig_prior_txns": 0.0012890607636573766,
+    "orig_prior_amount": 0.0012890607636573766,
+    "orig_prior_txns_24h": 0.0012889461753855726,
+    "dest_prior_txns": 0.0012717161982446702,
+    "dest_prior_amount": 0.0012171591080145786
+  },
+  "trees": [
+    {
+      "depth": 1,
+      "class_weight": null,
+      "val_pr_auc": 0.0040677892429746895,
+      "test_pr_auc": 0.0039450657209316176,
+      "n_leaves": 2,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 2,
+      "text": "|--- type_TRANSFER <= 0.50\n|   |--- class: 0\n|--- type_TRANSFER >  0.50\n|   |--- class: 0\n",
+      "share_of_hgb_pr_auc": 0.026814613715204213,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 2,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.006182322822404702,
+      "test_pr_auc": 0.00633976658575824,
+      "n_leaves": 4,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 4,
+      "text": "|--- type_TRANSFER <= 0.50\n|   |--- type_CASH_OUT <= 0.50\n|   |   |--- class: 0\n|   |--- type_CASH_OUT >  0.50\n|   |   |--- class: 1\n|--- type_TRANSFER >  0.50\n|   |--- amountToOrigBalance <= 0.13\n|   |   |--- class: 0\n|   |--- amountToOrigBalance >  0.13\n|   |   |--- class: 1\n",
+      "share_of_hgb_pr_auc": 0.04309139671354362,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 3,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.009729961941358398,
+      "test_pr_auc": 0.0139893753406533,
+      "n_leaves": 7,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 7,
+      "text": "|--- type_TRANSFER <= 0.50\n|   |--- type_CASH_OUT <= 0.50\n|   |   |--- step <= 1.50\n|   |   |   |--- class: 0\n|   |   |--- step >  1.50\n|   |   |   |--- class: 0\n|   |--- type_CASH_OUT >  0.50\n|   |   |--- amountToOrigBalance <= 0.14\n|   |   |   |--- class: 0\n|   |   |--- amountToOrigBalance >  0.14\n|   |   |   |--- class: 1\n|--- type_TRANSFER >  0.50\n|   |--- amountToOrigBalance <= 0.13\n|   |   |--- class: 0\n|   |--- amountToOrigBalance >  0.13\n|   |   |--- dest_prior_amount <= 1408.81\n|   |   |   |--- class: 1\n|   |   |--- dest_prior_amount >  1408.81\n|   |   |   |--- class: 1\n",
+      "share_of_hgb_pr_auc": 0.09508579131808177,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 4,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.010540809825585456,
+      "test_pr_auc": 0.016058406001085636,
+      "n_leaves": 10,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 10,
+      "text": null,
+      "share_of_hgb_pr_auc": 0.1091489937712225,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 5,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.013260681700733586,
+      "test_pr_auc": 0.02035309095518454,
+      "n_leaves": 15,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 15,
+      "text": null,
+      "share_of_hgb_pr_auc": 0.1383399695923976,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 6,
+      "class_weight": null,
+      "val_pr_auc": 0.016066736467418963,
+      "test_pr_auc": 0.035982946823220216,
+      "n_leaves": 26,
+      "at_hgb_budget": {
+        "threshold": 0.21428571428571427,
+        "test_alert_rate": 0.0003333333333333333,
+        "test_recall": 0.05172413793103448,
+        "test_precision": 0.2
+      },
+      "rules_in_flagged_set": 4,
+      "train_leaf_count": 26,
+      "text": null,
+      "share_of_hgb_pr_auc": 0.24457610789093095,
+      "share_of_hgb_recall_at_budget": 0.5
+    }
+  ],
+  "trees_with_identity_bits": [
+    {
+      "depth": 1,
+      "class_weight": null,
+      "val_pr_auc": 0.0040677892429746895,
+      "test_pr_auc": 0.0039450657209316176,
+      "n_leaves": 2,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 2,
+      "text": "|--- type_TRANSFER <= 0.50\n|   |--- class: 0\n|--- type_TRANSFER >  0.50\n|   |--- class: 0\n",
+      "share_of_hgb_pr_auc": 0.026814613715204213,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 2,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.006182322822404702,
+      "test_pr_auc": 0.00633976658575824,
+      "n_leaves": 4,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 4,
+      "text": "|--- type_TRANSFER <= 0.50\n|   |--- type_CASH_OUT <= 0.50\n|   |   |--- class: 0\n|   |--- type_CASH_OUT >  0.50\n|   |   |--- class: 1\n|--- type_TRANSFER >  0.50\n|   |--- amountToOrigBalance <= 0.13\n|   |   |--- class: 0\n|   |--- amountToOrigBalance >  0.13\n|   |   |--- class: 1\n",
+      "share_of_hgb_pr_auc": 0.04309139671354362,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 3,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.009729961941358398,
+      "test_pr_auc": 0.0139893753406533,
+      "n_leaves": 6,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 6,
+      "text": "|--- type_TRANSFER <= 0.50\n|   |--- type_CASH_OUT <= 0.50\n|   |   |--- class: 0\n|   |--- type_CASH_OUT >  0.50\n|   |   |--- amountToOrigBalance <= 0.14\n|   |   |   |--- class: 0\n|   |   |--- amountToOrigBalance >  0.14\n|   |   |   |--- class: 1\n|--- type_TRANSFER >  0.50\n|   |--- amountToOrigBalance <= 0.13\n|   |   |--- class: 0\n|   |--- amountToOrigBalance >  0.13\n|   |   |--- dest_prior_amount <= 1408.81\n|   |   |   |--- class: 1\n|   |   |--- dest_prior_amount >  1408.81\n|   |   |   |--- class: 1\n",
+      "share_of_hgb_pr_auc": 0.09508579131808177,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 4,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.011615224013225962,
+      "test_pr_auc": 0.017625427699013384,
+      "n_leaves": 9,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 9,
+      "text": null,
+      "share_of_hgb_pr_auc": 0.11980004105044331,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 5,
+      "class_weight": "balanced",
+      "val_pr_auc": 0.013193505582814749,
+      "test_pr_auc": 0.02007487202378698,
+      "n_leaves": 15,
+      "at_hgb_budget": {
+        "threshold": Infinity,
+        "test_alert_rate": 0.0,
+        "test_recall": 0.0,
+        "test_precision": 0.0
+      },
+      "rules_in_flagged_set": 0,
+      "train_leaf_count": 15,
+      "text": null,
+      "share_of_hgb_pr_auc": 0.13644891537393436,
+      "share_of_hgb_recall_at_budget": 0.0
+    },
+    {
+      "depth": 6,
+      "class_weight": null,
+      "val_pr_auc": 0.016080265497403164,
+      "test_pr_auc": 0.044176636175112916,
+      "n_leaves": 26,
+      "at_hgb_budget": {
+        "threshold": 0.21428571428571427,
+        "test_alert_rate": 0.00035555555555555557,
+        "test_recall": 0.06896551724137931,
+        "test_precision": 0.25
+      },
+      "rules_in_flagged_set": 4,
+      "train_leaf_count": 26,
+      "text": null,
+      "share_of_hgb_pr_auc": 0.30026861859047405,
+      "share_of_hgb_recall_at_budget": 0.6666666666666666
+    }
+  ],
+  "hand_rule_vs_hgb": {
+    "h1_alerts": 119,
+    "h1_tp": 0,
+    "hgb_alerts_at_threshold": 15,
+    "hgb_tp_at_threshold": 6,
+    "hgb_tp_at_h1_alert_count": 13,
+    "frauds_both": 0,
+    "frauds_only_hgb": 6,
+    "frauds_only_h1": 0,
+    "frauds_neither": 52,
+    "legit_alerts_both": 0,
+    "h1_recall_share_of_hgb": 0.0,
+    "mcnemar_exact_p": 0.03125
+  },
+  "recall_under_attack": {
+    "clean": {
+      "hgb": 0.10344827586206896,
+      "R_dest": 0.0,
+      "H1": 0.0
+    },
+    "partial_drain": {
+      "hgb": 0.1206896551724138,
+      "R_dest": 0.0,
+      "H1": 0.017241379310344827
+    },
+    "consistent_dest": {
+      "hgb": 0.13793103448275862,
+      "R_dest": 0.0,
+      "H1": 0.0
+    },
+    "small_amounts": {
+      "hgb": 0.034482758620689655,
+      "R_dest": 0.0,
+      "H1": 0.0
+    },
+    "split_transaction": {
+      "hgb": 0.06896551724137931,
+      "R_dest": 0.0,
+      "H1": 0.0
+    },
+    "combined": {
+      "hgb": 0.1724137931034483,
+      "R_dest": 0.1206896551724138,
+      "H1": 0.0
+    }
+  },
+  "seconds": 54.7
+}

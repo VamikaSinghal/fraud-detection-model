@@ -1,0 +1,29 @@
+{
+  "default_csv_sha256": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "default_csv_byte_identical_to_baseline": true,
+  "train_matches_processed_parquet": true,
+  "val_matches_processed_parquet": true,
+  "test_matches_processed_parquet": true,
+  "hgb_seed42": {
+    "pr_auc": 0.8886999600131764,
+    "roc_auc": 0.9846495636521555,
+    "threshold": 0.6053428547829771,
+    "recall": 0.9137931034482759,
+    "precision": 0.5760869565217391,
+    "alert_rate": 0.0020444444444444447,
+    "tp": 53,
+    "alerts": 92,
+    "n_frauds": 58,
+    "val_pr_auc": 0.8859459320982958,
+    "val_alert_rate": 0.0020444444444444447,
+    "n_features": 28
+  },
+  "shipped": {
+    "pr_auc": 0.8887,
+    "recall": 0.9138,
+    "precision": 0.5761,
+    "threshold": 0.6053
+  },
+  "reproduces_shipped_pr_auc": true,
+  "seconds": 29.2
+}
