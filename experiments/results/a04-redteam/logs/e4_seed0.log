@@ -1,0 +1,7 @@
+grid candidates 399,504 in 31s
+all clean recall 0.828 pr_auc 0.856 band [0.0455, 0.9] {'partial_drain': 0.845, 'consistent_dest': 0.828, 'small_amounts': 0.701, 'split_transaction': 1.0, 'combined': 0.845} {'model': 0.844, 'deployed': 0.643, 'deployed_cb': 0.328} 426s
+holdout:small_amounts clean recall 0.862 pr_auc 0.874 band [0.0091, 0.7273] {'partial_drain': 0.862, 'consistent_dest': 0.862, 'small_amounts': 0.443, 'split_transaction': 1.0, 'combined': 0.862} {'model': 0.918, 'deployed': 0.62, 'deployed_cb': 0.62} 346s
+holdout:split_transaction clean recall 0.879 pr_auc 0.875 band [0.0227, 0.0909] {'partial_drain': 0.879, 'consistent_dest': 0.879, 'small_amounts': 0.764, 'split_transaction': 0.816, 'combined': 0.879} {'model': 0.748, 'deployed': 0.386, 'deployed_cb': 0.386} 355s
+holdout:partial_drain clean recall 0.862 pr_auc 0.838 band [0.0909, 0.9] {'partial_drain': 0.839, 'consistent_dest': 0.862, 'small_amounts': 0.787, 'split_transaction': 1.0, 'combined': 0.839} {'model': 0.739, 'deployed': 0.557, 'deployed_cb': 0.356} 242s
+realistic clean recall 0.828 pr_auc 0.855 band [0.0091, 0.5] {'partial_drain': 0.81, 'consistent_dest': 0.828, 'small_amounts': 0.58, 'split_transaction': 0.966, 'combined': 0.81} {'model': 0.669, 'deployed': 0.344, 'deployed_cb': 0.344} 535s
+wrote e4_hardening_seed0.json in 1936s

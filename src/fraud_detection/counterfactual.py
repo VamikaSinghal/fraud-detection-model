@@ -29,6 +29,16 @@ Two targets are searched. The raw target is the model alone: get the score under
 full-stack target is what a fraudster actually faces in production: the calibrated probability must fall into the
 auto-allow band and the out-of-distribution detector must not fire, since either the review band or the OOD flag
 sends the transaction to a human. The gap between the two is the protection the rest of the stack adds.
+
+`search(..., realistic=True)` restricts the sender to what a fraudster can actually do (see
+`adaptive_attack.py`): only amount and step are actions; the amount stays within the available balance (no
+overdraft, so newbalanceOrig = oldbalanceOrg - amount exactly); the destination keeps the bank's booking rule of
+the original transaction (a destination whose balance did not move still does not move; one booked consistently
+follows the new amount), because the sender does not write the recipient's books (audit AUD-15); and the
+transaction can only be delayed, by up to a day. The default (`realistic=False`) is the published search, in which
+an amount edit also re-books a frozen customer destination as old + amount and amounts up to twice the original are
+allowed, i.e. it grants both of those capabilities implicitly. In both modes the amount grid starts above zero: it
+used to start at zero, and a quarter of the published flips of detected frauds were transfers of nothing.
 """
 
 import argparse
@@ -45,20 +55,28 @@ from fraud_detection.features import proba as _proba
 
 COUNTERFACTUAL_PATH = config.ROOT / "reports" / "counterfactual.md"
 MUTABLE = ["amount", "newbalanceDest", "step"]
+REALISTIC_MUTABLE = ["amount", "step"]  # what the sender controls; the destination's books are the bank's
 OUTGOING = {"TRANSFER", "CASH_OUT", "PAYMENT", "DEBIT"}
 FOLLOWS = {"amount": ["newbalanceOrig", "newbalanceDest"]}  # fields rewritten by an action
 FRAGILE = 0.10  # a flip within this total relative change counts as fragile
 
 
-def _grid(rows: pd.DataFrame, field: str, n: int) -> np.ndarray:
-    """(len(rows), n) feasible candidate values for one action's primary field."""
-    if field == "amount":
-        lo, hi = np.zeros(len(rows)), np.maximum(2 * rows["amount"].to_numpy(), 100.0)
+def _grid(rows: pd.DataFrame, field: str, n: int, realistic: bool = False) -> np.ndarray:
+    """(len(rows), n) feasible candidate values for one action's primary field. Realistic: an outgoing amount lies
+    in (0, available balance] and the step can only move later, by up to a day."""
+    if field == "amount" and realistic:
+        bal = rows["oldbalanceOrg"].to_numpy(float)
+        out = rows["type"].isin(OUTGOING).to_numpy()
+        hi = np.where(out, bal, np.maximum(2 * rows["amount"].to_numpy(), 100.0))
+        lo = hi / n
+    elif field == "amount":  # starts above zero: "send nothing" is not a transaction, let alone a counterfactual
+        hi = np.maximum(2 * rows["amount"].to_numpy(), 100.0)
+        lo = hi / n
     elif field == "newbalanceDest":
         lo, hi = np.zeros(len(rows)), rows["oldbalanceDest"].to_numpy() + 2 * rows["amount"].to_numpy()
     elif field == "step":
         s = rows["step"].to_numpy()
-        lo, hi = np.maximum(s - 24, 0), s + 24
+        lo, hi = (s, s + 24) if realistic else (np.maximum(s - 24, 0), s + 24)
     else:
         raise ValueError(field)
     t = np.linspace(0, 1, n)
@@ -66,16 +84,26 @@ def _grid(rows: pd.DataFrame, field: str, n: int) -> np.ndarray:
     return np.round(vals) if field == "step" else vals
 
 
-def apply(c: pd.DataFrame, field: str, values: np.ndarray) -> pd.DataFrame:
-    """Apply one action with consistent books. `c` is modified and returned."""
+def apply(c: pd.DataFrame, field: str, values: np.ndarray, realistic: bool = False) -> pd.DataFrame:
+    """Apply one action with consistent books. `c` is modified and returned. Realistic: the destination keeps the
+    bank's booking rule of the row (frozen stays frozen, consistent follows the amount) instead of being re-booked as
+    old + amount."""
+    if realistic and field == "amount":
+        from fraud_detection.adaptive_attack import booking_mode
+
+        consistent = booking_mode(c) == "consistent"  # the rule, read before the amount changes
     c[field] = values
     if field == "amount":
         out = c["type"].isin(OUTGOING).to_numpy()
         old, amt = c["oldbalanceOrg"].to_numpy(float), c["amount"].to_numpy(float)
         c["newbalanceOrig"] = np.where(out, np.maximum(old - amt, 0.0), old + amt)
-        customer = ~c["nameDest"].astype(str).str.startswith("M").to_numpy()
-        c["newbalanceDest"] = np.where(customer, c["oldbalanceDest"].to_numpy(float) + amt,
-                                       c["newbalanceDest"].to_numpy(float))
+        if realistic:
+            c["newbalanceDest"] = np.where(consistent, c["oldbalanceDest"].to_numpy(float) + amt,
+                                           c["newbalanceDest"].to_numpy(float))
+        else:
+            customer = ~c["nameDest"].astype(str).str.startswith("M").to_numpy()
+            c["newbalanceDest"] = np.where(customer, c["oldbalanceDest"].to_numpy(float) + amt,
+                                           c["newbalanceDest"].to_numpy(float))
     return c
 
 
@@ -107,9 +135,11 @@ def full_stack_objective(bundle: dict, df: pd.DataFrame, threshold: float) -> tu
 
 
 def search(bundle: dict, rows: pd.DataFrame, threshold: float, max_steps: int = 3, grid: int = 24,
-           full_stack: bool = False) -> pd.DataFrame:
-    """Greedy coordinate descent per row; all rows and candidates are scored together at each step."""
+           full_stack: bool = False, realistic: bool = False) -> pd.DataFrame:
+    """Greedy coordinate descent per row; all rows and candidates are scored together at each step. `realistic`
+    restricts the actions to what a sender controls (module docstring)."""
     objective = full_stack_objective if full_stack else raw_objective
+    actions = REALISTIC_MUTABLE if realistic else MUTABLE
     orig = rows.reset_index(drop=True).copy()
     cols = list(dict.fromkeys(MUTABLE + [c for fs in FOLLOWS.values() for c in fs]))
     orig[cols] = orig[cols].astype(float)
@@ -124,14 +154,14 @@ def search(bundle: dict, rows: pd.DataFrame, threshold: float, max_steps: int = 
             break
         base = cur.iloc[active].reset_index(drop=True)
         cands, meta = [], []
-        for f in MUTABLE:
-            vals = _grid(base, f, grid)
+        for f in actions:
+            vals = _grid(orig.iloc[active].reset_index(drop=True) if realistic else base, f, grid, realistic)
             for j in range(grid):
-                cands.append(apply(base.copy(), f, vals[:, j]))
+                cands.append(apply(base.copy(), f, vals[:, j], realistic))
                 meta.append(np.full(len(base), f, dtype=object))
         cand = pd.concat(cands, ignore_index=True)
         field = np.concatenate(meta)
-        row_of = np.tile(np.arange(len(base)), len(MUTABLE) * grid)
+        row_of = np.tile(np.arange(len(base)), len(actions) * grid)
         pc, passes_c = objective(bundle, cand, threshold)
         orig_rep = orig.iloc[active].reset_index(drop=True).iloc[row_of].reset_index(drop=True)
         dist = _distance(cand, orig_rep)

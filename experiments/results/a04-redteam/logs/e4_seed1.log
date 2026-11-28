@@ -1,0 +1,5 @@
+grid candidates 399,504 in 94s
+all clean recall 0.862 pr_auc 0.865 band [0.0227, 0.9] {'partial_drain': 0.862, 'consistent_dest': 0.862, 'small_amounts': 0.741, 'split_transaction': 1.0, 'combined': 0.862} {'model': 0.719, 'deployed': 0.394, 'deployed_cb': 0.348} 271s
+holdout:small_amounts clean recall 0.845 pr_auc 0.866 band [0.0227, 0.9] {'partial_drain': 0.856, 'consistent_dest': 0.845, 'small_amounts': 0.42, 'split_transaction': 1.0, 'combined': 0.856} {'model': 0.897, 'deployed': 0.608, 'deployed_cb': 0.538} 127s
+realistic clean recall 0.897 pr_auc 0.843 band [0.0455, 0.9] {'partial_drain': 0.874, 'consistent_dest': 0.897, 'small_amounts': 0.667, 'split_transaction': 0.994, 'combined': 0.874} {'model': 0.622, 'deployed': 0.348, 'deployed_cb': 0.348} 157s
+wrote e4_hardening_seed1.json in 649s

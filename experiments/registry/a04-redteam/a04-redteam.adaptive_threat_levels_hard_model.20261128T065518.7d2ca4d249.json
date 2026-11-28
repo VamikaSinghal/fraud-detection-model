@@ -1,0 +1,440 @@
+{
+  "experiment_id": "a04-redteam.adaptive_threat_levels_hard_model.20261128T065518.7d2ca4d249",
+  "study": "a04-redteam",
+  "name": "adaptive_threat_levels_hard_model",
+  "timestamp": "2026-11-28T06:55:18+00:00",
+  "git": {
+    "commit": "879b5e79cf42907831544a4ae924b0db25beb180",
+    "branch": "sprint/a04-redteam",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (published); attacks on the 58 test frauds",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "script": "scripts/sprint/a04-redteam/e3_adaptive.py",
+    "grid": {
+      "frac": [
+        1.0,
+        0.9,
+        0.75,
+        0.5,
+        0.25,
+        0.1
+      ],
+      "pieces": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        12
+      ],
+      "spacing": [
+        0,
+        1,
+        6,
+        25
+      ],
+      "delay": [
+        0,
+        12
+      ],
+      "dest": [
+        "orig",
+        "fresh",
+        "fresh_each"
+      ],
+      "type": [
+        "orig",
+        "switch"
+      ]
+    },
+    "max_span_hours": 96,
+    "bands": {
+      "deployed": [
+        0.0091,
+        0.9
+      ],
+      "hard_deployed": [
+        0.0909,
+        0.9
+      ],
+      "hard_deployed_cb": [
+        0.0091,
+        0.9
+      ]
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "adaptive_attack threat levels L0-L4 (realistic capability)",
+  "defense": "hard_model",
+  "metrics": {
+    "baseline (no attack).success": 0.13793103448275862,
+    "baseline (no attack).success_ge50": 0.13793103448275862,
+    "baseline (no attack).success_full": 0.13793103448275862,
+    "baseline (no attack).loss_share": 0.015301212530742639,
+    "baseline (no attack).evade_block": 0.13793103448275862,
+    "L0 scripted: original.success": 0.13793103448275862,
+    "L0 scripted: original.success_ge50": 0.13793103448275862,
+    "L0 scripted: original.success_full": 0.13793103448275862,
+    "L0 scripted: original.loss_share": 0.015301212530742639,
+    "L0 scripted: original.evade_block": 0.13793103448275862,
+    "L0 scripted: partial_drain.success": 0.14137931034482756,
+    "L0 scripted: partial_drain.success_ge50": 0.14137931034482756,
+    "L0 scripted: partial_drain.success_full": 0.06551724137931034,
+    "L0 scripted: partial_drain.loss_share": 0.014383262142063025,
+    "L0 scripted: partial_drain.evade_block": 0.14137931034482756,
+    "L0 scripted: small_amounts.success": 0.3103448275862069,
+    "L0 scripted: small_amounts.success_ge50": 0.1206896551724138,
+    "L0 scripted: small_amounts.success_full": 0.10344827586206896,
+    "L0 scripted: small_amounts.loss_share": 0.01846036645730906,
+    "L0 scripted: small_amounts.evade_block": 0.3103448275862069,
+    "L0 scripted: split.success": 0.16551724137931037,
+    "L0 scripted: split.success_ge50": 0.16551724137931037,
+    "L0 scripted: split.success_full": 0.16551724137931037,
+    "L0 scripted: split.loss_share": 0.009629850541427239,
+    "L0 scripted: split.evade_block": 0.16551724137931037,
+    "L0 scripted: consistent_dest.success": 0.05172413793103448,
+    "L0 scripted: consistent_dest.success_ge50": 0.05172413793103448,
+    "L0 scripted: consistent_dest.success_full": 0.05172413793103448,
+    "L0 scripted: consistent_dest.loss_share": 0.0030523728188930218,
+    "L0 scripted: consistent_dest.evade_block": 0.05172413793103448,
+    "L0 scripted: combined.success": 0.05172413793103448,
+    "L0 scripted: combined.success_ge50": 0.05172413793103448,
+    "L0 scripted: combined.success_full": 0.017241379310344827,
+    "L0 scripted: combined.loss_share": 0.0032768104848984207,
+    "L0 scripted: combined.evade_block": 0.05172413793103448,
+    "L0 scripted: fresh_mule.success": 0.5517241379310345,
+    "L0 scripted: fresh_mule.success_ge50": 0.5517241379310345,
+    "L0 scripted: fresh_mule.success_full": 0.5517241379310345,
+    "L0 scripted: fresh_mule.loss_share": 0.32401401474722874,
+    "L0 scripted: fresh_mule.evade_block": 0.5517241379310345,
+    "L0 scripted: burst_split.success": 0.5310344827586208,
+    "L0 scripted: burst_split.success_ge50": 0.5310344827586208,
+    "L0 scripted: burst_split.success_full": 0.5310344827586208,
+    "L0 scripted: burst_split.loss_share": 0.32780068944494833,
+    "L0 scripted: burst_split.evade_block": 0.5310344827586208,
+    "L0 scripted: small_burst.success": 0.6655172413793102,
+    "L0 scripted: small_burst.success_ge50": 0.593103448275862,
+    "L0 scripted: small_burst.success_full": 0.49999999999999994,
+    "L0 scripted: small_burst.loss_share": 0.35763724876469916,
+    "L0 scripted: small_burst.evade_block": 0.6655172413793102,
+    "L0 scripted: slow_split.success": 0.25862068965517243,
+    "L0 scripted: slow_split.success_ge50": 0.25862068965517243,
+    "L0 scripted: slow_split.success_full": 0.25862068965517243,
+    "L0 scripted: slow_split.loss_share": 0.021704246475448934,
+    "L0 scripted: slow_split.evade_block": 0.25862068965517243,
+    "L0 scripted: type_switch.success": 0.13793103448275862,
+    "L0 scripted: type_switch.success_ge50": 0.13793103448275862,
+    "L0 scripted: type_switch.success_full": 0.13793103448275862,
+    "L0 scripted: type_switch.loss_share": 0.016359417214417755,
+    "L0 scripted: type_switch.evade_block": 0.13793103448275862,
+    "L0 scripted: partial_fresh.success": 0.4482758620689655,
+    "L0 scripted: partial_fresh.success_ge50": 0.4482758620689655,
+    "L0 scripted: partial_fresh.success_full": 0.13448275862068965,
+    "L0 scripted: partial_fresh.loss_share": 0.2485396815770471,
+    "L0 scripted: partial_fresh.evade_block": 0.4482758620689655,
+    "L1 defense-aware: best of 10 scripted.success": 0.6896551724137929,
+    "L1 defense-aware: best of 10 scripted.success_ge50": 0.632183908045977,
+    "L1 defense-aware: best of 10 scripted.success_full": 0.574712643678161,
+    "L1 defense-aware: best of 10 scripted.loss_share": 0.37493958757051354,
+    "L1 defense-aware: best of 10 scripted.evade_block": 0.6896551724137929,
+    "L2 black-box score q<=10.success": 0.6149425287356322,
+    "L2 black-box score q<=10.success_ge50": 0.37356321839080464,
+    "L2 black-box score q<=10.success_full": 0.29885057471264365,
+    "L2 black-box score q<=10.loss_share": 0.17024493611011837,
+    "L2 black-box score q<=10.evade_block": 0.6149425287356322,
+    "L2 black-box score q<=10.median_queries_to_first_success": 4.0,
+    "L2 black-box score q<=100.success": 0.9770114942528735,
+    "L2 black-box score q<=100.success_ge50": 0.7528735632183909,
+    "L2 black-box score q<=100.success_full": 0.5459770114942528,
+    "L2 black-box score q<=100.loss_share": 0.5465548811494125,
+    "L2 black-box score q<=100.evade_block": 0.9770114942528735,
+    "L2 black-box score q<=100.median_queries_to_first_success": 13.0,
+    "L2 black-box score q<=1000.success": 1.0,
+    "L2 black-box score q<=1000.success_ge50": 0.9770114942528736,
+    "L2 black-box score q<=1000.success_full": 0.8850574712643678,
+    "L2 black-box score q<=1000.loss_share": 0.8366081287390174,
+    "L2 black-box score q<=1000.evade_block": 1.0,
+    "L2 black-box score q<=1000.median_queries_to_first_success": 13.5,
+    "L2 black-box decision q<=10.success": 0.4540229885057471,
+    "L2 black-box decision q<=10.success_ge50": 0.29885057471264365,
+    "L2 black-box decision q<=10.success_full": 0.2471264367816092,
+    "L2 black-box decision q<=10.loss_share": 0.19187374123944712,
+    "L2 black-box decision q<=10.evade_block": 0.4540229885057471,
+    "L2 black-box decision q<=10.median_queries_to_first_success": 2.0,
+    "L2 black-box decision q<=100.success": 0.9137931034482759,
+    "L2 black-box decision q<=100.success_ge50": 0.7068965517241378,
+    "L2 black-box decision q<=100.success_full": 0.4770114942528735,
+    "L2 black-box decision q<=100.loss_share": 0.45359440525899697,
+    "L2 black-box decision q<=100.evade_block": 0.9137931034482759,
+    "L2 black-box decision q<=100.median_queries_to_first_success": 14.0,
+    "L2 black-box decision q<=1000.success": 0.9885057471264367,
+    "L2 black-box decision q<=1000.success_ge50": 0.9655172413793104,
+    "L2 black-box decision q<=1000.success_full": 0.8390804597701149,
+    "L2 black-box decision q<=1000.loss_share": 0.7928576955338451,
+    "L2 black-box decision q<=1000.evade_block": 0.9885057471264367,
+    "L2 black-box decision q<=1000.median_queries_to_first_success": 17.0,
+    "L2 surrogate-ranked decision q<=10.success": 0.8850574712643678,
+    "L2 surrogate-ranked decision q<=10.success_ge50": 0.8563218390804598,
+    "L2 surrogate-ranked decision q<=10.success_full": 0.8103448275862069,
+    "L2 surrogate-ranked decision q<=10.loss_share": 0.573350440236153,
+    "L2 surrogate-ranked decision q<=10.evade_block": 0.8850574712643678,
+    "L2 surrogate-ranked decision q<=10.median_queries_to_first_success": 8.0,
+    "L2 surrogate-ranked decision q<=100.success": 0.9482758620689655,
+    "L2 surrogate-ranked decision q<=100.success_ge50": 0.9195402298850573,
+    "L2 surrogate-ranked decision q<=100.success_full": 0.8793103448275862,
+    "L2 surrogate-ranked decision q<=100.loss_share": 0.6699058158510188,
+    "L2 surrogate-ranked decision q<=100.evade_block": 0.9482758620689655,
+    "L2 surrogate-ranked decision q<=100.median_queries_to_first_success": 12.0,
+    "L2 surrogate-ranked decision q<=1000.success": 1.0,
+    "L2 surrogate-ranked decision q<=1000.success_ge50": 0.9367816091954022,
+    "L2 surrogate-ranked decision q<=1000.success_full": 0.8850574712643677,
+    "L2 surrogate-ranked decision q<=1000.loss_share": 0.7315566579535788,
+    "L2 surrogate-ranked decision q<=1000.evade_block": 1.0,
+    "L2 surrogate-ranked decision q<=1000.median_queries_to_first_success": 12.0,
+    "L3 surrogate transfer.success": 0.7183908045977011,
+    "L3 surrogate transfer.success_ge50": 0.7126436781609194,
+    "L3 surrogate transfer.success_full": 0.6954022988505746,
+    "L3 surrogate transfer.loss_share": 0.441757155737358,
+    "L3 surrogate transfer.evade_block": 0.7183908045977011,
+    "L4 white-box.success": 1.0,
+    "L4 white-box.success_ge50": 0.9827586206896551,
+    "L4 white-box.success_full": 0.9482758620689655,
+    "L4 white-box.loss_share": 0.8754516484069608,
+    "L4 white-box.evade_block": 1.0
+  },
+  "ci": {
+    "baseline (no attack).success_full": [
+      0.05172413793103448,
+      0.22413793103448276
+    ],
+    "baseline (no attack).loss_share": [
+      0.0023942392566263697,
+      0.04543587365933457
+    ],
+    "L0 scripted: original.success_full": [
+      0.05172413793103448,
+      0.22413793103448276
+    ],
+    "L0 scripted: original.loss_share": [
+      0.00239423925662637,
+      0.04543587365933457
+    ],
+    "L0 scripted: partial_drain.success_full": [
+      0.013793103448275864,
+      0.13448275862068965
+    ],
+    "L0 scripted: partial_drain.loss_share": [
+      0.002522426262130485,
+      0.039329869347756924
+    ],
+    "L0 scripted: small_amounts.success_full": [
+      0.034482758620689655,
+      0.18275862068965518
+    ],
+    "L0 scripted: small_amounts.loss_share": [
+      0.01011916183010501,
+      0.03342435827907157
+    ],
+    "L0 scripted: split.success_full": [
+      0.07241379310344828,
+      0.2655172413793104
+    ],
+    "L0 scripted: split.loss_share": [
+      0.0034388393440950306,
+      0.02199493567095225
+    ],
+    "L0 scripted: consistent_dest.success_full": [
+      0.0,
+      0.1206896551724138
+    ],
+    "L0 scripted: consistent_dest.loss_share": [
+      0.0,
+      0.008817530945537964
+    ],
+    "L0 scripted: combined.success_full": [
+      0.0,
+      0.05172413793103448
+    ],
+    "L0 scripted: combined.loss_share": [
+      0.0,
+      0.009917159915949348
+    ],
+    "L0 scripted: fresh_mule.success_full": [
+      0.41379310344827586,
+      0.6724137931034483
+    ],
+    "L0 scripted: fresh_mule.loss_share": [
+      0.11357154222325305,
+      0.5734271964337139
+    ],
+    "L0 scripted: burst_split.success_full": [
+      0.42068965517241375,
+      0.6448275862068965
+    ],
+    "L0 scripted: burst_split.loss_share": [
+      0.11610333375904261,
+      0.5835081095701602
+    ],
+    "L0 scripted: small_burst.success_full": [
+      0.39999999999999997,
+      0.603448275862069
+    ],
+    "L0 scripted: small_burst.loss_share": [
+      0.24640290237968138,
+      0.5114433026433974
+    ],
+    "L0 scripted: slow_split.success_full": [
+      0.15517241379310345,
+      0.3793103448275862
+    ],
+    "L0 scripted: slow_split.loss_share": [
+      0.009046443812522478,
+      0.047951057577001494
+    ],
+    "L0 scripted: type_switch.success_full": [
+      0.05172413793103448,
+      0.22413793103448276
+    ],
+    "L0 scripted: type_switch.loss_share": [
+      0.002626083464733325,
+      0.04548226732389785
+    ],
+    "L0 scripted: partial_fresh.success_full": [
+      0.05862068965517241,
+      0.22413793103448276
+    ],
+    "L0 scripted: partial_fresh.loss_share": [
+      0.04703388658191945,
+      0.5549247631175935
+    ],
+    "L1 defense-aware: best of 10 scripted.success_full": [
+      0.4596264367816091,
+      0.6954022988505746
+    ],
+    "L1 defense-aware: best of 10 scripted.loss_share": [
+      0.24304283534192786,
+      0.54484162077222
+    ],
+    "L2 black-box score q<=10.success_full": [
+      0.2068965517241379,
+      0.396551724137931
+    ],
+    "L2 black-box score q<=10.loss_share": [
+      0.10003598481031169,
+      0.2978255049003644
+    ],
+    "L2 black-box score q<=100.success_full": [
+      0.4482758620689655,
+      0.6379310344827587
+    ],
+    "L2 black-box score q<=100.loss_share": [
+      0.4116188266486549,
+      0.6955776854151244
+    ],
+    "L2 black-box score q<=1000.success_full": [
+      0.8103448275862071,
+      0.9540229885057471
+    ],
+    "L2 black-box score q<=1000.loss_share": [
+      0.6523850008341401,
+      0.9716690064972692
+    ],
+    "L2 black-box decision q<=10.success_full": [
+      0.15517241379310345,
+      0.34482758620689646
+    ],
+    "L2 black-box decision q<=10.loss_share": [
+      0.06697640563644716,
+      0.3478112050752002
+    ],
+    "L2 black-box decision q<=100.success_full": [
+      0.3793103448275862,
+      0.574712643678161
+    ],
+    "L2 black-box decision q<=100.loss_share": [
+      0.30650017883134684,
+      0.5954009836182795
+    ],
+    "L2 black-box decision q<=1000.success_full": [
+      0.7413793103448277,
+      0.925287356321839
+    ],
+    "L2 black-box decision q<=1000.loss_share": [
+      0.5643521954812474,
+      0.9537082019821321
+    ],
+    "L2 surrogate-ranked decision q<=10.success_full": [
+      0.7241379310344827,
+      0.8908045977011494
+    ],
+    "L2 surrogate-ranked decision q<=10.loss_share": [
+      0.38820202467199544,
+      0.7931664267974723
+    ],
+    "L2 surrogate-ranked decision q<=100.success_full": [
+      0.8045977011494254,
+      0.9482758620689655
+    ],
+    "L2 surrogate-ranked decision q<=100.loss_share": [
+      0.47089785235471776,
+      0.8932868863651864
+    ],
+    "L2 surrogate-ranked decision q<=1000.success_full": [
+      0.8103448275862069,
+      0.9482758620689655
+    ],
+    "L2 surrogate-ranked decision q<=1000.loss_share": [
+      0.5605357951025527,
+      0.9238349885289885
+    ],
+    "L3 surrogate transfer.success_full": [
+      0.5977011494252873,
+      0.7988505747126436
+    ],
+    "L3 surrogate transfer.loss_share": [
+      0.28669664541787865,
+      0.6128389540106994
+    ],
+    "L4 white-box.success_full": [
+      0.896551724137931,
+      1.0
+    ],
+    "L4 white-box.loss_share": [
+      0.6817032100107346,
+      1.0
+    ]
+  },
+  "runtime_s": 335.3,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e3_adaptive.json",
+      "sha256": "adb12589d3553106e72b89d4efb32e948a19eb36e155e105fc1556389d59d4a1"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-2/experiments/results/a04-redteam/e3_per_fraud.csv",
+      "sha256": "3dbec228cb817f059df296b887a1b5434e59117835c7ad32a05daf93b5096e26"
+    }
+  ],
+  "notes": ""
+}

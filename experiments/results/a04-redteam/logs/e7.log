@@ -1,0 +1,15 @@
+realistic     model             full 0.810 loss 0.942
+realistic     deployed          full 0.414 loss 0.567
+realistic     hard_deployed_cb  full 0.259 loss 0.225
+unrestricted  model             full 0.828 loss 0.961
+unrestricted  deployed          full 0.483 loss 0.599
+unrestricted  hard_deployed_cb  full 0.534 loss 0.540
+extended      model             full 1.000 loss 1.000
+extended      deployed          full 0.931 loss 0.630
+extended      hard_deployed_cb  full 0.879 loss 0.553
+hardened band lower edge 0.0909: baseline allowed 0.138 white-box full 0.897 loss 0.689
+hardened band lower edge 0.0682: baseline allowed 0.138 white-box full 0.897 loss 0.689
+hardened band lower edge 0.0455: baseline allowed 0.138 white-box full 0.897 loss 0.678
+hardened band lower edge 0.0227: baseline allowed 0.138 white-box full 0.897 loss 0.677
+hardened band lower edge 0.0091: baseline allowed 0.052 white-box full 0.414 loss 0.382
+wrote e7_tiers.json in 142s
