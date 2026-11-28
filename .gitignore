@@ -49,3 +49,8 @@ benchmarks/frozen_splits_smoke.json
 
 # red-team smoke runs (the full run is committed)
 redteam/results/smoke/
+
+# defense framework: run logs and smoke-test output are not results
+defenses/logs/
+defenses/results/defense-smoke/
+defenses/frozen/defense-smoke/

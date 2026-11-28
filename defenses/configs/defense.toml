@@ -1,0 +1,81 @@
+# Unified defense experiment: `uv run fraud-defense run defenses/configs/defense.toml`, then
+# `uv run fraud-defense report defense-v1`. Every field is recorded verbatim in defenses/results/<name>/manifest.json.
+# Sizes are chosen for a shared laptop (one thread per process, one process per dataset); see docs/defense_comparison.md.
+name = "defense-v1"
+seeds = [0, 1, 2]            # screening: stages 1 and 2, and the process-layer experiments
+confirm_seeds = [3, 4]       # confirmation: stage 3, systems selected from screening seeds only
+bootstrap = 1000
+threads = 1
+budget = 0.01                # all deferral sources together may defer 1% of validation traffic
+
+[cost]
+fraud = 10.0                 # a fraud that goes through, scaled by the share of its value moved
+false_block = 1.0            # a declined legitimate transaction
+
+[review]                     # human analysts (H)
+fraud_catch = 0.9
+legit_clear = 0.98
+cost = 0.3
+friction = 0.2
+
+[stepup]                     # automated step-up challenge for deferred transactions without human review
+fraud_stop = 0.5
+legit_pass = 0.95
+cost = 0.02
+friction = 0.1
+
+[budgets]                    # attacker effort budgets (a fresh mule costs 0.3, an extra piece 0.1)
+small = 0.2
+realistic = 0.5
+
+[probes]                     # plans an attacker may try on the live system before committing
+limited_budget = 1
+realistic = 5
+adaptive = 20
+
+[attacker]
+pool_fraction = 0.25         # share of the training window held out as the attacker's own data
+max_frauds = 400             # test frauds attacked per seed
+redteam_frauds = 300         # training frauds the defender's red team attacks for adversarial training
+
+[ensemble]
+members = 5
+subsample = 0.5
+max_iter = 80
+
+[ood]
+n_estimators = 100
+
+[shift]
+amount_factor = 1.5
+prevalence_factor = 3.0
+
+[process]
+enabled = true
+
+[model]                      # the benchmark's model, unchanged
+learning_rate = 0.1
+max_leaf_nodes = 31
+max_iter = 200
+min_samples_leaf = 20
+l2_regularization = 0.0
+class_weight = "balanced"
+early_stopping = true
+
+[datasets.synthetic_paysim]  # synthetic; fraud enriched from 0.13% to 0.8% for statistical power (stated)
+params = { rows = 120000, fraud_rate = 0.008 }
+fresh_per_seed = true        # a new generator draw per seed
+
+[datasets.handbook_sim]      # synthetic; one fifth of the handbook's population, compromise rate scaled to match
+params = { n_customers = 1000, n_terminals = 2000, n_days = 120, compromise_scale = 0.2 }
+fresh_per_seed = true
+gap_days = 7
+legit_train_fraction = 0.5   # negative downsampling of training rows only
+
+[datasets.ulb_creditcard]    # real, PCA-anonymised; the same data every seed
+legit_train_fraction = 0.3
+
+[datasets.baf_base]          # synthetic-from-real; a disjoint block of applications per seed
+block_rows = 120000
+time_boundaries_months = [4, 5, 6]
+legit_train_fraction = 0.5

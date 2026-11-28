@@ -1,0 +1,456 @@
+"""The unified defense experiment runner: `fraud-defense run defenses/configs/defense.toml`.
+
+For every dataset and seed:
+1. Load the data (synthetic datasets: a fresh generator draw per seed; BAF: a disjoint block of applications per
+   seed; ULB: the same data, so its seeds vary only model, attacker and review randomness).
+2. Temporal split (train / val / cal / test; frozen test hashes in defenses/frozen/<run>/<dataset>.json). A
+   stratified share of the training window becomes the attacker's pool; the defender never trains on it.
+3. Fit, for the defender and for the attacker's surrogate, the four model variants (adversarial training on/off x
+   robust features on/off), each with its ensemble members and its OOD detector.
+4. Build the attack grid: every plan of the dataset's surface applied to a subsample of test frauds, features
+   recomputed against the real history.
+5. For every cell (set of defenses) of the design: fit the decision layer on validation and calibration data for both
+   systems, decide every test transaction and every grid transaction, let each threat pick its plan per fraud from the
+   surrogate's view, and record the outcome on the true system. Also decide the test window under an amount shift.
+6. Run the process-layer experiments (screening seeds).
+7. Save per-row outcomes (`seedN.npz`) and everything else (`seedN.json`).
+
+Screening seeds run first; the confirmation systems are then selected from screening results only and evaluated,
+together with the pre-specified ones, on the confirmation seeds. A seed whose results already exist under the same
+configuration hash is reused, so an interrupted run resumes.
+"""
+
+import copy
+import hashlib
+import json
+import platform
+import time
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import sklearn
+from scipy.stats import spearmanr
+from sklearn.isotonic import IsotonicRegression
+from sklearn.metrics import average_precision_score
+from threadpoolctl import threadpool_limits
+
+from fraud_detection import config
+from fraud_detection.benchmark import loaders, schema, splits
+from fraud_detection.benchmark import registry as dreg
+from fraud_detection.benchmark.runner import git_state, split_spec
+from fraud_detection.defenses import attacks, design, featurize, surfaces, system
+from fraud_detection.evaluate import tune_threshold
+
+RESULTS_DIR = config.ROOT / "defenses" / "results"
+FROZEN_DIR = config.ROOT / "defenses" / "frozen"  # one file per run name and dataset: no clashes, no write races
+MIN_FRAUDS = {"defender": 30, "val": 10, "cal": 10, "test": 30, "atk_train": 20, "atk_val": 5, "atk_cal": 5}
+SHIFT_COLUMNS = {
+    "synthetic_paysim": ("amount", "raw__oldbalanceOrg", "raw__newbalanceOrig", "raw__oldbalanceDest",
+                         "raw__newbalanceDest"),
+    "paysim": ("amount", "raw__oldbalanceOrg", "raw__newbalanceOrig", "raw__oldbalanceDest", "raw__newbalanceDest"),
+    "handbook_sim": ("amount",), "ulb_creditcard": ("amount",),
+    "baf_base": ("raw__proposed_credit_limit", "raw__intended_balcon_amount"),
+}
+DEFAULTS = {
+    "seeds": [0, 1, 2], "confirm_seeds": [3, 4], "bootstrap": 1000, "budget": 0.01,
+    "cost": {"fraud": 10.0, "false_block": 1.0},
+    "review": {"fraud_catch": 0.9, "legit_clear": 0.98, "cost": 0.3, "friction": 0.2},
+    "stepup": {"fraud_stop": 0.5, "legit_pass": 0.95, "cost": 0.02, "friction": 0.1},
+    "budgets": {"small": 0.2, "realistic": 0.5},
+    "probes": {"limited_budget": 1, "realistic": 5, "adaptive": 20},
+    "attacker": {"pool_fraction": 0.25, "max_frauds": 400, "redteam_frauds": 400},
+    "ensemble": {"members": 5, "subsample": 0.5, "max_iter": 100},
+    "ood": {"n_estimators": 100},
+    "shift": {"amount_factor": 1.5, "prevalence_factor": 3.0},
+    "process": {"enabled": True},
+    "threads": 1,  # BLAS/OpenMP threads per process; one is fastest on a loaded machine (measured)
+    "model": {"learning_rate": 0.1, "max_leaf_nodes": 31, "max_iter": 200, "min_samples_leaf": 20,
+              "l2_regularization": 0.0, "class_weight": "balanced", "early_stopping": True},
+}
+
+
+def _merge(base: dict, over: dict) -> dict:
+    out = copy.deepcopy(base)
+    for k, v in over.items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def load_config(path) -> dict:
+    with open(path, "rb") as f:
+        raw = tomllib.load(f)
+    cfg = _merge(DEFAULTS, raw)
+    cfg["_raw"] = raw
+    cfg["_hash"] = hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()[:16]
+    return cfg
+
+
+# ------------------------------------------------------------------------------------------------ data
+def load_dataset(key: str, dcfg: dict, seed: int) -> pd.DataFrame:
+    params = dict(dcfg.get("params", {}))
+    if dcfg.get("fresh_per_seed"):
+        params["seed"] = int(dcfg.get("seed_offset", 1000)) + seed
+    df = loaders.load(key, **params)
+    if dcfg.get("block_rows"):
+        b = int(dcfg["block_rows"])
+        if (seed + 1) * b > len(df):
+            raise ValueError(f"{key}: no disjoint block {seed} of {b} rows in {len(df)}")
+        perm = np.random.default_rng(int(dcfg.get("block_seed", 0))).permutation(len(df))
+        df = df.iloc[np.sort(perm[seed * b:(seed + 1) * b])].reset_index(drop=True)
+    return df.reset_index(drop=True)
+
+
+def attacker_split(train: np.ndarray, y: np.ndarray, t: np.ndarray, frac: float, seed: int):
+    """Stratified attacker pool from the training window, and the pool's own train / val / cal (70/15/15,
+    stratified: frauds are too few, and too unevenly spread in time, for a temporal split of a quarter of the
+    training window)."""
+    rng = np.random.default_rng(seed + 31)
+    pick = np.zeros(len(train), bool)
+    part = np.zeros(len(train), np.int8)
+    for cls in (0, 1):
+        idx = np.flatnonzero(y[train] == cls)
+        chosen = rng.choice(idx, int(round(frac * len(idx))), replace=False)
+        pick[chosen] = True
+        a, b = int(round(0.7 * len(chosen))), int(round(0.85 * len(chosen)))
+        part[chosen[a:b]], part[chosen[b:]] = 1, 2
+    pool, defender = train[pick], train[~pick]
+    parts = [np.sort(train[pick & (part == k)]) for k in (0, 1, 2)]
+    return defender, pool, parts[0], parts[1], parts[2]
+
+
+def shift_frame(key: str, df: pd.DataFrame, mask: np.ndarray, factor: float) -> pd.DataFrame:
+    out = df.copy()
+    for c in SHIFT_COLUMNS[key]:
+        out.loc[mask, c] = out.loc[mask, c].to_numpy(float) * factor
+    return out
+
+
+@dataclass
+class Context:
+    key: str
+    seed: int
+    phase: str
+    cfg: dict
+    dcfg: dict
+    df: pd.DataFrame
+    y: np.ndarray
+    t: np.ndarray
+    idx: dict
+    feat: featurize.Featurizer
+    X: pd.DataFrame
+    cols: dict
+    ood_cols: dict
+    surfaces: dict
+    seg: dict
+    meta: dict = field(default_factory=dict)
+
+    def rows(self, which) -> pd.DataFrame:
+        return self.df.iloc[which]
+
+
+def prepare(key: str, dcfg: dict, cfg: dict, seed: int, phase: str, refreeze: bool = False,
+            frozen_path: Path | None = None) -> Context | dict:
+    spec = dreg.get(key)
+    df = load_dataset(key, dcfg, seed)
+    schema.validate_or_raise(df, key)
+    sspec = split_spec("temporal", dcfg)
+    parts = splits.make_split(df, sspec)
+    splits.assert_disjoint(parts)
+    y, t = df["label"].to_numpy(), df["event_time"].to_numpy(float)
+    defender, pool, a_tr, a_val, a_cal = attacker_split(parts["train"], y, t, cfg["attacker"]["pool_fraction"], seed)
+    keep = float(dcfg.get("legit_train_fraction", 1.0))  # negative downsampling of training rows only
+    if keep < 1.0:
+        rng = np.random.default_rng(seed + 41)
+        defender = np.sort(defender[(y[defender] == 1) | (rng.random(len(defender)) < keep)])
+        a_tr = np.sort(a_tr[(y[a_tr] == 1) | (rng.random(len(a_tr)) < keep)])
+    idx = {"def": {"train": defender, "val": parts["val"], "cal": parts["cal"]},
+           "atk": {"train": a_tr, "val": a_val, "cal": a_cal}, "pool": pool, "test": parts["test"]}
+    frauds = {"defender": defender, "val": parts["val"], "cal": parts["cal"], "test": parts["test"],
+              "atk_train": a_tr, "atk_val": a_val, "atk_cal": a_cal}
+    counts = {k: int(y[v].sum()) for k, v in frauds.items()}
+    meta = {"dataset": key, "seed": seed, "phase": phase, "rows": len(df), "fraud_rate": float(y.mean()),
+            "frauds": counts, "sizes": {k: int(len(v)) for k, v in frauds.items()}, "split": sspec.to_dict()}
+    short = [k for k, need in MIN_FRAUDS.items() if counts[k] < need]
+    if short:
+        return {**meta, "skipped": f"too few frauds in {short}"}
+    desc = splits.describe(df, parts)
+    frozen = splits.check_frozen(f"{key}@seed{seed}", schema.content_fingerprint(df), sspec, desc, refreeze=refreeze,
+                                 path=frozen_path or FROZEN_DIR / cfg["name"] / f"{key}.json")
+    meta["frozen"] = frozen["status"]
+    feat = featurize.make(spec, df)
+    X = feat.transform_full(df)
+    native = list(feat.columns)
+    robust = surfaces.robust_columns(surfaces.SURFACES[key], native, feat.extras)
+    cols = {0: native, 1: robust}
+    skip = set(feat.time_like) | set(feat.cumulative)
+    ood_cols = {r: [c for c in cols[r] if c not in skip] for r in cols}
+    surf = {"def": surfaces.surface_for(key, df.iloc[defender], salt=2 * seed + 1),
+            "atk": surfaces.surface_for(key, df.iloc[pool], salt=2 * seed + 2)}
+    seg = {s: system.segmenter(key, df.iloc[idx[s]["train"]]) for s in ("def", "atk")}
+    meta["columns"] = {"native": native, "robust": robust, "ood": ood_cols}
+    return Context(key, seed, phase, cfg, dcfg, df, y, t, idx, feat, X, cols, ood_cols, surf, seg, meta)
+
+
+# ------------------------------------------------------------------------------------------------ models
+def red_team(ctx: Context, s: str, models: system.Models, threshold: float, fraud_rows: np.ndarray):
+    """Adversarial examples: per training fraud, the best realistic plan within the realistic budget against the
+    system's own model (white-box on itself); only plans that move value under the block threshold are kept."""
+    grid = attacks.build_grid(ctx.surfaces[s], ctx.rows(fraud_rows), realistic_only=True)
+    Xg = ctx.feat.transform_full(grid.rows)
+    p = models.base.predict_proba(Xg[models.cols])[:, 1]
+    out = attacks.outcomes(grid, p >= threshold, np.zeros(len(p), bool), 0.0)
+    u = attacks.utility(grid, out["stolen"])
+    u[grid.effort > ctx.cfg["budgets"]["realistic"] + 1e-9] = -np.inf
+    choice = np.argmax(u, axis=0)
+    f = np.arange(grid.n)
+    keep = (choice != 0) & (out["stolen"][choice, f] > 0)
+    rows = [grid.start[choice[i]] + j * grid.n + i for i in np.flatnonzero(keep) for j in range(grid.k[choice[i]])]
+    clean_missed = int((out["stolen"][0] > 0).sum())
+    return Xg.iloc[rows], {"frauds": int(grid.n), "missed_clean": clean_missed, "evasions": int(keep.sum()),
+                           "examples": len(rows)}
+
+
+def fit_system(ctx: Context, s: str) -> tuple[dict, dict]:
+    cfg = ctx.cfg
+    tr, va = ctx.idx[s]["train"], ctx.idx[s]["val"]
+    seed_s = ctx.seed if s == "def" else ctx.seed + 7919  # the attacker's seeds are its own
+    rng = np.random.default_rng(seed_s + 5)
+    train_frauds = tr[ctx.y[tr] == 1]
+    red = np.sort(rng.choice(train_frauds, min(len(train_frauds), cfg["attacker"]["redteam_frauds"]), replace=False))
+    models, info = {}, {}
+    for R in (0, 1):
+        t0 = time.perf_counter()
+        ood = system.OOD(ctx.X.iloc[tr], ctx.ood_cols[R], seed_s, cfg["ood"]["n_estimators"])
+        t_ood = time.perf_counter() - t0
+        m0 = system.fit_models(ctx.X.iloc[tr], ctx.y[tr], ctx.cols[R], cfg, seed_s, ood)
+        thr = tune_threshold(ctx.y[va], m0.base.predict_proba(ctx.X.iloc[va][ctx.cols[R]])[:, 1],
+                             cfg["cost"]["fraud"], cfg["cost"]["false_block"])[0]
+        t0 = time.perf_counter()
+        X_adv, rinfo = red_team(ctx, s, m0, thr, red)
+        t_red = time.perf_counter() - t0
+        m1 = system.fit_models(ctx.X.iloc[tr], ctx.y[tr], ctx.cols[R], cfg, seed_s, ood, X_adv)
+        models[(0, R)], models[(1, R)] = m0, m1
+        info[f"R{R}"] = {"ood_seconds": t_ood, "redteam_seconds": t_red, "redteam": rinfo,
+                         "fit_seconds": {"A0": m0.fit_seconds, "A1": m1.fit_seconds}}
+    return models, info
+
+
+def _sig(ctx: Context, s: str, models: system.Models, X: pd.DataFrame, rows: pd.DataFrame, y=None) -> dict:
+    out = system.signals(models, X, ctx.seg[s](rows))
+    if y is not None:
+        out["y"] = np.asarray(y)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ one seed
+def evaluate_seed(ctx: Context, cells: list[frozenset], log=print) -> tuple[dict, dict]:
+    cfg, y = ctx.cfg, ctx.y
+    t_start = time.perf_counter()
+    fitted, fit_info = {}, {}
+    for s in ("def", "atk"):
+        fitted[s], fit_info[s] = fit_system(ctx, s)
+    log(f"  {ctx.key} seed {ctx.seed}: models fitted ({time.perf_counter() - t_start:.0f}s)")
+
+    test = ctx.idx["test"]
+    test_l, test_f = test[y[test] == 0], test[y[test] == 1]
+    rng = np.random.default_rng(ctx.seed + 101)
+    att = np.sort(rng.choice(test_f, min(len(test_f), cfg["attacker"]["max_frauds"]), replace=False))
+    grid = attacks.build_grid(ctx.surfaces["atk"], ctx.rows(att))
+    t0 = time.perf_counter()
+    Xg = ctx.feat.transform_full(grid.rows)
+    t_feat_grid = time.perf_counter() - t0
+
+    shift_mask = ctx.t >= ctx.t[test].min()
+    df_s = shift_frame(ctx.key, ctx.df, shift_mask, cfg["shift"]["amount_factor"])
+    feat_s = featurize.make(ctx.feat.spec, df_s)
+    X_sl, X_sf = feat_s.transform_full(df_s.iloc[test_l]), feat_s.transform_full(df_s.iloc[att])
+
+    S = {"def": {}, "atk": {}}
+    for s in ("def", "atk"):
+        ii = ctx.idx[s]
+        for v, m in fitted[s].items():
+            S[s][v] = {"val": _sig(ctx, s, m, ctx.X.iloc[ii["val"]], ctx.rows(ii["val"]), y[ii["val"]]),
+                       "cal": _sig(ctx, s, m, ctx.X.iloc[ii["cal"]], ctx.rows(ii["cal"]), y[ii["cal"]]),
+                       "grid": _sig(ctx, s, m, Xg, grid.rows)}
+    for v, m in fitted["def"].items():
+        S["def"][v]["legit"] = _sig(ctx, "def", m, ctx.X.iloc[test_l], ctx.rows(test_l))
+        S["def"][v]["shift_legit"] = _sig(ctx, "def", m, X_sl, df_s.iloc[test_l])
+        S["def"][v]["shift_fraud"] = _sig(ctx, "def", m, X_sf, df_s.iloc[att])
+    log(f"  {ctx.key} seed {ctx.seed}: signals for {len(grid.rows)} grid rows ({time.perf_counter() - t_start:.0f}s)")
+
+    model_info = model_diagnostics(ctx, fitted, test)
+    scripted = np.array(sorted(grid.scripted.values()))
+    draw = np.random.default_rng(ctx.seed + 202).choice(scripted, size=grid.n)
+    n_c, n_l, n_f = len(cells), len(test_l), grid.n
+    arrays = {"cells": np.array([system.code(c) for c in cells]),
+              "legit_action": np.zeros((n_c, n_l), np.int8), "shift.legit_action": np.zeros((n_c, n_l), np.int8),
+              "legit_time": ctx.t[test_l].astype(np.float64), "fraud_time": ctx.t[att].astype(np.float64)}
+    for th in attacks.THREATS:
+        for m in ("stolen", "catch", "deferred", "blocked", "predicted"):
+            arrays[f"{th}.{m}"] = np.zeros((n_c, n_f), np.float32)
+        arrays[f"{th}.plan"] = np.zeros((n_c, n_f), np.int16)
+    for m in ("stolen", "catch", "deferred", "blocked"):
+        arrays[f"shift.{m}"] = np.zeros((n_c, n_f), np.float32)
+    policies, decide_ms = {}, []
+    for ci, cell in enumerate(cells):
+        v = (int("A" in cell), int("R" in cell))
+        sd, sa = S["def"][v], S["atk"][v]
+        pol_d = system.fit_policy(cell, sd["val"], sd["cal"], cfg)
+        pol_a = system.fit_policy(cell, sa["val"], sa["cal"], cfg)
+        res = system.resolution(cell, cfg)
+        t0 = time.perf_counter()
+        arrays["legit_action"][ci] = pol_d.actions(sd["legit"])
+        decide_ms.append((time.perf_counter() - t0) * 1e6 / max(n_l, 1))
+        arrays["shift.legit_action"][ci] = pol_d.actions(sd["shift_legit"])
+        bs, ds = pol_d.decide(sd["shift_fraud"])
+        passp = np.where(bs, 0.0, np.where(ds, 1 - res.stop, 1.0))
+        arrays["shift.stolen"][ci], arrays["shift.catch"][ci] = passp, 1 - passp
+        arrays["shift.deferred"][ci], arrays["shift.blocked"][ci] = ds, bs
+        out_t = attacks.outcomes(grid, *pol_d.decide(sd["grid"]), res.stop)
+        out_s = attacks.outcomes(grid, *pol_a.decide(sa["grid"]), res.stop)
+        u_t, u_s = attacks.utility(grid, out_t["stolen"]), attacks.utility(grid, out_s["stolen"])
+        for th, ch in attacks.choose_all(grid, u_s, u_t, cfg["budgets"], cfg["probes"], draw).items():
+            r = attacks.realised(out_t, ch)
+            for m in ("stolen", "catch", "deferred", "blocked"):
+                arrays[f"{th}.{m}"][ci] = r[m]
+            arrays[f"{th}.predicted"][ci] = attacks.realised(out_s, ch)["stolen"]
+            arrays[f"{th}.plan"][ci] = ch
+        policies[system.code(cell)] = {"def": pol_d.summary(), "atk": pol_a.summary()}
+    log(f"  {ctx.key} seed {ctx.seed}: {n_c} cells x {len(attacks.THREATS)} threats "
+        f"({time.perf_counter() - t_start:.0f}s)")
+
+    lat = {f"A0R{R}": system.latency_ms_per_1000(fitted["def"][(0, R)], ctx.X.iloc[test[:5000]]) for R in (0, 1)}
+    t0 = time.perf_counter()
+    ctx.feat.transform_full(ctx.rows(test[:2000]))
+    lat["features"] = (time.perf_counter() - t0) * 1000 * 1000 / min(len(test), 2000)
+    lat["decision_per_cell_ms_per_1000"] = float(np.median(decide_ms))
+    meta = {**ctx.meta, "n_legit": int(n_l), "n_fraud_total": int(len(test_f)), "n_fraud_sub": int(n_f),
+            "grid": {"plans": grid.plans, "effort": grid.effort.tolist(), "realistic": grid.realistic.tolist(),
+                     "pieces": grid.k.tolist(), "scripted": grid.scripted, "rows": int(len(grid.rows)),
+                     "feature_seconds": t_feat_grid},
+            "models": model_info, "fit": fit_info, "latency_ms_per_1000": lat, "policies": policies,
+            "seconds": time.perf_counter() - t_start}
+    # reused by the process experiments
+    ctx._fitted, ctx._signals, ctx._grid, ctx._Xg = fitted, S, grid, Xg
+    ctx._X_shift_legit, ctx._X_shift_fraud = X_sl, X_sf
+    bi = [system.code(c) for c in cells].index("-")
+    ctx._poison_plan = int(arrays["defense_aware.plan"][bi][0])
+    ch = arrays["realistic.plan"][bi].astype(np.int64)
+    ctx._campaign_rows = np.array([grid.start[ch[i]] + j * grid.n + i for i in range(grid.n)
+                                   for j in range(grid.k[ch[i]])])
+    return arrays, meta
+
+
+def model_diagnostics(ctx: Context, fitted: dict, test: np.ndarray) -> dict:
+    """Clean test quality of every variant, and how closely the attacker's surrogate tracks the defender's model."""
+    y = ctx.y[test]
+    out = {}
+    for v in fitted["def"]:
+        md, ma = fitted["def"][v], fitted["atk"][v]
+        Xt = ctx.X.iloc[test]
+        pd_, pa = md.base.predict_proba(Xt[md.cols])[:, 1], ma.base.predict_proba(Xt[ma.cols])[:, 1]
+        cal = ctx.idx["def"]["cal"]
+        iso = IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1).fit(
+            md.base.predict_proba(ctx.X.iloc[cal][md.cols])[:, 1], ctx.y[cal])
+        out[f"A{v[0]}R{v[1]}"] = {
+            "pr_auc": float(average_precision_score(y, pd_)), "surrogate_pr_auc": float(average_precision_score(y, pa)),
+            "surrogate_spearman": float(spearmanr(pd_, pa).statistic),
+            "brier_raw": float(np.mean((pd_ - y) ** 2)), "brier_cal": float(np.mean((iso.predict(pd_) - y) ** 2)),
+            "n_adversarial": md.n_adversarial, "n_members": len(md.members)}
+    return out
+
+
+def _save(path: Path, arrays: dict, meta: dict):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path.with_suffix(".npz"), **arrays)
+    path.with_suffix(".json").write_text(json.dumps(meta, indent=1, default=_json_default))
+
+
+def _json_default(o):
+    if isinstance(o, np.integer | np.bool_):
+        return o.item()
+    if isinstance(o, np.floating):
+        return None if not np.isfinite(o) else float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, frozenset | set | tuple):
+        return sorted(o) if isinstance(o, frozenset | set) else list(o)
+    raise TypeError(type(o))
+
+
+def run_seed(key: str, cfg: dict, seed: int, phase: str, cells: list[frozenset], run_dir: Path,
+             refreeze: bool = False, force: bool = False, frozen_path: Path | None = None, log=print) -> dict:
+    path = run_dir / key / f"seed{seed}"
+    if path.with_suffix(".json").exists() and not force:
+        old = json.loads(path.with_suffix(".json").read_text())
+        have = set(old.get("cells", []))
+        if old.get("config_hash") == cfg["_hash"] and (old.get("skipped") or have >= {system.code(c) for c in cells}):
+            log(f"  {key} seed {seed}: reusing saved results")
+            return old
+    dcfg = cfg["datasets"][key]
+    try:
+        ctx = prepare(key, dcfg, cfg, seed, phase, refreeze, frozen_path)
+    except loaders.DatasetUnavailable as e:
+        meta = {"dataset": key, "seed": seed, "phase": phase, "skipped": f"unavailable: {e}"}
+        _save(path, {"cells": np.array([])}, {**meta, "config_hash": cfg["_hash"]})
+        return meta
+    if isinstance(ctx, dict):
+        log(f"  {key} seed {seed}: skipped ({ctx['skipped']})")
+        _save(path, {"cells": np.array([])}, {**ctx, "config_hash": cfg["_hash"]})
+        return ctx
+    arrays, meta = evaluate_seed(ctx, cells, log)
+    if phase == "screen" and cfg["process"]["enabled"]:
+        from fraud_detection.defenses import process
+
+        t0 = time.perf_counter()
+        meta["process"] = process.run_all(ctx, log)
+        log(f"  {key} seed {seed}: process experiments ({time.perf_counter() - t0:.0f}s)")
+    meta["config_hash"] = cfg["_hash"]
+    meta["cells"] = [system.code(c) for c in cells]
+    _save(path, arrays, meta)
+    return meta
+
+
+# ------------------------------------------------------------------------------------------------ the run
+def run(config_path, only: list[str] | None = None, refreeze: bool = False, force: bool = False,
+        results_dir: Path | None = None, frozen_path: Path | None = None, phases=("screen", "confirm"),
+        log=print) -> Path:
+    """Screening seeds, then selection, then confirmation seeds. Phases can run separately (for example one
+    process per dataset for screening, then one confirmation process) because each seed's results are saved."""
+    cfg = load_config(config_path)
+    run_dir = Path(results_dir or RESULTS_DIR) / cfg["name"]
+    run_dir.mkdir(parents=True, exist_ok=True)
+    keys = [k for k in cfg["datasets"] if not only or k in only]
+    t_run = time.perf_counter()
+    with threadpool_limits(int(cfg["threads"])):
+        return _run(cfg, run_dir, keys, phases, refreeze, force, frozen_path, log, t_run)
+
+
+def _run(cfg, run_dir, keys, phases, refreeze, force, frozen_path, log, t_run) -> Path:
+    from fraud_detection.defenses import stats
+
+    base_cells = design.all_cells()
+    log(f"defense run {cfg['name']}: {len(keys)} datasets, screening seeds {cfg['seeds']}, "
+        f"confirmation seeds {cfg['confirm_seeds']}, {len(base_cells)} pre-specified systems")
+    if "screen" in phases:
+        for key in keys:
+            for seed in cfg["seeds"]:
+                run_seed(key, cfg, seed, "screen", base_cells, run_dir, refreeze, force, frozen_path, log)
+    if "confirm" not in phases:
+        return run_dir
+    selection = stats.select(stats.load_run(run_dir), cfg)
+    (run_dir / "selection.json").write_text(json.dumps(selection, indent=1))
+    extra = [system.parse(c) for c in selection["cells"]]
+    confirm_cells = design.all_cells(extra)
+    for key in keys:
+        for seed in cfg["confirm_seeds"]:
+            run_seed(key, cfg, seed, "confirm", confirm_cells, run_dir, refreeze, force, frozen_path, log)
+    manifest = {"name": cfg["name"], "config": cfg["_raw"], "config_hash": cfg["_hash"], "git": git_state(),
+                "python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
+                "sklearn": sklearn.__version__, "datasets": keys, "selection": selection,
+                "seconds": time.perf_counter() - t_run, "finished": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, default=_json_default))
+    return run_dir

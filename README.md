@@ -159,6 +159,30 @@ uv run fraud-benchmark download
 uv run fraud-benchmark run benchmarks/configs/benchmark.toml
 ```
 
+## Defense evaluation
+
+`fraud-defense` asks which defenses work, which fail, which are redundant and which only work under unrealistic
+assumptions. It is not set up to show that defenses work, and it can conclude that the plain model is best. Thirteen
+defenses (adversarial training, robust features, calibration, segment thresholds, abstention, conformal sets,
+ensemble disagreement, OOD detection, human review, data cleaning, targeted audits, drift detection, release gates)
+are tested on the four benchmark datasets against seven threat models. The attacker knows the model family, the
+features, the thresholds, the defenses and the monitoring. It does not know the training data, the seeds, or
+individual review outcomes. Attacks edit raw transactions (split, delay, reroute to a fresh mule, take less, imitate
+a legitimate applicant), and features are recomputed against the real history.
+
+The design is staged rather than exhaustive: each defense alone, then a 64-run resolution IV fraction of the 512
+combinations for main effects and interactions, then confirmation and leave-one-out ablations on seeds the selection
+never saw. Every comparison is a paired bootstrap interval with Holm correction. Results:
+`docs/defense_comparison.md` and `docs/defense_ablation_report.md`.
+
+```bash
+uv run fraud-defense run defenses/configs/defense.toml
+```
+
+```bash
+uv run fraud-defense report defense-v1
+```
+
 ## Layout
 
 ```

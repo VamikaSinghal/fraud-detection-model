@@ -23,6 +23,10 @@ jobs:
         run: uv run pytest -q
       - name: Benchmark smoke run (generated datasets only)
         run: uv run fraud-benchmark run benchmarks/configs/smoke.toml
+      - name: Defense framework smoke run (generated datasets only)
+        run: |
+          uv run fraud-defense run defenses/configs/smoke.toml
+          uv run fraud-defense report defense-smoke --docs defenses/results/defense-smoke
       - name: Smoke run on synthetic data
         run: |
           uv run python -m fraud_detection.synth --rows 60000

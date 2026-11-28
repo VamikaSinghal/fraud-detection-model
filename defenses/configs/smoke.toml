@@ -1,0 +1,31 @@
+# Defense framework smoke test: tiny generated data, one screening and one confirmation seed. CI runs
+# `fraud-defense run defenses/configs/smoke.toml` and `fraud-defense report defense-smoke`; the real datasets are left
+# out so CI needs no downloads. Numbers from this run mean nothing: it checks that every stage runs end to end.
+name = "defense-smoke"
+seeds = [0]
+confirm_seeds = [1]
+bootstrap = 50
+
+[attacker]
+max_frauds = 60
+redteam_frauds = 60
+
+[ensemble]
+members = 2
+max_iter = 30
+
+[model]
+max_iter = 60
+
+[process]
+windows = 30
+null_windows = 60
+
+[datasets.synthetic_paysim]
+params = { rows = 30000, fraud_rate = 0.02 }
+fresh_per_seed = true
+
+[datasets.handbook_sim]
+params = { n_customers = 300, n_terminals = 600, n_days = 90, compromise_scale = 0.06 }
+fresh_per_seed = true
+gap_days = 7

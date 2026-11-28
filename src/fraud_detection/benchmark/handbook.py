@@ -27,7 +27,10 @@ DAY = 86400
 
 
 def generate(n_customers: int = 5000, n_terminals: int = 10000, n_days: int = 183, radius: float = 5.0,
-             seed: int = 0) -> pd.DataFrame:
+             seed: int = 0, compromise_scale: float = 1.0) -> pd.DataFrame:
+    """`compromise_scale` scales the daily number of compromised terminals (2) and customers (3), which the
+    handbook fixes for its default population; a smaller population with scale = population ratio keeps the fraud
+    rate near the original. At 1.0 the output is identical to the handbook's (same random stream)."""
     rng = np.random.default_rng(seed)
     cx, cy = rng.uniform(0, 100, n_customers), rng.uniform(0, 100, n_customers)
     mean_amt = rng.uniform(5, 100, n_customers)
@@ -73,13 +76,15 @@ def generate(n_customers: int = 5000, n_terminals: int = 10000, n_days: int = 18
     # scenario 2: compromised terminals for 28 days
     term_day = df["terminal"].to_numpy(); dday = df["day"].to_numpy()
     for d in range(n_days):
-        comp = rng.choice(n_terminals, size=2, replace=False)
+        k = 2 if compromise_scale == 1.0 else min(n_terminals, rng.poisson(2 * compromise_scale))
+        comp = rng.choice(n_terminals, size=k, replace=False)
         m = np.isin(term_day, comp) & (dday >= d) & (dday < d + 28)
         df.loc[m, ["fraud", "scenario"]] = [1, 2]
     # scenario 3: compromised customers, a third of their next 14 days' transactions, amount x5
     cust_day = df["customer"].to_numpy()
     for d in range(n_days):
-        comp = rng.choice(n_customers, size=3, replace=False)
+        k = 3 if compromise_scale == 1.0 else min(n_customers, rng.poisson(3 * compromise_scale))
+        comp = rng.choice(n_customers, size=k, replace=False)
         idx = np.flatnonzero(np.isin(cust_day, comp) & (dday >= d) & (dday < d + 14))
         if len(idx):
             hit = rng.choice(idx, size=len(idx) // 3, replace=False)

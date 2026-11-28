@@ -80,6 +80,7 @@ fraud-bench = "fraud_detection.bench:main"
 fraud-confidence = "fraud_detection.confidence:main"
 fraud-site = "fraud_detection.site:main"
 fraud-benchmark = "fraud_detection.benchmark.cli:main"
+fraud-defense = "fraud_detection.defenses.cli:main"
 
 [build-system]
 requires = ["hatchling"]

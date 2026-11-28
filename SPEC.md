@@ -206,6 +206,16 @@ splits, separate calibration data and frozen test sets, and re-tests eight of th
 dataset experiments train on one dataset and test on another through a common, scale-free feature schema.
 Provenance: `docs/dataset_provenance.md`; results: `reports/benchmark_datasets.md`, `reports/benchmark_transfer.md`.
 
+## 11b. Phase 4: unified defense evaluation (implemented)
+
+Research question: which defenses work, which fail, which are redundant, and which only work under unrealistic
+assumptions? `fraud-defense` tests thirteen defenses (nine decision-time, four process-layer) on the four benchmark
+datasets against progressively stronger threat models (none, non-adaptive, defense-aware, adaptive with limited
+budget, adaptive with realistic constraints, adaptive, and a white-box bound), in a staged design: each defense alone,
+a resolution IV fractional factorial for main effects and interactions, then confirmation of the selected systems
+and every leave-one-out ablation on seeds the selection never saw. Results: `docs/defense_comparison.md`,
+`docs/defense_ablation_report.md`, `defenses/results/<run>/`.
+
 ## 12. Stretch goals
 
 - Group fairness on a dataset with real customer segments (PaySim has none).
