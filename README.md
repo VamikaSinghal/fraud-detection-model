@@ -118,6 +118,47 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 
 <!-- summary:end -->
 
+## Multi-dataset benchmark
+
+The question: how much of the performance, and of the trust conclusions, survives when the data-generating process
+changes? `fraud-benchmark` runs one fixed model configuration on four datasets. Each is labelled by what it actually
+is (`docs/dataset_provenance.md`):
+
+| Dataset | What it is |
+|---|---|
+| `ulb_creditcard` | **real** card transactions, PCA-anonymized, 2 days (OpenML 1597) |
+| `baf_base` | **synthetic from real** account applications, 8 months (Feedzai BAF, OpenML mirror) |
+| `handbook_sim` | **synthetic**, a re-implementation of the Fraud Detection Handbook simulator |
+| `synthetic_paysim` | **synthetic**, this project's own generator |
+
+Each dataset gets temporal, entity-grouped and random splits with separate validation and calibration data. Every
+test set is frozen by hash, and every run writes a manifest with data fingerprints, code version, seeds, feature
+schemas and configs. PaySim and IEEE-CIS are registered but need Kaggle credentials, so they produce no numbers until
+supplied.
+
+What it found (run `benchmark-v1`; full tables in `reports/benchmark_datasets.md` and
+`reports/benchmark_transfer.md`):
+
+- **Robust everywhere, including on real data.** Isotonic calibration on a held-out split improves Brier score, and
+  abstaining on the least-certain 5% lowers the error rate. Both hold with intervals excluding zero on all four
+  datasets.
+- **Inconclusive at these test sizes.** Whether a random split overstates performance, whether the cost-tuned
+  threshold beats 0.5, and whether performance decays inside the test window. The real dataset has 75 test frauds.
+- **Contradicted.** PR-AUC is not stable across seeds on the real data or on this project's generator (sd 0.02 and
+  0.05).
+- **Performance is a property of the dataset.** The same model gets test PR-AUC from 0.19 to 0.84 across datasets.
+- **Little transfers.** The features that mean the same thing everywhere (relative amount, time of day, entity
+  activity) keep almost none of each model's signal. Warm-start fine-tuning across datasets mostly hurts; using the
+  source model's score as a feature is harmless but does not help.
+
+```bash
+uv run fraud-benchmark download
+```
+
+```bash
+uv run fraud-benchmark run benchmarks/configs/benchmark.toml
+```
+
 ## Layout
 
 ```
@@ -146,6 +187,7 @@ src/fraud_detection/
   threat_model.py  THREAT_MODEL.md generator
   bench.py         API latency and throughput benchmark
   site.py          self-contained HTML results site
+  benchmark/       multi-dataset benchmark: registry, loaders, schema guard, splits, metrics, runner, reports, CLI
   poison.py        label-flip data poisoning at several doses, loss-based sanitisation
   datasheet.py     DATASHEET.md generator (Gebru et al.)
   thresholds.py    per-segment threshold policies as a fairness lever
@@ -167,8 +209,10 @@ src/fraud_detection/
   model_card.py    MODEL_CARD.md generator
   api.py           FastAPI scoring service (Dockerfile at the root)
 docs/adr/          ten architecture decision records
+docs/              independent audit, dataset provenance
+benchmarks/        configs, dataset lock file, frozen test splits, results with manifests
 notebooks/         01_eda, 02_features, 03_modeling, 04_trust, 05_trust_layer (reads the artifacts)
-tests/             86 tests: features, splits, end-to-end pipeline, every trust module, the API, the LLM path with a fake client, property-based invariants
+tests/             106 tests: features, splits, end-to-end pipeline, every trust module, the API, the LLM path with a fake client, property-based invariants, the benchmark
 reports/           markdown reports; figures/ is generated and git-ignored
 ```
 

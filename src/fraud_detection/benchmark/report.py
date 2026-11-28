@@ -89,19 +89,21 @@ def conclusions(within: pd.DataFrame) -> pd.DataFrame:
         def first(split, frame=nat):
             return frame[(frame.split == split) & (frame.seed == frame.seed.min())]
 
-        def fmt(ci):
-            return f"[{ci[0]:+.4f}, {ci[1]:+.4f}]" if ci else "no interval"
+        def fmt(ci, signed=True):
+            if not ci:
+                return "no interval"
+            return f"[{ci[0]:+.4f}, {ci[1]:+.4f}]" if signed else f"[{ci[0]:.3f}, {ci[1]:.3f}]"
         t0, r0, g0 = first("temporal"), first("random"), first("temporal_grouped")
         res = {}
         if len(t0) and len(r0):
             res["C1 random split overstates PR-AUC vs temporal"] = (
                 _unpaired(_ci(r0, "pr_auc_ci95"), _ci(t0, "pr_auc_ci95")),
-                f"random {r0.pr_auc.iloc[0]:.3f} {fmt(_ci(r0, 'pr_auc_ci95'))}, temporal {t0.pr_auc.iloc[0]:.3f} "
-                f"{fmt(_ci(t0, 'pr_auc_ci95'))}")
+                f"random {r0.pr_auc.iloc[0]:.3f} {fmt(_ci(r0, 'pr_auc_ci95'), False)}, temporal "
+                f"{t0.pr_auc.iloc[0]:.3f} {fmt(_ci(t0, 'pr_auc_ci95'), False)}")
         if len(t0) and len(g0):
             res["C2 entity-grouped split lowers PR-AUC vs temporal"] = (
                 _unpaired(_ci(t0, "pr_auc_ci95"), _ci(g0, "pr_auc_ci95")),
-                f"grouped {g0.pr_auc.iloc[0]:.3f} {fmt(_ci(g0, 'pr_auc_ci95'))}")
+                f"grouped {g0.pr_auc.iloc[0]:.3f} {fmt(_ci(g0, 'pr_auc_ci95'), False)}")
         elif len(t0):
             res["C2 entity-grouped split lowers PR-AUC vs temporal"] = (None, "no entities, or too few test frauds")
         if len(t0):
@@ -302,7 +304,25 @@ def transfer_report(results_dir: Path, path: Path | None = None) -> Path:
         else:
             L.append(f"| `{a}` - `{b}` | {', '.join(r.shared_features)} | {', '.join(r.dropped_from_source) or '-'} | "
                      f"{', '.join(r.dropped_from_target) or '-'} | run |")
-    ran = transfer[transfer.experiment != "not run"]
+    ran = transfer[~transfer.experiment.isin(["not run", "6 skipped"])]
+    within, _, _ = _load(results_dir)
+    wt = within[(within.split == "temporal") & within["pr_auc"].notna()] if "pr_auc" in within else within.iloc[:0]
+    if len(wt):
+        piv = wt.groupby(["dataset", "featureset"]).pr_auc.mean().unstack()
+        prev = wt.groupby("dataset").prevalence.mean()
+        L += ["", "## How much signal survives the shared schema", "",
+              "Within-dataset temporal PR-AUC with each dataset's native features against the common features it "
+              "genuinely has. Transfer can only ever use the common columns, so this caps every result below.", "",
+              "| Dataset | Nature | Native PR-AUC | Common PR-AUC | Prevalence (chance level) |",
+              "|---|---|---|---|---|"]
+        for ds in piv.index:
+            nat, com = piv.loc[ds].get("native", np.nan), piv.loc[ds].get("common", np.nan)
+            L.append(f"| `{ds}` | {NATURE_LABEL[REGISTRY[ds].nature]} | {nat:.3f} | "
+                     f"{'-' if pd.isna(com) else f'{com:.3f}'} | {prev[ds]:.4f} |")
+        L += ["", "The shared, scale-free schema keeps little of what each model uses: balance arithmetic, PCA "
+              "components, terminal risk and application fields have no counterpart in another dataset. Cross-dataset "
+              "numbers below are therefore a test of whether *relative amount, time of day and entity activity* "
+              "transfer, not of whether the fraud models transfer.", ""]
     if ran.empty:
         L += ["", "No pair could be run.", ""]
         path.write_text("\n".join(L))
@@ -345,14 +365,17 @@ def transfer_reading(g: pd.DataFrame) -> list[str]:
             out.append(f"- `{d}` zero-shot reaches {zs:.3f} PR-AUC, {zs / within_t:.0%} of the {within_t:.3f} a model "
                        f"trained on `{t}` itself gets with the same features.")
         ft = g[(g.direction == d) & g.experiment.str.startswith("6")]
+
+        def effect(x, own):
+            return "helps" if x > own + 0.01 else "no clear gain" if x > own - 0.01 else "hurts"
         for f, h in ft.groupby("finetune_fraction"):
             own = h[h.experiment == "6 target-only small"].pr_auc.mean()
             tuned = h[h.experiment == "6 source + fine-tune"].pr_auc.mean()
+            stack = h[h.experiment == "6 target + source score"].pr_auc.mean()
             if np.isfinite(own) and np.isfinite(tuned):
-                effect = ("source helps" if tuned > own + 0.01 else
-                          "no clear gain" if tuned > own - 0.01 else "source hurts")
-                out.append(f"  - with {f:.0%} of `{t}`'s training labels: target-only {own:.3f}, source + fine-tune "
-                           f"{tuned:.3f} ({effect}).")
+                out.append(f"  - with {f:.0%} of `{t}`'s training labels: target-only {own:.3f}; warm-start fine-tune "
+                           f"{tuned:.3f} ({effect(tuned, own)}); source score as a feature "
+                           f"{stack:.3f} ({effect(stack, own) if np.isfinite(stack) else 'n/a'}).")
     return out or ["- See the table."]
 
 

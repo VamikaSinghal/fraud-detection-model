@@ -2,16 +2,19 @@
 leakage-safe windows, splits and their freezing, metrics, loaders (offline, on fake files), and an end-to-end run."""
 
 import json
+import pathlib
 import shutil
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from fraud_detection import config
+import fraud_detection
 from fraud_detection.benchmark import features, handbook, loaders, metrics, registry, report, runner, schema, splits
 
 NATURES = {"synthetic", "synthetic-from-real", "real-anonymized", "real"}
+# the repository root from the package location: other tests temporarily point config.ROOT at a scratch workspace
+REPO = pathlib.Path(fraud_detection.__file__).resolve().parents[2]
 
 
 def _canonical(n=400, entities=True, amount=True, seed=0):
@@ -177,7 +180,7 @@ def test_unavailable_datasets_are_refused_not_faked():
 @pytest.fixture(scope="module")
 def smoke_run(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("bench")
-    text = (config.ROOT / "benchmarks" / "configs" / "smoke.toml").read_text()
+    text = (REPO / "benchmarks" / "configs" / "smoke.toml").read_text()
     text = text.replace('results_dir = "benchmarks/results/smoke"', f'results_dir = "{tmp / "results"}"')
     text = text.replace('frozen_path = "benchmarks/frozen_splits_smoke.json"', f'frozen_path = "{tmp / "frozen.json"}"')
     cfg = tmp / "smoke.toml"; cfg.write_text(text)

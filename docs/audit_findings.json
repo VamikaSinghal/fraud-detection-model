@@ -185,7 +185,8 @@
       "action": "Evaluate on a split grouped by destination and on a forward-in-time split; report both next to the random split.",
       "invalidates": [
         "Test recall 0.914 as a measure of deployed performance"
-      ]
+      ],
+      "progress": "Partly addressed by the multi-dataset benchmark: temporal and entity-grouped splits with frozen test sets (benchmarks/). On the Handbook simulator the grouped split lowers PR-AUC (0.707 vs 0.762, intervals not overlapping); on this project's generator a grouped split has too few test frauds to evaluate. The main pipeline still uses the random split."
     },
     {
       "id": "AUD-09",
@@ -459,7 +460,8 @@
       "evidence": "E21: fraud origin balance zero share 0.0 vs 0.30 for legit. A two-line hand rule reaches recall 0.93 (precision 0.02); the model's precision gain is real but the recall is largely the rule.",
       "reproduction": "scripts/audit_reproduce.py E21",
       "action": "Run the pipeline on real PaySim (make real) before stating any finding as about fraud; keep synthetic results labelled as pipeline tests.",
-      "invalidates": []
+      "invalidates": [],
+      "progress": "Partly addressed: the benchmark re-tests eight of the project's conclusions on a real anonymized dataset, a synthetic-from-real one and a second simulator (reports/benchmark_datasets.md). Calibration and abstention survive; seed stability does not; several others are inconclusive at these test sizes. PaySim and IEEE-CIS still need credentials."
     },
     {
       "id": "AUD-21",

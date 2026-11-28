@@ -1,0 +1,1092 @@
+{
+ "config_path": "benchmarks/configs/benchmark.toml",
+ "config": {
+  "name": "benchmark-v1",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "bootstrap": 200,
+  "cost": {
+   "fn": 10.0,
+   "fp": 1.0
+  },
+  "model": {
+   "kind": "hist_gradient_boosting",
+   "learning_rate": 0.1,
+   "max_leaf_nodes": 31,
+   "max_iter": 200,
+   "min_samples_leaf": 20,
+   "l2_regularization": 0.0,
+   "class_weight": "balanced",
+   "early_stopping": true
+  },
+  "datasets": {
+   "synthetic_paysim": {
+    "params": {
+     "rows": 300000,
+     "fraud_rate": 0.0013,
+     "seed": 42
+    },
+    "splits": [
+     "temporal",
+     "temporal_grouped",
+     "random"
+    ],
+    "group": "dst_id"
+   },
+   "handbook_sim": {
+    "params": {
+     "n_customers": 5000,
+     "n_terminals": 10000,
+     "n_days": 183,
+     "seed": 0
+    },
+    "splits": [
+     "temporal",
+     "temporal_grouped",
+     "random"
+    ],
+    "group": "src_id",
+    "gap_days": 7
+   },
+   "ulb_creditcard": {
+    "splits": [
+     "temporal",
+     "random"
+    ]
+   },
+   "baf_base": {
+    "splits": [
+     "temporal",
+     "random"
+    ],
+    "time_boundaries_months": [
+     4,
+     5,
+     6
+    ]
+   },
+   "paysim": {
+    "splits": [
+     "temporal",
+     "temporal_grouped",
+     "random"
+    ],
+    "group": "dst_id"
+   },
+   "ieee_cis": {
+    "splits": [
+     "temporal",
+     "random"
+    ]
+   }
+  },
+  "transfer": {
+   "split": "temporal",
+   "pairs": [
+    [
+     "synthetic_paysim",
+     "handbook_sim"
+    ],
+    [
+     "handbook_sim",
+     "ulb_creditcard"
+    ],
+    [
+     "synthetic_paysim",
+     "ulb_creditcard"
+    ],
+    [
+     "handbook_sim",
+     "baf_base"
+    ]
+   ],
+   "finetune_fractions": [
+    0.01,
+    0.05,
+    0.2
+   ],
+   "finetune_rounds": 100
+  }
+ },
+ "config_text": "# Multi-dataset benchmark: the full run. `uv run fraud-benchmark run benchmarks/configs/benchmark.toml`\n# Every field here is recorded verbatim in benchmarks/results/<name>/manifest.json.\nname = \"benchmark-v1\"\nseeds = [0, 1, 2]\nbootstrap = 200\ncost = { fn = 10.0, fp = 1.0 }          # a missed fraud costs ten false alarms, as in the main pipeline\n\n[model]                                  # one fixed configuration for every dataset: no per-dataset tuning\nkind = \"hist_gradient_boosting\"\nlearning_rate = 0.1\nmax_leaf_nodes = 31\nmax_iter = 200\nmin_samples_leaf = 20\nl2_regularization = 0.0\nclass_weight = \"balanced\"\nearly_stopping = true\n\n[datasets.synthetic_paysim]              # synthetic, this project's generator\nparams = { rows = 300000, fraud_rate = 0.0013, seed = 42 }\nsplits = [\"temporal\", \"temporal_grouped\", \"random\"]\ngroup = \"dst_id\"                         # mule destinations are the entity that leaks across a random split\n\n[datasets.handbook_sim]                  # synthetic, re-implemented Fraud Detection Handbook simulator\nparams = { n_customers = 5000, n_terminals = 10000, n_days = 183, seed = 0 }\nsplits = [\"temporal\", \"temporal_grouped\", \"random\"]\ngroup = \"src_id\"                         # customers\ngap_days = 7                             # the handbook's label-feedback delay before the test window\n\n[datasets.ulb_creditcard]                # real, PCA-anonymised (OpenML 1597)\nsplits = [\"temporal\", \"random\"]\n\n[datasets.baf_base]                      # synthetic-from-real account applications (OpenML mirror 46793)\nsplits = [\"temporal\", \"random\"]\ntime_boundaries_months = [4, 5, 6]       # train months 0-3, validation 4, calibration 5, test 6-7\n\n[datasets.paysim]                        # needs a Kaggle account: recorded as unavailable if absent\nsplits = [\"temporal\", \"temporal_grouped\", \"random\"]\ngroup = \"dst_id\"\n\n[datasets.ieee_cis]                      # needs the competition rules accepted: recorded as unavailable if absent\nsplits = [\"temporal\", \"random\"]\n\n[transfer]\nsplit = \"temporal\"\npairs = [[\"synthetic_paysim\", \"handbook_sim\"], [\"handbook_sim\", \"ulb_creditcard\"],\n         [\"synthetic_paysim\", \"ulb_creditcard\"], [\"handbook_sim\", \"baf_base\"]]\nfinetune_fractions = [0.01, 0.05, 0.2]\nfinetune_rounds = 100\n",
+ "code": {
+  "commit": "5bf4f3b7247d1de94fb2de0dfc63ca033af23899",
+  "dirty": true
+ },
+ "started": "2026-11-28T02:57:48+00:00",
+ "environment": {
+  "python": "3.11.16",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "sklearn": "1.9.1"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "training": {
+  "kind": "hist_gradient_boosting",
+  "learning_rate": 0.1,
+  "max_leaf_nodes": 31,
+  "max_iter": 200,
+  "min_samples_leaf": 20,
+  "l2_regularization": 0.0,
+  "class_weight": "balanced",
+  "early_stopping": true
+ },
+ "evaluation": {
+  "cost": {
+   "fn": 10.0,
+   "fp": 1.0
+  },
+  "bootstrap": 200,
+  "fixed_precision": [
+   0.5,
+   0.8,
+   0.9
+  ],
+  "fixed_recall": [
+   0.5,
+   0.8,
+   0.9
+  ],
+  "coverages": [
+   1.0,
+   0.99,
+   0.95,
+   0.9
+  ],
+  "threshold": "cost-optimal on validation",
+  "calibration": "isotonic on the calibration partition"
+ },
+ "datasets": {
+  "synthetic_paysim": {
+   "nature": "synthetic",
+   "access": "generated",
+   "license": "same as this repository",
+   "source": "src/fraud_detection/synth.py",
+   "status": "run",
+   "content_fingerprint": "b5dd8e35e776c326",
+   "rows": 300000,
+   "frauds": 390,
+   "params": {
+    "rows": 300000,
+    "fraud_rate": 0.0013,
+    "seed": 42
+   },
+   "download": null,
+   "warnings": []
+  },
+  "handbook_sim": {
+   "nature": "synthetic",
+   "access": "generated",
+   "license": "handbook code GPL-3.0, prose CC BY-SA 4.0; this re-implementation is original code written from the documented process",
+   "source": "https://fraud-detection-handbook.github.io/fraud-detection-handbook/Chapter_3_GettingStarted/SimulatedDataset.html",
+   "status": "run",
+   "content_fingerprint": "d716baf70eb8b201",
+   "rows": 1793204,
+   "frauds": 15083,
+   "params": {
+    "n_customers": 5000,
+    "n_terminals": 10000,
+    "n_days": 183,
+    "seed": 0
+   },
+   "download": null,
+   "warnings": []
+  },
+  "ulb_creditcard": {
+   "nature": "real-anonymized",
+   "access": "open-download",
+   "license": "OpenML: Public; Kaggle mirror: ODbL / DbCL. Cite Dal Pozzolo et al., CIDM 2015",
+   "source": "https://www.openml.org/d/1597",
+   "status": "run",
+   "content_fingerprint": "73f926460b4c5691",
+   "rows": 284807,
+   "frauds": 492,
+   "params": {},
+   "download": {
+    "bytes": 73231184,
+    "file": "dataset_1597.pq",
+    "recorded": "2026-11-27",
+    "sha256": "b7efcb35a428bbe22347a05d2437d9177bab07ce61e51214a17bec584ad9496d",
+    "url": "https://data.openml.org/datasets/0000/1597/dataset_1597.pq"
+   },
+   "warnings": [
+    "ulb_creditcard: no entity ids; grouped splits and entity-history features are unavailable"
+   ]
+  },
+  "baf_base": {
+   "nature": "synthetic-from-real",
+   "access": "open-download",
+   "license": "CC BY-NC-ND 4.0 per the datasheet (Kaggle lists CC BY-NC-SA 4.0); non-commercial use only. The OpenML copy is a third-party mirror whose version is not documented",
+   "source": "https://github.com/feedzai/bank-account-fraud",
+   "status": "run",
+   "content_fingerprint": "5e602b26d2bc7cd3",
+   "rows": 1000000,
+   "frauds": 11029,
+   "params": {},
+   "download": {
+    "bytes": 69498475,
+    "file": "dataset_46793.pq",
+    "recorded": "2026-11-27",
+    "sha256": "217e2fbd62a0f501c05ece5560841bdba6f4d7a3d302383c662c4d9efb22a872",
+    "url": "https://data.openml.org/datasets/0004/46793/dataset_46793.pq"
+   },
+   "warnings": [
+    "baf_base: no transaction amount; amount-based common features are unavailable",
+    "baf_base: no entity ids; grouped splits and entity-history features are unavailable"
+   ]
+  },
+  "paysim": {
+   "nature": "synthetic",
+   "access": "credentials",
+   "license": "CC BY-SA 4.0",
+   "source": "https://www.kaggle.com/datasets/ealaxi/paysim1",
+   "status": "unavailable (credentials); no results produced"
+  },
+  "ieee_cis": {
+   "nature": "real-anonymized",
+   "access": "competition-rules",
+   "license": "competition rules: non-commercial research use, no redistribution",
+   "source": "https://www.kaggle.com/competitions/ieee-fraud-detection",
+   "status": "unavailable (competition-rules); no results produced"
+  }
+ },
+ "feature_schemas": {
+  "native:synthetic_paysim": {
+   "name": "native:synthetic_paysim",
+   "family": "native",
+   "columns": [
+    "amount",
+    "amountToOrigBalance",
+    "deltaDest",
+    "deltaOrig",
+    "destIsMerchant",
+    "destIsNew",
+    "dest_prior_amount",
+    "dest_prior_txns",
+    "dest_prior_txns_24h",
+    "errorBalanceDest",
+    "errorBalanceOrig",
+    "hourOfDay",
+    "logAmount",
+    "newbalanceDest",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "oldbalanceOrg",
+    "origEmptiedOut",
+    "orig_prior_amount",
+    "orig_prior_txns",
+    "orig_prior_txns_24h",
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+   ],
+   "datasets": [
+    "synthetic_paysim"
+   ],
+   "fingerprint": "9362df2976eb",
+   "notes": ""
+  },
+  "common:v1[amount_pct,hour_sin,hour_cos,src_txns_24h,src_txns_7d,dst_txns_24h,dst_txns_7d]": {
+   "name": "common:v1[amount_pct,hour_sin,hour_cos,src_txns_24h,src_txns_7d,dst_txns_24h,dst_txns_7d]",
+   "family": "common",
+   "columns": [
+    "amount_pct",
+    "hour_sin",
+    "hour_cos",
+    "src_txns_24h",
+    "src_txns_7d",
+    "dst_txns_24h",
+    "dst_txns_7d"
+   ],
+   "datasets": [
+    "synthetic_paysim"
+   ],
+   "fingerprint": "020cdbbcffeb",
+   "notes": "scale-free shared features; NaN where a dataset lacks the underlying field"
+  },
+  "native:handbook_sim": {
+   "name": "native:handbook_sim",
+   "family": "native",
+   "columns": [
+    "amount",
+    "customer_mean_amount_1d",
+    "customer_mean_amount_30d",
+    "customer_mean_amount_7d",
+    "customer_txns_1d",
+    "customer_txns_30d",
+    "customer_txns_7d",
+    "is_night",
+    "is_weekend",
+    "terminal_risk_1d",
+    "terminal_risk_30d",
+    "terminal_risk_7d",
+    "terminal_txns_1d",
+    "terminal_txns_30d",
+    "terminal_txns_7d"
+   ],
+   "datasets": [
+    "handbook_sim"
+   ],
+   "fingerprint": "31d8d6b36c79",
+   "notes": ""
+  },
+  "common:v1[amount_pct,amount_rel_src,hour_sin,hour_cos,src_txns_24h,src_txns_7d,dst_txns_24h,dst_txns_7d]": {
+   "name": "common:v1[amount_pct,amount_rel_src,hour_sin,hour_cos,src_txns_24h,src_txns_7d,dst_txns_24h,dst_txns_7d]",
+   "family": "common",
+   "columns": [
+    "amount_pct",
+    "amount_rel_src",
+    "hour_sin",
+    "hour_cos",
+    "src_txns_24h",
+    "src_txns_7d",
+    "dst_txns_24h",
+    "dst_txns_7d"
+   ],
+   "datasets": [
+    "handbook_sim"
+   ],
+   "fingerprint": "dfc5425d5a46",
+   "notes": "scale-free shared features; NaN where a dataset lacks the underlying field"
+  },
+  "native:ulb_creditcard": {
+   "name": "native:ulb_creditcard",
+   "family": "native",
+   "columns": [
+    "V1",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V2",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "amount",
+    "log_amount"
+   ],
+   "datasets": [
+    "ulb_creditcard"
+   ],
+   "fingerprint": "c2745ff2aa34",
+   "notes": ""
+  },
+  "common:v1[amount_pct]": {
+   "name": "common:v1[amount_pct]",
+   "family": "common",
+   "columns": [
+    "amount_pct"
+   ],
+   "datasets": [
+    "ulb_creditcard"
+   ],
+   "fingerprint": "d72874ba64c0",
+   "notes": "scale-free shared features; NaN where a dataset lacks the underlying field"
+  },
+  "native:baf_base": {
+   "name": "native:baf_base",
+   "family": "native",
+   "columns": [
+    "bank_branch_count_8w",
+    "bank_months_count",
+    "credit_risk_score",
+    "current_address_months_count",
+    "customer_age",
+    "date_of_birth_distinct_emails_4w",
+    "days_since_request",
+    "device_distinct_emails_8w",
+    "device_fraud_count",
+    "device_os=linux",
+    "device_os=macintosh",
+    "device_os=other",
+    "device_os=windows",
+    "device_os=x11",
+    "email_is_free",
+    "employment_status=CA",
+    "employment_status=CB",
+    "employment_status=CC",
+    "employment_status=CD",
+    "employment_status=CE",
+    "employment_status=CF",
+    "employment_status=CG",
+    "foreign_request",
+    "has_other_cards",
+    "housing_status=BA",
+    "housing_status=BB",
+    "housing_status=BC",
+    "housing_status=BD",
+    "housing_status=BE",
+    "housing_status=BF",
+    "housing_status=BG",
+    "income",
+    "intended_balcon_amount",
+    "keep_alive_session",
+    "name_email_similarity",
+    "payment_type=AA",
+    "payment_type=AB",
+    "payment_type=AC",
+    "payment_type=AD",
+    "payment_type=AE",
+    "phone_home_valid",
+    "phone_mobile_valid",
+    "prev_address_months_count",
+    "proposed_credit_limit",
+    "session_length_in_minutes",
+    "source=INTERNET",
+    "source=TELEAPP",
+    "velocity_24h",
+    "velocity_4w",
+    "velocity_6h",
+    "zip_count_4w"
+   ],
+   "datasets": [
+    "baf_base"
+   ],
+   "fingerprint": "d62039818245",
+   "notes": ""
+  }
+ },
+ "splits": {
+  "synthetic_paysim/temporal": {
+   "spec": {
+    "name": "temporal",
+    "method": "temporal",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 0.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 179908,
+     "frauds": 244,
+     "time_range": [
+      3600.0,
+      1602000.0
+     ],
+     "row_hash": "d823a5402fed4bfa"
+    },
+    "val": {
+     "rows": 29960,
+     "frauds": 41,
+     "time_range": [
+      1605600.0,
+      1868400.0
+     ],
+     "row_hash": "4994d2a5c6838fe3"
+    },
+    "cal": {
+     "rows": 30015,
+     "frauds": 34,
+     "time_range": [
+      1872000.0,
+      2138400.0
+     ],
+     "row_hash": "7c47b3ca1a399f44"
+    },
+    "test": {
+     "rows": 60117,
+     "frauds": 71,
+     "time_range": [
+      2142000.0,
+      2674800.0
+     ],
+     "row_hash": "5e5b1fc5e9dedd19"
+    },
+    "dropped_rows": 0
+   },
+   "frozen": "matches frozen",
+   "common_available": [
+    "amount_pct",
+    "hour_sin",
+    "hour_cos",
+    "src_txns_24h",
+    "src_txns_7d",
+    "dst_txns_24h",
+    "dst_txns_7d"
+   ]
+  },
+  "synthetic_paysim/temporal_grouped": {
+   "skipped": "too few frauds in ['val', 'cal', 'test']"
+  },
+  "synthetic_paysim/random": {
+   "spec": {
+    "name": "random",
+    "method": "random",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 0.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 180000,
+     "frauds": 234,
+     "time_range": [
+      3600.0,
+      2674800.0
+     ],
+     "row_hash": "d17ee27489d68ff1"
+    },
+    "val": {
+     "rows": 30000,
+     "frauds": 39,
+     "time_range": [
+      3600.0,
+      2674800.0
+     ],
+     "row_hash": "1dbc9d49288de2f6"
+    },
+    "cal": {
+     "rows": 29999,
+     "frauds": 39,
+     "time_range": [
+      3600.0,
+      2674800.0
+     ],
+     "row_hash": "091cf686375aef0f"
+    },
+    "test": {
+     "rows": 60001,
+     "frauds": 78,
+     "time_range": [
+      3600.0,
+      2674800.0
+     ],
+     "row_hash": "337b43e1575c5857"
+    },
+    "dropped_rows": 0
+   },
+   "frozen": "matches frozen",
+   "common_available": [
+    "amount_pct",
+    "hour_sin",
+    "hour_cos",
+    "src_txns_24h",
+    "src_txns_7d",
+    "dst_txns_24h",
+    "dst_txns_7d"
+   ]
+  },
+  "handbook_sim/temporal": {
+   "spec": {
+    "name": "temporal",
+    "method": "temporal",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 604800.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 1075922,
+     "frauds": 8802,
+     "time_range": [
+      38.0,
+      9473120.0
+     ],
+     "row_hash": "d0047b34eb357989"
+    },
+    "val": {
+     "rows": 179321,
+     "frauds": 1661,
+     "time_range": [
+      9473125.0,
+      11076537.0
+     ],
+     "row_hash": "ab185c32dd231235"
+    },
+    "cal": {
+     "rows": 110501,
+     "frauds": 998,
+     "time_range": [
+      11076558.0,
+      12045437.0
+     ],
+     "row_hash": "f815b7ed27bb55e5"
+    },
+    "test": {
+     "rows": 358641,
+     "frauds": 3073,
+     "time_range": [
+      12650250.0,
+      15811185.0
+     ],
+     "row_hash": "defbf1aa348873dd"
+    },
+    "dropped_rows": 68819
+   },
+   "frozen": "matches frozen",
+   "common_available": [
+    "amount_pct",
+    "amount_rel_src",
+    "hour_sin",
+    "hour_cos",
+    "src_txns_24h",
+    "src_txns_7d",
+    "dst_txns_24h",
+    "dst_txns_7d"
+   ]
+  },
+  "handbook_sim/temporal_grouped": {
+   "spec": {
+    "name": "temporal_grouped",
+    "method": "temporal_grouped",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "src_id",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 604800.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 639658,
+     "frauds": 5064,
+     "time_range": [
+      232.0,
+      9473120.0
+     ],
+     "row_hash": "90be0bdfb371f934"
+    },
+    "val": {
+     "rows": 35974,
+     "frauds": 281,
+     "time_range": [
+      9473143.0,
+      11076432.0
+     ],
+     "row_hash": "911234868c2bfecf"
+    },
+    "cal": {
+     "rows": 22169,
+     "frauds": 227,
+     "time_range": [
+      11076580.0,
+      12045432.0
+     ],
+     "row_hash": "d12c957932ea8946"
+    },
+    "test": {
+     "rows": 73273,
+     "frauds": 578,
+     "time_range": [
+      12650270.0,
+      15811161.0
+     ],
+     "row_hash": "f0659d4c7efe47d7"
+    },
+    "dropped_rows": 1022130
+   },
+   "frozen": "matches frozen",
+   "common_available": [
+    "amount_pct",
+    "amount_rel_src",
+    "hour_sin",
+    "hour_cos",
+    "src_txns_24h",
+    "src_txns_7d",
+    "dst_txns_24h",
+    "dst_txns_7d"
+   ]
+  },
+  "handbook_sim/random": {
+   "spec": {
+    "name": "random",
+    "method": "random",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 0.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 1075921,
+     "frauds": 9049,
+     "time_range": [
+      38.0,
+      15811185.0
+     ],
+     "row_hash": "1f7cf18ce24f85ce"
+    },
+    "val": {
+     "rows": 179321,
+     "frauds": 1509,
+     "time_range": [
+      245.0,
+      15810899.0
+     ],
+     "row_hash": "0cc7119c06f40e20"
+    },
+    "cal": {
+     "rows": 179320,
+     "frauds": 1508,
+     "time_range": [
+      869.0,
+      15811173.0
+     ],
+     "row_hash": "fcd81300d628c40b"
+    },
+    "test": {
+     "rows": 358642,
+     "frauds": 3017,
+     "time_range": [
+      250.0,
+      15810981.0
+     ],
+     "row_hash": "00a0544cb0d31355"
+    },
+    "dropped_rows": 0
+   },
+   "frozen": "matches frozen",
+   "common_available": [
+    "amount_pct",
+    "amount_rel_src",
+    "hour_sin",
+    "hour_cos",
+    "src_txns_24h",
+    "src_txns_7d",
+    "dst_txns_24h",
+    "dst_txns_7d"
+   ]
+  },
+  "ulb_creditcard/temporal": {
+   "spec": {
+    "name": "temporal",
+    "method": "temporal",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 0.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 170882,
+     "frauds": 360,
+     "time_range": [
+      0.0,
+      120395.0
+     ],
+     "row_hash": "b3695f33c2587353"
+    },
+    "val": {
+     "rows": 28482,
+     "frauds": 24,
+     "time_range": [
+      120396.0,
+      132928.0
+     ],
+     "row_hash": "b8b0b6cfebcc5ee3"
+    },
+    "cal": {
+     "rows": 28481,
+     "frauds": 33,
+     "time_range": [
+      132929.0,
+      145247.0
+     ],
+     "row_hash": "4bd8f23994b3ce3f"
+    },
+    "test": {
+     "rows": 56962,
+     "frauds": 75,
+     "time_range": [
+      145248.0,
+      172792.0
+     ],
+     "row_hash": "56e396613f17dc63"
+    },
+    "dropped_rows": 0
+   },
+   "frozen": "matches frozen",
+   "common_available": [
+    "amount_pct"
+   ]
+  },
+  "ulb_creditcard/random": {
+   "spec": {
+    "name": "random",
+    "method": "random",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 0.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 170884,
+     "frauds": 295,
+     "time_range": [
+      0.0,
+      172792.0
+     ],
+     "row_hash": "4b162e7aa1dba82c"
+    },
+    "val": {
+     "rows": 28480,
+     "frauds": 49,
+     "time_range": [
+      12.0,
+      172777.0
+     ],
+     "row_hash": "3daab78892fb196d"
+    },
+    "cal": {
+     "rows": 28480,
+     "frauds": 49,
+     "time_range": [
+      0.0,
+      172786.0
+     ],
+     "row_hash": "cb262863d51f74c8"
+    },
+    "test": {
+     "rows": 56963,
+     "frauds": 99,
+     "time_range": [
+      1.0,
+      172782.0
+     ],
+     "row_hash": "4a14f786c4065a76"
+    },
+    "dropped_rows": 0
+   },
+   "frozen": "matches frozen",
+   "common_available": [
+    "amount_pct"
+   ]
+  },
+  "baf_base/temporal": {
+   "spec": {
+    "name": "temporal",
+    "method": "temporal",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 0.0,
+    "time_boundaries": [
+     10368000.0,
+     12960000.0,
+     15552000.0
+    ],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 547975,
+     "frauds": 5288,
+     "time_range": [
+      0.0,
+      7776000.0
+     ],
+     "row_hash": "b94f1fb3f4b4719e"
+    },
+    "val": {
+     "rows": 127691,
+     "frauds": 1452,
+     "time_range": [
+      10368000.0,
+      10368000.0
+     ],
+     "row_hash": "93b147e5a9444b1d"
+    },
+    "cal": {
+     "rows": 119323,
+     "frauds": 1411,
+     "time_range": [
+      12960000.0,
+      12960000.0
+     ],
+     "row_hash": "7f6c5a7e0db5bc03"
+    },
+    "test": {
+     "rows": 205011,
+     "frauds": 2878,
+     "time_range": [
+      15552000.0,
+      18144000.0
+     ],
+     "row_hash": "2dc0e30d5c836369"
+    },
+    "dropped_rows": 0
+   },
+   "frozen": "matches frozen",
+   "common_available": []
+  },
+  "baf_base/random": {
+   "spec": {
+    "name": "random",
+    "method": "random",
+    "fractions": [
+     0.6,
+     0.1,
+     0.1,
+     0.2
+    ],
+    "group": "",
+    "group_fractions": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "gap": 0.0,
+    "time_boundaries": [],
+    "seed": 0
+   },
+   "describe": {
+    "train": {
+     "rows": 599999,
+     "frauds": 6617,
+     "time_range": [
+      0.0,
+      18144000.0
+     ],
+     "row_hash": "8a0b7b4caad5b9b8"
+    },
+    "val": {
+     "rows": 100000,
+     "frauds": 1103,
+     "time_range": [
+      0.0,
+      18144000.0
+     ],
+     "row_hash": "3a27fd85223c6053"
+    },
+    "cal": {
+     "rows": 100000,
+     "frauds": 1103,
+     "time_range": [
+      0.0,
+      18144000.0
+     ],
+     "row_hash": "10cb0f8b13768034"
+    },
+    "test": {
+     "rows": 200001,
+     "frauds": 2206,
+     "time_range": [
+      0.0,
+      18144000.0
+     ],
+     "row_hash": "734b6fb22ee44351"
+    },
+    "dropped_rows": 0
+   },
+   "frozen": "matches frozen",
+   "common_available": []
+  }
+ },
+ "finished": "2026-11-28T03:11:09+00:00"
+}
