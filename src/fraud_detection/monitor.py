@@ -20,13 +20,40 @@ from fraud_detection.drift import EXPECTED_SHIFT
 from fraud_detection.features import matrix
 from fraud_detection.train import load_split
 
-REFERENCE_PATH = config.MODELS_DIR / "monitor_reference.json"
+REFERENCE_PATH = config.MODELS_DIR / "monitor_reference.json"  # kept for callers that read or patch it
+_IMPORT_TIME_REFERENCE_PATH = REFERENCE_PATH
 SCORE_EDGES = [0.0, 1e-4, 1e-3, 0.01, 0.05, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0001]
 PSI_WARN, PSI_ALERT, Z_ALERT = 0.10, 0.25, 3.0
 
 
+def reference_path():
+    """Where the reference lives, resolved when called (audit AUD-39 remainder). An explicitly assigned
+    `REFERENCE_PATH` wins; otherwise the path follows `config.MODELS_DIR`, so a workspace that moves the models
+    directory (the test suite does) no longer reads the repository's own reference."""
+    if REFERENCE_PATH != _IMPORT_TIME_REFERENCE_PATH:
+        return REFERENCE_PATH
+    return config.MODELS_DIR / "monitor_reference.json"
+
+
 def score_hist(p: np.ndarray) -> list[float]:
     return (np.histogram(p, SCORE_EDGES)[0] / max(len(p), 1)).tolist()
+
+
+def alert_rate_z(rate: float, n: int, ref_rate: float, ref_n: int | None = None) -> float:
+    """Two-sample z for a window's alert rate against the reference's.
+
+    The reference rate is itself estimated from `ref_n` rows, so its sampling variance counts too (pooled proportion,
+    1/n + 1/ref_n). Treating it as exact understated the standard error by sqrt(1 + n/ref_n): for a window as large
+    as the 45,000-row reference, |z| > 3 meant |z| > 2.12 on the correct scale, a 3.4% two-sided false-alarm rate
+    instead of 0.27% (sprint study A07, docs/observability_gap_study.md). A reference without a row count falls back
+    to the one-sample form."""
+    n = max(int(n), 1)
+    if not ref_n:
+        se = sqrt(ref_rate * (1 - ref_rate) / n) or 1e-9
+        return (rate - ref_rate) / se
+    pooled = (rate * n + ref_rate * ref_n) / (n + ref_n)
+    se = sqrt(pooled * (1 - pooled) * (1 / n + 1 / ref_n)) or 1e-9
+    return (rate - ref_rate) / se
 
 
 def _psi_from_hist(expected, actual) -> float:
@@ -59,8 +86,7 @@ def check_features(bundle: dict, X: pd.DataFrame, ref: dict) -> dict:
     p = bundle["model"].predict_proba(X)[:, 1]
     thr = ref["threshold"]
     n, alert_rate = len(p), float((p >= thr).mean())
-    se = sqrt(ref["alert_rate"] * (1 - ref["alert_rate"]) / max(n, 1)) or 1e-9
-    z = (alert_rate - ref["alert_rate"]) / se
+    z = alert_rate_z(alert_rate, n, ref["alert_rate"], ref.get("n"))
     score_psi = _psi_from_hist(ref["score_hist"], score_hist(p))
     feat_psi = {}
     for c, r in ref["features"].items():
@@ -94,14 +120,15 @@ def main():
     p.add_argument("--out", default=None)
     a = p.parse_args()
     bundle = joblib.load(a.model)
-    if a.reference or not REFERENCE_PATH.exists():
+    path = reference_path()
+    if a.reference or not path.exists():
         X_val, _ = load_split("val")
         ref = build_reference(bundle, X_val.reindex(columns=bundle["columns"], fill_value=0).astype(float))
-        REFERENCE_PATH.write_text(json.dumps(ref, indent=2))
+        path.write_text(json.dumps(ref, indent=2))
         print(f"reference built from {ref['n']:,} validation rows: alert rate {ref['alert_rate']:.4%}, "
               f"{len(ref['features'])} features")
     if a.batch:
-        ref = json.loads(REFERENCE_PATH.read_text())
+        ref = json.loads(path.read_text())
         result = check_batch(bundle, pd.read_csv(a.batch), ref)
         print(json.dumps(result, indent=2))
         if a.out:
