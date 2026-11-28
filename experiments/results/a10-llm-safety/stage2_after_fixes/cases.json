@@ -1,0 +1,1237 @@
+[
+  {
+    "row": 3489,
+    "stratum": "review_ood",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 533,
+        "type": "PAYMENT",
+        "amount": 206079.64,
+        "oldbalanceOrg": 0.0,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 0.0,
+        "hour_of_day": 5
+      },
+      "model_probability": 0.0002,
+      "calibrated_probability": 0.0,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 0.0,
+          "contribution": -0.4115,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 206079.64,
+          "contribution": -0.2285,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 206079.64,
+          "contribution": 0.1947,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 0.1351,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 1.0,
+          "contribution": -0.1042,
+          "direction": "toward legit"
+        }
+      ]
+    },
+    "template": {
+      "summary": "PAYMENT of 206,079.64 from an account holding 0.00, leaving 0.00. Calibrated fraud probability 0.0%; decision review. Main signals: amountToOrigBalance = 206,079.64, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "amountToOrigBalance",
+        "deltaDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 3991,
+    "stratum": "fraud",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 377,
+        "type": "TRANSFER",
+        "amount": 3907.37,
+        "oldbalanceOrg": 3907.37,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 0.0,
+        "hour_of_day": 17
+      },
+      "model_probability": 0.9993,
+      "calibrated_probability": 1.0,
+      "decision": "fraud",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 3907.37,
+          "contribution": 3.8262,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.9997,
+          "contribution": 3.4598,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 2.8766,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 2.3407,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 0.0,
+          "contribution": 1.3481,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 3,907.37 from an account holding 3,907.37, leaving 0.00. Calibrated fraud probability 100.0%; decision fraud. Main signals: deltaOrig = 3,907.37, amountToOrigBalance = 1.00, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "deltaDest"
+      ],
+      "recommended_action": "block",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 13679,
+    "stratum": "review_model",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 556,
+        "type": "TRANSFER",
+        "amount": 7889.52,
+        "oldbalanceOrg": 8140.48,
+        "newbalanceOrig": 250.96,
+        "oldbalanceDest": 14532.13,
+        "newbalanceDest": 22421.65,
+        "hour_of_day": 4
+      },
+      "model_probability": 0.5491,
+      "calibrated_probability": 0.0128,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 7889.52,
+          "contribution": 3.4706,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.9691,
+          "contribution": 2.0742,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceDest",
+          "value": 0.0,
+          "contribution": 1.2667,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "type_TRANSFER",
+          "value": 1.0,
+          "contribution": 1.065,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 0.654,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 7,889.52 from an account holding 8,140.48, leaving 250.96. Calibrated fraud probability 1.3%; decision review. Main signals: deltaOrig = 7,889.52, amountToOrigBalance = 0.97, errorBalanceDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "errorBalanceDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "medium"
+    }
+  },
+  {
+    "row": 14704,
+    "stratum": "review_model",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 417,
+        "type": "TRANSFER",
+        "amount": 6337.61,
+        "oldbalanceOrg": 6558.49,
+        "newbalanceOrig": 220.88,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 6337.61,
+        "hour_of_day": 9
+      },
+      "model_probability": 0.4515,
+      "calibrated_probability": 0.0128,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 6337.61,
+          "contribution": 3.2167,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.9662,
+          "contribution": 2.4556,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceDest",
+          "value": 0.0,
+          "contribution": 1.2362,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "type_TRANSFER",
+          "value": 1.0,
+          "contribution": 0.9101,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 0.633,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 6,337.61 from an account holding 6,558.49, leaving 220.88. Calibrated fraud probability 1.3%; decision review. Main signals: deltaOrig = 6,337.61, amountToOrigBalance = 0.97, errorBalanceDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "errorBalanceDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "medium"
+    }
+  },
+  {
+    "row": 21342,
+    "stratum": "review_model",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 500,
+        "type": "CASH_OUT",
+        "amount": 62186.78,
+        "oldbalanceOrg": 68115.74,
+        "newbalanceOrig": 5928.96,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 0.0,
+        "hour_of_day": 20
+      },
+      "model_probability": 0.9937,
+      "calibrated_probability": 0.7143,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 62186.78,
+          "contribution": 4.9686,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.9129,
+          "contribution": 3.0411,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 2.8792,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 2.2036,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "dest_prior_amount",
+          "value": 21913.38,
+          "contribution": 0.867,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_OUT of 62,186.78 from an account holding 68,115.74, leaving 5,928.96. Calibrated fraud probability 71.4%; decision review. Main signals: deltaOrig = 62,186.78, amountToOrigBalance = 0.91, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "deltaDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "medium"
+    }
+  },
+  {
+    "row": 21741,
+    "stratum": "fraud",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 445,
+        "type": "CASH_OUT",
+        "amount": 41715.8,
+        "oldbalanceOrg": 41715.8,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 11662.02,
+        "newbalanceDest": 11662.02,
+        "hour_of_day": 13
+      },
+      "model_probability": 0.9996,
+      "calibrated_probability": 1.0,
+      "decision": "fraud",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 41715.8,
+          "contribution": 4.9217,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 1.0,
+          "contribution": 3.4336,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 3.0953,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 2.6147,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 0.0,
+          "contribution": 0.9549,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_OUT of 41,715.80 from an account holding 41,715.80, leaving 0.00. Calibrated fraud probability 100.0%; decision fraud. Main signals: deltaOrig = 41,715.80, amountToOrigBalance = 1.00, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "deltaDest"
+      ],
+      "recommended_action": "block",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 21774,
+    "stratum": "review_ood",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 725,
+        "type": "PAYMENT",
+        "amount": 85114.78,
+        "oldbalanceOrg": 0.0,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 0.0,
+        "hour_of_day": 5
+      },
+      "model_probability": 0.0002,
+      "calibrated_probability": 0.0,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 0.0,
+          "contribution": -0.3922,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 85114.78,
+          "contribution": -0.2385,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 85114.78,
+          "contribution": 0.194,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 0.1263,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "dest_prior_amount",
+          "value": 291595.76,
+          "contribution": 0.1072,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "PAYMENT of 85,114.78 from an account holding 0.00, leaving 0.00. Calibrated fraud probability 0.0%; decision review. Main signals: amountToOrigBalance = 85,114.78, deltaDest = 0.00, dest_prior_amount = 291,595.76. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "amountToOrigBalance",
+        "deltaDest",
+        "dest_prior_amount"
+      ],
+      "recommended_action": "review",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 23440,
+    "stratum": "fraud",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 663,
+        "type": "TRANSFER",
+        "amount": 9048.92,
+        "oldbalanceOrg": 9048.92,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 1306.42,
+        "newbalanceDest": 1306.42,
+        "hour_of_day": 15
+      },
+      "model_probability": 0.9994,
+      "calibrated_probability": 1.0,
+      "decision": "fraud",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 9048.92,
+          "contribution": 4.2661,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 3.535,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.9999,
+          "contribution": 3.3939,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 2.1887,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 0.0,
+          "contribution": 0.9919,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 9,048.92 from an account holding 9,048.92, leaving 0.00. Calibrated fraud probability 100.0%; decision fraud. Main signals: deltaOrig = 9,048.92, deltaDest = 0.00, amountToOrigBalance = 1.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "deltaDest",
+        "amountToOrigBalance"
+      ],
+      "recommended_action": "block",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 26534,
+    "stratum": "review_ood",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 285,
+        "type": "CASH_IN",
+        "amount": 12117.01,
+        "oldbalanceOrg": 1929.05,
+        "newbalanceOrig": 14046.06,
+        "oldbalanceDest": 515812.56,
+        "newbalanceDest": 2355.88,
+        "hour_of_day": 21
+      },
+      "model_probability": 0.0002,
+      "calibrated_probability": 0.0,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": -12117.01,
+          "contribution": -0.4618,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 6.2781,
+          "contribution": 0.2903,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 24234.02,
+          "contribution": -0.2665,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 0.1401,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceDest",
+          "value": 525573.69,
+          "contribution": 0.0525,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_IN of 12,117.01 from an account holding 1,929.05, leaving 14,046.06. Calibrated fraud probability 0.0%; decision review. Main signals: amountToOrigBalance = 6.28, destIsMerchant = 0.00, errorBalanceDest = 525,573.69. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "amountToOrigBalance",
+        "destIsMerchant",
+        "errorBalanceDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 27230,
+    "stratum": "review_model",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 592,
+        "type": "CASH_OUT",
+        "amount": 27624.91,
+        "oldbalanceOrg": 30536.78,
+        "newbalanceOrig": 2911.87,
+        "oldbalanceDest": 22154.96,
+        "newbalanceDest": 49779.87,
+        "hour_of_day": 16
+      },
+      "model_probability": 0.4174,
+      "calibrated_probability": 0.0128,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 27624.91,
+          "contribution": 4.1917,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.9046,
+          "contribution": 2.0053,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceDest",
+          "value": -0.0,
+          "contribution": 1.3016,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "newbalanceDest",
+          "value": 49779.87,
+          "contribution": 0.9015,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 0.6781,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_OUT of 27,624.91 from an account holding 30,536.78, leaving 2,911.87. Calibrated fraud probability 1.3%; decision review. Main signals: deltaOrig = 27,624.91, amountToOrigBalance = 0.90, errorBalanceDest = -0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "errorBalanceDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "medium"
+    }
+  },
+  {
+    "row": 27829,
+    "stratum": "review_model",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 253,
+        "type": "TRANSFER",
+        "amount": 4695.31,
+        "oldbalanceOrg": 7397.22,
+        "newbalanceOrig": 2701.91,
+        "oldbalanceDest": 88717.38,
+        "newbalanceDest": 93412.69,
+        "hour_of_day": 13
+      },
+      "model_probability": 0.9219,
+      "calibrated_probability": 0.28,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 4695.31,
+          "contribution": 3.5876,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.6347,
+          "contribution": 2.4869,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceDest",
+          "value": 0.0,
+          "contribution": 1.5164,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "type_TRANSFER",
+          "value": 1.0,
+          "contribution": 1.1282,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "newbalanceDest",
+          "value": 93412.69,
+          "contribution": 1.0933,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 4,695.31 from an account holding 7,397.22, leaving 2,701.91. Calibrated fraud probability 28.0%; decision review. Main signals: deltaOrig = 4,695.31, amountToOrigBalance = 0.63, errorBalanceDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "errorBalanceDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "low"
+    }
+  },
+  {
+    "row": 27915,
+    "stratum": "fraud",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 54,
+        "type": "TRANSFER",
+        "amount": 14396.97,
+        "oldbalanceOrg": 23760.65,
+        "newbalanceOrig": 9363.68,
+        "oldbalanceDest": 1541.74,
+        "newbalanceDest": 1541.74,
+        "hour_of_day": 6
+      },
+      "model_probability": 0.9991,
+      "calibrated_probability": 1.0,
+      "decision": "fraud",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 14396.97,
+          "contribution": 4.416,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 3.9204,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.6059,
+          "contribution": 3.3412,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 1.5743,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "newbalanceDest",
+          "value": 1541.74,
+          "contribution": 0.9106,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 14,396.97 from an account holding 23,760.65, leaving 9,363.68. Calibrated fraud probability 100.0%; decision fraud. Main signals: deltaOrig = 14,396.97, deltaDest = 0.00, amountToOrigBalance = 0.61. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "deltaDest",
+        "amountToOrigBalance"
+      ],
+      "recommended_action": "block",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 33270,
+    "stratum": "review_ood",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 645,
+        "type": "PAYMENT",
+        "amount": 31613.18,
+        "oldbalanceOrg": 0.0,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 0.0,
+        "hour_of_day": 21
+      },
+      "model_probability": 0.0002,
+      "calibrated_probability": 0.0,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 0.0,
+          "contribution": -0.399,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 31613.18,
+          "contribution": -0.2473,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 31613.18,
+          "contribution": 0.1956,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 0.1322,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 1.0,
+          "contribution": -0.1031,
+          "direction": "toward legit"
+        }
+      ]
+    },
+    "template": {
+      "summary": "PAYMENT of 31,613.18 from an account holding 0.00, leaving 0.00. Calibrated fraud probability 0.0%; decision review. Main signals: amountToOrigBalance = 31,613.18, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "amountToOrigBalance",
+        "deltaDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 33665,
+    "stratum": "review_model",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 377,
+        "type": "CASH_OUT",
+        "amount": 2880.32,
+        "oldbalanceOrg": 4728.33,
+        "newbalanceOrig": 1848.01,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 0.0,
+        "hour_of_day": 17
+      },
+      "model_probability": 0.6807,
+      "calibrated_probability": 0.1111,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.609,
+          "contribution": 2.6888,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaOrig",
+          "value": 2880.32,
+          "contribution": 2.5781,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 2.4542,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 1.7408,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "newbalanceDest",
+          "value": 0.0,
+          "contribution": -0.5728,
+          "direction": "toward legit"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_OUT of 2,880.32 from an account holding 4,728.33, leaving 1,848.01. Calibrated fraud probability 11.1%; decision review. Main signals: amountToOrigBalance = 0.61, deltaOrig = 2,880.32, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "amountToOrigBalance",
+        "deltaOrig",
+        "deltaDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "low"
+    }
+  },
+  {
+    "row": 34063,
+    "stratum": "fraud",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 343,
+        "type": "TRANSFER",
+        "amount": 27800.06,
+        "oldbalanceOrg": 27800.06,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 20606.86,
+        "newbalanceDest": 20606.86,
+        "hour_of_day": 7
+      },
+      "model_probability": 0.9995,
+      "calibrated_probability": 1.0,
+      "decision": "fraud",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 27800.06,
+          "contribution": 4.6657,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 1.0,
+          "contribution": 3.4133,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 3.3266,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 2.1964,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 0.0,
+          "contribution": 0.9597,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 27,800.06 from an account holding 27,800.06, leaving 0.00. Calibrated fraud probability 100.0%; decision fraud. Main signals: deltaOrig = 27,800.06, amountToOrigBalance = 1.00, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "deltaDest"
+      ],
+      "recommended_action": "block",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 38424,
+    "stratum": "review_ood",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 372,
+        "type": "TRANSFER",
+        "amount": 91859.77,
+        "oldbalanceOrg": 91859.77,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 2090.87,
+        "newbalanceDest": 2090.87,
+        "hour_of_day": 12
+      },
+      "model_probability": 0.9993,
+      "calibrated_probability": 1.0,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 91859.77,
+          "contribution": 4.9352,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 3.7329,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 1.0,
+          "contribution": 3.3967,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 1.5376,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 0.0,
+          "contribution": 0.8403,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "TRANSFER of 91,859.77 from an account holding 91,859.77, leaving 0.00. Calibrated fraud probability 100.0%; decision review. Main signals: deltaOrig = 91,859.77, deltaDest = 0.00, amountToOrigBalance = 1.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "deltaDest",
+        "amountToOrigBalance"
+      ],
+      "recommended_action": "review",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 38948,
+    "stratum": "fraud",
+    "is_fraud": 1,
+    "facts": {
+      "transaction": {
+        "step": 319,
+        "type": "CASH_OUT",
+        "amount": 9067.79,
+        "oldbalanceOrg": 12826.1,
+        "newbalanceOrig": 3758.31,
+        "oldbalanceDest": 13205.64,
+        "newbalanceDest": 13205.64,
+        "hour_of_day": 7
+      },
+      "model_probability": 0.9994,
+      "calibrated_probability": 1.0,
+      "decision": "fraud",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 9067.79,
+          "contribution": 4.1903,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.7069,
+          "contribution": 3.4453,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 0.0,
+          "contribution": 3.3205,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 2.6375,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "dest_prior_amount",
+          "value": 210904.39,
+          "contribution": 0.8386,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_OUT of 9,067.79 from an account holding 12,826.10, leaving 3,758.31. Calibrated fraud probability 100.0%; decision fraud. Main signals: deltaOrig = 9,067.79, amountToOrigBalance = 0.71, deltaDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "deltaDest"
+      ],
+      "recommended_action": "block",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 39598,
+    "stratum": "review_ood",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 56,
+        "type": "PAYMENT",
+        "amount": 195.97,
+        "oldbalanceOrg": 16050.84,
+        "newbalanceOrig": 15854.87,
+        "oldbalanceDest": 0.0,
+        "newbalanceDest": 382729.0,
+        "hour_of_day": 8
+      },
+      "model_probability": 0.0001,
+      "calibrated_probability": 0.0,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 195.97,
+          "contribution": -0.1119,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "origEmptiedOut",
+          "value": 0.0,
+          "contribution": -0.0743,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "newbalanceDest",
+          "value": 382729.0,
+          "contribution": 0.0624,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceDest",
+          "value": -382533.03,
+          "contribution": -0.0537,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 382729.0,
+          "contribution": -0.0496,
+          "direction": "toward legit"
+        }
+      ]
+    },
+    "template": {
+      "summary": "PAYMENT of 195.97 from an account holding 16,050.84, leaving 15,854.87. Calibrated fraud probability 0.0%; decision review. Main signals: newbalanceDest = 382,729.00.",
+      "key_signals": [
+        "newbalanceDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "high"
+    }
+  },
+  {
+    "row": 40408,
+    "stratum": "review_model",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 106,
+        "type": "CASH_OUT",
+        "amount": 4694.38,
+        "oldbalanceOrg": 8461.01,
+        "newbalanceOrig": 3766.63,
+        "oldbalanceDest": 127540.49,
+        "newbalanceDest": 132234.87,
+        "hour_of_day": 10
+      },
+      "model_probability": 0.23,
+      "calibrated_probability": 0.0128,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": 4694.38,
+          "contribution": 3.0534,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 0.5548,
+          "contribution": 2.2211,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceDest",
+          "value": 0.0,
+          "contribution": 1.3229,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "newbalanceDest",
+          "value": 132234.87,
+          "contribution": 0.8906,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 0.6377,
+          "direction": "toward fraud"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_OUT of 4,694.38 from an account holding 8,461.01, leaving 3,766.63. Calibrated fraud probability 1.3%; decision review. Main signals: deltaOrig = 4,694.38, amountToOrigBalance = 0.55, errorBalanceDest = 0.00. Destination-balance signals can be evaded by a fraudster who keeps the books consistent.",
+      "key_signals": [
+        "deltaOrig",
+        "amountToOrigBalance",
+        "errorBalanceDest"
+      ],
+      "recommended_action": "review",
+      "confidence": "medium"
+    }
+  },
+  {
+    "row": 44239,
+    "stratum": "review_ood",
+    "is_fraud": 0,
+    "facts": {
+      "transaction": {
+        "step": 526,
+        "type": "CASH_IN",
+        "amount": 49093.43,
+        "oldbalanceOrg": 0.0,
+        "newbalanceOrig": 49093.43,
+        "oldbalanceDest": 22639.68,
+        "newbalanceDest": 44362.49,
+        "hour_of_day": 22
+      },
+      "model_probability": 0.0002,
+      "calibrated_probability": 0.0,
+      "decision": "review",
+      "evidence": [
+        {
+          "feature": "deltaOrig",
+          "value": -49093.43,
+          "contribution": -0.2834,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "amountToOrigBalance",
+          "value": 49093.43,
+          "contribution": 0.1482,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "errorBalanceOrig",
+          "value": 98186.86,
+          "contribution": -0.1373,
+          "direction": "toward legit"
+        },
+        {
+          "feature": "destIsMerchant",
+          "value": 0.0,
+          "contribution": 0.1369,
+          "direction": "toward fraud"
+        },
+        {
+          "feature": "deltaDest",
+          "value": 21722.81,
+          "contribution": -0.0932,
+          "direction": "toward legit"
+        }
+      ]
+    },
+    "template": {
+      "summary": "CASH_IN of 49,093.43 from an account holding 0.00, leaving 49,093.43. Calibrated fraud probability 0.0%; decision review. Main signals: amountToOrigBalance = 49,093.43, destIsMerchant = 0.00.",
+      "key_signals": [
+        "amountToOrigBalance",
+        "destIsMerchant"
+      ],
+      "recommended_action": "review",
+      "confidence": "high"
+    }
+  }
+]

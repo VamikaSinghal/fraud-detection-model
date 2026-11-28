@@ -1,0 +1,44 @@
+{
+  "experiment_id": "a10-llm-safety.number_tolerance_tradeoff.20261128T101431.3e91fcd871",
+  "study": "a10-llm-safety",
+  "name": "number_tolerance_tradeoff",
+  "timestamp": "2026-11-28T10:14:31+00:00",
+  "git": {
+    "commit": "8d6fa7d9e004464d28dfd2431cf83d8dd61bfa01",
+    "branch": "sprint/a10-llm-safety",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "random 70/15/15 (test split)",
+  "seeds": [],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "independent white-box note corpus",
+  "defense": "number check under alternative tolerances",
+  "metrics": {
+    "current_rel1e-3_abs0.011_detection": 0.276536312849162,
+    "current_rel1e-3_abs0.011_false_rejection": 0.17563739376770537,
+    "two_decimals_abs0.0051_detection": 0.31564245810055863,
+    "two_decimals_abs0.0051_false_rejection": 0.23229461756373937,
+    "two_decimals_or_whole_units_above_100_detection": 0.29702048417132215,
+    "two_decimals_or_whole_units_above_100_false_rejection": 0.17563739376770537
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-9/experiments/results/a10-llm-safety/stage2_after_fixes/tolerance_tradeoff.json",
+      "sha256": "754f95f53187590b86993c5083cf22ce27b5c1efc30cdf401e6bf7376804aa14"
+    }
+  ],
+  "notes": "In-sample what-if on the corpus that motivated it; a proposal aid only."
+}
