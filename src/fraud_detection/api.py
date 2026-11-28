@@ -10,10 +10,15 @@
   the frozen validation reference, so the model can be watched from the same process that serves it.
 - GET /version reports the model fingerprint (`lineage.py`), what is attached to the bundle and the data source;
   every response carries the fingerprint in an X-Model-Fingerprint header so a client can tell which model scored it.
+- Every response carries an X-Request-ID: the caller's, if it sent a well-formed one, otherwise a fresh one. The same
+  id is written on each logged row, so a decision a customer disputes can be found in the log from the response.
 """
 
 import json
 import os
+import re
+import uuid
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Literal
@@ -30,7 +35,7 @@ from fraud_detection.features import matrix
 from fraud_detection.lineage import model_fingerprint
 from fraud_detection.predict import score
 
-app = FastAPI(title="Fraud detection", version="0.5.0", description=__doc__)
+app = FastAPI(title="Fraud detection", version="0.6.0", description=__doc__)
 STD_ELEVATED, STD_HIGH = 0.05, 0.10
 
 
@@ -102,9 +107,24 @@ def get_fingerprint() -> str:
     return model_fingerprint(get_bundle())
 
 
+REQUEST_ID = ContextVar("request_id", default=None)
+_VALID_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def request_id_for(header: str | None) -> str:
+    """The caller's id if it is safe to log and echo, otherwise a new one."""
+    return header if header and _VALID_ID.match(header) else uuid.uuid4().hex
+
+
 @app.middleware("http")
-async def fingerprint_header(request, call_next):
-    response = await call_next(request)
+async def trace_headers(request, call_next):
+    rid = request_id_for(request.headers.get("x-request-id"))
+    token = REQUEST_ID.set(rid)
+    try:
+        response = await call_next(request)
+    finally:
+        REQUEST_ID.reset(token)
+    response.headers["X-Request-ID"] = rid
     try:
         response.headers["X-Model-Fingerprint"] = get_fingerprint()
     except HTTPException:
@@ -128,10 +148,12 @@ def _log(X: pd.DataFrame, scored: list[dict]):
     path = requests_log_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC).isoformat(timespec="seconds")
+    rid = REQUEST_ID.get()
     with path.open("a") as f:
-        for feats, s in zip(X.to_dict(orient="records"), scored, strict=True):
-            f.write(json.dumps({"time": now, "features": feats, "score": s["fraud_probability"],
-                                "decision": s["decision"], "ensemble_std": s.get("ensemble_std")}) + "\n")
+        for i, (feats, s) in enumerate(zip(X.to_dict(orient="records"), scored, strict=True)):
+            f.write(json.dumps({"time": now, "request_id": rid, "row": i, "features": feats,
+                                "score": s["fraud_probability"], "decision": s["decision"],
+                                "ensemble_std": s.get("ensemble_std")}) + "\n")
 
 
 def _score(txns: list[Transaction], explain: bool) -> list[Scored]:

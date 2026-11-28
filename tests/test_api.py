@@ -104,3 +104,19 @@ def test_bench_measures_latency(trained_workspace, monkeypatch):
     assert [b["n"] for b in res["batch"]] == [5, 20] and all(b["rows_per_s"] > 0 for b in res["batch"])
     bench.write_report(res)
     assert (trained_workspace[0] / "bench.md").exists()
+
+
+def test_request_id_is_echoed_and_logged(trained_workspace, rows, monkeypatch, tmp_path):
+    client = _client(tmp_path, monkeypatch)
+    r = client.post("/predict", json=rows.iloc[0].to_dict(), headers={"X-Request-ID": "case-4711"})
+    assert r.status_code == 200 and r.headers["X-Request-ID"] == "case-4711"
+    batch = client.post("/predict/batch", json=[rows.iloc[i].to_dict() for i in range(3)])
+    rid = batch.headers["X-Request-ID"]
+    assert len(rid) == 32 and rid != "case-4711"
+    # an id that is not safe to echo or log is replaced, not reflected
+    bad = client.post("/predict", json=rows.iloc[0].to_dict(), headers={"X-Request-ID": "x" * 65})
+    assert bad.headers["X-Request-ID"] != "x" * 65
+    log = [json.loads(line) for line in (tmp_path / "requests.jsonl").read_text().splitlines()]
+    assert log[0]["request_id"] == "case-4711" and log[0]["row"] == 0
+    assert [e["row"] for e in log if e["request_id"] == rid] == [0, 1, 2]
+    assert all("nameOrig" not in e["features"] and "nameDest" not in e["features"] for e in log)
