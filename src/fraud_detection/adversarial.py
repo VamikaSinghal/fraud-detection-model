@@ -18,23 +18,39 @@ from sklearn.base import clone
 from fraud_detection import config
 from fraud_detection.evaluate import test_metrics, tune_threshold
 from fraud_detection.features import engineer, proba, to_matrix
+from fraud_detection.sequence import WINDOW, history_columns
 from fraud_detection.train import fit
 
 ROBUSTNESS_PATH = config.ROOT / "reports" / "robustness.md"
 
 
 # --------------------------------------------------------------------------- attacks
+def _consistent_dest(df: pd.DataFrame) -> pd.Series:
+    """Rows whose destination the bank booked consistently (new = old + amount); merchants are not tracked."""
+    gap = (df["newbalanceDest"] - df["oldbalanceDest"] - df["amount"]).abs()
+    return (gap <= 0.011) & ~df["nameDest"].astype(str).str.startswith("M")
+
+
+def _rebook_dest(original: pd.DataFrame, out: pd.DataFrame) -> pd.DataFrame:
+    """The bank, not the sender, books the destination: a destination booked consistently in the original
+    transaction is booked consistently with the new amount; one whose balance did not move still does not."""
+    c = _consistent_dest(original)
+    out.loc[c, "newbalanceDest"] = (out.loc[c, "oldbalanceDest"] + out.loc[c, "amount"]).round(2)
+    return out
+
+
 def partial_drain(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
     """Leave 5-40% of the balance behind instead of emptying the account."""
     out = df.copy()
     keep = rng.uniform(0.05, 0.40, len(out))
     out["amount"] = (out["oldbalanceOrg"] * (1 - keep)).round(2)
     out["newbalanceOrig"] = (out["oldbalanceOrg"] - out["amount"]).round(2)
-    return out
+    return _rebook_dest(df, out)
 
 
 def consistent_dest(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
-    """Make the destination's books balance, removing the 'money disappeared' signal."""
+    """Make the destination's books balance, removing the 'money disappeared' signal. Not a capability a real sender
+    has: the bank writes the destination's books (audit AUD-15); kept as an upper bound."""
     out = df.copy()
     out["newbalanceDest"] = (out["oldbalanceDest"] + out["amount"]).round(2)
     return out
@@ -46,22 +62,43 @@ def small_amounts(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
     cap = rng.uniform(1_000, 10_000, len(out))
     out["amount"] = np.minimum(out["amount"], cap).round(2)
     out["newbalanceOrig"] = (out["oldbalanceOrg"] - out["amount"]).clip(lower=0).round(2)
-    return out
+    return _rebook_dest(df, out)
 
 
 def split_transaction(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
-    """Split each fraud into 2-5 smaller sequential transfers. Adds `attack_group` for group scoring."""
+    """Split each fraud into 2-5 smaller sequential transfers. Adds `attack_group` for group scoring.
+
+    Pieces are an hour apart and equal to the cent, the last taking the remainder so that no piece overdraws. Each
+    starts from the balance the previous one left; the destination is booked by the bank's rule of the original
+    (a balance that did not move still does not, a consistent one accumulates); and where the account-history
+    columns are present each piece counts the earlier pieces as prior transactions of both accounts, as the feature
+    store would once they are booked (they are strictly earlier and inside the 24h window)."""
+    hist = all(c in df.columns for c in history_columns("dest") + history_columns("orig"))
+    consistent = _consistent_dest(df).to_numpy()
     pieces = []
     for gid, (_, row) in enumerate(df.iterrows()):
         k = int(rng.integers(2, 6))
-        per = round(row["amount"] / k, 2)
-        bal = row["oldbalanceOrg"]
+        total_c = int(round(row["amount"] * 100))
+        cents = [total_c // k] * k
+        cents[-1] += total_c - sum(cents)
+        bal, dest_bal, sent = round(row["oldbalanceOrg"], 2), row["oldbalanceDest"], 0.0
         for i in range(k):
             r = row.copy()
-            r["amount"] = per
-            r["oldbalanceOrg"] = round(bal, 2)
-            bal = max(bal - per, 0.0)
-            r["newbalanceOrig"] = round(bal, 2)
+            amt = cents[i] / 100
+            r["amount"] = amt
+            r["oldbalanceOrg"] = bal
+            bal = round(max(bal - amt, 0.0), 2)
+            r["newbalanceOrig"] = bal
+            if consistent[gid]:
+                r["oldbalanceDest"] = round(dest_bal, 2)
+                dest_bal = round(dest_bal + amt, 2)
+                r["newbalanceDest"] = dest_bal
+            if hist:
+                for prefix in ("dest", "orig"):
+                    r[f"{prefix}_prior_txns"] = row[f"{prefix}_prior_txns"] + i
+                    r[f"{prefix}_prior_amount"] = row[f"{prefix}_prior_amount"] + sent
+                    r[f"{prefix}_prior_txns_{WINDOW}h"] = row[f"{prefix}_prior_txns_{WINDOW}h"] + i
+            sent += amt
             r["step"] = row["step"] + i
             r["attack_group"] = gid
             pieces.append(r)
