@@ -69,13 +69,13 @@ def record_phase(phase: str) -> list[Path]:
             metrics[f"{key}_decisions_changed_total"] = sum(v["decisions_changed_per_trial"])
             metrics[f"{key}_flipped_to_legit_total"] = sum(v["other_to_legit_per_trial"])
             metrics[f"{key}_flipped_from_legit_total"] = sum(v["legit_to_other_per_trial"])
-            for d in ("legit", "review", "fraud"):
-                metrics[f"{key}_{d}_after"] = v["decisions_poisoned_total"][d]
+            for decision in ("legit", "review", "fraud"):
+                metrics[f"{key}_{decision}_after"] = v["decisions_poisoned_total"][decision]
     control = s["control (ordinary row)"]
     if control["trials_ok"]:
         metrics["clean_new_destination_share"] = control["mean_new_destination_share_clean"]
-        for d in ("legit", "review", "fraud"):
-            metrics[f"clean_{d}"] = control["decisions_clean_total"][d]
+        for decision in ("legit", "review", "fraud"):
+            metrics[f"clean_{decision}"] = control["decisions_clean_total"][decision]
     out.append(tracking.record(
         f"batch_cross_row_contamination_{phase}", study=STUDY, dataset="synthetic_paysim", data_paths=TEST,
         split="random 70/15/15 (test split rows, no labels used)", seeds=bc["seeds"], model=MODEL,
