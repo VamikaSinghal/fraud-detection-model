@@ -1,5 +1,7 @@
 # Architecture
 
+The reasons behind the main choices are recorded in [docs/adr](docs/adr/README.md).
+
 How the pieces fit, what each one reads and writes, and the rules that keep thirty-odd modules from
 turning into one. Read this before changing anything; read [SPEC.md](SPEC.md) for why the project exists and
 [REPORT.md](REPORT.md) for what it found.

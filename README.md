@@ -5,7 +5,8 @@
 Fraud detection on the PaySim mobile-money dataset, built the way a model that affects real customers
 should be built: a strong classifier, and then the work that asks whether it can be trusted.
 
-Full design in [SPEC.md](SPEC.md); how the modules fit together in [ARCHITECTURE.md](ARCHITECTURE.md).
+Full design in [SPEC.md](SPEC.md); how the modules fit together in [ARCHITECTURE.md](ARCHITECTURE.md); why the main
+choices were made in the [decision records](docs/adr/README.md).
 Generated model card in [MODEL_CARD.md](MODEL_CARD.md), datasheet in [DATASHEET.md](DATASHEET.md) and threat
 model in [THREAT_MODEL.md](THREAT_MODEL.md).
 Compiled write-up with every result in [REPORT.md](REPORT.md).
