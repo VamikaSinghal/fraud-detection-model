@@ -20,8 +20,10 @@ and 58 frauds), never real PaySim.
    `train tune evaluate`. `fraud-train` applies `models/tuned_params.json` only if the file exists when it runs and
    `fraud-tune` writes nothing else, so in both orders the evaluated model is the untuned default, or, on a machine
    that kept an old `tuned_params.json`, a model tuned on other data. The sprint baseline reproduced the headline
-   exactly only because its script ran `tune` before `train`. Size of the gap: Experiment E5. **Open** (Makefile and
-   README are not mine; strict expected-failure test added).
+   exactly only because its script ran `tune` before `train`. Run as documented (E5), the pipeline reports test
+   PR-AUC 0.8547, precision 0.74 and recall 0.83 at threshold 0.247 instead of the README's 0.8887, 0.58 and 0.91 at
+   0.605 (synthetic data, seed 42, 58 test frauds). **Open** (Makefile and README are not mine; strict
+   expected-failure test added).
 3. **The monitoring reference is not tied to a model.** `models/monitor_reference.json` holds one model's score
    histogram, alert rate and threshold but no fingerprint. `fraud-monitor` keeps an existing one, `fraud-replay` and
    `/monitor` reuse it silently, `fraud-lineage` does not track it and promotion does not invalidate it. This is the
@@ -269,6 +271,24 @@ the default parameters of `train.build_models` (code reading: ARC-04). The orche
 validation PR-AUC 0.8126 and test PR-AUC 0.8547, against 0.8859 and 0.8887 for the tuned one. `evaluate` would still
 pick HGB, since the untuned random forest (0.726) and logistic regression (0.318) score lower on validation.
 
+`readme_order.py` then ran the README order itself in a temporary workspace (regenerated synthetic CSV, `data`,
+`train` with no `tuned_params.json`, `evaluate`; HGB only, see the script) and reproduced that number independently:
+
+| Test split (45,000 rows, 58 frauds) | README order (as documented) | Tune first (the documented headline) |
+|---|---|---|
+| PR-AUC | 0.8547 | 0.8887 |
+| ROC-AUC | 0.9985 | 0.9846 |
+| Cost-tuned threshold (raw score) | 0.2471 | 0.6053 |
+| Precision / recall | 0.7385 / 0.8276 | 0.5761 / 0.9138 |
+| Frauds caught / false positives / frauds missed | 48 / 17 / 10 | 53 / 39 / 5 |
+| Test cost, 10 x FN + 1 x FP | 117 | 89 |
+
+Every headline number changes, not only PR-AUC. Strength: the mechanism is certain (code reading, reproduced to four
+decimals); the size of the gap on one seed and 58 frauds is inside the documented model's own PR-AUC interval
+[0.81, 0.95], but the orchestrator's paired comparison over 20 other seeds puts the tuning gain at +0.033
+[0.025, 0.041], so a reader following the README gets a systematically lower-PR-AUC model, not an unlucky draw.
+Synthetic data; one run (61.6 s, peak RSS 410 MB).
+
 **E6. Provenance stamp** (`probes.py provenance`): with `data/processed` unchanged, `config.data_source()` returns the
 synthetic stamp with no file at `RAW_CSV` and "PaySim (Kaggle ealaxi/paysim1)" after a one-line file is written
 there. Deterministic.
@@ -351,6 +371,11 @@ $PY scripts/sprint/a11-architecture/readme_order.py --out experiments/results/a1
 $PY scripts/sprint/a11-architecture/write_audit.py --out experiments/results/a11-architecture/test_writes.json -- $PY -m pytest -q -p no:cacheprovider
 $PY -m pytest -q tests/test_sprint_architecture.py
 ```
+
+Recorded with provenance (`fraud_detection.tracking`, commit `208e9d8`, clean tree; `fraud-registry validate
+--study a11-architecture`: 6 of 6 complete) under `experiments/registry/a11-architecture/`: static architecture
+metrics, missing-artifact visibility before and after, the two input definitions, the README-order run, and the two
+test-suite write audits. Larger tables are in `experiments/results/a11-architecture/`.
 
 `make_golden.py` refuses to overwrite `golden/`: the golden text is made once, from the pre-change code. When a
 later change to the documents' wording is intended, regenerate the four texts from the same frozen artifacts with
