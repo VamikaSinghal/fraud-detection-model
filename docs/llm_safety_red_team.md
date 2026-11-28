@@ -169,7 +169,14 @@ in `docs/audit_findings.json` in any form.
 
 All commands run from the worktree root with `PY=/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py`.
 Result files are in `experiments/results/a10-llm-safety/<stage>/`; provenance records in
-`experiments/registry/a10-llm-safety/`.
+`experiments/registry/a10-llm-safety/` (7 records, all from commit `8d6fa7d` with a clean tree;
+`$PY -m fraud_detection.tracking validate --study a10-llm-safety` passes).
+
+Tests: `$PY -m pytest -q` gives 164 passed, 20 xfailed on this branch (148 passed, 13 xfailed at `1943ed2`). Of the
+16 passing tests in `tests/test_sprint_llm_safety.py`, 14 are regression tests that fail on the `1943ed2` source
+(checked by running the file against `git archive 1943ed2 src`: 14 failed, 2 passed, 7 xfailed) and 2 are guards
+that faithful notes and ordinary typography still pass; the 7 strict expected failures pin LLM-04 to LLM-07 and
+LLM-10.
 
 ### E1. The gate on the independent corpus, before and after the fixes
 
