@@ -4,7 +4,7 @@ The sprint wrapper lets few Python processes run at once and the machine is shar
 one wrapper process (children inherit the slot). Nothing is committed unless ruff and the whole suite pass, and only
 the listed code paths are committed; results are committed separately after they have been read.
 
-Usage: $PY scripts/sprint/a06-operations/pipeline.py --message "..." [--skip-run] [--no-commit]
+Usage: $PY scripts/sprint/a06-operations/pipeline.py --message "..." [--skip-run] [--no-commit] [--skip static d1 ...]
 """
 
 import argparse
@@ -35,7 +35,7 @@ def main():
     p.add_argument("--message", default="")
     p.add_argument("--skip-run", action="store_true")
     p.add_argument("--no-commit", action="store_true")
-    p.add_argument("--run-args", nargs="*", default=[])
+    p.add_argument("--skip", nargs="*", default=[], help="passed to run_all.py --skip (smoke static d1 d2 d3)")
     a = p.parse_args()
     sh(RUFF, "check", "src", "tests", "scripts/sprint/a06-operations")
     sh(WRAPPER, "-m", "pytest", "-q", "-p", "no:cacheprovider")
@@ -46,7 +46,7 @@ def main():
             sh("git", "-c", "user.name=Vamika Singhal", "-c", "user.email=vamikasinghal@gmail.com", "commit", "-m",
                a.message or "a06-operations: operational simulator and experiments")
     if not a.skip_run:
-        sh(WRAPPER, "scripts/sprint/a06-operations/run_all.py", *a.run_args)
+        sh(WRAPPER, "scripts/sprint/a06-operations/run_all.py", *(["--skip", *a.skip] if a.skip else []))
         sh(WRAPPER, "scripts/sprint/a06-operations/analyze.py")
 
 

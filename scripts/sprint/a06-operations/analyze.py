@@ -4,10 +4,11 @@ Reads experiments/results/a06-operations/{static,dynamic}/ and writes summary ta
 numbers) to experiments/results/a06-operations/summary/, prints markdown tables, and with --record writes the
 headline experiments to the registry (fraud_detection.tracking).
 
-Intervals: across-month t-intervals (5 base months, 3 surge / novel months; 2 dynamic seeds give no interval, 3 give
-a wide one) and, for paired policy comparisons, a day-block bootstrap: the 155 (month, day) blocks are resampled
+Intervals: across-month t-intervals (7 base months, 3 surge / novel months; 3 dynamic seeds give a wide one) and,
+for paired policy comparisons, a day-block bootstrap: the 217 (month, day) blocks of the base months are resampled
 with replacement and the ratio of the two policies' summed costs recomputed (2,000 replicates). Both policies see the
-same days, the same transactions and the same analyst randomness, so the comparison is paired.
+same days, the same transactions and the same analyst randomness, so the comparison is paired. A t-interval over 3
+months or 3 seeds is wide and assumes normality; read it as a range, not a test.
 """
 
 import argparse
@@ -60,7 +61,7 @@ def ratio_boot(daily: pd.DataFrame, a: str, b: str, cost_model: str, scenario: s
     def series(pol, ovf):
         s = d[d.policy == pol]
         if ovf is not None:
-            s = s[s.overflow == ovf]
+            s = s[s.overflow_rule == ovf]
         if s.duplicated(["month", "day"]).any():
             raise ValueError(f"{pol}: more than one run per day; name its overflow rule")
         return s.set_index(["month", "day"]).cost
@@ -80,7 +81,7 @@ def static_tables(head: dict) -> dict:
     g = pd.read_csv(RES / "static" / "grid.csv.gz")
     comp = pd.read_csv(RES / "static" / "composition.csv")
     daily = pd.read_csv(RES / "static" / "daily.csv.gz")
-    g["capacity"] = g["capacity"].astype(object).where(g["capacity"].notna(), "unlimited")
+    g["capacity"] = g["capacity"].fillna(np.inf)  # unlimited capacity = inf (keeps the column numeric)
     tables = {}
 
     # T1 composition of the deployed decision on clean fresh months
@@ -119,8 +120,8 @@ def static_tables(head: dict) -> dict:
     for cm in ("money", "count", "money_cap10k"):
         r = ref[ref.cost_model == cm]
         rows = []
-        for (pol, ovf), x in r.groupby(["policy", "overflow"]):
-            rows.append({"policy": pol, "overflow": ovf, "months": len(x),
+        for (pol, ovf), x in r.groupby(["policy", "overflow_rule"]):
+            rows.append({"policy": pol, "overflow_rule": ovf, "months": len(x),
                          "total_cost": fmt(*tci(x.total_cost), scale=1e3 if cm.startswith("money") else 1),
                          "loss_share": fmt(*tci(x.loss_share), pct=True, digits=1),
                          "frauds_executed": f"{x.frauds_executed_expected.mean():.1f}",
@@ -138,21 +139,37 @@ def static_tables(head: dict) -> dict:
              ("escalate_risk", "deployed_risk", "fallback", "fallback"), ("expected_loss", "threshold", "fallback",
                                                                            "allow"),
              ("expected_loss", "deployed_fifo", "fallback", "allow"), ("topk", "threshold", "fallback", "allow"),
-             ("threshold_cal", "threshold", "allow", "allow")]
+             ("threshold_cal", "threshold", "allow", "allow"), ("deployed_fifo", "deployed_fifo", "fallback", "allow")]
     boots = []
     for cm in ("money", "count", "money_cap10k"):
         for a, b, oa, ob in pairs:
             for excl in ((), (1001,)):  # month 1001 was looked at while the policies were being designed
                 rec = ratio_boot(daily, a, b, cm, overflow_a=oa, overflow_b=ob, exclude_months=excl)
                 boots.append({**rec, "overflow_a": oa, "overflow_b": ob, "excluded": ",".join(map(str, excl))})
+        for sc in ("surge", "novel"):  # 3 months each (93 day blocks): the override and the threshold rule
+            for a, b, oa, ob in (("escalate_risk", "deployed_risk", "fallback", "fallback"),
+                                 ("deployed_risk", "threshold", "fallback", "allow"),
+                                 ("escalate_risk", "threshold", "fallback", "allow"),
+                                 ("expected_loss", "threshold", "fallback", "allow")):
+                rec = ratio_boot(daily, a, b, cm, scenario=sc, overflow_a=oa, overflow_b=ob)
+                boots.append({**rec, "overflow_a": oa, "overflow_b": ob, "excluded": ""})
     tables["T3_paired"] = pd.DataFrame(boots)
+    for rec in boots:
+        if not rec["excluded"]:
+            key = (f"cost_ratio_{rec['cost_model']}_{rec['scenario']}_{rec['a']}_{rec['overflow_a']}"
+                   f"_vs_{rec['b']}_{rec['overflow_b']}")
+            head[key] = (rec["ratio"], rec["lo"], rec["hi"])
 
     # T4 capacity x accuracy (money and count), flat analysts, base months
     sens = g[(g.scenario == "base") & (g.analyst_model == "flat")]
     keep = {("deployed_fifo", "allow"), ("deployed_risk", "fallback"), ("escalate_risk", "fallback"),
             ("band_only", "fallback"), ("threshold", "allow"), ("threshold_cal", "allow"),
             ("expected_loss", "fallback"), ("topk", "fallback")}
-    sens = sens[[(p, o) in keep for p, o in zip(sens.policy, sens.overflow, strict=True)]]
+    sens = sens[[(p, o) in keep for p, o in zip(sens.policy, sens.overflow_rule, strict=True)]]
+    # policies without a queue cost the same at every capacity: repeat them so each capacity compares everything
+    fixed = sens[sens.policy.isin(["threshold", "threshold_cal"])]
+    caps = sorted(c for c in sens.capacity.unique() if np.isfinite(c))
+    sens = pd.concat([sens] + [fixed.assign(capacity=c) for c in caps], ignore_index=True)
     for cm in ("money", "count"):
         s = sens[sens.cost_model == cm]
         piv = s.groupby(["policy", "capacity", "accuracy"]).total_cost.mean().unstack("accuracy")
@@ -161,49 +178,75 @@ def static_tables(head: dict) -> dict:
         best = best.loc[best.groupby(["capacity", "accuracy"]).total_cost.idxmin()]
         tables[f"T4_best_{cm}"] = best.pivot(index="capacity", columns="accuracy", values="policy").reset_index()
 
+    # T12 the outcome components behind T4: capacity x analyst accuracy -> fraud loss, false declines, review cost
+    # and friction (money model, flat analysts, base months; mean and t-interval over the months)
+    rows = []
+    comp_keep = {("deployed_fifo", "allow"), ("deployed_risk", "fallback"), ("escalate_risk", "fallback"),
+                 ("expected_loss", "fallback")}
+    s = g[(g.scenario == "base") & (g.analyst_model == "flat") & (g.cost_model == "money")
+          & g.capacity.isin([0.0025, 0.005, 0.01, 0.02, np.inf]) & g.accuracy.isin([0.75, 0.9, 1.0])]
+    s = s[[(p, o) in comp_keep for p, o in zip(s.policy, s.overflow_rule, strict=True)]]
+    for (pol, ovf, cap, acc), x in s.groupby(["policy", "overflow_rule", "capacity", "accuracy"]):
+        rows.append({"policy": pol, "overflow_rule": ovf, "capacity": cap, "accuracy": acc, "months": len(x),
+                     "loss_share": fmt(*tci(x.loss_share), pct=True, digits=1),
+                     "fraud_loss_k": fmt(*tci(x.fraud_loss), scale=1e3),
+                     "false_declines": fmt(*tci(x.false_declines_expected)),
+                     "decline_cost_k": fmt(*tci(x.decline_cost), scale=1e3, digits=1),
+                     "review_cost_k": fmt(*tci(x.review_cost), scale=1e3, digits=1),
+                     "friction_cost_k": fmt(*tci(x.friction_cost), scale=1e3, digits=1),
+                     "total_cost_k": fmt(*tci(x.total_cost), scale=1e3)})
+    tables["T12_components"] = pd.DataFrame(rows)
+
     # T5 overflow rule x queue order for the deployed rule
     s = g[(g.scenario == "base") & (g.analyst_model == "flat") & (g.accuracy == 0.9) & (g.cost_model == "money")
           & g.policy.isin(["deployed_fifo", "deployed_risk", "deployed_value", "escalate_risk"])]
-    tables["T5_overflow_order"] = (s.groupby(["policy", "overflow", "capacity"]).loss_share.mean()
+    tables["T5_overflow_order"] = (s.groupby(["policy", "overflow_rule", "capacity"]).loss_share.mean()
                                    .unstack("capacity").reset_index())
 
-    # T6 break-even analyst accuracy, count costs, unlimited capacity: total(a) = A + (1 - a) * Bc
-    s = g[(g.scenario == "base") & (g.cost_model == "count") & (g.capacity == "unlimited")]
+    # T6 break-even analyst accuracy, unlimited capacity: expected cost is linear in (1 - a), total(a) = A + (1-a) B
     rows = []
-    for am in ("flat", "clear_cases"):
-        for pol in ("deployed_fifo", "band_only", "escalate_risk"):
-            for m, x in s[(s.policy == pol) & (s.analyst_model == am)].groupby("month"):
-                # expected cost is linear in (1 - a): two accuracies give the whole line
-                a_lo, a_hi = x.accuracy.min(), x.accuracy.max()
-                c_lo, c_hi = x[x.accuracy == a_lo].total_cost.mean(), x[x.accuracy == a_hi].total_cost.mean()
-                slope = (c_lo - c_hi) / (a_hi - a_lo)  # extra cost per point of accuracy lost
-                c1 = c_hi - slope * (1.0 - a_hi)  # cost with perfect analysts
-                for vs in ("threshold", "threshold_cal"):
-                    ref_c = g[(g.scenario == "base") & (g.cost_model == "count") & (g.policy == vs)
-                              & (g.month == m) & (g.analyst_model == am)].total_cost.mean()
-                    rows.append({"analyst_model": am, "policy": pol, "vs": vs, "month": m,
-                                 "break_even": 1 - (ref_c - c1) / slope if slope > 0 else float("nan")})
+    for cm in ("count", "money"):
+        s = g[(g.scenario == "base") & (g.cost_model == cm) & np.isinf(g.capacity)]
+        for am in ("flat", "clear_cases"):
+            for pol in ("deployed_fifo", "band_only", "escalate_risk"):
+                for m, x in s[(s.policy == pol) & (s.analyst_model == am)].groupby("month"):
+                    a_lo, a_hi = x.accuracy.min(), x.accuracy.max()  # two accuracies give the whole line
+                    c_lo, c_hi = x[x.accuracy == a_lo].total_cost.mean(), x[x.accuracy == a_hi].total_cost.mean()
+                    slope = (c_lo - c_hi) / (a_hi - a_lo)  # extra cost per point of accuracy lost
+                    c1 = c_hi - slope * (1.0 - a_hi)  # cost with perfect analysts
+                    for vs in ("threshold", "threshold_cal"):
+                        ref_c = g[(g.scenario == "base") & (g.cost_model == cm) & (g.policy == vs)
+                                  & (g.month == m) & (g.analyst_model == am)].total_cost.mean()
+                        be_ = 1 - (ref_c - c1) / slope if slope > 0 else float("nan")
+                        rows.append({"cost_model": cm, "analyst_model": am, "policy": pol, "vs": vs, "month": m,
+                                     "break_even": min(be_, 1.0) if ref_c > c1 else float("nan"),
+                                     "never": bool(ref_c <= c1)})
     be = pd.DataFrame(rows)
-    tables["T6_break_even"] = (be.groupby(["analyst_model", "policy", "vs"]).break_even
-                               .agg(lambda v: fmt(*tci(v), pct=True, digits=1)).reset_index())
-    for pol in ("deployed_fifo", "band_only"):
-        for vs in ("threshold", "threshold_cal"):
-            head[f"break_even_{pol}_vs_{vs}"] = tci(be[(be.analyst_model == "flat") & (be.policy == pol)
-                                                       & (be.vs == vs)].break_even)
+    tables["T6_break_even"] = (be.groupby(["cost_model", "analyst_model", "policy", "vs"])
+                               .agg(break_even=("break_even", lambda v: fmt(*tci(v.dropna()), pct=True, digits=1)
+                                                if v.notna().any() else "never"),
+                                    months_never=("never", "sum")).reset_index())
+    for cm in ("count", "money"):
+        for pol in ("deployed_fifo", "band_only", "escalate_risk"):
+            for vs in ("threshold", "threshold_cal"):
+                v = be[(be.cost_model == cm) & (be.analyst_model == "flat") & (be.policy == pol)
+                       & (be.vs == vs)].break_even.dropna()
+                if len(v):
+                    head[f"break_even_{cm}_{pol}_vs_{vs}"] = tci(v)
 
     # T7 cost-model sensitivity at the reference condition
     s = g[(g.scenario == "base") & (g.analyst_model == "flat") & (g.accuracy == 0.9)
           & ((g.capacity == 0.01) | g.policy.isin(["threshold", "threshold_cal", "allow_all"]))]
     s = s[[(p, o) in keep | {("deployed_fifo", "fallback"), ("expected_loss_fixed", "fallback")}
-           for p, o in zip(s.policy, s.overflow, strict=True)]]
-    tables["T7_cost_models"] = (s.groupby(["cost_model", "policy", "overflow"]).total_cost.mean()
+           for p, o in zip(s.policy, s.overflow_rule, strict=True)]]
+    tables["T7_cost_models"] = (s.groupby(["cost_model", "policy", "overflow_rule"]).total_cost.mean()
                                 .unstack("cost_model").reset_index())
 
     # T8 surge and novel scenarios at the reference condition
     s = g[g.scenario.isin(["surge", "novel"]) & (g.analyst_model == "flat") & (g.accuracy == 0.9)
           & (g.cost_model == "money")
           & ((g.capacity == 0.01) | g.policy.isin(["threshold", "threshold_cal", "allow_all"]))]
-    s = s[[(p, o) in keep for p, o in zip(s.policy, s.overflow, strict=True)]]
+    s = s[[(p, o) in keep for p, o in zip(s.policy, s.overflow_rule, strict=True)]]
     rows = []
     for (sc, pol), x in s.groupby(["scenario", "policy"]):
         rows.append({"scenario": sc, "policy": pol, "months": len(x), "loss_share": fmt(*tci(x.loss_share),
@@ -216,33 +259,42 @@ def static_tables(head: dict) -> dict:
     s = g[(g.scenario == "base") & (g.analyst_model == "clear_cases") & (g.accuracy == 0.9)
           & (g.cost_model == "money") & ((g.capacity == 0.01) | g.policy.isin(["threshold", "threshold_cal"]))]
     s = s[[(p, o) in keep | {("deployed_fifo", "fallback"), ("deployed_risk", "allow")}
-           for p, o in zip(s.policy, s.overflow, strict=True)]]
-    tables["T9_clear_case_analysts"] = (s.groupby(["policy", "overflow"])
+           for p, o in zip(s.policy, s.overflow_rule, strict=True)]]
+    tables["T9_clear_case_analysts"] = (s.groupby(["policy", "overflow_rule"])
                                         .agg(total_cost_k=("total_cost", lambda v: fmt(*tci(v), scale=1e3)),
                                              loss_share=("loss_share", lambda v: fmt(*tci(v), pct=True, digits=1)))
                                         .reset_index())
     nv = pd.read_csv(RES / "static" / "novel.csv")
-    nv["capacity"] = nv["capacity"].astype(object).where(nv["capacity"].notna(), "unlimited")
+    nv["capacity"] = nv["capacity"].fillna(np.inf)
     nv = nv[nv.cost_models.str.contains("money") | (nv.policy != "expected_loss")]
     nv = nv[(nv.policy != "expected_loss") | (nv.cost_models == "money")]
     rows = []
-    for (pol, cap, ovf, a), x in nv.groupby(["policy", "capacity", "overflow", "accuracy"]):
-        rows.append({"policy": pol, "capacity": cap, "overflow": ovf, "accuracy": a, "months": len(x),
+    for (pol, cap, ovf, a), x in nv.groupby(["policy", "capacity", "overflow_rule", "accuracy"]):
+        rows.append({"policy": pol, "capacity": cap, "overflow_rule": ovf, "accuracy": a, "months": len(x),
                      "novel_frauds_per_month": f"{x.novel_frauds.mean():.0f}",
                      "novel_executed_share": fmt(*tci(x.novel_executed / x.novel_frauds), pct=True, digits=0),
                      "novel_value_lost_share": fmt(*tci(x.novel_value_lost / x.novel_value), pct=True, digits=0),
                      "novel_timed_out": f"{x.novel_timed_out.mean():.0f}"})
     tables["T11_novel_archetype"] = pd.DataFrame(rows)
+    for pol, ovf in (("deployed_risk", "fallback"), ("escalate_risk", "fallback"), ("band_only", "fallback"),
+                     ("topk", "fallback"), ("expected_loss", "fallback"), ("threshold", "allow")):
+        x = nv[(nv.policy == pol) & (nv.overflow_rule == ovf) & (nv.accuracy == 0.9)
+               & ((nv.capacity == 0.01) | (pol == "threshold"))]
+        if len(x):
+            head[f"novel_executed_share_{pol}"] = tci(x.novel_executed / x.novel_frauds)
     lat = pd.read_csv(RES / "static" / "latency.csv")
-    tables["T10_latency"] = (lat.groupby(["policy", "capacity", "overflow", "max_wait"])
+    lat["legit_wait_days"] = lat.mean_wait_legit * (lat.n - lat.frauds)  # customer-days held, per month
+    lat["wait_per_reviewed_legit"] = lat.legit_wait_days / lat.legit_reviews.clip(lower=1)
+    tables["T10_latency"] = (lat.groupby(["policy", "capacity", "overflow_rule", "max_wait"])
                              .agg(loss_share=("loss_share", "mean"),
                                   total_cost_k=("total_cost", lambda v: v.mean() / 1e3),
                                   overflow_per_day=("overflow", lambda v: v.mean() / 31),
-                                  mean_wait_legit_days=("mean_wait_legit", "mean"),
+                                  legit_wait_days_per_month=("legit_wait_days", "mean"),
+                                  wait_days_per_reviewed_legit=("wait_per_reviewed_legit", "mean"),
                                   reviews_per_day=("reviews_per_day", "mean")).reset_index())
     for name in ("deployed_fifo", "deployed_risk", "threshold", "expected_loss", "escalate_risk", "band_only"):
         x = ref[(ref.policy == name) & (ref.cost_model == "money")
-                & ((ref.overflow == "allow") | ~ref.policy.isin(["deployed_fifo", "deployed_risk", "escalate_risk",
+                & ((ref.overflow_rule == "allow") | ~ref.policy.isin(["deployed_fifo", "deployed_risk", "escalate_risk",
                                                                   "band_only"]))]
         head[f"ref_money_total_{name}"] = tci(x.total_cost)
         head[f"ref_money_loss_share_{name}"] = tci(x.loss_share)
@@ -253,7 +305,8 @@ def dynamic_tables(head: dict) -> dict:
     tables = {}
     p = RES / "dynamic" / "d1_runs.csv"
     if p.exists():
-        r = pd.read_csv(p)
+        r = pd.concat([pd.read_csv(f) for f in (p, RES / "dynamic" / "d3_runs.csv") if f.exists()],
+                      ignore_index=True)
         r["novel_stop"] = r.merchant_collusion_stopped / r.merchant_collusion_frauds.replace(0, np.nan)
         r["base_stop"] = r.base_stopped / r.base_frauds.replace(0, np.nan)
         late = r[r.window_start >= 144]  # from about two months after the archetype appears
@@ -277,18 +330,50 @@ def dynamic_tables(head: dict) -> dict:
                  .apply(lambda x: x.merchant_collusion_stopped.sum() / max(x.merchant_collusion_frauds.sum(), 1),
                         include_groups=False).unstack("window_start"))
         tables["D1_novel_stop_curve"] = curve.reset_index()
-        for cfg in ("oracle", "bank_delay30", "flagged_only", "no_retrain", "bank_delay30_matured"):
+        tables["D1_false_decline_curve"] = (r.groupby(["config", "window_start"]).false_declines.mean()
+                                            .unstack("window_start").reset_index())
+        for cfg in r.config.unique():
             x = late[late.config == cfg].groupby("seed")
             if len(x):
                 head[f"d1_late_novel_stopped_{cfg}"] = tci(x.merchant_collusion_stopped.sum()
                                                            / x.merchant_collusion_frauds.sum())
+                head[f"d1_late_false_declines_{cfg}"] = tci(x.false_declines.sum())
+                head[f"d1_late_money_cost_{cfg}"] = tci(x.money_cost.sum())
     p = RES / "dynamic" / "d1_retrains.csv"
     if p.exists():
-        t = pd.read_csv(p)
+        t = pd.concat([pd.read_csv(f) for f in (p, RES / "dynamic" / "d3_retrains.csv") if f.exists()],
+                      ignore_index=True)
         tables["D1_retrains"] = (t.groupby("config", sort=False)
                                  .agg(retrains=("day", "count"), wrong_labels=("wrong_labels", "mean"),
                                       deployed_rows=("deployed_rows", "mean"),
                                       deployed_frauds=("deployed_frauds", "mean")).reset_index())
+        tables["D1_wrong_labels_curve"] = (t.groupby(["config", "day"]).wrong_labels.mean().unstack("day")
+                                           .reset_index())
+        last = t[t.day == t.day.max()]
+        for cfg, x in last.groupby("config"):
+            head[f"d1_wrong_labels_day{int(t.day.max())}_{cfg}"] = tci(x.wrong_labels)
+            head[f"d1_labelled_frauds_day{int(t.day.max())}_{cfg}"] = tci(x.frauds)
+            head[f"d1_true_frauds_day{int(t.day.max())}_{cfg}"] = tci(x.true_frauds)
+    p3 = RES / "dynamic" / "d3_runs.csv"
+    if p3.exists() and (RES / "dynamic" / "d1_runs.csv").exists():
+        d3 = pd.read_csv(p3)
+        d1 = pd.read_csv(RES / "dynamic" / "d1_runs.csv")
+        # the reruns are deterministic copies of d1 configurations: their shared columns must agree exactly
+        shared = ["seed", "window_start", "n", "frauds", "reviews", "false_declines", "frauds_executed"]
+        checks = []
+        for rerun, orig in (("bank_delay7_rerun", "bank_delay7"), ("flagged_only_rerun", "flagged_only")):
+            a_ = d3[d3.config == rerun][shared].sort_values(["seed", "window_start"])
+            b_ = d1[(d1.config == orig) & d1.seed.isin(a_.seed.unique())][shared].sort_values(["seed", "window_start"])
+            same = a_.shape == b_.shape and bool(np.array_equal(a_.to_numpy(float), b_.to_numpy(float)))
+            checks.append({"rerun": rerun, "original": orig, "seeds": ",".join(map(str, sorted(a_.seed.unique()))),
+                           "rows": len(a_), "identical": same})
+        tables["D3_reproducibility"] = pd.DataFrame(checks)
+        diag = ["false_declines", "legit_auto_declined", "reviews", "ood_rate", "novel_ood", "novel_reviewed",
+                "novel_mean_p_cal", "legit_mean_p_cal"]
+        tables["D3_diagnostics"] = (d3.groupby(["config", "window_start"])[diag].mean().reset_index())
+        late = d3[d3.window_start >= 144]
+        for cfg, x in late.groupby("config"):
+            head[f"d1_late_false_declines_{cfg}"] = tci(x.groupby("seed").false_declines.sum())
     p = RES / "dynamic" / "d2_runs.csv"
     if p.exists():
         r = pd.read_csv(p)
@@ -301,7 +386,12 @@ def dynamic_tables(head: dict) -> dict:
                          "frauds_executed_late": f"{late.frauds_executed.sum().mean():.0f}",
                          "false_declines_late": f"{late.false_declines.sum().mean():.0f}",
                          "money_cost_late_k": fmt(*tci(late.money_cost.sum()), scale=1e3)})
+            head[f"d2_late_loss_share_{cfg}"] = tci(late.fraud_loss.sum() / late.fraud_value.sum())
+            head[f"d2_late_money_cost_{cfg}"] = tci(late.money_cost.sum())
         tables["D2_adaptive"] = pd.DataFrame(rows)
+        tables["D2_loss_share_curve"] = (r.groupby(["config", "window_start"])
+                                         .apply(lambda x: x.fraud_loss.sum() / max(x.fraud_value.sum(), 1),
+                                                include_groups=False).unstack("window_start").reset_index())
     p = RES / "dynamic" / "d2_mix.csv"
     if p.exists():
         m = pd.read_csv(p)
@@ -319,28 +409,34 @@ def record(head: dict, boots: list) -> None:
     ci = {k: [v[1], v[2]] for k, v in head.items() if isinstance(v, tuple | list) and len(v) == 3}
     metrics = {k: v[0] for k, v in head.items() if isinstance(v, tuple | list) and len(v) == 3}
     tracking.record("static_policy_comparison", study="a06-operations", dataset="synthetic_paysim",
-                    dataset_fingerprint="fresh synth.generate months, seeds 1001-1005 (base), 2001-2003 (surge), "
+                    dataset_fingerprint="fresh synth.generate months, seeds 1001-1007 (base), 2001-2003 (surge), "
                                         "3001-3003 (novel); 300,000 rows each",
-                    split="fresh months (never used for fitting or selection)", seeds=list(range(1001, 1006)),
+                    split="fresh months (never used for fitting or selection)", seeds=list(range(1001, 1008)),
                     config=meta, model="models/best.joblib (hist_gradient_boosting, deployed bundle)",
                     defense="deployed rule and alternatives", metrics={k: v for k, v in metrics.items()
-                                                                       if not k.startswith("d1_")},
-                    ci={k: v for k, v in ci.items() if not k.startswith("d1_")}, runtime_s=meta.get("runtime_s"),
-                    artifacts=[static / "grid.csv.gz", static / "composition.csv", static / "daily.csv.gz"],
-                    notes="paired day-block bootstrap ratios: " + json.dumps(boots)[:4000])
+                                                                       if not k.startswith(("d1_", "d2_"))},
+                    ci={k: v for k, v in ci.items() if not k.startswith(("d1_", "d2_"))},
+                    runtime_s=meta.get("runtime_s"),
+                    artifacts=[static / "grid.csv.gz", static / "composition.csv", static / "daily.csv.gz",
+                               static / "novel.csv", static / "latency.csv", OUT / "T3_paired.csv",
+                               OUT / "headline.json"],
+                    notes=f"{len(boots)} paired day-block bootstrap cost ratios are in summary/T3_paired.csv; "
+                          "expected costs over analyst verdicts; synthetic data only")
     dyn = RES / "dynamic"
     if (dyn / "d1_runs.csv").exists():
-        dm = json.loads((dyn / "meta.json").read_text())
+        meta_path = dyn / "d1_meta.json" if (dyn / "d1_meta.json").exists() else dyn / "meta.json"
+        dm = json.loads(meta_path.read_text())
         tracking.record("dynamic_label_regimes", study="a06-operations", dataset="synthetic_paysim",
                         dataset_fingerprint="ops_sim.base_stream: 240 days x 2,000 rows/day, synth.generate months "
                                             "with seeds 10000*(seed+1)+m",
                         split="time-ordered stream; retrain every 14 days on labels known that day",
                         seeds=dm.get("seeds", []), config=dm, model="hist_gradient_boosting (refitted)",
                         attack="merchant_collusion from day 90 on 50% of frauds",
-                        metrics={k: v[0] for k, v in head.items() if k.startswith("d1_")},
-                        ci={k: [v[1], v[2]] for k, v in head.items() if k.startswith("d1_")},
-                        artifacts=[dyn / "d1_runs.csv", dyn / "d1_retrains.csv"]
-                        + ([dyn / "d2_runs.csv", dyn / "d2_mix.csv"] if (dyn / "d2_runs.csv").exists() else []))
+                        metrics={k: v[0] for k, v in head.items() if k.startswith(("d1_", "d2_"))},
+                        ci={k: [v[1], v[2]] for k, v in head.items() if k.startswith(("d1_", "d2_"))},
+                        artifacts=[f for f in (dyn / "d1_runs.csv", dyn / "d1_retrains.csv", dyn / "d2_runs.csv",
+                                               dyn / "d2_mix.csv", dyn / "d3_runs.csv", dyn / "d3_retrains.csv")
+                                   if f.exists()])
 
 
 def main():

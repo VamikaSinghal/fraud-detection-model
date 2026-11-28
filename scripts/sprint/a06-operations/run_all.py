@@ -2,7 +2,7 @@
 
   1. a small dynamic smoke run (fails fast before the long runs)
   2. static_policies.py (deployed model on fresh months; about 10 minutes)
-  3. dynamic_labels.py d1 and d2 (retraining on delayed, selective labels; about an hour)
+  3. dynamic_labels.py d1, d2 and d3 (retraining on delayed, selective labels; about an hour)
 
 Usage: $PY scripts/sprint/a06-operations/run_all.py [--skip static d1 d2]
 """
@@ -43,13 +43,13 @@ def smoke() -> None:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--skip", nargs="*", default=[], choices=["smoke", "static", "d1", "d2"])
+    p.add_argument("--skip", nargs="*", default=[], choices=["smoke", "static", "d1", "d2", "d3"])
     a = p.parse_args()
     if "smoke" not in a.skip:
         smoke()
     if "static" not in a.skip:
         call("static_policies.py", "--months", "7")
-    parts = [x for x in ("d1", "d2") if x not in a.skip]
+    parts = [x for x in ("d1", "d2", "d3") if x not in a.skip]
     if parts:
         call("dynamic_labels.py", "--parts", *parts, "--seeds", "0", "1", "2")
 

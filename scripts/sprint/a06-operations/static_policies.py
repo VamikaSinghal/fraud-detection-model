@@ -11,7 +11,8 @@ expected-loss policy uses a stated cost model and believes analysts are 90% accu
 
 Outputs (experiments/results/a06-operations/static/):
   composition.csv   per month and rule: frauds and fraud value auto-blocked / reviewed / auto-allowed, OOD share
-  grid.csv.gz       one row per (scenario, month, policy, capacity, overflow, accuracy, cost model): metrics
+  grid.csv.gz       one row per (scenario, month, policy, capacity, overflow_rule, analyst model, accuracy, cost
+                    model): metrics; `overflow` is the number of held cases nobody reviewed in time
   daily.csv.gz      daily expected cost per (month, policy) at the reference condition, for paired bootstraps
 
 Usage: $PY scripts/sprint/a06-operations/static_policies.py [--months 5] [--quick]
@@ -168,14 +169,14 @@ def run(k: int, quick: bool):
                         continue
                     for s in ops.summary_grid(q, y, amt, day, cm_set, accs, hard[am]):
                         grid.append({"scenario": scenario, "month": seed, "policy": label, "capacity": cap,
-                                     "capacity_per_day": capacity, "overflow": ovf, "analyst_model": am,
+                                     "capacity_per_day": capacity, "overflow_rule": ovf, "analyst_model": am,
                                      **{key: s[key] for key in ("accuracy", "cost_model", *KEEP)}})
                 if "archetype" in frame and (cap in (REFERENCE["capacity"], None) or pol in FIXED):
                     nov = (frame["archetype"].to_numpy() == "merchant_collusion") & (y == 1)
                     rev, ex = q["reviewed"], np.isin(q["state"], (ops.AUTO_ALLOW, ops.OVERFLOW_ALLOW))
                     for a in (0.9, 1.0):
                         novel.append({"scenario": scenario, "month": seed, "policy": label, "capacity": cap,
-                                      "overflow": ovf, "cost_models": ",".join(cms), "accuracy": a,
+                                      "overflow_rule": ovf, "cost_models": ",".join(cms), "accuracy": a,
                                       "novel_frauds": int(nov.sum()), "novel_value": float(amt[nov].sum()),
                                       "novel_executed": float((nov & ex).sum() + (1 - a) * (nov & rev).sum()),
                                       "novel_value_lost": float(amt[nov & ex].sum() + (1 - a) * amt[nov & rev].sum()),
@@ -187,7 +188,7 @@ def run(k: int, quick: bool):
                     queue = ops.Queue(capacity=capacity, tpr=REFERENCE["accuracy"], tnr=REFERENCE["accuracy"],
                                       overflow=ovf)
                     dc = ops.daily_cost(q, y, amt, day, COST_MODELS[cm], queue, hard["flat"])
-                    daily += [{"scenario": scenario, "month": seed, "policy": label, "overflow": ovf,
+                    daily += [{"scenario": scenario, "month": seed, "policy": label, "overflow_rule": ovf,
                                "cost_model": cm, "day": int(d), "cost": float(c)} for d, c in dc.items()]
             if scenario == "base":  # review latency: a held case may wait up to max_wait days, each day costing 5
                 for cap in (0.01, 0.0125, 0.015):
@@ -198,8 +199,9 @@ def run(k: int, quick: bool):
                                 queue = ops.Queue(capacity=capacity, overflow=ovf, max_wait=mw)
                                 q = ops.simulate_policy(frame, pol, base_params, queue, cap, seed=seed)
                                 for s in ops.summary_grid(q, y, amt, day, {"money_wait5": LATENCY_COSTS}, (0.9,)):
+                                    vals = {k: s[k] for k in (*KEEP, "mean_wait_legit")}
                                     latency.append({"month": seed, "policy": pol, "capacity": cap, "max_wait": mw,
-                                                    "overflow": ovf, **{k: s[k] for k in (*KEEP, "mean_wait_legit")}})
+                                                    "overflow_rule": ovf, **vals})
             print(f"{scenario} month {seed}: {len(runs)} queue runs in {time.time() - t0:.0f}s", flush=True)
     return pd.DataFrame(grid), pd.DataFrame(comp), pd.DataFrame(daily), pd.DataFrame(latency), pd.DataFrame(novel)
 

@@ -123,6 +123,7 @@ class LabelProcess:
     complaint_rate: float = 0.3  # share of declined legitimate customers who complain
     complaint_delay: int = 2
     confirm_window: int = 7  # a decline not disputed within this many days is recorded as fraud
+    confirm_declines: bool = True  # False: an undisputed decline stays unlabelled instead of becoming "fraud"
 
     def __post_init__(self):
         if self.regime not in LABEL_REGIMES:
@@ -466,14 +467,16 @@ def label_events(state: np.ndarray, day: np.ndarray, decided_day: np.ndarray, y:
     else:
         put(m, 0, decided_day + lp.maturity); put(m, 1, decided_day + lp.delay, first=False)
     put(allowed & ~reported, 0, decided_day + lp.maturity)
-    # declined without review: recorded as fraud once undisputed, unless a complaint arrives
+    # declined without review: recorded as fraud once undisputed (unless `confirm_declines` is off), unless a
+    # complaint arrives
     auto_decl = np.isin(state, (AUTO_BLOCK, OVERFLOW_BLOCK))
     m = auto_decl & complains
-    if lp.complaint_delay <= lp.confirm_window:
+    if lp.complaint_delay <= lp.confirm_window or not lp.confirm_declines:
         put(m, 0, decided_day + lp.complaint_delay)
     else:
         put(m, 1, decided_day + lp.confirm_window); put(m, 0, decided_day + lp.complaint_delay, first=False)
-    put(auto_decl & ~complains, 1, decided_day + lp.confirm_window)
+    if lp.confirm_declines:
+        put(auto_decl & ~complains, 1, decided_day + lp.confirm_window)
     # reviewed: the analyst's verdict on review day, corrected later by a report or a complaint
     rb, rr = state == REVIEW_BLOCK, state == REVIEW_RELEASE
     put(rb, 1, decided_day); put(rr, 0, decided_day)

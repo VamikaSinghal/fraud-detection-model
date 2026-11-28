@@ -235,6 +235,17 @@ def test_late_reports_and_late_complaints_correct_the_first_label():
     assert ev[0][4] == -1 and ev[2][4] == -1  # an undecided transaction has no label at all
 
 
+def test_undisputed_declines_stay_unlabelled_when_not_confirmed():
+    state = np.array([ops.AUTO_BLOCK, ops.AUTO_BLOCK, ops.OVERFLOW_BLOCK, ops.REVIEW_BLOCK])
+    y = np.array([1, 0, 0, 0])
+    day = np.zeros(4, dtype=int)
+    u_complaint = np.array([0.9, 0.9, 0.1, 0.9])  # only the third customer complains
+    on = ops.label_events(state, day, day, y, ops.LabelProcess(), np.ones(4), u_complaint)
+    off = ops.label_events(state, day, day, y, ops.LabelProcess(confirm_declines=False), np.ones(4), u_complaint)
+    assert list(ops.known_labels(on, 30)) == [1, 1, 0, 1]  # the silent legitimate customer is recorded as fraud
+    assert list(ops.known_labels(off, 30)) == [-1, -1, 0, 1]  # silence is not evidence; an analyst's verdict is
+
+
 def test_training_rows_use_only_labels_known_that_day():
     f, q, lp, ev = _labels_case("realistic")
     day = f["day"].to_numpy()
@@ -308,10 +319,12 @@ class _NovelEverything:
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
     "SPRINT-a06-operations: predict.score lets the OOD flag turn a confident automatic block into a review "
-    "(predict.py:31-32, 'novelty overrides either automatic decision'). On fresh synthetic months the OOD detector "
-    "flags about 28% of frauds and 82% of fraud value, mostly frauds the model calls certain (calibrated p >= 0.9), "
-    "so the deployed rule auto-blocks 6.5% of fraud value instead of 72%, and every such fraud now depends on "
-    "review capacity and analyst accuracy. Novelty should only escalate (allow -> review), never de-escalate."))
+    "(predict.py:31-32, 'novelty overrides either automatic decision'). On seven fresh synthetic months the flagged "
+    "frauds carry about 80% of fraud value, and 63-82 frauds a month that the model calls certain (calibrated "
+    "p >= 0.9; 98% of such flagged rows are fraud) go to review instead of being blocked: the deployed rule "
+    "auto-blocks 8% of fraud value (4-14%) where the band alone blocks 58% (40-80%), and each of those frauds then "
+    "depends on review capacity and analyst accuracy. Novelty should only escalate (allow -> review), never "
+    "de-escalate (docs/operational_realism_audit.md, OPS-01)."))
 def test_novelty_never_turns_a_confident_block_into_a_review():
     from fraud_detection import predict, synth
     from fraud_detection.features import engineer, to_matrix

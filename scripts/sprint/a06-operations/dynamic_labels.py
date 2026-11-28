@@ -14,11 +14,16 @@ d1  A new archetype from day 90: half the frauds become colluding-merchant PAYME
     deployed rule's own review load is about 1.25%), and unlimited for three of the regimes, once with a 1% random
     audit of would-be-allowed rows on top.
 d2  Adaptive fraudsters: from the warm-up on, each period the fraud mix over {base, partial_drain, small_amounts,
-    merchant_collusion} moves towards the archetypes that got through (multiplicative weights, eta 4, 5% uniform
-    exploration). Policies: the deployed rule (risk-ordered queue), the plain threshold, expected loss.
+    merchant_collusion} moves towards the archetypes that got through (exponential weights on log-weights, eta 4,
+    5% uniform exploration). Policies: the deployed rule (risk-ordered queue), the plain threshold, expected loss.
+d3  Mechanism checks for d1 with OOD and review diagnostics per window: a 2 x 2 around `bank_delay30` (undisputed
+    declines recorded as fraud or left unlabelled; allowed transactions unlabelled for 60 days or recorded as
+    legitimate at once and corrected by the chargeback), and reruns of two d1 configurations (deterministic, so they
+    must reproduce d1's numbers) that add the diagnostic columns.
 
-Outputs (experiments/results/a06-operations/dynamic/): runs.csv (one row per run and 28-day window), retrains.csv,
-mix.csv (d2). Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2] [--seeds 0 1 2]
+Outputs (experiments/results/a06-operations/dynamic/): <part>_runs.csv (one row per run and 28-day window),
+<part>_retrains.csv, d2_mix.csv, <part>_meta.json.
+Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2 d3] [--seeds 0 1 2] [--resume]
 """
 
 import argparse
@@ -54,6 +59,19 @@ D1 = {  # name: (operation, label process)
     "flagged_only_unlimited": (replace(OP, capacity_share=None), ops.LabelProcess(regime="flagged_only")),
     "bank_delay30_unlimited_audit1": (replace(OP, capacity_share=None, audit_rate=0.01), REALISTIC),
 }
+D3 = {  # mechanism checks for d1, with OOD and review diagnostics per window.
+    # A 2 x 2 around d1's `bank_delay30` (chargebacks after 30 days, everything known is used for training), which
+    # has both ingredients of the false-decline loop: (a) an undisputed decline is recorded as fraud, and (b) an
+    # allowed transaction has no label for 60 days, so the recent training and validation rows are only the reviewed,
+    # the declined and the reported. `noconfirm` removes (a): an undisputed decline stays unlabelled. `provisional`
+    # removes (b): an allowed transaction is recorded as legitimate at once and corrected when its chargeback arrives.
+    "bank_delay30_noconfirm": (OP, replace(REALISTIC, confirm_declines=False)),
+    "bank_delay30_provisional": (OP, replace(REALISTIC, maturity=0)),
+    "bank_delay30_provisional_noconfirm": (OP, replace(REALISTIC, maturity=0, confirm_declines=False)),
+    # reruns of two d1 configurations (deterministic: they must reproduce d1's numbers) with the extra columns
+    "bank_delay7_rerun": (OP, replace(REALISTIC, delay=7)),
+    "flagged_only_rerun": (OP, ops.LabelProcess(regime="flagged_only")),
+}
 D2 = {
     "deployed_risk": replace(OP, policy="deployed_risk"),
     "threshold": replace(OP, policy="threshold"),
@@ -83,16 +101,41 @@ def windows(rows: pd.DataFrame, start: int, end: int, width: int = WINDOW) -> li
         parts = ops.realised_costs(state, r.y.to_numpy(), amt, r.decided_day.to_numpy() - r.day.to_numpy(), ops.MONEY)
         rec["money_cost"] = float(sum(parts[k].sum() for k in ops.COST_PARTS))
         rec["count_cost"] = 10.0 * rec["frauds_executed"] + rec["false_declines"]
+        ood, p_cal = r.ood.to_numpy(bool), r.p_cal.to_numpy(float)
+        novel = fraud & (r.archetype.to_numpy() == "merchant_collusion")
+        rec.update({"ood_rate": float(ood.mean()) if len(r) else 0.0, "novel_ood": int((novel & ood).sum()),
+                    "novel_reviewed": int((novel & reviewed).sum()),
+                    "novel_mean_p_cal": float(p_cal[novel].mean()) if novel.any() else float("nan"),
+                    "legit_mean_p_cal": float(p_cal[~fraud].mean()) if (~fraud).any() else float("nan"),
+                    "legit_auto_declined": int((~fraud & np.isin(state, (ops.AUTO_BLOCK, ops.OVERFLOW_BLOCK))).sum())})
         out.append(rec)
     return out
 
 
-def run_part(part: str, seeds, out: Path) -> None:
+def _previous(path: Path) -> list[dict]:
+    return pd.read_csv(path).to_dict("records") if path.exists() else []
+
+
+def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> None:
+    """Run every configuration of a part for every seed. With `resume`, the rows already in the part's files are
+    kept and their (configuration, seed) pairs skipped: runs are deterministic given the configuration and the
+    seed, so a run finished before an interruption is the run that would be repeated (part d3 checks this)."""
     runs, retrains, mixes = [], [], []
-    configs = ({k: (v[0], v[1], BASE) for k, v in D1.items()} if part == "d1" else
-               {k: (v, REALISTIC, replace(BASE, novel_start=None, adaptive=True)) for k, v in D2.items()})
+    if resume:
+        runs, retrains = _previous(out / f"{part}_runs.csv"), _previous(out / f"{part}_retrains.csv")
+        mixes = _previous(out / f"{part}_mix.csv")
+    done = {(r["config"], r["seed"]) for r in runs}
+    if part in ("d1", "d3"):
+        configs = {k: (v[0], v[1], BASE) for k, v in (D1 if part == "d1" else D3).items()}
+    else:
+        configs = {k: (v, REALISTIC, replace(BASE, novel_start=None, adaptive=True)) for k, v in D2.items()}
+    if only:
+        configs = {k: v for k, v in configs.items() if k in only}
     for seed in seeds:
         for name, (op, lp, sc) in configs.items():
+            if (name, seed) in done:
+                print(f"{part} seed {seed} {name}: already in {part}_runs.csv, skipped", flush=True)
+                continue
             t0 = time.time()
             sc = replace(sc, seed=seed)
             res = ops.run_dynamic(sc, op, lp)
@@ -113,18 +156,21 @@ def run_part(part: str, seeds, out: Path) -> None:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2"])
+    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2", "d3"])
     p.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     p.add_argument("--out", default=str(OUT))
+    p.add_argument("--resume", action="store_true", help="keep finished (configuration, seed) runs and skip them")
+    p.add_argument("--only", nargs="*", default=None, help="run only these configurations of the part")
     a = p.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    (out / "meta.json").write_text(json.dumps({"scenario": asdict(BASE), "operation": asdict(OP),
-                                               "labels": asdict(REALISTIC), "window_days": WINDOW,
-                                               "seeds": a.seeds, "parts": a.parts}, indent=2, default=str))
     for part in a.parts:
-        run_part(part, a.seeds, out)
+        run_part(part, a.seeds, out, a.resume, a.only)
+        seeds = sorted(set(pd.read_csv(out / f"{part}_runs.csv").seed.tolist()))
+        (out / f"{part}_meta.json").write_text(json.dumps({"scenario": asdict(BASE), "operation": asdict(OP),
+                                                           "labels": asdict(REALISTIC), "window_days": WINDOW,
+                                                           "seeds": seeds, "part": part}, indent=2, default=str))
     print(f"done in {time.time() - t0:.0f}s")
 
 
