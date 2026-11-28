@@ -38,3 +38,6 @@ kaggle.json
 
 # property-based test database
 .hypothesis/
+
+# generated results site (CI uploads it as an artifact)
+site/

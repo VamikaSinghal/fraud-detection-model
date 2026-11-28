@@ -1,4 +1,4 @@
-.PHONY: setup real data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds tune validate runs ood counterfactual privacy release replay feedback poison datasheet policy stability lineage scorecard threat-model bench confidence narrate model-card report trust serve demo docker test lint all
+.PHONY: setup real data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds tune validate runs ood counterfactual privacy release replay feedback poison datasheet policy stability lineage scorecard threat-model bench confidence site narrate model-card report trust serve demo docker test lint all
 
 setup:
 	uv venv --python 3.11
@@ -119,7 +119,11 @@ model-card:
 report:
 	uv run fraud-report
 
-trust: attack calibrate drift explain fairness conformal safety-evals stability uncertainty ood counterfactual privacy replay thresholds policy scorecard confidence datasheet lineage model-card threat-model report
+site:
+	uv run fraud-site
+	@echo "open site/index.html"
+
+trust: attack calibrate drift explain fairness conformal safety-evals stability uncertainty ood counterfactual privacy replay thresholds policy scorecard confidence datasheet lineage model-card threat-model report site
 
 serve:
 	uv run uvicorn fraud_detection.api:app --reload --port 8000

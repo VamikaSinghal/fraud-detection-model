@@ -1,6 +1,7 @@
 """Adversarial, calibration, drift, explanation and narrative modules on the tiny trained workspace."""
 
 import json
+import re
 import sys
 
 import joblib
@@ -725,3 +726,30 @@ def test_confidence_intervals_and_paired_bootstrap(trained_workspace, monkeypatc
     assert table.set_index("check").loc["test PR-AUC", "within_noise"]
     verdict, reasons = release.decide(table)
     assert verdict == "hold" and any("within bootstrap noise" in r for r in reasons)
+
+
+def test_site_is_self_contained(trained_workspace, monkeypatch):
+    from fraud_detection import site
+
+    figs = sorted(config.FIGURES_DIR.glob("*.png"))
+    assert figs, "evaluate writes figures into the workspace"
+    reports = config.ROOT / "reports"; reports.mkdir(exist_ok=True)
+    (reports / "results.md").write_text(f"# Results\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n"
+                                        f"Figure: `reports/figures/{figs[0].name}`.\n")
+    out = trained_workspace[0] / "site" / "index.html"
+    monkeypatch.setattr(sys, "argv", ["site", "--out", str(out)])
+    site.main()
+    text = out.read_text()
+    assert text.startswith("<!doctype html>") and 'id="summary"' in text and 'id="results"' in text
+    assert "<table>" in text or "Not generated" in text
+    # nothing is fetched from anywhere: no external scripts, stylesheets or images
+    assert not re.search(r'(src|href)="https?://', text)
+    assert "data:image/png;base64," in text and f"<figcaption>{figs[0].name}</figcaption>" in text
+    assert '<div class="wrap"><table>' in text  # markdown tables are rendered, not shown as pipes
+
+
+def test_site_demotes_report_headings():
+    from fraud_detection import site
+
+    out = site._strip_title("# Title\n\n## Sub\n\n### Subsub\n")
+    assert "Title" not in out and "### Sub\n" in out and "#### Subsub" in out

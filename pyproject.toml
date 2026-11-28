@@ -78,6 +78,7 @@ fraud-scorecard = "fraud_detection.scorecard:main"
 fraud-threat-model = "fraud_detection.threat_model:main"
 fraud-bench = "fraud_detection.bench:main"
 fraud-confidence = "fraud_detection.confidence:main"
+fraud-site = "fraud_detection.site:main"
 
 [build-system]
 requires = ["hatchling"]
