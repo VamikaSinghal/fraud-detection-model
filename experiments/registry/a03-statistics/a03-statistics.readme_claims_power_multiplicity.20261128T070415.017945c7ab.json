@@ -1,0 +1,63 @@
+{
+  "experiment_id": "a03-statistics.readme_claims_power_multiplicity.20261128T070415.017945c7ab",
+  "study": "a03-statistics",
+  "name": "readme_claims_power_multiplicity",
+  "timestamp": "2026-11-28T07:04:15+00:00",
+  "git": {
+    "commit": "66bee249cda2700af95c4c1d24ad4d1ad765a94a",
+    "branch": "sprint/a03-statistics",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "random 70/15/15",
+  "seeds": [
+    20261127
+  ],
+  "config": {
+    "holm_survivors": [
+      "R1",
+      "R2",
+      "R8",
+      "R9",
+      "R11",
+      "R12",
+      "R22.type",
+      "R22.amount_band",
+      "R22.origin_balance",
+      "R22.destination",
+      "R25"
+    ]
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "n_statistically_convincing": 11,
+    "n_highly_uncertain": 14,
+    "n_unsupported": 3,
+    "n_directionally_suggestive": 5,
+    "n_claims": 33
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-4/experiments/results/a03-statistics/claims/claims_table.csv",
+      "sha256": "12ee757bc8c1d1a19d989f6436169a24be60c0c5da522116de28d890a29fcd96"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-4/experiments/results/a03-statistics/claims/claims.json",
+      "sha256": "e7cfd9c97da748bfdbe4ab66734a103712e812a6cc1ddd738365002d9c22eea2"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh files processed as fraud-data does (fresh.py)"
+}

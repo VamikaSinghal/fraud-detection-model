@@ -1,0 +1,144 @@
+{
+  "experiment_id": "a03-statistics.release_gate_simulation.20261128T070415.9362589146",
+  "study": "a03-statistics",
+  "name": "release_gate_simulation",
+  "timestamp": "2026-11-28T07:04:15+00:00",
+  "git": {
+    "commit": "66bee249cda2700af95c4c1d24ad4d1ad765a94a",
+    "branch": "sprint/a03-statistics",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "champion's training split; 30 fresh 45,000-row test sets",
+  "seeds": [
+    3001,
+    3002,
+    3003,
+    3004,
+    3005
+  ],
+  "config": {
+    "oracle": {
+      "default_1": "hold",
+      "half_data_1": "hold",
+      "half_data_2": "hold",
+      "more_data_1": "hold",
+      "more_data_2": "hold",
+      "seed_1": "hold",
+      "seed_2": "hold",
+      "seed_3": "hold",
+      "seed_4": "hold",
+      "planted_segment": "hold",
+      "planted_later": "hold"
+    },
+    "population_delta_pr_auc": {
+      "default_1": -0.014774011015002864,
+      "half_data_1": -0.03559708314113741,
+      "half_data_2": -0.13332737291707353,
+      "more_data_1": 0.014137543913885775,
+      "more_data_2": 0.004780413026723496,
+      "seed_1": 0.00181466818553222,
+      "seed_2": -0.0300688738528172,
+      "seed_3": -0.01923382730873968,
+      "seed_4": 0.003090425902636751,
+      "planted_segment": -0.00969175698546021,
+      "planted_later": 0.014137543913885775
+    },
+    "proposed_rule_promote_rate": {
+      "default_1": 0.06666666666666667,
+      "half_data_1": 0.0,
+      "half_data_2": 0.0,
+      "more_data_1": 0.36666666666666664,
+      "more_data_2": 0.26666666666666666,
+      "seed_1": 0.06666666666666667,
+      "seed_2": 0.0,
+      "seed_3": 0.06666666666666667,
+      "seed_4": 0.13333333333333333,
+      "planted_segment": 0.0,
+      "planted_later": 0.36666666666666664
+    }
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "default_1": 0.0,
+    "half_data_1": 0.0,
+    "half_data_2": 0.0,
+    "more_data_1": 0.23333333333333334,
+    "more_data_2": 0.03333333333333333,
+    "seed_1": 0.0,
+    "seed_2": 0.0,
+    "seed_3": 0.0,
+    "seed_4": 0.0,
+    "planted_segment": 0.0,
+    "planted_later": 0.23333333333333334
+  },
+  "ci": {
+    "default_1": [
+      0.0,
+      0.11351339317396876
+    ],
+    "half_data_1": [
+      0.0,
+      0.11351339317396876
+    ],
+    "half_data_2": [
+      0.0,
+      0.11351339317396876
+    ],
+    "more_data_1": [
+      0.11792388144489496,
+      0.40928326158122164
+    ],
+    "more_data_2": [
+      0.005908590381612455,
+      0.16670390991409173
+    ],
+    "seed_1": [
+      0.0,
+      0.11351339317396876
+    ],
+    "seed_2": [
+      0.0,
+      0.11351339317396876
+    ],
+    "seed_3": [
+      0.0,
+      0.11351339317396876
+    ],
+    "seed_4": [
+      0.0,
+      0.11351339317396876
+    ],
+    "planted_segment": [
+      0.0,
+      0.11351339317396876
+    ],
+    "planted_later": [
+      0.11792388144489496,
+      0.40928326158122164
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-4/experiments/results/a03-statistics/gate/summary.json",
+      "sha256": "aeaf3bac7465e67bb2ed7c275ee03ae8e258221e9b6763463b09830f76e3f17f"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-4/experiments/results/a03-statistics/gate/population.json",
+      "sha256": "884bc9cc3a492b91736371c5265f5b8b394d9794c2013453997d328930416c4c"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh files processed as fraud-data does (fresh.py)"
+}

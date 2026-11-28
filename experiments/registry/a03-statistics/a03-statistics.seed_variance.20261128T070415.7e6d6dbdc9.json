@@ -1,0 +1,125 @@
+{
+  "experiment_id": "a03-statistics.seed_variance.20261128T070415.7e6d6dbdc9",
+  "study": "a03-statistics",
+  "name": "seed_variance",
+  "timestamp": "2026-11-28T07:04:15+00:00",
+  "git": {
+    "commit": "66bee249cda2700af95c4c1d24ad4d1ad765a94a",
+    "branch": "sprint/a03-statistics",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "one factor at a time around data 42 / split 42 / training 42",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    2001,
+    2002,
+    2003
+  ],
+  "config": {
+    "runs": {
+      "train": 5,
+      "split": 4,
+      "data": 4
+    }
+  },
+  "model": "hist_gradient_boosting, shipped recipe",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "pr_auc_train_population_sd": 0.01493897200139407,
+    "pr_auc_train_observed_sd": 0.014716426212572705,
+    "pr_auc_split_population_sd": 0.013951933667703035,
+    "pr_auc_split_observed_sd": 0.014274902122540015,
+    "pr_auc_data_population_sd": 0.014286786025786867,
+    "pr_auc_data_observed_sd": 0.02601924102686949,
+    "recall_train_population_sd": 0.025145042762787374,
+    "recall_train_observed_sd": 0.03777396948311493,
+    "recall_split_population_sd": 0.028124277086674403,
+    "recall_split_observed_sd": 0.05571826563636285,
+    "recall_data_population_sd": 0.0238898540391855,
+    "recall_data_observed_sd": 0.03263740428620848,
+    "precision_train_population_sd": 0.0729451854685355,
+    "precision_train_observed_sd": 0.03677924769161315,
+    "precision_split_population_sd": 0.09497825094598397,
+    "precision_split_observed_sd": 0.10083389055649605,
+    "precision_data_population_sd": 0.03222365826868457,
+    "precision_data_observed_sd": 0.026005597768168163,
+    "cost_train_population_sd": 7.455788439192727,
+    "cost_train_observed_sd": 16.16477652180815,
+    "cost_split_population_sd": 3.61176463103564,
+    "cost_split_observed_sd": 20.51016008388688,
+    "cost_data_population_sd": 9.511235132725936,
+    "cost_data_observed_sd": 12.971121771072847
+  },
+  "ci": {
+    "pr_auc_train_population_sd": [
+      0.00895043319063227,
+      0.0429279671619427
+    ],
+    "pr_auc_split_population_sd": [
+      0.007903624577641707,
+      0.05202044426924353
+    ],
+    "pr_auc_data_population_sd": [
+      0.008093314938151309,
+      0.0532689571167815
+    ],
+    "recall_train_population_sd": [
+      0.01506522840413101,
+      0.0722556793001454
+    ],
+    "recall_split_population_sd": [
+      0.015932108975346127,
+      0.10486269671614448
+    ],
+    "recall_data_population_sd": [
+      0.013533352583052036,
+      0.08907445019772751
+    ],
+    "precision_train_population_sd": [
+      0.04370387795448579,
+      0.2096120486819908
+    ],
+    "precision_split_population_sd": [
+      0.053804186315464825,
+      0.35413089882753235
+    ],
+    "precision_data_population_sd": [
+      0.018254365562492846,
+      0.120147433254908
+    ],
+    "cost_train_population_sd": [
+      4.467009932293575,
+      21.42462287593751
+    ],
+    "cost_split_population_sd": [
+      2.046026908269409,
+      13.466635175978931
+    ],
+    "cost_data_population_sd": [
+      5.3880152779652715,
+      35.463089843882415
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-4/experiments/results/a03-statistics/seed_variance/summary.json",
+      "sha256": "29a9a4fca662f77b6625ae6696d8e90be3b71f23f59796767f11b8a47bb3effe"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh files processed as fraud-data does (fresh.py)"
+}

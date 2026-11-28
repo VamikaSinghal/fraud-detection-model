@@ -1,0 +1,178 @@
+{
+  "experiment_id": "a03-statistics.interval_coverage.20261128T070415.632758658f",
+  "study": "a03-statistics",
+  "name": "interval_coverage",
+  "timestamp": "2026-11-28T07:04:15+00:00",
+  "git": {
+    "commit": "66bee249cda2700af95c4c1d24ad4d1ad765a94a",
+    "branch": "sprint/a03-statistics",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "fresh 45,000-row sets, 58 frauds",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019,
+    1020,
+    1021,
+    1022,
+    1023,
+    1024,
+    1025,
+    1026,
+    1027,
+    1028,
+    1029,
+    1030,
+    1031,
+    1032,
+    1033,
+    1034,
+    1035,
+    1036,
+    1037,
+    1038,
+    1039,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1049,
+    1050,
+    1051,
+    1052,
+    1053,
+    1054,
+    1055,
+    1056,
+    1057,
+    1058,
+    1059,
+    1060
+  ],
+  "config": {
+    "test_sets": 360,
+    "files": 60,
+    "truth_rows": 18000000.0,
+    "project_method": "row bootstrap B=300 percentile, seed 42"
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "pr_auc_project": 0.925,
+    "pr_auc_row2000": 0.9333333333333333,
+    "pr_auc_strat2000": 0.925,
+    "pr_auc_bca": 0.9416666666666667,
+    "recall_project": 0.8694444444444445,
+    "recall_row2000": 0.8666666666666667,
+    "recall_strat2000": 0.8666666666666667,
+    "recall_bca": 0.9527777777777777,
+    "recall_wilson": 0.9722222222222222,
+    "recall_clopper_pearson": 0.9722222222222222,
+    "precision_project": 0.9888888888888889,
+    "precision_row2000": 0.9888888888888889,
+    "precision_strat2000": 0.9444444444444444,
+    "precision_bca": 0.95,
+    "truth_pr_auc": 0.8939256749869519,
+    "truth_recall": 0.9383760683760684,
+    "truth_precision": 0.524708468744026
+  },
+  "ci": {
+    "pr_auc_project": [
+      0.8930792710261423,
+      0.9479463806184684
+    ],
+    "pr_auc_row2000": [
+      0.9027220882276269,
+      0.9547942624688387
+    ],
+    "pr_auc_strat2000": [
+      0.8930792710261423,
+      0.9479463806184684
+    ],
+    "pr_auc_bca": [
+      0.9124738526003587,
+      0.961533197147962
+    ],
+    "recall_project": [
+      0.8307060863617444,
+      0.9003815716038321
+    ],
+    "recall_row2000": [
+      0.8276523998068406,
+      0.8979383584747842
+    ],
+    "recall_strat2000": [
+      0.8276523998068406,
+      0.8979383584747842
+    ],
+    "recall_bca": [
+      0.9256840136515219,
+      0.9703106348326056
+    ],
+    "recall_wilson": [
+      0.9496299288089346,
+      0.9848430174628547
+    ],
+    "recall_clopper_pearson": [
+      0.9496299288089346,
+      0.9848430174628547
+    ],
+    "precision_project": [
+      0.9717834877186631,
+      0.9956708566568366
+    ],
+    "precision_row2000": [
+      0.9717834877186631,
+      0.9956708566568366
+    ],
+    "precision_strat2000": [
+      0.9157521540323447,
+      0.9637517953999276
+    ],
+    "precision_bca": [
+      0.9223560611898447,
+      0.968141687610331
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-4/experiments/results/a03-statistics/coverage/summary.json",
+      "sha256": "f209780e56fc3bb29938f831f4f97759da3cf5762a026d11a8ebdb78ef82ecee"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh files processed as fraud-data does (fresh.py)"
+}
