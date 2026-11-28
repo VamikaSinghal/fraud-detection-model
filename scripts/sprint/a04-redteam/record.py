@@ -3,7 +3,7 @@
 Reads the result files written by the experiment scripts (they must have been run from a committed tree) and
 writes one registry record per headline experiment under experiments/registry/a04-redteam/.
 
-    PY=.../py; $PY scripts/sprint/a04-redteam/record.py [--only e1 e2 e3 e4 e5]
+    PY=.../py; $PY scripts/sprint/a04-redteam/record.py [--only e1 e2 e3 e4 e5 e6 e7]
 """
 
 import argparse
@@ -24,7 +24,7 @@ def load(name):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--only", nargs="*", default=["e1", "e2", "e3", "e4", "e5"])
+    p.add_argument("--only", nargs="*", default=["e1", "e2", "e3", "e4", "e5", "e6", "e7"])
     only = set(p.parse_args().only)
     written = []
     e1 = load("e1_realism.json") if "e1" in only else None
@@ -122,6 +122,43 @@ def main():
             defense="review capacity 1%; label-free monitor", metrics=m,
             config={"script": "scripts/sprint/a04-redteam/e5_flood_monitor.py", "capacity": e5["capacity_share"]},
             runtime_s=e5.get("seconds"), artifacts=[R / "e5_flood_monitor.json"]))
+    e6 = load("e6_mechanisms.json") if "e6" in only else None
+    if e6:
+        m, ci = {}, {}
+        for target, rows in e6["capability_ablation"].items():
+            for lever, r in rows.items():
+                key = f"{target}.{lever.split(' (')[0].replace(' ', '_').replace(',', '')}"
+                m[f"{key}.loss_share"], m[f"{key}.success_full"] = r["loss_share"], r["success_full"]
+                if "paired_loss_vs_all" in r:
+                    ci[f"{key}.paired_loss_vs_all"] = r["paired_loss_vs_all"]["ci"]
+        m["ood_unaware_successes_stopped_by_ood"] = e6["ood_catches"]["of_which_stopped_by_ood"]
+        m["ood_stopped_pieces_flagged_by_envelope"] = e6["ood_catches"]["component_rates_over_pieces"][
+            "by_range_envelope"]
+        written.append(tracking.record(
+            "attacker_lever_ablation", study=STUDY, dataset="synthetic_paysim", data_paths=DATA, split=SPLIT,
+            seeds=[], model="hist_gradient_boosting", attack="white-box on the E3 grid with one lever removed",
+            defense="model / deployed / hardened", metrics=m, ci=ci,
+            config={"script": "scripts/sprint/a04-redteam/e6_mechanisms.py"}, runtime_s=e6.get("seconds"),
+            artifacts=[R / "e6_mechanisms.json"]))
+    e7 = load("e7_tiers.json") if "e7" in only else None
+    if e7:
+        m, ci = {}, {}
+        for tier, rows in e7["tiers"].items():
+            for target in ("model", "deployed", "hard_deployed_cb"):
+                m[f"{tier}.{target}.loss_share"] = rows[target]["loss_share"]
+                m[f"{tier}.{target}.success_full"] = rows[target]["success_full"]
+                ci[f"{tier}.{target}.loss_share"] = rows[target]["loss_share_ci"]
+        for lo, r in e7["hardened_band_lower_edge"].items():
+            m[f"hardened_band_lo_{lo}.white_box_loss_share"] = r["loss_share"]
+        for name, r in e7["validation_cost"].items():
+            m[f"{name}.val_review_share"] = r["val_review_share"]
+        written.append(tracking.record(
+            "capability_tiers_and_operating_cost", study=STUDY, dataset="synthetic_paysim", data_paths=DATA,
+            split=SPLIT, seeds=[1001, 1002, 1003], model="hist_gradient_boosting",
+            attack="white-box realistic / unrestricted (attacker-set books) / extended (colluding merchant)",
+            defense="model / deployed / hardened (champion band)", metrics=m, ci=ci,
+            config={"script": "scripts/sprint/a04-redteam/e7_tiers.py", "levels": e7["levels"]},
+            runtime_s=e7.get("seconds"), artifacts=[R / "e7_tiers.json"]))
     for p in written:
         print(p)
 
