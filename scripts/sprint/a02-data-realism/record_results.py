@@ -99,6 +99,27 @@ def main():
             data_paths=["data/benchmarks/ulb_creditcard/dataset_1597.pq"], split="random stratified 70/15/15",
             seeds=list(C.SEEDS), config={"features": "V1-V28 + Amount"}, model="hist_gradient_boosting",
             metrics={k: e5[k] for k in e5 if k != "seeds"} | {"by_seed": e5["seeds"]}))
+    e9 = S.get("e9_model_classes")
+    if e9:
+        paths.append(tracking.record(
+            "untuned_model_classes_by_variant", study=STUDY, dataset="synthetic_paysim",
+            dataset_fingerprint=shas["default"], split="random stratified 70/15/15", seeds=[42],
+            config={**base_cfg, "models": "train.build_models defaults, no tuned params; random forest n_jobs=2"},
+            model="logistic_regression, random_forest, hist_gradient_boosting", metrics=e9))
+    e8 = S.get("e8_pure_regions")
+    if e8:
+        paths.append(tracking.record(
+            "zero_false_positive_regions", study=STUDY, dataset="synthetic_paysim + ulb_creditcard (real anonymized)",
+            dataset_fingerprint=shas["default"], split="none (whole data set, descriptive)", seeds=[42],
+            config={"measure": "largest fraud share isolated by one one-sided threshold with no legit row"},
+            metrics=e8))
+    e7 = S.get("e7_temporal_row_order")
+    if e7:
+        paths.append(tracking.record(
+            "temporal_split_row_order", study=STUDY, dataset="synthetic_paysim", data_paths=["data/raw/synthetic.csv"],
+            split="drift.temporal_split", seeds=[42], config={"orders": "drift.py concat order, generator order, "
+                                                               "5 random permutations"},
+            model="hist_gradient_boosting", metrics=e7))
     for p in paths:
         print(p.relative_to(C.ROOT))
 

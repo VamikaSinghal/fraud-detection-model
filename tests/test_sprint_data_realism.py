@@ -139,3 +139,35 @@ def test_default_legit_drains_credit_the_destination_with_the_recorded_amount():
     others = legit.drop(drains.index)
     credited = lambda t: ((t.newbalanceDest - t.oldbalanceDest - t.amount).abs() < 0.005).mean()  # noqa: E731
     assert credited(drains) > 0.5 * credited(others)
+
+
+# --------------------------------------------------------------------------- drift monitoring blind spot
+# Found by the temporal adversarial validation: `destIsNew` shifts from 57.5% to 50.2% between the early and late
+# periods, yet its PSI is 0.0. Quantile bins collapse to fewer than three edges for any binary feature, and both the
+# drift report and the monitor reference then drop it: 9 of the 22 non-exempt model inputs, including all five
+# transaction-type dummies, are never monitored.
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SPRINT-a02-data-realism: drift.psi returns 0 for any binary feature (drift.py:29-31); "
+                          "a Bernoulli(0.1) -> Bernoulli(0.9) shift has two-bin PSI 3.5")
+def test_psi_sees_a_shift_in_a_binary_feature():
+    from fraud_detection import drift
+
+    rng = np.random.default_rng(0)
+    before = (rng.random(5000) < 0.1).astype(float)
+    after = (rng.random(5000) < 0.9).astype(float)
+    assert drift.psi(before, after) > 0.25
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SPRINT-a02-data-realism: monitor.build_reference silently drops binary features "
+                          "(monitor.py:43-45), so a change in the transaction-type mix is never checked")
+def test_monitor_reference_covers_binary_features():
+    from sklearn.dummy import DummyClassifier
+
+    from fraud_detection import monitor
+
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame({"amount": rng.lognormal(6, 1, 2000), "type_TRANSFER": (rng.random(2000) < 0.08).astype(float)})
+    model = DummyClassifier(strategy="prior").fit(X, (rng.random(2000) < 0.05).astype(int))
+    ref = monitor.build_reference({"model": model, "threshold": 0.5}, X)
+    assert "type_TRANSFER" in ref["features"]

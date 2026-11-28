@@ -38,7 +38,8 @@ def paired_variant_delta(v1, v2, seed, n=1000):
     a, b = R / "scores" / f"{v1}_{seed}.npz", R / "scores" / f"{v2}_{seed}.npz"
     if not (a.exists() and b.exists()):
         return None
-    A, B = np.load(a), np.load(b)
+    # row keys were saved as an object array by e6_sweep.save_scores; these files are this study's own output
+    A, B = np.load(a, allow_pickle=True), np.load(b, allow_pickle=True)
     if not (A["row_key"] == B["row_key"]).all() or not (A["y"] == B["y"]).all():
         return {"error": "test rows differ"}
     y, p1, p2 = A["y"], A["hgb"], B["hgb"]
@@ -212,7 +213,8 @@ def main():
         md.append(f"| {k} | {c['hgb']['pr_auc']:.3f} [{ci[0]:.2f}, {ci[1]:.2f}] | {c['hgb']['recall']:.2f} | {dd} |")
     S["knobs_seed42"] = knobs
     for name in ("e1_signatures_default_42", "e1_signatures_consistent_42", "e1_signatures_harder_42",
-                 "e2_adversarial_validation", "e4_time_entities", "e5_real_reference", "repro_check"):
+                 "e2_adversarial_validation", "e4_time_entities", "e5_real_reference", "repro_check",
+                 "e7_temporal_row_order", "e8_pure_regions", "e9_model_classes"):
         S[name] = jload(R / f"{name}.json")
     (R / "summary.json").write_text(json.dumps(S, indent=2, default=C._json_default))
     (R / "summary.md").write_text("\n".join(md) + "\n")
