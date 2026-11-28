@@ -41,7 +41,8 @@ Strongest evidence first. Severity is about the project's conclusions and the de
 5. **The random split's mule overlap does not inflate performance on this generator** (A01-03, refutes AUD-08's impact).
    69% of test frauds (40 of 58) go to a destination that received a training fraud, and destinations are label-pure.
    Yet scoring the same 180 frauds with a model that has seen those accounts and one that has not gives a PR-AUC
-   difference of -0.012 [-0.037, +0.013]; the earlier audit's seen/unseen recall gap (E06) appears equally in the model
+   difference of -0.012 [-0.037, +0.013] (row bootstrap over three datasets; single-seed models, so read the bound as
+   "below about +0.02"); the earlier audit's seen/unseen recall gap (E06) appears equally in the model
    that saw none of them, so it is about which frauds are easy, not memorization. Training interleaved in time is worth
    -0.009 [-0.034, +0.014], so "temporal 0.938 vs random 0.889" is test-set noise (A01-09).
 6. **The published bootstrap intervals are honest about what they cover, which is less than they are read for**
@@ -122,7 +123,7 @@ earlier transaction, whatever split an evaluation uses (serving is another matte
 | A01-15 | HIGH | Early stopping on ~27 hold-out frauds with patience 50 makes model quality depend on the seed | split seed 0, 9 seeds: fresh PR-AUC 0.789-0.920, iterations 98-248 (Spearman 0.93); patience 200: 0.904-0.923; shipped split: 0.873-0.912 -> 0.919-0.923 with patience 200 (every patience-200 seed above every shipped-rule seed on both splits); `train.py:55-57` | `exp_model_seed.py`, `exp_early_stop.py`, `exp_early_stop_shipped.py` | open (P2); new |
 | A01-06 | MEDIUM | The release gate holds retrains of the identical configuration | 5 of 5 held; 3 of them better on fresh data (0.905, 0.908, 0.912 vs 0.902); disparity check failed in all 5; `release.py:84-111` | `exp_optimism.py` | open (P5); new consequence of AUD-33 |
 | A01-05 | MEDIUM | Validation optimism after selection; threshold instability | tuning gain fresh +0.021 [0.012, 0.032] vs val +0.073; selection excess +0.028; threshold 0.605-0.974 over 6 seeds; val cost 66 vs fresh 83.6 | `exp_optimism.py` | open (P3, P9); refines AUD-16 |
-| A01-03 | NOT AN ISSUE here | Mule overlap is real but buys nothing on this generator; E06's seen/unseen gap is a confound | 69% overlap, 178 label-pure destinations; paired R - G = -0.012 [-0.037, +0.013] on 180 frauds; G's recall also higher on R-seen frauds (1.00 vs 0.92; 0.90 vs 0.84) | `exp_splits.py --part overlap paired` | refutes AUD-08's impact claim on synthetic data |
+| A01-03 | NOT AN ISSUE here | Mule overlap is real but buys nothing on this generator; E06's seen/unseen gap is a confound | 69% overlap, 178 label-pure destinations; paired R - G = -0.012 [-0.037, +0.013] on 180 frauds (rows; single-seed models, so benefit below about +0.02); G's recall also higher on R-seen frauds (1.00 vs 0.92; 0.90 vs 0.84) | `exp_splits.py --part overlap paired` | refutes AUD-08's impact claim on synthetic data |
 | A01-09 | LOW | "Temporal split 0.938 vs random 0.889" is test-set noise | paired R - T = -0.009 [-0.034, +0.014]; unpaired temporal - random +0.177, -0.053, +0.043 on three datasets; no late-month advantage (fresh, by step tercile: 0.883, 0.916, 0.903) | `exp_splits.py --part paired unpaired gradient` | open (report text); new |
 | A01-08 | LOW | Bootstrap intervals cover test-row noise only | coverage 18/20 (PR-AUC), 20/20 (recall); PR-AUC unbiased at 58 frauds (+0.0003); re-tuned threshold widens recall +40%, precision +69%; truth of precision varies sd 0.064 across runs | `exp_bootstrap.py`, `exp_ap_bias.py`, `exp_split_seeds.py` | open (P4); new |
 | A01-10 | LOW | Two report recommendations are chosen with test labels | `experiments.py:93` (`sort_values("test_cost")`), `privacy.py:140-141` (test PR-AUC, test-based attack AUC) | strict xfail tests in `tests/test_sprint_methodology.py` | open (P6); new |
@@ -283,7 +284,10 @@ equally many rows drawn from everything except E. Thresholds from each model's o
 | Interleaved in time vs forward (R - T) | 85 (26, 32, 27) | **-0.009 [-0.034, +0.014]** (-0.036, +0.011, -0.003) | -0.036 [-0.087, +0.010] | -0.008 [-0.033, +0.014] |
 
 Having seen the account adds nothing measurable; any benefit is below +0.013 PR-AUC at 95% (R's recall is slightly
-lower at equal PR-AUC, a threshold effect). The earlier audit's evidence for AUD-08 (E06: recall 0.95 for test frauds to
+lower at equal PR-AUC, a threshold effect). Caveat from my own A01-15: the bootstrap covers evaluation rows only, and each
+replicate's R and G are single-seed models, so training randomness adds roughly 0.02 per replicate; the per-dataset
+differences (+0.018, -0.028, -0.025) are the honest spread, and with three replicates the bound is better read as "below
+about +0.02". The earlier audit's evidence for AUD-08 (E06: recall 0.95 for test frauds to
 a destination with a training fraud vs 0.83 for the rest) is a confound: model G, which never saw any of these accounts,
 shows the same gap on the same split of frauds (1.00 vs 0.92 on the shipped file, 0.90 vs 0.84 on draw 102; draw 101 0.95
 vs 1.00). Frauds to repeat mules are easier because they carry history, whichever split the mule's other frauds sit in.
@@ -304,9 +308,10 @@ design, which intersects a late window with a 20% entity pool (`benchmark/splits
 scores below the random split.
 
 **Verdict.** AUD-08's mechanism is real (69% overlap, label-pure accounts), but its claimed impact ("generalisation to a
-new mule ... is lower") does not hold on this generator: statistically convincing that the effect is below about +0.013
-PR-AUC. It remains a valid concern for real data, where mules also receive legitimate transfers and are closed after
-detection, which this generator cannot represent (P10).
+new mule ... is lower") does not hold on this generator: statistically convincing that any effect is small (below about
++0.02 PR-AUC once training randomness is allowed for; the point estimate is negative). It remains a valid concern for
+real data, where mules also receive legitimate transfers and are closed after detection, which this generator cannot
+represent (P10).
 
 **A01-09.** The README contrasts temporal 0.938 with random 0.889: two test sets of 53 and 58 frauds. Across three
 datasets temporal minus random is +0.177, -0.053, +0.043 (unpaired), and the paired effect is -0.009 [-0.034, +0.014]. I
@@ -347,8 +352,11 @@ model seeds 0-4 and 42 on the shipped split: validation 0.883, 0.875, 0.842, 0.8
 validation and on test and fourth on fresh data. The validation-tuned threshold of this one configuration ranges from
 0.605 to 0.974 across the six seeds: "the threshold" is mostly noise from 59 validation frauds.
 
-Strength: tuning gain statistically convincing (positive, a third of published); winner's-curse size directionally
-suggestive (13 trials, one validation draw); calibration, conformal and OOD generalisation statistically convincing.
+Strength: tuning gain statistically convincing for the two shipped-seed models compared (positive, a third of
+published), but it compares one seed of each configuration; the tuned configuration's six seeds average 0.898 on fresh
+data, the default was run with seed 42 only, so with A01-15 in mind the gain is better stated as "about +0.02, seed
+spread not removed". Winner's-curse size directionally suggestive (13 trials, one validation draw); calibration,
+conformal and OOD generalisation statistically convincing.
 
 ### 6.6 A01-06: the release gate cannot promote an equally good retrain
 
@@ -498,7 +506,7 @@ wrong: the weighting study's *threshold* is chosen on validation, its *winner* o
 | "Balance-error features are the most load-bearing group (-0.41)" (README, `ablation.md`) | The number stands; the load is the destination's booked balance, a post-transaction outcome. Without it PR-AUC is 0.52 on fresh data and nothing an authorizer can compute recovers it (A01-01) | statistically convincing |
 | "Test PR-AUC 0.889" read as what this pipeline produces (README) | The same pipeline with another model seed produces models from 0.79 to 0.92 on new data (A01-15); the shipped seed is a fair draw (fourth of six on fresh data) | statistically convincing |
 | "Test PR-AUC across 5 training seeds 0.851-0.878" (`confidence.md`, model card) | True on the shipped split; on another split nine seeds span 0.72-0.88 on test and 0.79-0.92 on fresh data (A01-15) | statistically convincing |
-| AUD-08's impact: "generalisation to a new mule ... is lower" (`audit_findings.json`) | No measurable exposure effect, R - G = -0.012 [-0.037, +0.013]; E06's gap is a confound (A01-03) | statistically convincing (this generator) |
+| AUD-08's impact: "generalisation to a new mule ... is lower" (`audit_findings.json`) | No measurable exposure effect, R - G = -0.012 [-0.037, +0.013] (rows; about +/-0.03 with training randomness); E06's gap is a confound (A01-03) | statistically convincing that it is small (this generator) |
 | "Temporal split PR-AUC 0.9381 vs random 0.8887" (README) | Test-set noise; paired effect -0.009 [-0.034, +0.014] (A01-09) | statistically convincing |
 | "Tuning raised test PR-AUC 0.855 -> 0.889"; AUD-16 "gain not distinguishable from noise" | Both off: on fresh data the gain is +0.021 [0.012, 0.032], real and a third of the validation figure (A01-05) | statistically convincing |
 | Earlier audit: "Selection never touches test ... the weighting study chooses on validation" (`independent_audit.md`) | The weighting study's winner and the privacy leaf size are chosen on test (A01-10) | code fact |
