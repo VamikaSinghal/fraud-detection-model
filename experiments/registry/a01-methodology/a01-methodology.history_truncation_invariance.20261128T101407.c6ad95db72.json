@@ -1,0 +1,53 @@
+{
+  "experiment_id": "a01-methodology.history_truncation_invariance.20261128T101407.c6ad95db72",
+  "study": "a01-methodology",
+  "name": "history_truncation_invariance",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "none (whole file)",
+  "seeds": [
+    7
+  ],
+  "config": {
+    "cutoffs": [
+      "24",
+      "100",
+      "250",
+      "372",
+      "500",
+      "650",
+      "742"
+    ]
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "columns_with_differences_after_truncation": 0,
+    "columns_with_differences_after_future_rewrite": 0,
+    "fraud_rows_changed_by_file_order_tie_rule": 2
+  },
+  "ci": {},
+  "runtime_s": 320.7,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/history_causality.json",
+      "sha256": "4244f2dcf99c5fa4f310200283b1541b0cbabdd4c4927ca8038da017402845a5"
+    }
+  ],
+  "notes": "after the sequence.py fix; before the fix see history_causality_before_fix.json"
+}

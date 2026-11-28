@@ -1,0 +1,63 @@
+{
+  "experiment_id": "a01-methodology.splits_paired.20261128T101407.9846a09fb1",
+  "study": "a01-methodology",
+  "name": "splits_paired",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random / destination-grouped / temporal",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "destination_exposure_pr_auc": -0.011940500598200975,
+    "destination_exposure_recall": -0.03960287193798572,
+    "time_interleaving_pr_auc": -0.009294175818532199,
+    "time_interleaving_recall": -0.03570705457368136
+  },
+  "ci": {
+    "destination_exposure_pr_auc": [
+      -0.03720923464823667,
+      0.013247386414492818
+    ],
+    "destination_exposure_recall": [
+      -0.07909343532880266,
+      -0.006352246830794497
+    ],
+    "time_interleaving_pr_auc": [
+      -0.03436369073390763,
+      0.014181331736869472
+    ],
+    "time_interleaving_recall": [
+      -0.08681795634920633,
+      0.010416666666666666
+    ]
+  },
+  "runtime_s": 4216.1,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/splits_paired.json",
+      "sha256": "2cadbeee73f1c611cc7a8acc32a63cd85f390e502281e3a6395cec3579af8e3c"
+    }
+  ],
+  "notes": ""
+}
