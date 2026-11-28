@@ -1,10 +1,13 @@
 """The staged experimental design.
 
 Stage 1, singles: the baseline and each decision-time defense on its own, against every threat. Human review needs
-something to review, so its single is the abstention band resolved by analysts ({B, H}), and its effect is reported
-against the same band resolved by the automated step-up challenge ({B}). Two controls run beside the singles: `c`
-(the baseline tuned on the more recent calibration partition) and `a` (adversarial training with one lever withheld
-from its red team).
+something to review, so its single is the abstention band resolved by analysts. Because the review capacity is a
+cap each cell tunes for its own resolution costs, two comparisons are reported: analysts on exactly the band
+abstention chose for the step-up challenge ({B, h} against {B}: the two resolutions on one band), and abstention
+re-tuned for analysts ({B, H} against {B}: what having analysts changes, band included); {B, H} is human review's
+deployable single and is what the selection and the ranking against the baseline use. Three controls run beside the
+singles: `c` (the baseline tuned on the more recent calibration partition), `a` (adversarial training with one
+lever withheld from its red team) and `h` (above).
 
 Stage 2, screening factorial: a 2^(9-2) fraction of the nine factors in 128 runs, resolution VI. Main effects are
 clear of every interaction up to four factors and every two-factor interaction is clear of every other two- and
@@ -96,7 +99,7 @@ def prespecified() -> dict[str, list[frozenset]]:
     runs, _ = factorial()
     full = frozenset(FACTORS)
     return {"baseline": [frozenset()], "singles": [single(f) for f in FACTORS] + [frozenset({"B"})],
-            "controls": [frozenset({"c"}), frozenset({"a"})], "factorial": runs, "full": [full],
+            "controls": [frozenset({"c"}), frozenset({"a"}), frozenset({"B", "h"})], "factorial": runs, "full": [full],
             "leave_one_out": [full - {f} for f in FACTORS]}
 
 

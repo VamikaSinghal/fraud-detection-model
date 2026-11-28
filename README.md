@@ -165,14 +165,18 @@ uv run fraud-benchmark run benchmarks/configs/benchmark.toml
 assumptions. It is not set up to show that defenses work, and it can conclude that the plain model is best. Thirteen
 defenses (adversarial training, robust features, calibration, segment thresholds, abstention, conformal sets,
 ensemble disagreement, OOD detection, human review, data cleaning, targeted audits, drift detection, release gates)
-are tested on the four benchmark datasets against seven threat models. The attacker knows the model family, the
-features, the thresholds, the defenses and the monitoring. It does not know the training data, the seeds, or
-individual review outcomes. Attacks edit raw transactions (split, delay, reroute to a fresh mule, take less, imitate
-a legitimate applicant), and features are recomputed against the real history.
+are tested on the four benchmark datasets against seven threat models and a white-box bound: no attack, a random
+playbook, a defense-aware single evasion, adaptive attackers with a small budget, with realistic constraints, without
+knowledge of the defenses (otherwise identical, so the gap is the value of that knowledge) and without constraints.
+The attacker knows the model family, the features, the thresholds, the defenses and the monitoring. It does not
+know the training data, the seeds, or individual review outcomes. Attacks edit raw transactions (split, delay,
+reroute to a fresh mule, take less, imitate a legitimate applicant), and features are recomputed against the real
+history. Deferral defenses share one review capacity, which each system uses only where it pays.
 
-The design is staged rather than exhaustive: each defense alone, then a 64-run resolution IV fraction of the 512
-combinations for main effects and interactions, then confirmation and leave-one-out ablations on seeds the selection
-never saw. Every comparison is a paired bootstrap interval with Holm correction. Results:
+The design is staged rather than exhaustive: each defense alone, then a 128-run resolution VI fraction of the 512
+combinations for main effects and two-factor interactions, then confirmation and leave-one-out ablations on seeds the
+selection never saw. Every comparison is a paired cluster bootstrap interval (a compromised terminal, customer or
+mule account resamples as one unit) with Holm correction and the same sign required on every seed. Results:
 `docs/defense_comparison.md` and `docs/defense_ablation_report.md`.
 
 ```bash

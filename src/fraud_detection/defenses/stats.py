@@ -1,13 +1,16 @@
 """Paired uncertainty for every comparison the reports make.
 
-Unit of resampling: the test transaction (legitimate rows) and the attacked fraud (one unit per original fraud, with
-all its pieces). Every test row has one Poisson(1) bootstrap weight per replicate, shared by every defended system and
-every threat, so all comparisons are paired: a difference between two systems is computed replicate by replicate on
-the same resampled rows. Weights are keyed by the test set's hash: seeds with different test data (fresh generator
-draws, disjoint blocks) get independent weights, and seeds that reuse the same test rows (ULB) get the same weight for
-the same row, so averaging over them does not pretend to more data than there is. Seed-level results are averaged
-replicate by replicate, which gives intervals for the seed-averaged metric conditional on the seeds run (between-seed
-spread is reported separately).
+Unit of resampling: the cluster. Rows that are not independent draws move together: the frauds of one compromised
+terminal or customer, or into one mule account, form one campaign, and a customer's legitimate transactions (and,
+where that customer was compromised, its frauds) form one unit; rows without an entity id (ULB, BAF) are their own
+units (runner.clusters). An attacked fraud is one unit with all its pieces. Every cluster has one Poisson(1)
+bootstrap weight per replicate, shared by every defended system and every threat, so all comparisons are paired: a
+difference between two systems is computed replicate by replicate on the same resampled clusters. Weights are keyed
+by the test set's content hash: seeds with different test data (fresh generator draws, disjoint blocks) get
+independent weights, and seeds that reuse the same test rows (ULB) get the same weight for the same cluster, so
+averaging over them does not pretend to more data than there is. Seed-level results are averaged replicate by
+replicate, which gives intervals for the seed-averaged metric conditional on the seeds run; the reports also require
+every seed to agree in sign before calling a difference, and show per-seed points beside the intervals.
 
 Rows that no system ever touches (allowed everywhere) cost nothing in every system and are dropped before resampling;
 with Poisson weights that changes nothing. Fraud units are a random subsample of the test frauds (the grid is costly),
@@ -109,16 +112,52 @@ def _weights(key: tuple, n: int, n_boot: int) -> np.ndarray:
     return _WEIGHTS[k]
 
 
+_UNITS: dict = {}
+
+
+def cluster_weights(so: SeedOutcome, rng_seed: int, n_boot: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(W, legit unit index, fraud unit index): Poisson weights over the seed's resampling units (n_boot + 1,
+    n_units), and for every legitimate row and every test fraud the column of its unit. Legitimate rows and frauds
+    with the same cluster id share a unit. Seeds without cluster ids (older runs) use one unit per row."""
+    a = so.arrays
+    n_l, n_f = so.n_legit_total, so.n_fraud_total
+    lc = a["legit_cluster"] if "legit_cluster" in a else -1 - np.arange(n_l, dtype=np.int64)
+    fc = a["fraud_cluster_all"] if "fraud_cluster_all" in a else -(1 << 40) - np.arange(n_f, dtype=np.int64)
+    key = weight_key(so, rng_seed)
+    ck = (key, n_boot)
+    if ck not in _UNITS:
+        if len(_UNITS) > 8:
+            _UNITS.clear()
+        uniq, inv = np.unique(np.concatenate([lc, fc]), return_inverse=True)
+        _UNITS[ck] = (uniq, inv[:len(lc)], inv[len(lc):])
+    uniq, li, fi = _UNITS[ck]
+    return _weights(key + ("units",), len(uniq), n_boot), li, fi
+
+
 def weight_key(so: SeedOutcome, rng_seed: int) -> tuple:
-    """Same test rows, same weights: keyed by the test hash when the run recorded it, else by the seed."""
+    """Same test rows, same weights: keyed by the test set's content hash when the run recorded it, else by seed."""
     return (rng_seed, so.dataset, so.meta.get("test_hash") or f"seed{so.seed}")
 
 
+def fraud_weights(so: SeedOutcome, how: str = "unit") -> np.ndarray:
+    """Per attacked fraud, its weight in fraud metrics: 1 ('unit'), or its amount over the mean test-fraud amount
+    ('amount': a large fraud counts for more; datasets without amounts fall back to 1)."""
+    a = so.arrays
+    n = a["fraud_index"].shape[0] if "fraud_index" in a else a["none.stolen"].shape[1]
+    if how != "amount" or "fraud_amount_all" not in a:
+        return np.ones(n)
+    amt = a["fraud_amount_all"]
+    if not np.isfinite(amt).all() or amt.mean() <= 0:
+        return np.ones(n)
+    return amt[a["fraud_index"]] / amt.mean()
+
+
 def replicates(so: SeedOutcome, cfg: dict, n_boot: int, threat: str, scenario: str = "clean",
-               rng_seed: int = 0, metrics=METRICS) -> dict[str, np.ndarray]:
+               rng_seed: int = 0, metrics=METRICS, fraud_weight: str = "unit") -> dict[str, np.ndarray]:
     """{metric: array (n_boot + 1, n_cells + 1)}; row 0 is the point estimate (all weights 1) and the last column is
     the allow-all reference (no block, no review: each fraud moves its whole value; an attacker gains nothing by
-    editing it)."""
+    editing it). Accumulated in float64: float32 products round differently across output columns on some BLAS
+    builds, which gave identical systems a 'significant' difference."""
     a = so.arrays
     shift = scenario == "amount_shift"
     action = a["shift.legit_action"] if shift else a["legit_action"]
@@ -132,25 +171,32 @@ def replicates(so: SeedOutcome, cfg: dict, n_boot: int, threat: str, scenario: s
         lm, fm = a["legit_time"] > cut, a["fraud_time"] > cut
     touched = (action != system.ALLOW).any(axis=0) & lm
     act = action[:, touched]
+    amount = fraud_weights(so, fraud_weight)[fm]
     stolen, catch, deferred = (a[pre + k][:, fm].astype(np.float64) for k in ("stolen", "catch", "deferred"))
     res = [system.resolution(system.parse(c), cfg) for c in so.cells]
-    key = weight_key(so, rng_seed)
     n_f = stolen.shape[1]
-    Wl = _weights(key + ("legit",), action.shape[1], n_boot)[:, touched].astype(np.float32)
+    W, li, fi = cluster_weights(so, rng_seed, n_boot)
+    Wl = W[:, li[touched]].astype(np.float64)
     fidx = a["fraud_index"] if "fraud_index" in a else np.arange(a[pre + "stolen"].shape[1])
-    n_all_f = max(int(so.n_fraud_total), int(fidx.max()) + 1 if len(fidx) else 0)
-    Wf = _weights(key + ("fraud",), n_all_f, n_boot)[:, fidx[fm]].astype(np.float32)
+    Wu = W[:, fi[fidx[fm]]].astype(np.float64)  # per fraud unit
+    Wa = Wu * amount[None, :]  # per fraud unit, scaled by its amount: only value moved and stopped scale with it
     n_fraud_units = so.n_fraud_total * float(fm.mean()) if len(fm) else 0.0
     n_legit_rows = so.n_legit_total * float(lm.mean()) if len(lm) else 0.0
     scale = n_fraud_units / max(n_f, 1)
     N = n_legit_rows + fw * n_fraud_units
     out = {}
-    wsum = Wf.sum(axis=1, keepdims=True)
+    wsum = Wa.sum(axis=1, keepdims=True)
+    unit_cost = np.array([r.unit_cost for r in res])[:, None]
     for m in metrics:
-        Fsum = Wf @ _fraud_metric(m, stolen, catch, deferred, res, cfg).T.astype(np.float32)
+        if m == "cost":  # a fraud's loss scales with its amount; the review or challenge cost per attempt does not
+            Fsum = Wa @ (cfg["cost"]["fraud"] * stolen).T + Wu @ (unit_cost * deferred).T
+        elif m == "deferred":
+            Fsum = Wu @ deferred.T
+        else:
+            Fsum = Wa @ _fraud_metric(m, stolen, catch, deferred, res, cfg).T
         allow = {"cost": cfg["cost"]["fraud"] * wsum, "loss": wsum}.get(m, np.zeros_like(wsum))
         if m in PER_1000:
-            Lsum = Wl @ _legit_metric(m, act, res, cfg).T.astype(np.float32)
+            Lsum = Wl @ _legit_metric(m, act, res, cfg).T.astype(np.float64)
             out[m] = np.hstack([(Lsum + fw * scale * Fsum) / N * 1000.0, fw * scale * allow / N * 1000.0])
         else:
             out[m] = np.hstack([Fsum, allow]) / np.maximum(wsum, 1e-9)
@@ -158,12 +204,15 @@ def replicates(so: SeedOutcome, cfg: dict, n_boot: int, threat: str, scenario: s
 
 
 def pooled(seeds: list[SeedOutcome], cfg: dict, n_boot: int, threat: str, scenario: str = "clean",
-           rng_seed: int = 0, metrics=METRICS) -> tuple[list[str], dict[str, np.ndarray], dict[str, np.ndarray]]:
+           rng_seed: int = 0, metrics=METRICS, fraud_weight: str = "unit"
+           ) -> tuple[list[str], dict[str, np.ndarray], dict[str, np.ndarray]]:
     """Seed-averaged replicates over the cells every seed has, plus per-seed point estimates (n_seeds, n_cells)."""
+    if not seeds:
+        raise ValueError("no seeds to pool")
     common = [c for c in seeds[0].cells if all(c in s.cells for s in seeds)]
     per_seed = []
     for so in seeds:
-        r = replicates(so, cfg, n_boot, threat, scenario, rng_seed, metrics)
+        r = replicates(so, cfg, n_boot, threat, scenario, rng_seed, metrics, fraud_weight)
         idx = [so.cells.index(c) for c in common] + [len(so.cells)]
         per_seed.append({m: v[:, idx] for m, v in r.items()})
     common = common + [ALLOW_ALL]
@@ -221,25 +270,38 @@ SELECTION_THREATS = ("none", "non_adaptive", "realistic")  # clean, an attack th
 
 
 def fixed_data(seeds: list[SeedOutcome]) -> bool:
-    """True when every seed scores the same test rows (one fixed file, like ULB)."""
+    """True when every seed scores the same test rows (one fixed file, like ULB): from the dataset's configuration
+    when the seeds recorded it (neither a fresh draw nor a disjoint block per seed), else from shared test hashes."""
+    for s in seeds:
+        d = (s.meta.get("effective_config") or {}).get("datasets", {}).get(s.dataset)
+        if d is not None:
+            return not d.get("fresh_per_seed") and not d.get("block_rows")
     hashes = {s.meta.get("test_hash") for s in seeds}
     return len(seeds) > 1 and len(hashes) == 1 and None not in hashes
 
 
-def main_effects(cells: list[str], cost: np.ndarray) -> dict[str, dict]:
-    """Main effect of every factor on the replicate cost matrix, from the factorial runs."""
+def main_effects(cells: list[str], cost: np.ndarray, per_seed: np.ndarray | None = None) -> dict[str, dict]:
+    """Main effect of every factor on the replicate cost matrix, from the factorial runs; with per-seed points
+    (n_seeds, n_cells), each effect also carries its per-seed estimates ('seeds')."""
     from fraud_detection.defenses import design
 
     runs, X = design.factorial()
     idx = [cells.index(system.code(r)) for r in runs]
-    return {f: summarise(cost[:, idx] @ design.contrast(X, frozenset({f}))) for f in system.FACTORS}
+    out = {}
+    for f in system.FACTORS:
+        w = design.contrast(X, frozenset({f}))
+        out[f] = summarise(cost[:, idx] @ w)
+        if per_seed is not None:
+            out[f]["seeds"] = (per_seed[:, idx] @ w).tolist()
+    return out
 
 
 def select(by_dataset: dict[str, list[SeedOutcome]], cfg: dict, threats=SELECTION_THREATS) -> dict:
     """Systems to confirm, chosen from screening seeds only: per dataset and selection threat, the best single, the
-    best screened run, and the minimal combination (factors whose main effect's interval lies below zero cost);
-    across datasets, the factors beneficial on at least three quarters of them. A dataset that is one fixed file
-    (its confirmation seeds would rescore the selection's rows) is selected for but does not vote."""
+    best screened run, and the minimal combination (factors whose main effect's interval lies below zero cost and
+    whose per-seed estimates are all negative); across datasets, the factors beneficial on at least three quarters
+    of them. A dataset that is one fixed file (its confirmation seeds would rescore the selection's rows) is selected
+    for but does not vote."""
     from fraud_detection.defenses import design
 
     runs, _ = design.factorial()
@@ -254,10 +316,10 @@ def select(by_dataset: dict[str, list[SeedOutcome]], cfg: dict, threats=SELECTIO
         rec = {}
         fixed = fixed_data(screen)
         for th in threats:
-            cells, rep, _ = pooled(screen, cfg, cfg["bootstrap"], th, metrics=("cost",))
+            cells, rep, pts = pooled(screen, cfg, cfg["bootstrap"], th, metrics=("cost",))
             point = rep["cost"][0]
-            mains = main_effects(cells, rep["cost"])
-            good = {f for f, e in mains.items() if e["ci95"][1] < 0}
+            mains = main_effects(cells, rep["cost"], pts["cost"])
+            good = {f for f, e in mains.items() if e["ci95"][1] < 0 and all(x < 0 for x in e["seeds"])}
             if not fixed:
                 for f in good:
                     votes[th][f] += 1

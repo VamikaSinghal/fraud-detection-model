@@ -144,7 +144,91 @@ def test_all_deferral_sources_share_one_budget(cell):
     val, cal = _signals(20000, rng), _signals(20000, rng)
     pol = system.fit_policy(frozenset(cell), val, cal, CFG)
     _, defer = pol.decide(val)
-    assert defer.mean() <= CFG["budget"] + 0.002
+    assert sum(pol.shares.values()) <= CFG["budget"] + 1e-12
+    assert defer.mean() <= sum(pol.shares.values()) + 1e-12  # exactly capped: no overlap, no tie overshoot
+    # every sixth the allocation added changed what is deferred (an exhausted pool cannot hold unused share)
+    unit = CFG["budget"] / system.UNITS
+    assert defer.mean() >= sum(pol.shares.values()) - unit - 1e-12
+
+
+def test_ties_at_a_cut_off_never_push_a_source_past_its_share():
+    """Regression: scores are heavily tied (HGB), and a tie block straddling the cut-off was deferred whole; a
+    constant disagreement signal deferred 95% of traffic for a 1% budget."""
+    rng = np.random.default_rng(21)
+    val = _signals(20000, rng)
+    val = {**val, "p": np.round(val["p"], 2), "std": np.zeros(len(val["p"])), "u": rng.random(len(val["p"]))}
+    pol = system.Policy(cell=frozenset("BE"), thr={None: 0.5}, shares={"B": 0.01, "E": 0.01})
+    _, defer = pol.decide(val)
+    assert defer.sum() == 2 * int(0.01 * len(val["p"]))
+
+
+def test_deferral_sources_never_count_the_same_row_twice():
+    """Regression: B, E and O each took their share from the same pool, so their selections overlapped and a
+    multi-source cell reviewed less than its shares said (0.67-0.81 of the budget in the saved run)."""
+    rng = np.random.default_rng(22)
+    val = _signals(20000, rng)
+    val = {**val, "std": val["p"] + 1e-3 * rng.random(len(val["p"]))}  # disagreement tracks the score: overlap
+    pol = system.Policy(cell=frozenset("BEO"), thr={None: 0.5}, shares={"B": 0.004, "E": 0.004, "O": 0.002})
+    _, defer = pol.decide(val)
+    assert defer.sum() == sum(int(np.floor(s * len(val["p"]) + 1e-9)) for s in pol.shares.values())
+
+
+def test_deferral_that_does_not_pay_is_not_forced():
+    """Regression: every deferral cell except conformal ones had to spend the whole budget, so 'OOD detection hurts'
+    measured a forced review volume, and conformal cells could decline it. The budget is a capacity now."""
+    rng = np.random.default_rng(23)
+    val, cal = _signals(20000, rng), _signals(20000, rng)
+    val = {**val, "ood": rng.random(len(val["p"]))}  # pure noise: reviewing it never pays
+    pricey = {**CFG, "stepup": {**CFG["stepup"], "cost": 3.0, "friction": 3.0}}
+    pol = system.fit_policy(frozenset("O"), val, cal, pricey)
+    assert sum(pol.shares.values()) == 0 and not pol.decide(val)[1].any()
+
+
+def test_capacity_is_planned_on_validation_and_never_exceeded_or_refilled_with_hindsight():
+    rng = np.random.default_rng(9)
+    val, cal, test = (_signals(30000, rng, 0.02) for _ in range(3))
+    fitted = system.fit_policy(frozenset("BEOH"), val, cal, CFG)
+    assert 0 < sum(fitted.shares.values()) <= CFG["budget"] + 1e-12
+    pol = system.Policy(cell=frozenset("EOH"), thr=dict(fitted.thr), shares={"E": 0.01, "O": 0.01})
+    system._plan(pol, val, None)
+    share = sum(pol.shares.values())
+    flood = {**test, "std": test["std"] * 3 + 0.2, "ood": test["ood"] + 1.0}  # a shift that floods two signals
+    assert pol.decide(flood, cut=pol.cutoffs(flood, cap=False))[1].mean() <= share + 1e-12
+    assert pol.decide(flood, cut=pol.plan)[1].mean() > 3 * share  # the validation plan alone would overflow review
+    assert pol.decide(flood, ref=flood)[1].mean() <= share + 1e-12  # capacity enforced on the decided traffic
+    quiet = {**test, "std": test["std"] * 0.0, "ood": test["ood"] - 1.0}  # a shift that silences them
+    assert pol.decide(quiet, ref=quiet)[1].mean() < 0.9 * share  # unused capacity is not refilled with hindsight
+
+
+def test_calibration_with_segments_uses_each_segments_own_calibration():
+    """Regression: with C and S, segments with their own threshold were cost-tuned on the plateaus of one global
+    isotonic map instead of getting C's Bayes threshold; now each gets the Bayes threshold of its own map."""
+    rng = np.random.default_rng(24)
+    val, cal = _signals(40000, rng, 0.03), _signals(40000, rng, 0.03)
+    for d in (val, cal):  # segment 2's scores run hot: its calibration differs from the pooled one
+        d["p"] = np.where(d["seg"] == 2, np.clip(d["p"] * 1.6, 0, 1), d["p"])
+    pol = system.fit_policy(frozenset("CS"), val, cal, CFG)
+    bayes = CFG["cost"]["false_block"] / (CFG["cost"]["fraud"] + CFG["cost"]["false_block"])
+    from sklearn.isotonic import IsotonicRegression
+    for g in (0, 1, 2):
+        mc, mv = cal["seg"] == g, val["seg"] == g
+        iso = IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1).fit(cal["p"][mc], cal["y"][mc])
+        assert pol.thr[g] == system._raw_threshold(iso, bayes, val["p"][mv])
+    assert pol.thr[2] > pol.thr[0]
+
+
+def test_cost_threshold_counts_false_positives_and_can_block_nothing():
+    """Regression: evaluate.tune_threshold costs every threshold above the best-scored fraud as blocking nothing,
+    and returned one that blocked 803 legitimate rows and no fraud; it never offers blocking nothing."""
+    from fraud_detection.evaluate import tune_threshold
+
+    rng = np.random.default_rng(0)
+    y = np.r_[np.zeros(2000), np.ones(12)]
+    p = np.r_[rng.uniform(0, 1, 2000), rng.uniform(0.3, 0.6, 12)]
+    assert system.cost_threshold(y, p, 10, 1) == np.inf
+    y2 = (rng.random(20000) < 0.01).astype(int)
+    p2 = np.clip(rng.normal(0.2 + 0.5 * y2, 0.15), 0, 1)
+    assert system.cost_threshold(y2, p2, 10, 1) == pytest.approx(tune_threshold(y2, p2, 10, 1)[0])
 
 
 def test_conformal_sets_cover_frauds_at_the_chosen_level():
@@ -177,6 +261,21 @@ def test_design_is_resolution_vi_with_every_two_factor_interaction_clear():
 
 def test_holm():
     assert stats.holm([0.01, 0.04, 0.03, 0.5]) == pytest.approx([0.04, 0.09, 0.09, 0.5])
+
+
+def test_a_pair_that_significantly_raises_cost_is_never_called_redundant():
+    """Regression: the redundant branch ran first and also caught pairs where adding one factor to the other
+    significantly raised cost (the docstring's harmful combination)."""
+    from fraud_detection.defenses.report import classify_pair
+
+    def s(lo, hi, p=0.001):
+        return {"point": (lo + hi) / 2, "ci95": [lo, hi], "p_holm": p}
+
+    both_helped = (s(-0.21, -0.14), s(-4.55, -3.91))
+    assert classify_pair(*both_helped, s(0.06, 0.09), s(-0.02, 0.01), s(0.10, 0.16)) == "harmful combination"
+    assert classify_pair(*both_helped, s(-0.02, 0.01), s(-0.03, 0.02), s(0.10, 0.16)) == "redundant"
+    flaky = {**s(0.10, 0.16), "verdict": "inconsistent across seeds"}
+    assert classify_pair(*both_helped, s(0.06, 0.09), s(-0.02, 0.01), flaky) == ""
 
 
 def _seed_outcome(diff_per_legit: float, seed: int, n_legit=4000, n_fraud=200, test_hash=None):
@@ -267,19 +366,6 @@ def test_psi_sees_binary_and_out_of_range_shifts():
     assert _psi(zero, np.ones(2000), _edges(zero)) > 1.0 and _psi(zero, np.zeros(2000), _edges(zero)) == 0.0
 
 
-def test_the_budget_is_filled_split_by_validation_and_capped_on_shifted_traffic():
-    rng = np.random.default_rng(9)
-    val, cal, test = (_signals(30000, rng, 0.02) for _ in range(3))
-    pol = system.fit_policy(frozenset("BEOH"), val, cal, CFG)
-    assert sum(pol.shares.values()) == pytest.approx(CFG["budget"])  # used whenever a source is on
-    _, defer = pol.decide(val)
-    assert defer.mean() <= CFG["budget"] + 0.002
-    shifted = {**test, "std": test["std"] * 3 + 0.2, "ood": test["ood"] + 1.0}  # a shift that floods two signals
-    frozen = pol.cutoffs(val)  # cut-offs learned on validation would defer far more than capacity
-    assert pol.decide(shifted, cut=frozen)[1].mean() > 3 * CFG["budget"]
-    assert pol.decide(shifted, ref=shifted)[1].mean() <= CFG["budget"] + 0.002  # capacity enforced on the traffic
-
-
 def test_abstention_can_move_borderline_blocks_into_review():
     rng = np.random.default_rng(10)
     val, cal, test = (_signals(40000, rng, 0.02) for _ in range(3))
@@ -287,6 +373,7 @@ def test_abstention_can_move_borderline_blocks_into_review():
     base = system.fit_policy(frozenset(), val, cal, CFG)
     pol = system.fit_policy(frozenset("BH"), val, cal, CFG)
     pol.rho, pol.shares = 1.0, {"B": CFG["budget"]}  # the mechanism: the band taken entirely from would-be blocks
+    system._plan(pol, val, None)
     assert (pol.actions(test)[legit] == system.BLOCK).mean() < (base.actions(test)[legit] == system.BLOCK).mean()
     # the optimiser uses it where it pays: false blocks expensive relative to fraud, review cheap and accurate
     costly_fp = {**CFG, "cost": {"fraud": 2.0, "false_block": 1.0},
@@ -320,10 +407,39 @@ def test_the_unaware_attacker_chooses_from_the_undefended_view():
                         k=np.array([surf.pieces(p) for p in plans]), n=n, rows=pd.DataFrame(),
                         start=np.zeros(len(plans), int), scripted={"a": 1})
     u_t, u_s, u_b = (rng.random((len(plans), n)) for _ in range(3))
+    budgets = {"small": 0.2, "realistic": 0.5}
     probes = {"unaware": 1, "realistic": 1, "limited_budget": 1, "adaptive": 1}
-    ch = attacks.choose_all(grid, u_s, u_t, {"small": 0.2, "realistic": 0.5}, probes, np.ones(n, int), u_b)
+    ch = attacks.choose_all(grid, u_s, u_t, budgets, probes, np.ones(n, int), u_b)
     ok = grid.realistic & (grid.effort <= 0.5 + 1e-9)
-    assert np.array_equal(ch["unaware"], np.argmax(np.where(ok[:, None], u_b, -np.inf), axis=0))
+    small = grid.realistic & (grid.effort <= 0.2 + 1e-9)
+    ub = np.where(ok[:, None], u_b, -np.inf)
+    from_view = {int(np.argmax(ub.mean(axis=1)))}  # every candidate comes from the undefended view
+    for i in range(n):
+        cands = from_view | {int(np.argmax(ub[:, i])), int(np.argmax(np.where(small, u_b[:, i], -np.inf)))}
+        assert ch["unaware"][i] in cands
+
+
+def test_knowing_the_defenses_is_the_only_difference_between_unaware_and_realistic():
+    """Regression: the realistic attacker probed up to 7 plans and the unaware one 5, so 'value of knowledge' was
+    positive even when both saw the same thing. With the same view they must choose identically."""
+    rng = np.random.default_rng(13)
+    surf = surfaces.SURFACES["synthetic_paysim"]
+    plans = surf.plans()
+    n = 40
+    grid = attacks.Grid(plans=plans, effort=np.array([surf.effort(p) for p in plans]),
+                        realistic=np.array([surf.is_realistic(p) for p in plans]),
+                        k=np.array([surf.pieces(p) for p in plans]), n=n, rows=pd.DataFrame(),
+                        start=np.zeros(len(plans), int), scripted={"a": 1})
+    probes = {"unaware": 5, "realistic": 5, "limited_budget": 1, "adaptive": 20}
+    for _ in range(10):
+        u_t = rng.random((len(plans), n))
+        u_s = u_t + rng.normal(0, 0.5, u_t.shape)
+        ch = attacks.choose_all(grid, u_s, u_t, {"small": 0.2, "realistic": 0.5}, probes, np.ones(n, int), u_s)
+        assert np.array_equal(ch["unaware"], ch["realistic"])
+        u_b = u_t + rng.normal(0, 0.5, u_t.shape)
+        ch = attacks.choose_all(grid, u_s, u_t, {"small": 0.2, "realistic": 0.5}, probes, np.ones(n, int), u_b)
+        f = np.arange(n)
+        assert np.all(u_t[ch["adaptive"], f] >= u_t[ch["unaware"], f] - 1e-12)  # adaptive also tries its plans
 
 
 def test_allow_all_reference_is_the_cost_of_letting_every_fraud_through():
@@ -347,3 +463,158 @@ def test_config_schema_rejects_typos_and_accepts_the_shipped_configs(tmp_path):
         runner.load_config(bad)
     msg = str(e.value)
     assert "budjet: unknown key" in msg and "review.fraud_catch: expected float" in msg and "datasets.nope" in msg
+    worse = tmp_path / "worse.toml"
+    worse.write_text('name = "x"\nseeds = [0, 1]\nconfirm_seeds = [1]\nbudget = 3.0\nbootstrap = 0\n'
+                     '[review]\nfraud_catch = 1.7\n[model]\nmax_iterr = 5\n[process]\nwindow = "big"\n'
+                     '[datasets.synthetic_paysim]\nparams = { rowz = 10 }\n')
+    msg = "\n".join(runner.validate_config(__import__("tomllib").loads(worse.read_text())))
+    for needle in ("confirm_seeds: overlap", "budget: must be <= 0.5", "bootstrap: must be >= 1",
+                   "review.fraud_catch: must be <= 1", "model.max_iterr: unknown key", "process.window: expected int",
+                   "params.rowz: not a parameter"):
+        assert needle in msg, needle
+    assert "datasets: needs" in "\n".join(runner.validate_config({"name": "x"}))
+
+
+def test_the_code_hash_covers_what_results_depend_on_and_is_taken_at_import():
+    from fraud_detection.defenses import runner
+
+    assert runner.IMPORT_CODE_HASH == runner.code_hash()
+    assert "defenses/report.py" not in runner.CODE_FILES and "defenses/cli.py" not in runner.CODE_FILES
+    for needed in ("sequence.py", "config.py", "benchmark/runner.py", "defenses/system.py", "defenses/stats.py"):
+        assert needed in runner.CODE_FILES
+
+
+def _fake_seed(run_dir, cfg, key, seed, phase="screen", **over):
+    import json
+
+    p = run_dir / key / f"seed{seed}.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"dataset": key, "seed": seed, "phase": phase, "skipped": "too few frauds",
+                             "config_hash": cfg["_hash"], "code_hash": cfg["_code_hash"], **over}))
+
+
+def test_selection_refuses_missing_stale_or_misfiled_screening_seeds(tmp_path):
+    from fraud_detection.defenses import runner
+
+    cfg = runner.load_config(pathlib.Path(__file__).resolve().parents[1] / "defenses/configs/smoke.toml")
+    keys = list(cfg["datasets"])
+    for k in keys:
+        for s in cfg["seeds"]:
+            _fake_seed(tmp_path, cfg, k, s)
+    assert runner.screening_seeds(tmp_path, cfg, keys) == {}  # all skipped: nothing to select from, no error
+    _fake_seed(tmp_path, cfg, keys[0], cfg["seeds"][0], code_hash="old")
+    with pytest.raises(RuntimeError, match="other code"):
+        runner.screening_seeds(tmp_path, cfg, keys)
+    _fake_seed(tmp_path, cfg, keys[0], cfg["seeds"][0], phase="confirm")
+    with pytest.raises(RuntimeError, match="phase"):
+        runner.screening_seeds(tmp_path, cfg, keys)
+    (tmp_path / keys[0] / f"seed{cfg['seeds'][0]}.json").unlink()
+    with pytest.raises(RuntimeError, match="no saved result"):
+        runner.screening_seeds(tmp_path, cfg, keys)
+
+
+def test_an_unavailable_dataset_is_retried_not_reused(tmp_path, monkeypatch):
+    from fraud_detection.defenses import runner
+
+    cfg = runner.load_config(pathlib.Path(__file__).resolve().parents[1] / "defenses/configs/smoke.toml")
+    key = list(cfg["datasets"])[0]
+    calls = []
+
+    def unavailable(*a, **k):
+        calls.append(1)
+        raise loaders.DatasetUnavailable("not downloaded")
+
+    monkeypatch.setattr(runner, "prepare", unavailable)
+    runner.run_seed(key, cfg, 0, "screen", [], tmp_path, log=lambda *_: None)
+    runner.run_seed(key, cfg, 0, "screen", [], tmp_path, log=lambda *_: None)
+    assert len(calls) == 2
+
+
+def test_bootstrap_units_move_together():
+    so = _seed_outcome(0.0, 5, n_legit=600, n_fraud=40)
+    so.arrays["legit_cluster"] = np.repeat(np.arange(60, dtype=np.int64), 10)  # ten rows per customer
+    so.arrays["fraud_cluster_all"] = np.repeat(np.arange(1000, 1008, dtype=np.int64), 5)  # five frauds per campaign
+    so.arrays["fraud_cluster_all"][:5] = 0  # the first campaign is customer 0's: it shares that customer's unit
+    W, li, fi = stats.cluster_weights(so, 0, 200)
+    w_l, w_f = W[:, li], W[:, fi]
+    assert all((w_l[:, k * 10:(k + 1) * 10] == w_l[:, [k * 10]]).all() for k in range(60))
+    assert (w_f[:, :5] == w_l[:, [0]]).all() and (w_f[:, 5:10] == w_f[:, [5]]).all()
+    assert not (w_f[1:, 5] == w_f[1:, 10]).all()
+
+
+def test_amount_weighting_scales_value_moved_but_not_review_cost():
+    """Regression: the amount ratio multiplied the per-attempt review cost of deferred frauds too."""
+    cfg = {**CFG, "shift": {"prevalence_factor": 3.0}}
+    so = _seed_outcome(0.0, 8, n_legit=2000, n_fraud=100)
+    so.arrays["fraud_index"] = np.arange(100)
+    so.arrays["fraud_amount_all"] = np.linspace(0.2, 5.0, 100)
+    for pre in [*attacks.THREATS, "shift"]:  # cell B defers every fraud once; both cells move the same value
+        so.arrays[f"{pre}.deferred"] = np.vstack([np.zeros(100), np.ones(100)]).astype(np.float32)
+    diff = {}
+    for how in ("unit", "amount"):
+        r = stats.replicates(so, cfg, 5, "none", metrics=("cost",), fraud_weight=how)["cost"][0]
+        diff[how] = r[1] - r[0]
+    assert diff["amount"] == pytest.approx(diff["unit"], rel=1e-9)
+
+
+def test_analysts_on_the_step_up_band_keep_the_band():
+    """Regression: with the capacity cap, abstention tuned for analysts and for step-up challenges can choose
+    different bands (or none), so the human-review comparison also needs analysts on exactly the step-up band."""
+    rng = np.random.default_rng(14)
+    val, cal, test = (_signals(30000, rng, 0.02) for _ in range(3))
+    b = system.fit_policy(frozenset("B"), val, cal, CFG)
+    bh = system.fit_policy(frozenset({"B", "h"}), val, cal, CFG)
+    assert bh.shares == b.shares and bh.rho == b.rho and bh.thr == b.thr
+    assert np.array_equal(bh.actions(test, ref=test), b.actions(test, ref=test))
+    assert system.resolution(bh.cell, CFG).name == "human" and system.resolution(b.cell, CFG).name == "stepup"
+    assert system.parse(system.code(frozenset({"B", "h"}))) == frozenset({"B", "h"})
+
+
+def test_selection_uses_only_the_canonical_screening_files(tmp_path):
+    """Regression: a stale copy or a misfiled outcome was pooled into the selection beside the canonical file."""
+    import json
+
+    from fraud_detection.defenses import runner
+
+    cfg = runner.load_config(pathlib.Path(__file__).resolve().parents[1] / "defenses/configs/smoke.toml")
+    keys = list(cfg["datasets"])
+    for k in keys:
+        for s in cfg["seeds"]:
+            _fake_seed(tmp_path, cfg, k, s)
+    (tmp_path / keys[0] / "backup").mkdir()
+    (tmp_path / keys[0] / "backup" / f"seed{cfg['seeds'][0]}.json").write_text(json.dumps(
+        {"dataset": keys[0], "seed": cfg["seeds"][0], "phase": "screen", "code_hash": "old", "config_hash": "old"}))
+    assert runner.screening_seeds(tmp_path, cfg, keys) == {}  # the stale copy is never read
+    _fake_seed(tmp_path, cfg, keys[1], cfg["seeds"][0], dataset=keys[0])  # misfiled: records another dataset
+    with pytest.raises(RuntimeError, match="the file records"):
+        runner.screening_seeds(tmp_path, cfg, keys)
+
+
+def test_every_hashed_source_is_imported_before_the_hash():
+    import sys
+
+    from fraud_detection.defenses import runner
+
+    for name in runner.CODE_FILES:
+        mod = "fraud_detection." + name[:-3].replace("/", ".")
+        assert mod in sys.modules, mod
+
+
+def test_amount_weighting_counts_large_frauds_for_more():
+    cfg = {**CFG, "shift": {"prevalence_factor": 3.0}}
+    so = _seed_outcome(0.0, 6, n_legit=2000, n_fraud=100)
+    so.arrays["fraud_index"] = np.arange(100)
+    so.arrays["fraud_amount_all"] = np.where(so.arrays["none.stolen"][0] > 0, 9.0, 1.0)  # the stolen ones are big
+    unit = stats.replicates(so, cfg, 10, "none", metrics=("loss",))["loss"][0, 0]
+    amount = stats.replicates(so, cfg, 10, "none", metrics=("loss",), fraud_weight="amount")["loss"][0, 0]
+    assert amount > unit
+
+
+def test_test_hashes_are_content_based(tmp_path):
+    from fraud_detection.defenses import runner
+
+    cfg = runner.load_config(pathlib.Path(__file__).resolve().parents[1] / "defenses/configs/smoke.toml")
+    key = "synthetic_paysim"
+    h = [runner.prepare(key, cfg["datasets"][key], cfg, s, "screen", frozen_path=tmp_path / "f.json").meta["test_hash"]
+         for s in (0, 1)]
+    assert h[0] != h[1]

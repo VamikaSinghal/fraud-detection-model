@@ -211,10 +211,11 @@ Provenance: `docs/dataset_provenance.md`; results: `reports/benchmark_datasets.m
 Research question: which defenses work, which fail, which are redundant, and which only work under unrealistic
 assumptions? `fraud-defense` tests thirteen defenses (nine decision-time, four process-layer) on the four benchmark
 datasets against progressively stronger threat models (none, non-adaptive, defense-aware, adaptive with limited
-budget, adaptive with realistic constraints, adaptive, and a white-box bound), in a staged design: each defense alone,
-a resolution IV fractional factorial for main effects and interactions, then confirmation of the selected systems
-and every leave-one-out ablation on seeds the selection never saw. Results: `docs/defense_comparison.md`,
-`docs/defense_ablation_report.md`, `defenses/results/<run>/`.
+budget, adaptive with realistic constraints, the same without knowledge of the defenses, unconstrained adaptive, and a
+white-box bound), in a staged design: each defense alone, a 128-run resolution VI fractional factorial for main
+effects and two-factor interactions, then confirmation of the selected systems and every leave-one-out ablation on
+seeds the selection never saw. Results: `docs/defense_comparison.md`, `docs/defense_ablation_report.md`,
+`defenses/results/<run>/`.
 
 ## 12. Stretch goals
 

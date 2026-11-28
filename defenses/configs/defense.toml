@@ -2,11 +2,12 @@
 # `uv run fraud-defense report defense-v1`. Every field is recorded verbatim in defenses/results/<name>/manifest.json.
 # Sizes are chosen for a shared laptop (one thread per process, one process per dataset); see docs/defense_comparison.md.
 name = "defense-v1"
-seeds = [0, 1, 2]            # screening: stages 1 and 2, and the process-layer experiments
+seeds = [5, 6, 7]            # screening: stages 1 and 2 (seeds 0-2 were used while developing the method)
 confirm_seeds = [3, 4]       # confirmation: stage 3, systems selected from screening seeds only
+                             # (the process-layer experiments run on all five seeds)
 bootstrap = 1000
 threads = 1
-budget = 0.01                # all deferral sources together may defer 1% of validation traffic
+budget = 0.01                # capacity: all deferral sources together may defer at most 1% of traffic
 
 [cost]
 fraud = 10.0                 # a fraud that goes through, scaled by the share of its value moved

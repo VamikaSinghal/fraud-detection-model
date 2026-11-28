@@ -75,12 +75,14 @@ result and report is grouped by it. Provenance: `docs/dataset_provenance.md`.
 recomputes every dataset's native features for edited transactions against the real timeline (identical to the
 benchmark's features for unedited rows, tested), so an attack can split, delay or reroute a fraud and the model sees
 what it would see in production. `surfaces.py` says what an attacker can change per dataset, realistic or not, as a
-finite grid of plans; `attacks.py` turns the grid into seven threat models, from a random playbook to a white-box
-bound. `system.py` builds a defended system from nine decision-time factors under one deferral budget, the same way
-for the defender and for the attacker's surrogate. `design.py` is the staged design (singles, a 64-run resolution IV
-fraction, confirmation on fresh seeds), `process.py` the training-, monitoring- and release-time defenses,
-`stats.py` the paired bootstrap, and `report.py` writes `docs/defense_comparison.md` and
-`docs/defense_ablation_report.md` from stored per-row outcomes.
+finite grid of plans; `attacks.py` turns the grid into seven threat models, from a random playbook to an
+unconstrained adaptive attacker, plus a white-box bound of the grid. `system.py` builds a defended system from nine
+decision-time factors under one review capacity (a cap each system uses only where it lowers validation cost), the
+same way for the defender and for the attacker's surrogate. `design.py` is the staged design (singles, a 128-run
+resolution VI fraction, confirmation on fresh seeds), `process.py` the training-, monitoring- and release-time
+defenses with paired deterministic refits, `stats.py` the paired cluster bootstrap and the confirmation selection,
+`runner.py` the run (configuration schema, code-hash-stamped results), and `report.py` writes
+`docs/defense_comparison.md` and `docs/defense_ablation_report.md` from stored per-row outcomes.
 
 ## The bundle
 

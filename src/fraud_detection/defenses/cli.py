@@ -4,18 +4,20 @@
     fraud-defense schema
     fraud-defense run defenses/configs/defense.toml [--only DATASET ...] [--phase screen|confirm|all] [--force]
     fraud-defense compare RUN --dataset synthetic_paysim --a BH --b - [--threat realistic] [--phase confirm]
+    fraud-defense compare RUN --run-b OTHER_RUN --dataset synthetic_paysim --a BH --b BH   (across runs)
     fraud-defense report RUN [--docs docs]
 
 RUN is a results directory or a run name under defenses/results. Systems are written as factor letters in the order
 ARCSBQEOH ("-" is the baseline): A adversarial training, R robust features, C calibration, S segment thresholds,
-B abstention, Q conformal, E ensemble disagreement, O OOD detection, H human review.
+B abstention, Q conformal, E ensemble disagreement, O OOD detection, H human review. A comparison across runs is
+paired only when both runs scored the same test rows (same seeds and data); otherwise it is refused.
 """
 
 import argparse
 import json
 from pathlib import Path
 
-from fraud_detection.defenses import attacks, design, registry, runner, stats, system
+from fraud_detection.defenses import attacks, design, registry, runner, stats, surfaces, system
 
 
 def _run_dir(name: str) -> Path:
@@ -32,6 +34,16 @@ def cmd_list(_args):
     print("\nThreat models:")
     for t in attacks.THREATS.values():
         print(f"  {t.key:15} {t.title}: {t.summary}")
+    print("\nAttack surfaces (lever: values; realistic or bank-side; effort per non-identity value):")
+    for key, surf in surfaces.SURFACES.items():
+        print(f"  {key}{' (approximate)' if surf.approximate else ''}: robust features drop "
+              f"{', '.join(surf.robust_drop) or 'nothing'}; held out from the control's red team: "
+              f"{surfaces.HOLDOUT.get(key, '-')}")
+        for p in surf.params:
+            print(f"    {p.name:16} {', '.join(map(str, p.values)):28} {'realistic' if p.realistic else 'bank-side':10}"
+                  f" effort {p.cost}")
+        for name, plan in surf.scripted.items():
+            print(f"    playbook {name}: {plan}")
     runs, _ = design.factorial()
     print(f"\nDesign: {len(design.prespecified()['singles'])} singles, a {len(runs)}-run resolution "
           f"{design.resolution()} fraction, the full stack and {len(system.FACTORS)} leave-one-out ablations "
@@ -39,33 +51,69 @@ def cmd_list(_args):
 
 
 def cmd_schema(_args):
-    print("Run configuration keys (TOML); anything else is rejected:")
-    for k, (t, doc) in runner.SCHEMA.items():
-        print(f"  {k:40} {getattr(t, '__name__', 'any'):6} {doc}")
+    print("Run configuration keys (TOML); anything else, a wrong type or a value out of range is rejected:")
+    for k, (t, doc, check) in runner.SCHEMA.items():
+        allowed = getattr(check, "text", "") if check else ""
+        print(f"  {k:40} {getattr(t, '__name__', 'any'):6} {allowed:22} {doc}")
 
 
 def cmd_run(args):
     phases = ("screen", "confirm") if args.phase == "all" else (args.phase,)
-    out = runner.run(args.config, only=args.only, refreeze=args.refreeze, force=args.force, phases=phases)
+    out = runner.run(args.config, only=args.only, refreeze=args.refreeze, force=args.force, phases=phases,
+                     seeds=args.seeds)
     print(f"results in {out}")
 
 
+def _load(run: str, dataset: str, phase: str):
+    from fraud_detection.defenses import report
+
+    d = _run_dir(run)
+    manifest = json.loads((d / "manifest.json").read_text()) if (d / "manifest.json").exists() else {}
+    by = stats.load_run(d)
+    cfg = report.recorded_config(by, manifest)  # the configuration recorded with the outcomes
+    by, _ = report.consistent_seeds(by, cfg)
+    seeds = sorted((s for s in by.get(dataset, []) if s.phase == phase), key=lambda s: s.seed)
+    if not seeds:
+        raise SystemExit(f"{run}: no {phase} seeds for {dataset} (have: {', '.join(by) or 'nothing'})")
+    return seeds, cfg
+
+
 def cmd_compare(args):
-    by = stats.load_run(_run_dir(args.run))
-    seeds = [s for s in by[args.dataset] if s.phase == args.phase]
-    cfg = runner._merge(runner.DEFAULTS, json.loads((_run_dir(args.run) / "manifest.json").read_text())["config"]) \
-        if (_run_dir(args.run) / "manifest.json").exists() else runner.DEFAULTS
-    cells, rep, pts = stats.pooled(seeds, cfg, args.boot, args.threat, args.scenario)
-    for c in (args.a, args.b):
-        if c not in cells:
-            raise SystemExit(f"system {c!r} not in this run's {args.phase} seeds; have {', '.join(cells)}")
-    res = stats.compare(rep, cells, args.a, args.b)
-    print(f"{args.dataset}, {args.threat}, {args.scenario}, {args.phase} seeds {[s.seed for s in seeds]}: "
-          f"{args.a} minus {args.b}")
-    for m, s in res.items():
+    from fraud_detection.defenses import report
+
+    seeds, cfg = _load(args.run, args.dataset, args.phase)
+    boot = args.boot or int(cfg["bootstrap"])
+    cells, rep, pts = stats.pooled(seeds, cfg, boot, args.threat, args.scenario)
+    if args.run_b:  # across runs: paired only when both runs scored the same test rows
+        seeds_b, _ = _load(args.run_b, args.dataset, args.phase)
+        ha = [(s.seed, s.meta.get("test_hash")) for s in seeds]
+        hb = [(s.seed, s.meta.get("test_hash")) for s in seeds_b]
+        if ha != hb or any(h is None for _, h in ha):
+            raise SystemExit(f"the runs scored different test rows ({ha} vs {hb}); an unpaired comparison of two runs "
+                             "is not supported")
+        cells_b, rep_b, pts_b = stats.pooled(seeds_b, cfg, boot, args.threat, args.scenario)
+        if args.a not in cells or args.b not in cells_b:
+            raise SystemExit(f"system {args.a!r} or {args.b!r} missing; have {', '.join(cells)} / {', '.join(cells_b)}")
+        ia, ib = cells.index(args.a), cells_b.index(args.b)
+        diff = {m: rep[m][:, ia] - rep_b[m][:, ib] for m in stats.METRICS}
+        seed_diff = {m: (pts[m][:, ia] - pts_b[m][:, ib]).tolist() for m in stats.METRICS}
+        label = f"{args.a} in {args.run} minus {args.b} in {args.run_b}"
+    else:
+        for c in (args.a, args.b):
+            if c not in cells:
+                raise SystemExit(f"system {c!r} not in this run's {args.phase} seeds; have {', '.join(cells)}")
+        ia, ib = cells.index(args.a), cells.index(args.b)
+        diff = {m: rep[m][:, ia] - rep[m][:, ib] for m in stats.METRICS}
+        seed_diff = {m: (pts[m][:, ia] - pts[m][:, ib]).tolist() for m in stats.METRICS}
+        label = f"{args.a} minus {args.b}"
+    print(f"{args.dataset}, {args.threat}, {args.scenario}, {args.phase} seeds {[s.seed for s in seeds]}, "
+          f"{boot} replicates: {label} (no multiplicity correction: one comparison)")
+    for m in stats.METRICS:
+        s = stats.summarise(diff[m])
         unit = " per 1,000" if m in stats.PER_1000 else " (share)"
         print(f"  {m:14}{unit:11} {s['point']:+.4f}  95% CI [{s['ci95'][0]:+.4f}, {s['ci95'][1]:+.4f}]  "
-              f"p={s['p']:.3f}  {stats.verdict(s, stats.LOWER_IS_BETTER[m])}")
+              f"p={s['p']:.3f}  seeds {[round(x, 4) for x in seed_diff[m]]}  "
+              f"{report._verdict(s, seed_diff[m], stats.LOWER_IS_BETTER[m])}")
 
 
 def cmd_report(args):
@@ -84,20 +132,23 @@ def main(argv=None):
     sub.add_parser("schema").set_defaults(fn=cmd_schema)
     r = sub.add_parser("run")
     r.add_argument("config")
-    r.add_argument("--only", nargs="*")
+    r.add_argument("--only", nargs="*", help="datasets to run (default: every configured dataset)")
+    r.add_argument("--seeds", nargs="*", type=int, help="seeds to run in this process (default: every configured "
+                                                          "seed); the selection still uses every screening seed")
     r.add_argument("--phase", choices=("screen", "confirm", "all"), default="all")
     r.add_argument("--force", action="store_true", help="recompute seeds whose results already exist")
     r.add_argument("--refreeze", action="store_true", help="accept changed test sets (records the new hashes)")
     r.set_defaults(fn=cmd_run)
     c = sub.add_parser("compare")
     c.add_argument("run")
+    c.add_argument("--run-b", help="a second run whose system --b is compared with --a of the first (same test rows)")
     c.add_argument("--dataset", required=True)
     c.add_argument("--a", required=True)
     c.add_argument("--b", default="-")
     c.add_argument("--threat", default="realistic", choices=list(attacks.THREATS))
     c.add_argument("--scenario", default="clean", choices=stats.SCENARIOS)
     c.add_argument("--phase", default="screen", choices=("screen", "confirm"))
-    c.add_argument("--boot", type=int, default=1000)
+    c.add_argument("--boot", type=int, default=None, help="bootstrap replicates (default: the run's configuration)")
     c.set_defaults(fn=cmd_compare)
     p = sub.add_parser("report")
     p.add_argument("run")

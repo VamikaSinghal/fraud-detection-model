@@ -12,12 +12,14 @@ For every dataset and seed:
 5. For every cell (set of defenses) of the design: fit the decision layer on validation and calibration data for both
    systems, decide every test transaction and every grid transaction, let each threat pick its plan per fraud from the
    surrogate's view, and record the outcome on the true system. Also decide the test window under an amount shift.
-6. Run the process-layer experiments (screening seeds).
-7. Save per-row outcomes (`seedN.npz`) and everything else (`seedN.json`).
+6. Run the process-layer experiments (every seed: they have no selection step, so all seeds replicate them).
+7. Save per-row outcomes (`seedN.npz`) and everything else (`seedN.json`), stamped with the configuration (raw and
+   effective), the hash of the code the process loaded, and the environment (git state, package versions).
 
-Screening seeds run first; the confirmation systems are then selected from screening results only and evaluated,
-together with the pre-specified ones, on the confirmation seeds. A seed whose results already exist under the same
-configuration hash is reused, so an interrupted run resumes.
+Screening seeds run first; the confirmation systems are then selected from screening results only (exactly the
+configured screening seeds, produced by the same code and configuration, or an error) and evaluated, together with
+the pre-specified ones, on the confirmation seeds. A seed whose results already exist under the same configuration
+and code is reused, so an interrupted run resumes; a seed skipped because its data was unavailable is retried.
 """
 
 import copy
@@ -38,11 +40,11 @@ from sklearn.metrics import average_precision_score
 from threadpoolctl import threadpool_limits
 
 from fraud_detection import config
+from fraud_detection import synth as _synth  # noqa: F401  imported before IMPORT_CODE_HASH (loaders import it lazily)
 from fraud_detection.benchmark import loaders, schema, splits
 from fraud_detection.benchmark import registry as dreg
 from fraud_detection.benchmark.runner import git_state, split_spec
-from fraud_detection.defenses import attacks, design, featurize, surfaces, system
-from fraud_detection.evaluate import tune_threshold
+from fraud_detection.defenses import attacks, design, featurize, process, stats, surfaces, system
 
 RESULTS_DIR = config.ROOT / "defenses" / "results"
 FROZEN_DIR = config.ROOT / "defenses" / "frozen"  # one file per run name and dataset: no clashes, no write races
@@ -55,7 +57,7 @@ SHIFT_COLUMNS = {
     "baf_base": ("raw__proposed_credit_limit", "raw__intended_balcon_amount"),
 }
 DEFAULTS = {
-    "seeds": [0, 1, 2], "confirm_seeds": [3, 4], "bootstrap": 1000, "budget": 0.01,
+    "seeds": [5, 6, 7], "confirm_seeds": [3, 4], "bootstrap": 1000, "budget": 0.01,
     "cost": {"fraud": 10.0, "false_block": 1.0},
     "review": {"fraud_catch": 0.9, "legit_clear": 0.98, "cost": 0.3, "friction": 0.2},
     "stepup": {"fraud_stop": 0.5, "legit_pass": 0.95, "cost": 0.02, "friction": 0.1},
@@ -72,94 +74,164 @@ DEFAULTS = {
 }
 
 
-# The configuration schema: every key a run configuration may set, with its type and meaning. `load_config` rejects
-# unknown keys and wrong types, so a typo cannot silently fall back to a default. `fraud-defense schema` prints it.
+# The configuration schema: every key a run configuration may set, with its type, its allowed values and its
+# meaning. `load_config` rejects unknown keys, wrong types and out-of-range values, so a typo or a nonsensical value
+# cannot silently fall back to a default or run. `fraud-defense schema` prints it.
+def _rng(lo=None, hi=None, lo_open=False, hi_open=False):
+    def check(v):
+        if lo is not None and (v <= lo if lo_open else v < lo):
+            return f"must be {'>' if lo_open else '>='} {lo}"
+        if hi is not None and (v >= hi if hi_open else v > hi):
+            return f"must be {'<' if hi_open else '<='} {hi}"
+        return None
+    check.text = (f"{'(' if lo_open else '['}{lo if lo is not None else '-inf'}, "
+                  f"{hi if hi is not None else 'inf'}{')' if hi_open else ']'}")
+    return check
+
+
+def _seed_list(v):
+    if not v or not all(isinstance(s, int) and not isinstance(s, bool) and s >= 0 for s in v):
+        return "must be a non-empty list of non-negative integers"
+    return "has duplicates" if len(set(v)) != len(v) else None
+
+
+_seed_list.text = "non-empty list of distinct integers >= 0"
+PROB, POS, NONNEG = _rng(0, 1), _rng(0, lo_open=True), _rng(0)
 SCHEMA = {
-    "name": (str, "run name; results go to defenses/results/<name>/"),
-    "seeds": (list, "screening seeds (stages 1-2 and the process experiments)"),
-    "confirm_seeds": (list, "confirmation seeds (stage 3); the selection never sees them"),
-    "bootstrap": (int, "bootstrap replicates for every interval"),
-    "budget": (float, "share of traffic all deferral sources together may defer"),
-    "threads": (int, "BLAS/OpenMP threads per process"),
-    "cost.fraud": (float, "cost of a fraud that goes through, scaled by the share of its value moved"),
-    "cost.false_block": (float, "cost of a declined legitimate transaction"),
-    "review.fraud_catch": (float, "share of deferred frauds human analysts stop"),
-    "review.legit_clear": (float, "share of deferred legitimate transactions analysts clear"),
-    "review.cost": (float, "analyst cost per deferred transaction"),
-    "review.friction": (float, "customer cost per deferred legitimate transaction (review)"),
-    "stepup.fraud_stop": (float, "share of deferred frauds an automated step-up challenge stops"),
-    "stepup.legit_pass": (float, "share of challenged legitimate customers who pass"),
-    "stepup.cost": (float, "cost per challenge"),
-    "stepup.friction": (float, "customer cost per challenged legitimate transaction"),
-    "budgets.small": (float, "attacker effort budget of the limited-budget threat"),
-    "budgets.realistic": (float, "attacker effort budget of the defense-aware and realistic threats"),
-    "probes.limited_budget": (int, "plans tried on the live system before committing"),
-    "probes.unaware": (int, "plans tried on the live system before committing"),
-    "probes.realistic": (int, "plans tried on the live system before committing"),
-    "probes.adaptive": (int, "plans tried on the live system before committing"),
-    "attacker.pool_fraction": (float, "share of the training window held out as the attacker's data"),
-    "attacker.max_frauds": (int, "test frauds attacked per seed"),
-    "attacker.redteam_frauds": (int, "training frauds the defender's red team attacks"),
-    "ensemble.members": (int, "bootstrap members for ensemble disagreement"),
-    "ensemble.subsample": (float, "share of training rows per member"),
-    "ensemble.max_iter": (int, "boosting iterations per member"),
-    "ood.n_estimators": (int, "trees in the isolation forest"),
-    "shift.amount_factor": (float, "multiplier of amounts in the amount-shift scenario"),
-    "shift.prevalence_factor": (float, "fraud-rate multiplier (and divisor) of the prevalence scenarios"),
-    "process.enabled": (bool, "run the process-layer experiments on screening seeds"),
-    "process.*": (object, "any key of process.DEFAULTS (poison_replicates, report_rates, window, ...)"),
-    "model.*": (object, "HistGradientBoosting parameters, the benchmark's model by default"),
-    "datasets.<key>.params": (dict, "loader parameters"),
-    "datasets.<key>.fresh_per_seed": (bool, "a new generator draw per seed (generator seed = seed_offset + seed)"),
-    "datasets.<key>.seed_offset": (int, "generator seed offset"),
-    "datasets.<key>.block_rows": (int, "a disjoint block of this many rows per seed (large fixed datasets)"),
-    "datasets.<key>.block_seed": (int, "permutation seed for the blocks"),
-    "datasets.<key>.gap_days": (float, "days between the calibration partition and the test window"),
-    "datasets.<key>.time_boundaries_months": (list, "explicit partition boundaries in months"),
-    "datasets.<key>.legit_train_fraction": (float, "negative downsampling of training rows only"),
+    "name": (str, "run name; results go to defenses/results/<name>/", None),
+    "seeds": (list, "screening seeds (stages 1-2; the process experiments run on every seed)", _seed_list),
+    "confirm_seeds": (list, "confirmation seeds (stage 3); disjoint from seeds; the selection never sees them",
+                      _seed_list),
+    "bootstrap": (int, "bootstrap replicates for every interval", _rng(1)),
+    "budget": (float, "share of traffic all deferral sources together may defer (a capacity)", _rng(0, 0.5)),
+    "threads": (int, "BLAS/OpenMP threads per process", _rng(1)),
+    "cost.fraud": (float, "cost of a fraud that goes through, scaled by the share of its value moved", POS),
+    "cost.false_block": (float, "cost of a declined legitimate transaction", POS),
+    "review.fraud_catch": (float, "share of deferred frauds human analysts stop", PROB),
+    "review.legit_clear": (float, "share of deferred legitimate transactions analysts clear", PROB),
+    "review.cost": (float, "analyst cost per deferred transaction", NONNEG),
+    "review.friction": (float, "customer cost per deferred legitimate transaction (review)", NONNEG),
+    "stepup.fraud_stop": (float, "share of deferred frauds an automated step-up challenge stops", PROB),
+    "stepup.legit_pass": (float, "share of challenged legitimate customers who pass", PROB),
+    "stepup.cost": (float, "cost per challenge", NONNEG),
+    "stepup.friction": (float, "customer cost per challenged legitimate transaction", NONNEG),
+    "budgets.small": (float, "attacker effort budget of the limited-budget threat", NONNEG),
+    "budgets.realistic": (float, "attacker effort budget of the defense-aware, unaware and realistic threats",
+                          NONNEG),
+    "probes.limited_budget": (int, "plans tried on the live system before committing", _rng(1)),
+    "probes.unaware": (int, "plans tried on the live system before committing", _rng(1)),
+    "probes.realistic": (int, "plans tried on the live system before committing", _rng(1)),
+    "probes.adaptive": (int, "plans tried on the live system before committing", _rng(1)),
+    "attacker.pool_fraction": (float, "share of the training window held out as the attacker's data",
+                               _rng(0, 1, True, True)),
+    "attacker.max_frauds": (int, "test frauds attacked per seed", _rng(1)),
+    "attacker.redteam_frauds": (int, "training frauds the defender's red team attacks", _rng(0)),
+    "ensemble.members": (int, "ensemble members for ensemble disagreement", _rng(2)),
+    "ensemble.subsample": (float, "share of training rows per member (drawn without replacement)",
+                           _rng(0, 1, lo_open=True)),
+    "ensemble.max_iter": (int, "boosting iterations per member", _rng(1)),
+    "ood.n_estimators": (int, "trees in the isolation forest", _rng(1)),
+    "shift.amount_factor": (float, "multiplier of amounts in the amount-shift scenario", POS),
+    "shift.prevalence_factor": (float, "fraud-rate multiplier (and divisor) of the prevalence scenarios", POS),
+    "process.enabled": (bool, "run the process-layer experiments (on every seed)", None),
+    "process.*": (object, "any key of process.DEFAULTS, with the default's type", None),
+    "model.learning_rate": (float, "HistGradientBoosting learning rate", POS),
+    "model.max_leaf_nodes": (int, "HistGradientBoosting max_leaf_nodes", _rng(2)),
+    "model.max_iter": (int, "HistGradientBoosting max_iter", _rng(1)),
+    "model.min_samples_leaf": (int, "HistGradientBoosting min_samples_leaf", _rng(1)),
+    "model.l2_regularization": (float, "HistGradientBoosting l2_regularization", NONNEG),
+    "model.class_weight": (str, "HistGradientBoosting class_weight ('balanced')", None),
+    "model.early_stopping": (bool, "HistGradientBoosting early_stopping (production models only)", None),
+    "datasets.<key>.params": (dict, "loader parameters (checked against the loader's signature)", None),
+    "datasets.<key>.fresh_per_seed": (bool, "a new generator draw per seed (generator seed = seed_offset + seed)",
+                                      None),
+    "datasets.<key>.seed_offset": (int, "generator seed offset", _rng(0)),
+    "datasets.<key>.block_rows": (int, "a disjoint block of this many rows per seed (large fixed datasets)", _rng(1)),
+    "datasets.<key>.block_seed": (int, "permutation seed for the blocks", _rng(0)),
+    "datasets.<key>.gap_days": (float, "days between the calibration partition and the test window", NONNEG),
+    "datasets.<key>.time_boundaries_months": (list, "explicit partition boundaries in months", None),
+    "datasets.<key>.legit_train_fraction": (float, "negative downsampling of training rows only",
+                                            _rng(0, 1, lo_open=True)),
 }
 _TYPES = {float: (int, float), int: (int,), str: (str,), list: (list,), bool: (bool,), dict: (dict,)}
 
 
+def _check(name: str, v, spec) -> list[str]:
+    typ, _, check = spec
+    if typ is not object and (not isinstance(v, _TYPES[typ]) or (typ is not bool and isinstance(v, bool))):
+        return [f"{name}: expected {typ.__name__}, got {type(v).__name__}"]
+    msg = check(v) if check else None
+    return [f"{name}: {msg}"] if msg else []
+
+
 def validate_config(raw: dict) -> list[str]:
-    """Problems with a raw configuration: unknown keys, wrong types, unknown datasets."""
-    from fraud_detection.benchmark import registry as dreg
-    from fraud_detection.defenses import process
+    """Problems with a raw configuration: unknown keys, wrong types, values out of range, unknown datasets or loader
+    parameters, overlapping seed lists."""
+    import inspect
 
     problems = []
+    if not isinstance(raw.get("datasets"), dict) or not raw.get("datasets"):
+        problems.append("datasets: needs at least one [datasets.<key>] table")
     for k, v in raw.items():
         if k == "datasets":
-            if not isinstance(v, dict) or not v:
-                problems.append("datasets: needs at least one [datasets.<key>] table")
-                continue
-            for ds, dcfg in v.items():
+            for ds, dcfg in (v if isinstance(v, dict) else {}).items():
                 if ds not in dreg.REGISTRY:
                     problems.append(f"datasets.{ds}: unknown dataset (known: {', '.join(dreg.REGISTRY)})")
-                for kk, vv in (dcfg or {}).items():
+                if not isinstance(dcfg, dict):
+                    problems.append(f"datasets.{ds}: expected a table")
+                    continue
+                for kk, vv in dcfg.items():
                     spec = SCHEMA.get(f"datasets.<key>.{kk}")
                     if spec is None:
                         problems.append(f"datasets.{ds}.{kk}: unknown key")
-                    elif not isinstance(vv, _TYPES[spec[0]]) or (spec[0] is not bool and isinstance(vv, bool)):
-                        problems.append(f"datasets.{ds}.{kk}: expected {spec[0].__name__}")
+                        continue
+                    problems += _check(f"datasets.{ds}.{kk}", vv, spec)
+                    if kk == "params" and isinstance(vv, dict) and ds in loaders.LOADERS:
+                        sig = inspect.signature(loaders.LOADERS[ds]).parameters
+                        if not any(p.kind == p.VAR_KEYWORD for p in sig.values()):
+                            problems += [f"datasets.{ds}.params.{p}: not a parameter of the {ds} loader "
+                                         f"({', '.join(sig) or 'none'})" for p in vv if p not in sig]
         elif isinstance(v, dict):
             for kk, vv in v.items():
-                if f"{k}.*" in SCHEMA:
-                    if k == "process" and kk != "enabled" and kk not in process.DEFAULTS:
-                        problems.append(f"process.{kk}: unknown key")
+                if k == "process" and kk != "enabled":
+                    if kk not in process.DEFAULTS:
+                        problems.append(f"process.{kk}: unknown key (known: {', '.join(process.DEFAULTS)})")
+                    else:
+                        d = process.DEFAULTS[kk]
+                        typ = float if isinstance(d, float) else type(d)
+                        problems += _check(f"process.{kk}", vv, (typ, "", None))
                     continue
                 spec = SCHEMA.get(f"{k}.{kk}")
                 if spec is None:
                     problems.append(f"{k}.{kk}: unknown key")
-                elif not isinstance(vv, _TYPES[spec[0]]) or (spec[0] is not bool and isinstance(vv, bool)):
-                    problems.append(f"{k}.{kk}: expected {spec[0].__name__}")
+                else:
+                    problems += _check(f"{k}.{kk}", vv, spec)
         else:
             spec = SCHEMA.get(k)
             if spec is None:
                 problems.append(f"{k}: unknown key")
-            elif not isinstance(v, _TYPES[spec[0]]) or (spec[0] is not bool and isinstance(v, bool)):
-                problems.append(f"{k}: expected {spec[0].__name__}")
+            else:
+                problems += _check(k, v, spec)
     if "name" not in raw:
         problems.append("name: required")
+    seeds, confirm = raw.get("seeds", DEFAULTS["seeds"]), raw.get("confirm_seeds", DEFAULTS["confirm_seeds"])
+    if isinstance(seeds, list) and isinstance(confirm, list) and set(seeds) & set(confirm):
+        problems.append(f"confirm_seeds: overlap with seeds {sorted(set(seeds) & set(confirm))} (they would share "
+                        "result files, and the selection would see confirmation data)")
+    # orderings the threat lattice and the knowledge comparison rely on
+    b = {**DEFAULTS["budgets"], **(raw.get("budgets") or {})}
+    pr = {**DEFAULTS["probes"], **(raw.get("probes") or {})}
+    try:
+        if b["small"] > b["realistic"]:
+            problems.append("budgets: small must not exceed realistic (the realistic attacker includes the "
+                            "limited-budget one's choices)")
+        if not pr["limited_budget"] <= pr["realistic"] <= pr["adaptive"]:
+            problems.append("probes: need limited_budget <= realistic <= adaptive (stronger threats probe more)")
+        if pr["unaware"] != pr["realistic"]:
+            problems.append("probes: unaware must equal realistic, or the unaware-vs-realistic comparison measures "
+                            "probe count as well as knowledge")
+    except TypeError:
+        pass  # wrong types are reported above
     return problems
 
 
@@ -170,20 +242,32 @@ def _merge(base: dict, over: dict) -> dict:
     return out
 
 
-CODE_FILES = ("defenses/*.py", "benchmark/features.py", "benchmark/loaders.py", "benchmark/splits.py",
-              "benchmark/handbook.py", "benchmark/registry.py", "benchmark/schema.py", "features.py", "evaluate.py",
-              "synth.py")
+# Every source file the stored results depend on (the report and CLI are excluded: editing them must not force a
+# recomputation). stats.py is included because the confirmation systems are selected with it during the run.
+CODE_FILES = tuple(f"defenses/{m}.py" for m in ("attacks", "design", "featurize", "process", "runner", "stats",
+                                                 "surfaces", "system")) + tuple(
+    f"benchmark/{m}.py" for m in ("features", "handbook", "loaders", "registry", "runner", "schema", "splits")) + (
+    "features.py", "sequence.py", "evaluate.py", "synth.py", "config.py")
 
 
 def code_hash() -> str:
-    """Hash of every source file results depend on: a reused seed must come from the same code, not just the same
-    configuration (a stale result from older code would otherwise be mixed in silently)."""
+    """Hash of every source file results depend on, read from disk now. `run` computes it once at start, after
+    every module the pipeline uses is imported, and stamps every seed with that value: a file edited while a run is
+    going cannot relabel results computed by the code that was loaded."""
     pkg = Path(__file__).resolve().parents[1]
     h = hashlib.sha256()
-    for pattern in CODE_FILES:
-        for f in sorted(pkg.glob(pattern)):
-            h.update(f.name.encode() + f.read_bytes())
+    for name in CODE_FILES:
+        f = pkg / name
+        h.update(name.encode() + (f.read_bytes() if f.exists() else b"<missing>"))
     return h.hexdigest()[:16]
+
+
+IMPORT_CODE_HASH = code_hash()  # the code this process loaded (every pipeline module is imported above)
+
+
+def effective(cfg: dict) -> dict:
+    """The configuration a run actually used (defaults merged in), without private keys."""
+    return {k: v for k, v in cfg.items() if not k.startswith("_")}
 
 
 def load_config(path) -> dict:
@@ -194,7 +278,8 @@ def load_config(path) -> dict:
         raise ValueError(f"{path}: invalid configuration:\n  " + "\n  ".join(problems))
     cfg = _merge(DEFAULTS, raw)
     cfg["_raw"] = raw
-    cfg["_hash"] = hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()[:16]
+    cfg["_hash"] = hashlib.sha256(json.dumps(effective(cfg), sort_keys=True).encode()).hexdigest()[:16]
+    cfg["_code_hash"] = IMPORT_CODE_HASH
     return cfg
 
 
@@ -290,7 +375,10 @@ def prepare(key: str, dcfg: dict, cfg: dict, seed: int, phase: str, refreeze: bo
     frozen = splits.check_frozen(f"{key}@seed{seed}", schema.content_fingerprint(df), sspec, desc, refreeze=refreeze,
                                  path=frozen_path or FROZEN_DIR / cfg["name"] / f"{key}.json")
     meta["frozen"] = frozen["status"]
-    meta["test_hash"] = desc["test"]["row_hash"]  # seeds sharing test rows share bootstrap weights (stats.py)
+    # seeds whose test rows hold the same data share bootstrap weights (stats.py); hashed by content, because row
+    # ids are positions and two fresh draws can share them
+    meta["test_hash"] = hashlib.sha256(
+        pd.util.hash_pandas_object(df.iloc[parts["test"]], index=False).to_numpy().tobytes()).hexdigest()[:16]
     feat = featurize.make(spec, df)
     X = feat.transform_full(df)
     native = list(feat.columns)
@@ -339,8 +427,8 @@ def fit_system(ctx: Context, s: str) -> tuple[dict, dict]:
         ood = system.OOD(ctx.X.iloc[tr], ctx.ood_cols[R], seed_s, cfg["ood"]["n_estimators"])
         t_ood = time.perf_counter() - t0
         m0 = system.fit_models(ctx.X.iloc[tr], ctx.y[tr], ctx.cols[R], cfg, seed_s, ood)
-        thr = tune_threshold(ctx.y[va], m0.base.predict_proba(ctx.X.iloc[va][ctx.cols[R]])[:, 1],
-                             cfg["cost"]["fraud"], cfg["cost"]["false_block"])[0]
+        thr = system.cost_threshold(ctx.y[va], m0.base.predict_proba(ctx.X.iloc[va][ctx.cols[R]])[:, 1],
+                                    cfg["cost"]["fraud"], cfg["cost"]["false_block"])
         t0 = time.perf_counter()
         X_adv, rinfo = red_team(ctx, s, m0, thr, red)
         t_red = time.perf_counter() - t0
@@ -363,19 +451,47 @@ def variant(cell) -> tuple:
     return ("a", 0) if "a" in cell else (int("A" in cell), int("R" in cell))
 
 
+SIGNAL_KEYS = ("p", "std", "ood", "seg", "u")
+
+
 def _concat(a: dict, b: dict) -> dict:
-    return {k: np.concatenate([a[k], b[k]]) for k in ("p", "std", "ood", "seg")}
+    return {k: np.concatenate([a[k], b[k]]) for k in SIGNAL_KEYS}
 
 
 def _take(sig: dict, idx: np.ndarray) -> dict:
-    return {k: sig[k][idx] for k in ("p", "std", "ood", "seg")}
+    return {k: sig[k][idx] for k in SIGNAL_KEYS}
+
+
+def _salt(ctx: Context, s: str) -> int:
+    return ctx.seed if s == "def" else ctx.seed + 7919  # each system's private seed (tie-breaks at cut-offs)
 
 
 def _sig(ctx: Context, s: str, models: system.Models, X: pd.DataFrame, rows: pd.DataFrame, y=None) -> dict:
-    out = system.signals(models, X, ctx.seg[s](rows))
+    out = system.signals(models, X, ctx.seg[s](rows), _salt(ctx, s))
     if y is not None:
         out["y"] = np.asarray(y)
     return out
+
+
+def clusters(key: str, rows: pd.DataFrame, fraud: bool) -> np.ndarray:
+    """Bootstrap resampling unit per row (int64 hash of a label): rows of one unit move together. Frauds of one
+    compromised terminal or customer (handbook scenarios 2 and 3) or into one mule account (PaySim destinations)
+    are one campaign, not independent draws; legitimate rows of one customer share a unit with each other and with
+    that customer's frauds; rows without an entity id (ULB, BAF) are their own unit."""
+    rid = rows["row_id"].astype(str).to_numpy(dtype=str)
+    src = rows["src_id"].fillna("").astype(str).to_numpy(dtype=str) if "src_id" in rows else np.full(len(rows), "")
+    dst = rows["dst_id"].fillna("").astype(str).to_numpy(dtype=str) if "dst_id" in rows else np.full(len(rows), "")
+    lab = np.char.add("row:", rid).astype(object)
+    if fraud:
+        if "meta__scenario" in rows:
+            sc = rows["meta__scenario"].to_numpy()
+            lab = np.where((sc == 2) & (dst != ""), np.char.add("dst:", dst).astype(object), lab)
+            lab = np.where((sc == 3) & (src != ""), np.char.add("src:", src).astype(object), lab)
+        elif key in ("synthetic_paysim", "paysim"):
+            lab = np.where(dst != "", np.char.add("dst:", dst).astype(object), lab)
+    else:
+        lab = np.where(src != "", np.char.add("src:", src).astype(object), lab)
+    return pd.util.hash_array(lab.astype(object)).view(np.int64)
 
 
 # ------------------------------------------------------------------------------------------------ one seed
@@ -418,10 +534,15 @@ def evaluate_seed(ctx: Context, cells: list[frozenset], log=print) -> tuple[dict
     scripted = np.array(sorted(grid.scripted.values()))
     draw = np.random.default_rng(ctx.seed + 202).choice(scripted, size=grid.n)
     n_c, n_l, n_f = len(cells), len(test_l), grid.n
+    rows_l, rows_f = ctx.rows(test_l), ctx.rows(test_f)
     arrays = {"cells": np.array([system.code(c) for c in cells]),
               "legit_action": np.zeros((n_c, n_l), np.int8), "shift.legit_action": np.zeros((n_c, n_l), np.int8),
               "legit_time": ctx.t[test_l].astype(np.float64), "fraud_time": ctx.t[att].astype(np.float64),
-              "fraud_index": np.searchsorted(test_f, att).astype(np.int64)}  # position among all test frauds
+              "fraud_index": np.searchsorted(test_f, att).astype(np.int64),  # position among all test frauds
+              # bootstrap units (stats.py) for every legitimate row and every test fraud, and each fraud's amount
+              # (for the amount-weighted sensitivity; NaN where the dataset has none)
+              "legit_cluster": clusters(ctx.key, rows_l, False), "fraud_cluster_all": clusters(ctx.key, rows_f, True),
+              "fraud_amount_all": rows_f["amount"].to_numpy(np.float64)}
     for th in attacks.THREATS:
         for m in ("stolen", "catch", "deferred", "blocked", "predicted"):
             arrays[f"{th}.{m}"] = np.zeros((n_c, n_f), np.float32)
@@ -437,8 +558,8 @@ def evaluate_seed(ctx: Context, cells: list[frozenset], log=print) -> tuple[dict
     base_d = system.fit_policy(frozenset(), S["def"][(0, 0)]["val"], S["def"][(0, 0)]["cal"], cfg)
     base_a = system.fit_policy(frozenset(), S["atk"][(0, 0)]["val"], S["atk"][(0, 0)]["cal"], cfg, template=base_d)
     sa0 = S["atk"][(0, 0)]
-    u_base = attacks.utility(grid, attacks.outcomes(
-        grid, *base_a.decide(sa0["grid"], cut=base_a.cutoffs(sa0["val"])), 0.0)["stolen"])
+    out_base = attacks.outcomes(grid, *base_a.decide(sa0["grid"], cut=base_a.cutoffs(sa0["val"])), 0.0)
+    u_base = attacks.utility(grid, out_base["stolen"])
     policies, decide_ms = {}, []
     for ci, cell in enumerate(cells):
         v = variant(cell)
@@ -462,22 +583,28 @@ def evaluate_seed(ctx: Context, cells: list[frozenset], log=print) -> tuple[dict
             r = attacks.realised(out_t, ch)
             for m in ("stolen", "catch", "deferred", "blocked"):
                 arrays[f"{th}.{m}"][ci] = r[m]
-            arrays[f"{th}.predicted"][ci] = attacks.realised(out_s, ch)["stolen"]
+            view = out_base if attacks.THREATS[th].model == "baseline" else out_s  # what the attacker expected
+            arrays[f"{th}.predicted"][ci] = attacks.realised(view, ch)["stolen"]
             arrays[f"{th}.plan"][ci] = ch
-        policies[system.code(cell)] = {"def": pol_d.summary(), "atk": pol_a.summary()}
+        policies[system.code(cell)] = {"def": pol_d.summary(), "atk": pol_a.summary(),
+                                       "realised_share": {"clean": float((arrays["legit_action"][ci] == system.DEFER)
+                                                                         .mean()),
+                                                          "shift": float((arrays["shift.legit_action"][ci]
+                                                                          == system.DEFER).mean())}}
     log(f"  {ctx.key} seed {ctx.seed}: {n_c} cells x {len(attacks.THREATS)} threats "
         f"({time.perf_counter() - t_start:.0f}s)")
 
-    lat = {f"A0R{R}": system.latency_ms_per_1000(fitted["def"][(0, R)], ctx.X.iloc[test[:5000]]) for R in (0, 1)}
+    lat = {f"A{A}R{R}": system.latency(fitted["def"][(A, R)], ctx.X.iloc[test[:5000]])
+           for A in (0, 1) for R in (0, 1)}
     t0 = time.perf_counter()
     ctx.feat.transform_full(ctx.rows(test[:2000]))
-    lat["features"] = (time.perf_counter() - t0) * 1000 * 1000 / min(len(test), 2000)
-    lat["decision_per_cell_ms_per_1000"] = float(np.median(decide_ms))
+    lat["features_batch_ms_per_1000"] = (time.perf_counter() - t0) * 1000 * 1000 / min(len(test), 2000)
+    lat["decision_us_per_row"] = dict(zip([system.code(c) for c in cells], map(float, decide_ms), strict=True))
     meta = {**ctx.meta, "n_legit": int(n_l), "n_fraud_total": int(len(test_f)), "n_fraud_sub": int(n_f),
             "grid": {"plans": grid.plans, "effort": grid.effort.tolist(), "realistic": grid.realistic.tolist(),
                      "pieces": grid.k.tolist(), "scripted": grid.scripted, "rows": int(len(grid.rows)),
                      "feature_seconds": t_feat_grid},
-            "models": model_info, "fit": fit_info, "latency_ms_per_1000": lat, "policies": policies,
+            "models": model_info, "fit": fit_info, "latency": lat, "policies": policies,
             "seconds": time.perf_counter() - t_start}
     # reused by the process experiments
     ctx._fitted, ctx._signals, ctx._grid, ctx._Xg = fitted, S, grid, Xg
@@ -506,7 +633,8 @@ def model_diagnostics(ctx: Context, fitted: dict, test: np.ndarray) -> dict:
             "pr_auc": float(average_precision_score(y, pd_)), "surrogate_pr_auc": float(average_precision_score(y, pa)),
             "surrogate_spearman": float(spearmanr(pd_, pa).statistic),
             "brier_raw": float(np.mean((pd_ - y) ** 2)), "brier_cal": float(np.mean((iso.predict(pd_) - y) ** 2)),
-            "n_adversarial": md.n_adversarial, "n_members": len(md.members)}
+            "n_adversarial": md.n_adversarial, "n_members": len(md.members), "n_iter": int(md.base.n_iter_),
+            "fit_seconds": md.fit_seconds}
     return out
 
 
@@ -528,14 +656,31 @@ def _json_default(o):
     raise TypeError(type(o))
 
 
+def environment() -> dict:
+    return {"git": git_state(), "python": platform.python_version(), "numpy": np.__version__,
+            "pandas": pd.__version__, "sklearn": sklearn.__version__, "platform": platform.platform()}
+
+
+def _stamp(cfg: dict) -> dict:
+    """What every saved seed records about how it was produced."""
+    return {"config_hash": cfg["_hash"], "code_hash": cfg["_code_hash"], "config": cfg["_raw"],
+            "effective_config": effective(cfg), "environment": environment()}
+
+
+def current(meta: dict, cfg: dict) -> bool:
+    return meta.get("config_hash") == cfg["_hash"] and meta.get("code_hash") == cfg["_code_hash"]
+
+
 def run_seed(key: str, cfg: dict, seed: int, phase: str, cells: list[frozenset], run_dir: Path,
              refreeze: bool = False, force: bool = False, frozen_path: Path | None = None, log=print) -> dict:
     path = run_dir / key / f"seed{seed}"
     if path.with_suffix(".json").exists() and not force:
         old = json.loads(path.with_suffix(".json").read_text())
         have = set(old.get("cells", []))
-        same = old.get("config_hash") == cfg["_hash"] and old.get("code_hash") == code_hash()
-        if same and (old.get("skipped") or have >= {system.code(c) for c in cells}):
+        # a dataset that was unavailable may have been downloaded since: only deterministic skips are reused
+        reusable_skip = old.get("skipped") and not str(old["skipped"]).startswith("unavailable")
+        if current(old, cfg) and old.get("phase") == phase and (
+                reusable_skip or (not old.get("skipped") and have >= {system.code(c) for c in cells})):
             log(f"  {key} seed {seed}: reusing saved results")
             return old
     dcfg = cfg["datasets"][key]
@@ -543,65 +688,100 @@ def run_seed(key: str, cfg: dict, seed: int, phase: str, cells: list[frozenset],
         ctx = prepare(key, dcfg, cfg, seed, phase, refreeze, frozen_path)
     except loaders.DatasetUnavailable as e:
         meta = {"dataset": key, "seed": seed, "phase": phase, "skipped": f"unavailable: {e}"}
-        _save(path, {"cells": np.array([])}, {**meta, "config_hash": cfg["_hash"], "code_hash": code_hash()})
+        log(f"  {key} seed {seed}: skipped ({meta['skipped']})")
+        _save(path, {"cells": np.array([])}, {**meta, **_stamp(cfg)})
         return meta
     if isinstance(ctx, dict):
         log(f"  {key} seed {seed}: skipped ({ctx['skipped']})")
-        _save(path, {"cells": np.array([])}, {**ctx, "config_hash": cfg["_hash"], "code_hash": code_hash()})
+        _save(path, {"cells": np.array([])}, {**ctx, **_stamp(cfg)})
         return ctx
     arrays, meta = evaluate_seed(ctx, cells, log)
-    if phase == "screen" and cfg["process"]["enabled"]:
-        from fraud_detection.defenses import process
-
+    if cfg["process"]["enabled"]:  # every seed: the process layer has no selection step, seeds replicate it
         t0 = time.perf_counter()
         meta["process"] = process.run_all(ctx, log)
         log(f"  {key} seed {seed}: process experiments ({time.perf_counter() - t0:.0f}s)")
-    meta["config_hash"] = cfg["_hash"]
-    meta["code_hash"] = code_hash()
-    meta["config"] = cfg["_raw"]  # analysis re-costs stored outcomes with the configuration that produced them
+    meta.update(_stamp(cfg))  # analysis re-costs stored outcomes with the configuration that produced them
     meta["cells"] = [system.code(c) for c in cells]
     _save(path, arrays, meta)
     return meta
 
 
+def screening_seeds(run_dir: Path, cfg: dict, keys: list[str]) -> dict:
+    """The screening results the selection may use: exactly the configured screening seeds of the configured
+    datasets, produced by this configuration and this code. A configured seed that is missing, stale (other code
+    or configuration) or saved under another phase is an error, never silently left out or mixed in; a seed whose
+    dataset was skipped is left out."""
+    out, problems = {}, []
+    for key in keys:
+        for seed in cfg["seeds"]:
+            p = run_dir / key / f"seed{seed}.json"
+            if not p.exists():
+                problems.append(f"{key} seed {seed}: no saved result")
+                continue
+            meta = json.loads(p.read_text())
+            if not current(meta, cfg):
+                problems.append(f"{key} seed {seed}: saved by other code or configuration "
+                                f"(code {meta.get('code_hash')}, config {meta.get('config_hash')})")
+            elif meta.get("phase") != "screen":
+                problems.append(f"{key} seed {seed}: saved as phase {meta.get('phase')!r}")
+            elif meta.get("dataset") != key or meta.get("seed") != seed:
+                problems.append(f"{key} seed {seed}: the file records {meta.get('dataset')} seed {meta.get('seed')}")
+            elif str(meta.get("skipped", "")).startswith("unavailable") and dreg.get(key).available():
+                problems.append(f"{key} seed {seed}: screening skipped it as unavailable, and the data is available "
+                                "now; re-run --phase screen")
+            elif not meta.get("skipped"):  # only this canonical file, never copies or misfiled outcomes
+                arrays = dict(np.load(p.with_suffix(".npz"), allow_pickle=False))
+                out.setdefault(key, []).append(
+                    stats.SeedOutcome(key, seed, "screen", list(arrays["cells"]), meta, arrays))
+    if problems:
+        raise RuntimeError("cannot select confirmation systems from incomplete screening results:\n  "
+                           + "\n  ".join(problems))
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ the run
 def run(config_path, only: list[str] | None = None, refreeze: bool = False, force: bool = False,
         results_dir: Path | None = None, frozen_path: Path | None = None, phases=("screen", "confirm"),
-        log=print) -> Path:
-    """Screening seeds, then selection, then confirmation seeds. Phases can run separately (for example one
-    process per dataset for screening, then one confirmation process) because each seed's results are saved."""
+        log=print, seeds: list[int] | None = None) -> Path:
+    """Screening seeds, then selection, then confirmation seeds. Phases, datasets (`only`) and seeds (`seeds`) can
+    run in separate processes because each seed's results are saved; the selection always uses every configured
+    screening seed of every configured dataset, so it is the same whichever process computes it."""
     cfg = load_config(config_path)
+    if code_hash() != cfg["_code_hash"]:
+        raise RuntimeError("source files changed since this process imported them; start a new process")
     run_dir = Path(results_dir or RESULTS_DIR) / cfg["name"]
     run_dir.mkdir(parents=True, exist_ok=True)
     keys = [k for k in cfg["datasets"] if not only or k in only]
+    unknown = set(seeds or ()) - set(cfg["seeds"]) - set(cfg["confirm_seeds"])
+    if unknown:
+        raise ValueError(f"seeds {sorted(unknown)} are not configured screening or confirmation seeds")
     t_run = time.perf_counter()
     with threadpool_limits(int(cfg["threads"])):
-        return _run(cfg, run_dir, keys, phases, refreeze, force, frozen_path, log, t_run)
+        return _run(cfg, run_dir, keys, phases, refreeze, force, frozen_path, log, t_run, seeds)
 
 
-def _run(cfg, run_dir, keys, phases, refreeze, force, frozen_path, log, t_run) -> Path:
-    from fraud_detection.defenses import stats
-
+def _run(cfg, run_dir, keys, phases, refreeze, force, frozen_path, log, t_run, seeds=None) -> Path:
     base_cells = design.all_cells()
-    log(f"defense run {cfg['name']}: {len(keys)} datasets, screening seeds {cfg['seeds']}, "
-        f"confirmation seeds {cfg['confirm_seeds']}, {len(base_cells)} pre-specified systems")
+    pick = (lambda ss: [s for s in ss if seeds is None or s in seeds])  # noqa: E731
+    log(f"defense run {cfg['name']}: {len(keys)} datasets, screening seeds {pick(cfg['seeds'])}, "
+        f"confirmation seeds {pick(cfg['confirm_seeds'])}, {len(base_cells)} pre-specified systems, "
+        f"code {cfg['_code_hash']}")
     if "screen" in phases:
         for key in keys:
-            for seed in cfg["seeds"]:
+            for seed in pick(cfg["seeds"]):
                 run_seed(key, cfg, seed, "screen", base_cells, run_dir, refreeze, force, frozen_path, log)
     if "confirm" not in phases:
         return run_dir
-    selection = stats.select(stats.load_run(run_dir), cfg)
+    # the selection always sees every configured dataset's screening seeds, even when this process confirms a few
+    selection = stats.select(screening_seeds(run_dir, cfg, list(cfg["datasets"])), cfg)
+    selection.update({"code_hash": cfg["_code_hash"], "config_hash": cfg["_hash"]})
     (run_dir / "selection.json").write_text(json.dumps(selection, indent=1))
     extra = [system.parse(c) for c in selection["cells"]]
     confirm_cells = design.all_cells(extra)
     for key in keys:
-        for seed in cfg["confirm_seeds"]:
+        for seed in pick(cfg["confirm_seeds"]):
             run_seed(key, cfg, seed, "confirm", confirm_cells, run_dir, refreeze, force, frozen_path, log)
-    manifest = {"name": cfg["name"], "config": cfg["_raw"], "config_hash": cfg["_hash"], "code_hash": code_hash(),
-                "git": git_state(),
-                "python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
-                "sklearn": sklearn.__version__, "datasets": keys, "selection": selection,
+    manifest = {"name": cfg["name"], **_stamp(cfg), "datasets": list(cfg["datasets"]), "selection": selection,
                 "seconds": time.perf_counter() - t_run, "finished": time.strftime("%Y-%m-%dT%H:%M:%S")}
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, default=_json_default))
     return run_dir
