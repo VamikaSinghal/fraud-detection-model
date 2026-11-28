@@ -183,7 +183,9 @@ What this shows:
 2. **Recall at the fixed threshold: the interval under-covers, 86.9% [83.1%, 90.0%].** *Statistically convincing.*
    The failures are exactly the sets in which 57 or 58 of the 58 frauds are caught. With 57 caught the percentile
    interval is about [0.943, 1.000] and misses the truth 0.938 in 35 of 38 such sets. With 58 caught it is [1, 1], an
-   interval of zero width (6 of 6 missed). This is the binomial boundary problem of any Wald-type interval. Wilson and
+   interval of zero width (6 of 6 missed). This is the binomial boundary problem of any Wald-type interval, and its
+   size depends on the true recall: at 0.938 with 58 frauds, 57 or 58 are caught 12% of the time; a model with true
+   recall nearer 0.9 would fare better, one nearer 1 worse. Wilson and
    Clopper-Pearson cover 97% (conservative), BCa 95%. Any percentile interval for a rate this close to 1 at this size
    would fail the same way (for example temporal recall 51/53, conformal fraud coverage 56/58; the project gives
    neither an interval).
@@ -347,7 +349,8 @@ same pool with step + 744 (account history is unchanged by a constant shift). Th
 rule to population values. The gate itself (`release.checks` + `release.decide`, unchanged) ran on 30 fresh test-sized
 sets (5 files x 6 sets; 60 were planned), each standing in for "the test split". A **proposed rule** was scored on the
 same sets: promote if the one-sided 95% lower bound of the stratified paired bootstrap difference exceeds -0.02 for
-PR-AUC and -0.05 for recall.
+PR-AUC and -0.05 for recall. The margins are round numbers, written after the population values were known but
+before the rule's decisions were computed, and not tuned afterwards.
 
 Champion in population: PR-AUC 0.9085, recall 0.944 at 0.605, attack recall 0.567, ECE 0.0020, disparity 4.97.
 Files: `gate/population.json`, `gate/summary.json`, `gate/decisions_3001_3005.csv`, `gate/sequence_3001_3005.csv`.
