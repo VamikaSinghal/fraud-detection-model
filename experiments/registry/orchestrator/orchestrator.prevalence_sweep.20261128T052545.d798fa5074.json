@@ -1,0 +1,74 @@
+{
+  "experiment_id": "orchestrator.prevalence_sweep.20261128T052545.d798fa5074",
+  "study": "orchestrator",
+  "name": "prevalence_sweep",
+  "timestamp": "2026-11-28T05:25:45+00:00",
+  "git": {
+    "commit": "2af48f30fc77f9f20d697de38b6d2d1ca7f45d27",
+    "branch": "worktree-sprint",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (fresh draws)",
+  "dataset_fingerprint": "synth.generate(rows=300000, fraud_rate in (0.0005, 0.0013, 0.005, 0.02), seed=1000+s)",
+  "split": "random 70/15/15 per dataset",
+  "seeds": [
+    1000,
+    1001,
+    1002
+  ],
+  "config": {
+    "rows": 300000,
+    "model": "hgb tuned",
+    "threshold": "cost on val"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "pr_auc_mean@0.0005": 0.4123355803178162,
+    "pr_auc_sd@0.0005": 0.22490322677115077,
+    "roc_auc_mean@0.0005": 0.9647839617213533,
+    "roc_auc_sd@0.0005": 0.055725228757785066,
+    "recall_mean@0.0005": 0.712121212121212,
+    "recall_sd@0.0005": 0.09462118179391518,
+    "pr_auc_mean@0.0013": 0.8164914509816934,
+    "pr_auc_sd@0.0013": 0.04550416765750253,
+    "roc_auc_mean@0.0013": 0.9964777718612546,
+    "roc_auc_sd@0.0013": 0.005419909023765713,
+    "recall_mean@0.0013": 0.9022988505747126,
+    "recall_sd@0.0013": 0.00995431498602805,
+    "pr_auc_mean@0.005": 0.9765753073187119,
+    "pr_auc_sd@0.005": 0.005034377719644853,
+    "roc_auc_mean@0.005": 0.9997244163202845,
+    "roc_auc_sd@0.005": 8.560813475430346e-05,
+    "recall_mean@0.005": 0.9614814814814815,
+    "recall_sd@0.005": 0.021923923832516668,
+    "pr_auc_mean@0.02": 0.995800525588637,
+    "pr_auc_sd@0.02": 0.0007277508618311816,
+    "roc_auc_mean@0.02": 0.9998929663223314,
+    "roc_auc_sd@0.02": 2.4530012891115015e-05,
+    "recall_mean@0.02": 0.9874074074074075,
+    "recall_sd@0.02": 0.00739814235386594
+  },
+  "ci": {},
+  "runtime_s": 595.294,
+  "artifacts": [
+    {
+      "path": "experiments/results/orchestrator/prevalence_sweep.csv",
+      "sha256": "ee208538836a866c4d24ac2e8040bd957b5a72b4bbaffe71c40dfd7512b4f9d9"
+    },
+    {
+      "path": "experiments/results/orchestrator/prevalence_sweep_summary.csv",
+      "sha256": "3d54893b7e5df561bab7743b3347f2a94d1e09fb2a1a060b7b90979fcb525a89"
+    }
+  ],
+  "notes": ""
+}

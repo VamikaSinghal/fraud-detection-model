@@ -1,0 +1,17 @@
+size 0.10 seed 0: PR-AUC 0.5182 recall 0.586 frauds 27
+size 0.10 seed 1: PR-AUC 0.6562 recall 0.655 frauds 27
+size 0.10 seed 2: PR-AUC 0.6973 recall 0.759 frauds 27
+size 0.25 seed 0: PR-AUC 0.7584 recall 0.862 frauds 68
+size 0.25 seed 1: PR-AUC 0.7692 recall 0.862 frauds 68
+size 0.25 seed 2: PR-AUC 0.6943 recall 0.724 frauds 68
+size 0.50 seed 0: PR-AUC 0.4675 recall 0.810 frauds 136
+size 0.50 seed 1: PR-AUC 0.8597 recall 0.810 frauds 136
+size 0.50 seed 2: PR-AUC 0.7168 recall 0.862 frauds 136
+size 1.00 seed 0: PR-AUC 0.8723 recall 0.897 frauds 273
+size 1.00 seed 1: PR-AUC 0.8785 recall 0.845 frauds 273
+size 1.00 seed 2: PR-AUC 0.8514 recall 0.810 frauds 273
+ frac  pr_auc_mean  recall_mean  precision_mean  cost_mean  pr_auc_sd  recall_sd  precision_sd   cost_sd  pr_auc_min  recall_min  precision_min  cost_min  pr_auc_max  recall_max  precision_max  cost_max
+ 0.10     0.623879     0.666667        0.420137 246.666667   0.093813   0.086780      0.002767 43.844422    0.518183    0.586207       0.417582     200.0    0.697273    0.758621       0.423077     287.0
+ 0.25     0.740610     0.816092        0.505051 158.666667   0.040463   0.079635      0.128862 27.153882    0.694305    0.724138       0.378788     130.0    0.769157    0.862069       0.636364     184.0
+ 0.50     0.681357     0.827586        0.552179 142.000000   0.198510   0.029863      0.116519  8.185353    0.467505    0.810345       0.438596     133.0    0.859744    0.862069       0.671429     149.0
+ 1.00     0.867410     0.850575        0.614711 119.000000   0.014189   0.043390      0.082022 13.453624    0.851419    0.810345       0.520000     108.0    0.878493    0.896552       0.662162     134.0

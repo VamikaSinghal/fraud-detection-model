@@ -1,0 +1,71 @@
+{
+  "experiment_id": "orchestrator.training_size_sweep.20261128T051544.a27ee2b5d1",
+  "study": "orchestrator",
+  "name": "training_size_sweep",
+  "timestamp": "2026-11-28T05:15:44+00:00",
+  "git": {
+    "commit": "3e1cf287adb2811b6c3cb1c39e212956a5735be8",
+    "branch": "worktree-sprint",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15 (baseline); train subsampled stratified",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "fractions": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "model": "hgb tuned",
+    "threshold": "cost on val"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "pr_auc_mean@0.1": 0.623878631120208,
+    "pr_auc_sd@0.1": 0.09381253749089956,
+    "recall_mean@0.1": 0.6666666666666666,
+    "recall_sd@0.1": 0.08677970615253738,
+    "pr_auc_mean@0.25": 0.7406096849044884,
+    "pr_auc_sd@0.25": 0.04046255850067622,
+    "recall_mean@0.25": 0.8160919540229884,
+    "recall_sd@0.25": 0.07963451988822423,
+    "pr_auc_mean@0.5": 0.6813574103277955,
+    "pr_auc_sd@0.5": 0.1985100945046484,
+    "recall_mean@0.5": 0.8275862068965516,
+    "recall_sd@0.5": 0.02986294495808407,
+    "pr_auc_mean@1": 0.8674099527884939,
+    "pr_auc_sd@1": 0.014188607682939103,
+    "recall_mean@1": 0.8505747126436782,
+    "recall_sd@1": 0.04338985307626869
+  },
+  "ci": {},
+  "runtime_s": 94.998,
+  "artifacts": [
+    {
+      "path": "experiments/results/orchestrator/size_sweep.csv",
+      "sha256": "e366883dc01b1e3cfad15c5f90e6b6f9f29658103651cdd17723d62b1fc175d5"
+    },
+    {
+      "path": "experiments/results/orchestrator/size_sweep_summary.csv",
+      "sha256": "795d1251463c711dba6386afb3c97313890e53bf4a2441feba1ddcd228a79217"
+    }
+  ],
+  "notes": ""
+}

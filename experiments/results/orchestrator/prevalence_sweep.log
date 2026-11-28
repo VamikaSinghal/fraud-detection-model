@@ -1,0 +1,17 @@
+rate 0.0005 seed 0: PR-AUC 0.3036 ROC 0.9964 recall 0.818 precision 0.300 test frauds 22
+rate 0.0005 seed 1: PR-AUC 0.6709 ROC 0.9976 recall 0.682 precision 0.682 test frauds 22
+rate 0.0005 seed 2: PR-AUC 0.2625 ROC 0.9004 recall 0.636 precision 0.318 test frauds 22
+rate 0.0013 seed 0: PR-AUC 0.7655 ROC 0.9902 recall 0.897 precision 0.531 test frauds 58
+rate 0.0013 seed 1: PR-AUC 0.8530 ROC 0.9997 recall 0.914 precision 0.624 test frauds 58
+rate 0.0013 seed 2: PR-AUC 0.8309 ROC 0.9995 recall 0.897 precision 0.591 test frauds 58
+rate 0.005 seed 0: PR-AUC 0.9819 ROC 0.9998 recall 0.987 precision 0.742 test frauds 225
+rate 0.005 seed 1: PR-AUC 0.9758 ROC 0.9998 recall 0.951 precision 0.895 test frauds 225
+rate 0.005 seed 2: PR-AUC 0.9720 ROC 0.9996 recall 0.947 precision 0.869 test frauds 225
+rate 0.02 seed 0: PR-AUC 0.9950 ROC 0.9999 recall 0.979 precision 0.948 test frauds 900
+rate 0.02 seed 1: PR-AUC 0.9965 ROC 0.9999 recall 0.991 precision 0.921 test frauds 900
+rate 0.02 seed 2: PR-AUC 0.9959 ROC 0.9999 recall 0.992 precision 0.902 test frauds 900
+ fraud_rate  pr_auc_mean  roc_auc_mean  recall_mean  precision_mean  pr_auc_sd  roc_auc_sd  recall_sd  precision_sd  pr_auc_min  roc_auc_min  recall_min  precision_min  pr_auc_max  roc_auc_max  recall_max  precision_max
+     0.0005     0.412336      0.964784     0.712121        0.433333   0.224903    0.055725   0.094621      0.215386    0.262462     0.900442    0.636364       0.300000    0.670943     0.997554    0.818182       0.681818
+     0.0013     0.816491      0.996478     0.902299        0.581684   0.045504    0.005420   0.009954      0.047141    0.765522     0.990221    0.896552       0.530612    0.853031     0.999740    0.913793       0.623529
+     0.0050     0.976575      0.999724     0.961481        0.835753   0.005034    0.000086   0.021924      0.081822    0.971959     0.999627    0.946667       0.742475    0.981944     0.999786    0.986667       0.895397
+     0.0200     0.995801      0.999893     0.987407        0.923946   0.000728    0.000025   0.007398      0.023253    0.995029     0.999872    0.978889       0.902020    0.996475     0.999920    0.992222       0.948332
