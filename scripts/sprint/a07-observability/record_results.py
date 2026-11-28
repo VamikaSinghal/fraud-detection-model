@@ -40,8 +40,8 @@ def main():
     far, ci = {}, {}
     for size, r in a["sizes"].items():
         h = r["null"]["held_out"]
-        for key in ("shipped_warn_or_alert", "shipped_alert", "shipped_alert_z_only", "two_sample_alert_z",
-                    "battery_alarm"):
+        for key in ("shipped_warn_or_alert", "shipped_alert", "after_fixes_warn_or_alert", "after_fixes_alert",
+                    "shipped_alert_z_only", "two_sample_alert_z", "battery_alarm"):
             far[f"{key}@{size}"] = h[key]["rate"]
             ci[f"{key}@{size}"] = h[key]["ci95"]
         if "same_world_test_split" in r["null"]:
@@ -63,6 +63,7 @@ def main():
             pw[f"{name}@{size}|battery"] = v["battery"]["rate"]
             pci[f"{name}@{size}|battery"] = v["battery"]["ci95"]
             pw[f"{name}@{size}|shipped_warn_or_alert"] = v["shipped_warn_or_alert"]["rate"]
+            pw[f"{name}@{size}|after_fixes_warn_or_alert"] = v["after_fixes_warn_or_alert"]["rate"]
             pw[f"{name}@{size}|window_recall"] = v["window_recall_hindsight"]
     paths.append(tracking.record(
         "detection_power_by_scenario", study=STUDY, dataset="synthetic_paysim", data_paths=REF, split=SPLIT,
@@ -104,6 +105,30 @@ def main():
                                          "volumes": ld["volumes"]}, model=MODEL, metrics=lm,
         artifacts=[RES / "label_delay.json", RES / "label_delay.png"],
         notes="Exact conditional binomial test; h (audit catch probability of a missed fraud) from fresh worlds."))
+    rb = a["reference_bias"]
+    facts = json.loads((RES / "facts.json").read_text())
+    nd = facts["null_decisions"]
+    paths.append(tracking.record(
+        "reference_alert_rate_bias", study=STUDY, dataset="synthetic_paysim",
+        data_paths=REF + ["data/processed/test.parquet"], split=SPLIT, seeds=all_seeds, config=cfg, model=MODEL,
+        metrics={"fresh_worlds": rb["fresh_worlds"], "fresh_rows": rb["fresh_rows"],
+                 "fresh_alert_rate": rb["fresh_alert_rate"], "reference_alert_rate": rb["reference_alert_rate"],
+                 "fresh_fpr": rb["fresh_fpr"], "same_world_fpr_validation_plus_test": rb["same_world_fpr"],
+                 "poisson_p_same_world_fpr_this_low": rb["poisson_p_same_world_fp_this_low"],
+                 "z_with_between_world_variance": rb["z_same_vs_fresh_with_between_world_var"],
+                 "fresh_recall": rb["fresh_recall"], "alert_precision_fresh": nd["alert_precision"],
+                 "block_precision_fresh": nd["block_precision"], "block_recall_fresh": nd["block_recall"]},
+        ci={"fresh_fpr": rb["fresh_fpr_ci95"]}, artifacts=[RES / "analysis.json", RES / "facts.json"],
+        notes="Fresh worlds exclude day 0. Same-world = the shipped validation (the monitor's reference) and test "
+              "splits, which share accounts with the training split."))
+    rr = json.loads((RES / "rerun_check.json").read_text())
+    paths.append(tracking.record(
+        "world_rerun_reproducibility", study=STUDY, dataset="synthetic_paysim", data_paths=REF, split=SPLIT,
+        seeds=[5001, 7001, 6002], config={"files": list(rr["files"])}, model=MODEL,
+        metrics={"files_checked": len(rr["files"]), "all_reproduced": rr["all_reproduced"],
+                 "max_rel_diff": max(v["max_rel_diff"] for v in rr["files"].values())},
+        artifacts=[RES / "rerun_check.json"],
+        notes="Worlds regenerated from the committed code into a scratch directory and compared with the saved files."))
     paths.append(tracking.record(
         "drift_report_checks", study=STUDY, dataset="synthetic_paysim",
         data_paths=["data/processed/train.parquet", "data/processed/val.parquet", "data/processed/test.parquet"],

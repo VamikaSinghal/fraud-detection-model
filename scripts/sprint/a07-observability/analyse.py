@@ -64,6 +64,15 @@ def load_windows(burn_in: bool = True) -> pd.DataFrame:
     rows = np.where(w.scenario == "legit_scale_x2", 600_000, 300_000)
     # the shipped test split is kept whole: it is a descriptive comparison, and its 45k window is the split itself
     w["overlaps_day0"] = (w.start < DAY0_SHARE * rows) & (w.role != "sameworld")
+    # the shipped verdict with this sprint's two monitor fixes: two-sample alert z, hourOfDay skipped when a window
+    # spans less than a day (span from the world's density: about rows / 743 rows per hourly step)
+    span = w["size"].to_numpy() * 743 / np.where(w.role == "sameworld", 45_000, rows)
+    psi_cols = [f"psi_{f}" for f in feats]
+    levels = []
+    for i, r in enumerate(w[["score_psi", "alert_z_two_sample", *psi_cols]].itertuples(index=False)):
+        fp = {f: v for f, v in zip(feats, r[2:], strict=True) if not (f == "hourOfDay" and span[i] < 24)}
+        levels.append(obs.shipped_level(r[0], r[1], fp))
+    w["shipped_level_after_fixes"] = levels
     if burn_in:
         w = w[~w.overlaps_day0]
     return w.reset_index(drop=True)
@@ -246,6 +255,8 @@ def main():
             r["null"][name] = {
                 "shipped_warn_or_alert": cluster_rate(d.shipped_level >= 1, g),
                 "shipped_alert": cluster_rate(d.shipped_level == 2, g),
+                "after_fixes_warn_or_alert": cluster_rate(d.shipped_level_after_fixes >= 1, g),
+                "after_fixes_alert": cluster_rate(d.shipped_level_after_fixes == 2, g),
                 "shipped_alert_z_only": cluster_rate(d.alert_z_shipped.abs() > 3, g),
                 "two_sample_alert_z": cluster_rate(d.alert_z_two_sample.abs() > 3, g),
                 "battery_alarm": cluster_rate(bat.alarm(d), g),
@@ -268,6 +279,7 @@ def main():
                 "battery": cluster_rate(alarm, g),
                 "shipped_warn_or_alert": cluster_rate(d.shipped_level >= 1, g),
                 "shipped_alert": cluster_rate(d.shipped_level == 2, g),
+                "after_fixes_warn_or_alert": cluster_rate(d.shipped_level_after_fixes >= 1, g),
                 "signals_over_c_share_of_windows": {s: float((ex[s] > bat.c).mean()) for s in SIGNALS},
                 "single_signal_power_at_1pct": {s: float((ex[s] > bat.single[s]).mean()) for s in SIGNALS},
                 "mean_signed_z": {s: float(zs[s].mean()) for s in SIGNALS},
@@ -289,14 +301,16 @@ def main():
               f"({cal.seed.nunique()} worlds)")
         for name, v in r["null"].items():
             print(f"  null {name:24s} shipped warn+ {v['shipped_warn_or_alert']['rate']:.3f} alert "
-                  f"{v['shipped_alert']['rate']:.3f} | z-only {v['shipped_alert_z_only']['rate']:.3f} "
+                  f"{v['shipped_alert']['rate']:.3f} | fixed warn+ {v['after_fixes_warn_or_alert']['rate']:.3f} "
+                  f"alert {v['after_fixes_alert']['rate']:.3f} | z-only {v['shipped_alert_z_only']['rate']:.3f} "
                   f"two-sample {v['two_sample_alert_z']['rate']:.3f} | battery {v['battery_alarm']['rate']:.3f} "
                   f"{v['battery_alarm']['ci95']} | alerts {v['mean_alerts']:.1f} "
                   f"vs ref {v['reference_expected_alerts']:.1f}")
         for name, v in r["power"].items():
             top = sorted(v["signals_over_c_share_of_windows"].items(), key=lambda kv: -kv[1])[:3]
             print(f"  {name:24s} battery {v['battery']['rate']:.2f} {np.round(v['battery']['ci95'], 2)} shipped warn+ "
-                  f"{v['shipped_warn_or_alert']['rate']:.2f} alert {v['shipped_alert']['rate']:.2f} | top "
+                  f"{v['shipped_warn_or_alert']['rate']:.2f} alert {v['shipped_alert']['rate']:.2f} fixed warn+ "
+                  f"{v['after_fixes_warn_or_alert']['rate']:.2f} | top "
                   + ", ".join(f"{s} {x:.2f}" for s, x in top) + f" | recall {v['window_recall_hindsight']:.2f}")
         print("  confusion (rows true, cols predicted):", PREDICTED)
         for cl, row in zip(CLASSES, r["confusion"]["counts"], strict=True):
@@ -345,9 +359,10 @@ def plot(res: dict, path: Path):
 
     sizes = sorted(res["sizes"])
     names = list(res["sizes"][sizes[-1]]["power"])
-    fig, axes = plt.subplots(1, 2, figsize=(14, 0.38 * len(names) + 2), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(19, 0.38 * len(names) + 2), sharey=True)
     for ax, key, title in ((axes[0], "battery", "Calibrated battery (1% family-wise false alarms)"),
-                           (axes[1], "shipped_warn_or_alert", "Shipped monitor (warn or alert)")):
+                           (axes[1], "shipped_warn_or_alert", "Shipped monitor as found (warn or alert)"),
+                           (axes[2], "after_fixes_warn_or_alert", "Shipped monitor after the A07 fixes")):
         M = np.array([[res["sizes"][s]["power"].get(n, {}).get(key, {}).get("rate", np.nan) for s in sizes]
                       for n in names])
         ax.imshow(M, vmin=0, vmax=1, cmap="Greys", aspect="auto")

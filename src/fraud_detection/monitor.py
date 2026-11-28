@@ -24,6 +24,17 @@ REFERENCE_PATH = config.MODELS_DIR / "monitor_reference.json"  # kept for caller
 _IMPORT_TIME_REFERENCE_PATH = REFERENCE_PATH
 SCORE_EDGES = [0.0, 1e-4, 1e-3, 0.01, 0.05, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0001]
 PSI_WARN, PSI_ALERT, Z_ALERT = 0.10, 0.25, 3.0
+# Time-of-day features follow the clock, not the traffic: a window that covers only part of a day cannot match the
+# reference's whole-day profile, so they are compared only when the window spans at least a day of `step`s.
+TIME_OF_DAY_FEATURES = ("hourOfDay",)
+STEPS_PER_DAY = 24
+
+
+def window_span_steps(X: pd.DataFrame) -> int | None:
+    """Number of hourly steps a window covers (None when the matrix carries no `step`)."""
+    if "step" not in X.columns or not len(X):
+        return None
+    return int(X["step"].max() - X["step"].min()) + 1
 
 
 def reference_path():
@@ -82,15 +93,24 @@ def check_batch(bundle: dict, df: pd.DataFrame, ref: dict) -> dict:
 
 
 def check_features(bundle: dict, X: pd.DataFrame, ref: dict) -> dict:
-    """Same check on an already-engineered feature matrix (what the API logs)."""
+    """Same check on an already-engineered feature matrix (what the API logs).
+
+    Time-of-day features are skipped (and listed under `skipped_features`) when the window spans less than a day:
+    a few hours of traffic hold a few values of `hourOfDay`, so its PSI against the whole-day reference was above
+    0.25 on every such window whatever the traffic did (median 10.5 on 1,000-row windows; sprint study A07)."""
     p = bundle["model"].predict_proba(X)[:, 1]
     thr = ref["threshold"]
     n, alert_rate = len(p), float((p >= thr).mean())
     z = alert_rate_z(alert_rate, n, ref["alert_rate"], ref.get("n"))
     score_psi = _psi_from_hist(ref["score_hist"], score_hist(p))
-    feat_psi = {}
+    span = window_span_steps(X)
+    sub_day = span is not None and span < STEPS_PER_DAY
+    feat_psi, skipped = {}, []
     for c, r in ref["features"].items():
         if c in X.columns:
+            if sub_day and c in TIME_OF_DAY_FEATURES:
+                skipped.append(c)
+                continue
             hist = np.histogram(X[c], np.asarray(r["edges"]))[0] / max(len(X), 1)
             feat_psi[c] = _psi_from_hist(r["hist"], hist)
     worst = sorted(feat_psi.items(), key=lambda kv: -kv[1])[:5]
@@ -109,7 +129,8 @@ def check_features(bundle: dict, X: pd.DataFrame, ref: dict) -> dict:
             reasons.append(f"feature {c} PSI {v:.3f} > {PSI_WARN}"); level = max(level, 1)
     return {"verdict": ["ok", "warn", "alert"][level], "n": n, "alert_rate": alert_rate,
             "reference_alert_rate": ref["alert_rate"], "alert_rate_z": float(z), "mean_score": float(p.mean()),
-            "score_psi": score_psi, "top_feature_psi": dict(worst), "reasons": reasons}
+            "score_psi": score_psi, "top_feature_psi": dict(worst), "reasons": reasons,
+            "window_span_steps": span, "skipped_features": skipped}
 
 
 def main():

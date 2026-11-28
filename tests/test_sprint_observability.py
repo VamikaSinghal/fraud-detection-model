@@ -2,6 +2,7 @@
 
 Regression tests for the bugs fixed in this sprint (each fails on the code before the fix):
 - monitor: the alert-rate z-test treated the reference's alert rate as exact (no reference sampling variance);
+- monitor: windows spanning less than a day were compared with the whole-day hourOfDay profile (always alerted);
 - drift.psi: binary and near-constant features always got a PSI of 0.0;
 - drift.daily_monitoring: recall read 0.00 on a day without frauds (and precision on a day without alerts);
 - monitor/replay: the reference path was bound at import time (AUD-39 remainder).
@@ -65,6 +66,27 @@ def test_alert_rate_z_is_standard_normal_under_no_change():
     assert 0.95 < z.std() < 1.05
     assert (np.abs(z) > 3).mean() < 0.006  # 0.27% nominal; the old one-sample form gave about 3.4%
     assert monitor.alert_rate_z(0.003, 100, 0.002) == pytest.approx((0.003 - 0.002) / np.sqrt(0.002 * 0.998 / 100))
+
+
+def test_sub_day_window_is_not_compared_with_the_whole_day_hour_profile():
+    """A window of two hours holds two values of hourOfDay; its PSI against a whole-day reference was > 0.25 on every
+    such window (every 1,000-row window of a 300k-row month alerted). Whole-day windows are still checked."""
+    rng = np.random.default_rng(3)
+    bundle = {"model": _ScoreIsColumn(), "threshold": 0.5, "columns": ["s", "step", "hourOfDay"]}
+
+    def rows(steps):
+        return pd.DataFrame({"s": rng.uniform(0, 0.4, len(steps)), "step": steps, "hourOfDay": steps % 24})
+
+    ref = monitor.build_reference(bundle, rows(rng.integers(1, 744, 45_000)))
+    assert "hourOfDay" in ref["features"]
+    two_hours = monitor.check_features(bundle, rows(rng.integers(100, 102, 2_000)), ref)
+    assert two_hours["verdict"] == "ok", two_hours["reasons"]
+    assert two_hours["skipped_features"] == ["hourOfDay"] and two_hours["window_span_steps"] == 2
+    week = rng.integers(200, 368, 20_000)
+    daytime = np.where(rng.random(len(week)) < 0.8, week - week % 24 + rng.integers(8, 20, len(week)), week)
+    shifted = monitor.check_features(bundle, rows(daytime), ref)  # a real change of the daily profile
+    assert shifted["verdict"] == "alert" and "hourOfDay" in shifted["top_feature_psi"]
+    assert monitor.check_features(bundle, rows(week), ref)["verdict"] == "ok"
 
 
 def test_psi_measures_binary_and_near_constant_features():
