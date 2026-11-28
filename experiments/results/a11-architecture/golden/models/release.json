@@ -1,0 +1,80 @@
+{
+  "champion": {
+    "name": "hist_gradient_boosting",
+    "threshold": 0.6053428547829771,
+    "pr_auc": 0.8886999600131764,
+    "recall": 0.9137931034482759,
+    "fpr": 0.0008677851452983846,
+    "attack_recall": 0.5517241379310345,
+    "ece": 0.0018500133301411832,
+    "disparity": 4.186882802310416
+  },
+  "challenger": {
+    "name": "hist_gradient_boosting",
+    "threshold": 0.677554671317773,
+    "pr_auc": 0.8344736183857103,
+    "recall": 0.8620689655172413,
+    "fpr": 0.001045792354590361,
+    "attack_recall": 0.6551724137931034,
+    "ece": 0.0022686531868895974,
+    "disparity": 5.879452445797604
+  },
+  "challenger_path": "models/hardened.joblib",
+  "checks": [
+    {
+      "check": "feature contract",
+      "champion": 28.0,
+      "challenger": 28.0,
+      "rule": "identical columns",
+      "passed": true,
+      "within_noise": false
+    },
+    {
+      "check": "test PR-AUC",
+      "champion": 0.8886999600131764,
+      "challenger": 0.8344736183857103,
+      "rule": ">= champion - 0.005",
+      "passed": false,
+      "within_noise": true
+    },
+    {
+      "check": "recall at own threshold",
+      "champion": 0.9137931034482759,
+      "challenger": 0.8620689655172413,
+      "rule": ">= champion - 0.02",
+      "passed": false,
+      "within_noise": true
+    },
+    {
+      "check": "recall under combined attack",
+      "champion": 0.5517241379310345,
+      "challenger": 0.6551724137931034,
+      "rule": ">= champion - 0.02",
+      "passed": true,
+      "within_noise": false
+    },
+    {
+      "check": "calibration error (ECE)",
+      "champion": 0.0018500133301411832,
+      "challenger": 0.0022686531868895974,
+      "rule": "<= champion + 0.01",
+      "passed": true,
+      "within_noise": false
+    },
+    {
+      "check": "worst FPR disparity",
+      "champion": 4.186882802310416,
+      "challenger": 5.879452445797604,
+      "rule": "<= max(champion, 1.25)",
+      "passed": false,
+      "within_noise": false
+    }
+  ],
+  "verdict": "hold",
+  "reasons": [
+    "test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise: not shown to be worse, nor to be at least as good",
+    "recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise: not shown to be worse, nor to be at least as good",
+    "worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))"
+  ],
+  "promoted": false
+}

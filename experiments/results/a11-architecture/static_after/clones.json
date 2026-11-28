@@ -1,0 +1,77 @@
+[
+  {
+    "functions": [
+      "research_dashboard.dumbbell_chart",
+      "research_dashboard.interval_chart"
+    ],
+    "windows": 4,
+    "example": [
+      {
+        "module": "research_dashboard",
+        "function": "interval_chart",
+        "lines": [
+          128,
+          133
+        ]
+      },
+      {
+        "module": "research_dashboard",
+        "function": "dumbbell_chart",
+        "lines": [
+          169,
+          174
+        ]
+      }
+    ]
+  },
+  {
+    "functions": [
+      "benchmark.report.datasets_report",
+      "benchmark.report.transfer_report"
+    ],
+    "windows": 1,
+    "example": [
+      {
+        "module": "benchmark.report",
+        "function": "datasets_report",
+        "lines": [
+          142,
+          150
+        ]
+      },
+      {
+        "module": "benchmark.report",
+        "function": "transfer_report",
+        "lines": [
+          286,
+          295
+        ]
+      }
+    ]
+  },
+  {
+    "functions": [
+      "train.main",
+      "tune.main"
+    ],
+    "windows": 1,
+    "example": [
+      {
+        "module": "train",
+        "function": "main",
+        "lines": [
+          122,
+          127
+        ]
+      },
+      {
+        "module": "tune",
+        "function": "main",
+        "lines": [
+          95,
+          100
+        ]
+      }
+    ]
+  }
+]

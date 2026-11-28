@@ -1,0 +1,6 @@
+{
+  "probe": "scorecard_nan",
+  "raises": true,
+  "error": "IntCastingNaNError: Cannot convert non-finite values (NA or inf) to integer. Replace or remove non-finite values or cast to an integer type that supports these values (e.g. 'Int64')",
+  "seconds": 6.65
+}

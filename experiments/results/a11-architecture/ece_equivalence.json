@@ -1,0 +1,6 @@
+{
+  "probe": "ece_equivalence",
+  "cases": 2000,
+  "max_abs_difference": 0.0,
+  "seconds": 4.93
+}

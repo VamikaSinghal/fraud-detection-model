@@ -1,0 +1,58 @@
+{
+  "threshold": 0.6053428547829771,
+  "fragile_line": 0.1,
+  "summary": {
+    "detected frauds/baseline": {
+      "n": 53,
+      "flip_rate": 1.0,
+      "median_distance": 0.1033954632551348,
+      "fragile_share": 0.49056603773584906,
+      "single_edit_share": 1.0,
+      "fields": {
+        "newbalanceDest": 41,
+        "amount": 12
+      }
+    },
+    "detected frauds/full stack": {
+      "n": 53,
+      "flip_rate": 0.9622641509433962,
+      "median_distance": 0.999435888757263,
+      "fragile_share": 0.33962264150943394,
+      "single_edit_share": 0.9622641509433962,
+      "fields": {
+        "amount": 26,
+        "newbalanceDest": 25
+      }
+    },
+    "detected frauds/hardened": {
+      "n": 49,
+      "flip_rate": 1.0,
+      "median_distance": 0.2913424580637738,
+      "fragile_share": 0.4489795918367347,
+      "single_edit_share": 1.0,
+      "fields": {
+        "newbalanceDest": 33,
+        "amount": 15,
+        "step": 1
+      }
+    },
+    "false positives/baseline": {
+      "n": 39,
+      "flip_rate": 1.0,
+      "median_distance": 0.125,
+      "fragile_share": 0.46153846153846156,
+      "single_edit_share": 1.0,
+      "fields": {
+        "step": 16,
+        "newbalanceDest": 15,
+        "amount": 8
+      }
+    }
+  },
+  "examples": {
+    "detected frauds/baseline": "CASH_OUT of 26,488.59 from a balance of 26,488.59 (score 0.999): newbalanceDest 29,111.58 -> 32,121.69 (score 0.009, distance 0.103)",
+    "detected frauds/full stack": "CASH_OUT of 52,764.16 from a balance of 52,764.16 (score 0.867): newbalanceDest 1,771.70 -> 0.00 (score 0.000, distance 0.999)",
+    "detected frauds/hardened": "TRANSFER of 9,048.92 from a balance of 9,048.92 (score 0.999): newbalanceDest 1,306.42 -> 1,687.33 (score 0.004, distance 0.291)",
+    "false positives/baseline": "TRANSFER of 14,395.28 from a balance of 14,395.28 (score 0.685): step 379.00 -> 382.00 (score 0.555, distance 0.125)"
+  }
+}

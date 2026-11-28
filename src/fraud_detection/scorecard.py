@@ -33,13 +33,17 @@ from fraud_detection.fairness import audit
 from fraud_detection.features import engineer, to_matrix
 from fraud_detection.privacy import attack
 
-SCORECARD_PATH = config.ROOT / "reports" / "scorecard.md"
+SCORECARD_PATH = None  # report file; None means <config.ROOT>/reports/scorecard.md, looked up when it is written
 MODELS = ("logistic_regression", "random_forest", "hist_gradient_boosting", "xgboost")
 # axis -> (column, higher is better)
 AXES = {"PR-AUC": ("pr_auc", True), "recall": ("recall", True), "precision": ("precision", True),
         "attack recall": ("attack_recall", True), "boundary distance": ("cf_distance", True),
         "calibration (ECE)": ("ece", False), "privacy (MI AUC)": ("mi_auc_fraud", False),
         "FPR disparity": ("disparity", False), "validation cost": ("val_cost", False)}
+
+
+def scorecard_path():
+    return SCORECARD_PATH or config.under_root("reports", "scorecard.md")
 
 
 def measure(bundle: dict, threshold: float, train: pd.DataFrame, test: pd.DataFrame, X_tr, y_tr, X_te, y_te,
@@ -69,10 +73,13 @@ def measure(bundle: dict, threshold: float, train: pd.DataFrame, test: pd.DataFr
 
 
 def rank(df: pd.DataFrame) -> pd.DataFrame:
+    """Rank each axis across models, 1 = best. A value that could not be measured (NaN: no fraud caught, so no
+    boundary distance; no segment large enough to audit) ranks last, so it can never win an axis; an axis no model
+    could be measured on is left out."""
     ranks = {}
     for axis, (col, higher) in AXES.items():
-        if col in df.columns:
-            ranks[axis] = df[col].rank(ascending=not higher, method="min").astype(int)
+        if col in df.columns and df[col].notna().any():
+            ranks[axis] = df[col].rank(ascending=not higher, method="min", na_option="bottom").astype(int)
     return pd.DataFrame(ranks, index=df.index)
 
 
@@ -92,13 +99,13 @@ def plot(df: pd.DataFrame, ranks: pd.DataFrame, path):
 
 
 def write_report(df: pd.DataFrame, ranks: pd.DataFrame, best: str, path=None):
-    path = path or SCORECARD_PATH
+    path = path or scorecard_path()
     L = ["# Trust scorecard", "", f"_Data: {config.data_source()}._", "",
          f"Every saved model on the held-out test split at its own cost-tuned threshold. `{best}` is the model "
          "selected by validation PR-AUC. Ranks in brackets, 1 = best on that axis.", "",
          "| Axis | " + " | ".join(df.name) + " |", "|---|" + "---|" * len(df)]
     for axis, (col, _) in AXES.items():
-        if col not in df.columns:
+        if col not in df.columns or axis not in ranks.columns:
             continue
         cells = []
         for m in df.index:
@@ -158,7 +165,7 @@ def main():
         {"best": val["best"], "models": df.to_dict(orient="records"),
          "ranks": {df.loc[i, "name"]: {k: int(v) for k, v in ranks.loc[i].items()} for i in df.index}},
         indent=2, default=float))
-    print(f"wrote {SCORECARD_PATH.relative_to(config.ROOT)}")
+    print(f"wrote {config.shown(scorecard_path())}")
 
 
 if __name__ == "__main__":

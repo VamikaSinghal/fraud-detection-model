@@ -1,0 +1,218 @@
+{
+  "checked_at": "2026-11-28T05:06:15+00:00",
+  "model": {
+    "path": "models/best.joblib",
+    "exists": true,
+    "fingerprint": "d26f74f8446a19e3",
+    "name": "hist_gradient_boosting",
+    "written": "2026-11-28T05:00:08+00:00",
+    "promoted_from": null
+  },
+  "data": {
+    "fingerprint": "6a07184b6bdb6061",
+    "written": "2026-11-28T04:57:59+00:00"
+  },
+  "artifacts": [
+    {
+      "step": "evaluate",
+      "json": "test_metrics.json",
+      "report": "results.md",
+      "written": "2026-11-28T05:00:21+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "attack",
+      "json": "robustness.json",
+      "report": "robustness.md",
+      "written": "2026-11-28T05:02:50+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "calibrate",
+      "json": "calibration.json",
+      "report": "calibration.md",
+      "written": "2026-11-28T05:02:52+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "drift",
+      "json": "drift.json",
+      "report": "drift.md",
+      "written": "2026-11-28T05:03:05+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "fairness",
+      "json": "fairness.json",
+      "report": "fairness.md",
+      "written": "2026-11-28T05:03:14+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "conformal",
+      "json": "conformal.json",
+      "report": "conformal.md",
+      "written": "2026-11-28T05:03:17+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "safety-evals",
+      "json": "safety_evals.json",
+      "report": "safety_evals.md",
+      "written": "2026-11-28T05:03:21+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "ablation",
+      "json": "ablation.json",
+      "report": "ablation.md",
+      "written": "2026-11-28T05:01:42+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "uncertainty",
+      "json": "uncertainty.json",
+      "report": "uncertainty.md",
+      "written": "2026-11-28T05:04:41+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "experiments",
+      "json": "experiments.json",
+      "report": "experiments.md",
+      "written": "2026-11-28T05:02:23+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "thresholds",
+      "json": "threshold_policy.json",
+      "report": "threshold_policy.md",
+      "written": "2026-11-28T05:05:14+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "ood",
+      "json": "ood.json",
+      "report": "ood.md",
+      "written": "2026-11-28T05:04:47+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "counterfactual",
+      "json": "counterfactual.json",
+      "report": "counterfactual.md",
+      "written": "2026-11-28T05:04:49+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "privacy",
+      "json": "privacy.json",
+      "report": "privacy.md",
+      "written": "2026-11-28T05:05:05+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "release",
+      "json": null,
+      "report": "release.md",
+      "written": "2026-11-28T04:56:21+00:00",
+      "status": "stale"
+    },
+    {
+      "step": "replay",
+      "json": "replay.json",
+      "report": "replay.md",
+      "written": "2026-11-28T05:05:11+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "feedback",
+      "json": null,
+      "report": "feedback.md",
+      "written": "2026-11-28T04:56:21+00:00",
+      "status": "stale"
+    },
+    {
+      "step": "poison",
+      "json": null,
+      "report": "poison.md",
+      "written": "2026-11-28T04:56:21+00:00",
+      "status": "stale"
+    },
+    {
+      "step": "policy",
+      "json": "policy.json",
+      "report": "policy.md",
+      "written": "2026-11-28T05:05:16+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "stability",
+      "json": "stability.json",
+      "report": "stability.md",
+      "written": "2026-11-28T05:03:26+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "scorecard",
+      "json": "scorecard.json",
+      "report": "scorecard.md",
+      "written": "2026-11-28T05:05:20+00:00",
+      "status": "fresh"
+    },
+    {
+      "step": "confidence",
+      "json": "confidence.json",
+      "report": "confidence.md",
+      "written": "2026-11-28T05:06:11+00:00",
+      "status": "fresh"
+    }
+  ],
+  "stale": [
+    "release",
+    "feedback",
+    "poison",
+    "model card",
+    "report",
+    "threat model",
+    "readme summary"
+  ],
+  "missing": [],
+  "docs": [
+    {
+      "doc": "model card",
+      "path": "MODEL_CARD.md",
+      "written": "2026-11-28T04:56:21+00:00",
+      "status": "stale"
+    },
+    {
+      "doc": "report",
+      "path": "REPORT.md",
+      "written": "2026-11-28T04:56:21+00:00",
+      "status": "stale"
+    },
+    {
+      "doc": "datasheet",
+      "path": "DATASHEET.md",
+      "written": "2026-11-28T05:06:13+00:00",
+      "status": "fresh"
+    },
+    {
+      "doc": "threat model",
+      "path": "THREAT_MODEL.md",
+      "written": "2026-11-28T04:56:21+00:00",
+      "status": "stale"
+    },
+    {
+      "doc": "readme summary",
+      "path": "README.md",
+      "written": "2026-11-28T04:56:21+00:00",
+      "status": "stale"
+    }
+  ],
+  "stale_artifacts": [
+    "release",
+    "feedback",
+    "poison"
+  ]
+}

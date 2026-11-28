@@ -1,0 +1,107 @@
+[
+  {
+    "variant":"full",
+    "n_features":28,
+    "val_pr_auc":0.8859459321,
+    "test_pr_auc":0.88869996,
+    "delta_test":0.0
+  },
+  {
+    "variant":"drop balance_errors",
+    "n_features":23,
+    "val_pr_auc":0.4360543192,
+    "test_pr_auc":0.4806291146,
+    "delta_test":-0.4080708455
+  },
+  {
+    "variant":"only balance_errors",
+    "n_features":5,
+    "val_pr_auc":0.599008137,
+    "test_pr_auc":0.5457827986,
+    "delta_test":-0.3429171614
+  },
+  {
+    "variant":"drop amount",
+    "n_features":25,
+    "val_pr_auc":0.8924322381,
+    "test_pr_auc":0.8841636189,
+    "delta_test":-0.0045363411
+  },
+  {
+    "variant":"only amount",
+    "n_features":3,
+    "val_pr_auc":0.1123960507,
+    "test_pr_auc":0.1428950178,
+    "delta_test":-0.7458049423
+  },
+  {
+    "variant":"drop raw_balances",
+    "n_features":24,
+    "val_pr_auc":0.8156087477,
+    "test_pr_auc":0.8157949447,
+    "delta_test":-0.0729050154
+  },
+  {
+    "variant":"only raw_balances",
+    "n_features":4,
+    "val_pr_auc":0.1273262256,
+    "test_pr_auc":0.0977052424,
+    "delta_test":-0.7909947176
+  },
+  {
+    "variant":"drop type",
+    "n_features":23,
+    "val_pr_auc":0.8424152147,
+    "test_pr_auc":0.8708400713,
+    "delta_test":-0.0178598887
+  },
+  {
+    "variant":"only type",
+    "n_features":5,
+    "val_pr_auc":0.005002938,
+    "test_pr_auc":0.0048802145,
+    "delta_test":-0.8838197455
+  },
+  {
+    "variant":"drop time",
+    "n_features":25,
+    "val_pr_auc":0.8782814417,
+    "test_pr_auc":0.8864233068,
+    "delta_test":-0.0022766532
+  },
+  {
+    "variant":"only time",
+    "n_features":3,
+    "val_pr_auc":0.0013706965,
+    "test_pr_auc":0.0013126433,
+    "delta_test":-0.8873873168
+  },
+  {
+    "variant":"drop destination",
+    "n_features":26,
+    "val_pr_auc":0.8815841581,
+    "test_pr_auc":0.8890223591,
+    "delta_test":0.0003223991
+  },
+  {
+    "variant":"only destination",
+    "n_features":2,
+    "val_pr_auc":0.0029469616,
+    "test_pr_auc":0.0040109386,
+    "delta_test":-0.8846890214
+  },
+  {
+    "variant":"drop history",
+    "n_features":22,
+    "val_pr_auc":0.8468106778,
+    "test_pr_auc":0.8399089663,
+    "delta_test":-0.0487909937
+  },
+  {
+    "variant":"only history",
+    "n_features":6,
+    "val_pr_auc":0.1128463896,
+    "test_pr_auc":0.2101233498,
+    "delta_test":-0.6785766102
+  }
+]

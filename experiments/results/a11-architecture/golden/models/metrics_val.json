@@ -1,0 +1,18 @@
+{
+  "best": "hist_gradient_boosting",
+  "logistic_regression": {
+    "val_pr_auc": 0.3177474184201864,
+    "val_roc_auc": 0.9916131093158299,
+    "fit_seconds": 0.9
+  },
+  "random_forest": {
+    "val_pr_auc": 0.7262897884246582,
+    "val_roc_auc": 0.997657191971847,
+    "fit_seconds": 4.5
+  },
+  "hist_gradient_boosting": {
+    "val_pr_auc": 0.8859459320982958,
+    "val_roc_auc": 0.9995334749628421,
+    "fit_seconds": 9.4
+  }
+}

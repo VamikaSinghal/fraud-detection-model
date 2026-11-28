@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "alpha": 0.01,
+      "coverage_legit": 0.9897645854657113,
+      "coverage_fraud": 1.0,
+      "review_rate": 0.9885333333333334,
+      "frauds_in_review": 2,
+      "auto_fn": 0,
+      "auto_fp": 460,
+      "auto_cost": 460.0
+    },
+    {
+      "alpha": 0.02,
+      "coverage_legit": 0.9807307195941436,
+      "coverage_fraud": 0.9655172413793104,
+      "review_rate": 0.005955555555555556,
+      "frauds_in_review": 0,
+      "auto_fn": 2,
+      "auto_fp": 598,
+      "auto_cost": 618.0
+    },
+    {
+      "alpha": 0.05,
+      "coverage_legit": 0.9505584976191536,
+      "coverage_fraud": 0.9482758620689655,
+      "review_rate": 0.047,
+      "frauds_in_review": 1,
+      "auto_fn": 2,
+      "auto_fp": 108,
+      "auto_cost": 128.0
+    },
+    {
+      "alpha": 0.1,
+      "coverage_legit": 0.9010279916336612,
+      "coverage_fraud": 0.896551724137931,
+      "review_rate": 0.09837777777777777,
+      "frauds_in_review": 5,
+      "auto_fn": 1,
+      "auto_fp": 26,
+      "auto_cost": 36.0
+    },
+    {
+      "alpha": 0.2,
+      "coverage_legit": 0.8027012594010058,
+      "coverage_fraud": 0.7931034482758621,
+      "review_rate": 0.19706666666666667,
+      "frauds_in_review": 11,
+      "auto_fn": 1,
+      "auto_fp": 10,
+      "auto_cost": 20.0
+    }
+  ],
+  "isotonic_band": {
+    "review_rate": 0.0030444444444444442,
+    "auto_cost": 30.0,
+    "auto_fn": 3,
+    "auto_fp": 0
+  },
+  "chosen": {
+    "alpha": 0.02,
+    "q_legit": 0.006590907824211456,
+    "q_fraud": 0.989551301686489,
+    "n_legit": 44941,
+    "n_fraud": 59
+  }
+}

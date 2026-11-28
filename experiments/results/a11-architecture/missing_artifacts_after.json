@@ -1,0 +1,161 @@
+{
+  "documents": {
+    "MODEL_CARD.md": {
+      "counts": {
+        "named": 24,
+        "unchanged": 4
+      },
+      "silent": [],
+      "named": [
+        "ablation.json",
+        "calibration.json",
+        "confidence.json",
+        "conformal.json",
+        "counterfactual.json",
+        "drift.json",
+        "experiments.json",
+        "fairness.json",
+        "feedback.json",
+        "lineage.json",
+        "metrics_val.json",
+        "ood.json",
+        "poison.json",
+        "policy.json",
+        "privacy.json",
+        "release.json",
+        "replay.json",
+        "robustness.json",
+        "safety_evals.json",
+        "scorecard.json",
+        "stability.json",
+        "test_metrics.json",
+        "threshold_policy.json",
+        "uncertainty.json"
+      ],
+      "crash": {},
+      "chars_dropped": {}
+    },
+    "README summary": {
+      "counts": {
+        "named": 25,
+        "unchanged": 3
+      },
+      "silent": [],
+      "named": [
+        "ablation.json",
+        "calibration.json",
+        "confidence.json",
+        "conformal.json",
+        "counterfactual.json",
+        "drift.json",
+        "experiments.json",
+        "fairness.json",
+        "feedback.json",
+        "lineage.json",
+        "metrics_val.json",
+        "ood.json",
+        "poison.json",
+        "policy.json",
+        "privacy.json",
+        "release.json",
+        "replay.json",
+        "robustness.json",
+        "safety_evals.json",
+        "scorecard.json",
+        "stability.json",
+        "test_metrics.json",
+        "threshold_policy.json",
+        "tuned_params.json",
+        "uncertainty.json"
+      ],
+      "crash": {},
+      "chars_dropped": {}
+    },
+    "THREAT_MODEL.md": {
+      "counts": {
+        "unchanged": 17,
+        "named": 11
+      },
+      "silent": [],
+      "named": [
+        "counterfactual.json",
+        "feedback.json",
+        "lineage.json",
+        "ood.json",
+        "poison.json",
+        "privacy.json",
+        "release.json",
+        "replay.json",
+        "robustness.json",
+        "safety_evals.json",
+        "uncertainty.json"
+      ],
+      "crash": {},
+      "chars_dropped": {}
+    }
+  },
+  "artifacts_in_fixture": [
+    "ablation.json",
+    "bench.json",
+    "calibration.json",
+    "confidence.json",
+    "conformal.json",
+    "counterfactual.json",
+    "datasheet.json",
+    "drift.json",
+    "experiments.json",
+    "fairness.json",
+    "feedback.json",
+    "lineage.json",
+    "metrics_val.json",
+    "ood.json",
+    "poison.json",
+    "policy.json",
+    "privacy.json",
+    "release.json",
+    "replay.json",
+    "robustness.json",
+    "safety_evals.json",
+    "scorecard.json",
+    "stability.json",
+    "test_metrics.json",
+    "threshold_policy.json",
+    "thresholds.json",
+    "tuned_params.json",
+    "uncertainty.json"
+  ],
+  "make_all_scenario": {
+    "MODEL_CARD.md": {
+      "named": [
+        "ablation.json",
+        "experiments.json",
+        "release.json",
+        "feedback.json",
+        "poison.json"
+      ],
+      "not_named": [],
+      "run_make_trust_hints": 0
+    },
+    "README summary": {
+      "named": [
+        "ablation.json",
+        "experiments.json",
+        "tuned_params.json",
+        "release.json",
+        "feedback.json",
+        "poison.json"
+      ],
+      "not_named": [],
+      "run_make_trust_hints": 0
+    },
+    "THREAT_MODEL.md": {
+      "named": [
+        "release.json",
+        "feedback.json",
+        "poison.json"
+      ],
+      "not_named": [],
+      "run_make_trust_hints": 0
+    }
+  }
+}

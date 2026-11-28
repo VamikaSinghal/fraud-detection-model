@@ -193,4 +193,5 @@ def main():
             st.image(str(fig))
 
 
-main()
+if __name__ == "__main__":  # `streamlit run` and AppTest execute this file as __main__; a plain import does not
+    main()

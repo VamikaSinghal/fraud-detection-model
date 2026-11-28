@@ -1,0 +1,9 @@
+{
+  "hist_gradient_boosting": {
+    "l2_regularization": 0.1,
+    "learning_rate": 0.05,
+    "max_iter": 1000,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 10
+  }
+}

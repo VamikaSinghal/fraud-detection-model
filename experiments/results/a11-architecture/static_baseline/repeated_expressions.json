@@ -1,0 +1,1975 @@
+[
+  {
+    "expr": "argparse.ArgumentParser(description=__doc__)",
+    "modules": [
+      "ablation",
+      "adversarial",
+      "bench",
+      "calibration",
+      "confidence",
+      "conformal",
+      "counterfactual",
+      "data",
+      "datasheet",
+      "drift",
+      "experiments",
+      "explain",
+      "fairness",
+      "feedback",
+      "lineage",
+      "monitor",
+      "narrate",
+      "ood",
+      "poison",
+      "policy",
+      "predict",
+      "privacy",
+      "release",
+      "replay",
+      "runlog",
+      "safety_evals",
+      "schema",
+      "scorecard",
+      "site",
+      "stability",
+      "synth",
+      "thresholds",
+      "train",
+      "tune",
+      "uncertainty"
+    ],
+    "n": 35,
+    "where": [
+      {
+        "module": "ablation",
+        "line": 101
+      },
+      {
+        "module": "adversarial",
+        "line": 172
+      },
+      {
+        "module": "bench",
+        "line": 90
+      },
+      {
+        "module": "calibration",
+        "line": 136
+      },
+      {
+        "module": "confidence",
+        "line": 150
+      },
+      {
+        "module": "conformal",
+        "line": 131
+      },
+      {
+        "module": "counterfactual",
+        "line": 262
+      },
+      {
+        "module": "data",
+        "line": 40
+      },
+      {
+        "module": "datasheet",
+        "line": 109
+      },
+      {
+        "module": "drift",
+        "line": 124
+      },
+      {
+        "module": "experiments",
+        "line": 119
+      },
+      {
+        "module": "explain",
+        "line": 107
+      },
+      {
+        "module": "fairness",
+        "line": 166
+      },
+      {
+        "module": "feedback",
+        "line": 215
+      },
+      {
+        "module": "lineage",
+        "line": 140
+      },
+      {
+        "module": "monitor",
+        "line": 90
+      },
+      {
+        "module": "narrate",
+        "line": 227
+      },
+      {
+        "module": "ood",
+        "line": 244
+      },
+      {
+        "module": "poison",
+        "line": 166
+      },
+      {
+        "module": "policy",
+        "line": 137
+      },
+      {
+        "module": "predict",
+        "line": 37
+      },
+      {
+        "module": "privacy",
+        "line": 161
+      },
+      {
+        "module": "release",
+        "line": 169
+      },
+      {
+        "module": "replay",
+        "line": 184
+      },
+      {
+        "module": "runlog",
+        "line": 39
+      },
+      {
+        "module": "safety_evals",
+        "line": 245
+      },
+      {
+        "module": "schema",
+        "line": 101
+      },
+      {
+        "module": "scorecard",
+        "line": 132
+      },
+      {
+        "module": "site",
+        "line": 147
+      },
+      {
+        "module": "stability",
+        "line": 132
+      },
+      {
+        "module": "synth",
+        "line": 97
+      },
+      {
+        "module": "thresholds",
+        "line": 101
+      },
+      {
+        "module": "train",
+        "line": 114
+      },
+      {
+        "module": "tune",
+        "line": 90
+      },
+      {
+        "module": "uncertainty",
+        "line": 127
+      }
+    ]
+  },
+  {
+    "expr": "path.parent.mkdir(parents=True, exist_ok=True)",
+    "modules": [
+      "ablation",
+      "adversarial",
+      "api",
+      "bench",
+      "benchmark.splits",
+      "calibration",
+      "confidence",
+      "conformal",
+      "counterfactual",
+      "drift",
+      "evaluate",
+      "experiments",
+      "fairness",
+      "feedback",
+      "lineage",
+      "ood",
+      "poison",
+      "policy",
+      "privacy",
+      "release",
+      "replay",
+      "safety_evals",
+      "scorecard",
+      "stability",
+      "thresholds",
+      "tune",
+      "uncertainty"
+    ],
+    "n": 27,
+    "where": [
+      {
+        "module": "ablation",
+        "line": 95
+      },
+      {
+        "module": "adversarial",
+        "line": 150
+      },
+      {
+        "module": "api",
+        "line": 150
+      },
+      {
+        "module": "bench",
+        "line": 85
+      },
+      {
+        "module": "benchmark.splits",
+        "line": 128
+      },
+      {
+        "module": "calibration",
+        "line": 130
+      },
+      {
+        "module": "confidence",
+        "line": 142
+      },
+      {
+        "module": "conformal",
+        "line": 125
+      },
+      {
+        "module": "counterfactual",
+        "line": 256
+      },
+      {
+        "module": "drift",
+        "line": 118
+      },
+      {
+        "module": "evaluate",
+        "line": 117
+      },
+      {
+        "module": "experiments",
+        "line": 113
+      },
+      {
+        "module": "fairness",
+        "line": 160
+      },
+      {
+        "module": "feedback",
+        "line": 209
+      },
+      {
+        "module": "lineage",
+        "line": 135
+      },
+      {
+        "module": "ood",
+        "line": 238
+      },
+      {
+        "module": "poison",
+        "line": 160
+      },
+      {
+        "module": "policy",
+        "line": 131
+      },
+      {
+        "module": "privacy",
+        "line": 155
+      },
+      {
+        "module": "release",
+        "line": 164
+      },
+      {
+        "module": "replay",
+        "line": 178
+      },
+      {
+        "module": "safety_evals",
+        "line": 238
+      },
+      {
+        "module": "scorecard",
+        "line": 126
+      },
+      {
+        "module": "stability",
+        "line": 126
+      },
+      {
+        "module": "thresholds",
+        "line": 96
+      },
+      {
+        "module": "tune",
+        "line": 85
+      },
+      {
+        "module": "uncertainty",
+        "line": 121
+      }
+    ]
+  },
+  {
+    "expr": "p.add_argument('--model', default=str(config.MODELS_DIR / 'best.joblib'))",
+    "modules": [
+      "ablation",
+      "adversarial",
+      "calibration",
+      "confidence",
+      "conformal",
+      "counterfactual",
+      "drift",
+      "experiments",
+      "explain",
+      "fairness",
+      "feedback",
+      "monitor",
+      "narrate",
+      "ood",
+      "poison",
+      "policy",
+      "predict",
+      "replay",
+      "safety_evals",
+      "stability",
+      "thresholds",
+      "uncertainty"
+    ],
+    "n": 22,
+    "where": [
+      {
+        "module": "ablation",
+        "line": 102
+      },
+      {
+        "module": "adversarial",
+        "line": 174
+      },
+      {
+        "module": "calibration",
+        "line": 137
+      },
+      {
+        "module": "confidence",
+        "line": 151
+      },
+      {
+        "module": "conformal",
+        "line": 132
+      },
+      {
+        "module": "counterfactual",
+        "line": 263
+      },
+      {
+        "module": "drift",
+        "line": 125
+      },
+      {
+        "module": "experiments",
+        "line": 120
+      },
+      {
+        "module": "explain",
+        "line": 113
+      },
+      {
+        "module": "fairness",
+        "line": 167
+      },
+      {
+        "module": "feedback",
+        "line": 216
+      },
+      {
+        "module": "monitor",
+        "line": 93
+      },
+      {
+        "module": "narrate",
+        "line": 232
+      },
+      {
+        "module": "ood",
+        "line": 245
+      },
+      {
+        "module": "poison",
+        "line": 167
+      },
+      {
+        "module": "policy",
+        "line": 138
+      },
+      {
+        "module": "predict",
+        "line": 40
+      },
+      {
+        "module": "replay",
+        "line": 185
+      },
+      {
+        "module": "safety_evals",
+        "line": 246
+      },
+      {
+        "module": "stability",
+        "line": 133
+      },
+      {
+        "module": "thresholds",
+        "line": 102
+      },
+      {
+        "module": "uncertainty",
+        "line": 128
+      }
+    ]
+  },
+  {
+    "expr": "config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)",
+    "modules": [
+      "ablation",
+      "adversarial",
+      "calibration",
+      "confidence",
+      "conformal",
+      "counterfactual",
+      "drift",
+      "evaluate",
+      "experiments",
+      "explain",
+      "fairness",
+      "feedback",
+      "ood",
+      "poison",
+      "policy",
+      "privacy",
+      "replay",
+      "scorecard",
+      "stability",
+      "uncertainty"
+    ],
+    "n": 20,
+    "where": [
+      {
+        "module": "ablation",
+        "line": 114
+      },
+      {
+        "module": "adversarial",
+        "line": 200
+      },
+      {
+        "module": "calibration",
+        "line": 169
+      },
+      {
+        "module": "confidence",
+        "line": 175
+      },
+      {
+        "module": "conformal",
+        "line": 156
+      },
+      {
+        "module": "counterfactual",
+        "line": 310
+      },
+      {
+        "module": "drift",
+        "line": 156
+      },
+      {
+        "module": "evaluate",
+        "line": 151
+      },
+      {
+        "module": "experiments",
+        "line": 133
+      },
+      {
+        "module": "explain",
+        "line": 89
+      },
+      {
+        "module": "fairness",
+        "line": 179
+      },
+      {
+        "module": "feedback",
+        "line": 231
+      },
+      {
+        "module": "ood",
+        "line": 280
+      },
+      {
+        "module": "poison",
+        "line": 181
+      },
+      {
+        "module": "policy",
+        "line": 157
+      },
+      {
+        "module": "privacy",
+        "line": 178
+      },
+      {
+        "module": "replay",
+        "line": 210
+      },
+      {
+        "module": "scorecard",
+        "line": 154
+      },
+      {
+        "module": "stability",
+        "line": 159
+      },
+      {
+        "module": "uncertainty",
+        "line": 174
+      }
+    ]
+  },
+  {
+    "expr": "pd.read_parquet(config.PROCESSED_DIR / 'test.parquet')",
+    "modules": [
+      "adversarial",
+      "bench",
+      "confidence",
+      "counterfactual",
+      "explain",
+      "fairness",
+      "feedback",
+      "ood",
+      "release",
+      "replay",
+      "safety_evals",
+      "scorecard",
+      "stability",
+      "thresholds",
+      "uncertainty"
+    ],
+    "n": 15,
+    "where": [
+      {
+        "module": "adversarial",
+        "line": 179
+      },
+      {
+        "module": "bench",
+        "line": 23
+      },
+      {
+        "module": "confidence",
+        "line": 159
+      },
+      {
+        "module": "counterfactual",
+        "line": 271
+      },
+      {
+        "module": "explain",
+        "line": 82
+      },
+      {
+        "module": "fairness",
+        "line": 170
+      },
+      {
+        "module": "feedback",
+        "line": 225
+      },
+      {
+        "module": "ood",
+        "line": 254
+      },
+      {
+        "module": "release",
+        "line": 175
+      },
+      {
+        "module": "replay",
+        "line": 191
+      },
+      {
+        "module": "safety_evals",
+        "line": 250
+      },
+      {
+        "module": "scorecard",
+        "line": 139
+      },
+      {
+        "module": "stability",
+        "line": 139
+      },
+      {
+        "module": "thresholds",
+        "line": 107
+      },
+      {
+        "module": "uncertainty",
+        "line": 135
+      }
+    ]
+  },
+  {
+    "expr": "pd.read_parquet(config.PROCESSED_DIR / 'test.parquet').reset_index(drop=True)",
+    "modules": [
+      "confidence",
+      "counterfactual",
+      "fairness",
+      "feedback",
+      "ood",
+      "release",
+      "replay",
+      "safety_evals",
+      "scorecard",
+      "stability",
+      "thresholds",
+      "uncertainty"
+    ],
+    "n": 12,
+    "where": [
+      {
+        "module": "confidence",
+        "line": 159
+      },
+      {
+        "module": "counterfactual",
+        "line": 271
+      },
+      {
+        "module": "fairness",
+        "line": 170
+      },
+      {
+        "module": "feedback",
+        "line": 225
+      },
+      {
+        "module": "ood",
+        "line": 254
+      },
+      {
+        "module": "release",
+        "line": 175
+      },
+      {
+        "module": "replay",
+        "line": 191
+      },
+      {
+        "module": "safety_evals",
+        "line": 250
+      },
+      {
+        "module": "scorecard",
+        "line": 139
+      },
+      {
+        "module": "stability",
+        "line": 139
+      },
+      {
+        "module": "thresholds",
+        "line": 107
+      },
+      {
+        "module": "uncertainty",
+        "line": 135
+      }
+    ]
+  },
+  {
+    "expr": "X_val.reindex(columns=bundle['columns'], fill_value=0)",
+    "modules": [
+      "adversarial",
+      "calibration",
+      "conformal",
+      "monitor",
+      "policy",
+      "replay"
+    ],
+    "n": 6,
+    "where": [
+      {
+        "module": "adversarial",
+        "line": 114
+      },
+      {
+        "module": "calibration",
+        "line": 144
+      },
+      {
+        "module": "conformal",
+        "line": 137
+      },
+      {
+        "module": "monitor",
+        "line": 99
+      },
+      {
+        "module": "policy",
+        "line": 146
+      },
+      {
+        "module": "replay",
+        "line": 198
+      }
+    ]
+  },
+  {
+    "expr": "test[test[config.TARGET] == 1].reset_index(drop=True)",
+    "modules": [
+      "adversarial",
+      "confidence",
+      "ood",
+      "release",
+      "scorecard",
+      "uncertainty"
+    ],
+    "n": 6,
+    "where": [
+      {
+        "module": "adversarial",
+        "line": 180
+      },
+      {
+        "module": "confidence",
+        "line": 163
+      },
+      {
+        "module": "ood",
+        "line": 262
+      },
+      {
+        "module": "release",
+        "line": 61
+      },
+      {
+        "module": "scorecard",
+        "line": 52
+      },
+      {
+        "module": "uncertainty",
+        "line": 53
+      }
+    ]
+  },
+  {
+    "expr": "datetime.now(UTC).isoformat(timespec='seconds')",
+    "modules": [
+      "api",
+      "benchmark.runner",
+      "lineage",
+      "release",
+      "research_dashboard",
+      "runlog"
+    ],
+    "n": 7,
+    "where": [
+      {
+        "module": "api",
+        "line": 151
+      },
+      {
+        "module": "benchmark.runner",
+        "line": 296
+      },
+      {
+        "module": "benchmark.runner",
+        "line": 352
+      },
+      {
+        "module": "lineage",
+        "line": 80
+      },
+      {
+        "module": "release",
+        "line": 134
+      },
+      {
+        "module": "research_dashboard",
+        "line": 484
+      },
+      {
+        "module": "runlog",
+        "line": 24
+      }
+    ]
+  },
+  {
+    "expr": "bundle['model'].predict_proba(X_te)[:, 1]",
+    "modules": [
+      "calibration",
+      "confidence",
+      "ood",
+      "policy",
+      "uncertainty"
+    ],
+    "n": 5,
+    "where": [
+      {
+        "module": "calibration",
+        "line": 149
+      },
+      {
+        "module": "confidence",
+        "line": 162
+      },
+      {
+        "module": "ood",
+        "line": 273
+      },
+      {
+        "module": "policy",
+        "line": 148
+      },
+      {
+        "module": "uncertainty",
+        "line": 140
+      }
+    ]
+  },
+  {
+    "expr": "v is not None and (not k.startswith('labels'))",
+    "modules": [
+      "model_card",
+      "replay",
+      "report",
+      "threat_model"
+    ],
+    "n": 5,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 201
+      },
+      {
+        "module": "replay",
+        "line": 161
+      },
+      {
+        "module": "replay",
+        "line": 165
+      },
+      {
+        "module": "report",
+        "line": 120
+      },
+      {
+        "module": "threat_model",
+        "line": 157
+      }
+    ]
+  },
+  {
+    "expr": "config.PROCESSED_DIR / f'{name}.parquet'",
+    "modules": [
+      "data",
+      "datasheet",
+      "lineage",
+      "train"
+    ],
+    "n": 4,
+    "where": [
+      {
+        "module": "data",
+        "line": 55
+      },
+      {
+        "module": "datasheet",
+        "line": 41
+      },
+      {
+        "module": "lineage",
+        "line": 51
+      },
+      {
+        "module": "train",
+        "line": 32
+      }
+    ]
+  },
+  {
+    "expr": "[k for k, v in ev.items() if v is not None and (not k.startswith('labels'))]",
+    "modules": [
+      "model_card",
+      "replay",
+      "report"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 201
+      },
+      {
+        "module": "replay",
+        "line": 165
+      },
+      {
+        "module": "report",
+        "line": 120
+      }
+    ]
+  },
+  {
+    "expr": "d['combined']['mean_std'] / max(d['legit']['mean_std'], 1e-09)",
+    "modules": [
+      "model_card",
+      "report",
+      "threat_model"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 157
+      },
+      {
+        "module": "report",
+        "line": 85
+      },
+      {
+        "module": "threat_model",
+        "line": 41
+      }
+    ]
+  },
+  {
+    "expr": "pd.read_parquet(config.PROCESSED_DIR / 'train.parquet')",
+    "modules": [
+      "adversarial",
+      "feedback",
+      "scorecard"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "adversarial",
+        "line": 190
+      },
+      {
+        "module": "feedback",
+        "line": 223
+      },
+      {
+        "module": "scorecard",
+        "line": 138
+      }
+    ]
+  },
+  {
+    "expr": "pd.read_parquet(config.PROCESSED_DIR / 'val.parquet')",
+    "modules": [
+      "adversarial",
+      "feedback",
+      "thresholds"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "adversarial",
+        "line": 191
+      },
+      {
+        "module": "feedback",
+        "line": 224
+      },
+      {
+        "module": "thresholds",
+        "line": 106
+      }
+    ]
+  },
+  {
+    "expr": "X_te.reindex(columns=bundle['columns'], fill_value=0)",
+    "modules": [
+      "calibration",
+      "conformal",
+      "policy"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "calibration",
+        "line": 145
+      },
+      {
+        "module": "conformal",
+        "line": 138
+      },
+      {
+        "module": "policy",
+        "line": 145
+      }
+    ]
+  },
+  {
+    "expr": "X_tr.sample(frac=a.sample, random_state=config.SEED)",
+    "modules": [
+      "ablation",
+      "train",
+      "tune"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "ablation",
+        "line": 111
+      },
+      {
+        "module": "train",
+        "line": 125
+      },
+      {
+        "module": "tune",
+        "line": 98
+      }
+    ]
+  },
+  {
+    "expr": "[r for r in poi['rows'] if r['defence'] == 'none']",
+    "modules": [
+      "model_card",
+      "report",
+      "threat_model"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 124
+      },
+      {
+        "module": "report",
+        "line": 112
+      },
+      {
+        "module": "threat_model",
+        "line": 60
+      }
+    ]
+  },
+  {
+    "expr": "pop.get('monitor alert', pop.get('monitor warn'))",
+    "modules": [
+      "model_card",
+      "report",
+      "threat_model"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 203
+      },
+      {
+        "module": "report",
+        "line": 121
+      },
+      {
+        "module": "threat_model",
+        "line": 158
+      }
+    ]
+  },
+  {
+    "expr": "cf['summary'].get('detected frauds/baseline')",
+    "modules": [
+      "model_card",
+      "report",
+      "threat_model"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 111
+      },
+      {
+        "module": "report",
+        "line": 74
+      },
+      {
+        "module": "threat_model",
+        "line": 31
+      }
+    ]
+  },
+  {
+    "expr": "max(rates['test legit']['flag_rate'], 0.0001)",
+    "modules": [
+      "model_card",
+      "report",
+      "threat_model"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 174
+      },
+      {
+        "module": "report",
+        "line": 91
+      },
+      {
+        "module": "threat_model",
+        "line": 150
+      }
+    ]
+  },
+  {
+    "expr": "X_te.reindex(columns=cols, fill_value=0)",
+    "modules": [
+      "confidence",
+      "privacy",
+      "scorecard"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "confidence",
+        "line": 160
+      },
+      {
+        "module": "privacy",
+        "line": 75
+      },
+      {
+        "module": "scorecard",
+        "line": 48
+      }
+    ]
+  },
+  {
+    "expr": "X_tr.reindex(columns=cols, fill_value=0)",
+    "modules": [
+      "confidence",
+      "privacy",
+      "scorecard"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "confidence",
+        "line": 173
+      },
+      {
+        "module": "privacy",
+        "line": 74
+      },
+      {
+        "module": "scorecard",
+        "line": 48
+      }
+    ]
+  },
+  {
+    "expr": "lin.get('stale_artifacts', lin['stale'])",
+    "modules": [
+      "model_card",
+      "report",
+      "threat_model"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 302
+      },
+      {
+        "module": "report",
+        "line": 170
+      },
+      {
+        "module": "threat_model",
+        "line": 179
+      }
+    ]
+  },
+  {
+    "expr": "[g for g, r in rates.items() if g not in ('test legit', 'test fraud') and r['flag_rate'] >= 5 * max(rates['test legit']['flag_rate'], 0.0001)]",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 173
+      },
+      {
+        "module": "report",
+        "line": 90
+      }
+    ]
+  },
+  {
+    "expr": "np.column_stack([m.predict_proba(X.reindex(columns=ens['columns'], fill_value=0))[:, 1] for m in ens['members']])",
+    "modules": [
+      "api",
+      "replay"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "api",
+        "line": 168
+      },
+      {
+        "module": "replay",
+        "line": 70
+      }
+    ]
+  },
+  {
+    "expr": "p.add_argument('--sample', type=float, default=1.0, help='fraction of train rows (speed)')",
+    "modules": [
+      "ablation",
+      "tune"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "ablation",
+        "line": 104
+      },
+      {
+        "module": "tune",
+        "line": 93
+      }
+    ]
+  },
+  {
+    "expr": "sorted((r for r in abl if r['variant'].startswith('drop')), key=lambda r: r['delta_test'])",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 86
+      },
+      {
+        "module": "report",
+        "line": 52
+      }
+    ]
+  },
+  {
+    "expr": "p.add_argument('--sample', type=int, default=None, help='subsample the training split')",
+    "modules": [
+      "feedback",
+      "poison"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "feedback",
+        "line": 220
+      },
+      {
+        "module": "poison",
+        "line": 170
+      }
+    ]
+  },
+  {
+    "expr": "', '.join((f\"{k.replace('_', ' ')} {v:.0%}\" for k, v in inj['containment'].items()))",
+    "modules": [
+      "model_card",
+      "threat_model"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 281
+      },
+      {
+        "module": "threat_model",
+        "line": 132
+      }
+    ]
+  },
+  {
+    "expr": "pd.read_parquet(config.PROCESSED_DIR / 'train.parquet').reset_index(drop=True)",
+    "modules": [
+      "feedback",
+      "scorecard"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "feedback",
+        "line": 223
+      },
+      {
+        "module": "scorecard",
+        "line": 138
+      }
+    ]
+  },
+  {
+    "expr": "pd.read_parquet(config.PROCESSED_DIR / 'val.parquet').reset_index(drop=True)",
+    "modules": [
+      "feedback",
+      "thresholds"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "feedback",
+        "line": 224
+      },
+      {
+        "module": "thresholds",
+        "line": 106
+      }
+    ]
+  },
+  {
+    "expr": "bundle['model'].predict_proba(X)[:, 1] >= bundle.get('threshold', 0.5)",
+    "modules": [
+      "explain",
+      "stability"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "explain",
+        "line": 125
+      },
+      {
+        "module": "stability",
+        "line": 141
+      }
+    ]
+  },
+  {
+    "expr": "X_val.reindex(columns=bundle['columns'], fill_value=0).astype(float)",
+    "modules": [
+      "monitor",
+      "replay"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "monitor",
+        "line": 99
+      },
+      {
+        "module": "replay",
+        "line": 198
+      }
+    ]
+  },
+  {
+    "expr": "float(average_precision_score(y_te, m.predict_proba(X_te)[:, 1]))",
+    "modules": [
+      "confidence",
+      "privacy"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "confidence",
+        "line": 95
+      },
+      {
+        "module": "privacy",
+        "line": 91
+      }
+    ]
+  },
+  {
+    "expr": "sorted(exp['weighting'], key=lambda r: r['test_cost'])[0]",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 94
+      },
+      {
+        "module": "report",
+        "line": 60
+      }
+    ]
+  },
+  {
+    "expr": "g not in ('test legit', 'test fraud') and g not in caught",
+    "modules": [
+      "model_card",
+      "ood"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 175
+      },
+      {
+        "module": "ood",
+        "line": 209
+      }
+    ]
+  },
+  {
+    "expr": "'; '.join((r.split(' (rule')[0] for r in rel['reasons']))",
+    "modules": [
+      "report",
+      "threat_model"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "report",
+        "line": 160
+      },
+      {
+        "module": "threat_model",
+        "line": 175
+      }
+    ]
+  },
+  {
+    "expr": "Path(cfg.get('results_dir', RESULTS_DIR / cfg['name']))",
+    "modules": [
+      "benchmark.cli",
+      "benchmark.runner"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "benchmark.cli",
+        "line": 19
+      },
+      {
+        "module": "benchmark.runner",
+        "line": 290
+      }
+    ]
+  },
+  {
+    "expr": "audit(test.reset_index(drop=True), pred.astype(int))",
+    "modules": [
+      "release",
+      "scorecard"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "release",
+        "line": 63
+      },
+      {
+        "module": "scorecard",
+        "line": 60
+      }
+    ]
+  },
+  {
+    "expr": "cf and cf['summary'].get('detected frauds/baseline')",
+    "modules": [
+      "report",
+      "threat_model"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "report",
+        "line": 74
+      },
+      {
+        "module": "threat_model",
+        "line": 31
+      }
+    ]
+  },
+  {
+    "expr": "float((y_tr == 0).sum() / max((y_tr == 1).sum(), 1))",
+    "modules": [
+      "train",
+      "tune"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "train",
+        "line": 127
+      },
+      {
+        "module": "tune",
+        "line": 100
+      }
+    ]
+  },
+  {
+    "expr": "config.MODELS_DIR.mkdir(parents=True, exist_ok=True)",
+    "modules": [
+      "train",
+      "tune"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "train",
+        "line": 142
+      },
+      {
+        "module": "tune",
+        "line": 115
+      }
+    ]
+  },
+  {
+    "expr": "tune_threshold(y_val, m.predict_proba(X_val)[:, 1])",
+    "modules": [
+      "feedback",
+      "poison"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "feedback",
+        "line": 107
+      },
+      {
+        "module": "poison",
+        "line": 87
+      }
+    ]
+  },
+  {
+    "expr": "X.reindex(columns=bundle['columns'], fill_value=0)",
+    "modules": [
+      "features",
+      "feedback"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "features",
+        "line": 39
+      },
+      {
+        "module": "feedback",
+        "line": 49
+      }
+    ]
+  },
+  {
+    "expr": "max(priv['models'], key=lambda r: r['auc_fraud'])",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 242
+      },
+      {
+        "module": "report",
+        "line": 151
+      }
+    ]
+  },
+  {
+    "expr": "X_tr.sample(n=a.sample, random_state=config.SEED)",
+    "modules": [
+      "poison",
+      "privacy"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "poison",
+        "line": 177
+      },
+      {
+        "module": "privacy",
+        "line": 173
+      }
+    ]
+  },
+  {
+    "expr": "X_val.reindex(columns=X_tr.columns, fill_value=0)",
+    "modules": [
+      "train",
+      "tune"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "train",
+        "line": 123
+      },
+      {
+        "module": "tune",
+        "line": 96
+      }
+    ]
+  },
+  {
+    "expr": "cf['summary'].get('detected frauds/full stack')",
+    "modules": [
+      "model_card",
+      "threat_model"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 119
+      },
+      {
+        "module": "threat_model",
+        "line": 33
+      }
+    ]
+  },
+  {
+    "expr": "df['nameDest'].astype(str).str.startswith('M')",
+    "modules": [
+      "datasheet",
+      "fairness"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "datasheet",
+        "line": 29
+      },
+      {
+        "module": "fairness",
+        "line": 49
+      }
+    ]
+  },
+  {
+    "expr": "cf['summary'].get('detected frauds/hardened')",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 111
+      },
+      {
+        "module": "report",
+        "line": 75
+      }
+    ]
+  },
+  {
+    "expr": "out.parent.mkdir(parents=True, exist_ok=True)",
+    "modules": [
+      "research_dashboard",
+      "site"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "research_dashboard",
+        "line": 508
+      },
+      {
+        "module": "site",
+        "line": 153
+      }
+    ]
+  },
+  {
+    "expr": "[c for c in REQUIRED if c not in df.columns]",
+    "modules": [
+      "benchmark.schema",
+      "schema"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "benchmark.schema",
+        "line": 41
+      },
+      {
+        "module": "schema",
+        "line": 40
+      }
+    ]
+  },
+  {
+    "expr": "p.add_argument('--top', type=int, default=5)",
+    "modules": [
+      "explain",
+      "narrate"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "explain",
+        "line": 110
+      },
+      {
+        "module": "narrate",
+        "line": 233
+      }
+    ]
+  },
+  {
+    "expr": "p.add_subparsers(dest='cmd', required=True)",
+    "modules": [
+      "benchmark.cli",
+      "tracking"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "benchmark.cli",
+        "line": 26
+      },
+      {
+        "module": "tracking",
+        "line": 261
+      }
+    ]
+  },
+  {
+    "expr": "out_dir.mkdir(parents=True, exist_ok=True)",
+    "modules": [
+      "benchmark.runner",
+      "tracking"
+    ],
+    "n": 3,
+    "where": [
+      {
+        "module": "benchmark.runner",
+        "line": 336
+      },
+      {
+        "module": "benchmark.runner",
+        "line": 353
+      },
+      {
+        "module": "tracking",
+        "line": 191
+      }
+    ]
+  },
+  {
+    "expr": "bundle['model'].predict_proba(X_val)[:, 1]",
+    "modules": [
+      "calibration",
+      "policy"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "calibration",
+        "line": 148
+      },
+      {
+        "module": "policy",
+        "line": 149
+      }
+    ]
+  },
+  {
+    "expr": "', '.join((r['segment'] for r in flagged))",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 226
+      },
+      {
+        "module": "report",
+        "line": 140
+      }
+    ]
+  },
+  {
+    "expr": "axes[0].tick_params(axis='x', rotation=30)",
+    "modules": [
+      "ood",
+      "uncertainty"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "ood",
+        "line": 183
+      },
+      {
+        "module": "uncertainty",
+        "line": 85
+      }
+    ]
+  },
+  {
+    "expr": "fit(model, name, X_tr, y_tr, X_val, y_val)",
+    "modules": [
+      "train",
+      "tune"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "train",
+        "line": 150
+      },
+      {
+        "module": "tune",
+        "line": 65
+      }
+    ]
+  },
+  {
+    "expr": "m.mean() * abs(y[m].mean() - p[m].mean())",
+    "modules": [
+      "benchmark.metrics",
+      "calibration"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "benchmark.metrics",
+        "line": 42
+      },
+      {
+        "module": "calibration",
+        "line": 36
+      }
+    ]
+  },
+  {
+    "expr": "[r for r in fair['summary'] if r['flag']]",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 222
+      },
+      {
+        "module": "report",
+        "line": 139
+      }
+    ]
+  },
+  {
+    "expr": "cf['summary']['detected frauds/baseline']",
+    "modules": [
+      "report",
+      "threat_model"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "report",
+        "line": 75
+      },
+      {
+        "module": "threat_model",
+        "line": 32
+      }
+    ]
+  },
+  {
+    "expr": "SchemaError('; '.join(report['errors']))",
+    "modules": [
+      "benchmark.schema",
+      "schema"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "benchmark.schema",
+        "line": 74
+      },
+      {
+        "module": "schema",
+        "line": 96
+      }
+    ]
+  },
+  {
+    "expr": "stab.get('perturbation: true positives')",
+    "modules": [
+      "model_card",
+      "report"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "model_card",
+        "line": 261
+      },
+      {
+        "module": "report",
+        "line": 163
+      }
+    ]
+  },
+  {
+    "expr": "','.join(map(str, r.get('seeds') or []))",
+    "modules": [
+      "research_dashboard",
+      "tracking"
+    ],
+    "n": 2,
+    "where": [
+      {
+        "module": "research_dashboard",
+        "line": 425
+      },
+      {
+        "module": "tracking",
+        "line": 234
+      }
+    ]
+  }
+]

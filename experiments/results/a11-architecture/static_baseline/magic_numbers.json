@@ -1,0 +1,3193 @@
+{
+  "shared_literals": {
+    "0.5": {
+      "modules": [
+        "adversarial",
+        "api",
+        "benchmark.metrics",
+        "benchmark.runner",
+        "calibration",
+        "confidence",
+        "counterfactual",
+        "dashboard",
+        "drift",
+        "experiments",
+        "explain",
+        "fairness",
+        "feedback",
+        "monitor",
+        "narrate",
+        "ood",
+        "predict",
+        "release",
+        "replay",
+        "schema",
+        "stability",
+        "synth",
+        "train",
+        "tune"
+      ],
+      "n": 35,
+      "where": [
+        {
+          "module": "adversarial",
+          "line": 178,
+          "context": "call:get"
+        },
+        {
+          "module": "api",
+          "line": 178,
+          "context": "call:get"
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 14,
+          "context": null
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 15,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 82,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 103,
+          "context": "call:c"
+        },
+        {
+          "module": "calibration",
+          "line": 53,
+          "context": null
+        },
+        {
+          "module": "calibration",
+          "line": 52,
+          "context": null
+        },
+        {
+          "module": "confidence",
+          "line": 158,
+          "context": "call:get"
+        },
+        {
+          "module": "counterfactual",
+          "line": 270,
+          "context": "call:get"
+        },
+        {
+          "module": "dashboard",
+          "line": 71,
+          "context": "call:get"
+        },
+        {
+          "module": "dashboard",
+          "line": 157,
+          "context": "call:get"
+        },
+        {
+          "module": "drift",
+          "line": 151,
+          "context": "call:get"
+        },
+        {
+          "module": "experiments",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "experiments",
+          "line": 50,
+          "context": null
+        },
+        {
+          "module": "explain",
+          "line": 125,
+          "context": "call:get"
+        },
+        {
+          "module": "fairness",
+          "line": 172,
+          "context": "call:get"
+        },
+        {
+          "module": "feedback",
+          "line": 44,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 39,
+          "context": "call:get"
+        },
+        {
+          "module": "narrate",
+          "line": 88,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 118,
+          "context": "call:lognormal"
+        },
+        {
+          "module": "ood",
+          "line": 275,
+          "context": "call:get"
+        },
+        {
+          "module": "predict",
+          "line": 16,
+          "context": "call:get"
+        },
+        {
+          "module": "predict",
+          "line": 51,
+          "context": "call:get"
+        },
+        {
+          "module": "release",
+          "line": 53,
+          "context": "call:get"
+        },
+        {
+          "module": "replay",
+          "line": 57,
+          "context": "call:get"
+        },
+        {
+          "module": "schema",
+          "line": 85,
+          "context": null
+        },
+        {
+          "module": "stability",
+          "line": 141,
+          "context": "call:get"
+        },
+        {
+          "module": "stability",
+          "line": 70,
+          "context": "call:get"
+        },
+        {
+          "module": "stability",
+          "line": 71,
+          "context": "call:get"
+        },
+        {
+          "module": "stability",
+          "line": 77,
+          "context": "call:mean"
+        },
+        {
+          "module": "synth",
+          "line": 71,
+          "context": "call:uniform"
+        },
+        {
+          "module": "train",
+          "line": 40,
+          "context": "kw:C"
+        },
+        {
+          "module": "tune",
+          "line": 34,
+          "context": null
+        }
+      ]
+    },
+    "5": {
+      "modules": [
+        "benchmark.features",
+        "benchmark.handbook",
+        "benchmark.schema",
+        "drift",
+        "explain",
+        "fairness",
+        "lineage",
+        "model_card",
+        "monitor",
+        "narrate",
+        "ood",
+        "policy",
+        "privacy",
+        "report",
+        "research_dashboard",
+        "safety_evals",
+        "schema",
+        "threat_model",
+        "thresholds",
+        "train",
+        "tune",
+        "uncertainty"
+      ],
+      "n": 47,
+      "where": [
+        {
+          "module": "benchmark.features",
+          "line": 66,
+          "context": "call:astype"
+        },
+        {
+          "module": "benchmark.features",
+          "line": 86,
+          "context": "kw:columns"
+        },
+        {
+          "module": "benchmark.features",
+          "line": 89,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 29,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 33,
+          "context": "call:uniform"
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 86,
+          "context": "call:round"
+        },
+        {
+          "module": "benchmark.schema",
+          "line": 51,
+          "context": "call:append"
+        },
+        {
+          "module": "benchmark.schema",
+          "line": 67,
+          "context": "call:append"
+        },
+        {
+          "module": "benchmark.schema",
+          "line": 122,
+          "context": "call:IncompatibleFeatureSchema"
+        },
+        {
+          "module": "drift",
+          "line": 162,
+          "context": "call:round"
+        },
+        {
+          "module": "drift",
+          "line": 140,
+          "context": "call:head"
+        },
+        {
+          "module": "explain",
+          "line": 63,
+          "context": null
+        },
+        {
+          "module": "explain",
+          "line": 110,
+          "context": "kw:default"
+        },
+        {
+          "module": "explain",
+          "line": 130,
+          "context": null
+        },
+        {
+          "module": "fairness",
+          "line": 30,
+          "context": "call:qcut"
+        },
+        {
+          "module": "fairness",
+          "line": 41,
+          "context": "kw:bins"
+        },
+        {
+          "module": "fairness",
+          "line": 178,
+          "context": "call:head"
+        },
+        {
+          "module": "lineage",
+          "line": 43,
+          "context": "kw:protocol"
+        },
+        {
+          "module": "model_card",
+          "line": 270,
+          "context": "call:next"
+        },
+        {
+          "module": "model_card",
+          "line": 88,
+          "context": null
+        },
+        {
+          "module": "model_card",
+          "line": 174,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 70,
+          "context": null
+        },
+        {
+          "module": "narrate",
+          "line": 197,
+          "context": null
+        },
+        {
+          "module": "narrate",
+          "line": 233,
+          "context": "kw:default"
+        },
+        {
+          "module": "narrate",
+          "line": 245,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 208,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 32,
+          "context": null
+        },
+        {
+          "module": "privacy",
+          "line": 31,
+          "context": null
+        },
+        {
+          "module": "privacy",
+          "line": 53,
+          "context": null
+        },
+        {
+          "module": "privacy",
+          "line": 53,
+          "context": null
+        },
+        {
+          "module": "report",
+          "line": 53,
+          "context": "call:append"
+        },
+        {
+          "module": "report",
+          "line": 91,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 103,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 108,
+          "context": "call:min"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 410,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 476,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "safety_evals",
+          "line": 116,
+          "context": null
+        },
+        {
+          "module": "schema",
+          "line": 72,
+          "context": "call:append"
+        },
+        {
+          "module": "threat_model",
+          "line": 151,
+          "context": null
+        },
+        {
+          "module": "thresholds",
+          "line": 50,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 83,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 45,
+          "context": "kw:min_samples_leaf"
+        },
+        {
+          "module": "tune",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "uncertainty",
+          "line": 32,
+          "context": null
+        },
+        {
+          "module": "uncertainty",
+          "line": 129,
+          "context": "kw:default"
+        }
+      ]
+    },
+    "10": {
+      "modules": [
+        "api",
+        "bench",
+        "benchmark.report",
+        "benchmark.runner",
+        "calibration",
+        "config",
+        "drift",
+        "fairness",
+        "monitor",
+        "policy",
+        "replay",
+        "research_dashboard",
+        "runlog",
+        "safety_evals",
+        "scorecard",
+        "synth",
+        "tracking",
+        "train",
+        "tune"
+      ],
+      "n": 28,
+      "where": [
+        {
+          "module": "api",
+          "line": 231,
+          "context": null
+        },
+        {
+          "module": "api",
+          "line": 222,
+          "context": "kw:ge"
+        },
+        {
+          "module": "bench",
+          "line": 43,
+          "context": null
+        },
+        {
+          "module": "benchmark.report",
+          "line": 51,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 37,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 37,
+          "context": null
+        },
+        {
+          "module": "calibration",
+          "line": 126,
+          "context": "call:head"
+        },
+        {
+          "module": "config",
+          "line": 22,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 27,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 109,
+          "context": "call:head"
+        },
+        {
+          "module": "fairness",
+          "line": 84,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 37,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 32,
+          "context": null
+        },
+        {
+          "module": "replay",
+          "line": 122,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 107,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 124,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 165,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 108,
+          "context": "call:min"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 246,
+          "context": "call:append"
+        },
+        {
+          "module": "runlog",
+          "line": 40,
+          "context": "kw:default"
+        },
+        {
+          "module": "safety_evals",
+          "line": 264,
+          "context": "call:min"
+        },
+        {
+          "module": "scorecard",
+          "line": 106,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 69,
+          "context": "call:lognormal"
+        },
+        {
+          "module": "tracking",
+          "line": 187,
+          "context": null
+        },
+        {
+          "module": "tracking",
+          "line": 57,
+          "context": "kw:timeout"
+        },
+        {
+          "module": "train",
+          "line": 83,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 26,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 41,
+          "context": null
+        }
+      ]
+    },
+    "0.1": {
+      "modules": [
+        "api",
+        "benchmark.runner",
+        "benchmark.splits",
+        "calibration",
+        "conformal",
+        "counterfactual",
+        "drift",
+        "experiments",
+        "feedback",
+        "monitor",
+        "poison",
+        "train",
+        "tune",
+        "uncertainty"
+      ],
+      "n": 23,
+      "where": [
+        {
+          "module": "api",
+          "line": 40,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 62,
+          "context": "call:get"
+        },
+        {
+          "module": "benchmark.splits",
+          "line": 39,
+          "context": null
+        },
+        {
+          "module": "benchmark.splits",
+          "line": 39,
+          "context": null
+        },
+        {
+          "module": "calibration",
+          "line": 52,
+          "context": null
+        },
+        {
+          "module": "conformal",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "counterfactual",
+          "line": 50,
+          "context": null
+        },
+        {
+          "module": "counterfactual",
+          "line": 236,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 90,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 72,
+          "context": null
+        },
+        {
+          "module": "experiments",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "feedback",
+          "line": 180,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "poison",
+          "line": 136,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 80,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 51,
+          "context": "kw:learning_rate"
+        },
+        {
+          "module": "train",
+          "line": 56,
+          "context": "kw:validation_fraction"
+        },
+        {
+          "module": "train",
+          "line": 64,
+          "context": "kw:learning_rate"
+        },
+        {
+          "module": "tune",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 27,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 38,
+          "context": null
+        },
+        {
+          "module": "uncertainty",
+          "line": 60,
+          "context": "call:mean"
+        }
+      ]
+    },
+    "0.05": {
+      "modules": [
+        "adversarial",
+        "api",
+        "conformal",
+        "experiments",
+        "feedback",
+        "monitor",
+        "narrate",
+        "ood",
+        "replay",
+        "schema",
+        "stability",
+        "tune"
+      ],
+      "n": 13,
+      "where": [
+        {
+          "module": "adversarial",
+          "line": 30,
+          "context": "call:uniform"
+        },
+        {
+          "module": "api",
+          "line": 40,
+          "context": null
+        },
+        {
+          "module": "conformal",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "experiments",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "feedback",
+          "line": 193,
+          "context": null
+        },
+        {
+          "module": "feedback",
+          "line": 189,
+          "context": "call:append"
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "narrate",
+          "line": 88,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 43,
+          "context": null
+        },
+        {
+          "module": "replay",
+          "line": 114,
+          "context": "call:max"
+        },
+        {
+          "module": "schema",
+          "line": 78,
+          "context": null
+        },
+        {
+          "module": "stability",
+          "line": 117,
+          "context": "call:append"
+        },
+        {
+          "module": "tune",
+          "line": 24,
+          "context": null
+        }
+      ]
+    },
+    "0.01": {
+      "modules": [
+        "benchmark.features",
+        "benchmark.report",
+        "conformal",
+        "monitor",
+        "narrate",
+        "ood",
+        "poison",
+        "release",
+        "schema",
+        "stability",
+        "synth",
+        "uncertainty"
+      ],
+      "n": 13,
+      "where": [
+        {
+          "module": "benchmark.features",
+          "line": 131,
+          "context": null
+        },
+        {
+          "module": "benchmark.report",
+          "line": 370,
+          "context": null
+        },
+        {
+          "module": "benchmark.report",
+          "line": 370,
+          "context": null
+        },
+        {
+          "module": "conformal",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "narrate",
+          "line": 88,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 42,
+          "context": null
+        },
+        {
+          "module": "poison",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "release",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "schema",
+          "line": 83,
+          "context": "call:mean"
+        },
+        {
+          "module": "stability",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 15,
+          "context": null
+        },
+        {
+          "module": "uncertainty",
+          "line": 64,
+          "context": null
+        }
+      ]
+    },
+    "0.9": {
+      "modules": [
+        "benchmark.metrics",
+        "calibration",
+        "monitor",
+        "narrate",
+        "poison",
+        "policy",
+        "safety_evals",
+        "synth",
+        "train",
+        "tune"
+      ],
+      "n": 12,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 14,
+          "context": null
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 15,
+          "context": null
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 16,
+          "context": null
+        },
+        {
+          "module": "calibration",
+          "line": 53,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "narrate",
+          "line": 88,
+          "context": null
+        },
+        {
+          "module": "poison",
+          "line": 35,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "safety_evals",
+          "line": 197,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 52,
+          "context": "call:_pooled_ids"
+        },
+        {
+          "module": "train",
+          "line": 81,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 39,
+          "context": null
+        }
+      ]
+    },
+    "24": {
+      "modules": [
+        "counterfactual",
+        "dashboard",
+        "datasheet",
+        "drift",
+        "fairness",
+        "features",
+        "narrate",
+        "replay",
+        "research_dashboard",
+        "sequence"
+      ],
+      "n": 19,
+      "where": [
+        {
+          "module": "counterfactual",
+          "line": 109,
+          "context": null
+        },
+        {
+          "module": "counterfactual",
+          "line": 266,
+          "context": "kw:default"
+        },
+        {
+          "module": "counterfactual",
+          "line": 86,
+          "context": null
+        },
+        {
+          "module": "counterfactual",
+          "line": 61,
+          "context": null
+        },
+        {
+          "module": "counterfactual",
+          "line": 61,
+          "context": "call:maximum"
+        },
+        {
+          "module": "dashboard",
+          "line": 157,
+          "context": "kw:grid"
+        },
+        {
+          "module": "datasheet",
+          "line": 25,
+          "context": "call:int"
+        },
+        {
+          "module": "datasheet",
+          "line": 25,
+          "context": "call:int"
+        },
+        {
+          "module": "drift",
+          "line": 57,
+          "context": "call:DataFrame"
+        },
+        {
+          "module": "fairness",
+          "line": 40,
+          "context": null
+        },
+        {
+          "module": "features",
+          "line": 19,
+          "context": null
+        },
+        {
+          "module": "features",
+          "line": 20,
+          "context": null
+        },
+        {
+          "module": "narrate",
+          "line": 65,
+          "context": null
+        },
+        {
+          "module": "replay",
+          "line": 81,
+          "context": "kw:day"
+        },
+        {
+          "module": "replay",
+          "line": 192,
+          "context": "call:unique"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 124,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 165,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 203,
+          "context": null
+        },
+        {
+          "module": "sequence",
+          "line": 19,
+          "context": null
+        }
+      ]
+    },
+    "20": {
+      "modules": [
+        "bench",
+        "benchmark.loaders",
+        "benchmark.runner",
+        "calibration",
+        "policy",
+        "privacy",
+        "research_dashboard",
+        "tracking",
+        "tune"
+      ],
+      "n": 10,
+      "where": [
+        {
+          "module": "bench",
+          "line": 56,
+          "context": "call:time_calls"
+        },
+        {
+          "module": "benchmark.loaders",
+          "line": 35,
+          "context": "call:read"
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 63,
+          "context": "call:get"
+        },
+        {
+          "module": "calibration",
+          "line": 80,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 32,
+          "context": null
+        },
+        {
+          "module": "privacy",
+          "line": 31,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 203,
+          "context": null
+        },
+        {
+          "module": "tracking",
+          "line": 100,
+          "context": "call:read"
+        },
+        {
+          "module": "tune",
+          "line": 26,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 33,
+          "context": null
+        }
+      ]
+    },
+    "8": {
+      "modules": [
+        "calibration",
+        "dashboard",
+        "experiments",
+        "explain",
+        "fairness",
+        "research_dashboard",
+        "tracking",
+        "train",
+        "tune"
+      ],
+      "n": 16,
+      "where": [
+        {
+          "module": "calibration",
+          "line": 53,
+          "context": null
+        },
+        {
+          "module": "dashboard",
+          "line": 119,
+          "context": "kw:top"
+        },
+        {
+          "module": "experiments",
+          "line": 84,
+          "context": "kw:labelsize"
+        },
+        {
+          "module": "explain",
+          "line": 99,
+          "context": "call:set_size_inches"
+        },
+        {
+          "module": "explain",
+          "line": 120,
+          "context": "call:head"
+        },
+        {
+          "module": "fairness",
+          "line": 116,
+          "context": "kw:labelsize"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 410,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 431,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 476,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 147,
+          "context": "call:append"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 185,
+          "context": "call:append"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 426,
+          "context": "call:append"
+        },
+        {
+          "module": "tracking",
+          "line": 233,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 79,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 32,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 37,
+          "context": null
+        }
+      ]
+    },
+    "1e-09": {
+      "modules": [
+        "explain",
+        "model_card",
+        "monitor",
+        "ood",
+        "replay",
+        "report",
+        "threat_model",
+        "thresholds",
+        "uncertainty"
+      ],
+      "n": 10,
+      "where": [
+        {
+          "module": "explain",
+          "line": 33,
+          "context": "call:clip"
+        },
+        {
+          "module": "explain",
+          "line": 33,
+          "context": "call:clip"
+        },
+        {
+          "module": "model_card",
+          "line": 157,
+          "context": "call:max"
+        },
+        {
+          "module": "monitor",
+          "line": 62,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 233,
+          "context": "call:max"
+        },
+        {
+          "module": "replay",
+          "line": 114,
+          "context": "call:max"
+        },
+        {
+          "module": "report",
+          "line": 85,
+          "context": "call:max"
+        },
+        {
+          "module": "threat_model",
+          "line": 41,
+          "context": "call:max"
+        },
+        {
+          "module": "thresholds",
+          "line": 45,
+          "context": "call:max"
+        },
+        {
+          "module": "uncertainty",
+          "line": 108,
+          "context": "call:max"
+        }
+      ]
+    },
+    "200": {
+      "modules": [
+        "bench",
+        "benchmark.metrics",
+        "benchmark.runner",
+        "fairness",
+        "ood",
+        "release",
+        "stability",
+        "tune"
+      ],
+      "n": 14,
+      "where": [
+        {
+          "module": "bench",
+          "line": 39,
+          "context": null
+        },
+        {
+          "module": "bench",
+          "line": 63,
+          "context": null
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 86,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 63,
+          "context": "call:get"
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 302,
+          "context": "call:get"
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 191,
+          "context": "call:get"
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 193,
+          "context": "call:get"
+        },
+        {
+          "module": "fairness",
+          "line": 26,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 48,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 83,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 247,
+          "context": "kw:default"
+        },
+        {
+          "module": "release",
+          "line": 73,
+          "context": null
+        },
+        {
+          "module": "stability",
+          "line": 134,
+          "context": "kw:default"
+        },
+        {
+          "module": "tune",
+          "line": 31,
+          "context": null
+        }
+      ]
+    },
+    "0.7": {
+      "modules": [
+        "calibration",
+        "config",
+        "drift",
+        "monitor",
+        "policy",
+        "synth",
+        "train",
+        "tune"
+      ],
+      "n": 8,
+      "where": [
+        {
+          "module": "calibration",
+          "line": 53,
+          "context": null
+        },
+        {
+          "module": "config",
+          "line": 19,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 40,
+          "context": "call:quantile"
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 84,
+          "context": "call:_pooled_ids"
+        },
+        {
+          "module": "train",
+          "line": 81,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 39,
+          "context": null
+        }
+      ]
+    },
+    "0.005": {
+      "modules": [
+        "calibration",
+        "confidence",
+        "conformal",
+        "poison",
+        "policy",
+        "privacy",
+        "release",
+        "uncertainty"
+      ],
+      "n": 9,
+      "where": [
+        {
+          "module": "calibration",
+          "line": 138,
+          "context": "kw:default"
+        },
+        {
+          "module": "confidence",
+          "line": 136,
+          "context": null
+        },
+        {
+          "module": "conformal",
+          "line": 133,
+          "context": "kw:default"
+        },
+        {
+          "module": "poison",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 34,
+          "context": null
+        },
+        {
+          "module": "privacy",
+          "line": 140,
+          "context": null
+        },
+        {
+          "module": "privacy",
+          "line": 148,
+          "context": null
+        },
+        {
+          "module": "release",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "uncertainty",
+          "line": 64,
+          "context": null
+        }
+      ]
+    },
+    "1000": {
+      "modules": [
+        "adversarial",
+        "api",
+        "bench",
+        "benchmark.metrics",
+        "safety_evals",
+        "train",
+        "tune"
+      ],
+      "n": 12,
+      "where": [
+        {
+          "module": "adversarial",
+          "line": 46,
+          "context": "call:uniform"
+        },
+        {
+          "module": "api",
+          "line": 216,
+          "context": null
+        },
+        {
+          "module": "api",
+          "line": 222,
+          "context": "call:Query"
+        },
+        {
+          "module": "bench",
+          "line": 38,
+          "context": "call:append"
+        },
+        {
+          "module": "bench",
+          "line": 64,
+          "context": "call:append"
+        },
+        {
+          "module": "bench",
+          "line": 64,
+          "context": "call:append"
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 70,
+          "context": null
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 71,
+          "context": null
+        },
+        {
+          "module": "safety_evals",
+          "line": 65,
+          "context": "call:uniform"
+        },
+        {
+          "module": "train",
+          "line": 52,
+          "context": "kw:max_iter"
+        },
+        {
+          "module": "train",
+          "line": 63,
+          "context": "kw:n_estimators"
+        },
+        {
+          "module": "tune",
+          "line": 28,
+          "context": null
+        }
+      ]
+    },
+    "6": {
+      "modules": [
+        "adversarial",
+        "benchmark.features",
+        "evaluate",
+        "explain",
+        "research_dashboard",
+        "train",
+        "tune"
+      ],
+      "n": 12,
+      "where": [
+        {
+          "module": "adversarial",
+          "line": 56,
+          "context": "call:integers"
+        },
+        {
+          "module": "benchmark.features",
+          "line": 65,
+          "context": null
+        },
+        {
+          "module": "benchmark.features",
+          "line": 67,
+          "context": "call:astype"
+        },
+        {
+          "module": "evaluate",
+          "line": 54,
+          "context": "call:round"
+        },
+        {
+          "module": "explain",
+          "line": 99,
+          "context": "call:set_size_inches"
+        },
+        {
+          "module": "explain",
+          "line": 72,
+          "context": "call:round"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 410,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 476,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 222,
+          "context": "call:append"
+        },
+        {
+          "module": "train",
+          "line": 79,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 65,
+          "context": "kw:max_depth"
+        },
+        {
+          "module": "tune",
+          "line": 37,
+          "context": null
+        }
+      ]
+    },
+    "0.02": {
+      "modules": [
+        "benchmark.report",
+        "calibration",
+        "conformal",
+        "feedback",
+        "poison",
+        "release",
+        "uncertainty"
+      ],
+      "n": 9,
+      "where": [
+        {
+          "module": "benchmark.report",
+          "line": 128,
+          "context": null
+        },
+        {
+          "module": "calibration",
+          "line": 52,
+          "context": null
+        },
+        {
+          "module": "conformal",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "feedback",
+          "line": 43,
+          "context": null
+        },
+        {
+          "module": "feedback",
+          "line": 185,
+          "context": "call:append"
+        },
+        {
+          "module": "poison",
+          "line": 137,
+          "context": null
+        },
+        {
+          "module": "release",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "release",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "uncertainty",
+          "line": 64,
+          "context": null
+        }
+      ]
+    },
+    "0.6": {
+      "modules": [
+        "adversarial",
+        "benchmark.splits",
+        "policy",
+        "stability",
+        "train",
+        "tune"
+      ],
+      "n": 7,
+      "where": [
+        {
+          "module": "adversarial",
+          "line": 158,
+          "context": null
+        },
+        {
+          "module": "benchmark.splits",
+          "line": 39,
+          "context": null
+        },
+        {
+          "module": "benchmark.splits",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "stability",
+          "line": 109,
+          "context": "call:append"
+        },
+        {
+          "module": "train",
+          "line": 82,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 40,
+          "context": null
+        }
+      ]
+    },
+    "0.2": {
+      "modules": [
+        "benchmark.splits",
+        "conformal",
+        "replay",
+        "synth",
+        "train",
+        "tune"
+      ],
+      "n": 9,
+      "where": [
+        {
+          "module": "benchmark.splits",
+          "line": 39,
+          "context": null
+        },
+        {
+          "module": "benchmark.splits",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "benchmark.splits",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "conformal",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "replay",
+          "line": 122,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 74,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 80,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 38,
+          "context": null
+        }
+      ]
+    },
+    "0.001": {
+      "modules": [
+        "monitor",
+        "narrate",
+        "poison",
+        "research_dashboard",
+        "safety_evals",
+        "uncertainty"
+      ],
+      "n": 6,
+      "where": [
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "narrate",
+          "line": 172,
+          "context": "kw:rel_tol"
+        },
+        {
+          "module": "poison",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 90,
+          "context": null
+        },
+        {
+          "module": "safety_evals",
+          "line": 70,
+          "context": "kw:rel_tol"
+        },
+        {
+          "module": "uncertainty",
+          "line": 64,
+          "context": null
+        }
+      ]
+    },
+    "50": {
+      "modules": [
+        "bench",
+        "benchmark.runner",
+        "policy",
+        "train",
+        "tune"
+      ],
+      "n": 8,
+      "where": [
+        {
+          "module": "bench",
+          "line": 43,
+          "context": null
+        },
+        {
+          "module": "bench",
+          "line": 91,
+          "context": "kw:default"
+        },
+        {
+          "module": "bench",
+          "line": 57,
+          "context": "call:percentile"
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 255,
+          "context": "call:max"
+        },
+        {
+          "module": "policy",
+          "line": 32,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 57,
+          "context": "kw:n_iter_no_change"
+        },
+        {
+          "module": "train",
+          "line": 70,
+          "context": "kw:early_stopping_rounds"
+        },
+        {
+          "module": "tune",
+          "line": 26,
+          "context": null
+        }
+      ]
+    },
+    "15": {
+      "modules": [
+        "benchmark.metrics",
+        "calibration",
+        "evaluate",
+        "explain",
+        "tune"
+      ],
+      "n": 7,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 31,
+          "context": null
+        },
+        {
+          "module": "calibration",
+          "line": 29,
+          "context": null
+        },
+        {
+          "module": "calibration",
+          "line": 80,
+          "context": null
+        },
+        {
+          "module": "evaluate",
+          "line": 107,
+          "context": null
+        },
+        {
+          "module": "explain",
+          "line": 91,
+          "context": "call:head"
+        },
+        {
+          "module": "explain",
+          "line": 97,
+          "context": "kw:max_display"
+        },
+        {
+          "module": "tune",
+          "line": 25,
+          "context": null
+        }
+      ]
+    },
+    "16": {
+      "modules": [
+        "benchmark.schema",
+        "benchmark.splits",
+        "lineage",
+        "research_dashboard",
+        "tune"
+      ],
+      "n": 10,
+      "where": [
+        {
+          "module": "benchmark.schema",
+          "line": 83,
+          "context": null
+        },
+        {
+          "module": "benchmark.splits",
+          "line": 106,
+          "context": null
+        },
+        {
+          "module": "lineage",
+          "line": 45,
+          "context": null
+        },
+        {
+          "module": "lineage",
+          "line": 56,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 124,
+          "context": "call:max"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 165,
+          "context": "call:max"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 138,
+          "context": "call:append"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 179,
+          "context": "call:append"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 224,
+          "context": "call:append"
+        },
+        {
+          "module": "tune",
+          "line": 32,
+          "context": null
+        }
+      ]
+    },
+    "0.25": {
+      "modules": [
+        "calibration",
+        "drift",
+        "experiments",
+        "monitor",
+        "synth"
+      ],
+      "n": 5,
+      "where": [
+        {
+          "module": "calibration",
+          "line": 52,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 72,
+          "context": null
+        },
+        {
+          "module": "experiments",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 47,
+          "context": null
+        }
+      ]
+    },
+    "0.0001": {
+      "modules": [
+        "model_card",
+        "monitor",
+        "ood",
+        "report",
+        "threat_model"
+      ],
+      "n": 5,
+      "where": [
+        {
+          "module": "model_card",
+          "line": 174,
+          "context": "call:max"
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 208,
+          "context": "call:max"
+        },
+        {
+          "module": "report",
+          "line": 91,
+          "context": "call:max"
+        },
+        {
+          "module": "threat_model",
+          "line": 150,
+          "context": "call:max"
+        }
+      ]
+    },
+    "86400.0": {
+      "modules": [
+        "benchmark.features",
+        "benchmark.handbook",
+        "benchmark.loaders",
+        "benchmark.runner"
+      ],
+      "n": 5,
+      "where": [
+        {
+          "module": "benchmark.features",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 26,
+          "context": null
+        },
+        {
+          "module": "benchmark.loaders",
+          "line": 21,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 36,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 36,
+          "context": null
+        }
+      ]
+    },
+    "30": {
+      "modules": [
+        "benchmark.features",
+        "benchmark.loaders",
+        "benchmark.runner",
+        "research_dashboard"
+      ],
+      "n": 7,
+      "where": [
+        {
+          "module": "benchmark.features",
+          "line": 69,
+          "context": null
+        },
+        {
+          "module": "benchmark.loaders",
+          "line": 21,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 37,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 37,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 36,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 137,
+          "context": "call:append"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 178,
+          "context": "call:append"
+        }
+      ]
+    },
+    "5000": {
+      "modules": [
+        "benchmark.handbook",
+        "explain",
+        "privacy",
+        "safety_evals"
+      ],
+      "n": 5,
+      "where": [
+        {
+          "module": "benchmark.handbook",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 29,
+          "context": null
+        },
+        {
+          "module": "explain",
+          "line": 81,
+          "context": null
+        },
+        {
+          "module": "privacy",
+          "line": 45,
+          "context": null
+        },
+        {
+          "module": "safety_evals",
+          "line": 260,
+          "context": "call:min"
+        }
+      ]
+    },
+    "20000": {
+      "modules": [
+        "benchmark.handbook",
+        "ood",
+        "synth",
+        "uncertainty"
+      ],
+      "n": 4,
+      "where": [
+        {
+          "module": "benchmark.handbook",
+          "line": 53,
+          "context": "call:normal"
+        },
+        {
+          "module": "ood",
+          "line": 261,
+          "context": "call:min"
+        },
+        {
+          "module": "synth",
+          "line": 53,
+          "context": "call:_pooled_ids"
+        },
+        {
+          "module": "uncertainty",
+          "line": 54,
+          "context": "call:min"
+        }
+      ]
+    },
+    "14": {
+      "modules": [
+        "benchmark.handbook",
+        "replay",
+        "research_dashboard",
+        "train"
+      ],
+      "n": 4,
+      "where": [
+        {
+          "module": "benchmark.handbook",
+          "line": 83,
+          "context": "call:flatnonzero"
+        },
+        {
+          "module": "replay",
+          "line": 187,
+          "context": "kw:default"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 249,
+          "context": "call:max"
+        },
+        {
+          "module": "train",
+          "line": 44,
+          "context": "kw:max_depth"
+        }
+      ]
+    },
+    "0.8": {
+      "modules": [
+        "benchmark.metrics",
+        "policy",
+        "train",
+        "tune"
+      ],
+      "n": 7,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 14,
+          "context": null
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 15,
+          "context": null
+        },
+        {
+          "module": "policy",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 82,
+          "context": null
+        },
+        {
+          "module": "train",
+          "line": 66,
+          "context": "kw:subsample"
+        },
+        {
+          "module": "train",
+          "line": 67,
+          "context": "kw:colsample_bytree"
+        },
+        {
+          "module": "tune",
+          "line": 40,
+          "context": null
+        }
+      ]
+    },
+    "0.95": {
+      "modules": [
+        "benchmark.metrics",
+        "benchmark.runner",
+        "policy",
+        "synth"
+      ],
+      "n": 4,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 16,
+          "context": null
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 104,
+          "context": "call:selective"
+        },
+        {
+          "module": "policy",
+          "line": 33,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 71,
+          "context": "call:uniform"
+        }
+      ]
+    },
+    "2.5": {
+      "modules": [
+        "benchmark.metrics",
+        "benchmark.runner",
+        "confidence",
+        "research_dashboard"
+      ],
+      "n": 4,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 95,
+          "context": "call:percentile"
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 110,
+          "context": "call:percentile"
+        },
+        {
+          "module": "confidence",
+          "line": 69,
+          "context": "call:nanpercentile"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 108,
+          "context": "call:min"
+        }
+      ]
+    },
+    "12": {
+      "modules": [
+        "benchmark.schema",
+        "drift",
+        "research_dashboard",
+        "tune"
+      ],
+      "n": 9,
+      "where": [
+        {
+          "module": "benchmark.schema",
+          "line": 99,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 71,
+          "context": "call:head"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 203,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 269,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 112,
+          "context": "call:round"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 274,
+          "context": "call:_esc"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 490,
+          "context": "call:_esc"
+        },
+        {
+          "module": "tune",
+          "line": 32,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 92,
+          "context": "kw:default"
+        }
+      ]
+    },
+    "1e-06": {
+      "modules": [
+        "counterfactual",
+        "drift",
+        "monitor",
+        "safety_evals"
+      ],
+      "n": 6,
+      "where": [
+        {
+          "module": "counterfactual",
+          "line": 142,
+          "context": null
+        },
+        {
+          "module": "drift",
+          "line": 35,
+          "context": "call:clip"
+        },
+        {
+          "module": "drift",
+          "line": 35,
+          "context": "call:clip"
+        },
+        {
+          "module": "monitor",
+          "line": 33,
+          "context": "call:clip"
+        },
+        {
+          "module": "monitor",
+          "line": 33,
+          "context": "call:clip"
+        },
+        {
+          "module": "safety_evals",
+          "line": 137,
+          "context": "kw:lower"
+        }
+      ]
+    },
+    "10000": {
+      "modules": [
+        "adversarial",
+        "benchmark.handbook",
+        "ood"
+      ],
+      "n": 4,
+      "where": [
+        {
+          "module": "adversarial",
+          "line": 46,
+          "context": "call:uniform"
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 25,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 29,
+          "context": null
+        },
+        {
+          "module": "ood",
+          "line": 112,
+          "context": null
+        }
+      ]
+    },
+    "500": {
+      "modules": [
+        "bench",
+        "benchmark.handbook",
+        "synth"
+      ],
+      "n": 5,
+      "where": [
+        {
+          "module": "bench",
+          "line": 43,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 40,
+          "context": "call:range"
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "benchmark.handbook",
+          "line": 41,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 52,
+          "context": "call:_pooled_ids"
+        }
+      ]
+    },
+    "1e-12": {
+      "modules": [
+        "benchmark.metrics",
+        "evaluate",
+        "research_dashboard"
+      ],
+      "n": 3,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 70,
+          "context": "call:max"
+        },
+        {
+          "module": "evaluate",
+          "line": 37,
+          "context": "call:maximum"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 111,
+          "context": null
+        }
+      ]
+    },
+    "97.5": {
+      "modules": [
+        "benchmark.metrics",
+        "benchmark.runner",
+        "confidence"
+      ],
+      "n": 3,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 95,
+          "context": "call:percentile"
+        },
+        {
+          "module": "benchmark.runner",
+          "line": 110,
+          "context": "call:percentile"
+        },
+        {
+          "module": "confidence",
+          "line": 69,
+          "context": "call:nanpercentile"
+        }
+      ]
+    },
+    "31": {
+      "modules": [
+        "benchmark.runner",
+        "feedback",
+        "tune"
+      ],
+      "n": 3,
+      "where": [
+        {
+          "module": "benchmark.runner",
+          "line": 62,
+          "context": "call:get"
+        },
+        {
+          "module": "feedback",
+          "line": 55,
+          "context": "call:integers"
+        },
+        {
+          "module": "tune",
+          "line": 25,
+          "context": null
+        }
+      ]
+    },
+    "300": {
+      "modules": [
+        "confidence",
+        "counterfactual",
+        "tune"
+      ],
+      "n": 3,
+      "where": [
+        {
+          "module": "confidence",
+          "line": 35,
+          "context": null
+        },
+        {
+          "module": "counterfactual",
+          "line": 264,
+          "context": "kw:default"
+        },
+        {
+          "module": "tune",
+          "line": 28,
+          "context": null
+        }
+      ]
+    },
+    "1.5": {
+      "modules": [
+        "fairness",
+        "replay",
+        "synth"
+      ],
+      "n": 4,
+      "where": [
+        {
+          "module": "fairness",
+          "line": 103,
+          "context": "call:where"
+        },
+        {
+          "module": "fairness",
+          "line": 104,
+          "context": "call:where"
+        },
+        {
+          "module": "replay",
+          "line": 39,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 19,
+          "context": "call:lognormal"
+        }
+      ]
+    },
+    "0.3": {
+      "modules": [
+        "feedback",
+        "monitor",
+        "synth"
+      ],
+      "n": 5,
+      "where": [
+        {
+          "module": "feedback",
+          "line": 42,
+          "context": null
+        },
+        {
+          "module": "monitor",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 70,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 53,
+          "context": "call:_pooled_ids"
+        },
+        {
+          "module": "synth",
+          "line": 19,
+          "context": "call:where"
+        }
+      ]
+    },
+    "40": {
+      "modules": [
+        "research_dashboard",
+        "safety_evals",
+        "scorecard"
+      ],
+      "n": 6,
+      "where": [
+        {
+          "module": "research_dashboard",
+          "line": 203,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 453,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 452,
+          "context": "call:interval_chart"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 454,
+          "context": "call:append"
+        },
+        {
+          "module": "safety_evals",
+          "line": 247,
+          "context": "kw:default"
+        },
+        {
+          "module": "scorecard",
+          "line": 134,
+          "context": "kw:default"
+        }
+      ]
+    },
+    "3600.0": {
+      "modules": [
+        "benchmark.features",
+        "benchmark.loaders"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "benchmark.features",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "benchmark.loaders",
+          "line": 99,
+          "context": "call:DataFrame"
+        }
+      ]
+    },
+    "7": {
+      "modules": [
+        "benchmark.features",
+        "research_dashboard"
+      ],
+      "n": 8,
+      "where": [
+        {
+          "module": "benchmark.features",
+          "line": 62,
+          "context": null
+        },
+        {
+          "module": "benchmark.features",
+          "line": 65,
+          "context": null
+        },
+        {
+          "module": "benchmark.features",
+          "line": 69,
+          "context": null
+        },
+        {
+          "module": "benchmark.features",
+          "line": 124,
+          "context": "call:entity_window"
+        },
+        {
+          "module": "benchmark.features",
+          "line": 125,
+          "context": "call:entity_window"
+        },
+        {
+          "module": "benchmark.features",
+          "line": 122,
+          "context": "call:entity_window"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 410,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 431,
+          "context": "kw:numeric"
+        }
+      ]
+    },
+    "300000": {
+      "modules": [
+        "benchmark.loaders",
+        "synth"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "benchmark.loaders",
+          "line": 106,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 98,
+          "context": "kw:default"
+        }
+      ]
+    },
+    "0.0013": {
+      "modules": [
+        "benchmark.loaders",
+        "synth"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "benchmark.loaders",
+          "line": 106,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 99,
+          "context": "kw:default"
+        }
+      ]
+    },
+    "42": {
+      "modules": [
+        "benchmark.loaders",
+        "config"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "benchmark.loaders",
+          "line": 106,
+          "context": null
+        },
+        {
+          "module": "config",
+          "line": 18,
+          "context": null
+        }
+      ]
+    },
+    "600": {
+      "modules": [
+        "benchmark.loaders",
+        "tune"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "benchmark.loaders",
+          "line": 59,
+          "context": "kw:timeout"
+        },
+        {
+          "module": "tune",
+          "line": 28,
+          "context": null
+        }
+      ]
+    },
+    "1e-07": {
+      "modules": [
+        "benchmark.metrics",
+        "privacy"
+      ],
+      "n": 6,
+      "where": [
+        {
+          "module": "benchmark.metrics",
+          "line": 73,
+          "context": "call:clip"
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 74,
+          "context": "call:clip"
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 73,
+          "context": "call:clip"
+        },
+        {
+          "module": "benchmark.metrics",
+          "line": 74,
+          "context": "call:clip"
+        },
+        {
+          "module": "privacy",
+          "line": 35,
+          "context": "call:clip"
+        },
+        {
+          "module": "privacy",
+          "line": 35,
+          "context": "call:clip"
+        }
+      ]
+    },
+    "50000.0": {
+      "modules": [
+        "dashboard",
+        "evaluate"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "dashboard",
+          "line": 26,
+          "context": "kw:oldbalanceDest"
+        },
+        {
+          "module": "evaluate",
+          "line": 59,
+          "context": null
+        }
+      ]
+    },
+    "0.011": {
+      "modules": [
+        "narrate",
+        "safety_evals"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "narrate",
+          "line": 172,
+          "context": "kw:abs_tol"
+        },
+        {
+          "module": "safety_evals",
+          "line": 70,
+          "context": "kw:abs_tol"
+        }
+      ]
+    },
+    "1.03": {
+      "modules": [
+        "poison",
+        "safety_evals"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "poison",
+          "line": 49,
+          "context": "call:uniform"
+        },
+        {
+          "module": "safety_evals",
+          "line": 93,
+          "context": "kw:summary"
+        }
+      ]
+    },
+    "0.08": {
+      "modules": [
+        "research_dashboard",
+        "synth"
+      ],
+      "n": 4,
+      "where": [
+        {
+          "module": "research_dashboard",
+          "line": 209,
+          "context": null
+        },
+        {
+          "module": "research_dashboard",
+          "line": 209,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 15,
+          "context": null
+        },
+        {
+          "module": "synth",
+          "line": 49,
+          "context": null
+        }
+      ]
+    },
+    "9": {
+      "modules": [
+        "research_dashboard",
+        "synth"
+      ],
+      "n": 3,
+      "where": [
+        {
+          "module": "research_dashboard",
+          "line": 431,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "research_dashboard",
+          "line": 476,
+          "context": "kw:numeric"
+        },
+        {
+          "module": "synth",
+          "line": 19,
+          "context": "call:lognormal"
+        }
+      ]
+    },
+    "0.03": {
+      "modules": [
+        "train",
+        "tune"
+      ],
+      "n": 3,
+      "where": [
+        {
+          "module": "train",
+          "line": 80,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 24,
+          "context": null
+        },
+        {
+          "module": "tune",
+          "line": 38,
+          "context": null
+        }
+      ]
+    },
+    "63": {
+      "modules": [
+        "train",
+        "tune"
+      ],
+      "n": 2,
+      "where": [
+        {
+          "module": "train",
+          "line": 53,
+          "context": "kw:max_leaf_nodes"
+        },
+        {
+          "module": "tune",
+          "line": 25,
+          "context": null
+        }
+      ]
+    }
+  },
+  "literals_equal_to_config_constants": {
+    "SEED": [
+      {
+        "module": "benchmark.loaders",
+        "line": 106
+      }
+    ],
+    "TRAIN_FRAC": [
+      {
+        "module": "calibration",
+        "line": 53
+      },
+      {
+        "module": "calibration",
+        "line": 99
+      },
+      {
+        "module": "confidence",
+        "line": 102
+      },
+      {
+        "module": "confidence",
+        "line": 103
+      },
+      {
+        "module": "drift",
+        "line": 40
+      },
+      {
+        "module": "monitor",
+        "line": 24
+      },
+      {
+        "module": "policy",
+        "line": 33
+      },
+      {
+        "module": "synth",
+        "line": 84
+      },
+      {
+        "module": "train",
+        "line": 81
+      },
+      {
+        "module": "tune",
+        "line": 39
+      }
+    ]
+  }
+}

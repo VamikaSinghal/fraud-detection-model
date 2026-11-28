@@ -1,0 +1,113 @@
+{
+  "weighting": [
+    {
+      "weighting": "none",
+      "threshold": "0.5",
+      "thr_value": 0.5,
+      "test_cost": 132.0,
+      "pr_auc": 0.8519,
+      "precision": 0.9574,
+      "recall": 0.7759,
+      "f1": 0.8571,
+      "fp": 2,
+      "fn": 13
+    },
+    {
+      "weighting": "none",
+      "threshold": "tuned",
+      "thr_value": 0.011,
+      "test_cost": 131.0,
+      "pr_auc": 0.8519,
+      "precision": 0.6076,
+      "recall": 0.8276,
+      "f1": 0.7007,
+      "fp": 31,
+      "fn": 10
+    },
+    {
+      "weighting": "balanced",
+      "threshold": "0.5",
+      "thr_value": 0.5,
+      "test_cost": 100.0,
+      "pr_auc": 0.8887,
+      "precision": 0.5146,
+      "recall": 0.9138,
+      "f1": 0.6584,
+      "fp": 50,
+      "fn": 5
+    },
+    {
+      "weighting": "balanced",
+      "threshold": "tuned",
+      "thr_value": 0.6053,
+      "test_cost": 89.0,
+      "pr_auc": 0.8887,
+      "precision": 0.5761,
+      "recall": 0.9138,
+      "f1": 0.7067,
+      "fp": 39,
+      "fn": 5
+    },
+    {
+      "weighting": "cost",
+      "threshold": "0.5",
+      "thr_value": 0.5,
+      "test_cost": 102.0,
+      "pr_auc": 0.8824,
+      "precision": 0.8033,
+      "recall": 0.8448,
+      "f1": 0.8235,
+      "fp": 12,
+      "fn": 9
+    },
+    {
+      "weighting": "cost",
+      "threshold": "tuned",
+      "thr_value": 0.1277,
+      "test_cost": 112.0,
+      "pr_auc": 0.8824,
+      "precision": 0.6098,
+      "recall": 0.8621,
+      "f1": 0.7143,
+      "fp": 32,
+      "fn": 8
+    }
+  ],
+  "learning_curve": [
+    {
+      "fraction": 0.05,
+      "n_train": 10500,
+      "n_fraud": 14,
+      "val_pr_auc": 0.22932053671827202,
+      "test_pr_auc": 0.2839220501227199
+    },
+    {
+      "fraction": 0.1,
+      "n_train": 21000,
+      "n_fraud": 27,
+      "val_pr_auc": 0.5702468538017297,
+      "test_pr_auc": 0.5968747504067599
+    },
+    {
+      "fraction": 0.25,
+      "n_train": 52500,
+      "n_fraud": 68,
+      "val_pr_auc": 0.7539097578965817,
+      "test_pr_auc": 0.8254299501810013
+    },
+    {
+      "fraction": 0.5,
+      "n_train": 105000,
+      "n_fraud": 136,
+      "val_pr_auc": 0.7999566157102638,
+      "test_pr_auc": 0.778553330809193
+    },
+    {
+      "fraction": 1.0,
+      "n_train": 210000,
+      "n_fraud": 273,
+      "val_pr_auc": 0.8859459320982958,
+      "test_pr_auc": 0.8886999600131764
+    }
+  ]
+}

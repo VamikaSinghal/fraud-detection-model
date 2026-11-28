@@ -1,0 +1,41 @@
+{
+  "logistic_regression": {
+    "threshold": 0.9986,
+    "pr_auc": 0.3453,
+    "roc_auc": 0.9897,
+    "precision": 0.3023,
+    "recall": 0.4483,
+    "f1": 0.3611,
+    "accuracy": 0.997956,
+    "tp": 26,
+    "fp": 60,
+    "fn": 32,
+    "tn": 44882
+  },
+  "random_forest": {
+    "threshold": 0.542,
+    "pr_auc": 0.7451,
+    "roc_auc": 0.9966,
+    "precision": 0.6076,
+    "recall": 0.8276,
+    "f1": 0.7007,
+    "accuracy": 0.999089,
+    "tp": 48,
+    "fp": 31,
+    "fn": 10,
+    "tn": 44911
+  },
+  "hist_gradient_boosting": {
+    "threshold": 0.6053,
+    "pr_auc": 0.8887,
+    "roc_auc": 0.9846,
+    "precision": 0.5761,
+    "recall": 0.9138,
+    "f1": 0.7067,
+    "accuracy": 0.999022,
+    "tp": 53,
+    "fp": 39,
+    "fn": 5,
+    "tn": 44903
+  }
+}

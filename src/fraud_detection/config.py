@@ -28,3 +28,19 @@ def data_source() -> str:
     if RAW_CSV.exists():
         return "PaySim (Kaggle ealaxi/paysim1)"
     return "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark"
+
+
+def under_root(*parts: str) -> Path:
+    """ROOT joined with `parts`, looked up when called. A module constant such as `X_PATH = config.ROOT / "a.md"` is
+    computed once, at import, so pointing ROOT somewhere else afterwards (as the tests do) does not move it; this
+    does."""
+    return ROOT.joinpath(*parts)
+
+
+def shown(path) -> str:
+    """`path` relative to ROOT for "wrote ..." messages, or as given when it lies outside ROOT."""
+    path = Path(path)
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)

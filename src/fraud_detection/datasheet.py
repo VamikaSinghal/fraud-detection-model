@@ -13,7 +13,11 @@ import pandas as pd
 from fraud_detection import config
 from fraud_detection.data import load_raw
 
-DATASHEET_PATH = config.ROOT / "DATASHEET.md"
+DATASHEET_PATH = None  # output file; None means <config.ROOT>/DATASHEET.md, looked up when main() runs
+
+
+def datasheet_path():
+    return DATASHEET_PATH or config.under_root("DATASHEET.md")
 
 
 def composition(df: pd.DataFrame) -> dict:
@@ -112,9 +116,10 @@ def main():
     path = a.input or (config.RAW_CSV if config.RAW_CSV.exists() else config.RAW_DIR / "synthetic.csv")
     df = load_raw(path)
     comp, splits = composition(df), splits_summary()
-    DATASHEET_PATH.write_text(build(comp, splits))
+    out = datasheet_path()
+    out.write_text(build(comp, splits))
     (config.MODELS_DIR / "datasheet.json").write_text(json.dumps({"composition": comp, "splits": splits}, indent=2))
-    print(f"wrote {DATASHEET_PATH.relative_to(config.ROOT)} from {path}")
+    print(f"wrote {config.shown(out)} from {path}")
 
 
 if __name__ == "__main__":

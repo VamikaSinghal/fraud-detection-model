@@ -1,0 +1,490 @@
+{
+  "predict_proba_calls": [
+    {
+      "module": "ablation",
+      "line": 47,
+      "arg": "X_te[cols]",
+      "via_matrix": false
+    },
+    {
+      "module": "adversarial",
+      "line": 117,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "api",
+      "line": 168,
+      "arg": "X.reindex(columns=ens['columns'], fill_value=0)",
+      "via_matrix": false
+    },
+    {
+      "module": "benchmark.runner",
+      "line": 80,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "benchmark.runner",
+      "line": 76,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "benchmark.runner",
+      "line": 79,
+      "arg": "X_cal",
+      "via_matrix": false
+    },
+    {
+      "module": "benchmark.runner",
+      "line": 273,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "calibration",
+      "line": 148,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "calibration",
+      "line": 149,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "confidence",
+      "line": 162,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "confidence",
+      "line": 165,
+      "arg": "Xa.reindex(columns=cols, fill_value=0)",
+      "via_matrix": false
+    },
+    {
+      "module": "confidence",
+      "line": 95,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "conformal",
+      "line": 32,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "dashboard",
+      "line": 179,
+      "arg": "Xa",
+      "via_matrix": false
+    },
+    {
+      "module": "drift",
+      "line": 145,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "drift",
+      "line": 144,
+      "arg": "X_va",
+      "via_matrix": false
+    },
+    {
+      "module": "drift",
+      "line": 150,
+      "arg": "Xr.reindex(columns=cols, fill_value=0)",
+      "via_matrix": false
+    },
+    {
+      "module": "evaluate",
+      "line": 158,
+      "arg": "Xt",
+      "via_matrix": false
+    },
+    {
+      "module": "evaluate",
+      "line": 157,
+      "arg": "Xv",
+      "via_matrix": false
+    },
+    {
+      "module": "experiments",
+      "line": 48,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "experiments",
+      "line": 48,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "experiments",
+      "line": 71,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "experiments",
+      "line": 72,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "explain",
+      "line": 65,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "explain",
+      "line": 54,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "explain",
+      "line": 59,
+      "arg": "Xj",
+      "via_matrix": false
+    },
+    {
+      "module": "explain",
+      "line": 125,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "features",
+      "line": 44,
+      "arg": "matrix(bundle, df)",
+      "via_matrix": true
+    },
+    {
+      "module": "feedback",
+      "line": 132,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "feedback",
+      "line": 107,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "feedback",
+      "line": 119,
+      "arg": "cx",
+      "via_matrix": false
+    },
+    {
+      "module": "feedback",
+      "line": 137,
+      "arg": "X_novel",
+      "via_matrix": false
+    },
+    {
+      "module": "feedback",
+      "line": 112,
+      "arg": "X_novel",
+      "via_matrix": false
+    },
+    {
+      "module": "feedback",
+      "line": 111,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "monitor",
+      "line": 38,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "monitor",
+      "line": 59,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "ood",
+      "line": 273,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "ood",
+      "line": 146,
+      "arg": "X.reindex(columns=ensemble['columns'], fill_value=0)",
+      "via_matrix": false
+    },
+    {
+      "module": "poison",
+      "line": 61,
+      "arg": "X.iloc[ho]",
+      "via_matrix": false
+    },
+    {
+      "module": "poison",
+      "line": 88,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "poison",
+      "line": 87,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "policy",
+      "line": 148,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "policy",
+      "line": 149,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "predict",
+      "line": 19,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "privacy",
+      "line": 35,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "privacy",
+      "line": 91,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "release",
+      "line": 52,
+      "arg": "matrix(bundle, test)",
+      "via_matrix": true
+    },
+    {
+      "module": "replay",
+      "line": 70,
+      "arg": "X.reindex(columns=ens['columns'], fill_value=0)",
+      "via_matrix": false
+    },
+    {
+      "module": "safety_evals",
+      "line": 123,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "safety_evals",
+      "line": 133,
+      "arg": "xi",
+      "via_matrix": false
+    },
+    {
+      "module": "scorecard",
+      "line": 54,
+      "arg": "Xte",
+      "via_matrix": false
+    },
+    {
+      "module": "stability",
+      "line": 65,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "stability",
+      "line": 65,
+      "arg": "Xp",
+      "via_matrix": false
+    },
+    {
+      "module": "stability",
+      "line": 145,
+      "arg": "X",
+      "via_matrix": false
+    },
+    {
+      "module": "stability",
+      "line": 74,
+      "arg": "Xa",
+      "via_matrix": false
+    },
+    {
+      "module": "stability",
+      "line": 75,
+      "arg": "Xb",
+      "via_matrix": false
+    },
+    {
+      "module": "train",
+      "line": 91,
+      "arg": "X_val",
+      "via_matrix": false
+    },
+    {
+      "module": "uncertainty",
+      "line": 140,
+      "arg": "X_te",
+      "via_matrix": false
+    },
+    {
+      "module": "uncertainty",
+      "line": 47,
+      "arg": "X",
+      "via_matrix": false
+    }
+  ],
+  "engineer_or_to_matrix_outside_features": [
+    {
+      "module": "adversarial",
+      "line": 111,
+      "call": "to_matrix(engineer(train_aug))"
+    },
+    {
+      "module": "adversarial",
+      "line": 112,
+      "call": "to_matrix(engineer(val))"
+    },
+    {
+      "module": "adversarial",
+      "line": 181,
+      "call": "to_matrix(engineer(test))"
+    },
+    {
+      "module": "adversarial",
+      "line": 111,
+      "call": "engineer(train_aug)"
+    },
+    {
+      "module": "adversarial",
+      "line": 112,
+      "call": "engineer(val)"
+    },
+    {
+      "module": "adversarial",
+      "line": 181,
+      "call": "engineer(test)"
+    },
+    {
+      "module": "confidence",
+      "line": 160,
+      "call": "to_matrix(engineer(test))"
+    },
+    {
+      "module": "confidence",
+      "line": 164,
+      "call": "to_matrix(engineer(ATTACKS['combined'](frauds, np.random.default_rng(config.SEED"
+    },
+    {
+      "module": "confidence",
+      "line": 160,
+      "call": "engineer(test)"
+    },
+    {
+      "module": "confidence",
+      "line": 164,
+      "call": "engineer(ATTACKS['combined'](frauds, np.random.default_rng(config.SEED)))"
+    },
+    {
+      "module": "drift",
+      "line": 135,
+      "call": "to_matrix(engineer(tr))"
+    },
+    {
+      "module": "drift",
+      "line": 135,
+      "call": "to_matrix(engineer(va))"
+    },
+    {
+      "module": "drift",
+      "line": 135,
+      "call": "to_matrix(engineer(te))"
+    },
+    {
+      "module": "drift",
+      "line": 149,
+      "call": "to_matrix(engineer(rand_test))"
+    },
+    {
+      "module": "drift",
+      "line": 135,
+      "call": "engineer(tr)"
+    },
+    {
+      "module": "drift",
+      "line": 135,
+      "call": "engineer(va)"
+    },
+    {
+      "module": "drift",
+      "line": 135,
+      "call": "engineer(te)"
+    },
+    {
+      "module": "drift",
+      "line": 149,
+      "call": "engineer(rand_test)"
+    },
+    {
+      "module": "feedback",
+      "line": 48,
+      "call": "to_matrix(engineer(df.drop(columns=['attack_group'], errors='ignore')))"
+    },
+    {
+      "module": "feedback",
+      "line": 48,
+      "call": "engineer(df.drop(columns=['attack_group'], errors='ignore'))"
+    },
+    {
+      "module": "scorecard",
+      "line": 147,
+      "call": "to_matrix(engineer(train))"
+    },
+    {
+      "module": "scorecard",
+      "line": 147,
+      "call": "to_matrix(engineer(test))"
+    },
+    {
+      "module": "scorecard",
+      "line": 147,
+      "call": "engineer(train)"
+    },
+    {
+      "module": "scorecard",
+      "line": 147,
+      "call": "engineer(test)"
+    },
+    {
+      "module": "train",
+      "line": 33,
+      "call": "to_matrix(engineer(df))"
+    },
+    {
+      "module": "train",
+      "line": 33,
+      "call": "engineer(df)"
+    }
+  ]
+}

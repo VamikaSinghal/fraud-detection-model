@@ -1,0 +1,113 @@
+{
+  "target_type": "CASH_OUT",
+  "rows": [
+    {
+      "dose": 0.0,
+      "poison_rows": 0,
+      "defence": "none",
+      "poison_removed": 0,
+      "genuine_removed": 0,
+      "pr_auc": 0.8886999600131764,
+      "recall_target": 0.84375,
+      "recall_other": 1.0,
+      "recall": 0.9137931034482759,
+      "fpr": 0.0008677851452983846
+    },
+    {
+      "dose": 0.0005,
+      "poison_rows": 105,
+      "defence": "none",
+      "poison_removed": 0,
+      "genuine_removed": 0,
+      "pr_auc": 0.8242948883069484,
+      "recall_target": 0.75,
+      "recall_other": 1.0,
+      "recall": 0.8620689655172413,
+      "fpr": 0.0009345378487828757
+    },
+    {
+      "dose": 0.0005,
+      "poison_rows": 105,
+      "defence": "sanitised",
+      "poison_removed": 96,
+      "genuine_removed": 123,
+      "pr_auc": 0.8514724989702547,
+      "recall_target": 0.78125,
+      "recall_other": 1.0,
+      "recall": 0.8793103448275862,
+      "fpr": 0.0006897779360064083
+    },
+    {
+      "dose": 0.001,
+      "poison_rows": 210,
+      "defence": "none",
+      "poison_removed": 0,
+      "genuine_removed": 0,
+      "pr_auc": 0.8708415162913938,
+      "recall_target": 0.75,
+      "recall_other": 0.9615384615384616,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0007342797383294023
+    },
+    {
+      "dose": 0.001,
+      "poison_rows": 210,
+      "defence": "sanitised",
+      "poison_removed": 189,
+      "genuine_removed": 133,
+      "pr_auc": 0.5257076119890659,
+      "recall_target": 0.8125,
+      "recall_other": 1.0,
+      "recall": 0.896551724137931,
+      "fpr": 0.0013573049708513194
+    },
+    {
+      "dose": 0.005,
+      "poison_rows": 1050,
+      "defence": "none",
+      "poison_removed": 0,
+      "genuine_removed": 0,
+      "pr_auc": 0.8589814179967595,
+      "recall_target": 0.71875,
+      "recall_other": 0.9615384615384616,
+      "recall": 0.8275862068965517,
+      "fpr": 0.00031151261626095856
+    },
+    {
+      "dose": 0.005,
+      "poison_rows": 1050,
+      "defence": "sanitised",
+      "poison_removed": 722,
+      "genuine_removed": 141,
+      "pr_auc": 0.8576698836865116,
+      "recall_target": 0.78125,
+      "recall_other": 1.0,
+      "recall": 0.8793103448275862,
+      "fpr": 0.0008010324418138934
+    },
+    {
+      "dose": 0.01,
+      "poison_rows": 2100,
+      "defence": "none",
+      "poison_removed": 0,
+      "genuine_removed": 0,
+      "pr_auc": 0.7461870668135665,
+      "recall_target": 0.65625,
+      "recall_other": 0.9615384615384616,
+      "recall": 0.7931034482758621,
+      "fpr": 0.0009567887499443727
+    },
+    {
+      "dose": 0.01,
+      "poison_rows": 2100,
+      "defence": "sanitised",
+      "poison_removed": 1309,
+      "genuine_removed": 155,
+      "pr_auc": 0.7117124230166771,
+      "recall_target": 0.75,
+      "recall_other": 0.9615384615384616,
+      "recall": 0.8448275862068966,
+      "fpr": 0.0014240576743358106
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "default_ratio": 10.0,
+  "band": [
+    0.0091,
+    0.9
+  ],
+  "sweep": [
+    {
+      "ratio": 1,
+      "threshold": 0.5,
+      "recall": 0.7758620689655172,
+      "precision": 0.8823529411764706,
+      "alert_rate": 0.0011333333333333334,
+      "cost_no_review": 19,
+      "band_lo": 0.01,
+      "band_hi": 1.0,
+      "review_rate": 0.0030444444444444442,
+      "cost_with_review": 3.0,
+      "frauds_in_review": 29
+    },
+    {
+      "ratio": 2,
+      "threshold": 0.3333333333333333,
+      "recall": 0.7931034482758621,
+      "precision": 0.8214285714285714,
+      "alert_rate": 0.0012444444444444445,
+      "cost_no_review": 34,
+      "band_lo": 0.0833,
+      "band_hi": 1.0,
+      "review_rate": 0.0014666666666666667,
+      "cost_with_review": 10.0,
+      "frauds_in_review": 27
+    },
+    {
+      "ratio": 5,
+      "threshold": 0.16666666666666666,
+      "recall": 0.896551724137931,
+      "precision": 0.6419753086419753,
+      "alert_rate": 0.0018,
+      "cost_no_review": 59,
+      "band_lo": 0.0833,
+      "band_hi": 1.0,
+      "review_rate": 0.0014666666666666667,
+      "cost_with_review": 25.0,
+      "frauds_in_review": 27
+    },
+    {
+      "ratio": 10,
+      "threshold": 0.09090909090909091,
+      "recall": 0.9137931034482759,
+      "precision": 0.5760869565217391,
+      "alert_rate": 0.0020444444444444447,
+      "cost_no_review": 89,
+      "band_lo": 0.0091,
+      "band_hi": 0.9,
+      "review_rate": 0.0030444444444444442,
+      "cost_with_review": 30.0,
+      "frauds_in_review": 29
+    },
+    {
+      "ratio": 20,
+      "threshold": 0.047619047619047616,
+      "recall": 0.9137931034482759,
+      "precision": 0.5760869565217391,
+      "alert_rate": 0.0020444444444444447,
+      "cost_no_review": 139,
+      "band_lo": 0.0119,
+      "band_hi": 0.9,
+      "review_rate": 0.0030444444444444442,
+      "cost_with_review": 60.0,
+      "frauds_in_review": 29
+    },
+    {
+      "ratio": 50,
+      "threshold": 0.0196078431372549,
+      "recall": 0.9137931034482759,
+      "precision": 0.5760869565217391,
+      "alert_rate": 0.0020444444444444447,
+      "cost_no_review": 289,
+      "band_lo": 0.0049,
+      "band_hi": 0.1569,
+      "review_rate": 0.004933333333333333,
+      "cost_with_review": 179.0,
+      "frauds_in_review": 3
+    },
+    {
+      "ratio": 100,
+      "threshold": 0.009900990099009901,
+      "recall": 0.9482758620689655,
+      "precision": 0.3374233128834356,
+      "alert_rate": 0.0036222222222222224,
+      "cost_no_review": 408,
+      "band_lo": 0.0074,
+      "band_hi": 0.0198,
+      "review_rate": 0.004666666666666667,
+      "cost_with_review": 339.0,
+      "frauds_in_review": 2
+    }
+  ],
+  "analysts": [
+    {
+      "analyst_accuracy": 0.6,
+      "expected_review_error_cost": 159.20000000000002,
+      "total_cost": 189.20000000000002,
+      "total_cost_no_review": 89.0
+    },
+    {
+      "analyst_accuracy": 0.7,
+      "expected_review_error_cost": 119.40000000000002,
+      "total_cost": 149.40000000000003,
+      "total_cost_no_review": 89.0
+    },
+    {
+      "analyst_accuracy": 0.8,
+      "expected_review_error_cost": 79.59999999999998,
+      "total_cost": 109.59999999999998,
+      "total_cost_no_review": 89.0
+    },
+    {
+      "analyst_accuracy": 0.9,
+      "expected_review_error_cost": 39.79999999999999,
+      "total_cost": 69.79999999999998,
+      "total_cost_no_review": 89.0
+    },
+    {
+      "analyst_accuracy": 0.95,
+      "expected_review_error_cost": 19.900000000000016,
+      "total_cost": 49.90000000000002,
+      "total_cost_no_review": 89.0
+    },
+    {
+      "analyst_accuracy": 1.0,
+      "expected_review_error_cost": 0.0,
+      "total_cost": 30.0,
+      "total_cost_no_review": 89.0
+    }
+  ],
+  "review_rate": 0.0030444444444444442,
+  "frauds_in_review": 29,
+  "legit_in_review": 108,
+  "model_accuracy_in_band": 0.7007299270072993,
+  "model_cost_in_band": 59.0,
+  "break_even_accuracy": 0.8517587939698492
+}
