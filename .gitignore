@@ -46,3 +46,6 @@ site/
 data/benchmarks/
 benchmarks/results/smoke/
 benchmarks/frozen_splits_smoke.json
+
+# red-team smoke runs (the full run is committed)
+redteam/results/smoke/

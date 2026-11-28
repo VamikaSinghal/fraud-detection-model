@@ -1,0 +1,32 @@
+# A few-minute version of the study for CI and tests.
+[run]
+name = "smoke"
+seeds = [0]
+worlds = ["recorded", "ledger"]
+n_eval = 20
+n_probe = 15
+queries = [20]
+catch_rate = 0.85
+catch_rates = [0.85]
+surrogate_rows = 40000
+
+[online]
+systems = ["S2_deployed", "S5_proposed"]
+n_victims = 12
+epsilon = 0.3
+
+[review_flood]
+systems = ["S2_deployed"]
+decoys_per_day = [0, 100]
+daily_volume = 9677
+victims_per_day = 12.6
+headroom = 0.25
+decoy_cost = 20.0
+
+[monitoring]
+multipliers = [1]
+
+[analysis]
+attacks = ["whitebox"]
+systems = ["S2_deployed"]
+examples_per_pair = 1

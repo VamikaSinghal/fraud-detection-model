@@ -1,0 +1,32 @@
+# The red-team study (docs/red_team_report.md). `fraud-redteam run --config redteam/configs/redteam.toml`
+[run]
+name = "redteam-v1"
+seeds = [0, 1, 2]
+worlds = ["recorded", "ledger"]
+n_eval = 250          # victims each attack is deployed against, per seed and world
+n_probe = 150         # separate victims the black-box attacker practises on
+queries = [50, 200, 1000]
+catch_rate = 0.85     # share of reviewed frauds an analyst catches
+catch_rates = [0.5, 0.85, 1.0]
+surrogate_rows = 300000
+
+[online]
+systems = ["S0_model", "S2_deployed", "S3_full_hardened", "S5_proposed"]
+n_victims = 200
+epsilon = 0.3
+
+[review_flood]
+systems = ["S2_deployed", "S3_full_hardened", "S5_proposed"]
+decoys_per_day = [0, 25, 50, 100, 200, 400]
+daily_volume = 9677       # 300,000 transactions over 31 days
+victims_per_day = 12.6    # 390 frauds over 31 days
+headroom = 0.25           # review capacity above the normal load
+decoy_cost = 20.0         # fees and account wear per decoy sent (the money stays the attacker's)
+
+[monitoring]
+multipliers = [1, 10, 100]
+
+[analysis]
+attacks = ["whitebox", "blackbox_q1000", "blackbox_q200", "surrogate", "informed"]
+systems = ["S2_deployed", "S3_full_hardened", "S5_proposed"]
+examples_per_pair = 3
