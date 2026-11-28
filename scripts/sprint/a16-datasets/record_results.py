@@ -80,6 +80,19 @@ def main():
             "brier_cal_post_minus_pre": e3["brier_cal"]["ci95"]},
         artifacts=[RES / "elliptic_results.json", RES / "elliptic_per_step.csv"]))
 
+    rb = json.loads((RES / "elliptic_step_robustness.json").read_text())
+    paths.append(tracking.record(
+        "elliptic_step_block_intervals", study=STUDY, dataset="elliptic (REAL, anonymized)", data_paths=ELLIPTIC_FILES,
+        split="as elliptic_benchmark_protocol; intervals resample whole test time steps", seeds=[0, 1, 2], model=HGB,
+        metrics={"steps_where_random_model_beats_temporal": rb["steps_where_random_model_beats_temporal"],
+                 "steps_compared": rb["steps_compared"],
+                 "pre_steps_with_recall_at_least_0.6": rb["pre_steps_with_recall_at_least_0.6"],
+                 "post_steps_with_recall_at_most_0.15": rb["post_steps_with_recall_at_most_0.15"]},
+        ci={k: v for k, v in rb.items() if k.endswith("_ci95")},
+        notes="Block = one time step (one connected component). Models refit with the same seeds; PR-AUC asserted "
+              "equal to elliptic_results.json.",
+        artifacts=[RES / "elliptic_step_robustness.json"]))
+
     pv = json.loads((RES / "paysim_vs_generator.json").read_text())
     summ = {(r["train"], r["eval"], r["features"], r["mode"]): r for r in pv["summary"]}
     metrics = {f"{t}->{e} | {f} | {m}__{k}": r[f"{k}_mean"] for (t, e, f, m), r in summ.items()
