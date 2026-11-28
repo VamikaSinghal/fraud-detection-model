@@ -34,11 +34,18 @@ class DatasetSpec:
     entities: tuple[str, ...]  # what src_id / dst_id mean, empty if none
     default_splits: tuple[str, ...]
     files: tuple[str, ...] = ()  # expected local files under data/benchmarks/<key>/ (or another stated path)
-    download_url: str = ""
+    download_url: str = ""  # URL of files[0]
     limitations: tuple[str, ...] = field(default=())
+    download_urls: tuple[str, ...] = ()  # one URL per file, in order, for a dataset published as several files
 
     def local_dir(self) -> Path:
         return DATA_DIR / self.key
+
+    def urls(self) -> tuple[str, ...]:
+        """The download URL of every file, aligned with `files` ("" for a file that cannot be downloaded)."""
+        if self.download_urls:
+            return self.download_urls
+        return (self.download_url,) + ("",) * (len(self.files) - 1) if self.files else ()
 
     def available(self) -> bool:
         if self.access == "generated":
@@ -142,6 +149,66 @@ REGISTRY: dict[str, DatasetSpec] = {s.key: s for s in [
         default_splits=("temporal", "random"), files=("train_transaction.csv",),
         limitations=("Requires accepting competition rules on Kaggle; not downloaded here.",
                      "Third-party mirrors appear to conflict with the no-redistribution rule; not used.")),
+    DatasetSpec(
+        key="paysim_mirror", title="PaySim (Kaggle ealaxi/paysim1), verbatim copy re-shared on Hugging Face",
+        nature="synthetic", domain="mobile-money transfers",
+        provenance="The Kaggle PaySim file (see the `paysim` entry: an agent-based simulator calibrated on aggregate "
+                   "statistics of one month of mobile-money logs), re-shared zipped under its CC BY-SA 4.0 licence in "
+                   "the Hugging Face repository LordNR/AMLGraphX-Paysim. The CSV inside has the Kaggle file's exact "
+                   "byte count (493,534,783), and its SHA-256 equals that of an independent upload (theman10/paysim); "
+                   "it is not checked against Kaggle's own copy, which needs an account.",
+        source_url="https://huggingface.co/datasets/LordNR/AMLGraphX-Paysim",
+        license="CC BY-SA 4.0 (the Kaggle original's): sharing and adaptation allowed with attribution and "
+                "share-alike; the mirror states that licence and that it is not the publisher",
+        citation="Lopez-Rojas, Elmir, Axelsson. PaySim: A financial mobile money simulator for fraud detection. "
+                 "EMSS 2016",
+        access="open-download", time_unit="hour (step)", time_of_day="unknown-origin",
+        entities=("origin account", "destination account"), default_splits=("temporal", "temporal_grouped", "random"),
+        files=("paysim.zip",),
+        download_url="https://huggingface.co/datasets/LordNR/AMLGraphX-Paysim/resolve/"
+                     "9dc258656e186b03c4fad26ecb02c3ca9d19c337/paysim.zip",
+        limitations=("Synthetic: a model that detects PaySim fraud has learned the simulator's injection rule.",
+                     "The dataset author warns the balance columns must not be used (detected frauds were cancelled), "
+                     "and amount == oldbalanceOrg separates most fraud.",
+                     "Origin accounts are almost all unique: little account history.",
+                     "Third-party re-upload: integrity is pinned by checksum, provenance rests on the byte count and "
+                     "an independent second copy (docs/dataset_provenance.md).",
+                     "6,362,620 rows: the loader can keep only some transaction types to fit in memory.")),
+    DatasetSpec(
+        key="elliptic", title="Elliptic Bitcoin transaction graph (Kaggle ellipticco, PyG mirror)",
+        nature="real-anonymized", domain="Bitcoin transactions labelled by the entity that made them (anti-money "
+                                         "laundering)",
+        provenance="Real Bitcoin transactions collected by Elliptic. A transaction is illicit if the entity that "
+                   "created it belongs to an illicit category (scams, malware, ransomware, Ponzi schemes, ...) and "
+                   "licit if it belongs to a licit one (exchanges, wallet providers, miners, ...), by Elliptic's "
+                   "heuristics-based attribution; 77% are unlabelled. 49 time steps about two weeks apart, each one "
+                   "connected component of transactions broadcast within three hours; no edge crosses time steps. "
+                   "93 local features and 72 one-hop neighbourhood aggregates, undocumented and standardised. Files "
+                   "from PyG's dataset host, whose three archives hold exactly the Kaggle release's 697,459,499 bytes.",
+        source_url="https://www.kaggle.com/datasets/ellipticco/elliptic-data-set",
+        license="CC BY-NC-ND 4.0 (Kaggle listing by Elliptic): non-commercial use with attribution, no redistribution "
+                "of modified copies. Nothing derived from it is committed here",
+        citation="Weber, Domeniconi, Chen, Weidele, Bellei, Robinson, Leiserson. Anti-Money Laundering in Bitcoin: "
+                 "Experimenting with Graph Convolutional Networks for Financial Forensics. KDD 2019 Workshop on "
+                 "Anomaly Detection in Finance (arXiv:1908.02591)",
+        access="open-download", time_unit="time step (1-49, about two weeks apart), scaled to 14 days in seconds",
+        time_of_day="absent", entities=(), default_splits=("temporal", "random"),
+        files=("elliptic_txs_features.csv.zip", "elliptic_txs_classes.csv.zip", "elliptic_txs_edgelist.csv.zip"),
+        download_url="https://data.pyg.org/datasets/elliptic/elliptic_txs_features.csv.zip",
+        download_urls=("https://data.pyg.org/datasets/elliptic/elliptic_txs_features.csv.zip",
+                       "https://data.pyg.org/datasets/elliptic/elliptic_txs_classes.csv.zip",
+                       "https://data.pyg.org/datasets/elliptic/elliptic_txs_edgelist.csv.zip"),
+        limitations=("Bitcoin transactions, not card or account payments; the label is the creating entity's "
+                     "category, not a confirmed fraud or chargeback.",
+                     "The 77% unlabelled transactions are dropped; the labelled ones are those Elliptic could "
+                     "attribute, a selected subset.",
+                     "Features are undocumented. The 72 aggregates summarise one-hop neighbours in both directions, "
+                     "including transactions that spend this one's outputs later, so not all of them exist when a "
+                     "transaction is broadcast.",
+                     "The time step is a feature in the original release; the loader keeps it out of the features "
+                     "(absolute time, audit AUD-07).",
+                     "No entity ids: no grouped split and no account history.",
+                     "A dark-market shutdown at time step 43 changes the illicit population (Weber et al. 2019).")),
 ]}
 
 
