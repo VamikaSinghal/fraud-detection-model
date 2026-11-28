@@ -59,6 +59,9 @@ def validate(df: pd.DataFrame, require_label: bool = False) -> dict:
             n = int((df[col] < 0).sum())
             if n:
                 errors.append(f"{n} negative values in {col}")
+            n_inf = int(np.isinf(pd.to_numeric(df[col], errors="coerce").to_numpy(dtype=float)).sum())
+            if n_inf:  # an infinite amount or balance poisons features and history (finding SEC-03c)
+                errors.append(f"{n_inf} infinite values in {col}")
         bad_types = set(df["type"].astype(str).unique()) - TYPES
         if bad_types:
             errors.append(f"unknown transaction types: {sorted(bad_types)}")
