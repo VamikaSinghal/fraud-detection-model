@@ -1,0 +1,81 @@
+"""Sprint A01 (methodology audit, docs/deep_methodology_audit.md): regression tests for the bugs it fixed and strict
+expected-failure tests for the open issues it found in files it does not own."""
+
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from sklearn.metrics import average_precision_score
+
+from fraud_detection import config, synth
+from fraud_detection.features import engineer
+from fraud_detection.sequence import add_account_history, add_history
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def open_issue(reason: str):
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"SPRINT-a01-methodology: {reason}")
+
+
+def _common():
+    spec = importlib.util.spec_from_file_location("a01_common", ROOT / "scripts/sprint/a01-methodology/common.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ------------------------------------------------------------------------------------------------ history causality
+def test_prior_amount_does_not_depend_on_other_accounts():
+    """The prior amount was the difference of two entries of one cumulative sum over every account, so a large
+    transfer by another account (here a later one) rounded this account's history: 0.125 instead of 0.1."""
+    df = pd.DataFrame({"step": [10, 1, 2], "nameDest": ["B", "A", "A"], "amount": [1e15, 0.1, 0.2]})
+    out = add_history(df, "nameDest", "dest")
+    assert out.loc[2, "dest_prior_amount"] == 0.1
+    alone = add_history(df[df.nameDest == "A"], "nameDest", "dest")
+    assert out.loc[[1, 2], "dest_prior_amount"].tolist() == alone["dest_prior_amount"].tolist()
+
+
+def test_engineered_features_are_bit_identical_after_truncating_the_future():
+    """Every engineered column of a row with step <= c is unchanged, bit for bit, when every row after c is removed.
+    Before the fix 2,299 of 9,532 rows of the shipped synthetic file failed this at c = 24 (prior amount only)."""
+    raw = synth.generate(20_000, 0.01, seed=5).drop(columns=config.LEAKAGE_COLS)
+    # large turnover with cents a binary float cannot hold exactly makes cross-account rounding visible (whole-number
+    # amounts would sum exactly and hide it); the unfixed code fails at every cut-off below
+    raw["amount"] = (raw["amount"] * 1000).round(0) + 0.37
+    full = engineer(add_account_history(raw))
+    for cutoff in (50, 300, 600):
+        part = engineer(add_account_history(raw[raw.step <= cutoff]))
+        ref = full.loc[part.index, part.columns]
+        for col in part.columns:
+            assert np.array_equal(ref[col].to_numpy(), part[col].to_numpy()), (cutoff, col)
+
+
+def test_history_ignores_labels_and_same_step_rows():
+    raw = synth.generate(5_000, 0.02, seed=6).drop(columns=config.LEAKAGE_COLS)
+    a = add_account_history(raw)
+    shuffled = raw.copy(); shuffled[config.TARGET] = np.random.default_rng(0).permutation(raw[config.TARGET].values)
+    b = add_account_history(shuffled)
+    cols = [c for c in a.columns if "_prior_" in c]
+    assert a[cols].equals(b[cols])
+    # reversing file order changes no count (same-step rows never count as earlier, whatever their position) and
+    # moves amounts only by the order of floating-point additions
+    c = add_account_history(raw.iloc[::-1]).loc[raw.index]
+    counts = [x for x in cols if "_txns" in x]
+    assert a[counts].equals(c[counts])
+    for x in set(cols) - set(counts):
+        assert np.allclose(a[x], c[x], rtol=1e-12, atol=0)
+
+
+# ------------------------------------------------------------------------------------------------ audit helpers
+def test_fast_bootstrap_average_precision_matches_sklearn():
+    common = _common()
+    rng = np.random.default_rng(1)
+    y = (rng.random(3000) < 0.05).astype(int)
+    p = np.round(np.clip(y * 0.3 + rng.random(3000) * 0.7, 0, 1), 2)  # rounded: many ties
+    ap = common.APBoot(y, p)
+    for _ in range(5):
+        w = common.row_counts(rng, len(y))
+        assert ap.ap(ap.weights(w)) == pytest.approx(average_precision_score(y, p, sample_weight=w), abs=1e-12)
