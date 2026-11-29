@@ -109,6 +109,9 @@ rate (point 4 and OBS-03), which failed a replication on eight new worlds._
    - daily recall is undefined, not 0, on days without frauds;
    - the monitoring reference path is resolved at call time (AUD-39 remainder).
 
+   Checked for this version: against a copy of the package with `drift.py`, `monitor.py` and `replay.py` as found
+   (the branch's base, 85d8439) all seven regression tests fail; on this branch they pass.
+
 What did not change: AUD-12 stands. Its replay false alarms are confirmed. Its label detector could not fire: at the
 replay's 1.87 frauds a day, even complete labels need 11 labelled days after the change.
 
@@ -154,6 +157,7 @@ came from these windows (score KS at 1k, `dest_prior_txns_24h` KS at 10k).
 | Held-out null | 7001-7012, plus the null versions of 6001-6006 | Measure the false-alarm rate |
 | Scenarios | 6001-6006 | Every scenario built from the same base world (paired) |
 | Scale-up | 106001-106006 | 600,000-row worlds |
+| Retrain check | 8001-8004 (first batch), 8005-8012 (replication) | Section 5.5: a model trained per world |
 
 Seed 42 (the shipped data) is used only for the reference (validation) and the same-world comparison (test).
 
@@ -213,7 +217,9 @@ get 0. Running the full ensemble on 6 × 12,000 sampled rows found 278 of 278 "e
 
 **Reproducibility.** Three worlds were regenerated from the committed code (calibration 5001, held-out 7001, and
 scenario 6002 with every scenario plus its decoy pass, ten files): identical tables, maximum relative difference 0.0
-(`rerun_check.json`). @@RERUN The packed tables restore all 122 per-world files exactly (`pack.py --unpack`).
+(`rerun_check.json`). The check was repeated for this version, after the coverage fix to `monitor.build_reference`
+and the pin of the 13 inputs in the study code: the same ten files, again identical. The packed tables restore all
+122 per-world files exactly (`pack.py --unpack`).
 
 ## 4. Findings
 
@@ -599,7 +605,12 @@ Figure: `experiments/results/a07-observability/label_delay.png`.
      unexpectedly (and fail the suite) once this branch meets theirs. Their `xfail` markers should be removed:
      `tests/test_sprint_data_realism.py::test_psi_sees_a_shift_in_a_binary_feature`,
      `tests/test_sprint_data_realism.py::test_monitor_reference_covers_binary_features` and
-     `tests/test_sprint_redteam.py::test_monitor_reference_watches_the_transaction_type_mix`. @@MERGE
+     `tests/test_sprint_redteam.py::test_monitor_reference_watches_the_transaction_type_mix`. Those two files are
+     on `worktree-sprint` but not on this branch's base, so they were not run here as files. Their assertions were:
+     against this branch's code the first two test bodies pass (`drift.psi` of Bernoulli(0.1) against Bernoulli(0.9)
+     is 3.46; `type_TRANSFER` is in the reference), and the third's assertion holds for the shipped bundle on the
+     validation split (the reference carries `type_TRANSFER`, `type_CASH_OUT` and `destIsNew`; that test builds its
+     own small world, which was not rebuilt here).
 
 ## 9. Reproduction
 

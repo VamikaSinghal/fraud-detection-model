@@ -257,6 +257,30 @@ def record():
             notes="Tests OBS-03's mechanism: are held-out test rows of the training world easier than fresh worlds "
                   "(same-world advantage), or is only the split the threshold was tuned on low (winner's curse)?")
         print(path)
+    if "combined" in summary and "label_baseline_optimism" in summary:  # OBS-15
+        c, lb = summary["combined"], summary["label_baseline_optimism"]
+        rep = summary["replication_8005_8012"]
+        metrics = {k: c[k] for k in ("validation_fn", "test_fn", "validation_vs_test_fn_exact_p_low",
+                                     "validation_recall", "test_recall", "fresh_recall",
+                                     "models_with_validation_cost_below_test", "mean_cost_validation",
+                                     "mean_cost_test")}
+        metrics.update({"replication_validation_fn": rep["validation_fn"], "replication_test_fn": rep["test_fn"],
+                        "replication_validation_vs_test_fn_exact_p_low": rep["validation_vs_test_fn_exact_p_low"]})
+        for name, by_days in lb["false_alarm_probability"].items():
+            metrics.update({f"false_recall_drop_alarm|{name}|{d}d": p for d, p in by_days.items()})
+        print(tracking.record(
+            "recall_optimism_on_tuning_split", study="a07-observability", dataset="synthetic_paysim", data_paths=[],
+            split="fresh worlds 8001-8012, each split 70/15/15 (stratified, seed 42) as fraud-data does",
+            seeds=list(SEEDS + REPLICATION_SEEDS),
+            model="hist_gradient_boosting (clone of the shipped estimator, retrained per world)",
+            config={"threshold": "evaluate.tune_threshold on each world's validation split",
+                    "status": "secondary endpoint: computed for the first batch before the replication ran, but only "
+                              "the false-positive test was fixed in advance",
+                    "label_test": "label_delay.power, alpha 1%, baseline recall = validation, true recall = test, "
+                                  f"{lb['frauds_per_day']:.2f} frauds a day"},
+            metrics=metrics, artifacts=[obs.RESULTS / SUMMARY],
+            notes="OBS-15: recall at the tuned threshold is optimistic on the split the threshold was tuned on; a "
+                  "label-based recall monitor with that baseline reports a drop that did not happen."))
 
 
 if __name__ == "__main__":
