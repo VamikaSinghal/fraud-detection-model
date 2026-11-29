@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.002" timestamp="2026-11-28T16:18:38.858681-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_isotonic_calibration_repairs_class_weight_inflation" time="0.018"><failure message="assert 0.12907600689825846 &lt; (0.05 * 0.1290760064595715)">def test_isotonic_calibration_repairs_class_weight_inflation():
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.562" timestamp="2026-11-28T17:14:08.627764-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_isotonic_calibration_repairs_class_weight_inflation" time="0.026"><failure message="assert 0.12907600689825846 &lt; (0.05 * 0.1290760064595715)">def test_isotonic_calibration_repairs_class_weight_inflation():
         """Known truth: true probabilities with mean 0.02, labels drawn from them, and a raw score whose odds are 50
         times the true odds (what class weighting does to a booster at a 2% base rate). The calibrator fitted on one
         sample must, on a second, remove nearly all of the raw score's Brier excess over the truth, cut ECE several
@@ -21,4 +21,4 @@
 &gt;       assert excess_cal &lt; 0.05 * excess_raw
 E       assert 0.12907600689825846 &lt; (0.05 * 0.1290760064595715)
 
-tests/test_sprint_testing.py:400: AssertionError</failure></testcase></testsuite></testsuites>
+tests/test_sprint_testing.py:422: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="5" time="1.157" timestamp="2026-11-28T16:17:43.211795-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5000.00-True]" time="0.001" /><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5004.00-True]" time="0.000" /><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5010.00-False]" time="0.000"><failure message="AssertionError: []&#10;assert ([] == []&#10;  &#10;  Use -v to get more diff) is False">claimed = '5010.00', faithful = False
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="5" time="1.202" timestamp="2026-11-28T17:12:42.466957-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5000.00-True]" time="0.001" /><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5004.00-True]" time="0.000" /><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5010.00-False]" time="0.000"><failure message="AssertionError: []&#10;assert ([] == []&#10;  &#10;  Use -v to get more diff) is False">claimed = '5010.00', faithful = False
 
     @pytest.mark.parametrize("claimed, faithful", [
         ("5000.00", True),    # the fact itself
@@ -18,7 +18,7 @@ E       assert ([] == []
 E         
 E         Use -v to get more diff) is False
 
-tests/test_sprint_testing.py:376: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5400.00-False]" time="0.000"><failure message="AssertionError: []&#10;assert ([] == []&#10;  &#10;  Use -v to get more diff) is False">claimed = '5400.00', faithful = False
+tests/test_sprint_testing.py:398: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[5400.00-False]" time="0.000"><failure message="AssertionError: []&#10;assert ([] == []&#10;  &#10;  Use -v to get more diff) is False">claimed = '5400.00', faithful = False
 
     @pytest.mark.parametrize("claimed, faithful", [
         ("5000.00", True),    # the fact itself
@@ -38,7 +38,7 @@ E       assert ([] == []
 E         
 E         Use -v to get more diff) is False
 
-tests/test_sprint_testing.py:376: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[4600.00-False]" time="0.000"><failure message="AssertionError: []&#10;assert ([] == []&#10;  &#10;  Use -v to get more diff) is False">claimed = '4600.00', faithful = False
+tests/test_sprint_testing.py:398: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_faithfulness_gate_number_tolerance[4600.00-False]" time="0.000"><failure message="AssertionError: []&#10;assert ([] == []&#10;  &#10;  Use -v to get more diff) is False">claimed = '4600.00', faithful = False
 
     @pytest.mark.parametrize("claimed, faithful", [
         ("5000.00", True),    # the fact itself
@@ -58,4 +58,4 @@ E       assert ([] == []
 E         
 E         Use -v to get more diff) is False
 
-tests/test_sprint_testing.py:376: AssertionError</failure></testcase></testsuite></testsuites>
+tests/test_sprint_testing.py:398: AssertionError</failure></testcase></testsuite></testsuites>

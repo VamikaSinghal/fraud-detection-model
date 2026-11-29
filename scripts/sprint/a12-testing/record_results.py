@@ -5,6 +5,7 @@ committed, so the recorded commit describes it).
 """
 
 import json
+from math import sqrt
 from pathlib import Path
 
 from fraud_detection import synth, tracking
@@ -24,6 +25,12 @@ def _score(r: dict) -> dict:
     return {"commit": r["commit"], "n": len(ids), "killed": killed, "survived": [m for m in ids if m not in killed],
             "inconclusive": sorted(set(r["mutants"]) - set(ids)),
             "seconds": sum(r["mutants"][m]["seconds"] for m in r["mutants"])}
+
+
+def wilson(k: int, n: int, z: float = 1.959964) -> list[float]:
+    p, d = k / n, 1 + z * z / n
+    half = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round((p + z * z / (2 * n)) / d - half, 4), round((p + z * z / (2 * n)) / d + half, 4)]
 
 
 def main():
@@ -46,7 +53,10 @@ def main():
                  "mutation_score": len(before["killed"]) / before["n"],
                  "killed_by_pre_sprint_test_files": len(pre_sprint),
                  "tests_in_unmutated_run": len(before_raw["baseline"]["outcomes"])},
-        runtime_s=before["seconds"], notes="survivors: " + ", ".join(before["survived"]),
+        ci={"mutation_score": wilson(len(before["killed"]), before["n"])},
+        runtime_s=before["seconds"],
+        notes="hand-picked mutants, so the interval describes sampling noise only; survivors: "
+              + ", ".join(before["survived"]),
         artifacts=[RES / "mutation_before.json"])
     tracking.record(
         "mutation_score_with_new_tests", **workspace, seeds=[1],
@@ -57,7 +67,9 @@ def main():
                  "survivors_killed_by_new_tests": len(set(after["killed"]) & set(before["survived"])),
                  "killed_by_either": len(union), "mutation_score": len(union) / before["n"],
                  "survive_everything": before["n"] - len(union)},
-        runtime_s=after["seconds"], notes="killed by the new tests: " + ", ".join(after["killed"]),
+        runtime_s=after["seconds"],
+        notes="by construction: the new tests were written against these mutants; killed by the new tests: "
+              + ", ".join(after["killed"]),
         artifacts=[RES / "mutation_after.json"])
 
     rnd = _load("mutation_random.json")
@@ -71,6 +83,7 @@ def main():
         metrics={"mutants": len(ok), "killed_by_existing_tests": len(k_old), "killed_by_new_tests": len(k_new),
                  "killed_only_by_new_tests": len(set(k_new) - set(k_old)),
                  "killed_by_either": len(set(k_old) | set(k_new))},
+        ci={"killed_by_either_share": wilson(len(set(k_old) | set(k_new)), len(ok))} if ok else None,
         runtime_s=sum(r["seconds"] for r in rnd["mutants"].values()),
         notes="; ".join(f"{m}: {r['what']}" for m, r in rnd["mutants"].items()),
         artifacts=[RES / "mutation_random.json"])
@@ -81,13 +94,13 @@ def main():
     ref = runs["reference"]
     dur = sorted(ref["durations"].values(), reverse=True)
     tracking.record(
-        "order_dependence_and_runtime", **workspace, seeds=[1],
+        "order_dependence_and_runtime", **workspace, seeds=[1, 2],
         config={"runs": sorted(runs), "suite_commit": iso["commit"],
                 "harness": "scripts/sprint/a12-testing/isolation.py"},
         metrics={"tests": len(ref["outcomes"]), "runs": len(runs),
                  "tests_with_order_or_isolation_differences": len(differing),
                  "files_written_into_repo": len(ref["writes_into_repo"]["changed"])
-                 + len(ref["writes_into_repo"]["new"]),
+                 + len(ref["writes_into_repo"]["new"]) + len(ref["writes_into_repo"]["deleted"]),
                  "suite_seconds": ref["seconds"], "share_of_time_in_top10": sum(dur[:10]) / max(sum(dur), 1e-9)},
         runtime_s=sum(r["seconds"] for r in runs.values()), notes="differing tests: " + ", ".join(differing),
         artifacts=[RES / "isolation.json"])
@@ -103,25 +116,28 @@ def main():
                  "json_files_compared": len(li["json"]),
                  "json_files_with_a_difference": sum(1 for j in li["json"].values() if j["different"])},
         runtime_s=sum(sum(v.values()) for v in li["seconds"].values()),
-        notes="bundle components that differ: " + (", ".join(li["bundle_components_that_differ"]) or "none"),
+        notes="bundle components that differ: " + (", ".join(li["bundle_components_that_differ"]) or "none")
+              + "; every differing JSON leaf is a test-split measurement or a timing (docs/test_suite_audit.md, 6)",
         artifacts=[RES / "label_invariance.json"])
 
     rr = _load("replay_reference.json")
     own, real = rr["own_validation_reference"], rr["real_reference_file"]
     tracking.record(
-        "replay_test_with_a_real_reference", **{**workspace, "model": "the tests' workspace model"}, seeds=[1],
+        "replay_test_alerts_before_the_shift", **{**workspace, "model": "the tests' workspace model"}, seeds=[1],
         config={"scenario": "population", "label_lag": 2, "real_reference_sha256": rr["real_reference"]["sha256"]},
         metrics={"pre_shift_days": own["pre_shift_days"],
                  "pre_shift_alert_days_own_reference": own["pre_shift_alert_days"],
                  "pre_shift_alert_days_real_reference": real["pre_shift_alert_days"],
-                 "pre_shift_warn_days_own_reference": own["pre_shift_warn_days"],
-                 "pre_shift_warn_days_real_reference": real["pre_shift_warn_days"]},
-        notes="the suite's replay test reads monitor.REFERENCE_PATH (repository models/) when it exists",
+                 "pre_shift_days_feature_psi_over_alert_own_reference": own["pre_shift_days_feature_psi_over_alert"],
+                 "median_rows_per_pre_shift_day": own["pre_shift_rows_per_day"][1],
+                 "monitor_alert_lag_own_reference": own["monitor_alert_lag"]},
+        notes="the suite's replay test asserts lag 0; with every pre-shift day alerting that is not detection. The "
+              "test reads monitor.REFERENCE_PATH (repository models/) when it exists; the verdicts are the same",
         artifacts=[RES / "replay_reference.json"])
 
     ps = _load("pin_stability.json")
     tracking.record(
-        "data_dependent_pins_flip", study=STUDY,
+        "data_dependent_pins_across_generator_seeds", study=STUDY,
         dataset="synthetic_paysim (tests' workspace rebuilt per generator seed: 6,000 rows, 2% fraud)",
         dataset_fingerprint="synth.generate(6000, 0.02, seed=s), s in "
                             + str([r["generator_seed"] for r in ps["rows"]]),
@@ -131,8 +147,43 @@ def main():
                          "test_aud09_reported_recall_is_the_deployed_auto_block_recall"]},
         metrics={"workspaces": len(ps["rows"]), "aud09_flip_rate": ps["aud09_flip_rate"],
                  "aud08_flip_rate": ps["aud08_flip_rate"]},
-        notes="a flip means the pin's assertion passes, which strict mode reports as the issue being fixed",
+        notes="a flip would mean the pin's assertion passes on data alone; none of the six does",
         artifacts=[RES / "pin_stability.json"])
+
+    tw = _load("threshold_on_weak_model.json")
+    bad = [r for r in tw["rows"] if r["miscosted"]]
+    tracking.record(
+        "tune_threshold_on_benchmark_cells", study=STUDY,
+        dataset="ulb_creditcard (REAL, PCA-anonymised card transactions; frozen benchmark splits)",
+        dataset_fingerprint="benchmarks/results/benchmark-v1 frozen splits; all re-run cells match within.json",
+        split="temporal and random (benchmark-v1)", seeds=sorted({r["seed"] for r in tw["rows"]}),
+        model="benchmark model configuration (benchmarks/configs/benchmark.toml)",
+        config={"cost": tw["cost"], "cells": tw["cells"], "harness": "threshold_on_weak_model.py"},
+        metrics={"cells": tw["cells"], "cells_matching_stored_results": tw["cells_matching_stored_results"],
+                 "miscosted_cells": tw["miscosted_cells"],
+                 "miscosted_reported_val_cost": [r["reported_val_cost"] for r in bad],
+                 "miscosted_true_val_cost": [r["val_at_returned"]["cost"] for r in bad],
+                 "miscosted_test_cost": [r["test_at_returned"]["cost"] for r in bad],
+                 "miscosted_test_cost_of_flagging_nothing": [r["test_flag_nothing_cost"] for r in bad],
+                 "cells_where_flagging_nothing_is_cheaper_on_validation":
+                     sum(1 for r in tw["rows"] if r["val_brute_force"]["threshold"] is None)},
+        notes="TST-03: evaluate.tune_threshold costs thresholds that flag no fraud as flagging nothing; "
+              + "; ".join(f"{r['split']}/{r['featureset']}/seed {r['seed']}" for r in bad),
+        artifacts=[RES / "threshold_on_weak_model.json"])
+
+    tb = _load("threshold_on_baseline.json")
+    tracking.record(
+        "tune_threshold_on_baseline", study=STUDY, dataset="synthetic_paysim",
+        data_paths=["data/processed/val.parquet"], split="random 70/15/15", seeds=[42],
+        model="logistic_regression, random_forest, hist_gradient_boosting (models/*.joblib)",
+        config={"cost": tb["cost"], "harness": "threshold_on_baseline.py"},
+        metrics={"models": len(tb["rows"]), "miscosted": sum(r["miscosted"] for r in tb["rows"]),
+                 "saved_threshold_is_brute_force_optimum":
+                     sum(1 for r in tb["rows"] if r["val_brute_force"]["threshold"] is not None
+                         and abs(r["val_brute_force"]["cost"] - r["reported_val_cost"]) < 1e-6),
+                 "matches_saved": sum(r["matches_saved"] for r in tb["rows"])},
+        notes="TST-03 does not touch the headline artifacts",
+        artifacts=[RES / "threshold_on_baseline.json"])
 
 
 if __name__ == "__main__":

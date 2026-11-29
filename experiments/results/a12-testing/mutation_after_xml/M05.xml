@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.007" timestamp="2026-11-28T16:17:20.916200-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_deployed_decision_is_the_calibrated_three_way_rule" time="0.006"><failure message="AssertionError: assert ['legit', 're... 'fraud', ...] == ['legit', 'le... 'fraud', ...]&#10;  &#10;  At index 1 diff: 'review' != 'legit'&#10;  Use -v to get more diff">def test_deployed_decision_is_the_calibrated_three_way_rule():
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.178" timestamp="2026-11-28T17:12:17.120785-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_deployed_decision_is_the_calibrated_three_way_rule" time="0.007"><failure message="AssertionError: assert ['legit', 're... 'fraud', ...] == ['legit', 'le... 'fraud', ...]&#10;  &#10;  At index 1 diff: 'review' != 'legit'&#10;  Use -v to get more diff">def test_deployed_decision_is_the_calibrated_three_way_rule():
         """predict.score with stand-ins that fix every score: the band [lo, hi) and the cost threshold apply to the
         calibrated probability (not the raw score), lo is inclusive, hi is exclusive, and `is_fraud_pred` is the raw
         score against the bundle's raw threshold."""
@@ -13,4 +13,4 @@ E
 E         At index 1 diff: 'review' != 'legit'
 E         Use -v to get more diff
 
-tests/test_sprint_testing.py:469: AssertionError</failure></testcase></testsuite></testsuites>
+tests/test_sprint_testing.py:491: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.451" timestamp="2026-11-28T17:14:13.389573-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved" time="0.007"><failure message="AssertionError: assert ('alert' == 'ok'&#10;  &#10;  - ok&#10;  + alert)">def test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved():
+        """A monitor that cannot say "ok" detects nothing, and no other test asks it to. Known truth: 20,000 reference
+        rows and two batches of 5,000 (large enough that PSI noise, about bins / n, is far below the 0.10 warning level),
+        one from the same distribution and one with a feature moved by one standard deviation while the scores stay
+        put. The first must be "ok" with no reasons; the second must alert and name the feature."""
+        rng = np.random.default_rng(0)
+    
+        def frame(n: int, shift: float = 0.0) -&gt; pd.DataFrame:
+            return pd.DataFrame({"s": rng.beta(1, 9, n), "f": rng.normal(shift, 1.0, n)})
+    
+        bundle = {"model": _ColumnModel("s"), "threshold": 0.3}
+        ref = monitor.build_reference(bundle, frame(20_000))
+        assert set(ref["features"]) == {"s", "f"}
+        same = monitor.check_features(bundle, frame(5_000), ref)
+&gt;       assert same["verdict"] == "ok" and same["reasons"] == []
+E       AssertionError: assert ('alert' == 'ok'
+E         
+E         - ok
+E         + alert)
+
+tests/test_sprint_testing.py:370: AssertionError</failure></testcase></testsuite></testsuites>

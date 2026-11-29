@@ -97,8 +97,10 @@ def main():
             print(f"block {name}: no result file, left as it is")
             continue
         body = "\n".join(made[name])
-        new = re.sub(rf"(<!-- BEGIN:{name} -->\n).*?(\n<!-- END:{name} -->)", lambda m, b=body: m[1] + b + m[2], new,
-                     flags=re.S)
+        new, n = re.subn(rf"(<!-- BEGIN:{name} -->\n)(?:.*?\n)??(<!-- END:{name} -->)",
+                         lambda m, b=body: m[1] + b + "\n" + m[2], new, flags=re.S)
+        if n != 1:
+            raise SystemExit(f"block {name}: expected one BEGIN/END pair, found {n}")
     if "--check" in sys.argv:
         raise SystemExit(0 if new == text else "docs/test_suite_audit.md differs from the result files")
     DOC.write_text(new)

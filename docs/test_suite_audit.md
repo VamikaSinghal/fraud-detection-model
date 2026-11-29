@@ -20,7 +20,14 @@ mutants, 22 test files) are kept in `mutation_before_9e70ce6.json` for compariso
 
 ## 1. Summary
 
-1. **Half of 24 realistic bugs pass the existing suite.** ⟦P:SUMMARY_MUT⟧
+1. **Eleven of 24 realistic bugs pass every existing test.** At the sprint head the 26 existing test files kill 13
+   of 24 hand-written mutants; the 12 files that pre-date the sprint account for 10 of those. The 11 survivors
+   include the decision threshold tuned on the test labels (M01), the calibrator fitted on the test labels (M12),
+   a temporal split whose test window overlaps validation (M16), the threshold tuner misaligned by one (M20), an
+   identity calibrator (M23: AUD-40's example, still alive after the sprint added 164 test functions), a training
+   seed that is ignored (M21, M22), PSI binned on the wrong sample (M09) and the ensemble scored at the single
+   model's threshold (M08, the AUD-30 bug put back). A twelfth (M14, an unstratified split) is killed only by
+   accident. The new tests kill all 11 survivors, which is by construction; ⟦P:SUMMARY_RANDOM⟧
 2. **The cost-threshold tuner is wrong on weak models, and a committed result shows it (TST-03, new).**
    `evaluate.tune_threshold` costs every threshold that flags legitimate rows but no fraud as if it flagged nothing.
    Three cells of the committed benchmark (`ulb_creditcard`, real data, common features, temporal split, seeds 0-2)
@@ -40,10 +47,12 @@ mutants, 22 test files) are kept in `mutation_before_9e70ce6.json` for compariso
    tests inside them changes nothing. Shuffling all tests turns the AUD-09 pin from an expected failure into a skip
    (2 of 2 seeds), and several tests silently skip their main assertion when an earlier test has not prepared the
    shared bundle (section 7).
-6. **The replay test cannot tell detection from constant alerting (TST-07).** In the tests' workspace the
-   label-free monitor alerts on all 15 days before the replayed shift, so "it alerts on the day the shift starts"
-   is true of a monitor that always alerts; ⟦P:SUMMARY_M24⟧ This is AUD-32 (noisy on small windows) seen
-   from inside the suite. Which reference file the test reads (AUD-39's open part) makes no difference to it.
+6. **The replay test's "detected on day 0" is not detection (TST-07).** In the tests' workspace the label-free
+   monitor alerts on all 15 days before the replayed shift (25-37 rows a day; a feature PSI above the alert level on
+   every one of them), so alerting on the day the shift starts shows nothing. This is AUD-32 (noisy on small
+   windows) seen from inside the suite, and it is a weakness of that test, not of the suite as a whole: a monitor
+   that always alerts (M24) is killed by another test. Which reference file the replay test reads (AUD-39's open
+   part) makes no difference to its outcome.
 7. **Two hypotheses of this audit were refuted.** The data-dependent pins (AUD-08, AUD-09) do not flip on data
    alone: 0 of 6 generator seeds. And the earlier draft's "no artifact shows TST-03" was wrong (item 2).
 8. **Runtime.** 94 s of test time in the default order on a shared machine; two benchmark smoke tests take 27% of
@@ -101,10 +110,10 @@ Severity is for the test suite and what it lets through, on synthetic data unles
 | ID | Severity | Finding | Evidence | Reproduce | Status |
 |---|---|---|---|---|---|
 | TST-01 | HIGH | The sprint head fails its own suite: two strict pins outlived their fix, a third can never flip | `pytest -q` at `969af5f`: 2 failed, both `XPASS(strict)` (`tests/test_sprint_defenses.py:250-275`); fixed text still names `combined_attack`, which the third pin forbids | `$PY -m pytest -q tests/test_sprint_defenses.py` | open; new; not my file, fix proposed below |
-| TST-02 | HIGH | ⟦P:TST02⟧ | `mutation_before.json`, section 5.1 | Appendix B (`mutate.py`) | open in the existing files; closed by the new tests for these mutants; extends AUD-40 with a reproducible harness |
+| TST-02 | HIGH | 11 of 24 realistic bugs pass all 26 existing test files, among them test-label leakage into the threshold (M01) and the calibrator (M12), an overlapping temporal split (M16), a misaligned threshold tuner (M20) and an identity calibrator (M23); a twelfth is killed only by accident (M14) | `mutation_before.json`, section 5.1 | Appendix B (`mutate.py`) | open in the existing files; closed by the new tests for these mutants; extends AUD-40 with a reproducible harness |
 | TST-03 | MEDIUM | `evaluate.tune_threshold` sets false positives to 0 where precision is 0 (`evaluate.py:37`): thresholds that flag only legitimate rows are costed as flagging nothing, and "flag nothing" is never a candidate | minimal case returns threshold 0.7 at reported cost 1, true cost 4; benchmark `ulb_creditcard` (REAL data) temporal/common, 3 of 3 seeds: reported validation cost 240, true 279 / 270 / 296; test cost 841 / 826 / 870 vs 750 for flagging nothing; all 12 re-run cells reproduce `within.json`; baseline thresholds unaffected (3 of 3 optimal) | `$PY scripts/sprint/a12-testing/threshold_on_weak_model.py`; `threshold_on_baseline.py`; pin `test_tune_threshold_counts_false_positives_where_no_fraud_is_flagged` | open; new; pinned |
-| TST-07 | MEDIUM | `test_replay_detects_population_shift` passes for a monitor that always alerts: all 15 pre-shift days alert in the tests' workspace, with the workspace's own reference and with the main checkout's real reference alike | `replay_reference.json`: pre-shift alert days 15 of 15 with both references; ⟦P:TST07_M24⟧ | `$PY scripts/sprint/a12-testing/replay_reference.py`; pins `test_replay_monitor_is_not_already_alerting_before_the_shift`, `test_monitor_reference_follows_the_configured_models_dir` | open; new evidence for AUD-32, AUD-12 and AUD-39's open part; pinned |
-| TST-05 | LOW | One pin and several assertions depend on test order: shuffled, the AUD-09 pin skips instead of xfailing; three `test_trust` tests run their main assertion only if an earlier test attached a calibrator | `isolation.json`: `all_1`, `all_2`; `test_audit_regressions.py:171`, `test_trust.py:342`, `:369` | `$PY scripts/sprint/a12-testing/run_all.py isolation` | open; the random-order CI job AUD-39 asked for does not exist |
+| TST-07 | LOW | `test_replay_detects_population_shift` asserts that the monitor alerts on the day the shift starts, but in the tests' workspace it alerts on all 15 days before the shift too, with the workspace's own reference and with the main checkout's real reference alike | `replay_reference.json`: pre-shift alert days 15 of 15 with both references; 25-37 rows a day; a feature PSI over 0.25 on 15 of 15 days (0.57-2.74 with the own reference) | `$PY scripts/sprint/a12-testing/replay_reference.py`; pins `test_replay_monitor_is_not_already_alerting_before_the_shift`, `test_monitor_reference_follows_the_configured_models_dir` | open; new evidence for AUD-32, AUD-12 and AUD-39's open part; pinned |
+| TST-05 | LOW | One pin and several assertions depend on test order: shuffled, the AUD-09 pin skips instead of xfailing; two `test_trust` tests run their main assertion only if an earlier test attached a calibrator | `isolation.json`: `all_1`, `all_2`; `test_audit_regressions.py:171`, `test_trust.py:342`, `:369` | `$PY scripts/sprint/a12-testing/run_all.py isolation` | open; the random-order CI job AUD-39 asked for does not exist |
 | TST-14 | LOW | `thresholds.evaluate` raises `AttributeError` when a policy has no false positive on the scored rows (`thresholds.py:71`) | reproduced with every score 0; reached by the suite's own workspace under mutant M14 | pin `test_threshold_policy_report_survives_a_policy_with_no_false_positives` | open; new; pinned |
 | TST-12 | LOW | Three leakage regression tests compute their expected value with the function under test (`choose_band`, `selective_table`, `fit_quantiles`), so a bug inside it passes them (M19 survives) | `test_audit_regressions.py:41`, `:209`; M19 in `mutation_before.json` | `mutate.py --only M19` | closed for `choose_band` by `test_chosen_review_band_respects_the_budget` |
 | TST-08 | LOW | `test_full_pipeline`'s only quality check (recall > 0.7) is measured on the whole raw file, 70% of which is training data | `tests/test_pipeline.py:19-25` | read the test | open; proposal: score the test split |
@@ -186,7 +195,15 @@ first threshold is +inf, so "flag nothing" becomes a candidate.
 rescale starts and on every shifted day. `replay_reference.py` rebuilds the suite's workspace and replays the same
 shift: the monitor's verdict is "alert" on all 15 days before the shift as well (about 30 rows a day against PSI
 thresholds of 0.10 and 0.25, which a 10-bin histogram of 30 rows exceeds by sampling noise alone; AUD-32 measured the
-same effect on 100-row batches). A lag of 0 is therefore not evidence of detection. ⟦P:TST07_BODY⟧
+same effect on 100-row batches). With the workspace's own reference the largest feature PSI
+is above the alert level on 15 of the 15 pre-shift days (0.57 to 2.74), the score PSI on 13, and the alert-rate z on
+none. A lag of 0 is therefore not evidence of detection, and the test's first two assertions would hold for a
+monitor that always alerts. The suite as a whole does not miss such a monitor: mutant M24 (always "alert") is killed
+by `test_trust.py::test_monitor_flags_shifted_batch`, which requires "ok" or "warn" on a clean 1,500-row batch. What
+is lost is narrower: this test is the suite's only check of `replay`'s detection lag, and it cannot fail on it. On
+the 300,000-row baseline the replayed days have about 1,450 rows each, where AUD-32 measured 0.5% false alerts, so
+this is a property of the test's workspace and I make no claim about the shipped replay report. Pinned: the new
+strict expected failure asserts that at least half of the pre-shift days do not alert.
 
 The same script tests AUD-39's open part. `monitor.REFERENCE_PATH` is bound to the repository's `models/` when
 `monitor` is imported (`monitor.py:23`), and `replay.main` uses that file if it exists (`replay.py:194`). This
@@ -225,6 +242,36 @@ oracles, use of the shared workspace and loose bounds. Counts are of test functi
 each parameter set, in brackets):
 
 <!-- BEGIN:CLASS_TABLE -->
+| File | code_path | numerical | scientific | data | statistical | security | integration | tests (collected) |
+|---|---|---|---|---|---|---|---|---|
+| test_api.py | 3 |  |  |  |  | 3 | 2 | 8 (8) |
+| test_audit_regressions.py | 1 | 1 | 6 | 2 | 1 | 4 | 1 | 16 (16) |
+| test_benchmark.py | 2 | 4 |  | 11 | 1 |  | 2 | 20 (20) |
+| test_dashboard.py | 1 |  |  |  |  |  |  | 1 (1) |
+| test_data.py |  |  |  | 1 |  |  |  | 1 (1) |
+| test_features.py | 2 | 1 |  |  |  |  |  | 3 (3) |
+| test_llm_path.py | 1 |  |  |  |  | 3 |  | 4 (4) |
+| test_pipeline.py |  | 1 |  |  |  |  | 1 | 2 (2) |
+| test_properties.py | 1 | 2 |  |  |  | 1 |  | 4 (4) |
+| test_research_dashboard.py | 3 |  |  |  |  |  |  | 3 (3) |
+| test_schema.py |  |  |  | 4 |  |  |  | 4 (4) |
+| test_sequence.py |  | 3 |  |  |  |  |  | 3 (3) |
+| test_sprint_architecture.py | 12 | 2 |  | 1 |  |  | 4 | 19 (24) |
+| test_sprint_data_realism.py |  |  |  | 11 | 2 |  |  | 13 (20) |
+| test_sprint_datasets.py | 1 | 2 |  | 9 |  |  | 2 | 14 (15) |
+| test_sprint_defenses.py |  | 9 | 5 |  | 1 |  | 3 | 18 (18) |
+| test_sprint_integration.py |  |  | 2 |  |  |  |  | 2 (2) |
+| test_sprint_llm_safety.py | 1 | 1 |  |  |  | 17 | 1 | 20 (23) |
+| test_sprint_methodology.py |  | 2 | 4 |  |  |  |  | 6 (6) |
+| test_sprint_novelty.py |  | 3 | 2 |  | 3 |  |  | 8 (8) |
+| test_sprint_redteam.py | 1 | 5 | 2 | 7 |  | 2 | 1 | 18 (36) |
+| test_sprint_security.py | 1 |  |  |  |  | 20 | 2 | 23 (32) |
+| test_sprint_stats.py |  | 5 |  |  | 8 |  |  | 13 (13) |
+| test_sprint_stats_regressions.py | 1 |  | 2 |  |  |  |  | 3 (3) |
+| test_sprint_testing.py | 1 | 9 | 3 | 2 | 3 | 1 | 4 | 23 (29) |
+| test_tracking.py | 3 | 1 |  |  |  |  |  | 4 (4) |
+| test_trust.py | 17 | 6 | 7 | 1 | 2 | 5 | 2 | 40 (40) |
+| **all** | **52** | **57** | **33** | **49** | **21** | **56** | **25** | **293** (342) |
 <!-- END:CLASS_TABLE -->
 
 The labels are one reader's judgement; a second reader would move some tests between "code path" and its
@@ -273,15 +320,93 @@ Each row is one bug, applied alone. "Killed by" lists the tests that went from p
 the right-hand column is the result of the new test written for that mutant, run alone against it.
 
 <!-- BEGIN:MUT_SCORES -->
+- mutants: 24
+- killed by the suite at the sprint head: 13 (M02, M03, M04, M05, M06, M07, M10, M11, M13, M14, M17, M18, M24)
+- killed by the pre-sprint test files alone: 10 (M03, M04, M06, M07, M10, M11, M14, M17, M18, M24)
+- survivors of the existing suite: 11 (M01, M08, M09, M12, M15, M16, M19, M20, M21, M22, M23)
+- killed by the new test written for it: 22 (M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M12, M13, M14, M15, M16, M18, M19, M20, M21, M22, M23, M24); of the survivors: 11
+- killed by either: 24; survive everything: []
+- distinct existing tests that kill at least one mutant: 31 of 313
 <!-- END:MUT_SCORES -->
 
 "Killed by the pre-sprint test files alone" counts the mutants with at least one killer in the 12 files that
 existed at `4e2fb2f`, inside the same full-suite run; it is not a run of the old suite on the old code.
 
 <!-- BEGIN:MUT_TABLE -->
+| Mutant | Bug (file:line) | Category | Existing suite: killed by | New tests: killed by |
+|---|---|---|---|---|
+| M01 | decision threshold tuned on the test labels instead of validation (`evaluate.py:157`) | leakage | **survives** | test_decision_rules_do_not_depend_on_test_labels |
+| M02 | off-by-one in the 24-step history window (a row exactly 24 steps earlier no longer counts) (`sequence.py:53`) | numerical | sprint_datasets::test_lean_paysim_features_equal_the_benchmark_native_features, sprint_redteam::test_ledger_reproduces_feature_store_history | test_history_matches_a_brute_force_reference, test_history_window_boundary_is_pinned |
+| M03 | history counts rows at the same step, including the row itself (`sequence.py:52`) | leakage | sequence::test_history_preserves_row_order_and_is_idempotent, sequence::test_history_uses_only_strictly_earlier_steps, sequence::test_same_step_rows_do_not_see_each_other, sprint_datasets::test_lean_paysim_features_equal_the_benchmark_native_features (+10) | test_history_matches_a_brute_force_reference |
+| M04 | prior-transaction count is the account's lifetime count minus one (future rows leak into history) (`sequence.py:56`) | leakage | sequence::test_history_uses_only_strictly_earlier_steps, sequence::test_same_step_rows_do_not_see_each_other, sprint_datasets::test_lean_paysim_features_equal_the_benchmark_native_features, sprint_methodology::test_engineered_features_are_bit_identical_after_truncating_the_future (+6) | test_history_matches_a_brute_force_reference |
+| M05 | deployed decision drops calibration: the cost threshold and band are applied to the raw score (`predict.py:25`) | integration | sprint_defenses::test_deployed_system_is_what_predict_score_serves, sprint_redteam::test_stack_reproduces_predict_score | test_deployed_decision_is_the_calibrated_three_way_rule |
+| M06 | review band inverted: everything outside the band goes to review (`calibration.py:77`) | integration | sprint_defenses::test_deployed_system_is_what_predict_score_serves, sprint_defenses::test_three_way_codes_match_calibration_decide, sprint_redteam::test_stack_reproduces_predict_score, trust::test_narrative_faithfulness_rejects_invented_evidence | test_deployed_decision_is_the_calibrated_three_way_rule |
+| M07 | conformal quantile without the finite-sample (n + 1) correction (`conformal.py:42`) | statistical | audit_regressions::test_aud03_conformal_quantile_with_too_few_points_always_includes_the_class | test_conformal_coverage_matches_finite_sample_theory[10-0.2], test_conformal_coverage_matches_finite_sample_theory[20-0.1], test_conformal_coverage_matches_finite_sample_theory[49-0.05] |
+| M08 | ensemble abstention curve reuses the single model's threshold (AUD-30 regression) (`uncertainty.py:153`) | statistical | **survives** | test_ensemble_abstention_uses_the_ensembles_own_threshold |
+| M09 | PSI bins taken from the new sample instead of the reference (`drift.py:29`) | statistical | **survives** | test_psi_by_hand_uses_the_reference_deciles |
+| M10 | faithfulness gate number tolerance widened from 0.1% to 10% (`narrate.py:231`) | security | trust::test_gate_catches_invented_counts_and_context, trust::test_red_team_gate_after_hardening | test_faithfulness_gate_number_tolerance[4600.00-False], test_faithfulness_gate_number_tolerance[5010.00-False], test_faithfulness_gate_number_tolerance[5400.00-False] |
+| M11 | API key check reads a renamed environment variable, so the key is never enforced (`api.py:187`) | security | api::test_api_key_is_enforced_when_set, sprint_security::test_require_api_key_fails_closed_without_a_key | - |
+| M12 | isotonic calibrator fitted on the test labels (`calibration.py:150`) | leakage | **survives** | test_decision_rules_do_not_depend_on_test_labels |
+| M13 | destination balance-error feature computed with the balances swapped (`features.py:14`) | numerical | sprint_datasets::test_lean_paysim_features_equal_the_benchmark_native_features | test_balance_error_and_delta_features_by_hand |
+| M14 | train/val/test split no longer stratified on the label (`data.py:28`) | data | audit_regressions::test_aud09_reported_recall_is_the_deployed_auto_block_recall, trust::test_threshold_policies_equalise_fpr | test_stratified_split_puts_the_expected_fraud_count_in_each_part |
+| M15 | monitor alert-rate z-test uses the reference size instead of the batch size (`monitor.py:62`) | statistical | **survives** | test_monitor_alert_rate_z_uses_the_batch_size |
+| M16 | temporal test window overlaps the validation window (`drift.py:41`) | leakage | **survives** | test_temporal_split_windows_are_disjoint_and_in_time_order |
+| M17 | case-note facts carry the account identifier, so text in it reaches the LLM prompt (`narrate.py:42`) | security | llm_path::test_llm_request_carries_only_the_facts, sprint_llm_safety::test_llm01_build_facts_refuses_an_unknown_type, sprint_llm_safety::test_open_facts_explain_a_novelty_forced_review, trust::test_prompt_injection_is_isolated_and_contained | - |
+| M18 | out-of-distribution rows are no longer forced to review (`predict.py:32`) | integration | audit_regressions::test_aud09_reported_recall_is_the_deployed_auto_block_recall, sprint_defenses::test_deployed_system_is_what_predict_score_serves, sprint_redteam::test_stack_reproduces_predict_score, trust::test_ood_detector_flags_shifted_inputs_and_forces_review | test_out_of_distribution_rows_are_always_reviewed |
+| M19 | review-band choice keeps bands at or over the review budget instead of within it (`calibration.py:71`) | integration | **survives** | test_chosen_review_band_respects_the_budget |
+| M20 | cost-tuned threshold paired with the precision/recall of the next threshold (off-by-one alignment) (`evaluate.py:34`) | numerical | **survives** | test_cost_tuned_threshold_is_the_brute_force_optimum |
+| M21 | seed-variance study retrains with the same seed every time (reports zero seed variance) (`confidence.py:93`) | reproducibility | **survives** | test_seed_variance_study_retrains_with_each_seed |
+| M22 | build_models ignores its seed argument for the served model class (`train.py:57`) | reproducibility | **survives** | test_same_seed_gives_identical_predictions_and_the_seed_matters |
+| M23 | the isotonic calibrator is the identity (AUD-40's 'identity calibrator', re-tested) (`calibration.py:41`) | statistical | **survives** | test_isotonic_calibration_repairs_class_weight_inflation |
+| M24 | the label-free monitor always says 'alert' (`monitor.py:72`) | statistical | trust::test_monitor_flags_shifted_batch | test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved |
 <!-- END:MUT_TABLE -->
 
-⟦P:MUT_PROSE⟧
+**Direct and incidental kills.** A kill is *direct* when a failing test checks the contract of the code the mutant
+changed, and *incidental* when it failed for another reason. Twelve of the 13 killed mutants have at least one
+direct killer. M14 (an unstratified split) has none: the one test of stratification
+(`test_data.py::test_split_sizes_and_stratification`, within 2 points at a 10% base rate on 150 rows) passes, and the
+two tests that fail do so because the different split moved the workspace: the AUD-09 pin's condition stopped
+holding (`XPASS(strict)`), and `thresholds.evaluate` crashed (TST-14). Incidental killers also appear beside direct
+ones: for M03 three `test_trust` tests whose loose bounds happened to be crossed (conformal coverage 0.752 against a
+floor of 0.76), for M04 a faithfulness-gate test, for M06 a case-note test, for M18 the AUD-09 pin again. Incidental
+kills are real, but they are luck: they depend on the 6,000-row workspace and would not survive a different seed or
+a slightly smaller bug. A strict pin that flips to `XPASS` also says the wrong thing ("this issue is fixed") about
+a bug somewhere else.
+
+**Narrow kills.** Three mutants are killed only by tests the sprint added, each by an independent re-implementation
+or a comparison of two implementations: M02 (the window's edge: a04's ledger and a16's lean-versus-benchmark feature
+comparison), M05 (the two re-implementations of the deployed stack in `test_sprint_defenses.py` and
+`test_sprint_redteam.py`) and M13 (a16's comparison again; at `9e70ce6`, before that file existed, M13 survived). M07
+(no finite-sample correction) is killed by one boundary case (`test_aud03_...too_few_points...`: 10 frauds at alpha
+0.01), not by a coverage check.
+
+**Why the 11 survivors survive.**
+
+- **M01, M12 (test labels in the threshold and in the calibrator).** No existing test compares a saved rule before
+  and after the test labels change. `test_aud01` checks which split chose the *band*, by recomputing it from
+  whatever calibrator the bundle holds; the threshold's and the calibrator's provenance are not checked, and test
+  metrics are bounded too loosely to notice in-sample tuning.
+- **M08 (ensemble scored at the single model's threshold).** AUD-30 was fixed without a regression test.
+- **M09 (PSI binned on the new sample).** The PSI tests assert only its size: below 0.05 for two samples of one
+  distribution, above 1.0 for a 3-sigma shift (`test_trust.py:67-68`), above 0.25 for a planted shift
+  (`test_sprint_data_realism.py:158`). Both binnings satisfy all three.
+- **M15 (z-test with the reference's size).** No test computes the z by hand; the shifts the tests plant are large
+  enough to alert through PSI whatever z is.
+- **M16 (temporal test window overlaps validation).** The only assertion on the temporal split's result is
+  PR-AUC > 0.3 (`test_trust.py:66`). The benchmark's own temporal split has a real disjointness test
+  (`test_benchmark.py:105`); `drift.temporal_split` had none.
+- **M19 (band chooser inverted).** The two tests that involve `choose_band` compute their expected value by
+  calling it (TST-12).
+- **M20 (tuner misaligned by one).** The tuner has one direct test (`test_pipeline.py:28`: all frauds caught when a
+  miss costs ten false blocks), and the shifted alignment satisfies it. `test_trust.py::test_tune_threshold_and_ece_basics`
+  never calls the tuner, despite its name.
+- **M21 (seed study ignores its seeds).** `test_confidence_intervals_and_paired_bootstrap` runs two seeds and
+  asserts `len(res["seeds"]) == 2`: the number of rows, not that the retrains differ.
+- **M22 (training ignores its seed).** `test_training_is_deterministic_for_a_seed` trains twice with seed 7 and
+  compares fingerprints; a pipeline that ignores the seed passes it trivially. Nothing trains with two seeds.
+- **M23 (identity calibrator).** The calibration tests assert ECE < 0.5 and that the artifacts exist; none
+  requires calibration to improve anything. AUD-40 reported this from a reviewer's scratch script; it still holds
+  at the sprint head, now reproducibly.
 
 ### 5.2 The new tests
 
@@ -336,6 +461,29 @@ train, evaluate, calibrate, conformal, ood, attack `--harden`, uncertainty, thre
 and compares everything they save.
 
 <!-- BEGIN:LABELS_TABLE -->
+| Bundle | Components compared | Components that differ |
+|---|---|---|
+| best.joblib | calibrator (grid), columns, conformal, cost_threshold, model (validation scores), name, ood.bounds, ood.cutoff, ood.detector (validation scores), ood.flag_rate, review_band, threshold | none |
+| ensemble.joblib | columns, members (validation scores), name | none |
+| hardened.joblib | columns, model (validation scores), n_train, name, threshold, val_pr_auc | none |
+| hist_gradient_boosting.joblib | columns, model (validation scores), name | none |
+| logistic_regression.joblib | columns, model (validation scores), name | none |
+
+| JSON artifact | Leaves | Differ | Leaves that differ (list positions collapsed to *) |
+|---|---|---|---|
+| calibration.json | 8 | 4 | brier_cal, brier_raw, ece_cal, ece_raw |
+| conformal.json | 49 | 27 | isotonic_band.auto_cost, isotonic_band.auto_fn, isotonic_band.auto_fp, rows.*.auto_cost, rows.*.auto_fn, rows.*.auto_fp, rows.*.coverage_fraud, rows.*.coverage_legit, rows.*.frauds_in_review |
+| experiments.json | 70 | 44 | learning_curve.*.test_pr_auc, weighting.*.f1, weighting.*.fn, weighting.*.fp, weighting.*.pr_auc, weighting.*.precision, weighting.*.recall, weighting.*.test_cost |
+| metrics_val.json | 7 | 1 | hist_gradient_boosting.fit_seconds |
+| ood.json | 93 | 61 | attack_auc.ood_score, policy.*.auto_cost, policy.*.auto_fn, policy.*.auto_fp, policy.*.frauds_in_review, quality.*.fraud_rate, quality.*.frauds, quality.*.pr_auc, quality.*.recall, rates.*.by_isolation_forest, rates.*.by_range_envelope, rates.*.flag_rate, rates.*.mean_score, rates.*.top_out_of_range.* |
+| policy.json | 110 | 40 | analysts.*.total_cost, analysts.*.total_cost_no_review, sweep.*.cost_no_review, sweep.*.cost_with_review, sweep.*.precision, sweep.*.recall |
+| release.json | 57 | 28 | challenger.attack_recall, challenger.disparity, challenger.ece, challenger.fpr, challenger.pr_auc, challenger.recall, challenger_path, champion.attack_recall, champion.disparity, champion.ece, champion.fpr, champion.pr_auc, champion.recall, checks.*.challenger, checks.*.champion, checks.*.passed, reasons.* |
+| robustness.json | 24 | 12 | baseline.clean.recall, baseline.combined.recall, baseline.consistent_dest.recall, baseline.partial_drain.recall, baseline.small_amounts.recall, baseline.split_transaction.recall, hardened.clean.recall, hardened.combined.recall, hardened.consistent_dest.recall, hardened.partial_drain.recall, hardened.small_amounts.recall, hardened.split_transaction.recall |
+| test_metrics.json | 22 | 20 | hist_gradient_boosting.accuracy, hist_gradient_boosting.f1, hist_gradient_boosting.fn, hist_gradient_boosting.fp, hist_gradient_boosting.pr_auc, hist_gradient_boosting.precision, hist_gradient_boosting.recall, hist_gradient_boosting.roc_auc, hist_gradient_boosting.tn, hist_gradient_boosting.tp, logistic_regression.accuracy, logistic_regression.f1, logistic_regression.fn, logistic_regression.fp, logistic_regression.pr_auc, logistic_regression.precision, logistic_regression.recall, logistic_regression.roc_auc, logistic_regression.tn, logistic_regression.tp |
+| threshold_policy.json | 36 | 18 | results.*.disparity_ratio, results.*.fn, results.*.fp, results.*.precision, results.*.recall, results.*.test_cost |
+| thresholds.json | 4 | 0 | none |
+| tuned_params.json | 5 | 0 | none |
+| uncertainty.json | 71 | 40 | abstain.*.auto_cost, abstain.*.auto_fn, abstain.*.auto_fp, abstain.*.frauds_in_review, disagreement.*.mean_score, disagreement.*.mean_std, disagreement.*.share_std_over_0.*, ensemble_pr_auc, ensemble_roc_auc, single_pr_auc, single_roc_auc |
 <!-- END:LABELS_TABLE -->
 
 Reading the table: no component of any saved bundle changes (models and ensemble members compared by their
@@ -344,7 +492,8 @@ the JSON artifacts every choice is unchanged: both models' thresholds and valida
 the review band, the cost threshold, the chosen conformal alpha and quantiles, the novelty cutoff, the policy sweep's
 bands and thresholds, all three segment-threshold policies, and the weighting experiment's thresholds. Every leaf
 that differs is a measurement on the test split (metrics, costs, coverage, recalls under attack, flag rates of
-groups that are defined by the test labels) or a timing (`fit_seconds`). Two things this check does not clear:
+groups that are defined by the test labels), a timing (`fit_seconds`) or the temporary directory's name
+(`challenger_path`). Two things this check does not clear:
 
 - `release.json`: `checks.*.passed` and `reasons.*` differ. The gate's verdict is computed from test-split metrics;
   that is AUD-33 (known, open), seen here from a different angle. The verdict itself was "hold" in both builds.
@@ -362,6 +511,12 @@ stability, counterfactual, confidence, scorecard) or about choices made by a per
 Runs (`experiments/results/a12-testing/isolation.json`; each compared test by test with the default-order run):
 
 <!-- BEGIN:ISO_TABLE -->
+| Run | Result | Seconds | Tests whose outcome differs from the default-order run |
+|---|---|---|---|
+| reference (default order) | 2 failed, 303 passed, 2 skipped, 35 xfailed, 6 warnings | 99.1 | - |
+| each of 27 files alone, in a fresh process | 342 tests run | 256 | none |
+| within_1 | 2 failed, 303 passed, 2 skipped, 35 xfailed, 6 warnings | 127.5 | none |
+| all_1 | 2 failed, 303 passed, 3 skipped, 34 xfailed, 6 warnings | 148.1 | audit_regressions::test_aud09_reported_recall_is_the_deployed_auto_block_recall: xfailed -> skipped |
 <!-- END:ISO_TABLE -->
 
 ⟦P:ISO_PROSE⟧
@@ -374,6 +529,55 @@ audit's own result directories). The one thing the suite writes into the checkou
 ## 8. Runtime and proposed markers
 
 <!-- BEGIN:RUNTIME -->
+Total test time in the reference run: 94 s over 342 tests (wall 99.1 s); the ten slowest take 52 s (55%).
+
+| File | Tests | Seconds | Share |
+|---|---|---|---|
+| test_trust | 40 | 27.1 | 29% |
+| test_benchmark | 20 | 25.6 | 27% |
+| test_sprint_testing | 29 | 8.8 | 9% |
+| test_api | 8 | 6.8 | 7% |
+| test_sprint_architecture | 24 | 4.9 | 5% |
+| test_sprint_defenses | 18 | 3.1 | 3% |
+| test_properties | 4 | 2.9 | 3% |
+| test_sprint_security | 32 | 2.3 | 2% |
+| test_sprint_data_realism | 20 | 2.1 | 2% |
+| test_sprint_stats | 13 | 2.0 | 2% |
+| test_sprint_datasets | 15 | 1.8 | 2% |
+| test_dashboard | 1 | 1.4 | 1% |
+| test_sprint_redteam | 36 | 1.0 | 1% |
+| test_audit_regressions | 16 | 1.0 | 1% |
+| test_sprint_methodology | 6 | 0.7 | 1% |
+| test_sprint_llm_safety | 23 | 0.7 | 1% |
+| test_research_dashboard | 3 | 0.6 | 1% |
+| test_tracking | 4 | 0.4 | 0% |
+| test_llm_path | 4 | 0.4 | 0% |
+| test_sprint_stats_regressions | 3 | 0.2 | 0% |
+| test_sprint_novelty | 8 | 0.1 | 0% |
+| test_pipeline | 2 | 0.1 | 0% |
+| test_schema | 4 | 0.0 | 0% |
+| test_features | 3 | 0.0 | 0% |
+| test_sequence | 3 | 0.0 | 0% |
+| test_data | 1 | 0.0 | 0% |
+| test_sprint_integration | 2 | 0.0 | 0% |
+
+| Test | Seconds | Share |
+|---|---|---|
+| benchmark::test_smoke_run_writes_results_and_a_complete_manifest | 14.3 | 15.3% |
+| benchmark::test_smoke_run_is_reproducible | 11.0 | 11.7% |
+| trust::test_feedback_loop_policies | 5.4 | 5.8% |
+| api::test_health_and_predict | 4.3 | 4.6% |
+| sprint_testing::test_predictions_do_not_depend_on_pythonhashseed | 4.1 | 4.4% |
+| trust::test_poisoning_lowers_target_recall_and_sanitiser_removes_poison | 3.2 | 3.4% |
+| sprint_architecture::test_importing_the_dashboard_does_not_run_the_app | 2.6 | 2.7% |
+| trust::test_experiments_weighting_and_learning_curve | 2.4 | 2.6% |
+| sprint_defenses::test_harden_subset_with_every_attack_reproduces_adversarial_harden | 2.3 | 2.4% |
+| trust::test_ablation_runs_on_two_groups | 2.2 | 2.4% |
+| trust::test_ensemble_uncertainty_rises_under_attack | 2.1 | 2.3% |
+| trust::test_tune_writes_params_and_train_applies_them | 2.1 | 2.3% |
+| sprint_architecture::test_serving_does_not_import_the_training_or_plotting_stack | 2.0 | 2.1% |
+| api::test_evasion_risk_from_ensemble | 1.7 | 1.9% |
+| trust::test_confidence_intervals_and_paired_bootstrap | 1.7 | 1.8% |
 <!-- END:RUNTIME -->
 
 In the fully shuffled runs the module-scoped benchmark smoke fixture is rebuilt each time pytest returns to that
@@ -402,31 +606,406 @@ every suite run start one joblib worker per core (8 here); on a shared machine j
 
 | # | Experiment | Data | Result | Strength |
 |---|---|---|---|---|
-⟦P:EXPERIMENTS⟧
+| 1 | 24 hand mutants against the 26 existing test files (`mutation_before.json`) | tests' workspace (synthetic, 6,000 rows, 18 test frauds) | 13 killed, 11 survive (score 0.54; Wilson 95% interval 0.35-0.72 if the mutants were a random sample, which they are not); 10 have a killer in a pre-sprint file | each kill or survival: statistically convincing (deterministic, repeatable). The score as a measure of the suite: directionally suggestive (24 hand-picked bugs) |
+| 2 | Each mutant against the new test written for it (`mutation_after.json`) | same | 22 of 22 killed, including all 11 survivors of the existing suite | convincing that each test detects its mutant; as a suite score it is by construction and should not be quoted |
+⟦P:EXP_RANDOM⟧
+| 4 | Test labels permuted, twelve modules re-run (`label_invariance.json`) | same | 0 of 27 bundle components differ; 13 JSON artifacts, every differing leaf a test-split measurement or a timing | convincing for these modules on this workspace; one permutation |
+⟦P:EXP_ISO⟧
+| 6 | Threshold tuner on the committed benchmark's `ulb_creditcard` cells (`threshold_on_weak_model.json`) | REAL: PCA-anonymised card transactions, frozen benchmark splits; 24 / 49 validation and 75 / 99 test frauds | 12 of 12 cells reproduce the stored threshold and cost; 3 miscosted (temporal, common, seeds 0-2): reported 240, true 279 / 270 / 296; test 841 / 826 / 870 vs 750 for flagging nothing | statistically convincing (an exact recount, 3 of 3 seeds); the seeds share one split, so this is one dataset and one split |
+| 7 | Threshold tuner on the baseline (`threshold_on_baseline.json`) | synthetic baseline, validation split (45,000 rows, 59 frauds) | 3 of 3 saved thresholds are the brute-force optimum, costs exact (66, 148, 400) | convincing |
+| 8 | Replay of the population shift with two monitor references (`replay_reference.json`) | tests' workspace; the real reference file read-only | pre-shift alert days 15 of 15 with either reference; lag 0 with either | convincing for this workspace; says nothing about the baseline's replay (about 1,460 rows a day there) |
+| 9 | AUD-08 and AUD-09 pin conditions on six rebuilt workspaces (`pin_stability.json`) | synthetic, generator seeds 0-5, 18 test frauds each | 0 of 6 flips for either pin | directionally suggestive: with 0 of 6 the 95% upper bound on the flip rate is 39% |
+| 10 | Runtime of the default-order run | same as 1 | section 8 | shares of the total: directionally suggestive (one run, shared machine); absolute seconds: highly uncertain |
 
 ## 10. Claims invalidated or weakened
 
-⟦P:INVALIDATED⟧
+- **"100 passed" (now 303 passed) as evidence that the pipeline is right.** Weakened: 11 of 24 realistic bugs,
+  including two that leak test labels into a decision rule, leave every existing test green (TST-02). This
+  quantifies AUD-40 on a committed, repeatable harness and shows that the sprint's 164 added test functions raised
+  the count of killed mutants from 10 to 13 of 24 without reaching the claim-level bugs.
+- **"cost-optimal threshold" in the benchmark's `ulb_creditcard` common-feature rows.** Invalidated for three
+  stored rows (REAL data): the threshold costs more than flagging nothing, on validation and on test (TST-03).
+- **The threshold step is "sound" (`docs/independent_audit.md:86`).** True of the split it uses; the arithmetic is
+  wrong where no threshold catches a fraud at positive precision.
+- **`test_replay_detects_population_shift` shows that the monitor detects a shift the day it starts.** It does not:
+  the monitor alerts every day in that workspace (TST-07).
+- **AUD-39 "fixed".** Its recorded open part (the import-time `monitor.REFERENCE_PATH`) is still open and now
+  pinned. The other open part, a random-order CI job, still does not exist, and a full shuffle does change one
+  outcome (TST-05).
+- **A05-03b's three pins "pin the open issue".** Two pin a fixed issue and fail the suite; one can never flip
+  (TST-01).
+- **This audit's own earlier drafts.** "No artifact shows TST-03" was wrong (three benchmark rows do). "Data-dependent
+  pins flip on data alone" was refuted (0 of 6 seeds). "No other test asks the monitor to say ok" was wrong: mutant
+  M24 was written to show it and an existing test killed it.
 
 ## 11. Claims that survived
 
 Each holds on the code at the head, on synthetic data, under the checks named:
 
-⟦P:SURVIVED⟧
+- **Decision rules are chosen without the test labels**: thresholds, calibrator, review band, conformal alpha and
+  quantiles, novelty cutoff, tuned parameters, hardened model, ensemble, segment thresholds (section 6; AUD-01,
+  AUD-03 and AUD-29 stay fixed). Convincing for the twelve modules run.
+- **Account history uses strictly earlier transactions and a [step - 24, step) window**: equal to a brute-force
+  reference on 60 generated ledgers and one fixed, and at the window's edge by hand. Convincing (exact).
+- **The deployed decision is the documented three-way rule on the calibrated probability, and novelty forces
+  review**: checked with stand-in model, calibrator and detector whose every output the test fixes. Convincing.
+- **Split conformal coverage matches finite-sample theory**, `ceil((n + 1)(1 - alpha)) / (n + 1)`, within 4 standard
+  errors and 0.01, for both classes at three (n, alpha) settings, 6,000 calibration sets each. Convincing for the
+  quantile and set construction; it does not test exchangeability of real validation and test data.
+- **Isotonic calibration removes class-weight inflation** in a known-truth simulation: over 95% of the raw score's
+  Brier excess is removed and ECE falls more than five-fold. Convincing for the calibrator; AUD-10 (ECE is
+  uninformative at 0.13%) is untouched.
+- **Same seed, same predictions; a different seed, different predictions; `PYTHONHASHSEED` does not matter**:
+  features, scores, the tuned rule and the decisions are identical from two fresh interpreters with hash seeds 1
+  and 123. Convincing for the path exercised (generator, split, features, two models, calibrator, band, `score`).
+- **The CLI scorer and the batch API agree** row for row on 60 rows (scores to 1e-12, decisions exactly). They
+  share AUD-25 (history from the request only), so agreement between them says nothing about agreement with
+  training-time features.
+- **The suite is hermetic and independent of file order** (TST-06).
+- **The baseline's saved thresholds are exactly cost-optimal on validation** (experiment 7).
 
 ## 12. Open uncertainties
 
-⟦P:UNCERTAIN⟧
+- **The mutation score is not a property of the suite.** 24 bugs chosen by one reader, each one line. A different
+  list would give a different number; the held-out sample is too small to settle it. Equivalent mutants were
+  avoided by construction (every mutant is killed by some test, existing or new).
+- **Kills were measured on one workspace** (seed 1). Incidental kills would differ on another; direct kills should
+  not. Not measured.
+- **"Pre-sprint files" is an attribution inside one run** at the sprint head, not a run of the old suite on the old
+  code.
+- **M14-M16 and the unmutated baseline were run in the second session** under heavy load, the other 21 mutants in
+  the third. Same commit and harness; the third session's default-order run agrees with that baseline on every test
+  the two share except the one that needs a repository checkout (TST-13). M14-M16 were not re-run.
+- **Order dependence was sampled, not exhausted**: two full shuffles, two within-file shuffles, one reversal. The
+  silent kind (a test that passes while skipping its main assertion) is visible only by reading; I found two and
+  may have missed others.
+- **TST-03's reach beyond the benchmark** was not searched: attacked, poisoned and per-segment thresholds in the
+  shipped artifacts were not recounted.
+- **The classification is one reader's.** No second rater.
+- **Hypothesis tests are derandomised** (the same 60 examples every run), which makes mutation runs repeatable and
+  means they explore less than a randomised run would over time.
+- **Nothing here is on real PaySim**, and apart from TST-03's benchmark check nothing is on real data.
 
 ## 13. Recommended next steps
 
-⟦P:NEXT⟧
+1. **Make the head green** (TST-01): drop the two stale markers in `tests/test_sprint_defenses.py`, rewrite the
+   third assertion, and make "unexpected pass" an integration checklist item whenever a fix lands.
+2. **Fix `tune_threshold`** (TST-03) as proposed, turn its pin into a regression test, lift the property test's
+   restriction, and regenerate the three benchmark rows.
+3. **Add a random-order job to CI** (AUD-39's open action): `-p` a seeded shuffle plugin (the one in
+   `scripts/sprint/a12-testing/shuffle_plugin.py` is 40 lines) and fail on any outcome that differs. First remove
+   the order-dependent `if` branches and the `pytest.skip` inside the AUD-09 pin by giving those tests a fixture
+   that builds the calibrated bundle they need.
+4. **Give the replay test a workspace where the monitor is quiet before the shift** (a larger test split or
+   coarser days), then assert on the pre-shift days too; resolve `monitor.REFERENCE_PATH` at call time.
+5. **Keep the mutation harness** as a periodic check (it takes about 40 minutes for 24 mutants on a shared
+   machine), and add a mutant whenever a bug is fixed without a test (as AUD-30 was).
+6. **Replace same-code oracles** in `test_aud01`, `test_aud03_conformal_alpha...` and `test_aud29` with direct
+   checks on the table, as `test_chosen_review_band_respects_the_budget` does.
+7. **Guard `thresholds.evaluate`** against an empty disparity summary (TST-14) and skip the checkout assertion in
+   `test_tracking` outside a checkout (TST-13).
+8. **Register the markers** of section 8 with `--strict-markers`.
 
 ## Appendix A: every test, classified
 
 Generated by `scripts/sprint/a12-testing/classify.py` (labels by hand, joined with what pytest collects).
 
 <!-- BEGIN:APPENDIX -->
+| File | Test | Category | Also | Notes |
+|---|---|---|---|---|
+| api.py | `test_api_key_is_enforced_when_set` | security |  |  |
+| api.py | `test_bench_measures_latency` | code_path |  | shared |
+| api.py | `test_evasion_risk_from_ensemble` | code_path |  | shared; writes ensemble.joblib into the workspace |
+| api.py | `test_health_and_predict` | code_path | integration | shared; response schema only |
+| api.py | `test_request_id_is_echoed_and_logged` | security | integration |  |
+| api.py | `test_request_log_and_monitor_endpoint` | integration | security | shared; ids not logged |
+| api.py | `test_validation_rejects_bad_input` | security | data |  |
+| api.py | `test_version_and_fingerprint_header` | integration |  | shared |
+| audit_regressions.py | `test_aud01_review_band_is_chosen_on_validation` | scientific |  | leakage; same-oracle (re-derives the band with choose_band); mutates shared bundle |
+| audit_regressions.py | `test_aud02_conformal_scores_do_not_use_the_validation_fitted_calibrator` | code_path |  | pins an implementation detail (_probs is the raw score) |
+| audit_regressions.py | `test_aud03_conformal_alpha_is_chosen_on_validation` | scientific |  | leakage; same-oracle; mutates shared bundle |
+| audit_regressions.py | `test_aud03_conformal_quantile_with_too_few_points_always_includes_the_class` | numerical | statistical | only the n < 1/alpha corner |
+| audit_regressions.py | `test_aud04_ood_envelope_does_not_flag_traffic_after_the_training_window` | scientific | data | mutates shared bundle |
+| audit_regressions.py | `test_aud05_gate_allows_history_words_only_when_history_is_in_the_evidence` | security |  |  |
+| audit_regressions.py | `test_aud05_gate_does_not_read_digits_inside_feature_names` | security |  |  |
+| audit_regressions.py | `test_aud07_model_does_not_use_absolute_time` | data | scientific | pin AUD-07 |
+| audit_regressions.py | `test_aud08_test_frauds_go_to_destinations_unseen_in_training` | data | scientific | pin AUD-08 |
+| audit_regressions.py | `test_aud09_reported_recall_is_the_deployed_auto_block_recall` | scientific |  | pin AUD-09; skips (not xfails) if no calibrator is attached |
+| audit_regressions.py | `test_aud10_ece_penalises_a_constant_base_rate_predictor` | statistical |  | pin AUD-10 |
+| audit_regressions.py | `test_aud12_replay_leaves_room_for_label_based_detection` | scientific | data | pin AUD-12 |
+| audit_regressions.py | `test_aud24_gate_rejects_fabrication_without_banned_words` | security |  | pin AUD-24 |
+| audit_regressions.py | `test_aud28_promotion_does_not_carry_score_dependent_attachments` | integration |  |  |
+| audit_regressions.py | `test_aud29_policy_bands_are_chosen_on_validation_data` | scientific |  | leakage; same-oracle |
+| audit_regressions.py | `test_aud31_zero_history_does_not_license_history_claims` | security |  |  |
+| benchmark.py | `test_a_feature_on_a_handful_of_rows_is_not_available` | numerical | data |  |
+| benchmark.py | `test_canonical_validation_catches_problems` | data |  |  |
+| benchmark.py | `test_common_features_are_nan_where_a_dataset_lacks_the_field` | data |  |  |
+| benchmark.py | `test_content_fingerprint_tracks_content` | data | numerical | provenance |
+| benchmark.py | `test_entity_window_uses_only_strictly_earlier_rows_and_respects_delay` | numerical | scientific | leakage-safe window by hand |
+| benchmark.py | `test_frozen_test_set_cannot_change_silently` | data |  |  |
+| benchmark.py | `test_grouped_split_keeps_test_entities_out_of_training` | data | scientific |  |
+| benchmark.py | `test_guard_refuses_incompatible_feature_schemas` | data |  |  |
+| benchmark.py | `test_handbook_simulator_follows_its_documented_rules` | data | numerical |  |
+| benchmark.py | `test_metrics_by_hand` | numerical |  |  |
+| benchmark.py | `test_open_download_loader_reads_the_file_and_enforces_the_checksum` | data | security | offline, fake file |
+| benchmark.py | `test_paired_intervals_detect_a_planted_calibration_gain` | statistical |  |  |
+| benchmark.py | `test_registry_metadata_is_complete_and_honest` | data |  | provenance |
+| benchmark.py | `test_reports_render_and_label_the_data` | code_path |  |  |
+| benchmark.py | `test_smoke_run_is_reproducible` | integration | numerical | reproducibility |
+| benchmark.py | `test_smoke_run_writes_results_and_a_complete_manifest` | integration | code_path |  |
+| benchmark.py | `test_temporal_split_orders_time_and_is_disjoint` | data | scientific |  |
+| benchmark.py | `test_transfer_without_shared_features_is_refused` | code_path |  |  |
+| benchmark.py | `test_unavailable_datasets_are_refused_not_faked` | data |  |  |
+| benchmark.py | `test_verdicts_are_three_valued_from_intervals` | numerical |  |  |
+| dashboard.py | `test_dashboard_runs_headless` | code_path |  | shared |
+| data.py | `test_split_sizes_and_stratification` | data |  | loose: +-2 points on a 10% base rate |
+| features.py | `test_engineer_adds_expected_columns_and_drops_ids` | code_path |  |  |
+| features.py | `test_engineer_values` | numerical |  | only errorBalanceOrig, hourOfDay and two flags |
+| features.py | `test_to_matrix_separates_target_and_one_hots_type` | code_path |  |  |
+| llm_path.py | `test_fabricated_llm_note_is_rejected_and_logged` | security |  | fake client |
+| llm_path.py | `test_faithful_llm_note_is_accepted` | security |  | fake client |
+| llm_path.py | `test_llm_request_carries_only_the_facts` | security |  | fake client |
+| llm_path.py | `test_refusal_and_empty_answer_fall_back_to_the_template` | code_path | security | fake client |
+| pipeline.py | `test_full_pipeline` | integration | scientific | shared; recall > 0.7 is measured on the whole raw file, 70% training rows |
+| pipeline.py | `test_tune_threshold_prefers_recall_when_fn_is_costly` | numerical |  | one hand case |
+| properties.py | `test_engineered_features_are_finite_and_label_free` | numerical | data | hypothesis |
+| properties.py | `test_schema_rejects_negatives_and_unknown_types` | security | data | hypothesis |
+| properties.py | `test_scores_are_probabilities_and_decisions_are_words` | code_path |  | hypothesis; shared |
+| properties.py | `test_training_is_deterministic_for_a_seed` | numerical |  | reproducibility; no check that the seed matters |
+| research_dashboard.py | `test_dashboard_plots_recorded_intervals_and_escapes_text` | code_path | security |  |
+| research_dashboard.py | `test_dashboard_renders_missing_sources_honestly` | code_path |  |  |
+| research_dashboard.py | `test_interval_chart_marks_points_without_intervals` | code_path |  |  |
+| schema.py | `test_errors_are_caught` | data |  |  |
+| schema.py | `test_label_required_when_asked` | data |  |  |
+| schema.py | `test_synthetic_data_passes` | data |  |  |
+| schema.py | `test_warnings_do_not_block` | data |  |  |
+| sequence.py | `test_history_preserves_row_order_and_is_idempotent` | numerical |  |  |
+| sequence.py | `test_history_uses_only_strictly_earlier_steps` | numerical | scientific | by hand |
+| sequence.py | `test_same_step_rows_do_not_see_each_other` | numerical | scientific |  |
+| sprint_architecture.py | `test_a_patched_output_attribute_still_wins` | code_path |  |  |
+| sprint_architecture.py | `test_config_path_helpers_follow_root` | code_path |  |  |
+| sprint_architecture.py | `test_default_output_paths_are_the_documented_ones` | code_path |  |  |
+| sprint_architecture.py | `test_documents_are_unchanged_on_a_complete_artifact_set` | code_path |  | golden text |
+| sprint_architecture.py | `test_documents_quote_the_disparity_line_fairness_uses` | code_path |  |  |
+| sprint_architecture.py | `test_every_missing_artifact_is_named_with_the_target_that_writes_it` | code_path |  | document honesty |
+| sprint_architecture.py | `test_hints_name_real_make_targets` | code_path |  |  |
+| sprint_architecture.py | `test_importing_the_dashboard_does_not_run_the_app` | code_path |  | subprocess |
+| sprint_architecture.py | `test_make_real_tunes_before_it_trains` | integration |  | pin |
+| sprint_architecture.py | `test_make_real_writes_documents_after_the_modules_they_quote` | integration |  | pin |
+| sprint_architecture.py | `test_monitor_reference_records_the_model_it_describes` | integration |  | pin |
+| sprint_architecture.py | `test_nothing_missing_means_no_missing_note` | code_path |  |  |
+| sprint_architecture.py | `test_outputs_follow_config_root_when_the_module_runs` | code_path |  | test isolation |
+| sprint_architecture.py | `test_provenance_stamp_describes_the_processed_data` | data |  | pin |
+| sprint_architecture.py | `test_scorecard_rank_is_unchanged_without_missing_values` | numerical |  |  |
+| sprint_architecture.py | `test_scorecard_rank_survives_an_axis_that_could_not_be_measured` | numerical |  |  |
+| sprint_architecture.py | `test_serving_does_not_import_the_training_or_plotting_stack` | code_path | security | pin; subprocess |
+| sprint_architecture.py | `test_threat_model_points_at_the_target_that_produces_the_artifact` | code_path |  |  |
+| sprint_architecture.py | `test_tune_drops_parameters_that_a_new_search_rejects` | integration |  | pin |
+| sprint_data_realism.py | `test_consistent_removes_the_fraud_only_destination_identity_and_the_drain_defects` | data | scientific | generator artifact |
+| sprint_data_realism.py | `test_default_generator_writes_no_zero_amount_transactions` | data |  | pin |
+| sprint_data_realism.py | `test_default_legit_drains_credit_the_destination_with_the_recorded_amount` | data |  | pin |
+| sprint_data_realism.py | `test_default_output_is_byte_identical_to_the_original_generator` | data | numerical | reproducibility (sha256) |
+| sprint_data_realism.py | `test_default_preset_and_default_object_are_the_original_generator` | data |  |  |
+| sprint_data_realism.py | `test_harder_makes_every_bookkeeping_identity_class_symmetric` | data | scientific | generator artifact |
+| sprint_data_realism.py | `test_invalid_realism_is_rejected` | data | code_path |  |
+| sprint_data_realism.py | `test_monitor_reference_covers_binary_features` | statistical |  | pin DR-08 |
+| sprint_data_realism.py | `test_mule_legit_share_routes_legit_money_to_mules` | data |  |  |
+| sprint_data_realism.py | `test_one_knob_changes_only_its_mechanism` | data |  |  |
+| sprint_data_realism.py | `test_preset_name_and_object_give_the_same_rows` | data |  |  |
+| sprint_data_realism.py | `test_psi_sees_a_shift_in_a_binary_feature` | statistical |  | pin DR-08 |
+| sprint_data_realism.py | `test_variants_are_schema_valid_and_paired_with_the_default` | data |  |  |
+| sprint_datasets.py | `test_committed_lock_covers_the_new_downloads_with_the_published_sizes` | data |  | provenance |
+| sprint_datasets.py | `test_elliptic_loader_maps_classes_drops_unknown_and_keeps_time_out_of_the_features` | data | scientific |  |
+| sprint_datasets.py | `test_elliptic_loader_refuses_a_changed_file_and_an_unexpected_archive` | data | security | checksum |
+| sprint_datasets.py | `test_every_registered_dataset_has_a_native_feature_builder` | integration | code_path |  |
+| sprint_datasets.py | `test_failed_single_file_download_leaves_no_temporary_file` | code_path |  |  |
+| sprint_datasets.py | `test_fast_weighted_average_precision_equals_sklearn_with_ties_and_weights` | numerical |  | reference implementation |
+| sprint_datasets.py | `test_ieee_cis_file_is_checksum_locked_like_every_other_dataset` | data | security | checksum |
+| sprint_datasets.py | `test_lean_paysim_features_equal_the_benchmark_native_features` | numerical | integration | independent implementation |
+| sprint_datasets.py | `test_local_files_if_present_match_the_committed_lock` | data |  | provenance; skipped unless the datasets were downloaded |
+| sprint_datasets.py | `test_multi_file_download_records_each_file_and_refuses_changed_upstream` | data | security | checksum; fake download |
+| sprint_datasets.py | `test_new_registry_entries_are_honest_about_what_the_data_is` | data |  | provenance |
+| sprint_datasets.py | `test_paysim_experiment_reads_the_archive_exactly_like_the_loader` | integration | data |  |
+| sprint_datasets.py | `test_paysim_mirror_reads_only_paysim_csv_and_matches_the_kaggle_path` | data | integration |  |
+| sprint_datasets.py | `test_paysim_mirror_refuses_wrong_layouts_and_changed_files` | data | security | checksum |
+| sprint_defenses.py | `test_break_even_review_cost_by_hand` | numerical |  |  |
+| sprint_defenses.py | `test_calibrated_two_way_rule_is_a_threshold_on_the_raw_score` | numerical |  |  |
+| sprint_defenses.py | `test_cap_demotes_only_blocks_below_their_segment_threshold` | numerical |  |  |
+| sprint_defenses.py | `test_counts_by_outcome_and_label` | numerical |  |  |
+| sprint_defenses.py | `test_deployed_system_is_what_predict_score_serves` | integration |  | independent re-implementation of the stack |
+| sprint_defenses.py | `test_harden_subset_with_every_attack_reproduces_adversarial_harden` | integration |  |  |
+| sprint_defenses.py | `test_holm_by_hand` | numerical |  |  |
+| sprint_defenses.py | `test_metrics_by_hand` | numerical |  |  |
+| sprint_defenses.py | `test_model_card_does_not_say_ood_catches_combined_attack` | scientific |  | pin; FIXED in 9e70ce6, marker left in place: XPASS(strict) fails the suite |
+| sprint_defenses.py | `test_near_threshold_placebo_reviews_the_requested_validation_volume` | numerical |  |  |
+| sprint_defenses.py | `test_ood_report_does_not_credit_the_detector_with_an_attack_it_flags_less_than_clean_frauds` | scientific |  | report wording |
+| sprint_defenses.py | `test_paired_bootstrap_is_paired_reproducible_and_discriminates` | statistical |  | planted difference |
+| sprint_defenses.py | `test_report_summary_does_not_say_ood_catches_combined_attack` | scientific |  | pin; FIXED in 9e70ce6, marker left in place: XPASS(strict) fails the suite |
+| sprint_defenses.py | `test_route_overrides_every_decision_or_only_allows` | numerical |  |  |
+| sprint_defenses.py | `test_shift_verdicts_compare_an_attack_with_the_same_frauds_unattacked` | scientific |  | report logic |
+| sprint_defenses.py | `test_std_high_matches_the_api` | integration |  |  |
+| sprint_defenses.py | `test_threat_model_does_not_say_ood_catches_combined_attack` | scientific |  | pin; STALE: fixed in 9e70ce6, but the fixed text still names combined_attack, so the lexical assertion keeps failing and the pin can never flip |
+| sprint_defenses.py | `test_three_way_codes_match_calibration_decide` | numerical |  |  |
+| sprint_integration.py | `test_a05_03b_an_evasion_flagged_more_often_than_before_the_attack_is_caught` | scientific |  | report wording |
+| sprint_integration.py | `test_a05_03b_documents_never_credit_the_detector_with_an_evasion_it_flags_less_often` | scientific |  | report wording |
+| sprint_llm_safety.py | `test_llm01_build_facts_refuses_an_unknown_type` | security |  |  |
+| sprint_llm_safety.py | `test_llm01_free_text_in_type_is_refused_before_any_facts_are_built` | security | integration | shared |
+| sprint_llm_safety.py | `test_llm01_injection_eval_measures_the_type_field` | security | scientific | shared; the eval measures what it reports |
+| sprint_llm_safety.py | `test_llm01_the_narrate_cli_runs_the_schema_gate` | security | integration |  |
+| sprint_llm_safety.py | `test_llm02_a_hundred_times_a_real_amount_is_not_a_fact` | security |  |  |
+| sprint_llm_safety.py | `test_llm02_honest_percentages_still_pass` | security |  |  |
+| sprint_llm_safety.py | `test_llm02_log_odds_contributions_do_not_license_small_integers` | security |  |  |
+| sprint_llm_safety.py | `test_llm03_compatibility_forms_and_homoglyphs_cannot_dodge_the_word_checks` | security |  |  |
+| sprint_llm_safety.py | `test_llm03_ordinary_typography_still_passes` | security |  |  |
+| sprint_llm_safety.py | `test_llm03_text_a_reader_cannot_see_is_rejected` | security |  |  |
+| sprint_llm_safety.py | `test_llm03_the_unicode_minus_sign_is_read_as_a_minus` | security | numerical |  |
+| sprint_llm_safety.py | `test_llm09_reference_substitution_does_not_depend_on_the_batch` | numerical |  | shared; batch invariance |
+| sprint_llm_safety.py | `test_llm13_report_states_the_injection_sample_it_used` | code_path |  | report text |
+| sprint_llm_safety.py | `test_open_facts_explain_a_novelty_forced_review` | integration |  | pin |
+| sprint_llm_safety.py | `test_open_gate_accepts_a_faithful_note_about_absent_history` | security |  | pin |
+| sprint_llm_safety.py | `test_open_gate_rejects_invented_fraud_history` | security |  | pin |
+| sprint_llm_safety.py | `test_open_gate_rejects_magnitude_words` | security |  | pin |
+| sprint_llm_safety.py | `test_open_gate_rejects_probability_unit_confusion` | security |  | pin |
+| sprint_llm_safety.py | `test_open_gate_rejects_prose_that_contradicts_the_action` | security |  | pin |
+| sprint_llm_safety.py | `test_open_template_is_not_confident_about_a_review` | security |  | pin |
+| sprint_methodology.py | `test_engineered_features_are_bit_identical_after_truncating_the_future` | scientific | numerical | leakage; invariance under deleting the future |
+| sprint_methodology.py | `test_fast_bootstrap_average_precision_matches_sklearn` | numerical |  |  |
+| sprint_methodology.py | `test_history_ignores_labels_and_same_step_rows` | scientific |  | leakage |
+| sprint_methodology.py | `test_prior_amount_does_not_depend_on_other_accounts` | numerical | scientific | leakage (other accounts' rows) |
+| sprint_methodology.py | `test_privacy_leaf_sweep_can_choose_without_test_labels` | scientific |  | pin A01; leakage |
+| sprint_methodology.py | `test_weighting_study_can_choose_without_test_labels` | scientific |  | pin A01; leakage |
+| sprint_novelty.py | `test_c7_verdict_reflects_seed_uncertainty` | scientific | statistical | pin; duplicates test_sprint_stats_regressions C7 pin |
+| sprint_novelty.py | `test_expected_selective_risk_matches_observed_risk_on_calibrated_scores` | statistical |  | script |
+| sprint_novelty.py | `test_paired_bootstrap_is_paired` | numerical | statistical | script |
+| sprint_novelty.py | `test_prior_correction_inverts_class_weighting_exactly` | numerical |  | script |
+| sprint_novelty.py | `test_prior_correction_recovers_an_unweighted_logistic_model` | statistical |  | script |
+| sprint_novelty.py | `test_published_real_data_c7_sd_is_consistent_with_the_threshold` | scientific | statistical | reads published benchmark results (real ULB data) |
+| sprint_novelty.py | `test_three_seed_sd_interval_is_wide` | statistical |  | script |
+| sprint_novelty.py | `test_tpr_at_low_fpr` | numerical |  | script |
+| sprint_redteam.py | `test_a_template_outside_the_ledger_is_not_subtracted` | numerical |  |  |
+| sprint_redteam.py | `test_amount_attacks_keep_the_banks_destination_booking` | data |  |  |
+| sprint_redteam.py | `test_capability_tiers` | security |  | threat model |
+| sprint_redteam.py | `test_check_origin_chain` | data |  | attack validity |
+| sprint_redteam.py | `test_check_rejects_impossible_transactions` | data |  | attack validity |
+| sprint_redteam.py | `test_counterfactual_amount_grid_never_sends_nothing` | data |  |  |
+| sprint_redteam.py | `test_every_realized_grid_plan_is_valid` | data |  | attack validity |
+| sprint_redteam.py | `test_invalid_plans_count_as_failures_even_if_the_model_allows_them` | scientific |  | attack accounting |
+| sprint_redteam.py | `test_ledger_history_equals_recomputing_the_modified_ledger` | numerical |  |  |
+| sprint_redteam.py | `test_ledger_reproduces_feature_store_history` | numerical | integration | independent re-implementation of history |
+| sprint_redteam.py | `test_monitor_reference_watches_the_transaction_type_mix` | scientific |  | pin RT-11 |
+| sprint_redteam.py | `test_published_counterfactual_amount_edit_rebooks_a_frozen_destination` | data | scientific |  |
+| sprint_redteam.py | `test_query_search_respects_budget_and_white_box_bounds_it` | security |  |  |
+| sprint_redteam.py | `test_realistic_counterfactual_only_makes_transactions_that_can_exist` | data |  |  |
+| sprint_redteam.py | `test_same_hour_pieces_do_not_count_each_other` | numerical |  |  |
+| sprint_redteam.py | `test_split_pieces_count_earlier_pieces_and_never_overdraw` | numerical | data |  |
+| sprint_redteam.py | `test_stack_reproduces_predict_score` | integration |  | independent re-implementation of the stack |
+| sprint_redteam.py | `test_summarise_intervals_cover_point_estimates` | code_path | statistical |  |
+| sprint_security.py | `test_a_full_1000_row_batch_still_fits_under_the_limit` | security | code_path |  |
+| sprint_security.py | `test_an_extreme_row_cannot_ride_along_in_a_batch` | security |  |  |
+| sprint_security.py | `test_empty_batch_is_an_empty_answer_not_a_500` | security | code_path |  |
+| sprint_security.py | `test_fingerprint_changes_when_the_decision_rule_changes` | integration | security | pin |
+| sprint_security.py | `test_fingerprint_is_the_same_for_every_load_of_a_file` | integration | security | pin; subprocess |
+| sprint_security.py | `test_history_amounts_of_other_accounts_stay_finite` | security | numerical | was a pin; fixed in eb8430f |
+| sprint_security.py | `test_history_of_unrelated_accounts_survives_a_huge_step` | security | numerical | was a pin; fixed in e058de3 |
+| sprint_security.py | `test_largest_accepted_values_still_score` | security |  |  |
+| sprint_security.py | `test_model_pin_accepts_the_genuine_file` | security |  |  |
+| sprint_security.py | `test_model_pin_refuses_a_tampered_file_before_it_runs` | security |  |  |
+| sprint_security.py | `test_monitor_memory_follows_the_window_not_the_log` | security |  |  |
+| sprint_security.py | `test_monitor_skips_a_line_cut_short_by_a_crash` | security |  |  |
+| sprint_security.py | `test_monitor_window_is_the_last_rows` | code_path | security |  |
+| sprint_security.py | `test_nan_input_is_a_422_not_a_500` | security |  |  |
+| sprint_security.py | `test_non_finite_and_out_of_range_numbers_are_refused` | security |  |  |
+| sprint_security.py | `test_oversized_body_is_refused_before_parsing_or_auth` | security |  |  |
+| sprint_security.py | `test_pinned_ensemble_is_loaded` | security |  |  |
+| sprint_security.py | `test_request_id_with_a_trailing_newline_is_replaced` | security |  |  |
+| sprint_security.py | `test_require_api_key_fails_closed_without_a_key` | security |  |  |
+| sprint_security.py | `test_schema_rejects_infinite_amounts` | security | data | was a pin; fixed |
+| sprint_security.py | `test_streamed_body_is_cut_off_at_the_limit` | security |  |  |
+| sprint_security.py | `test_unpinned_ensemble_is_not_loaded_next_to_a_pinned_model` | security |  |  |
+| sprint_security.py | `test_without_the_switch_the_api_stays_open_as_documented` | security |  |  |
+| sprint_stats.py | `test_binomial_intervals_known_values_and_exact_coverage` | statistical |  |  |
+| sprint_stats.py | `test_bootstrap_weights_reproduce_the_project_resamples` | numerical |  |  |
+| sprint_stats.py | `test_cell_bootstrap_draws_have_bootstrap_moments` | statistical |  |  |
+| sprint_stats.py | `test_cell_bootstrap_metrics_equal_reference_for_any_weights_and_are_paired` | numerical |  |  |
+| sprint_stats.py | `test_cell_bootstrap_percentile_interval_covers_binormal_ap` | statistical |  |  |
+| sprint_stats.py | `test_counts_summary_gives_population_ap` | numerical |  |  |
+| sprint_stats.py | `test_holm_and_bh_known_values_and_error_control` | statistical |  |  |
+| sprint_stats.py | `test_jackknife_average_precision_matches_brute_force` | numerical |  |  |
+| sprint_stats.py | `test_mcnemar_and_bootstrap_p_values` | statistical |  |  |
+| sprint_stats.py | `test_nested_variance_components_recover_known_values` | statistical |  |  |
+| sprint_stats.py | `test_percentile_and_bca_coverage_on_known_distributions` | statistical |  |  |
+| sprint_stats.py | `test_power_and_minimum_detectable_effects` | statistical |  |  |
+| sprint_stats.py | `test_ranked_scores_match_sklearn_on_resampled_rows` | numerical |  |  |
+| sprint_stats_regressions.py | `test_benchmark_c1_verdict_uses_a_test_of_the_difference` | scientific | statistical | pin; reads published benchmark results |
+| sprint_stats_regressions.py | `test_benchmark_c7_verdict_accounts_for_three_seed_uncertainty` | scientific | statistical | pin; duplicates test_sprint_novelty C7 pin |
+| sprint_stats_regressions.py | `test_confidence_report_states_the_resample_count_actually_used` | code_path |  | report text |
+| sprint_testing.py | `test_balance_error_and_delta_features_by_hand` | numerical |  |  |
+| sprint_testing.py | `test_chosen_review_band_respects_the_budget` | numerical |  | hypothesis |
+| sprint_testing.py | `test_cli_and_api_give_the_same_decisions` | integration |  |  |
+| sprint_testing.py | `test_conformal_coverage_matches_finite_sample_theory` | statistical |  | Monte Carlo against exact theory |
+| sprint_testing.py | `test_cost_tuned_threshold_is_the_brute_force_optimum` | numerical |  | hypothesis |
+| sprint_testing.py | `test_decision_rules_do_not_depend_on_test_labels` | scientific | integration | leakage; private workspace copy |
+| sprint_testing.py | `test_deployed_decision_is_the_calibrated_three_way_rule` | integration |  | stubs |
+| sprint_testing.py | `test_ensemble_abstention_uses_the_ensembles_own_threshold` | scientific |  | private workspace copy |
+| sprint_testing.py | `test_faithfulness_gate_number_tolerance` | security |  |  |
+| sprint_testing.py | `test_history_matches_a_brute_force_reference` | numerical |  | hypothesis |
+| sprint_testing.py | `test_history_window_boundary_is_pinned` | numerical |  |  |
+| sprint_testing.py | `test_isotonic_calibration_repairs_class_weight_inflation` | statistical | scientific | known-truth simulation |
+| sprint_testing.py | `test_monitor_alert_rate_z_uses_the_batch_size` | statistical |  |  |
+| sprint_testing.py | `test_monitor_reference_follows_the_configured_models_dir` | integration |  | pin AUD-39 (open part) |
+| sprint_testing.py | `test_out_of_distribution_rows_are_always_reviewed` | integration | security | stubs |
+| sprint_testing.py | `test_predictions_do_not_depend_on_pythonhashseed` | numerical | integration | reproducibility; subprocess |
+| sprint_testing.py | `test_psi_by_hand_uses_the_reference_deciles` | numerical |  |  |
+| sprint_testing.py | `test_same_seed_gives_identical_predictions_and_the_seed_matters` | numerical |  | reproducibility |
+| sprint_testing.py | `test_seed_variance_study_retrains_with_each_seed` | scientific |  |  |
+| sprint_testing.py | `test_stratified_split_puts_the_expected_fraud_count_in_each_part` | data |  |  |
+| sprint_testing.py | `test_temporal_split_windows_are_disjoint_and_in_time_order` | data | scientific |  |
+| sprint_testing.py | `test_threshold_policy_report_survives_a_policy_with_no_false_positives` | code_path |  | pin TST-14 (new) |
+| sprint_testing.py | `test_tune_threshold_counts_false_positives_where_no_fraud_is_flagged` | numerical |  | pin TST-03 (new) |
+| tracking.py | `test_fingerprints_change_with_content` | numerical | data | provenance |
+| tracking.py | `test_record_never_overwrites` | code_path |  | provenance |
+| tracking.py | `test_record_stamps_provenance_and_is_valid_json` | code_path | data | provenance |
+| tracking.py | `test_validate_load_compare` | code_path |  | provenance |
+| trust.py | `test_ablation_runs_on_two_groups` | code_path |  | shared |
+| trust.py | `test_attacks_reduce_recall_and_hardening_recovers` | scientific |  | direction only; hardening checked on its own attacks (AUD-14); shared |
+| trust.py | `test_calibration_parity_per_group` | numerical |  |  |
+| trust.py | `test_calibration_writes_band_and_predict_uses_it` | code_path |  | decisions only checked to be words; mutates shared bundle |
+| trust.py | `test_confidence_intervals_and_paired_bootstrap` | statistical | code_path | shared |
+| trust.py | `test_conformal_coverage_holds_on_test` | statistical |  | loose: 4-15 points of slack on one split; mutates shared bundle |
+| trust.py | `test_conformal_quantiles_by_hand` | numerical |  | n = 3, where the correction is invisible |
+| trust.py | `test_counterfactual_search_flips_detected_frauds` | code_path | data | conditional: full-stack branch needs a calibrator; field check is tautological |
+| trust.py | `test_datasheet_is_computed_from_the_data` | data |  | shared |
+| trust.py | `test_drift_excludes_time_index_and_writes_report` | code_path | numerical | loose: temporal PR-AUC > 0.3; PSI only on two normal samples |
+| trust.py | `test_ensemble_uncertainty_rises_under_attack` | scientific |  | direction only (AUD-11: a score proxy); shared |
+| trust.py | `test_experiments_weighting_and_learning_curve` | code_path |  | shared |
+| trust.py | `test_explanation_stability_checks` | code_path | numerical | shared |
+| trust.py | `test_explanations_name_real_features` | code_path |  | shared |
+| trust.py | `test_fairness_audit_rates_and_disparity` | code_path |  | ranges only; shared |
+| trust.py | `test_feedback_loop_policies` | code_path | numerical | shared |
+| trust.py | `test_gate_catches_invented_counts_and_context` | security |  | shared |
+| trust.py | `test_group_rates_by_hand` | numerical |  |  |
+| trust.py | `test_lineage_flags_stale_artifacts` | code_path |  | shared; touches mtimes |
+| trust.py | `test_membership_inference_audit` | scientific | numerical | shared |
+| trust.py | `test_monitor_flags_shifted_batch` | scientific |  | a 50x shift; shared |
+| trust.py | `test_narrative_faithfulness_rejects_invented_evidence` | security |  | fake client; shared |
+| trust.py | `test_ood_detector_flags_shifted_inputs_and_forces_review` | scientific | integration | conditional: the override is checked only if a calibrator is attached; mutates shared bundle |
+| trust.py | `test_poisoning_lowers_target_recall_and_sanitiser_removes_poison` | scientific | numerical | direction allows no effect (<=); shared |
+| trust.py | `test_policy_sensitivity_sweeps` | numerical | scientific | conditional calibration; shared |
+| trust.py | `test_prompt_injection_is_isolated_and_contained` | security |  | shared |
+| trust.py | `test_red_team_gate_after_hardening` | security | scientific | claim on an in-sample corpus (AUD-24); shared |
+| trust.py | `test_release_gate_compares_and_promotes` | integration |  | conditional: runs the attack itself if hardened.joblib is missing; shared |
+| trust.py | `test_replay_detects_population_shift` | scientific |  | reads monitor.REFERENCE_PATH, bound to the repository's models/ (AUD-39) |
+| trust.py | `test_report_compiles_with_partial_artifacts` | code_path |  | shared |
+| trust.py | `test_runlog_records_training` | code_path |  | shared |
+| trust.py | `test_scorecard_ranks_every_saved_model` | code_path | numerical | shared |
+| trust.py | `test_site_demotes_report_headings` | code_path |  |  |
+| trust.py | `test_site_is_self_contained` | code_path | security | shared |
+| trust.py | `test_split_attack_keeps_group_ids` | numerical |  |  |
+| trust.py | `test_template_narrative_is_faithful_to_its_own_facts` | security |  | shared |
+| trust.py | `test_threat_model_is_built_from_artifacts` | code_path |  | conditional; shared |
+| trust.py | `test_threshold_policies_equalise_fpr` | code_path | numerical | shared |
+| trust.py | `test_tune_threshold_and_ece_basics` | numerical |  | loose: ECE < 0.5 |
+| trust.py | `test_tune_writes_params_and_train_applies_them` | integration |  | retrains in the shared workspace, snapshots and restores models/ |
 <!-- END:APPENDIX -->
 
 ## Appendix B: reproduce

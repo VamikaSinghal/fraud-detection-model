@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="1.917" timestamp="2026-11-28T16:17:28.084006-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_conformal_coverage_matches_finite_sample_theory[10-0.2]" time="0.086"><failure message="AssertionError: ('legit', 0.7240666666666667, 0.8181818181818182, 0.0021036659360198734)&#10;assert 0.09411515151515149 &lt; (4 * 0.0021036659360198734)&#10; +  where 0.09411515151515149 = abs((0.7240666666666667 - 0.8181818181818182))">n = 10, alpha = 0.2
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="1.508" timestamp="2026-11-28T17:12:23.728393-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_conformal_coverage_matches_finite_sample_theory[10-0.2]" time="0.090"><failure message="AssertionError: ('legit', 0.7240666666666667, 0.8181818181818182, 0.0021036659360198734)&#10;assert 0.09411515151515149 &lt; (4 * 0.0021036659360198734)&#10; +  where 0.09411515151515149 = abs((0.7240666666666667 - 0.8181818181818182))">n = 10, alpha = 0.2
 
     @pytest.mark.parametrize("n, alpha", [(10, 0.2), (20, 0.1), (49, 0.05)])
     def test_conformal_coverage_matches_finite_sample_theory(n, alpha):
@@ -24,7 +24,7 @@ E           AssertionError: ('legit', 0.7240666666666667, 0.8181818181818182, 0.
 E           assert 0.09411515151515149 &lt; (4 * 0.0021036659360198734)
 E            +  where 0.09411515151515149 = abs((0.7240666666666667 - 0.8181818181818182))
 
-tests/test_sprint_testing.py:425: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_conformal_coverage_matches_finite_sample_theory[20-0.1]" time="0.086"><failure message="AssertionError: ('legit', 0.8584749999999999, 0.9047619047619048, 0.0013705386841392775)&#10;assert 0.04628690476190489 &lt; (4 * 0.0013705386841392775)&#10; +  where 0.04628690476190489 = abs((0.8584749999999999 - 0.9047619047619048))">n = 20, alpha = 0.1
+tests/test_sprint_testing.py:447: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_conformal_coverage_matches_finite_sample_theory[20-0.1]" time="0.098"><failure message="AssertionError: ('legit', 0.8584749999999999, 0.9047619047619048, 0.0013705386841392775)&#10;assert 0.04628690476190489 &lt; (4 * 0.0013705386841392775)&#10; +  where 0.04628690476190489 = abs((0.8584749999999999 - 0.9047619047619048))">n = 20, alpha = 0.1
 
     @pytest.mark.parametrize("n, alpha", [(10, 0.2), (20, 0.1), (49, 0.05)])
     def test_conformal_coverage_matches_finite_sample_theory(n, alpha):
@@ -50,7 +50,7 @@ E           AssertionError: ('legit', 0.8584749999999999, 0.9047619047619048, 0.
 E           assert 0.04628690476190489 &lt; (4 * 0.0013705386841392775)
 E            +  where 0.04628690476190489 = abs((0.8584749999999999 - 0.9047619047619048))
 
-tests/test_sprint_testing.py:425: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_conformal_coverage_matches_finite_sample_theory[49-0.05]" time="0.093"><failure message="AssertionError: ('legit', 0.9394166666666667, 0.96, 0.0007984004553086358)&#10;assert 0.020583333333333287 &lt; (4 * 0.0007984004553086358)&#10; +  where 0.020583333333333287 = abs((0.9394166666666667 - 0.96))">n = 49, alpha = 0.05
+tests/test_sprint_testing.py:447: AssertionError</failure></testcase><testcase classname="tests.test_sprint_testing" name="test_conformal_coverage_matches_finite_sample_theory[49-0.05]" time="0.108"><failure message="AssertionError: ('legit', 0.9394166666666667, 0.96, 0.0007984004553086358)&#10;assert 0.020583333333333287 &lt; (4 * 0.0007984004553086358)&#10; +  where 0.020583333333333287 = abs((0.9394166666666667 - 0.96))">n = 49, alpha = 0.05
 
     @pytest.mark.parametrize("n, alpha", [(10, 0.2), (20, 0.1), (49, 0.05)])
     def test_conformal_coverage_matches_finite_sample_theory(n, alpha):
@@ -76,4 +76,4 @@ E           AssertionError: ('legit', 0.9394166666666667, 0.96, 0.00079840045530
 E           assert 0.020583333333333287 &lt; (4 * 0.0007984004553086358)
 E            +  where 0.020583333333333287 = abs((0.9394166666666667 - 0.96))
 
-tests/test_sprint_testing.py:425: AssertionError</failure></testcase></testsuite></testsuites>
+tests/test_sprint_testing.py:447: AssertionError</failure></testcase></testsuite></testsuites>

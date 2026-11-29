@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.571" timestamp="2026-11-28T16:17:32.336142-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_ensemble_abstention_uses_the_ensembles_own_threshold" time="4.289"><failure message="assert [0.123456789] == [0.022112234640532143]&#10;  &#10;  At index 0 diff: 0.123456789 != 0.022112234640532143&#10;  Use -v to get more diff">trained_workspace = (PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-8/workspace0'), PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-8/workspace0/raw.csv'))
-tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-8/test_ensemble_abstention_uses_0')
-monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1208b3550&gt;
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="7.601" timestamp="2026-11-28T17:12:28.050033-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_ensemble_abstention_uses_the_ensembles_own_threshold" time="6.304"><failure message="assert [0.123456789] == [0.022112234640532143]&#10;  &#10;  At index 0 diff: 0.123456789 != 0.022112234640532143&#10;  Use -v to get more diff">trained_workspace = (PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-73/workspace0'), PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-73/workspace0/raw.csv'))
+tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-73/test_ensemble_abstention_uses_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1205d4c10&gt;
 
     def test_ensemble_abstention_uses_the_ensembles_own_threshold(trained_workspace, tmp_path, monkeypatch):
         """AUD-30 (fixed without a test): the ensemble's abstention curve must be scored at the threshold tuned for the
@@ -30,4 +30,4 @@ E
 E         At index 0 diff: 0.123456789 != 0.022112234640532143
 E         Use -v to get more diff
 
-tests/test_sprint_testing.py:524: AssertionError</failure></testcase></testsuite></testsuites>
+tests/test_sprint_testing.py:546: AssertionError</failure></testcase></testsuite></testsuites>
