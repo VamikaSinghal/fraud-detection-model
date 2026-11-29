@@ -1,0 +1,8 @@
+metric,groups,covered,missed
+fpr,19,15,"type=PAYMENT, amount_band=q1 smallest, amount_band=q3, destination=merchant"
+fnr,11,10,hour_band=night 0-5
+precision,12,12,
+alert_rate,19,15,"type=PAYMENT, amount_band=q1 smallest, destination=merchant, hour_band=morning 6-11"
+legit_review_rate,19,18,origin_balance=high
+false_block_rate,19,14,"type=PAYMENT, amount_band=q1 smallest, amount_band=q2, amount_band=q4, destination=merchant"
+review_rate,19,18,origin_balance=high
