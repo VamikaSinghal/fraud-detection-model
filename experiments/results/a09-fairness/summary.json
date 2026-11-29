@@ -443,7 +443,7 @@
   "rate_interval_coverage": {
     "fpr": {
       "groups": 19,
-      "covered": 15
+      "covered": 18
     },
     "fnr": {
       "groups": 11,
@@ -455,7 +455,7 @@
     },
     "alert_rate": {
       "groups": 19,
-      "covered": 15
+      "covered": 18
     },
     "legit_review_rate": {
       "groups": 19,
@@ -463,7 +463,7 @@
     },
     "false_block_rate": {
       "groups": 19,
-      "covered": 14
+      "covered": 19
     },
     "review_rate": {
       "groups": 19,
