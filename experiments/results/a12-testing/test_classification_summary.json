@@ -1,0 +1,164 @@
+{
+ "collected": 342,
+ "functions": 293,
+ "by_category_collected": {
+  "code_path": 57,
+  "security": 77,
+  "integration": 25,
+  "scientific": 33,
+  "numerical": 60,
+  "data": 67,
+  "statistical": 23
+ },
+ "by_category_functions": {
+  "code_path": 52,
+  "security": 56,
+  "integration": 25,
+  "scientific": 33,
+  "numerical": 57,
+  "data": 49,
+  "statistical": 21
+ },
+ "pins": 38,
+ "uses_workspace_functions": 92,
+ "uses_workspace_collected": 101,
+ "by_file": {
+  "test_api.py": {
+   "code_path": 3,
+   "security": 3,
+   "integration": 2
+  },
+  "test_audit_regressions.py": {
+   "scientific": 6,
+   "code_path": 1,
+   "numerical": 1,
+   "security": 4,
+   "data": 2,
+   "statistical": 1,
+   "integration": 1
+  },
+  "test_benchmark.py": {
+   "data": 11,
+   "numerical": 4,
+   "integration": 2,
+   "code_path": 2,
+   "statistical": 1
+  },
+  "test_dashboard.py": {
+   "code_path": 1
+  },
+  "test_data.py": {
+   "data": 1
+  },
+  "test_features.py": {
+   "code_path": 2,
+   "numerical": 1
+  },
+  "test_llm_path.py": {
+   "security": 3,
+   "code_path": 1
+  },
+  "test_pipeline.py": {
+   "integration": 1,
+   "numerical": 1
+  },
+  "test_properties.py": {
+   "numerical": 2,
+   "code_path": 1,
+   "security": 1
+  },
+  "test_research_dashboard.py": {
+   "code_path": 3
+  },
+  "test_schema.py": {
+   "data": 4
+  },
+  "test_sequence.py": {
+   "numerical": 3
+  },
+  "test_sprint_architecture.py": {
+   "code_path": 12,
+   "numerical": 2,
+   "integration": 4,
+   "data": 1
+  },
+  "test_sprint_data_realism.py": {
+   "data": 11,
+   "statistical": 2
+  },
+  "test_sprint_datasets.py": {
+   "data": 9,
+   "code_path": 1,
+   "numerical": 2,
+   "integration": 2
+  },
+  "test_sprint_defenses.py": {
+   "numerical": 9,
+   "statistical": 1,
+   "integration": 3,
+   "scientific": 5
+  },
+  "test_sprint_integration.py": {
+   "scientific": 2
+  },
+  "test_sprint_llm_safety.py": {
+   "security": 17,
+   "code_path": 1,
+   "numerical": 1,
+   "integration": 1
+  },
+  "test_sprint_methodology.py": {
+   "numerical": 2,
+   "scientific": 4
+  },
+  "test_sprint_novelty.py": {
+   "numerical": 3,
+   "statistical": 3,
+   "scientific": 2
+  },
+  "test_sprint_redteam.py": {
+   "numerical": 5,
+   "data": 7,
+   "security": 2,
+   "integration": 1,
+   "scientific": 2,
+   "code_path": 1
+  },
+  "test_sprint_security.py": {
+   "security": 20,
+   "code_path": 1,
+   "integration": 2
+  },
+  "test_sprint_stats.py": {
+   "numerical": 5,
+   "statistical": 8
+  },
+  "test_sprint_stats_regressions.py": {
+   "scientific": 2,
+   "code_path": 1
+  },
+  "test_sprint_testing.py": {
+   "scientific": 3,
+   "numerical": 9,
+   "data": 2,
+   "statistical": 3,
+   "security": 1,
+   "integration": 4,
+   "code_path": 1
+  },
+  "test_tracking.py": {
+   "code_path": 3,
+   "numerical": 1
+  },
+  "test_trust.py": {
+   "scientific": 7,
+   "numerical": 6,
+   "code_path": 17,
+   "security": 5,
+   "statistical": 2,
+   "integration": 2,
+   "data": 1
+  }
+ },
+ "unused_labels": []
+}
