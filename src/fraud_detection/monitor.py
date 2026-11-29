@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config
-from fraud_detection.drift import EXPECTED_SHIFT
+from fraud_detection.drift import EXPECTED_SHIFT, psi_edges
 from fraud_detection.features import matrix
 from fraud_detection.train import load_split
 
@@ -73,17 +73,24 @@ def _psi_from_hist(expected, actual) -> float:
 
 
 def build_reference(bundle: dict, X: pd.DataFrame, n_quantiles: int = 10) -> dict:
+    """Freeze the score distribution, the alert rate and a histogram of every input not expected to shift.
+
+    Binary and near-constant inputs are binned by `drift.psi_edges` (the most common value gets a bin of its own).
+    They used to be left out because their decile edges collapse: the five transaction-type one-hots, origEmptiedOut,
+    destIsMerchant, destIsNew and orig_prior_txns_24h were never checked, so a change in the type mix was invisible
+    (sprint studies A02, A04 and A07). An input with a single value in the reference is still left out: there is no
+    distribution to compare a window with."""
     p = bundle["model"].predict_proba(X)[:, 1]
     thr = bundle.get("threshold", 0.5)
     feats = {}
     for c in X.columns:
         if c in EXPECTED_SHIFT:
             continue
-        edges = np.unique(np.quantile(X[c], np.linspace(0, 1, n_quantiles + 1)))
-        if len(edges) < 3:
+        values = X[c].to_numpy(dtype=float)
+        if len(values) == 0 or values.min() == values.max():
             continue
-        edges[0], edges[-1] = -np.inf, np.inf
-        feats[c] = {"edges": edges.tolist(), "hist": (np.histogram(X[c], edges)[0] / len(X)).tolist()}
+        edges = psi_edges(values, n_quantiles)
+        feats[c] = {"edges": edges.tolist(), "hist": (np.histogram(values, edges)[0] / len(X)).tolist()}
     return {"n": int(len(X)), "threshold": thr, "alert_rate": float((p >= thr).mean()),
             "mean_score": float(p.mean()), "score_hist": score_hist(p), "features": feats}
 

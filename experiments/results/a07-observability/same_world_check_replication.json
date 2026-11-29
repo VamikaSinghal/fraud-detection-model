@@ -1,0 +1,282 @@
+{
+ "seeds": [
+  8005,
+  8006,
+  8007,
+  8008,
+  8009,
+  8010,
+  8011,
+  8012
+ ],
+ "models": {
+  "8005": {
+   "threshold": 0.7804399784369734,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 42,
+    "tp": 53,
+    "alerts": 95,
+    "fpr": 0.000934558643554883
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 35,
+    "tp": 51,
+    "alerts": 86,
+    "fpr": 0.0007787815406523964
+   },
+   "fresh_world": {
+    "rows": 290835,
+    "legit": 290454,
+    "frauds": 381,
+    "fp": 217,
+    "tp": 352,
+    "alerts": 569,
+    "fpr": 0.0007471062543466436
+   },
+   "fresh_seed": 8006,
+   "p_own_test_fp_this_low": 0.6396237338389651
+  },
+  "8006": {
+   "threshold": 0.9392910945543932,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 16,
+    "tp": 54,
+    "alerts": 70,
+    "fpr": 0.00035602234040186024
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 18,
+    "tp": 47,
+    "alerts": 65,
+    "fpr": 0.0004005162209069467
+   },
+   "fresh_world": {
+    "rows": 290789,
+    "legit": 290410,
+    "frauds": 379,
+    "fp": 114,
+    "tp": 323,
+    "alerts": 437,
+    "fpr": 0.0003925484659619159
+   },
+   "fresh_seed": 8007,
+   "p_own_test_fp_this_low": 0.5957208036122239
+  },
+  "8007": {
+   "threshold": 0.32874702736736816,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 42,
+    "tp": 54,
+    "alerts": 96,
+    "fpr": 0.000934558643554883
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 38,
+    "tp": 51,
+    "alerts": 89,
+    "fpr": 0.0008455342441368876
+   },
+   "fresh_world": {
+    "rows": 290654,
+    "legit": 290270,
+    "frauds": 384,
+    "fp": 302,
+    "tp": 359,
+    "alerts": 661,
+    "fpr": 0.0010404106521514451
+   },
+   "fresh_seed": 8008,
+   "p_own_test_fp_this_low": 0.11106076051357809
+  },
+  "8008": {
+   "threshold": 0.6456477951221755,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 52,
+    "tp": 58,
+    "alerts": 110,
+    "fpr": 0.0011570726063060456
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 56,
+    "tp": 54,
+    "alerts": 110,
+    "fpr": 0.0012460504650438342
+   },
+   "fresh_world": {
+    "rows": 290753,
+    "legit": 290377,
+    "frauds": 376,
+    "fp": 301,
+    "tp": 356,
+    "alerts": 657,
+    "fpr": 0.0010365834759640054
+   },
+   "fresh_seed": 8009,
+   "p_own_test_fp_this_low": 0.9234612490821512
+  },
+  "8009": {
+   "threshold": 0.7898827186290267,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 44,
+    "tp": 59,
+    "alerts": 103,
+    "fpr": 0.0009790614361051156
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 26,
+    "tp": 57,
+    "alerts": 83,
+    "fpr": 0.0005785234301989231
+   },
+   "fresh_world": {
+    "rows": 290669,
+    "legit": 290291,
+    "frauds": 378,
+    "fp": 234,
+    "tp": 348,
+    "alerts": 582,
+    "fpr": 0.000806087684427006
+   },
+   "fresh_seed": 8010,
+   "p_own_test_fp_this_low": 0.047584403532051345
+  },
+  "8010": {
+   "threshold": 0.8361644471490192,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 52,
+    "tp": 56,
+    "alerts": 108,
+    "fpr": 0.0011570726063060456
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 50,
+    "tp": 53,
+    "alerts": 103,
+    "fpr": 0.001112545058074852
+   },
+   "fresh_world": {
+    "rows": 290864,
+    "legit": 290486,
+    "frauds": 378,
+    "fp": 264,
+    "tp": 336,
+    "alerts": 600,
+    "fpr": 0.0009088217676583381
+   },
+   "fresh_seed": 8011,
+   "p_own_test_fp_this_low": 0.9307918753572738
+  },
+  "8011": {
+   "threshold": 0.9458901357951498,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 27,
+    "tp": 56,
+    "alerts": 83,
+    "fpr": 0.0006007876994281391
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 24,
+    "tp": 50,
+    "alerts": 74,
+    "fpr": 0.000534021627875929
+   },
+   "fresh_world": {
+    "rows": 290887,
+    "legit": 290505,
+    "frauds": 382,
+    "fp": 189,
+    "tp": 340,
+    "alerts": 529,
+    "fpr": 0.0006505912118552177
+   },
+   "fresh_seed": 8012,
+   "p_own_test_fp_this_low": 0.1921663959243229
+  },
+  "8012": {
+   "threshold": 0.9785867516172267,
+   "own_validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "fp": 21,
+    "tp": 55,
+    "alerts": 76,
+    "fpr": 0.0004672793217774415
+   },
+   "own_test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "fp": 22,
+    "tp": 51,
+    "alerts": 73,
+    "fpr": 0.0004895198255529349
+   },
+   "fresh_world": {
+    "rows": 290743,
+    "legit": 290365,
+    "frauds": 378,
+    "fp": 169,
+    "tp": 313,
+    "alerts": 482,
+    "fpr": 0.000582026070635235
+   },
+   "fresh_seed": 8005,
+   "p_own_test_fp_this_low": 0.24219466562461606
+  }
+ },
+ "pooled": {
+  "own_test_fpr": 0.0007481865515553379,
+  "own_validation_fpr": 0.0008233016621793018,
+  "fresh_fpr": 0.0007705029102626684,
+  "ratio_test_to_fresh": 0.9710366328146345,
+  "own_test_fp": 269,
+  "expected_at_fresh_rate": 277.0235343441987,
+  "poisson_p_pooled": 0.3285097898016977,
+  "models_with_test_below_fresh": 4
+ },
+ "peak_rss_mb": 738.934784,
+ "runtime_s": 154.36840772628784
+}

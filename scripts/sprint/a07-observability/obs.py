@@ -64,10 +64,21 @@ def load_context(n_jobs: int = 2) -> Context:
     return make_context(bundle, ens, pd.read_parquet(config.PROCESSED_DIR / "val.parquet"))
 
 
+def has_deciles(values) -> bool:
+    """True when a feature's decile edges do not collapse: the rule `monitor.build_reference` used to keep a feature
+    when the worlds were scored."""
+    return len(np.unique(np.quantile(np.asarray(values, dtype=float), np.linspace(0, 1, 11)))) >= 3
+
+
 def make_context(bundle: dict, ens: dict, val: pd.DataFrame) -> Context:
-    """Reference exactly as `fraud-monitor --reference` builds it, plus the per-row reference the study needs."""
+    """Reference as `fraud-monitor --reference` built it when the worlds were scored, plus the per-row reference the
+    study needs. The monitor's reference has since gained the binary and near-constant inputs it used to drop (the
+    third monitor fix of this sprint); the study keeps the thirteen continuous features so that its window tables
+    stay reproducible, covers the categorical inputs with its own chi-square signal, and measures the added inputs
+    separately (coverage_check.py)."""
     Xv = matrix(bundle, val)
     ref = monitor.build_reference(bundle, Xv)
+    ref["features"] = {c: r for c, r in ref["features"].items() if has_deciles(Xv[c])}
     ctx = Context(bundle, ens, ref, None, {}, {}, {}, {})
     rows = score_frame(ctx, val, Xv)
     ctx.ref_rows = rows

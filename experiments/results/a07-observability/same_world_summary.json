@@ -1,0 +1,231 @@
+{
+ "first_batch_8001_8004": {
+  "models": 4,
+  "thresholds": [
+   0.9416553147197425,
+   0.3924976743682827,
+   0.9360542310034311,
+   0.7876558887693641
+  ],
+  "validation_fp": 92,
+  "test_fp": 127,
+  "fresh_fp": 819,
+  "validation_fp_expected_at_fresh_rate": 126.7713983760282,
+  "test_fp_expected_at_fresh_rate": 126.77421921664981,
+  "validation_to_fresh_ratio": 0.7257157464423514,
+  "test_to_fresh_ratio": 1.0017809676505627,
+  "validation_to_test_ratio": 0.7244094488188977,
+  "poisson_p_validation_low_fresh_rate_exact": 0.0007271586664743494,
+  "poisson_p_test_low_fresh_rate_exact": 0.5315634936414039,
+  "validation_vs_fresh_stratified": {
+   "z": -2.928163508753046,
+   "p_low": 0.0017048534089000775
+  },
+  "test_vs_fresh_stratified": {
+   "z": 0.01865995598241254,
+   "p_low": 0.5074438134074994
+  },
+  "validation_vs_test_exact_p_low": 0.01069263321494283,
+  "models_with_validation_fp_below_test": 4,
+  "validation_fn": 12,
+  "test_fn": 20,
+  "validation_vs_test_fn_exact_p_low": 0.09894378757122042,
+  "validation_recall": 0.9491525423728814,
+  "test_recall": 0.9137931034482759,
+  "fresh_recall": 0.9064366290643663,
+  "tuned_cost_validation_vs_test": [
+   [
+    76,
+    88
+   ],
+   [
+    45,
+    63
+   ],
+   [
+    37,
+    90
+   ],
+   [
+    54,
+    86
+   ]
+  ],
+  "models_with_validation_cost_below_test": 4,
+  "mean_cost_validation": 53.0,
+  "mean_cost_test": 81.75
+ },
+ "replication_8005_8012": {
+  "models": 8,
+  "thresholds": [
+   0.7804399784369734,
+   0.9392910945543932,
+   0.32874702736736816,
+   0.6456477951221755,
+   0.7898827186290267,
+   0.8361644471490192,
+   0.9458901357951498,
+   0.9785867516172267
+  ],
+  "validation_fp": 296,
+  "test_fp": 269,
+  "fresh_fp": 1790,
+  "validation_fp_expected_at_fresh_rate": 277.0242148755943,
+  "test_fp_expected_at_fresh_rate": 277.0303790511773,
+  "validation_to_fresh_ratio": 1.068498651401024,
+  "test_to_fresh_ratio": 0.9710126410010297,
+  "validation_to_test_ratio": 1.100371747211896,
+  "poisson_p_validation_low_fresh_rate_exact": 0.8783372463926562,
+  "poisson_p_test_low_fresh_rate_exact": 0.3283617923350586,
+  "validation_vs_fresh_stratified": {
+   "z": 1.056144929385939,
+   "p_low": 0.854548996881574
+  },
+  "test_vs_fresh_stratified": {
+   "z": -0.44979166029787737,
+   "p_low": 0.3264303358884395
+  },
+  "validation_vs_test_exact_p_low": 0.8806615630145767,
+  "models_with_validation_fp_below_test": 3,
+  "validation_fn": 27,
+  "test_fn": 50,
+  "validation_vs_test_fn_exact_p_low": 0.00470719414569018,
+  "validation_recall": 0.9427966101694916,
+  "test_recall": 0.8922413793103449,
+  "fresh_recall": 0.8982213438735178,
+  "tuned_cost_validation_vs_test": [
+   [
+    102,
+    105
+   ],
+   [
+    66,
+    128
+   ],
+   [
+    92,
+    108
+   ],
+   [
+    62,
+    96
+   ],
+   [
+    44,
+    36
+   ],
+   [
+    82,
+    100
+   ],
+   [
+    57,
+    104
+   ],
+   [
+    61,
+    92
+   ]
+  ],
+  "models_with_validation_cost_below_test": 7,
+  "mean_cost_validation": 70.75,
+  "mean_cost_test": 96.125
+ },
+ "combined": {
+  "models": 12,
+  "thresholds": [
+   0.9416553147197425,
+   0.3924976743682827,
+   0.9360542310034311,
+   0.7876558887693641,
+   0.7804399784369734,
+   0.9392910945543932,
+   0.32874702736736816,
+   0.6456477951221755,
+   0.7898827186290267,
+   0.8361644471490192,
+   0.9458901357951498,
+   0.9785867516172267
+  ],
+  "validation_fp": 388,
+  "test_fp": 396,
+  "fresh_fp": 2609,
+  "validation_fp_expected_at_fresh_rate": 403.7956132516225,
+  "test_fp_expected_at_fresh_rate": 403.80459826782703,
+  "validation_to_fresh_ratio": 0.9608821573755444,
+  "test_to_fresh_ratio": 0.9806723392915636,
+  "validation_to_test_ratio": 0.9797979797979798,
+  "poisson_p_validation_low_fresh_rate_exact": 0.22431204217823927,
+  "poisson_p_test_low_fresh_rate_exact": 0.3608124980713453,
+  "validation_vs_fresh_stratified": {
+   "z": -0.7333620731053265,
+   "p_low": 0.23166881246132937
+  },
+  "test_vs_fresh_stratified": {
+   "z": -0.3618433437797311,
+   "p_low": 0.35873455002602744
+  },
+  "validation_vs_test_exact_p_low": 0.4014238223762128,
+  "models_with_validation_fp_below_test": 7,
+  "validation_fn": 39,
+  "test_fn": 70,
+  "validation_vs_test_fn_exact_p_low": 0.0014471520192830495,
+  "validation_recall": 0.9449152542372882,
+  "test_recall": 0.8994252873563219,
+  "fresh_recall": 0.9009465111160027,
+  "tuned_cost_validation_vs_test": [
+   [
+    76,
+    88
+   ],
+   [
+    45,
+    63
+   ],
+   [
+    37,
+    90
+   ],
+   [
+    54,
+    86
+   ],
+   [
+    102,
+    105
+   ],
+   [
+    66,
+    128
+   ],
+   [
+    92,
+    108
+   ],
+   [
+    62,
+    96
+   ],
+   [
+    44,
+    36
+   ],
+   [
+    82,
+    100
+   ],
+   [
+    57,
+    104
+   ],
+   [
+    61,
+    92
+   ]
+  ],
+  "models_with_validation_cost_below_test": 11,
+  "mean_cost_validation": 64.83333333333333,
+  "mean_cost_test": 91.33333333333333
+ },
+ "note": "The hypothesis (validation below test = fresh) was formed on the first batch; the replication batch is the out-of-sample test (pre-specified: validation_vs_test_exact_p_low < 0.05)."
+}

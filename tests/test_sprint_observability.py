@@ -4,13 +4,15 @@ Regression tests for the bugs fixed in this sprint (each fails on the code befor
 - monitor: the alert-rate z-test treated the reference's alert rate as exact (no reference sampling variance);
 - monitor: windows spanning less than a day were compared with the whole-day hourOfDay profile (always alerted);
 - drift.psi: binary and near-constant features always got a PSI of 0.0;
+- monitor: the reference dropped those same features, so nine model inputs were never checked;
 - drift.daily_monitoring: recall read 0.00 on a day without frauds (and precision on a day without alerts);
 - monitor/replay: the reference path was bound at import time (AUD-39 remainder).
 
 Tests of the study's own machinery (scripts/sprint/a07-observability): the window statistics reproduce
 monitor.check_features, the KS statistic matches scipy, incremental re-scoring equals full scoring, the scenario
 transforms change what they claim and nothing else, the max-statistic battery holds its family-wise false-alarm rate,
-and the label-delay power calculation matches a simulation. Everything runs on small synthetic worlds.
+the label-delay power calculation matches a simulation, the retrain check's stratified test is calibrated, and the
+coverage check measures the added inputs. Everything runs on small synthetic worlds.
 """
 
 import importlib
@@ -101,6 +103,31 @@ def test_psi_measures_binary_and_near_constant_features():
     # continuous features keep their decile bins (the existing behaviour)
     x = rng.normal(size=10_000)
     assert np.array_equal(drift.psi_edges(x)[1:-1], np.unique(np.quantile(x, np.linspace(0, 1, 11)))[1:-1])
+
+
+def test_monitor_reference_covers_binary_and_near_constant_inputs():
+    """The reference dropped every input whose decile edges collapse (the type one-hots, the binary flags, the
+    24-hour origin count), so the monitor could not see the transaction-type mix change. A constant input is still
+    left out, and the reference survives its JSON file."""
+    rng = np.random.default_rng(8)
+    n = 20_000
+    cols = ["s", "type_TRANSFER", "orig_prior_txns_24h", "constant"]
+    bundle = {"model": _ScoreIsColumn(), "threshold": 0.5, "columns": cols}
+
+    def rows(transfer_share):
+        return pd.DataFrame({"s": rng.uniform(0, 0.4, n), "type_TRANSFER": (rng.random(n) < transfer_share) * 1.0,
+                             "orig_prior_txns_24h": (rng.random(n) < 0.0005) * rng.integers(1, 4, n) * 1.0,
+                             "constant": 1.0})
+
+    ref = monitor.build_reference(bundle, rows(0.08))
+    assert set(ref["features"]) == {"s", "type_TRANSFER", "orig_prior_txns_24h"}  # were: {"s"}
+    ref = json.loads(json.dumps(ref))
+    same = monitor.check_features(bundle, rows(0.08), ref)
+    assert same["verdict"] == "ok", same["reasons"]
+    moved = monitor.check_features(bundle, rows(0.30), ref)  # TRANSFER from 8% to 30% of traffic: two-bin PSI 0.35
+    assert moved["verdict"] == "alert" and moved["top_feature_psi"]["type_TRANSFER"] == pytest.approx(0.35, abs=0.03)
+    # the continuous feature keeps the decile histogram it had
+    assert len(ref["features"]["s"]["hist"]) == 10
 
 
 def test_daily_monitoring_leaves_recall_undefined_on_a_day_without_frauds():
@@ -273,3 +300,66 @@ def test_label_delay_power_matches_simulation():
     assert simulate(ld.R1, h1).mean() == pytest.approx(ld.power(D, f, h0, h1), abs=0.015)
     assert simulate(ld.R0, h0).mean() <= ld.ALPHA + 0.003  # exact test: size at most alpha
     assert ld.days_to_detect(7, f, 1.0, 1.0) == 7 + ld.labelled_days_needed(f, 1.0, 1.0)
+
+
+def test_stratified_conditional_test_counts_the_comparison_sample():
+    """The retrain check compares 45,000 validation rows with one fresh world of 290,000 rows per model. Under equal
+    rates the stratified conditional z must be standard normal; a Poisson test that takes the fresh rate as exact
+    rejects too often (its variance is short by 1 + 45/290)."""
+    sw = _module("same_world_check")
+    rng = np.random.default_rng(6)
+    rates_ = np.array([6e-4, 8e-4, 5.8e-4, 8.4e-4])
+    z, naive = [], []
+    for _ in range(4_000):
+        v, f = rng.poisson(rates_ * 45_000), rng.poisson(rates_ * 290_000)
+        z.append(sw.stratified_low([(a, 45_000, b, 290_000) for a, b in zip(v, f, strict=True)])["z"])
+        naive.append(stats.poisson.cdf(v.sum(), (f / 290_000 * 45_000).sum()))
+    z = np.array(z)
+    assert 0.95 < z.std() < 1.05 and abs(z.mean()) < 0.05
+    assert 0.04 < (stats.norm.cdf(z) < 0.05).mean() < 0.06
+    assert (np.array(naive) < 0.05).mean() > (stats.norm.cdf(z) < 0.05).mean()  # the exact-rate test is optimistic
+    low = sw.stratified_low([(60, 45_000, 580, 290_000)])  # 60 where 90 are expected
+    assert low["z"] < -3 and low["p_low"] < 0.002
+
+
+def test_retrain_check_summary_reads_the_counts_it_is_given():
+    sw = _module("same_world_check")
+
+    def part(fp, tp, legit=45_000, frauds=60):
+        return {"rows": legit + frauds, "legit": legit, "frauds": frauds, "fp": fp, "tp": tp, "fpr": fp / legit}
+
+    models = {1: {"threshold": 0.5, "own_validation": part(20, 57), "own_test": part(30, 54),
+                  "fresh_world": part(180, 330, 270_000, 360)},
+              2: {"threshold": 0.9, "own_validation": part(25, 58), "own_test": part(20, 56),
+                  "fresh_world": part(150, 335, 270_000, 360)}}
+    s = sw.batch_summary(models)
+    assert (s["validation_fp"], s["test_fp"], s["fresh_fp"]) == (45, 50, 330)
+    assert s["validation_fp_expected_at_fresh_rate"] == pytest.approx(55.0)  # (180 + 150) / 270,000 * 45,000
+    assert s["validation_to_fresh_ratio"] == pytest.approx(45 / 55)
+    assert s["validation_vs_test_exact_p_low"] == pytest.approx(stats.binom.cdf(45, 95, 0.5))
+    assert (s["validation_fn"], s["test_fn"]) == (5, 10)
+    assert s["tuned_cost_validation_vs_test"] == [(50, 90), (45, 60)]
+    assert s["models_with_validation_cost_below_test"] == 2 and s["models_with_validation_fp_below_test"] == 1
+
+
+def test_coverage_check_measures_the_inputs_the_reference_drops():
+    """The dropped inputs are binary or nearly constant. With drift.psi_edges their PSI is measurable: a window with
+    the reference's type mix reads about 0, one with a much larger share crosses the 0.25 line."""
+    cc = _module("coverage_check")
+    rng = np.random.default_rng(7)
+    m = 20_000
+    Xv = pd.DataFrame({"amount": rng.lognormal(6, 1, m), "type_TRANSFER": (rng.random(m) < 0.08) * 1.0,
+                       "orig_prior_txns_24h": (rng.random(m) < 0.0005) * 1.0, "step": rng.integers(1, 744, m)})
+    feats = cc.dropped_features(Xv)
+    assert feats == ["type_TRANSFER", "orig_prior_txns_24h"]  # amount has deciles; step is expected to shift
+    ref = cc.reference(Xv, feats)
+    n = 300_000
+    same = pd.DataFrame({"type_TRANSFER": (rng.random(n) < 0.08) * 1.0, "orig_prior_txns_24h": np.zeros(n)})
+    moved = pd.DataFrame({"type_TRANSFER": (rng.random(n) < 0.30) * 1.0, "orig_prior_txns_24h": np.zeros(n)})
+    a = pd.DataFrame(cc.window_rows(same, ref, {"seed": 1, "scenario": "null"}))
+    b = pd.DataFrame(cc.window_rows(moved, ref, {"seed": 1, "scenario": "moved"}))
+    assert set(a["size"]) == {1_000, 10_000, 45_000}
+    assert a.groupby("size").overlaps_day0.sum().to_dict() == {1_000: 4, 10_000: 1, 45_000: 1}  # reported apart
+    assert a.loc[a["size"] == 45_000, "type_TRANSFER"].max() < 0.005
+    assert b.loc[b["size"] == 45_000, "type_TRANSFER"].min() > 0.25
+    assert a["orig_prior_txns_24h"].max() < 0.01

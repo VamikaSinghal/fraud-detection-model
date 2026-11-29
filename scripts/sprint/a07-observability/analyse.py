@@ -5,7 +5,7 @@
 Reads the window tables written by run_worlds.py and writes experiments/results/a07-observability/analysis.json
 and the figure power.png. Data: synthetic PaySim-shaped only.
 
-The calibrated battery. Each of twelve signals is transformed (counts: Anscombe 2*sqrt(k + 3/8); means, PSI, KS,
+The calibrated battery. Each of thirteen signals is transformed (counts: Anscombe 2*sqrt(k + 3/8); means, PSI, KS,
 chi-square: log) and standardised with the mean and SD of that transform over the calibration null windows of the
 same size. Rate and mean signals are two-sided (|z|), distribution-distance signals one-sided (z). The window
 statistic is T = max over signals, and the alarm threshold c is the ceil((M + 1)(1 - alpha))-th smallest T over
@@ -87,7 +87,7 @@ def transform(df: pd.DataFrame) -> pd.DataFrame:
 
 
 class Battery:
-    """Twelve label-free signals combined by a max statistic, calibrated on null windows of one size."""
+    """Thirteen label-free signals combined by a max statistic, calibrated on null windows of one size."""
 
     def __init__(self, null: pd.DataFrame, alpha: float = ALPHA):
         g = transform(null)
@@ -156,7 +156,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
 
 
 def learned_confusion(bat: "Battery", rows: pd.DataFrame, truth: np.ndarray) -> dict:
-    """Secondary, optimistic: a multinomial logistic regression on the twelve signed z-scores, trained and tested
+    """Secondary, optimistic: a multinomial logistic regression on the thirteen signed z-scores, trained and tested
     leave-one-world-out on the same scenario types (so it knows which drifts exist; a real monitor would not)."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline

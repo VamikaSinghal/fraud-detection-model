@@ -56,7 +56,7 @@ def main():
         artifacts=[RES / "analysis.json"],
         notes="Per-window false-alarm rates with no change, on held-out worlds never used for calibration. "
               "CIs: percentile bootstrap over worlds. 'shipped' = monitor.check_features rule as found (one-sample "
-              "alert z); 'two_sample_alert_z' = the fixed z alone; 'battery' = 12 signals, max-statistic, 1%."))
+              "alert z); 'two_sample_alert_z' = the fixed z alone; 'battery' = 13 signals, max-statistic, 1%."))
     pw, pci = {}, {}
     for size, r in a["sizes"].items():
         for name, v in r["power"].items():
