@@ -24,28 +24,47 @@ from fraud_detection.features import proba as _proba
 FAIRNESS_PATH = config.ROOT / "reports" / "fairness.md"
 DISPARITY_FLAG = 1.25
 MIN_GROUP = 200
+# Calibration parity gives a verdict only when the group's observed or expected fraud count reaches this; below it
+# "1.5x more than observed" compares a rate with zero (or with one or two frauds) and says nothing (audit AUD-18).
+MIN_PARITY_FRAUDS = 5
+AMOUNT_LABELS = ["q1 smallest", "q2", "q3", "q4", "q5 largest"]
 
 
-def _amount_band(df):
-    return pd.qcut(df["amount"], 5, labels=["q1 smallest", "q2", "q3", "q4", "q5 largest"], duplicates="drop")
+def fit_edges(df: pd.DataFrame) -> dict:
+    """Cut points of the two data-dependent segments, fitted once and then applied to every frame (audit AUD-37).
+
+    Without fitted edges each frame computes its own amount quintiles and origin-balance median, so a row's group
+    depends on the other rows it is scored with: per-segment thresholds chosen on validation bins were applied to test
+    bins with different edges, and an attacker who moves amounts moves everyone's band. Fit on the training split."""
+    pos = df.loc[df["oldbalanceOrg"] > 0, "oldbalanceOrg"]
+    return {"amount_band": [float(x) for x in np.quantile(df["amount"].to_numpy(dtype=float), [0.2, 0.4, 0.6, 0.8])],
+            "origin_balance": float(pos.median()) if len(pos) else 0.0}
 
 
-def _origin_balance(df):
-    med = df.loc[df["oldbalanceOrg"] > 0, "oldbalanceOrg"].median()
+def _amount_band(df, edges=None):
+    if edges is None:  # within-frame quintiles: descriptive for one frame, not comparable across frames
+        return pd.qcut(df["amount"], 5, labels=AMOUNT_LABELS, duplicates="drop")
+    band = np.searchsorted(np.asarray(edges["amount_band"], dtype=float), df["amount"].to_numpy(dtype=float),
+                           side="left")  # right-closed bins, as pd.qcut: (e_k-1, e_k]
+    return pd.Series(pd.Categorical.from_codes(band, categories=AMOUNT_LABELS, ordered=True), index=df.index)
+
+
+def _origin_balance(df, edges=None):
+    med = df.loc[df["oldbalanceOrg"] > 0, "oldbalanceOrg"].median() if edges is None else edges["origin_balance"]
     return pd.Series(np.where(df["oldbalanceOrg"] == 0, "empty", np.where(df["oldbalanceOrg"] < med, "low", "high")),
                      index=df.index)
 
 
-def _hour_band(df):
+def _hour_band(df, edges=None):
     h = df["step"] % 24
     return pd.cut(h, bins=[-1, 5, 11, 17, 23], labels=["night 0-5", "morning 6-11", "afternoon 12-17", "evening 18-23"])
 
 
 SEGMENTS = {
-    "type": lambda df: df["type"].astype(str),
+    "type": lambda df, edges=None: df["type"].astype(str),
     "amount_band": _amount_band,
     "origin_balance": _origin_balance,
-    "destination": lambda df: pd.Series(
+    "destination": lambda df, edges=None: pd.Series(
         np.where(df["nameDest"].astype(str).str.startswith("M"), "merchant", "customer"), index=df.index),
     "hour_band": _hour_band,
 }
@@ -61,13 +80,16 @@ def group_rates(y: np.ndarray, pred: np.ndarray) -> dict:
     }
 
 
-def audit(df: pd.DataFrame, pred: np.ndarray, min_group: int = MIN_GROUP) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Per-group rates for every segment, and a disparity summary (worst-group FPR / overall FPR)."""
+def audit(df: pd.DataFrame, pred: np.ndarray, min_group: int = MIN_GROUP,
+          edges: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Per-group rates for every segment, and a disparity summary (worst-group FPR / overall FPR).
+
+    `edges` (from `fit_edges`) fixes the amount and origin-balance groups; without it they are this frame's own."""
     y = df[config.TARGET].to_numpy()
     overall_fpr = group_rates(y, pred)["fpr"]
     rows, summary = [], []
     for seg, fn in SEGMENTS.items():
-        groups = fn(df)
+        groups = fn(df, edges)
         for g in pd.unique(groups.dropna()):
             m = (groups == g).to_numpy()
             rows.append({"segment": seg, "group": str(g), **group_rates(y[m], pred[m])})
@@ -81,27 +103,35 @@ def audit(df: pd.DataFrame, pred: np.ndarray, min_group: int = MIN_GROUP) -> tup
     return pd.DataFrame(rows), pd.DataFrame(summary)
 
 
-def calibration_parity(df: pd.DataFrame, p: np.ndarray, min_group: int = MIN_GROUP, n_bins: int = 10) -> pd.DataFrame:
+def calibration_parity(df: pd.DataFrame, p: np.ndarray, min_group: int = MIN_GROUP, n_bins: int = 10,
+                       edges: dict | None = None, min_frauds: int = MIN_PARITY_FRAUDS) -> pd.DataFrame:
     """Is the probability equally honest for every group? ECE and mean predicted vs observed fraud rate per group.
     A score that is calibrated overall can still overstate risk for one segment and understate it for another, and
-    a single threshold then treats those segments differently however the error rates look."""
+    a single threshold then treats those segments differently however the error rates look.
+
+    A group gets an over/under verdict only when its observed or its expected fraud count (sum of predicted
+    probabilities) reaches `min_frauds`; otherwise the verdict is "too few frauds". Before, a group with no fraud and a
+    predicted rate of 1e-7 was reported as overstating its risk by more than 1.5x (audit AUD-18)."""
     from fraud_detection.calibration import expected_calibration_error
 
     y = df[config.TARGET].to_numpy()
     rows = []
     for seg, fn in SEGMENTS.items():
-        groups = fn(df)
+        groups = fn(df, edges)
         for g in pd.unique(groups.dropna()):
             m = (groups == g).to_numpy()
             if m.sum() < min_group:
                 continue
             rows.append({"segment": seg, "group": str(g), "n": int(m.sum()),
                          "mean_predicted": float(p[m].mean()), "observed": float(y[m].mean()),
+                         "observed_frauds": int(y[m].sum()), "expected_frauds": float(p[m].sum()),
                          "ece": expected_calibration_error(y[m], p[m], n_bins)})
     out = pd.DataFrame(rows)
     if len(out):
-        out["over_or_under"] = np.where(out.mean_predicted > out.observed * 1.5, "overstates",
-                                        np.where(out.mean_predicted < out.observed / 1.5, "understates", "about right"))
+        verdict = np.where(out.mean_predicted > out.observed * 1.5, "overstates",
+                           np.where(out.mean_predicted < out.observed / 1.5, "understates", "about right"))
+        enough = np.maximum(out.observed_frauds, out.expected_frauds) >= min_frauds
+        out["over_or_under"] = np.where(enough, verdict, "too few frauds")
     return out
 
 
@@ -151,11 +181,15 @@ def write_report(table, summary, threshold, parity=None, path=None):
         lines += [f"| {r.segment} | {r.group} | {r.n:,} | {r.mean_predicted:.4%} | {r.observed:.4%} | {r.ece:.4f} | "
                   f"{r.over_or_under} |" for r in parity.itertuples()]
         worst = parity.loc[parity.ece.idxmax()]
-        off = parity[parity.over_or_under != "about right"]
+        off = parity[parity.over_or_under.isin(["overstates", "understates"])]
+        few = parity[parity.over_or_under == "too few frauds"]
         lines += ["", f"Worst-calibrated group: {worst.segment} = {worst.group} (ECE {worst.ece:.4f}). "
                   + (f"{len(off)} group(s) have their risk over- or understated by more than 1.5x: "
                      + ", ".join(f"{r.segment} = {r.group} ({r.over_or_under})" for r in off.itertuples()) + "."
-                     if len(off) else "Every group's mean predicted rate is within 1.5x of its observed rate."), ""]
+                     if len(off) else "Every group with enough frauds has its mean predicted rate within 1.5x of its "
+                     "observed rate.")
+                  + (f" {len(few)} group(s) have fewer than {MIN_PARITY_FRAUDS} observed and expected frauds and get "
+                     "no verdict." if len(few) else ""), ""]
     lines += ["Figure: `reports/figures/fairness.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines))
@@ -168,12 +202,13 @@ def main():
     a = p.parse_args()
     bundle = joblib.load(a.model)
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
+    edges = fit_edges(pd.read_parquet(config.PROCESSED_DIR / "train.parquet", columns=["amount", "oldbalanceOrg"]))
     proba = _proba(bundle, test)
     thr = bundle.get("threshold", 0.5)
-    table, summary = audit(test, (proba >= thr).astype(int))
+    table, summary = audit(test, (proba >= thr).astype(int), edges=edges)
     print(summary.to_string(index=False) if len(summary) else "no segment had two groups large enough to compare")
     p_cal = bundle["calibrator"].predict(proba) if "calibrator" in bundle else proba
-    parity = calibration_parity(test, p_cal)
+    parity = calibration_parity(test, p_cal, edges=edges)
     if len(parity):
         print(parity.sort_values("ece", ascending=False).head(5).to_string(index=False))
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -181,7 +216,8 @@ def main():
     write_report(table, summary, thr, parity)
     (config.MODELS_DIR / "fairness.json").write_text(json.dumps(
         {"threshold": thr, "summary": summary.to_dict(orient="records"), "groups": table.to_dict(orient="records"),
-         "calibrated": "calibrator" in bundle, "parity": parity.to_dict(orient="records")}, indent=2))
+         "calibrated": "calibrator" in bundle, "parity": parity.to_dict(orient="records"),
+         "segment_edges": {"fitted_on": "train", **edges}}, indent=2))
     print(f"wrote {FAIRNESS_PATH.relative_to(config.ROOT)}")
 
 
