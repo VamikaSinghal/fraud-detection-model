@@ -17,7 +17,7 @@ Outside a git checkout the mutated file is restored from the text read before th
 one, `git checkout -- <file>` and `git diff --quiet` are used as well.
 
 `--only M01 M07` restricts the mutants; `--no-baseline` reuses the unmutated outcomes stored in an earlier output;
-`--random 8 --seed 0` runs held-out mechanical mutants R01-R08 (random_mutants.py) instead of M01-M23;
+`--random 8 --seed 0` runs held-out mechanical mutants R01-R08 (random_mutants.py) instead of M01-M24;
 `--targeted` runs each mutant against the new tests written for it; `--confirm-from old.json --tests <files>` runs
 each mutant an earlier result file shows as killed against the tests that killed it there, and each earlier survivor
 against the given files (used to carry results from an earlier commit forward without running the whole suite).
@@ -120,6 +120,10 @@ MUTANTS = [
     ("M23", "src/fraud_detection/calibration.py",
      [("y_max=1.0).fit(p_val, y_val)", "y_max=1.0).fit(p_val, p_val)")],
      "the isotonic calibrator is the identity (AUD-40's 'identity calibrator', re-tested)", "statistical"),
+    # added after replay_reference.py showed the suite's replay test passes with every pre-shift day alerting
+    ("M24", "src/fraud_detection/monitor.py",
+     [("reasons, level = [], 0", "reasons, level = [], 2")],
+     "the label-free monitor always says 'alert'", "statistical"),
 ]
 
 
@@ -146,6 +150,7 @@ TARGETS = {  # mutant -> the new tests written against it (docs/test_suite_audit
     "M21": ["test_seed_variance_study_retrains_with_each_seed"],
     "M22": ["test_same_seed_gives_identical_predictions_and_the_seed_matters"],
     "M23": ["test_isotonic_calibration_repairs_class_weight_inflation"],
+    "M24": ["test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved"],
 }
 
 

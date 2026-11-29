@@ -1,6 +1,6 @@
 """Held-out mutants drawn mechanically, after the new tests were written (sprint a12-testing).
 
-The hand-written mutants M01-M22 were chosen first and the new tests were written to kill them, so a high score on
+The hand-written mutants M01-M24 were chosen first and the new tests were written to kill them, so a high score on
 them is partly by construction. These mutants are drawn by a fixed rule instead, from every comparison, arithmetic
 operator and small integer constant inside the functions on the decision path, and sampled with a fixed seed:
 

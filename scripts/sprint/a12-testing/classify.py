@@ -451,6 +451,10 @@ L = {
         "code_path", "", "pin TST-14 (new)"),
     "test_sprint_testing.py::test_monitor_reference_follows_the_configured_models_dir": (
         "integration", "", "pin AUD-39 (open part)"),
+    "test_sprint_testing.py::test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved": (
+        "statistical", "", "known-truth simulation"),
+    "test_sprint_testing.py::test_replay_monitor_is_not_already_alerting_before_the_shift": (
+        "scientific", "", "pin TST-07 (AUD-32 seen from the suite); private workspace copy"),
 }
 CATEGORIES = ("code_path", "numerical", "scientific", "data", "statistical", "security", "integration")
 
@@ -479,8 +483,8 @@ def main():
             continue
         cat, second, notes = L[key]
         rows.append({"file": Path(path).name, "test": name, "function": func, "category": cat, "secondary": second,
-                     "pin": bool(re.match(r"pin(\W|$)", notes)), "uses_workspace": "trained_workspace" in fixtures[node],
-                     "notes": notes})
+                     "pin": bool(re.match(r"pin(\W|$)", notes)),
+                     "uses_workspace": "trained_workspace" in fixtures[node], "notes": notes})
     if missing:
         raise SystemExit(f"unlabelled tests: {sorted(set(missing))}")
     OUT.mkdir(parents=True, exist_ok=True)

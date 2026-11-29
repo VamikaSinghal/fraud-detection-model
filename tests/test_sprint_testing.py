@@ -353,6 +353,28 @@ def test_monitor_alert_rate_z_uses_the_batch_size():
     assert out["verdict"] == "alert"
 
 
+def test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved():
+    """A monitor that cannot say "ok" detects nothing, and no other test asks it to. Known truth: 20,000 reference
+    rows and two batches of 5,000 (large enough that PSI noise, about bins / n, is far below the 0.10 warning level),
+    one from the same distribution and one with a feature moved by one standard deviation while the scores stay
+    put. The first must be "ok" with no reasons; the second must alert and name the feature."""
+    rng = np.random.default_rng(0)
+
+    def frame(n: int, shift: float = 0.0) -> pd.DataFrame:
+        return pd.DataFrame({"s": rng.beta(1, 9, n), "f": rng.normal(shift, 1.0, n)})
+
+    bundle = {"model": _ColumnModel("s"), "threshold": 0.3}
+    ref = monitor.build_reference(bundle, frame(20_000))
+    assert set(ref["features"]) == {"s", "f"}
+    same = monitor.check_features(bundle, frame(5_000), ref)
+    assert same["verdict"] == "ok" and same["reasons"] == []
+    assert abs(same["alert_rate_z"]) < monitor.Z_ALERT and same["score_psi"] < monitor.PSI_WARN
+    moved = monitor.check_features(bundle, frame(5_000, shift=1.0), ref)
+    assert moved["verdict"] == "alert" and moved["score_psi"] < monitor.PSI_WARN
+    assert [r for r in moved["reasons"] if r.startswith("feature ")] and all("feature f " in r
+                                                                             for r in moved["reasons"])
+
+
 def _facts(features: dict) -> dict:
     return {"transaction": {"step": 10, "type": "TRANSFER", "amount": 5000.0, "oldbalanceOrg": 5000.0,
                             "newbalanceOrig": 0.0, "oldbalanceDest": 0.0, "newbalanceDest": 0.0, "hour_of_day": 10},
@@ -571,6 +593,27 @@ def test_threshold_policy_report_survives_a_policy_with_no_false_positives():
     except AttributeError as err:
         raise AssertionError(f"thresholds.evaluate crashed: {err}") from err
     assert res["fp"].tolist() == [0, 0, 0] and res["disparity_ratio"].isna().all()
+
+
+@open_issue("TST-07 (AUD-32 seen from the suite): in the tests' workspace the label-free monitor alerts on every day "
+            "before the replayed shift (about 30 rows a day against PSI thresholds meant for large samples), so "
+            "'the monitor alerts on the day the shift starts', which test_replay_detects_population_shift asserts, "
+            "is equally true of a monitor that always alerts")
+def test_replay_monitor_is_not_already_alerting_before_the_shift(trained_workspace, tmp_path, monkeypatch):
+    from fraud_detection import replay
+
+    ws = _private_workspace(trained_workspace[0], tmp_path / "ws", monkeypatch)
+    _run(monkeypatch, evaluate.main, "evaluate")
+    bundle = joblib.load(ws / "models_dir" / "best.joblib")
+    X_val, _ = train.load_split("val")
+    ref = monitor.build_reference(bundle, X_val.reindex(columns=bundle["columns"], fill_value=0).astype(float))
+    test = pd.read_parquet(ws / "processed_dir" / "test.parquet").reset_index(drop=True)
+    days = sorted((test["step"] // 24).unique())
+    shift_day = int(days[len(days) // 2])  # replay.main's default
+    df = replay.replay(bundle, test, ref, "population", shift_day)
+    before = df[~df.shifted]
+    assert len(before) >= 10 and (df[df.shifted].verdict == "alert").all()  # the shift itself is seen
+    assert (before.verdict != "alert").mean() >= 0.5, f"{int((before.verdict == 'alert').sum())} of {len(before)}"
 
 
 @open_issue("AUD-39 (open part) / ARC-07: monitor.REFERENCE_PATH is bound to the repository's models/ when "
