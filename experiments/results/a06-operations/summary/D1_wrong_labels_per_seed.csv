@@ -1,0 +1,17 @@
+config,0,1,2
+bank_delay30,3522.0,1075.0,2856.0
+bank_delay30_matured,141.0,140.0,183.0
+bank_delay30_noconfirm,138.0,124.0,137.0
+bank_delay30_provisional,265.0,282.0,313.0
+bank_delay30_provisional_noconfirm,221.0,224.0,244.0
+bank_delay30_unlimited,3805.0,635.0,4531.0
+bank_delay30_unlimited_audit1,4850.0,826.0,2882.0
+bank_delay60,3557.0,1072.0,1514.0
+bank_delay7,5856.0,1139.0,2114.0
+bank_delay7_rerun,5856.0,1139.0,2114.0
+flagged_only,0.0,0.0,0.0
+flagged_only_rerun,0.0,0.0,0.0
+flagged_only_unlimited,0.0,0.0,0.0
+implicit_negative,87.0,73.0,52.0
+oracle,0.0,0.0,0.0
+oracle_unlimited,0.0,0.0,0.0

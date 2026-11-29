@@ -25,6 +25,9 @@ d3  Mechanism checks for d1 with OOD and review diagnostics per window: a 2 x 2 
     legitimate at once and corrected by the chargeback), and reruns of two d1 configurations (deterministic, so they
     must reproduce d1's numbers) that add the diagnostic columns.
 
+d5  d2 with fraudsters who chase money instead of approvals (`adapt_objective="value"`: the mix moves towards the
+    archetypes that took the most money per attempt). A check on d2, whose fraudsters count a small fraud that went
+    through as much as a large one.
 d4  The sensitivity cube with retraining in the loop: review capacity {0.5%, 1%, unlimited} x analyst accuracy
     {0.75, 0.9, 1.0} x label delay L {0, 30, 60 days}, d1's scenario (the new archetype from day 90). L = 0 is
     instant true labels; for L > 0 the bank's label process with chargebacks after L days and training only on rows
@@ -33,7 +36,7 @@ d4  The sensitivity cube with retraining in the loop: review capacity {0.5%, 1%,
 
 Outputs (experiments/results/a06-operations/dynamic/): <part>_runs.csv (one row per run and 28-day window),
 <part>_retrains.csv, d2_mix.csv, <part>_meta.json.
-Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2 d3 d4] [--seeds 0 1 2] [--resume]
+Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2 d3 d4 d5] [--seeds 0 1 2] [--resume]
        [--only CONFIG ...]
 """
 
@@ -69,6 +72,10 @@ D1 = {  # name: (operation, label process)
     "bank_delay30_unlimited": (replace(OP, capacity_share=None), REALISTIC),
     "flagged_only_unlimited": (replace(OP, capacity_share=None), ops.LabelProcess(regime="flagged_only")),
     "bank_delay30_unlimited_audit1": (replace(OP, capacity_share=None, audit_rate=0.01), REALISTIC),
+    # the same audit as a source of labels in the regime that does not run away (added in the third session)
+    "bank_delay30_matured_unlimited": (replace(OP, capacity_share=None, train_on="matured"), REALISTIC),
+    "bank_delay30_matured_unlimited_audit1": (replace(OP, capacity_share=None, train_on="matured", audit_rate=0.01),
+                                              REALISTIC),
 }
 D3 = {  # mechanism checks for d1, with OOD and review diagnostics per window.
     # A 2 x 2 around d1's `bank_delay30` (chargebacks after 30 days, everything known is used for training), which
@@ -92,6 +99,9 @@ D2 = {  # name: (operation, label process); the scenario is BASE without the scr
     "threshold_matured": (replace(OP, policy="threshold", train_on="matured"), REALISTIC),
     "expected_loss_matured": (replace(OP, policy="expected_loss", train_on="matured"), REALISTIC),
     "deployed_risk_no_retrain": (replace(OP, retrain_every=None), REALISTIC),
+    # the recommended variant (novelty may raise an allow to a review, never unblock) against the same fraudsters
+    "escalate_risk_oracle": (replace(OP, policy="escalate_risk"), ORACLE),
+    "escalate_risk_matured": (replace(OP, policy="escalate_risk", train_on="matured"), REALISTIC),
 }
 
 
@@ -102,6 +112,10 @@ D4 = {  # capacity x analyst accuracy x label delay (see the module docstring)
     for c in (0.005, 0.01, None) for a in (0.75, 0.9, 1.0) for L in (0, 30, 60)
 }
 PARTS = {"d1": D1, "d3": D3, "d4": D4}
+D5 = {k: D2[k] for k in ("deployed_risk_oracle", "threshold_oracle", "deployed_risk_matured", "threshold_matured",
+                         "expected_loss_matured", "escalate_risk_matured", "deployed_risk_no_retrain")}
+ADAPTIVE = {"d2": (D2, replace(BASE, novel_start=None, adaptive=True)),
+            "d5": (D5, replace(BASE, novel_start=None, adaptive=True, adapt_objective="value"))}
 
 
 def windows(rows: pd.DataFrame, start: int, end: int, width: int = WINDOW) -> list[dict]:
@@ -154,7 +168,7 @@ def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> No
     if part in PARTS:
         configs = {k: (v[0], v[1], BASE) for k, v in PARTS[part].items()}
     else:
-        configs = {k: (v[0], v[1], replace(BASE, novel_start=None, adaptive=True)) for k, v in D2.items()}
+        configs = {k: (v[0], v[1], ADAPTIVE[part][1]) for k, v in ADAPTIVE[part][0].items()}
     if only:
         configs = {k: v for k, v in configs.items() if k in only}
     for seed in seeds:
@@ -183,7 +197,7 @@ def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> No
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2", "d3", "d4"])
+    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2", "d3", "d4", "d5"])
     p.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     p.add_argument("--out", default=str(OUT))
     p.add_argument("--resume", action="store_true", help="keep finished (configuration, seed) runs and skip them")
@@ -195,7 +209,8 @@ def main():
     for part in a.parts:
         run_part(part, a.seeds, out, a.resume, a.only)
         seeds = sorted(set(pd.read_csv(out / f"{part}_runs.csv").seed.tolist()))
-        (out / f"{part}_meta.json").write_text(json.dumps({"scenario": asdict(BASE), "operation": asdict(OP),
+        scenario = ADAPTIVE[part][1] if part in ADAPTIVE else BASE
+        (out / f"{part}_meta.json").write_text(json.dumps({"scenario": asdict(scenario), "operation": asdict(OP),
                                                            "labels": asdict(REALISTIC), "window_days": WINDOW,
                                                            "seeds": seeds, "part": part}, indent=2, default=str))
     print(f"done in {time.time() - t0:.0f}s")

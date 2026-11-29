@@ -387,6 +387,8 @@ def dynamic_tables(head: dict) -> dict:
                  ("bank_delay30", "bank_delay30_matured"), ("bank_delay30_matured", "oracle"),
                  ("bank_delay7", "bank_delay30"), ("bank_delay60", "bank_delay30"), ("oracle_unlimited", "oracle"),
                  ("bank_delay30_unlimited_audit1", "bank_delay30_unlimited"),
+                 ("bank_delay30_matured_unlimited_audit1", "bank_delay30_matured_unlimited"),
+                 ("bank_delay30_matured_unlimited", "bank_delay30_matured"),
                  ("bank_delay30_noconfirm", "bank_delay30"), ("bank_delay30_provisional", "bank_delay30"),
                  ("bank_delay30_noconfirm", "oracle"), ("bank_delay30_provisional", "oracle"),
                  ("bank_delay30_provisional_noconfirm", "oracle"))
@@ -516,71 +518,77 @@ def dynamic_tables(head: dict) -> dict:
                     rec[f"diff_{col}_per_seed"] = " / ".join(f"{v:,.{digits}f}" for v in d[col].to_numpy(float) / scale)
                 rows.append(rec)
         tables["D4_main_effects"] = pd.DataFrame(rows)
-    p = RES / "dynamic" / "d2_runs.csv"
-    if p.exists():
-        r = pd.read_csv(p)
-        rows, seed_rows = [], []
-        arch = ("base", "partial_drain", "small_amounts", "merchant_collusion")
-        for cfg, x in r.groupby("config", sort=False):
-            late = x[x.window_start >= 144].groupby("seed")
-            first = x[x.window_start == 60].groupby("seed")  # the first window: the mix has barely moved
-            rows.append({"config": cfg, "seeds": x.seed.nunique(),
-                         "executed_share_first_window": fmt(*tci(first.frauds_executed.sum() / first.frauds.sum()),
+    for part, pre in (("d2", "D2"), ("d5", "D5")):  # adaptive fraudsters chasing approvals (d2) or money (d5)
+        p = RES / "dynamic" / f"{part}_runs.csv"
+        if p.exists():
+            r = pd.read_csv(p)
+            rows, seed_rows = [], []
+            arch = ("base", "partial_drain", "small_amounts", "merchant_collusion")
+            for cfg, x in r.groupby("config", sort=False):
+                late = x[x.window_start >= 144].groupby("seed")
+                first = x[x.window_start == 60].groupby("seed")  # the first window: the mix has barely moved
+                rows.append({"config": cfg, "seeds": x.seed.nunique(),
+                             "executed_share_first_window": fmt(*tci(first.frauds_executed.sum() / first.frauds.sum()),
+                                                                pct=True, digits=0),
+                             "executed_share_late": fmt(*tci(late.frauds_executed.sum() / late.frauds.sum()), pct=True,
+                                                        digits=0),
+                             "loss_share_first_window": fmt(*tci(first.fraud_loss.sum() / first.fraud_value.sum()),
                                                             pct=True, digits=0),
-                         "executed_share_late": fmt(*tci(late.frauds_executed.sum() / late.frauds.sum()), pct=True,
+                             "loss_share_late": fmt(*tci(late.fraud_loss.sum() / late.fraud_value.sum()), pct=True,
                                                     digits=0),
-                         "loss_share_first_window": fmt(*tci(first.fraud_loss.sum() / first.fraud_value.sum()),
-                                                        pct=True, digits=0),
-                         "loss_share_late": fmt(*tci(late.fraud_loss.sum() / late.fraud_value.sum()), pct=True,
-                                                digits=0),
-                         "fraud_value_late_k": fmt(*tci(late.fraud_value.sum()), scale=1e3),
-                         "fraud_loss_late_k": fmt(*tci(late.fraud_loss.sum()), scale=1e3),
-                         "frauds_executed_late": f"{late.frauds_executed.sum().mean():.0f}",
-                         "false_declines_late": f"{late.false_declines.sum().mean():.0f}",
-                         "reviews_late": f"{late.reviews.sum().mean():.0f}",
-                         "money_cost_late_k": fmt(*tci(late.money_cost.sum()), scale=1e3),
-                         "count_cost_late": fmt(*tci(late.count_cost.sum()))})
-            head[f"d2_late_loss_share_{cfg}"] = tci(late.fraud_loss.sum() / late.fraud_value.sum())
-            head[f"d2_late_executed_share_{cfg}"] = tci(late.frauds_executed.sum() / late.frauds.sum())
-            head[f"d2_late_money_cost_{cfg}"] = tci(late.money_cost.sum())
-            head[f"d2_late_count_cost_{cfg}"] = tci(late.count_cost.sum())
-            for seed, lt in x[x.window_start >= 144].groupby("seed"):
-                rec = {"config": cfg, "seed": seed, "late_frauds": int(lt.frauds.sum()),
-                       "late_executed_share": lt.frauds_executed.sum() / max(lt.frauds.sum(), 1),
-                       "late_loss_share": lt.fraud_loss.sum() / max(lt.fraud_value.sum(), 1),
-                       "late_fraud_loss_k": lt.fraud_loss.sum() / 1e3,
-                       "late_false_declines": int(lt.false_declines.sum()),
-                       "late_money_cost_k": lt.money_cost.sum() / 1e3, "late_count_cost": lt.count_cost.sum()}
-                for a_ in arch:
-                    nf = lt[f"{a_}_frauds"].sum()
-                    rec[f"{a_}_frauds"] = int(nf)
-                    rec[f"{a_}_executed_share"] = 1 - lt[f"{a_}_stopped"].sum() / nf if nf else float("nan")
-                seed_rows.append(rec)
-        tables["D2_adaptive"] = pd.DataFrame(rows)
-        tables["D2_per_seed"] = pd.DataFrame(seed_rows)
-        tables["D2_loss_share_curve"] = (r.groupby(["config", "window_start"])
-                                         .apply(lambda x: x.fraud_loss.sum() / max(x.fraud_value.sum(), 1),
-                                                include_groups=False).unstack("window_start").reset_index())
-        tables["D2_executed_share_curve"] = (r.groupby(["config", "window_start"])
-                                             .apply(lambda x: x.frauds_executed.sum() / max(x.frauds.sum(), 1),
+                             "fraud_value_late_k": fmt(*tci(late.fraud_value.sum()), scale=1e3),
+                             "fraud_loss_late_k": fmt(*tci(late.fraud_loss.sum()), scale=1e3),
+                             "frauds_executed_late": f"{late.frauds_executed.sum().mean():.0f}",
+                             "false_declines_late": f"{late.false_declines.sum().mean():.0f}",
+                             "reviews_late": f"{late.reviews.sum().mean():.0f}",
+                             "money_cost_late_k": fmt(*tci(late.money_cost.sum()), scale=1e3),
+                             "count_cost_late": fmt(*tci(late.count_cost.sum()))})
+                head[f"{part}_late_loss_share_{cfg}"] = tci(late.fraud_loss.sum() / late.fraud_value.sum())
+                head[f"{part}_late_executed_share_{cfg}"] = tci(late.frauds_executed.sum() / late.frauds.sum())
+                head[f"{part}_late_money_cost_{cfg}"] = tci(late.money_cost.sum())
+                head[f"{part}_late_count_cost_{cfg}"] = tci(late.count_cost.sum())
+                for seed, lt in x[x.window_start >= 144].groupby("seed"):
+                    rec = {"config": cfg, "seed": seed, "late_frauds": int(lt.frauds.sum()),
+                           "late_executed_share": lt.frauds_executed.sum() / max(lt.frauds.sum(), 1),
+                           "late_loss_share": lt.fraud_loss.sum() / max(lt.fraud_value.sum(), 1),
+                           "late_fraud_loss_k": lt.fraud_loss.sum() / 1e3,
+                           "late_false_declines": int(lt.false_declines.sum()),
+                           "late_money_cost_k": lt.money_cost.sum() / 1e3, "late_count_cost": lt.count_cost.sum()}
+                    for a_ in arch:
+                        nf = lt[f"{a_}_frauds"].sum()
+                        rec[f"{a_}_frauds"] = int(nf)
+                        rec[f"{a_}_executed_share"] = 1 - lt[f"{a_}_stopped"].sum() / nf if nf else float("nan")
+                    seed_rows.append(rec)
+            tables[f"{pre}_adaptive"] = pd.DataFrame(rows)
+            tables[f"{pre}_per_seed"] = pd.DataFrame(seed_rows)
+            tables[f"{pre}_loss_share_curve"] = (r.groupby(["config", "window_start"])
+                                             .apply(lambda x: x.fraud_loss.sum() / max(x.fraud_value.sum(), 1),
                                                     include_groups=False).unstack("window_start").reset_index())
-        pairs = (("deployed_risk_oracle", "threshold_oracle"), ("expected_loss_oracle", "threshold_oracle"),
-                 ("deployed_risk_matured", "threshold_matured"), ("expected_loss_matured", "threshold_matured"),
-                 ("deployed_risk_oracle", "deployed_risk_no_retrain"),
-                 ("deployed_risk_matured", "deployed_risk_no_retrain"),
-                 ("deployed_risk_matured", "deployed_risk_oracle"), ("threshold_matured", "threshold_oracle"),
-                 ("expected_loss_matured", "expected_loss_oracle"))
-        cols = (("late_executed_share", 3), ("late_loss_share", 3), ("late_money_cost_k", 0),
-                ("late_count_cost", 0), ("late_false_declines", 0))
-        tables["D2_paired"] = paired_seed_table(tables["D2_per_seed"], pairs, cols)
-    p = RES / "dynamic" / "d2_mix.csv"
-    if p.exists():
-        m = pd.read_csv(p)
-        last = m[m.period_start == m.period_start.max()]
-        arch = ["base", "partial_drain", "small_amounts", "merchant_collusion"]
-        tables["D2_final_mix"] = last.groupby("config")[arch].mean().round(3).reset_index()
-        tables["D2_final_mix_per_seed"] = last[["config", "seed", *arch]].round(3)
-        tables["D2_mix_curve"] = m.groupby(["config", "period_start"])[arch].mean().round(3).reset_index()
+            tables[f"{pre}_executed_share_curve"] = (r.groupby(["config", "window_start"])
+                                                 .apply(lambda x: x.frauds_executed.sum() / max(x.frauds.sum(), 1),
+                                                        include_groups=False).unstack("window_start").reset_index())
+            pairs = (("deployed_risk_oracle", "threshold_oracle"), ("expected_loss_oracle", "threshold_oracle"),
+                     ("deployed_risk_matured", "threshold_matured"), ("expected_loss_matured", "threshold_matured"),
+                     ("deployed_risk_oracle", "deployed_risk_no_retrain"),
+                     ("deployed_risk_matured", "deployed_risk_no_retrain"),
+                     ("deployed_risk_matured", "deployed_risk_oracle"), ("threshold_matured", "threshold_oracle"),
+                     ("expected_loss_matured", "expected_loss_oracle"),
+                     ("expected_loss_oracle", "deployed_risk_oracle"),
+                     ("expected_loss_matured", "deployed_risk_matured"),
+                     ("escalate_risk_oracle", "deployed_risk_oracle"),
+                     ("escalate_risk_matured", "deployed_risk_matured"),
+                     ("escalate_risk_oracle", "threshold_oracle"), ("escalate_risk_matured", "threshold_matured"))
+            cols = (("late_executed_share", 3), ("late_loss_share", 3), ("late_money_cost_k", 0),
+                    ("late_count_cost", 0), ("late_false_declines", 0))
+            tables[f"{pre}_paired"] = paired_seed_table(tables[f"{pre}_per_seed"], pairs, cols)
+        p = RES / "dynamic" / f"{part}_mix.csv"
+        if p.exists():
+            m = pd.read_csv(p)
+            last = m[m.period_start == m.period_start.max()]
+            arch = ["base", "partial_drain", "small_amounts", "merchant_collusion"]
+            tables[f"{pre}_final_mix"] = last.groupby("config")[arch].mean().round(3).reset_index()
+            tables[f"{pre}_final_mix_per_seed"] = last[["config", "seed", *arch]].round(3)
+            tables[f"{pre}_mix_curve"] = m.groupby(["config", "period_start"])[arch].mean().round(3).reset_index()
     return tables
 
 
@@ -624,8 +632,11 @@ def record(head: dict, boots: list) -> None:
                               "three seeds, so every interval is a range; synthetic data only")
     for part, name, attack, note in (
             ("d2", "dynamic_adaptive_fraudsters", "fraud mix re-weighted every 14 days towards the archetypes that "
-             "got through (exponential weights, eta 4, 5% exploration)", "adaptive fraudsters; three policies under "
+             "got through (exponential weights, eta 4, 5% exploration)", "adaptive fraudsters; four policies under "
              "instant and matured bank labels, and the deployed rule never retrained"),
+            ("d5", "dynamic_money_seeking_fraudsters", "fraud mix re-weighted every 14 days towards the archetypes "
+             "that took the most money per attempt (exponential weights, eta 4, 5% exploration)",
+             "adaptive fraudsters chasing money instead of approvals"),
             ("d4", "dynamic_capacity_accuracy_delay", "merchant_collusion from day 90 on 50% of frauds",
              "review capacity x analyst accuracy x label delay with retraining in the loop")):
         if (dyn / f"{part}_runs.csv").exists():

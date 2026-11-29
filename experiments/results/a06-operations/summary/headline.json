@@ -39,6 +39,306 @@
     0.012452495471543036,
     0.01293131405226649
   ],
+  "cost_ratio_money_base_deployed_fifo_allow_vs_threshold_allow": [
+    6.143278133888993,
+    3.6396039087171754,
+    11.69392004257791
+  ],
+  "cost_ratio_money_base_deployed_risk_allow_vs_threshold_allow": [
+    3.0829338575068754,
+    1.8267172542481855,
+    5.943982360849536
+  ],
+  "cost_ratio_money_base_deployed_risk_fallback_vs_threshold_allow": [
+    3.0829338575068754,
+    1.8267172542481855,
+    5.943982360849536
+  ],
+  "cost_ratio_money_base_deployed_fifo_allow_vs_deployed_risk_allow": [
+    1.9926727000419573,
+    1.7003400618632905,
+    2.372769524316433
+  ],
+  "cost_ratio_money_base_band_only_allow_vs_threshold_allow": [
+    1.5392536757634374,
+    1.0455625461096292,
+    2.4500572154742195
+  ],
+  "cost_ratio_money_base_escalate_risk_fallback_vs_threshold_allow": [
+    1.5772626566531094,
+    1.027145862294122,
+    2.781048723628949
+  ],
+  "cost_ratio_money_base_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.51161092957363,
+    0.3968268008288889,
+    0.6194094645674401
+  ],
+  "cost_ratio_money_base_expected_loss_fallback_vs_threshold_allow": [
+    0.4651098949109861,
+    0.3282082816978881,
+    0.7651453792658424
+  ],
+  "cost_ratio_money_base_expected_loss_fallback_vs_deployed_fifo_allow": [
+    0.07571037559657894,
+    0.058948081251595105,
+    0.09771380643043977
+  ],
+  "cost_ratio_money_base_topk_fallback_vs_threshold_allow": [
+    1.3258350571259838,
+    0.8631039028555595,
+    2.3316328630470773
+  ],
+  "cost_ratio_money_base_threshold_cal_allow_vs_threshold_allow": [
+    1.0002037655961837,
+    1.0000605561646223,
+    1.0004976314739684
+  ],
+  "cost_ratio_money_base_deployed_fifo_fallback_vs_deployed_fifo_allow": [
+    0.45870544026051085,
+    0.3683855409578505,
+    0.5567096731861395
+  ],
+  "cost_ratio_money_surge_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.44580421327301756,
+    0.3982587701794694,
+    0.4954247920700093
+  ],
+  "cost_ratio_money_surge_deployed_risk_fallback_vs_threshold_allow": [
+    3.6556848515115865,
+    1.8915143565336205,
+    8.210877462169321
+  ],
+  "cost_ratio_money_surge_escalate_risk_fallback_vs_threshold_allow": [
+    1.6297197092022107,
+    0.8726737470544796,
+    3.573147201728271
+  ],
+  "cost_ratio_money_surge_expected_loss_fallback_vs_threshold_allow": [
+    0.28176989105152844,
+    0.19667757279857873,
+    0.49318013183565357
+  ],
+  "cost_ratio_money_novel_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.8573687788969032,
+    0.804518891112817,
+    0.9029434705543213
+  ],
+  "cost_ratio_money_novel_deployed_risk_fallback_vs_threshold_allow": [
+    0.26691422079244664,
+    0.22215660150418068,
+    0.3316037571962893
+  ],
+  "cost_ratio_money_novel_escalate_risk_fallback_vs_threshold_allow": [
+    0.22884391955103842,
+    0.1925471968282357,
+    0.2795181907706118
+  ],
+  "cost_ratio_money_novel_expected_loss_fallback_vs_threshold_allow": [
+    0.9876027795159832,
+    0.961913670365524,
+    1.0062431466091033
+  ],
+  "cost_ratio_count_base_deployed_fifo_allow_vs_threshold_allow": [
+    1.9371504984196453,
+    1.794726685849663,
+    2.095590712673727
+  ],
+  "cost_ratio_count_base_deployed_risk_allow_vs_threshold_allow": [
+    1.162776562120107,
+    1.1103351974736726,
+    1.2200831984866192
+  ],
+  "cost_ratio_count_base_deployed_risk_fallback_vs_threshold_allow": [
+    1.162776562120107,
+    1.1103351974736726,
+    1.2200831984866192
+  ],
+  "cost_ratio_count_base_deployed_fifo_allow_vs_deployed_risk_allow": [
+    1.6659696811291167,
+    1.5763501912202593,
+    1.7588393541536884
+  ],
+  "cost_ratio_count_base_band_only_allow_vs_threshold_allow": [
+    0.7276440554339898,
+    0.689300559660471,
+    0.770542210658618
+  ],
+  "cost_ratio_count_base_escalate_risk_fallback_vs_threshold_allow": [
+    1.0540967663505956,
+    1.0059522195066024,
+    1.1059703188003265
+  ],
+  "cost_ratio_count_base_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.9065342394145322,
+    0.8974508378884963,
+    0.9153710984967104
+  ],
+  "cost_ratio_count_base_expected_loss_fallback_vs_threshold_allow": [
+    0.562168733284707,
+    0.529015318900462,
+    0.59822014104807
+  ],
+  "cost_ratio_count_base_expected_loss_fallback_vs_deployed_fifo_allow": [
+    0.2902039535613429,
+    0.26434271462743575,
+    0.3173312161353549
+  ],
+  "cost_ratio_count_base_topk_fallback_vs_threshold_allow": [
+    0.9391441769997568,
+    0.8918862792545117,
+    0.9927607126950211
+  ],
+  "cost_ratio_count_base_threshold_cal_allow_vs_threshold_allow": [
+    1.0021881838074398,
+    1.0009191176470589,
+    1.0038170907244328
+  ],
+  "cost_ratio_count_base_deployed_fifo_fallback_vs_deployed_fifo_allow": [
+    0.6253529965484781,
+    0.5898331568055059,
+    0.661658924319394
+  ],
+  "cost_ratio_count_surge_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.7476947685359427,
+    0.7268565545377563,
+    0.7685876546985168
+  ],
+  "cost_ratio_count_surge_deployed_risk_fallback_vs_threshold_allow": [
+    1.5481427530954117,
+    1.4289853825070071,
+    1.675979891200855
+  ],
+  "cost_ratio_count_surge_escalate_risk_fallback_vs_threshold_allow": [
+    1.157538237436271,
+    1.0702875342025329,
+    1.2479726346942264
+  ],
+  "cost_ratio_count_surge_expected_loss_fallback_vs_threshold_allow": [
+    0.6577203204661325,
+    0.6094585790750209,
+    0.7060128888126801
+  ],
+  "cost_ratio_count_novel_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.982869927983779,
+    0.978553698598253,
+    0.9869519734904995
+  ],
+  "cost_ratio_count_novel_deployed_risk_fallback_vs_threshold_allow": [
+    0.6179003456221198,
+    0.5789521129214219,
+    0.6559019841542637
+  ],
+  "cost_ratio_count_novel_escalate_risk_fallback_vs_threshold_allow": [
+    0.6073156682027651,
+    0.5680205384357322,
+    0.6459406149585822
+  ],
+  "cost_ratio_count_novel_expected_loss_fallback_vs_threshold_allow": [
+    0.8720910138248849,
+    0.855809283216109,
+    0.8880828692620497
+  ],
+  "cost_ratio_money_cap10k_base_deployed_fifo_allow_vs_threshold_allow": [
+    3.384319292045982,
+    3.0751152353503426,
+    3.767695913735354
+  ],
+  "cost_ratio_money_cap10k_base_deployed_risk_allow_vs_threshold_allow": [
+    2.246718926346977,
+    2.072532086845664,
+    2.4499979653153194
+  ],
+  "cost_ratio_money_cap10k_base_deployed_risk_fallback_vs_threshold_allow": [
+    2.246718926346977,
+    2.072532086845664,
+    2.4499979653153194
+  ],
+  "cost_ratio_money_cap10k_base_deployed_fifo_allow_vs_deployed_risk_allow": [
+    1.506338533208812,
+    1.4311693817140163,
+    1.582811451432433
+  ],
+  "cost_ratio_money_cap10k_base_band_only_allow_vs_threshold_allow": [
+    0.9314423902425473,
+    0.8599179588539059,
+    1.0064510708035923
+  ],
+  "cost_ratio_money_cap10k_base_escalate_risk_fallback_vs_threshold_allow": [
+    2.041196996403205,
+    1.886716081932932,
+    2.2284027720613735
+  ],
+  "cost_ratio_money_cap10k_base_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.9085235240004241,
+    0.8987668705599675,
+    0.9179594919198233
+  ],
+  "cost_ratio_money_cap10k_base_expected_loss_fallback_vs_threshold_allow": [
+    0.651071755181546,
+    0.5987678388684194,
+    0.7032857923513542
+  ],
+  "cost_ratio_money_cap10k_base_expected_loss_fallback_vs_deployed_fifo_allow": [
+    0.19237893915970977,
+    0.17229290532455935,
+    0.21387285188948957
+  ],
+  "cost_ratio_money_cap10k_base_topk_fallback_vs_threshold_allow": [
+    1.2231507828545127,
+    1.12583404011188,
+    1.3402123759363913
+  ],
+  "cost_ratio_money_cap10k_base_threshold_cal_allow_vs_threshold_allow": [
+    1.0007109123877855,
+    1.0002349277200464,
+    1.0013039940616588
+  ],
+  "cost_ratio_money_cap10k_base_deployed_fifo_fallback_vs_deployed_fifo_allow": [
+    0.6451364203931576,
+    0.6097815966226751,
+    0.6819152003652148
+  ],
+  "cost_ratio_money_cap10k_surge_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.7110466041605814,
+    0.6893338497418817,
+    0.7337368662512926
+  ],
+  "cost_ratio_money_cap10k_surge_deployed_risk_fallback_vs_threshold_allow": [
+    2.518862510075905,
+    2.26349534790074,
+    2.853310959327883
+  ],
+  "cost_ratio_money_cap10k_surge_escalate_risk_fallback_vs_threshold_allow": [
+    1.7910286341368704,
+    1.6073347563960032,
+    2.017067378133938
+  ],
+  "cost_ratio_money_cap10k_surge_expected_loss_fallback_vs_threshold_allow": [
+    0.686672627064634,
+    0.6215086030575322,
+    0.762006788712315
+  ],
+  "cost_ratio_money_cap10k_novel_escalate_risk_fallback_vs_deployed_risk_fallback": [
+    0.9802361221967638,
+    0.9750213432722786,
+    0.9851787964303957
+  ],
+  "cost_ratio_money_cap10k_novel_deployed_risk_fallback_vs_threshold_allow": [
+    0.6881369380940715,
+    0.6340329072114451,
+    0.7441803831211077
+  ],
+  "cost_ratio_money_cap10k_novel_escalate_risk_fallback_vs_threshold_allow": [
+    0.674536683737687,
+    0.6204585891310392,
+    0.7305078453598262
+  ],
+  "cost_ratio_money_cap10k_novel_expected_loss_fallback_vs_threshold_allow": [
+    0.9569997741543547,
+    0.9401399714160106,
+    0.971928974056422
+  ],
   "break_even_count_deployed_fifo_vs_threshold": [
     0.9278262711067499,
     0.9228550846810669,
@@ -250,124 +550,369 @@
     4908607.837931168
   ],
   "d1_late_novel_stopped_bank_delay60": [
-    0.6726268656716418,
-    0.3756430355694096,
-    0.9696106957738739
+    0.6639567575655557,
+    0.594943507349087,
+    0.7329700077820245
   ],
   "d1_late_false_declines_bank_delay60": [
-    4619.5,
-    -28969.352220077802,
-    38208.3522200778
+    4037.0,
+    -2991.8416463090725,
+    11065.841646309073
   ],
   "d1_late_money_cost_bank_delay60": [
-    3080091.5658,
-    -5920143.010795327,
-    12080326.142395327
+    2901545.690533334,
+    981558.4115319597,
+    4821532.969534708
   ],
   "d1_late_novel_stopped_bank_delay30_matured": [
-    0.6179701492537313,
-    0.5413536311430659,
-    0.6945866673643967
+    0.627518946620282,
+    0.5837884066569738,
+    0.6712494865835901
   ],
   "d1_late_false_declines_bank_delay30_matured": [
-    194.5,
-    35.672440797816336,
-    353.3275592021837
+    200.66666666666666,
+    159.82292998390432,
+    241.510403349429
   ],
   "d1_late_money_cost_bank_delay30_matured": [
-    1825227.1709999999,
-    1258849.977944554,
-    2391604.3640554454
+    1857241.8785333333,
+    1680505.6160487374,
+    2033978.1410179292
   ],
   "d1_late_novel_stopped_flagged_only": [
-    0.30498507462686564,
-    0.2924685147374995,
-    0.31750163451623176
+    0.2910426813301911,
+    0.23100351568029975,
+    0.3510818469800825
   ],
   "d1_late_false_declines_flagged_only": [
-    284.5,
-    -1.389606563930613,
-    570.3896065639306
+    298.0,
+    217.3898269447336,
+    378.6101730552664
   ],
   "d1_late_money_cost_flagged_only": [
-    2945148.0776,
-    2124662.2024474023,
-    3765633.9527525976
+    3077774.7527333335,
+    2485011.0856804857,
+    3670538.4197861813
   ],
   "d1_late_novel_stopped_implicit_negative": [
-    0.7792537313432836,
-    0.5346118789602188,
-    1.0238955837263484
+    0.7926854449556728,
+    0.7176686416638841,
+    0.8677022482474616
   ],
   "d1_late_false_declines_implicit_negative": [
-    164.5,
-    5.672440797816336,
-    323.3275592021837
+    166.66666666666666,
+    134.2457350156976,
+    199.08759831763572
   ],
   "d1_late_money_cost_implicit_negative": [
-    1574905.0003,
-    1141935.92917255,
-    2007874.0714274498
+    1602387.2505333333,
+    1456965.3227938446,
+    1747809.178272822
   ],
   "d1_late_novel_stopped_oracle_unlimited": [
-    0.8061791044776119,
-    0.5243668621200662,
-    1.0879913468351576
+    0.7955980997269293,
+    0.7241263166065127,
+    0.8670698828473459
   ],
   "d1_late_false_declines_oracle_unlimited": [
-    265.0,
-    36.28831474885553,
-    493.71168525114444
+    270.6666666666667,
+    219.73679476567082,
+    321.59653856766255
   ],
   "d1_late_money_cost_oracle_unlimited": [
-    1615862.2910000002,
-    1369370.1324089523,
-    1862354.449591048
+    1667263.7082666669,
+    1440911.838777971,
+    1893615.5777553627
   ],
   "d1_late_novel_stopped_bank_delay30_unlimited": [
-    0.7123880597014925,
-    -1.4173235699588331,
-    2.842099689361818
+    0.7205394082220477,
+    0.30269373990002335,
+    1.138385076544072
   ],
   "d1_late_false_declines_bank_delay30_unlimited": [
-    4169.5,
-    -34984.66989452232,
-    43323.66989452232
+    5718.0,
+    -4430.3027413412565,
+    15866.302741341256
   ],
   "d1_late_money_cost_bank_delay30_unlimited": [
-    2945603.2293999996,
-    -7393544.316831687,
-    13284750.775631687
+    3276429.036466667,
+    804170.6018862207,
+    5748687.471047113
   ],
   "d1_late_novel_stopped_flagged_only_unlimited": [
-    0.30498507462686564,
-    0.2924685147374995,
-    0.31750163451623176
+    0.2860301500018703,
+    0.20443698865524193,
+    0.3676233113484987
   ],
   "d1_late_false_declines_flagged_only_unlimited": [
-    284.0,
-    -8.242708932017933,
-    576.2427089320179
+    297.3333333333333,
+    216.36670167809254,
+    378.29996498857406
   ],
   "d1_late_money_cost_flagged_only_unlimited": [
-    2943154.211,
-    2146668.6615863256,
-    3739639.7604136746
+    3111226.205866667,
+    2371495.3458027868,
+    3850957.065930547
   ],
   "d1_late_novel_stopped_bank_delay30_unlimited_audit1": [
-    0.6697313432835821,
-    -1.3920874312192724,
-    2.7315501177864365
+    0.6620264093068492,
+    0.2575677839924452,
+    1.066485034621253
   ],
   "d1_late_false_declines_bank_delay30_unlimited_audit1": [
-    5485.0,
-    -47944.590915614586,
-    58914.590915614586
+    5504.333333333333,
+    -4941.796957687356,
+    15950.463624354023
   ],
   "d1_late_money_cost_bank_delay30_unlimited_audit1": [
-    2969171.6418000003,
-    -5935475.991341052,
-    11873819.274941053
+    3029088.6872666664,
+    1269192.9686018836,
+    4788984.4059314495
+  ],
+  "d1_late_novel_stopped_bank_delay30_noconfirm": [
+    0.5380618710956496,
+    0.5120872326552395,
+    0.5640365095360598
+  ],
+  "d1_late_false_declines_bank_delay30_noconfirm": [
+    656.3333333333334,
+    319.97032396090844,
+    992.6963427057583
+  ],
+  "d1_late_money_cost_bank_delay30_noconfirm": [
+    2106245.004,
+    1969415.3846084166,
+    2243074.623391584
+  ],
+  "d1_late_novel_stopped_bank_delay30_provisional": [
+    0.719538398234392,
+    0.5825880296172837,
+    0.8564887668515003
+  ],
+  "d1_late_false_declines_bank_delay30_provisional": [
+    212.33333333333334,
+    94.23006595100495,
+    330.4366007156617
+  ],
+  "d1_late_money_cost_bank_delay30_provisional": [
+    1762611.4569333333,
+    1726174.553469768,
+    1799048.3603968986
+  ],
+  "d1_late_novel_stopped_bank_delay30_provisional_noconfirm": [
+    0.7527722290801631,
+    0.6880822601112707,
+    0.8174621980490554
+  ],
+  "d1_late_false_declines_bank_delay30_provisional_noconfirm": [
+    213.33333333333334,
+    116.47319684836843,
+    310.19346981829824
+  ],
+  "d1_late_money_cost_bank_delay30_provisional_noconfirm": [
+    1728767.9461333335,
+    1543812.7561674267,
+    1913723.1360992403
+  ],
+  "d1_late_novel_stopped_bank_delay7_rerun": [
+    0.7170066958440878,
+    0.4472268418862047,
+    0.986786549801971
+  ],
+  "d1_late_false_declines_bank_delay7_rerun": [
+    5816.333333333333,
+    -6187.727558133346,
+    17820.394224800013
+  ],
+  "d1_late_money_cost_bank_delay7_rerun": [
+    3215073.383066667,
+    660376.8703140956,
+    5769769.895819237
+  ],
+  "d1_late_novel_stopped_flagged_only_rerun": [
+    0.2910426813301911,
+    0.23100351568029975,
+    0.3510818469800825
+  ],
+  "d1_late_false_declines_flagged_only_rerun": [
+    298.0,
+    217.3898269447336,
+    378.6101730552664
+  ],
+  "d1_late_money_cost_flagged_only_rerun": [
+    3077774.7527333335,
+    2485011.0856804857,
+    3670538.4197861813
+  ],
+  "d1_paired_late_novel_stopped_oracle_minus_no_retrain": [
+    0.213,
+    0.097,
+    0.329
+  ],
+  "d1_paired_late_false_declines_oracle_minus_no_retrain": [
+    8.0,
+    -75.0,
+    90.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_matured_minus_no_retrain": [
+    0.045,
+    -0.048,
+    0.138
+  ],
+  "d1_paired_late_false_declines_bank_delay30_matured_minus_no_retrain": [
+    11.0,
+    -57.0,
+    79.0
+  ],
+  "d1_paired_late_novel_stopped_implicit_negative_minus_oracle": [
+    -0.003,
+    -0.106,
+    0.101
+  ],
+  "d1_paired_late_false_declines_implicit_negative_minus_oracle": [
+    -31.0,
+    -44.0,
+    -18.0
+  ],
+  "d1_paired_late_novel_stopped_flagged_only_minus_no_retrain": [
+    -0.291,
+    -0.358,
+    -0.225
+  ],
+  "d1_paired_late_false_declines_flagged_only_minus_no_retrain": [
+    108.0,
+    64.0,
+    152.0
+  ],
+  "d1_paired_late_novel_stopped_flagged_only_minus_oracle": [
+    -0.505,
+    -0.559,
+    -0.45
+  ],
+  "d1_paired_late_false_declines_flagged_only_minus_oracle": [
+    100.0,
+    42.0,
+    158.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_minus_oracle": [
+    -0.116,
+    -0.237,
+    0.004
+  ],
+  "d1_paired_late_false_declines_bank_delay30_minus_oracle": [
+    4744.0,
+    -1792.0,
+    11280.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_minus_bank_delay30_matured": [
+    0.052,
+    -0.012,
+    0.115
+  ],
+  "d1_paired_late_false_declines_bank_delay30_minus_bank_delay30_matured": [
+    4741.0,
+    -1781.0,
+    11262.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_matured_minus_oracle": [
+    -0.168,
+    -0.279,
+    -0.057
+  ],
+  "d1_paired_late_false_declines_bank_delay30_matured_minus_oracle": [
+    3.0,
+    -15.0,
+    21.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay7_minus_bank_delay30": [
+    0.038,
+    -0.175,
+    0.251
+  ],
+  "d1_paired_late_false_declines_bank_delay7_minus_bank_delay30": [
+    875.0,
+    -6227.0,
+    7977.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay60_minus_bank_delay30": [
+    -0.015,
+    -0.047,
+    0.017
+  ],
+  "d1_paired_late_false_declines_bank_delay60_minus_bank_delay30": [
+    -904.0,
+    -4740.0,
+    2931.0
+  ],
+  "d1_paired_late_novel_stopped_oracle_unlimited_minus_oracle": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "d1_paired_late_false_declines_oracle_unlimited_minus_oracle": [
+    73.0,
+    45.0,
+    101.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_unlimited_audit1_minus_bank_delay30_unlimited": [
+    -0.059,
+    -0.128,
+    0.011
+  ],
+  "d1_paired_late_false_declines_bank_delay30_unlimited_audit1_minus_bank_delay30_unlimited": [
+    -214.0,
+    -7361.0,
+    6933.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_bank_delay30": [
+    -0.141,
+    -0.217,
+    -0.065
+  ],
+  "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_bank_delay30": [
+    -4285.0,
+    -10557.0,
+    1987.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_bank_delay30": [
+    0.04,
+    -0.083,
+    0.164
+  ],
+  "d1_paired_late_false_declines_bank_delay30_provisional_minus_bank_delay30": [
+    -4729.0,
+    -11319.0,
+    1861.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_oracle": [
+    -0.258,
+    -0.339,
+    -0.176
+  ],
+  "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_oracle": [
+    459.0,
+    145.0,
+    772.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_oracle": [
+    -0.076,
+    -0.282,
+    0.13
+  ],
+  "d1_paired_late_false_declines_bank_delay30_provisional_minus_oracle": [
+    15.0,
+    -102.0,
+    132.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_provisional_noconfirm_minus_oracle": [
+    -0.043,
+    -0.179,
+    0.093
+  ],
+  "d1_paired_late_false_declines_bank_delay30_provisional_noconfirm_minus_oracle": [
+    16.0,
+    -103.0,
+    134.0
   ],
   "d1_wrong_labels_day228_bank_delay30": [
     2484.3333333333335,
@@ -385,64 +930,109 @@
     586.0089566917511
   ],
   "d1_wrong_labels_day228_bank_delay30_matured": [
-    140.5,
-    134.14689763191265,
-    146.85310236808735
+    154.66666666666666,
+    93.6997661142935,
+    215.63356721903983
   ],
   "d1_labelled_frauds_day228_bank_delay30_matured": [
-    557.5,
-    487.6158739510392,
-    627.3841260489608
+    571.3333333333334,
+    510.2652987873875,
+    632.4013678792793
   ],
   "d1_true_frauds_day228_bank_delay30_matured": [
-    435.0,
-    435.0,
-    435.0
+    434.6666666666667,
+    433.23244909008355,
+    436.1008842432498
+  ],
+  "d1_wrong_labels_day228_bank_delay30_noconfirm": [
+    133.0,
+    113.59826424189448,
+    152.4017357581055
+  ],
+  "d1_labelled_frauds_day228_bank_delay30_noconfirm": [
+    548.6666666666666,
+    527.2492309493229,
+    570.0841023840104
+  ],
+  "d1_true_frauds_day228_bank_delay30_noconfirm": [
+    441.6666666666667,
+    414.41653271158674,
+    468.91680062174663
+  ],
+  "d1_wrong_labels_day228_bank_delay30_provisional": [
+    286.6666666666667,
+    226.20797365024796,
+    347.12535968308543
+  ],
+  "d1_labelled_frauds_day228_bank_delay30_provisional": [
+    828.6666666666666,
+    749.4334467781431,
+    907.8998865551902
+  ],
+  "d1_true_frauds_day228_bank_delay30_provisional": [
+    586.6666666666666,
+    585.2324490900835,
+    588.1008842432498
+  ],
+  "d1_wrong_labels_day228_bank_delay30_provisional_noconfirm": [
+    229.66666666666666,
+    198.60666591451525,
+    260.72666741881807
+  ],
+  "d1_labelled_frauds_day228_bank_delay30_provisional_noconfirm": [
+    713.3333333333334,
+    705.3479478218892,
+    721.3187188447775
+  ],
+  "d1_true_frauds_day228_bank_delay30_provisional_noconfirm": [
+    525.6666666666666,
+    495.7193244666766,
+    555.6140088666567
   ],
   "d1_wrong_labels_day228_bank_delay30_unlimited": [
-    2220.0,
-    -17919.33450683689,
-    22359.33450683689
+    2990.3333333333335,
+    -2156.3691797166225,
+    8137.035846383289
   ],
   "d1_labelled_frauds_day228_bank_delay30_unlimited": [
-    2767.5,
-    -17314.656585524102,
-    22849.656585524102
+    3540.0,
+    -1604.174182227308,
+    8684.174182227307
   ],
   "d1_true_frauds_day228_bank_delay30_unlimited": [
-    571.5,
-    527.0282834233885,
-    615.9717165766115
+    573.6666666666666,
+    560.9190620092644,
+    586.4142713240689
   ],
   "d1_wrong_labels_day228_bank_delay30_unlimited_audit1": [
-    2838.0,
-    -22726.883929183485,
-    28402.883929183485
+    2852.6666666666665,
+    -2145.8167774132203,
+    7851.150110746554
   ],
   "d1_labelled_frauds_day228_bank_delay30_unlimited_audit1": [
-    3383.5,
-    -22124.2060078707,
-    28891.2060078707
+    3399.0,
+    -1588.3523746975898,
+    8386.35237469759
   ],
   "d1_true_frauds_day228_bank_delay30_unlimited_audit1": [
-    569.5,
-    525.0282834233885,
-    613.9717165766115
+    571.0,
+    560.171894752642,
+    581.828105247358
   ],
   "d1_wrong_labels_day228_bank_delay60": [
-    2314.5,
-    -13472.959384697057,
-    18101.959384697057
+    2047.6666666666667,
+    -1245.4852185386496,
+    5340.818551871983
   ],
   "d1_labelled_frauds_day228_bank_delay60": [
-    2845.5,
-    -12802.191132599135,
-    18493.191132599135
+    2579.3333333333335,
+    -687.2145617689471,
+    5845.881228435614
   ],
   "d1_true_frauds_day228_bank_delay60": [
     559.0,
-    520.881385791476,
-    597.118614208524
+    551.5475868647491,
+    566.4524131352509
   ],
   "d1_wrong_labels_day228_bank_delay7": [
     3036.3333333333335,
@@ -459,20 +1049,50 @@
     565.6162508992097,
     588.3837491007903
   ],
+  "d1_wrong_labels_day228_bank_delay7_rerun": [
+    3036.3333333333335,
+    -3149.3922061763537,
+    9222.058872843021
+  ],
+  "d1_labelled_frauds_day228_bank_delay7_rerun": [
+    3594.0,
+    -2560.7067334162193,
+    9748.70673341622
+  ],
+  "d1_true_frauds_day228_bank_delay7_rerun": [
+    577.0,
+    565.6162508992097,
+    588.3837491007903
+  ],
   "d1_wrong_labels_day228_flagged_only": [
     0.0,
     0.0,
     0.0
   ],
   "d1_labelled_frauds_day228_flagged_only": [
-    433.5,
-    389.0282834233886,
-    477.9717165766114
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
   ],
   "d1_true_frauds_day228_flagged_only": [
-    433.5,
-    389.0282834233886,
-    477.9717165766114
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
+  ],
+  "d1_wrong_labels_day228_flagged_only_rerun": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "d1_labelled_frauds_day228_flagged_only_rerun": [
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
+  ],
+  "d1_true_frauds_day228_flagged_only_rerun": [
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
   ],
   "d1_wrong_labels_day228_flagged_only_unlimited": [
     0.0,
@@ -480,29 +1100,29 @@
     0.0
   ],
   "d1_labelled_frauds_day228_flagged_only_unlimited": [
-    433.0,
-    394.8813857914759,
-    471.1186142085241
+    436.6666666666667,
+    419.21865679639643,
+    454.11467653693694
   ],
   "d1_true_frauds_day228_flagged_only_unlimited": [
-    433.0,
-    394.8813857914759,
-    471.1186142085241
+    436.6666666666667,
+    419.21865679639643,
+    454.11467653693694
   ],
   "d1_wrong_labels_day228_implicit_negative": [
-    80.0,
-    -8.943433153222855,
-    168.94343315322286
+    70.66666666666667,
+    26.905400311036246,
+    114.4279330222971
   ],
   "d1_labelled_frauds_day228_implicit_negative": [
-    508.5,
-    400.4972597425151,
-    616.5027402574849
+    518.6666666666666,
+    470.093462887668,
+    567.2398704456652
   ],
   "d1_true_frauds_day228_implicit_negative": [
-    588.5,
-    569.4406928957379,
-    607.5593071042621
+    589.3333333333334,
+    584.1621883207911,
+    594.5044783458757
   ],
   "d1_wrong_labels_day228_oracle": [
     0.0,
@@ -525,13 +1145,153 @@
     0.0
   ],
   "d1_labelled_frauds_day228_oracle_unlimited": [
-    588.5,
-    569.4406928957379,
-    607.5593071042621
+    589.3333333333334,
+    584.1621883207911,
+    594.5044783458757
   ],
   "d1_true_frauds_day228_oracle_unlimited": [
-    588.5,
-    569.4406928957379,
-    607.5593071042621
+    589.3333333333334,
+    584.1621883207911,
+    594.5044783458757
+  ],
+  "d2_late_loss_share_deployed_risk_oracle": [
+    0.09971417256356936,
+    0.03556446279128099,
+    0.16386388233585775
+  ],
+  "d2_late_executed_share_deployed_risk_oracle": [
+    0.3177139383551082,
+    0.12738528182639797,
+    0.5080425948838184
+  ],
+  "d2_late_money_cost_deployed_risk_oracle": [
+    1144676.7476000001,
+    -384891.28453504364,
+    2674244.7797350436
+  ],
+  "d2_late_count_cost_deployed_risk_oracle": [
+    988.6666666666666,
+    440.99269893698283,
+    1536.3406343963504
+  ],
+  "d2_late_loss_share_threshold_oracle": [
+    0.1722150209474159,
+    -0.0024272678957258653,
+    0.3468573097905576
+  ],
+  "d2_late_executed_share_threshold_oracle": [
+    0.4269026436630486,
+    0.18935978761158045,
+    0.6644454997145167
+  ],
+  "d2_late_money_cost_threshold_oracle": [
+    2664388.0982000004,
+    823679.4998153104,
+    4505096.69658469
+  ],
+  "d2_late_count_cost_threshold_oracle": [
+    1601.6666666666667,
+    1202.327847019124,
+    2001.0054863142095
+  ],
+  "d2_late_loss_share_expected_loss_oracle": [
+    0.07499389787967432,
+    0.009636499579311883,
+    0.14035129618003678
+  ],
+  "d2_late_executed_share_expected_loss_oracle": [
+    0.27700563403600525,
+    0.1298899587477509,
+    0.4241213093242596
+  ],
+  "d2_late_money_cost_expected_loss_oracle": [
+    927621.0311333332,
+    -175063.1948579317,
+    2030305.2571245981
+  ],
+  "d2_late_count_cost_expected_loss_oracle": [
+    1313.3333333333333,
+    588.8490035100141,
+    2037.8176631566525
+  ],
+  "d2_late_loss_share_deployed_risk_matured": [
+    0.18651040977416514,
+    -0.02701112956029697,
+    0.40003194910862727
+  ],
+  "d2_late_executed_share_deployed_risk_matured": [
+    0.5466366217209863,
+    0.24868341674260874,
+    0.8445898266993638
+  ],
+  "d2_late_money_cost_deployed_risk_matured": [
+    1466186.2844,
+    283655.3382798198,
+    2648717.2305201804
+  ],
+  "d2_late_count_cost_deployed_risk_matured": [
+    1659.3333333333333,
+    943.1415964439695,
+    2375.5250702226967
+  ],
+  "d2_late_loss_share_threshold_matured": [
+    0.5431874069202394,
+    0.3775630808971454,
+    0.7088117329433333
+  ],
+  "d2_late_executed_share_threshold_matured": [
+    0.6975145152310507,
+    0.44458466312593137,
+    0.95044436733617
+  ],
+  "d2_late_money_cost_threshold_matured": [
+    9194591.977933334,
+    7920546.094290008,
+    10468637.86157666
+  ],
+  "d2_late_count_cost_threshold_matured": [
+    2577.0,
+    1910.6025671856635,
+    3243.3974328143368
+  ],
+  "d2_late_loss_share_expected_loss_matured": [
+    0.1400764199283712,
+    -0.1132815742372906,
+    0.393434414094033
+  ],
+  "d2_late_executed_share_expected_loss_matured": [
+    0.40629754884535535,
+    0.033223725122098924,
+    0.7793713725686118
+  ],
+  "d2_late_money_cost_expected_loss_matured": [
+    2527132.4080000003,
+    -842099.948234247,
+    5896364.764234248
+  ],
+  "d2_late_count_cost_expected_loss_matured": [
+    2925.3333333333335,
+    1674.046922909373,
+    4176.619743757294
+  ],
+  "d2_late_loss_share_deployed_risk_no_retrain": [
+    0.3385307020970059,
+    0.08727191892929681,
+    0.589789485264715
+  ],
+  "d2_late_executed_share_deployed_risk_no_retrain": [
+    0.7676514867459749,
+    0.6840878357750746,
+    0.8512151377168753
+  ],
+  "d2_late_money_cost_deployed_risk_no_retrain": [
+    1348868.9123333332,
+    785704.2243940908,
+    1912033.6002725754
+  ],
+  "d2_late_count_cost_deployed_risk_no_retrain": [
+    2152.6666666666665,
+    1899.646133283721,
+    2405.687200049612
   ]
 }
