@@ -1,0 +1,1068 @@
+{
+  "experiment_id": "a09-fairness.threshold_policies_out_of_sample.20261129T005609.080bbef7d1",
+  "study": "a09-fairness",
+  "name": "threshold_policies_out_of_sample",
+  "timestamp": "2026-11-29T00:56:09+00:00",
+  "git": {
+    "commit": "c4df1cf79b54f0aa3f9e42004652c9b9ce94f70b",
+    "branch": "sprint/a09-fairness-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "chosen on 25 validation-sized sets (m0) / 7 (m1-m4), scored on the 2.4M-row pool",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201,
+    202,
+    203,
+    204,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "cost": "10 FN + 1 FP per 45,000 transactions",
+    "caps": [
+      1.0,
+      1.5,
+      2.0,
+      3.0
+    ]
+  },
+  "model": "hist_gradient_boosting (models/best.joblib = m0; replicates m1-m4)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "m0|capped_1.5x[amount_band]|cost_mean_diff_vs_global": 25.289249999999992,
+    "m0|capped_1.5x[type]|cost_mean_diff_vs_global": 20.479499999999998,
+    "m0|capped_2x[amount_band]|cost_mean_diff_vs_global": 13.753499999999999,
+    "m0|capped_2x[type]|cost_mean_diff_vs_global": 12.411,
+    "m0|capped_3x[amount_band]|cost_mean_diff_vs_global": 3.371249999999999,
+    "m0|capped_3x[type]|cost_mean_diff_vs_global": 4.628999999999999,
+    "m0|capped_fpr[amount_band]|cost_mean_diff_vs_global": 42.1515,
+    "m0|capped_fpr[type]|cost_mean_diff_vs_global": 40.34025,
+    "m0|per_segment_cost[amount_band]|cost_mean_diff_vs_global": 3.760499999999999,
+    "m0|per_segment_cost[type]|cost_mean_diff_vs_global": 4.11675,
+    "m1|capped_1.5x[amount_band]|cost_mean_diff_vs_global": 19.821428571428577,
+    "m1|capped_1.5x[type]|cost_mean_diff_vs_global": 13.090178571428577,
+    "m1|capped_2x[amount_band]|cost_mean_diff_vs_global": 10.416964285714288,
+    "m1|capped_2x[type]|cost_mean_diff_vs_global": 7.382142857142861,
+    "m1|capped_3x[amount_band]|cost_mean_diff_vs_global": 2.8473214285714334,
+    "m1|capped_3x[type]|cost_mean_diff_vs_global": 5.059821428571431,
+    "m1|capped_fpr[amount_band]|cost_mean_diff_vs_global": 33.942857142857136,
+    "m1|capped_fpr[type]|cost_mean_diff_vs_global": 27.139285714285716,
+    "m1|per_segment_cost[amount_band]|cost_mean_diff_vs_global": 7.936607142857146,
+    "m1|per_segment_cost[type]|cost_mean_diff_vs_global": 10.052678571428572,
+    "m2|capped_1.5x[amount_band]|cost_mean_diff_vs_global": 48.11785714285714,
+    "m2|capped_1.5x[type]|cost_mean_diff_vs_global": 22.85089285714286,
+    "m2|capped_2x[amount_band]|cost_mean_diff_vs_global": 31.039285714285718,
+    "m2|capped_2x[type]|cost_mean_diff_vs_global": 10.25089285714286,
+    "m2|capped_3x[amount_band]|cost_mean_diff_vs_global": 5.7026785714285735,
+    "m2|capped_3x[type]|cost_mean_diff_vs_global": 2.4910714285714306,
+    "m2|capped_fpr[amount_band]|cost_mean_diff_vs_global": 67.64464285714287,
+    "m2|capped_fpr[type]|cost_mean_diff_vs_global": 42.166071428571435,
+    "m2|per_segment_cost[amount_band]|cost_mean_diff_vs_global": 3.5250000000000017,
+    "m2|per_segment_cost[type]|cost_mean_diff_vs_global": 3.3589285714285757,
+    "m3|capped_1.5x[amount_band]|cost_mean_diff_vs_global": 48.44464285714285,
+    "m3|capped_1.5x[type]|cost_mean_diff_vs_global": 44.47767857142857,
+    "m3|capped_2x[amount_band]|cost_mean_diff_vs_global": 27.73660714285714,
+    "m3|capped_2x[type]|cost_mean_diff_vs_global": 33.94017857142857,
+    "m3|capped_3x[amount_band]|cost_mean_diff_vs_global": 11.126785714285715,
+    "m3|capped_3x[type]|cost_mean_diff_vs_global": 13.773214285714284,
+    "m3|capped_fpr[amount_band]|cost_mean_diff_vs_global": 69.75535714285715,
+    "m3|capped_fpr[type]|cost_mean_diff_vs_global": 70.20803571428571,
+    "m3|per_segment_cost[amount_band]|cost_mean_diff_vs_global": 4.341964285714283,
+    "m3|per_segment_cost[type]|cost_mean_diff_vs_global": 0.8598214285714262,
+    "m4|capped_1.5x[amount_band]|cost_mean_diff_vs_global": 36.115178571428565,
+    "m4|capped_1.5x[type]|cost_mean_diff_vs_global": 21.75,
+    "m4|capped_2x[amount_band]|cost_mean_diff_vs_global": 17.59285714285715,
+    "m4|capped_2x[type]|cost_mean_diff_vs_global": 10.414285714285716,
+    "m4|capped_3x[amount_band]|cost_mean_diff_vs_global": 5.544642857142859,
+    "m4|capped_3x[type]|cost_mean_diff_vs_global": 3.6482142857142867,
+    "m4|capped_fpr[amount_band]|cost_mean_diff_vs_global": 58.5,
+    "m4|capped_fpr[type]|cost_mean_diff_vs_global": 42.2625,
+    "m4|per_segment_cost[amount_band]|cost_mean_diff_vs_global": 3.7848214285714294,
+    "m4|per_segment_cost[type]|cost_mean_diff_vs_global": -2.6598214285714255,
+    "m0|capped_1.5x[amount_band]|recall_mean_diff_vs_global": -0.07714102564102565,
+    "m0|capped_1.5x[type]|recall_mean_diff_vs_global": -0.05719230769230771,
+    "m0|capped_2x[amount_band]|recall_mean_diff_vs_global": -0.052025641025641035,
+    "m0|capped_2x[type]|recall_mean_diff_vs_global": -0.03435897435897437,
+    "m0|capped_3x[amount_band]|recall_mean_diff_vs_global": -0.02217948717948719,
+    "m0|capped_3x[type]|recall_mean_diff_vs_global": -0.016230769230769243,
+    "m0|capped_fpr[amount_band]|recall_mean_diff_vs_global": -0.11162820512820515,
+    "m0|capped_fpr[type]|recall_mean_diff_vs_global": -0.1050769230769231,
+    "m0|per_segment_cost[amount_band]|recall_mean_diff_vs_global": -0.011166666666666672,
+    "m0|per_segment_cost[type]|recall_mean_diff_vs_global": -0.014397435897435909,
+    "m1|capped_1.5x[amount_band]|recall_mean_diff_vs_global": -0.06007326007326007,
+    "m1|capped_1.5x[type]|recall_mean_diff_vs_global": -0.040613553113553094,
+    "m1|capped_2x[amount_band]|recall_mean_diff_vs_global": -0.03891941391941389,
+    "m1|capped_2x[type]|recall_mean_diff_vs_global": -0.022252747252747222,
+    "m1|capped_3x[amount_band]|recall_mean_diff_vs_global": -0.01414835164835163,
+    "m1|capped_3x[type]|recall_mean_diff_vs_global": -0.014652014652014631,
+    "m1|capped_fpr[amount_band]|recall_mean_diff_vs_global": -0.09029304029304028,
+    "m1|capped_fpr[type]|recall_mean_diff_vs_global": -0.07857142857142854,
+    "m1|per_segment_cost[amount_band]|recall_mean_diff_vs_global": -0.00874542124542123,
+    "m1|per_segment_cost[type]|recall_mean_diff_vs_global": -0.008424908424908395,
+    "m2|capped_1.5x[amount_band]|recall_mean_diff_vs_global": -0.12330586080586081,
+    "m2|capped_1.5x[type]|recall_mean_diff_vs_global": -0.05934065934065934,
+    "m2|capped_2x[amount_band]|recall_mean_diff_vs_global": -0.08910256410256409,
+    "m2|capped_2x[type]|recall_mean_diff_vs_global": -0.025320512820512824,
+    "m2|capped_3x[amount_band]|recall_mean_diff_vs_global": -0.031868131868131866,
+    "m2|capped_3x[type]|recall_mean_diff_vs_global": -0.007005494505494513,
+    "m2|capped_fpr[amount_band]|recall_mean_diff_vs_global": -0.16144688644688646,
+    "m2|capped_fpr[type]|recall_mean_diff_vs_global": -0.10732600732600735,
+    "m2|per_segment_cost[amount_band]|recall_mean_diff_vs_global": -0.009249084249084247,
+    "m2|per_segment_cost[type]|recall_mean_diff_vs_global": -0.015705128205128212,
+    "m3|capped_1.5x[amount_band]|recall_mean_diff_vs_global": -0.10576923076923075,
+    "m3|capped_1.5x[type]|recall_mean_diff_vs_global": -0.09143772893772892,
+    "m3|capped_2x[amount_band]|recall_mean_diff_vs_global": -0.06419413919413916,
+    "m3|capped_2x[type]|recall_mean_diff_vs_global": -0.06808608058608057,
+    "m3|capped_3x[amount_band]|recall_mean_diff_vs_global": -0.02673992673992674,
+    "m3|capped_3x[type]|recall_mean_diff_vs_global": -0.029029304029304006,
+    "m3|capped_fpr[amount_band]|recall_mean_diff_vs_global": -0.1466575091575091,
+    "m3|capped_fpr[type]|recall_mean_diff_vs_global": -0.1434981684981685,
+    "m3|per_segment_cost[amount_band]|recall_mean_diff_vs_global": -0.008791208791208791,
+    "m3|per_segment_cost[type]|recall_mean_diff_vs_global": 0.0026556776556776623,
+    "m4|capped_1.5x[amount_band]|recall_mean_diff_vs_global": -0.0983974358974359,
+    "m4|capped_1.5x[type]|recall_mean_diff_vs_global": -0.058836996336996315,
+    "m4|capped_2x[amount_band]|recall_mean_diff_vs_global": -0.05828754578754577,
+    "m4|capped_2x[type]|recall_mean_diff_vs_global": -0.026510989010988997,
+    "m4|capped_3x[amount_band]|recall_mean_diff_vs_global": -0.02600732600732601,
+    "m4|capped_3x[type]|recall_mean_diff_vs_global": -0.007646520146520167,
+    "m4|capped_fpr[amount_band]|recall_mean_diff_vs_global": -0.1412087912087912,
+    "m4|capped_fpr[type]|recall_mean_diff_vs_global": -0.10618131868131866,
+    "m4|per_segment_cost[amount_band]|recall_mean_diff_vs_global": -0.010302197802197812,
+    "m4|per_segment_cost[type]|recall_mean_diff_vs_global": -0.0029761904761904656,
+    "m0|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": 0.1588302388530044,
+    "m0|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": -1.9065521976539646,
+    "m0|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": 0.17790456190430234,
+    "m0|capped_2x[type]|disparity[type]_mean_diff_vs_global": -1.9943599494636584,
+    "m0|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": 0.0950855174810145,
+    "m0|capped_3x[type]|disparity[type]_mean_diff_vs_global": -1.25456832328832,
+    "m0|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": 0.019237635071871432,
+    "m0|capped_fpr[type]|disparity[type]_mean_diff_vs_global": -1.766543412056375,
+    "m0|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": 0.009698693399939024,
+    "m0|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": 0.7975732368203317,
+    "m1|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": 0.21504492177098847,
+    "m1|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": -1.326359406410239,
+    "m1|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": 0.25818029331149284,
+    "m1|capped_2x[type]|disparity[type]_mean_diff_vs_global": -1.2827281932575105,
+    "m1|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": 0.12696987937736118,
+    "m1|capped_3x[type]|disparity[type]_mean_diff_vs_global": -1.021680884298167,
+    "m1|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": 0.07675300344038545,
+    "m1|capped_fpr[type]|disparity[type]_mean_diff_vs_global": -1.397945026527217,
+    "m1|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": -0.1900584384574553,
+    "m1|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": -1.790092219809724,
+    "m2|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": 0.5485384812908568,
+    "m2|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": -0.25510590983523895,
+    "m2|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": 0.2677072982833413,
+    "m2|capped_2x[type]|disparity[type]_mean_diff_vs_global": -0.4663432252839445,
+    "m2|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": 0.03851664020897853,
+    "m2|capped_3x[type]|disparity[type]_mean_diff_vs_global": -0.39044429668196645,
+    "m2|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": 1.1521868855857416,
+    "m2|capped_fpr[type]|disparity[type]_mean_diff_vs_global": -0.08783987014398706,
+    "m2|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": 0.17248235631785042,
+    "m2|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": 0.7501140242047809,
+    "m3|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": 2.059314976622972,
+    "m3|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": -1.9068718173420127,
+    "m3|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": 1.4602524076258123,
+    "m3|capped_2x[type]|disparity[type]_mean_diff_vs_global": -1.855982155053708,
+    "m3|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": 0.5186475567356533,
+    "m3|capped_3x[type]|disparity[type]_mean_diff_vs_global": -1.2706582565081046,
+    "m3|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": 2.038869673453429,
+    "m3|capped_fpr[type]|disparity[type]_mean_diff_vs_global": -1.782375611582232,
+    "m3|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": 0.11958273796652527,
+    "m3|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": 0.06585730748508123,
+    "m4|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": 1.1267850972854885,
+    "m4|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": -0.06527409673791006,
+    "m4|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": 0.7739084688559564,
+    "m4|capped_2x[type]|disparity[type]_mean_diff_vs_global": -0.3237043047381959,
+    "m4|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": 0.35198721185139165,
+    "m4|capped_3x[type]|disparity[type]_mean_diff_vs_global": -0.1945281676848619,
+    "m4|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": 1.1984082319865001,
+    "m4|capped_fpr[type]|disparity[type]_mean_diff_vs_global": -0.135657525212935,
+    "m4|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": 0.3299396082923746,
+    "m4|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": 0.8498478070385759,
+    "m0|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -1.048485405471986,
+    "m0|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": 0.09573902873892653,
+    "m0|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.7152551126186202,
+    "m0|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": 0.04573142598466294,
+    "m0|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.28949264578015227,
+    "m0|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": 0.023673359018505983,
+    "m0|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": -1.477030300123886,
+    "m0|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": 0.17079285975235045,
+    "m0|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.17642169283822143,
+    "m0|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": 0.03236008979575388,
+    "m1|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.9090154930144513,
+    "m1|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": 0.04606014914177787,
+    "m1|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.6245941548687312,
+    "m1|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": 0.03886178246694146,
+    "m1|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.22108062597186282,
+    "m1|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": 0.033677954140346814,
+    "m1|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": -1.1941508604106297,
+    "m1|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": 0.08203887813874353,
+    "m1|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": 0.15973061667361524,
+    "m1|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": 0.004164794316540503,
+    "m2|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.8157035262403275,
+    "m2|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": 0.0797709416203374,
+    "m2|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.5656943485063917,
+    "m2|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": 0.054877503432780576,
+    "m2|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.2152240044265708,
+    "m2|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": 0.030363081177710503,
+    "m2|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": -1.2961455402415767,
+    "m2|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": 0.13828771390445865,
+    "m2|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.3351936257852559,
+    "m2|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": -0.014576786669677131,
+    "m3|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.9685725237575172,
+    "m3|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": 0.2757984078534578,
+    "m3|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.5089914592207027,
+    "m3|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": 0.20604432068574363,
+    "m3|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.17797977392618552,
+    "m3|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": 0.14492410198864844,
+    "m3|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": -1.4298465043971198,
+    "m3|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": 0.4094062992192509,
+    "m3|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.16941807999508887,
+    "m3|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": -0.009397739812813046,
+    "m4|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.9688993701267767,
+    "m4|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": 0.18839930477549366,
+    "m4|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.55255986050992,
+    "m4|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": 0.11694644193015032,
+    "m4|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.23099655936720712,
+    "m4|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": 0.02219637650334962,
+    "m4|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": -1.297834878849106,
+    "m4|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": 0.3184214485459242,
+    "m4|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": -0.6173406239402619,
+    "m4|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": -0.007872618668574027
+  },
+  "ci": {
+    "m0|capped_1.5x[amount_band]|cost_mean_diff_vs_global": [
+      15.602257960725014,
+      34.97624203927497
+    ],
+    "m0|capped_1.5x[type]|cost_mean_diff_vs_global": [
+      12.057253827454314,
+      28.901746172545682
+    ],
+    "m0|capped_2x[amount_band]|cost_mean_diff_vs_global": [
+      7.77965244242011,
+      19.72734755757989
+    ],
+    "m0|capped_2x[type]|cost_mean_diff_vs_global": [
+      8.606700798591277,
+      16.215299201408722
+    ],
+    "m0|capped_3x[amount_band]|cost_mean_diff_vs_global": [
+      0.5760987643169573,
+      6.166401235683041
+    ],
+    "m0|capped_3x[type]|cost_mean_diff_vs_global": [
+      2.950289888574208,
+      6.30771011142579
+    ],
+    "m0|capped_fpr[amount_band]|cost_mean_diff_vs_global": [
+      31.082134045349335,
+      53.22086595465066
+    ],
+    "m0|capped_fpr[type]|cost_mean_diff_vs_global": [
+      23.241211276007427,
+      57.43928872399257
+    ],
+    "m0|per_segment_cost[amount_band]|cost_mean_diff_vs_global": [
+      0.44228602244575743,
+      7.078713977554241
+    ],
+    "m0|per_segment_cost[type]|cost_mean_diff_vs_global": [
+      1.4704262029050996,
+      6.7630737970949
+    ],
+    "m1|capped_1.5x[amount_band]|cost_mean_diff_vs_global": [
+      12.464322774837477,
+      27.178534368019676
+    ],
+    "m1|capped_1.5x[type]|cost_mean_diff_vs_global": [
+      4.911410421224856,
+      21.268946721632297
+    ],
+    "m1|capped_2x[amount_band]|cost_mean_diff_vs_global": [
+      3.5037530187212385,
+      17.33017555270734
+    ],
+    "m1|capped_2x[type]|cost_mean_diff_vs_global": [
+      1.28969367772555,
+      13.474592036560171
+    ],
+    "m1|capped_3x[amount_band]|cost_mean_diff_vs_global": [
+      -1.7062683936691512,
+      7.400911250812018
+    ],
+    "m1|capped_3x[type]|cost_mean_diff_vs_global": [
+      -0.3653496347389886,
+      10.484992491881851
+    ],
+    "m1|capped_fpr[amount_band]|cost_mean_diff_vs_global": [
+      22.8419596419629,
+      45.04375464375137
+    ],
+    "m1|capped_fpr[type]|cost_mean_diff_vs_global": [
+      17.008751962432942,
+      37.269819466138486
+    ],
+    "m1|per_segment_cost[amount_band]|cost_mean_diff_vs_global": [
+      -2.6150054170057215,
+      18.488219702720013
+    ],
+    "m1|per_segment_cost[type]|cost_mean_diff_vs_global": [
+      0.3570017982272464,
+      19.7483553446299
+    ],
+    "m2|capped_1.5x[amount_band]|cost_mean_diff_vs_global": [
+      33.786641941640475,
+      62.449072344073805
+    ],
+    "m2|capped_1.5x[type]|cost_mean_diff_vs_global": [
+      4.331087542432538,
+      41.37069817185318
+    ],
+    "m2|capped_2x[amount_band]|cost_mean_diff_vs_global": [
+      16.067422832880673,
+      46.01114859569076
+    ],
+    "m2|capped_2x[type]|cost_mean_diff_vs_global": [
+      2.8962719611735475,
+      17.605513753112174
+    ],
+    "m2|capped_3x[amount_band]|cost_mean_diff_vs_global": [
+      -4.209587048922072,
+      15.61494419177922
+    ],
+    "m2|capped_3x[type]|cost_mean_diff_vs_global": [
+      -2.144416196435409,
+      7.12655905357827
+    ],
+    "m2|capped_fpr[amount_band]|cost_mean_diff_vs_global": [
+      50.47011071995617,
+      84.81917499432957
+    ],
+    "m2|capped_fpr[type]|cost_mean_diff_vs_global": [
+      19.86680163712066,
+      64.46534122002221
+    ],
+    "m2|per_segment_cost[amount_band]|cost_mean_diff_vs_global": [
+      -4.107466481685137,
+      11.157466481685141
+    ],
+    "m2|per_segment_cost[type]|cost_mean_diff_vs_global": [
+      -4.84851626113049,
+      11.566373403987642
+    ],
+    "m3|capped_1.5x[amount_band]|cost_mean_diff_vs_global": [
+      26.845326033766128,
+      70.04395968051958
+    ],
+    "m3|capped_1.5x[type]|cost_mean_diff_vs_global": [
+      27.25251351832259,
+      61.70284362453455
+    ],
+    "m3|capped_2x[amount_band]|cost_mean_diff_vs_global": [
+      13.606965524321092,
+      41.86624876139319
+    ],
+    "m3|capped_2x[type]|cost_mean_diff_vs_global": [
+      19.006107316522595,
+      48.87424982633454
+    ],
+    "m3|capped_3x[amount_band]|cost_mean_diff_vs_global": [
+      3.6804276966583167,
+      18.573143731913113
+    ],
+    "m3|capped_3x[type]|cost_mean_diff_vs_global": [
+      2.1055362956875,
+      25.440892275741067
+    ],
+    "m3|capped_fpr[amount_band]|cost_mean_diff_vs_global": [
+      40.061114586100544,
+      99.44959969961376
+    ],
+    "m3|capped_fpr[type]|cost_mean_diff_vs_global": [
+      43.84930089833573,
+      96.5667705302357
+    ],
+    "m3|per_segment_cost[amount_band]|cost_mean_diff_vs_global": [
+      0.9936687556460972,
+      7.690259815782469
+    ],
+    "m3|per_segment_cost[type]|cost_mean_diff_vs_global": [
+      -3.185760536397399,
+      4.905403393540252
+    ],
+    "m4|capped_1.5x[amount_band]|cost_mean_diff_vs_global": [
+      22.337278940837948,
+      49.89307820201918
+    ],
+    "m4|capped_1.5x[type]|cost_mean_diff_vs_global": [
+      10.253020009604596,
+      33.2469799903954
+    ],
+    "m4|capped_2x[amount_band]|cost_mean_diff_vs_global": [
+      5.1780151379036,
+      30.007699147810698
+    ],
+    "m4|capped_2x[type]|cost_mean_diff_vs_global": [
+      4.135674932214584,
+      16.69289649635685
+    ],
+    "m4|capped_3x[amount_band]|cost_mean_diff_vs_global": [
+      -1.7633489871242514,
+      12.85263470140997
+    ],
+    "m4|capped_3x[type]|cost_mean_diff_vs_global": [
+      -2.6385729976951002,
+      9.935001569123674
+    ],
+    "m4|capped_fpr[amount_band]|cost_mean_diff_vs_global": [
+      33.67294588569278,
+      83.32705411430722
+    ],
+    "m4|capped_fpr[type]|cost_mean_diff_vs_global": [
+      27.682688056130864,
+      56.84231194386914
+    ],
+    "m4|per_segment_cost[amount_band]|cost_mean_diff_vs_global": [
+      -2.5426072757490883,
+      10.112250132891948
+    ],
+    "m4|per_segment_cost[type]|cost_mean_diff_vs_global": [
+      -8.683437634676412,
+      3.3637947775335615
+    ],
+    "m0|capped_1.5x[amount_band]|recall_mean_diff_vs_global": [
+      -0.09178456814790946,
+      -0.062497483134141836
+    ],
+    "m0|capped_1.5x[type]|recall_mean_diff_vs_global": [
+      -0.07099994468019424,
+      -0.043384670704421174
+    ],
+    "m0|capped_2x[amount_band]|recall_mean_diff_vs_global": [
+      -0.06017995700455325,
+      -0.04387132504672882
+    ],
+    "m0|capped_2x[type]|recall_mean_diff_vs_global": [
+      -0.04107241787306318,
+      -0.02764553084488557
+    ],
+    "m0|capped_3x[amount_band]|recall_mean_diff_vs_global": [
+      -0.02611864263293024,
+      -0.01824033172604414
+    ],
+    "m0|capped_3x[type]|recall_mean_diff_vs_global": [
+      -0.019844085648862485,
+      -0.012617452812676
+    ],
+    "m0|capped_fpr[amount_band]|recall_mean_diff_vs_global": [
+      -0.12888660333896554,
+      -0.09436980691744476
+    ],
+    "m0|capped_fpr[type]|recall_mean_diff_vs_global": [
+      -0.13197679172018778,
+      -0.07817705443365841
+    ],
+    "m0|per_segment_cost[amount_band]|recall_mean_diff_vs_global": [
+      -0.020057519905058857,
+      -0.002275813428274487
+    ],
+    "m0|per_segment_cost[type]|recall_mean_diff_vs_global": [
+      -0.02189543585783694,
+      -0.006899435937034876
+    ],
+    "m1|capped_1.5x[amount_band]|recall_mean_diff_vs_global": [
+      -0.0760718388061579,
+      -0.04407468134036224
+    ],
+    "m1|capped_1.5x[type]|recall_mean_diff_vs_global": [
+      -0.05536121596473844,
+      -0.025865890262367748
+    ],
+    "m1|capped_2x[amount_band]|recall_mean_diff_vs_global": [
+      -0.051712541480217464,
+      -0.026126286358610324
+    ],
+    "m1|capped_2x[type]|recall_mean_diff_vs_global": [
+      -0.03254379788386374,
+      -0.011961696621630708
+    ],
+    "m1|capped_3x[amount_band]|recall_mean_diff_vs_global": [
+      -0.021500304328158512,
+      -0.006796398968544748
+    ],
+    "m1|capped_3x[type]|recall_mean_diff_vs_global": [
+      -0.02493147110458615,
+      -0.004372558199443115
+    ],
+    "m1|capped_fpr[amount_band]|recall_mean_diff_vs_global": [
+      -0.11423487462536686,
+      -0.0663512059607137
+    ],
+    "m1|capped_fpr[type]|recall_mean_diff_vs_global": [
+      -0.09809683140758718,
+      -0.05904602573526991
+    ],
+    "m1|per_segment_cost[amount_band]|recall_mean_diff_vs_global": [
+      -0.041230993301852606,
+      0.02374015081101015
+    ],
+    "m1|per_segment_cost[type]|recall_mean_diff_vs_global": [
+      -0.04150682996719818,
+      0.024657013117381388
+    ],
+    "m2|capped_1.5x[amount_band]|recall_mean_diff_vs_global": [
+      -0.1442625745136483,
+      -0.10234914709807333
+    ],
+    "m2|capped_1.5x[type]|recall_mean_diff_vs_global": [
+      -0.08947480927967717,
+      -0.0292065094016415
+    ],
+    "m2|capped_2x[amount_band]|recall_mean_diff_vs_global": [
+      -0.11194652315320863,
+      -0.06625860505191955
+    ],
+    "m2|capped_2x[type]|recall_mean_diff_vs_global": [
+      -0.038009207620863066,
+      -0.012631818020162585
+    ],
+    "m2|capped_3x[amount_band]|recall_mean_diff_vs_global": [
+      -0.046306852604945964,
+      -0.017429411131317765
+    ],
+    "m2|capped_3x[type]|recall_mean_diff_vs_global": [
+      -0.015747816326739092,
+      0.0017368273157500657
+    ],
+    "m2|capped_fpr[amount_band]|recall_mean_diff_vs_global": [
+      -0.19181258452320943,
+      -0.13108118837056348
+    ],
+    "m2|capped_fpr[type]|recall_mean_diff_vs_global": [
+      -0.1396337981895298,
+      -0.07501821646248487
+    ],
+    "m2|per_segment_cost[amount_band]|recall_mean_diff_vs_global": [
+      -0.03157785646003241,
+      0.013079687961863914
+    ],
+    "m2|per_segment_cost[type]|recall_mean_diff_vs_global": [
+      -0.027759336632447326,
+      -0.0036509197778090956
+    ],
+    "m3|capped_1.5x[amount_band]|recall_mean_diff_vs_global": [
+      -0.14325067419491913,
+      -0.06828778734354238
+    ],
+    "m3|capped_1.5x[type]|recall_mean_diff_vs_global": [
+      -0.1231490604189561,
+      -0.05972639745650175
+    ],
+    "m3|capped_2x[amount_band]|recall_mean_diff_vs_global": [
+      -0.0898947747574263,
+      -0.03849350363085203
+    ],
+    "m3|capped_2x[type]|recall_mean_diff_vs_global": [
+      -0.09383973571018858,
+      -0.04233242546197255
+    ],
+    "m3|capped_3x[amount_band]|recall_mean_diff_vs_global": [
+      -0.04389663740097545,
+      -0.009583216078878031
+    ],
+    "m3|capped_3x[type]|recall_mean_diff_vs_global": [
+      -0.04974292165374352,
+      -0.008315686404864492
+    ],
+    "m3|capped_fpr[amount_band]|recall_mean_diff_vs_global": [
+      -0.19850585071625715,
+      -0.09480916759876107
+    ],
+    "m3|capped_fpr[type]|recall_mean_diff_vs_global": [
+      -0.18567938045781165,
+      -0.10131695653852532
+    ],
+    "m3|per_segment_cost[amount_band]|recall_mean_diff_vs_global": [
+      -0.016011366034492755,
+      -0.0015710515479248274
+    ],
+    "m3|per_segment_cost[type]|recall_mean_diff_vs_global": [
+      -0.01017843086041553,
+      0.015489786171770853
+    ],
+    "m4|capped_1.5x[amount_band]|recall_mean_diff_vs_global": [
+      -0.1173067747016662,
+      -0.07948809709320559
+    ],
+    "m4|capped_1.5x[type]|recall_mean_diff_vs_global": [
+      -0.07685307861896386,
+      -0.04082091405502877
+    ],
+    "m4|capped_2x[amount_band]|recall_mean_diff_vs_global": [
+      -0.07655032698327577,
+      -0.04002476459181577
+    ],
+    "m4|capped_2x[type]|recall_mean_diff_vs_global": [
+      -0.038469710155029,
+      -0.014552267866948992
+    ],
+    "m4|capped_3x[amount_band]|recall_mean_diff_vs_global": [
+      -0.03712810573849126,
+      -0.014886546276160754
+    ],
+    "m4|capped_3x[type]|recall_mean_diff_vs_global": [
+      -0.019681796023467656,
+      0.004388755730427323
+    ],
+    "m4|capped_fpr[amount_band]|recall_mean_diff_vs_global": [
+      -0.18474151209364528,
+      -0.09767607032393713
+    ],
+    "m4|capped_fpr[type]|recall_mean_diff_vs_global": [
+      -0.13482058592231685,
+      -0.07754205144032046
+    ],
+    "m4|per_segment_cost[amount_band]|recall_mean_diff_vs_global": [
+      -0.04018746972619025,
+      0.01958307412179463
+    ],
+    "m4|per_segment_cost[type]|recall_mean_diff_vs_global": [
+      -0.022010359310918753,
+      0.01605797835853782
+    ],
+    "m0|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.04938141366681574,
+      0.26827906403919305
+    ],
+    "m0|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": [
+      -2.219137604883648,
+      -1.5939667904242811
+    ],
+    "m0|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.05204663491772038,
+      0.3037624888908843
+    ],
+    "m0|capped_2x[type]|disparity[type]_mean_diff_vs_global": [
+      -2.1995796616581895,
+      -1.7891402372691272
+    ],
+    "m0|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.005609736512132285,
+      0.19578077147416129
+    ],
+    "m0|capped_3x[type]|disparity[type]_mean_diff_vs_global": [
+      -1.4993202416867795,
+      -1.0098164048898606
+    ],
+    "m0|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.07841449640334511,
+      0.11688976654708796
+    ],
+    "m0|capped_fpr[type]|disparity[type]_mean_diff_vs_global": [
+      -2.178569968002276,
+      -1.354516856110474
+    ],
+    "m0|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.06386052310655561,
+      0.08325790990643366
+    ],
+    "m0|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": [
+      -0.03970367145048326,
+      1.6348501450911466
+    ],
+    "m1|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.11343664687018837,
+      0.5435264904121653
+    ],
+    "m1|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": [
+      -2.1642946545871915,
+      -0.48842415823328655
+    ],
+    "m1|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.013872494295669113,
+      0.5302330809186548
+    ],
+    "m1|capped_2x[type]|disparity[type]_mean_diff_vs_global": [
+      -2.0277741771054876,
+      -0.5376822094095336
+    ],
+    "m1|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.016281450880607604,
+      0.23765830787411474
+    ],
+    "m1|capped_3x[type]|disparity[type]_mean_diff_vs_global": [
+      -1.644572339996101,
+      -0.39878942860023314
+    ],
+    "m1|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.2989304724542504,
+      0.4524364793350213
+    ],
+    "m1|capped_fpr[type]|disparity[type]_mean_diff_vs_global": [
+      -2.2832973971694392,
+      -0.5125926558849948
+    ],
+    "m1|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.509687773667772,
+      0.12957089675286138
+    ],
+    "m1|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": [
+      -2.2998221217462653,
+      -1.2803623178731824
+    ],
+    "m2|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.3050202441128503,
+      0.7920567184688634
+    ],
+    "m2|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": [
+      -1.0591966815320826,
+      0.5489848618616047
+    ],
+    "m2|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.10053272113554315,
+      0.43488187543113943
+    ],
+    "m2|capped_2x[type]|disparity[type]_mean_diff_vs_global": [
+      -0.8463849517679669,
+      -0.08630149879992205
+    ],
+    "m2|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.0038652403098033833,
+      0.08089852072776044
+    ],
+    "m2|capped_3x[type]|disparity[type]_mean_diff_vs_global": [
+      -0.6847751265068319,
+      -0.09611346685710098
+    ],
+    "m2|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.6594936001372106,
+      1.6448801710342726
+    ],
+    "m2|capped_fpr[type]|disparity[type]_mean_diff_vs_global": [
+      -1.121549857195948,
+      0.9458701169079737
+    ],
+    "m2|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.12635186594924164,
+      0.47131657858494247
+    ],
+    "m2|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": [
+      -0.427408387126634,
+      1.9276364355361957
+    ],
+    "m3|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      1.2388936676405526,
+      2.879736285605391
+    ],
+    "m3|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": [
+      -2.279117164753349,
+      -1.5346264699306766
+    ],
+    "m3|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.650968128542647,
+      2.2695366867089777
+    ],
+    "m3|capped_2x[type]|disparity[type]_mean_diff_vs_global": [
+      -2.3031052726626364,
+      -1.4088590374447794
+    ],
+    "m3|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.18749945444648075,
+      0.8497956590248259
+    ],
+    "m3|capped_3x[type]|disparity[type]_mean_diff_vs_global": [
+      -1.9530205125377356,
+      -0.5882960004784736
+    ],
+    "m3|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": [
+      1.303280189693702,
+      2.774459157213156
+    ],
+    "m3|capped_fpr[type]|disparity[type]_mean_diff_vs_global": [
+      -2.2542566811916074,
+      -1.3104945419728566
+    ],
+    "m3|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": [
+      -0.03017211739075626,
+      0.2693375933238068
+    ],
+    "m3|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": [
+      -1.0866977178489587,
+      1.2184123328191212
+    ],
+    "m4|capped_1.5x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.9057224481101925,
+      1.3478477464607845
+    ],
+    "m4|capped_1.5x[type]|disparity[type]_mean_diff_vs_global": [
+      -0.7508016284004954,
+      0.6202534349246752
+    ],
+    "m4|capped_2x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.43943281519723404,
+      1.1083841225146789
+    ],
+    "m4|capped_2x[type]|disparity[type]_mean_diff_vs_global": [
+      -0.7115118548060924,
+      0.06410324532970058
+    ],
+    "m4|capped_3x[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.11126025309557624,
+      0.592714170607207
+    ],
+    "m4|capped_3x[type]|disparity[type]_mean_diff_vs_global": [
+      -0.3957932685674067,
+      0.006736933197682954
+    ],
+    "m4|capped_fpr[amount_band]|disparity[type]_mean_diff_vs_global": [
+      1.0861738908100635,
+      1.3106425731629368
+    ],
+    "m4|capped_fpr[type]|disparity[type]_mean_diff_vs_global": [
+      -0.7033846638443715,
+      0.4320696134185014
+    ],
+    "m4|per_segment_cost[amount_band]|disparity[type]_mean_diff_vs_global": [
+      0.1530495016372641,
+      0.5068297149474852
+    ],
+    "m4|per_segment_cost[type]|disparity[type]_mean_diff_vs_global": [
+      -0.08070483430184383,
+      1.7804004483789955
+    ],
+    "m0|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.2056052577905112,
+      -0.891365553153461
+    ],
+    "m0|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.0698510054207675,
+      0.12162705205708557
+    ],
+    "m0|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.8008265859874472,
+      -0.6296836392497932
+    ],
+    "m0|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.02948069876142797,
+      0.06198215320789791
+    ],
+    "m0|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.33140935437249147,
+      -0.24757593718781307
+    ],
+    "m0|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.007978300631446954,
+      0.039368417405565015
+    ],
+    "m0|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.6679515246130712,
+      -1.286109075634701
+    ],
+    "m0|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.12808182154353515,
+      0.21350389796116576
+    ],
+    "m0|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.3789250042968592,
+      0.026081618620416358
+    ],
+    "m0|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.014828196383421925,
+      0.04989198320808584
+    ],
+    "m1|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.2685753160846258,
+      -0.5494556699442767
+    ],
+    "m1|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.03882312077691156,
+      0.1309434190604673
+    ],
+    "m1|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.891607333781766,
+      -0.3575809759556962
+    ],
+    "m1|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.03298326193811096,
+      0.11070682687199387
+    ],
+    "m1|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.31388285924933323,
+      -0.1282783926943924
+    ],
+    "m1|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.03980300001978791,
+      0.10715890830048154
+    ],
+    "m1|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.4718680225427818,
+      -0.9164336982784775
+    ],
+    "m1|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.016382205706088324,
+      0.1804599619835754
+    ],
+    "m1|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.2598591333594157,
+      0.5793203667066461
+    ],
+    "m1|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.1017701463990922,
+      0.1100997350321732
+    ],
+    "m2|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.0747552685161237,
+      -0.5566517839645312
+    ],
+    "m2|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.013586093106546057,
+      0.14595579013412874
+    ],
+    "m2|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.7680729210721267,
+      -0.3633157759406567
+    ],
+    "m2|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.009582615633094045,
+      0.1001723912324671
+    ],
+    "m2|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.265713192469478,
+      -0.16473481638366363
+    ],
+    "m2|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.010327886298595577,
+      0.07105404865401659
+    ],
+    "m2|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.8080833371239269,
+      -0.7842077433592266
+    ],
+    "m2|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.06486401375286441,
+      0.2117114140560529
+    ],
+    "m2|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.8302037358189074,
+      0.15981648424839556
+    ],
+    "m2|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.06124610000057901,
+      0.03209252666122475
+    ],
+    "m3|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.2800554158834405,
+      -0.657089631631594
+    ],
+    "m3|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.157731200906834,
+      0.39386561480008164
+    ],
+    "m3|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.6888332168171104,
+      -0.3291497016242949
+    ],
+    "m3|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.15501758233451596,
+      0.2570710590369713
+    ],
+    "m3|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.3101087706704341,
+      -0.045850777181936975
+    ],
+    "m3|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.10961513270592205,
+      0.18023307127137483
+    ],
+    "m3|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.9593232424264344,
+      -0.9003697663678051
+    ],
+    "m3|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.3077589628896611,
+      0.5110536355488408
+    ],
+    "m3|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.45250085739313506,
+      0.11366469740295729
+    ],
+    "m3|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.1082747646413883,
+      0.08947928501576222
+    ],
+    "m4|capped_1.5x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.3003664729759687,
+      -0.6374322672775847
+    ],
+    "m4|capped_1.5x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.11059536399970311,
+      0.2662032455512842
+    ],
+    "m4|capped_2x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.7703894144280249,
+      -0.33473030659181513
+    ],
+    "m4|capped_2x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.07066605216911237,
+      0.16322683169118826
+    ],
+    "m4|capped_3x[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.31376248509034727,
+      -0.14823063364406697
+    ],
+    "m4|capped_3x[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.0061023516451495265,
+      0.05049510465184877
+    ],
+    "m4|capped_fpr[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.7123345402685255,
+      -0.8833352174296867
+    ],
+    "m4|capped_fpr[type]|disparity[amount_band]_mean_diff_vs_global": [
+      0.15625778989792163,
+      0.4805851071939268
+    ],
+    "m4|per_segment_cost[amount_band]|disparity[amount_band]_mean_diff_vs_global": [
+      -1.0847170054421205,
+      -0.14996424243840328
+    ],
+    "m4|per_segment_cost[type]|disparity[amount_band]_mean_diff_vs_global": [
+      -0.16000238913718554,
+      0.14425715180003748
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/policies/paired_vs_global.csv",
+      "sha256": "59f8de94001f941f0dc759f8bd03b2493e11740f535ef7b8baac5fee5af44be6"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/policies/policy_draws.csv",
+      "sha256": "5e12bfb02aeb9b3128f9130eefe000fa585d9622455050c2a07648643a7b8a39"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh 300k-row files processed as fraud-data does (common.processed); pool = seeds 101-108 (2.4M rows), validation draws = seeds 201-204, replicates m1-m4 = data seeds 1-4 with the shipped recipe and tuned parameters; segment bins fitted on the shipped training split"
+}
