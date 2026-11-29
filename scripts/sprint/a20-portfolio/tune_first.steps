@@ -1,0 +1,46 @@
+# The corrected README quick start, command for command: tune before train (so the evaluated model is the tuned one,
+# ARC-04), every module whose artifact the documents quote before the final document regeneration, and the documents
+# last (so `lineage --strict` can pass). Redundant README steps are dropped (`replay` and `scorecard` already run in
+# `make trust`; `runs` only prints the log). Clean copy, synthetic data, the sprint wrapper instead of `make`/`uv`.
+synth	make synth	$PY -m fraud_detection.synth --rows 300000
+splits	make splits INPUT=data/raw/synthetic.csv	$PY -m fraud_detection.data --input data/raw/synthetic.csv
+tune	make tune	$PY -m fraud_detection.tune
+train	make train	$PY -m fraud_detection.train
+evaluate	make evaluate	$PY -m fraud_detection.evaluate
+ablation	make ablation	$PY -m fraud_detection.ablation
+experiments	make experiments	$PY -m fraud_detection.experiments
+trust.attack	make trust: attack	$PY -m fraud_detection.adversarial --harden
+trust.calibrate	make trust: calibrate	$PY -m fraud_detection.calibration
+trust.drift	make trust: drift	$PY -m fraud_detection.drift
+trust.explain	make trust: explain	$PY -m fraud_detection.explain --global
+trust.fairness	make trust: fairness	$PY -m fraud_detection.fairness
+trust.conformal	make trust: conformal	$PY -m fraud_detection.conformal
+trust.safety-evals	make trust: safety-evals	$PY -m fraud_detection.safety_evals
+trust.stability	make trust: stability	$PY -m fraud_detection.stability
+trust.uncertainty	make trust: uncertainty	$PY -m fraud_detection.uncertainty
+trust.ood	make trust: ood	$PY -m fraud_detection.ood
+trust.counterfactual	make trust: counterfactual	$PY -m fraud_detection.counterfactual
+trust.privacy	make trust: privacy	$PY -m fraud_detection.privacy
+trust.replay	make trust: replay	$PY -m fraud_detection.replay
+trust.thresholds	make trust: thresholds	$PY -m fraud_detection.thresholds
+trust.policy	make trust: policy	$PY -m fraud_detection.policy
+trust.scorecard	make trust: scorecard	$PY -m fraud_detection.scorecard
+trust.confidence	make trust: confidence	$PY -m fraud_detection.confidence
+trust.datasheet	make trust: datasheet	$PY -m fraud_detection.datasheet
+trust.lineage	make trust: lineage	$PY -m fraud_detection.lineage
+trust.model-card	make trust: model-card	$PY -m fraud_detection.model_card
+trust.threat-model	make trust: threat-model	$PY -m fraud_detection.threat_model
+trust.report	make trust: report	$PY -m fraud_detection.report
+trust.site	make trust: site	$PY -m fraud_detection.site
+release	make release CHALLENGER=models/hardened.joblib	$PY -m fraud_detection.release models/hardened.joblib
+# make feedback and make poison are left out of this run: the literal run executes the same two commands, and on
+# the shared machine (load average ~25 on 8 cores during this sprint) each takes longer than the 10-minute budget.
+bench	make bench	$PY -m fraud_detection.bench
+docs.datasheet	make datasheet lineage model-card threat-model report site: datasheet	$PY -m fraud_detection.datasheet
+docs.lineage	make datasheet lineage model-card threat-model report site: lineage	$PY -m fraud_detection.lineage
+docs.model-card	make datasheet lineage model-card threat-model report site: model-card	$PY -m fraud_detection.model_card
+docs.threat-model	make datasheet lineage model-card threat-model report site: threat-model	$PY -m fraud_detection.threat_model
+docs.report	make datasheet lineage model-card threat-model report site: report	$PY -m fraud_detection.report
+docs.site	make datasheet lineage model-card threat-model report site: site	$PY -m fraud_detection.site
+lineage-strict	make lineage STRICT=1	$PY -m fraud_detection.lineage --strict
+predict	fraud-predict some.csv scored.csv	$PY $A20/make_sample_csv.py some.csv && $PY -m fraud_detection.predict some.csv scored.csv
