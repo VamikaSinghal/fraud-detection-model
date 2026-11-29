@@ -1,0 +1,275 @@
+{
+ "agent": "A01 Scientific methodology auditor",
+ "branch": "sprint/a01-methodology",
+ "commits": [
+  "411350d Methodology audit: state the training-randomness caveat on the paired exposure bound and on the tuning gain",
+  "8c00676 Registry entries for the A01 methodology-audit headline experiments (14 records, recorded at 04dc6db)",
+  "04dc6db Deep methodology audit (docs/deep_methodology_audit.md): post-transaction destination balance carries about 40% of PR-AUC; early stopping on ~27 hold-out frauds makes model quality seed-dependent (fresh PR-AUC 0.79-0.92 on one split; patience 200 fixes it on both splits tested); release gate holds 5 of 5 equivalent retrains; validation optimism and threshold instability measured on fresh draws; mule overlap and time interleaving worth nothing on this generator; bootstrap coverage and PR-AUC bias by simulation; duplicates; strict xfail tests for two test-set selections; all experiment scripts and results",
+  "eb8430f History prior amount summed within each account, so no row's features depend on other or later rows (truncating the file changed 2,299 of 9,532 earlier rows before); regression tests; methodology-audit experiment scripts (history causality, decision-time features, split overlap, validation optimism, duplicates, bootstrap coverage, hardening early stopping)"
+ ],
+ "investigated": "I read the code path synth.py -> data.py -> sequence.py -> features.py -> train/tune/evaluate and every trust module's use of train/val/test. Then I ran 14 experiments, all on SYNTHETIC PaySim-shaped data. As an untouched yardstick I used fresh draws from the same generator with new seeds and new accounts: pool seeds 101-103 (900,000 rows, 1,170 frauds), plus seeds 201-220 for the coverage study. The checks: (1) history causality, by truncation, rewriting the future, label permutation, a brute-force oracle, ties and file-order; (2) decision-time availability of post-transaction balances; (3) origin and destination overlap, paired destination-exposure and time-interleaving designs over 3 independent datasets, unpaired random/grouped/temporal splits; (4) a table of every quantity estimated from data and the split it comes from, plus a count of which modules read test; (5) validation optimism: an exact replay of the 13 tuning trials scored on val, test and fresh data, threshold, calibrator, band, conformal and OOD on fresh data, and the release gate run on seed-equivalent challengers; (6) exact and near duplicates; (7) bootstrap interval methods and their coverage over 20 simulated pipelines, plus the small-sample bias of PR-AUC. Explaining one outlier (0.761) led to a new early-stopping finding, which I tested on two splits with three stopping rules. I fixed one bug, wrote 3 regression tests and 2 strict xfail tests, and recorded 14 entries in the provenance registry.",
+ "discoveries": [
+  {
+   "id": "A01-01",
+   "title": "About 40% of the headline PR-AUC comes from the destination's post-transaction (booked) balance, which an authorization-time decision does not have",
+   "severity": "HIGH",
+   "evidence": "Shipped config, 3 seeds, threshold on val, 1,170 fresh frauds: full 0.895 fresh PR-AUC (recall 0.918) vs without newbalanceDest/errorBalanceDest/deltaDest 0.517 (recall 0.558). Paired fresh dPR-AUC per seed -0.40 [-0.43,-0.37], -0.38 [-0.41,-0.35], -0.35 [-0.38,-0.32]. Dropping all 7 post-transaction columns gives 0.514; adding decision-time reconstructions gives 0.522 (nothing recovered). Code: features.py:13-21, synth.py:74-75, api.py:57 (caller supplies newbalanceDest), MODEL_CARD.md:14 ('auto-block').",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_decision_time.py -> experiments/results/a01-methodology/decision_time.json"
+  },
+  {
+   "id": "A01-15",
+   "title": "Early stopping on about 27 hold-out frauds with patience 50 makes the trained model's quality a seed lottery; patience 200 removes it",
+   "severity": "HIGH",
+   "evidence": "Split seed 0 of the shipped file, 9 model seeds (random_state only picks the 10% early-stopping hold-out, train.py:55-57): fresh PR-AUC 0.789-0.920, iterations 98-248, Spearman 0.93 (val tracks it, Spearman 0.97). Same split, seeds 0-4: shipped rule 0.826 (0.802-0.861) vs patience 200 0.916 (0.904-0.923); a 25% hold-out does not help (0.827). Shipped split, seeds 0-4 and 42: patience 50 gives 0.873-0.912 (mean 0.898), patience 200 gives 0.919-0.923 (mean 0.921). Every patience-200 seed beats every patience-50 seed on both splits. The 58-fraud test split cannot see it (seed 42: 0.889 -> 0.887). 27 other pipeline runs stayed within 0.876-0.923, so the extreme regime is one split's.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_model_seed.py; exp_early_stop.py; exp_early_stop_shipped.py -> model_seed_one_split.json, early_stopping_rules.json, early_stopping_shipped_split.json"
+  },
+  {
+   "id": "A01-06",
+   "title": "Release gate holds 5 of 5 retrains of the identical configuration, including 3 that beat the champion on fresh data",
+   "severity": "MEDIUM",
+   "evidence": "Challengers = shipped config with model seeds 0-4, run through release.measure/checks/decide: all held. Fresh PR-AUC 0.905, 0.908, 0.873, 0.886, 0.912 vs champion 0.902. The disparity check (release.py:99-103) failed for all five; test PR-AUC failed for all five. Mechanism: the champion (seed 42) is best of 6 seeds on test, so retrains regress to the mean, and one failing check of six is enough to hold. Extends AUD-33.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_optimism.py -> validation_optimism.json (release_gate_on_equivalent_challengers)"
+  },
+  {
+   "id": "A01-05a",
+   "title": "Tuning gain on untouched data is about a third of the published validation gain; selection inflates the chosen trial's validation score",
+   "severity": "MEDIUM",
+   "evidence": "Exact replay of tune.search (reproduces reports/tuning.md, winner = tuned_params.json). Gain chosen minus default: val +0.073, test +0.034, fresh +0.021 [0.012, 0.032] (seed 42 of each config only). Selection excess: val-fresh gap -0.016 for the chosen trial vs -0.044 mean (sd 0.016) over 13 trials, i.e. +0.028. The chosen trial ranks 5th of 13 on fresh data (regret 0.010). Spearman of val vs fresh across trials 0.72.",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_optimism.py -> validation_optimism.json"
+  },
+  {
+   "id": "A01-05b",
+   "title": "The validation-tuned cost threshold is mostly noise and its in-sample cost is optimistic",
+   "severity": "MEDIUM",
+   "evidence": "Same configuration on the same split, model seeds 0-4 and 42: val-tuned threshold ranges 0.605-0.974. Shipped threshold 0.605: in-sample val cost 66, test 89, fresh 83.6 per 45,000 rows (21% optimistic). The fresh-optimal threshold is 0.833, cost 75.9. evaluate.py:31-41,157.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_optimism.py -> validation_optimism.json (threshold, seed_sweep_chosen_config)"
+  },
+  {
+   "id": "A01-03",
+   "title": "Random-split mule overlap is real but buys nothing on this generator; the earlier E06 seen/unseen recall gap is a confound, not memorization",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "40 of 58 (69%) test frauds go to a destination with a training fraud; all 178 fraud destinations are label-pure. Origin overlap: 11 of 45,000 test rows, 0 frauds. Paired design over 3 independent datasets (180 evaluation frauds; R sees the accounts, G does not, matched training size): R-G PR-AUC -0.012 [-0.037, +0.013] by row bootstrap (single-seed models, so the benefit is below about +0.02); destination-cluster bootstrap -0.013 [-0.038, +0.012]. G, which never saw the accounts, shows the same seen/unseen recall gap (1.00 vs 0.92; 0.90 vs 0.84). Unpaired means over 3 datasets: random 0.859, grouped 0.912, temporal 0.915. Refutes AUD-08's impact claim for synthetic data; the design concern stands for real data.",
+   "status": "refuted",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_splits.py --part overlap unpaired paired -> splits_overlap.json, splits_unpaired.json, splits_paired.json"
+  },
+  {
+   "id": "A01-09",
+   "title": "'Temporal split PR-AUC 0.938 vs random 0.889' is test-set noise, not a time effect",
+   "severity": "LOW",
+   "evidence": "Paired time-interleaving R-T -0.009 [-0.034, +0.014] (85 frauds, 3 datasets). Unpaired temporal minus random: +0.177, -0.053, +0.043. No late-month advantage on fresh data by step tercile: PR-AUC 0.883 / 0.916 / 0.903, while the destination history of frauds grows 0.56 -> 1.83 -> 2.94.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_splits.py --part paired unpaired gradient"
+  },
+  {
+   "id": "A01-08",
+   "title": "Published bootstrap intervals are calibrated for test-row noise only; they omit threshold and training variability",
+   "severity": "LOW",
+   "evidence": "20 independent pipeline replicates (seeds 201-220): the row bootstrap at a fixed threshold covers the model's fresh-data PR-AUC 18/20 times and recall 20/20. PR-AUC on 58 frauds is unbiased: 100 chunks of the fresh pool give bias +0.0003 and sd 0.030. Re-tuning the threshold on resampled validation widens the recall interval 40% (0.134 -> 0.188) and the precision interval 69% (0.205 -> 0.346). The true precision varies across runs with sd 0.064. Shipped split: row CI PR-AUC [0.812, 0.950] vs cluster [0.804, 0.952] (E08 reproduced). confidence.py:50-62.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_bootstrap.py; exp_ap_bias.py; exp_split_seeds.py"
+  },
+  {
+   "id": "A01-10",
+   "title": "Two report recommendations are chosen with test labels: the weighting-study winner and the privacy leaf size",
+   "severity": "LOW",
+   "evidence": "experiments.py:93 picks the winner with w.sort_values('test_cost'); privacy.py:140-141 picks the leaf size by test_pr_auc and the test-based attack AUC. This contradicts the earlier audit's statement that the weighting study chooses on validation (only its threshold does). Census: 24 modules compute on test rows and 23 use test labels; 3 make choices with them (release, experiments, privacy).",
+   "status": "open",
+   "new": true,
+   "reproduction": "tests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels and ::test_privacy_leaf_sweep_can_choose_without_test_labels (strict xfail)"
+  },
+  {
+   "id": "A01-07",
+   "title": "Account-history prior amount was not exactly causal (difference of one running sum over all accounts)",
+   "severity": "LOW",
+   "evidence": "Truncating the shipped CSV after step 24 changed dest_prior_amount for 2,299 of 9,532 earlier rows (at most 7e-8; across the full file at most 3.4e-7). The error depended on other and later accounts' rows. A 1e15 transfer elsewhere turned 0.1 into 0.125. After the fix (sequence.py:43,51) truncation and future rewrite give 0 differences in every column. Retraining on the fixed values gives bit-identical test scores.",
+   "status": "fixed",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_history.py (before: history_causality_before_fix.json, after: history_causality.json); exp_fix_effect.py; tests/test_sprint_methodology.py (3 regression tests fail on the old code)"
+  },
+  {
+   "id": "A01-12",
+   "title": "Latent: if xgboost loads, it early-stops on the validation split that then selects the model class and tunes its threshold",
+   "severity": "LOW",
+   "evidence": "train.py:88 (eval_set=X_val), 147, 157. HAS_XGB is False in this environment, so no effect today.",
+   "status": "open",
+   "new": true,
+   "reproduction": "code reading"
+  },
+  {
+   "id": "A01-13",
+   "title": "Feedback-loop simulation tunes every labelling policy's threshold on a fully labelled validation split",
+   "severity": "LOW",
+   "evidence": "feedback.py:104-108: train_on() tunes the threshold on y_val with all labels, for flagged_only and implicit_negative too. This probably understates selective-label harm. Not measured.",
+   "status": "open",
+   "new": true,
+   "reproduction": "code reading"
+  },
+  {
+   "id": "A01-11",
+   "title": "Conformal quantiles are fitted on the split that also selected the model; coverage nonetheless holds on fresh data",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "alpha 0.02: legit/fraud coverage on val (in-sample) 0.980/1.000, on test 0.981/0.966, on fresh 0.980/0.989 (1,170 frauds). Calibrator, band and OOD also generalize: band auto cost 20/30/19.1 per 45k, Brier 0.00033/0.00034/0.00034, OOD 1.00%/0.88%/1.01%.",
+   "status": "refuted",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_optimism.py"
+  },
+  {
+   "id": "A01-02",
+   "title": "Suspected near-duplicate leakage into the hardened model's early stopping: refuted",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "Seeds 42/0/1. Random 10% hold-out (as shipped): 1000/572/669 iterations, fresh PR-AUC 0.845/0.864/0.856. Group-disjoint hold-out: 1000/772/790 iterations, 0.842/0.849/0.854. The clean-traffic cost of hardening is real on fresh data (hardened mean 0.855 vs clean 0.897; every hardened seed below every clean seed), so the gate's PR-AUC hold on hardened.joblib points the right way.",
+   "status": "refuted",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_hardening_es.py -> hardening_early_stopping.json"
+  },
+  {
+   "id": "A01-04",
+   "title": "No exact or near-duplicate fraud leakage between train and test",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "Test rows identical to a train row: 1 (engineered vector incl. time), 22 (excluding time), 332 (raw content), with 0 frauds and no label disagreement. Median distance from each fraud to its nearest training fraud: test 0.69 vs fresh 0.62 (Mann-Whitney p=0.08).",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_duplicates.py -> duplicates.json"
+  },
+  {
+   "id": "A01-14",
+   "title": "No temporal, same-step, label or customer leakage in the features",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "0 column differences under truncation (7 cut-offs), future rewrite (3) and label permutation; brute-force oracle 0 mismatches on 1,885 rows. Same-step ties: 4 fraud rows; a file-order rule would move 2. File-position label AUC 0.537 (seed 42) vs 0.487-0.526 for seeds 1-5, i.e. chance. No TRANSFER->CASH_OUT chains in synth.",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a01-methodology/exp_history.py"
+  }
+ ],
+ "files_modified": [
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/src/fraud_detection/sequence.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/tests/test_sprint_methodology.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/docs/deep_methodology_audit.md",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/scripts/sprint/a01-methodology/ (common.py, exp_history.py, exp_decision_time.py, exp_hardening_es.py, exp_splits.py, exp_optimism.py, exp_duplicates.py, exp_bootstrap.py, exp_ap_bias.py, exp_fix_effect.py, exp_split_seeds.py, exp_model_seed.py, exp_early_stop.py, exp_early_stop_shipped.py, record_results.py, run_all.sh)",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/ (17 JSON files)",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/registry/a01-methodology/ (14 records)"
+ ],
+ "tests_run": "Full suite with /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py -m pytest -q, run four times; the last run was on the final code at 411350d. Also tests/test_sprint_methodology.py on its own, and against the pre-fix sequence.py to confirm all 3 regression tests fail there.",
+ "tests_status": "108 passed, 8 xfailed (6 pre-existing strict xfails plus 2 new strict xfails, SPRINT-a01-methodology)",
+ "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/docs/deep_methodology_audit.md",
+ "bugs_fixed": [
+  "A01-07: sequence.add_history computed prior_amount as cum[before_now] - cum[group_start] over one running sum across all accounts. The float error scaled with the whole file's turnover, and a row's value depended on other and later accounts' rows. It is now a within-account running sum (src/fraud_detection/sequence.py:43,51). Three regression tests: test_prior_amount_does_not_depend_on_other_accounts, test_engineered_features_are_bit_identical_after_truncating_the_future, test_history_ignores_labels_and_same_step_rows. All three fail on the old code."
+ ],
+ "claims_invalidated": [
+  "'Removing balance-error features costs 0.408 PR-AUC' as evidence about the model's backbone: the load is carried by newbalanceDest, a post-transaction booked balance. Without it fresh PR-AUC is 0.517 vs 0.895, and nothing computable at authorization recovers it (A01-01).",
+  "'Test PR-AUC 0.889' read as what this pipeline produces: with another model seed the same pipeline yields models from 0.79 to 0.92 on fresh data (A01-15). The shipped seed is a fair draw, 4th of 6 on fresh data.",
+  "'Test PR-AUC across 5 training seeds 0.851-0.878' (confidence.md, model card) holds only on the shipped split. On split seed 0, nine seeds span 0.72-0.88 on test and 0.79-0.92 on fresh data (A01-15).",
+  "AUD-08 impact ('generalisation to a new mule is lower'): no measurable exposure effect on this generator, R-G -0.012 [-0.037, +0.013]; the E06 gap is a confound (A01-03).",
+  "'Temporal split PR-AUC 0.9381 vs random 0.8887': test-set noise; the paired effect is -0.009 [-0.034, +0.014] (A01-09).",
+  "'Tuning raised test PR-AUC 0.855 -> 0.889', and AUD-16's 'gain not distinguishable from noise': on fresh data the gain is +0.021 [0.012, 0.032], real but a third of the validation +0.073 (A01-05a).",
+  "The earlier audit's statement that 'selection never touches test ... the weighting study chooses on validation': its winner is picked by test cost (experiments.py:93), and the privacy leaf size by test PR-AUC (A01-10).",
+  "Release-gate verdicts as evidence about a challenger: the gate holds 5 of 5 seed-retrains of the identical configuration, 3 of them better on fresh data (A01-06)."
+ ],
+ "claims_survived": [
+  "Account history uses strictly earlier transactions only. Counts were always exact; amounts are bit-exact after the A01-07 fix.",
+  "No duplicate leakage across splits: 1, 22 or 332 duplicate test rows depending on the definition, 0 frauds, and no near-duplicate excess.",
+  "Calibration improves probability quality, and the review band and OOD cutoff generalize to fresh data: Brier 0.00109 -> 0.00034, review 0.31%, OOD 1.01%.",
+  "Conformal coverage at alpha 0.02 holds on fresh data: legit 0.980, fraud 0.989.",
+  "HistGradientBoosting is the right model class on fresh data: 0.90 vs RF 0.78 vs LR 0.35.",
+  "Hardening costs clean PR-AUC (fresh 0.855 vs 0.897) and buys recall on its own attack families (small_amounts 0.25 -> 0.81, combined 0.57 -> 0.72), so the gate's PR-AUC hold on hardened.joblib is directionally right. AUD-14's in-distribution caveat stands.",
+  "Published PR-AUC and recall intervals are calibrated for test-row noise: coverage 18/20 and 20/20 over 20 replicates. PR-AUC at 58 frauds is unbiased, and E08's cluster bootstrap reproduces."
+ ],
+ "experiments": [
+  {
+   "name": "history_causality",
+   "command": "$PY scripts/sprint/a01-methodology/exp_history.py",
+   "result": "Before the fix, dest_prior_amount differed in 750-53,093 rows per cut-off from float noise (<=3.4e-7); every other column was identical. After the fix, 0 differences under truncation, future rewrite and label permutation; the oracle found 0 mismatches. Same-step ties affect 4 fraud rows; file order is not label-correlated.",
+   "results_path": "experiments/results/a01-methodology/history_causality.json (+ history_causality_before_fix.json)",
+   "uncertainty": "Exact tests; synth writes no TRANSFER->CASH_OUT chains, so the tie rule cannot be stressed here."
+  },
+  {
+   "name": "decision_time_features",
+   "command": "$PY scripts/sprint/a01-methodology/exp_decision_time.py",
+   "result": "Fresh PR-AUC: full 0.895, no_dest_post 0.517, no_post 0.514, no_post_recon 0.522. Paired drops lie between -0.43 and -0.32 for every seed and variant.",
+   "results_path": "experiments/results/a01-methodology/decision_time.json",
+   "uncertainty": "3 model seeds on one split; 1,170 fresh frauds; synthetic data only."
+  },
+  {
+   "name": "early_stopping_lottery_and_rules",
+   "command": "$PY scripts/sprint/a01-methodology/exp_model_seed.py; exp_early_stop.py; exp_early_stop_shipped.py",
+   "result": "On split seed 0, nine model seeds give fresh PR-AUC 0.789-0.920 (iterations 98-248). Patience 200 gives 0.904-0.923 on that split and 0.919-0.923 on the shipped split (vs 0.873-0.912 with the shipped rule). A 25% hold-out does not help.",
+   "results_path": "experiments/results/a01-methodology/model_seed_one_split.json, early_stopping_rules.json, early_stopping_shipped_split.json",
+   "uncertainty": "Two splits only. I chose patience 200 after seeing split seed 0 and confirmed it on the shipped split, both against fresh pool 101-103. The frequency of bad splits is not measured; none appeared in 27 other runs."
+  },
+  {
+   "name": "splits_overlap_paired_unpaired",
+   "command": "$PY scripts/sprint/a01-methodology/exp_splits.py --part overlap unpaired paired gradient",
+   "result": "Overlap: 69% of test frauds go to a seen mule, 0 frauds have a seen origin. Paired R-G -0.012 [-0.037, +0.013] (180 frauds); paired R-T -0.009 [-0.034, +0.014] (85 frauds). Unpaired PR-AUC means: random 0.859, grouped 0.912, temporal 0.915. No late-month effect.",
+   "results_path": "experiments/results/a01-methodology/splits_*.json",
+   "uncertainty": "3 independent datasets with single-seed models; training randomness adds about 0.02 per replicate beyond the row bootstrap."
+  },
+  {
+   "name": "validation_optimism_and_gate",
+   "command": "$PY scripts/sprint/a01-methodology/exp_optimism.py",
+   "result": "Tuning gain: val +0.073, test +0.034, fresh +0.021 [0.012, 0.032]. Selection excess +0.028. Threshold 0.605-0.974 across 6 seeds; val cost 66 vs fresh 83.6 per 45k. Calibration, band, conformal and OOD generalize. Release gate held 5/5 equivalent challengers.",
+   "results_path": "experiments/results/a01-methodology/validation_optimism.json",
+   "uncertainty": "One validation draw; the default config was run with seed 42 only."
+  },
+  {
+   "name": "bootstrap_coverage_and_pr_auc_bias",
+   "command": "$PY scripts/sprint/a01-methodology/exp_bootstrap.py; exp_ap_bias.py; exp_split_seeds.py",
+   "result": "Row bootstrap coverage of new-data truth: 18/20 for PR-AUC, 20/20 for recall. Re-tuned threshold widens recall +40% and precision +69%. PR-AUC bias at 58 frauds +0.0003 (sd 0.030). Seven splits of the shipped file give test PR-AUC sd 0.023.",
+   "results_path": "experiments/results/a01-methodology/bootstrap_coverage.json, ap_small_sample_bias.json, split_seeds_shipped_file.json",
+   "uncertainty": "20 replicates (binomial SE about 5 points); test-minus-truth offset -0.013 (sd 0.034) is not significant."
+  },
+  {
+   "name": "hardening_early_stopping",
+   "command": "$PY scripts/sprint/a01-methodology/exp_hardening_es.py",
+   "result": "A grouped hold-out runs as long as the random one (1000/772/790 iterations) and is no better (fresh 0.849 vs 0.855): hypothesis refuted. Clean cost of hardening is real on fresh data (0.855 vs 0.897).",
+   "results_path": "experiments/results/a01-methodology/hardening_early_stopping.json",
+   "uncertainty": "3 seeds; clean-vs-hardened comparison is unpaired across seeds."
+  },
+  {
+   "name": "duplicates",
+   "command": "$PY scripts/sprint/a01-methodology/exp_duplicates.py",
+   "result": "1 / 22 / 332 duplicate test rows depending on the definition, 0 frauds. Nearest-train-fraud distance shows no excess (test 0.69 vs fresh 0.62).",
+   "results_path": "experiments/results/a01-methodology/duplicates.json",
+   "uncertainty": "Near-duplicate metric uses content features only (log money and type)."
+  },
+  {
+   "name": "history_fix_effect",
+   "command": "$PY scripts/sprint/a01-methodology/exp_fix_effect.py",
+   "result": "Retraining on the fixed history gives the same threshold, the same 161 iterations and a max test-score difference of 0.0.",
+   "results_path": "experiments/results/a01-methodology/history_fix_effect.json",
+   "uncertainty": "Single seed (42); the result is deterministic."
+  }
+ ],
+ "lint_status": "ruff check src tests scripts/sprint/a01-methodology: All checks passed",
+ "next_tasks": [
+  "Decide and document when decisions are taken. If at authorization, retrain and report the model without the 7 post-transaction columns and move the booked-balance features to a post-booking second stage (P1, A01-01).",
+  "Raise HGB early-stopping patience (200 removed the lottery on both splits tested) and report each configuration as a mean over at least 5 seeds. Re-evaluate on fresh draws other than 101-103 and 201-220 (P2, A01-15). Owner: train.py; this is a methodology change, so it is proposed, not applied.",
+  "Release gate: decide on a dedicated gate set (fresh draws), compare against the champion configuration's seed-mean rather than its best draw, and require a margin beyond noise to hold (P5, A01-06; release.py owner).",
+  "Owners of experiments.py:93 and privacy.py:140-141: choose on validation, then remove the two strict xfails in tests/test_sprint_methodology.py (A01-10).",
+  "Tune with several seeds per trial and nested validation; expect about +0.02, not +0.07 (P3, A01-05).",
+  "Feedback loop: label the validation split by the same policy as the training pool (A01-13; feedback.py owner).",
+  "Extend synth.py with legitimate traffic into mules, mule churn, time-varying fraud and TRANSFER->CASH_OUT chains, so AUD-08 and the tie rule become testable (P10).",
+  "Run the decision-time comparison on real PaySim if credentials become available; the same newbalanceDest signature exists there."
+ ],
+ "remaining_uncertainties": [
+  "All results are on synthetic PaySim-shaped data. A01-03 and A01-09 (no exposure or time effect) may not hold on real data with legitimate traffic to mules and time dynamics.",
+  "Decision timing is not documented anywhere. If the system runs after booking, A01-01 is a documentation issue rather than a performance one.",
+  "A01-15 was measured on two splits. How often a split lands in the bad regime is unknown: 0 of 27 other pipeline runs did.",
+  "Patience 200 was chosen after looking at fresh pool 101-103. Adopting it needs an evaluation on new draws.",
+  "Sample sizes: 3 seeds or datasets per paired comparison (single-seed models), 20 coverage replicates, one validation draw for the winner's-curse estimate.",
+  "Six late scripts (exp_ap_bias, exp_fix_effect, exp_split_seeds, exp_model_seed, exp_early_stop, exp_early_stop_shipped) ran from the working tree before they were committed. Their SHA-256 hashes, taken before each run, match the committed files and are recorded in the registry notes.",
+  "Not covered: the API serving path (AUD-25) and the deployed three-way rule with the OOD override (AUD-09)."
+ ]
+}

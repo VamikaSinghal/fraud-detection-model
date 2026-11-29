@@ -1,0 +1,301 @@
+{
+ "agent": "A11 software architect (a11-architecture)",
+ "branch": "sprint/a11-architecture",
+ "commits": [
+  "63a7e9b Architecture review results (synthetic data): run as the README documents it, the pipeline evaluates an untuned model (test PR-AUC 0.8547, precision 0.74, recall 0.83 at threshold 0.247, instead of 0.8887, 0.58, 0.91 at 0.605)",
+  "208e9d8 Architecture review: the documents now name every missing artifact, output paths follow config at call time, NaN-safe scorecard ranking, dashboard no longer runs on import"
+ ],
+ "investigated": "I audited the architecture of src/fraud_detection with a static analyser that uses only `ast` (scripts/sprint/a11-architecture/archgraph.py) and with probes that run the code in temporary directories. The analyser covers the import graph (module-level and lazy imports), cycles, fan-in and fan-out, imports that point up the documented layers, sizes, McCabe complexity of all 426 functions, dead code resolved through imports, strings and entry points, import-time config bindings, magic numbers, exception handlers, clones, identical expressions across modules, scoring paths that bypass features.matrix, and a read/write graph of the artifacts checked against the make trust, make all and make real orders. The probes measured four things: which artifacts each document silently drops, whether the test suite writes into the repository (file-hash audit of a full pytest run before and after my changes), whether the two definitions of the model input agree, and what importing the API pulls in. I also re-ran the README pipeline order in a temporary workspace. I made two refactors and three bug fixes, all in files I own: (1) a single artifact loader for the documents, so every missing artifact is named with the make target that writes it; (2) output paths resolved at call time; (3) NaN-safe scorecard ranking, the threat-model hints, and the dashboard import guard. Golden byte-equality tests on a frozen fixture show the generated text is unchanged when all artifacts are present. Defects in files I do not own are pinned by strict xfail tests. All numbers are on synthetic PaySim-shaped data. Deviation: for the comparisons against the pre-change source I ran the venv python directly with PYTHONPATH pointing at a scratch copy of the old source. The wrapper would have put the new src/ first. These runs were read-only, under 15 s and under 300 MB each, and did not touch the venv.",
+ "discoveries": [
+  {
+   "id": "ARC-01",
+   "title": "Model card, threat model and README/REPORT summary silently dropped sections whose artifact was missing, although all three docstrings and ARCHITECTURE.md promise to name what is missing",
+   "severity": "MEDIUM",
+   "evidence": "missing_artifacts.py on the frozen 28-artifact fixture, one artifact removed at a time: silent 15 of 24 (model card), 21 of 25 (README summary), 7 of 11 (threat model). After a clean `make all`: named 1 of 5, 1 of 6, 0 of 3. After the fix: 0 silent; 5 of 5, 6 of 6, 3 of 3. Text with every artifact present is byte-identical (golden tests). Old code: report.py:18-21,182-183; model_card.py:15-17; threat_model.py:17-19,209",
+   "status": "fixed",
+   "new": true,
+   "reproduction": "PYTHONPATH=<base src> python scripts/sprint/a11-architecture/missing_artifacts.py; $PY scripts/sprint/a11-architecture/missing_artifacts.py; $PY -m pytest tests/test_sprint_architecture.py -k missing"
+  },
+  {
+   "id": "ARC-02",
+   "title": "Threat model told readers to 'run make trust' for poisoning, feedback and release, which make trust never runs",
+   "severity": "LOW",
+   "evidence": "Makefile:126 trust target omits poison, feedback and release; old threat_model.py:209; 2 such hints after a clean make all, 0 after the fix",
+   "status": "fixed",
+   "new": true,
+   "reproduction": "$PY -m pytest tests/test_sprint_architecture.py::test_threat_model_points_at_the_target_that_produces_the_artifact"
+  },
+  {
+   "id": "ARC-03",
+   "title": "monitor_reference.json records no model identity and is reused silently after a retrain or promotion (the AUD-28 bug class, outside the bundle)",
+   "severity": "MEDIUM",
+   "evidence": "monitor.build_reference returns n/threshold/alert_rate/mean_score/score_hist/features with no fingerprint (monitor.py:37-50). fraud-monitor keeps an existing reference (monitor.py:97). replay.py:194 and api.py:223 reuse it and compare the new model's scores against the old model's histogram and threshold. It is absent from lineage.MODEL_ARTIFACTS and from release.REFIT_AFTER_PROMOTION, and no make goal writes it.",
+   "status": "open",
+   "new": true,
+   "reproduction": "tests/test_sprint_architecture.py::test_monitor_reference_records_the_model_it_describes (strict xfail)"
+  },
+  {
+   "id": "ARC-04",
+   "title": "The README quick start (train, evaluate, then tune) and `make real` (train tune evaluate) both evaluate an untuned model",
+   "severity": "MEDIUM",
+   "evidence": "README.md:62-63; Makefile:157; train.py:134-139 applies tuned_params.json only if it exists at train time; tune.py writes nothing else. readme_order.py run (synthetic, seed 42, 58 test frauds): test PR-AUC 0.8547 vs documented 0.8887; precision/recall 0.7385/0.8276 vs 0.5761/0.9138; threshold 0.2471 vs 0.6053; TP/FP/FN 48/17/10 vs 53/39/5; test cost 117 vs 89. This reproduces the orchestrator's seed-42 default-configuration row. The sprint baseline matched the headline only because its script ran tune before train.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a11-architecture/readme_order.py; tests/test_sprint_architecture.py::test_make_real_tunes_before_it_trains (strict xfail)"
+  },
+  {
+   "id": "ARC-05",
+   "title": "fraud-tune merges new results into the old params file, so a model whose new search keeps the default still gets the previous run's parameters from fraud-train, while tuning.md says 'Default kept'",
+   "severity": "LOW",
+   "evidence": "tune.py:114-116 writes {**existing, **chosen}; a stubbed search where the default wins leaves learning_rate 0.2 in the file",
+   "status": "open",
+   "new": true,
+   "reproduction": "tests/test_sprint_architecture.py::test_tune_drops_parameters_that_a_new_search_rejects (strict xfail)"
+  },
+  {
+   "id": "ARC-06",
+   "title": "The provenance stamp on every document is a file-existence test on data/raw, not the origin of data/processed; datasheet uses the same test and conftest does not patch RAW_CSV",
+   "severity": "MEDIUM",
+   "evidence": "config.py:26-30; datasheet.py:51. Probe: processed data unchanged, a one-line file at RAW_CSV flips the stamp from synthetic to 'PaySim (Kaggle ealaxi/paysim1)'. Combined with ARC-04 and stale documents, `make real` (the step the AUD-20 action asks for) would stamp the synthetic ablation, experiments and release artifacts it never re-runs as PaySim.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a11-architecture/probes.py provenance; tests/test_sprint_architecture.py::test_provenance_stamp_describes_the_processed_data (strict xfail)"
+  },
+  {
+   "id": "ARC-07",
+   "title": "Import-time path binding is systemic: 38 module-level path constants in 34 modules, 38 hand-written test redirects, 41 definition-time config defaults (AUD-39 named only monitor.REFERENCE_PATH)",
+   "severity": "LOW",
+   "evidence": "static_baseline/import_time.json and test_patch_burden.json. Fixed for the 7 owned modules (30 constants in 27 modules remain). Contained today: the full-suite write audit found 0 repository writes (see ARC-16).",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a11-architecture/archgraph.py; tests/test_sprint_architecture.py::test_outputs_follow_config_root_when_the_module_runs"
+  },
+  {
+   "id": "ARC-08",
+   "title": "scorecard.rank raised IntCastingNaNError on any unmeasurable axis (no fraud caught gives cf_distance NaN; no segment gives disparity NaN), losing the whole fraud-scorecard run after every model was measured",
+   "severity": "LOW",
+   "evidence": "probes.py scorecard_nan: raises on the old source; on this branch the NaN ranks last. The existing scorecard test tolerates NaN mi_auc_fraud, which would have crashed the run first.",
+   "status": "fixed",
+   "new": true,
+   "reproduction": "$PY -m pytest tests/test_sprint_architecture.py -k scorecard"
+  },
+  {
+   "id": "ARC-09",
+   "title": "Importing fraud_detection.dashboard ran the Streamlit app (module-level main(): model load, scoring, counterfactual search, all attacks)",
+   "severity": "LOW",
+   "evidence": "old dashboard.py:196. Probe: 1 set_page_config call on import before the fix, 0 after. AppTest and streamlit run execute the file as __main__ (verified with a probe app).",
+   "status": "fixed",
+   "new": true,
+   "reproduction": "$PY -m pytest tests/test_sprint_architecture.py::test_importing_the_dashboard_does_not_run_the_app"
+  },
+  {
+   "id": "ARC-10",
+   "title": "Serving imports the research stack: import fraud_detection.api loads matplotlib.pyplot, shap, drift, train, evaluate and lineage; the first score() adds ood, calibration and the attack library",
+   "severity": "LOW",
+   "evidence": "probes.py serving: 12 project modules after import, 15 after the first score (api -> monitor -> drift for the EXPECTED_SHIFT constant; predict -> ood -> adversarial for ATTACKS)",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a11-architecture/probes.py serving; tests/test_sprint_architecture.py::test_serving_does_not_import_the_training_or_plotting_stack (strict xfail)"
+  },
+  {
+   "id": "ARC-11",
+   "title": "ARCHITECTURE.md's 'no second definition of the model input' is false in code but harmless today",
+   "severity": "LOW",
+   "evidence": "train.load_split (no column alignment, no float cast) feeds 15 modules; 7 modules re-implement reindex alignment; api._score engineers each request twice. probes.py input_paths on 45,000 test rows: max score difference 0.0 (HGB, LR) and 3.3e-16 (RF), 0 decisions differ, 15 columns differ in dtype.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a11-architecture/probes.py input_paths"
+  },
+  {
+   "id": "ARC-12",
+   "title": "Fragile configuration: config.TRAIN_FRAC is never read; the 1.25 disparity line is a constant in fairness.py but a literal in four generated texts; the OOD 'catches' rule is computed in four modules; 7 derived expressions are copied verbatim in all three document generators",
+   "severity": "LOW",
+   "evidence": "static_baseline/dead_code.json (TRAIN_FRAC is the only unreferenced definition), magic_numbers.json, repeated_expressions.json; data.split uses VAL_FRAC + TEST_FRAC only",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a11-architecture/archgraph.py; guard tests/test_sprint_architecture.py::test_documents_quote_the_disparity_line_fairness_uses"
+  },
+  {
+   "id": "ARC-13",
+   "title": "model_card.build, the most complex function in the code base (McCabe 116, 293 lines), had no test at all",
+   "severity": "LOW",
+   "evidence": "no file in tests/ referenced model_card at the base; now covered by the golden and missing-artifact tests",
+   "status": "fixed",
+   "new": true,
+   "reproduction": "git grep -l model_card 2c9841a -- tests"
+  },
+  {
+   "id": "ARC-14",
+   "title": "make trust and make all never write ablation, experiments, release, feedback, poison or tune artifacts that the documents read; make real regenerates the documents before feedback and poison; replay reads monitor_reference.json, which no goal writes",
+   "severity": "LOW",
+   "evidence": "static artifact read/write graph (static_baseline/artifact_flow.json) checked against the Makefile goal orders. The sprint baseline README already noted the release/feedback/poison staleness for the README order; the make real, make all and replay parts are not in docs/audit_findings.json.",
+   "status": "open",
+   "new": true,
+   "reproduction": "tests/test_sprint_architecture.py::test_make_real_writes_documents_after_the_modules_they_quote (strict xfail)"
+  },
+  {
+   "id": "ARC-15",
+   "title": "Silent fallback for half-built bundles: train.main overwrites best.joblib with a bare bundle, and 16 call sites in 14 modules then use bundle.get('threshold', 0.5) without warning (the AUD-39 mechanism, production side)",
+   "severity": "LOW",
+   "evidence": "train.py:158; grep -rn 'get(\"threshold\", 0.5)' src finds 16 sites; predict.score silently skips calibration and the OOD override; visible only in /health and /version",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "grep -rn 'get(\"threshold\", 0.5)' src"
+  },
+  {
+   "id": "ARC-16",
+   "title": "Hypothesis that import-time path constants make the test suite write into the repository: refuted for this checkout",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "write_audit.py hashed all files before and after full pytest runs. Base: 231 files, 107 passed / 6 xfailed, 0 created, modified or deleted by the suite. This branch: 125 passed / 12 xfailed, 0. Reads of real-repository files are not audited.",
+   "status": "refuted",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a11-architecture/write_audit.py --out experiments/results/a11-architecture/test_writes.json -- $PY -m pytest -q -p no:cacheprovider"
+  },
+  {
+   "id": "ARC-17",
+   "title": "Hypothesis that duplicated metric logic has diverged: refuted",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "threshold tuning has one implementation (evaluate.tune_threshold, 9 callers); calibration.expected_calibration_error and benchmark.metrics.ece differ by at most 0.0 on 2,000 random cases including bin-edge scores; only 3 small syntactic clone groups",
+   "status": "refuted",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a11-architecture/probes.py ece_equivalence"
+  }
+ ],
+ "files_modified": [
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/config.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/report.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/model_card.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/threat_model.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/datasheet.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/site.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/scorecard.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/stability.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/src/fraud_detection/dashboard.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/tests/test_sprint_architecture.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/docs/architecture_review.md",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/scripts/sprint/a11-architecture/archgraph.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/scripts/sprint/a11-architecture/missing_artifacts.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/scripts/sprint/a11-architecture/probes.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/scripts/sprint/a11-architecture/readme_order.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/scripts/sprint/a11-architecture/write_audit.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/scripts/sprint/a11-architecture/make_golden.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/scripts/sprint/a11-architecture/record_results.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/registry/a11-architecture/"
+ ],
+ "tests_run": "The full suite ran on the sprint base and again on this branch, each under scripts/sprint/a11-architecture/write_audit.py with `$PY -m pytest -q -p no:cacheprovider`. I also ran `$PY -m pytest -q tests/test_sprint_architecture.py` on its own. Separately, I ran tests/test_sprint_architecture.py against a copy of the pre-change source (deselecting the strict-xfail tests): 10 failed and 7 passed. The 7 that passed are the 4 golden tests and 3 guards.",
+ "tests_status": "This branch: 125 passed, 12 xfailed (26 min 20 s under load); the new file alone gives 18 passed, 6 xfailed. Sprint base: 107 passed, 6 xfailed (59 min 38 s under load). Neither run created, modified or deleted any repository file.",
+ "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/docs/architecture_review.md",
+ "bugs_fixed": [
+  "ARC-01: documents silently dropped missing artifacts. report.Artifacts and PRODUCERS (derived from lineage.MODEL_ARTIFACTS) now name each one with the make target that writes it, and the text is byte-identical when nothing is missing.",
+  "ARC-02: threat model hints pointed to `make trust` for artifacts it never writes; each section now names its own producing target.",
+  "ARC-08: scorecard.rank raised IntCastingNaNError on NaN axes; NaN now ranks last, and an axis no model could be measured on is dropped.",
+  "ARC-09: importing dashboard ran the Streamlit app; main() now runs only as __main__.",
+  "Output paths in report, model_card, threat_model, datasheet, site, scorecard and stability are now resolved at call time through config.under_root and config.shown. The old model_card.main() raised ValueError when CARD_PATH was patched outside ROOT.",
+  "Removed the unused thresholds.json load in model_card.build."
+ ],
+ "claims_invalidated": [
+  "'Missing artifacts are named, not hidden' (report.py), 'Sections whose artifact is missing say so instead of being silently dropped' (model_card.py), 'Where an artifact is missing the section says so' (threat_model.py), and ARCHITECTURE.md's 'a section it cannot find says not run'. Before the fix, 15 of 24, 21 of 25 and 7 of 11 artifacts vanished silently.",
+  "ARCHITECTURE.md: 'There is no second definition of the model's input anywhere in the codebase'. train.load_split plus 7 hand-written reindex alignments exist; their scores agree today.",
+  "ARCHITECTURE.md describes trust modules as independent. That holds for artifacts but not for code: there are 15 imports between measurement modules and one lazy cycle between confidence and release.",
+  "ARCHITECTURE.md rule 3, that the stamp ensures 'synthetic numbers cannot be mistaken for PaySim numbers'. The stamp is a file-existence test on data/raw.",
+  "README: 'make tune ... fraud-train applies the winner'. Neither the README order nor `make real` applies the winner. Run as documented, the pipeline gives PR-AUC 0.8547 instead of 0.8887 (synthetic, seed 42).",
+  "make real's echo 'REPORT.md, MODEL_CARD.md and THREAT_MODEL.md are regenerated': the documents are written before feedback and poison run.",
+  "Model card text: 'Re-run make trust (every trust module ...)'. make trust omits ablation, experiments, release, feedback and poison.",
+  "AUD-39's 'Still open: monitor.REFERENCE_PATH binding' understates the issue: there are 38 such constants in 34 modules."
+ ],
+ "claims_survived": [
+  "The documents compute nothing about the model: they read JSON only.",
+  "Threshold tuning has a single implementation (evaluate.tune_threshold, 9 callers).",
+  "There is no import cycle at module level, and config is a pure sink (fan-in 49, fan-out 0).",
+  "The two ECE implementations agree exactly (0.0 over 2,000 cases).",
+  "Error handling is deliberate: no bare except, and the 3 broad excepts each have a visible fallback.",
+  "Dead code is negligible: one unused constant, one test-only helper and one unused load.",
+  "The test suite writes nothing into the repository, measured both before and after this branch's changes.",
+  "train.load_split and features.matrix give the same scores for all three saved models (max difference 3.3e-16)."
+ ],
+ "experiments": [
+  {
+   "name": "static_architecture_metrics",
+   "command": "$PY scripts/sprint/a11-architecture/archgraph.py --src <sprint-base src> --out experiments/results/a11-architecture/static_baseline (and --out .../static_after on this branch)",
+   "result": "58 modules, 9,949 lines, 426 functions. 143 module-level / 168 total internal import edges, no module-level cycle, 1 lazy cycle (confidence<->release), 4 upward layer edges, 15 measure-to-measure imports. Top complexity: model_card.build 116, report.executive_summary 80. 38 import-time path constants in 34 modules (30 in 27 after this branch); 41 definition-time config defaults; 1 unreferenced definition; 0 bare and 3 broad excepts; 25 identical expressions in 3 or more modules.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/static_baseline/summary.json",
+   "uncertainty": "Static analysis: the artifact graph cannot see paths built at run time, so hazards were confirmed by reading the code. Complexity counts follow McCabe as defined in the doc."
+  },
+  {
+   "name": "missing_artifact_visibility",
+   "command": "PYTHONPATH=<base src> python scripts/sprint/a11-architecture/missing_artifacts.py --out .../missing_artifacts_before.json; $PY scripts/sprint/a11-architecture/missing_artifacts.py --out .../missing_artifacts_after.json",
+   "result": "Silent drops before -> after: model card 15/24 -> 0, README summary 21/25 -> 0, threat model 7/11 -> 0. Clean make all, absent artifacts named: 1/5 -> 5/5, 1/6 -> 6/6, 0/3 -> 3/3. Wrong 'make trust' hints: 2 -> 0.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/missing_artifacts_after.json",
+   "uncertainty": "Exhaustive and deterministic over the frozen synthetic fixture."
+  },
+  {
+   "name": "readme_order_untuned_model",
+   "command": "$PY scripts/sprint/a11-architecture/readme_order.py --out experiments/results/a11-architecture/readme_order.json",
+   "result": "README order gives test PR-AUC 0.8547, ROC 0.9985, precision 0.7385, recall 0.8276, threshold 0.2471, TP/FP/FN 48/17/10, cost 117. Tune-first (the documented headline) gives 0.8887, 0.9846, 0.5761, 0.9138, 0.6053, 53/39/5, cost 89.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/readme_order.json",
+   "uncertainty": "One seed (42) and 58 test frauds, HGB only (RF and LR cannot win: lower validation PR-AUC and untouched by tuning). The gap is inside one model's PR-AUC interval [0.81, 0.95], but the orchestrator's 20-seed paired tuning gain (+0.033 [0.025, 0.041]) makes it systematic. Synthetic data."
+  },
+  {
+   "name": "test_suite_repository_writes",
+   "command": "$PY scripts/sprint/a11-architecture/write_audit.py --out experiments/results/a11-architecture/test_writes.json -- $PY -m pytest -q -p no:cacheprovider (repeated into test_writes_after.json on this branch)",
+   "result": "0 files created, modified or deleted by the suite in both runs (base: 107 passed/6 xfailed; branch: 125 passed/12 xfailed).",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/test_writes_after.json",
+   "uncertainty": "Audits writes only, not reads. Files this review edited from other commands during the runs appear in the raw lists and are excluded by path prefix."
+  },
+  {
+   "name": "input_definition_equivalence",
+   "command": "$PY scripts/sprint/a11-architecture/probes.py input_paths",
+   "result": "45,000 test rows: same columns, 15 dtype differences, max score difference 0.0 for HGB and LR and 3.3e-16 for RF, 0 decisions differ at threshold 0.6053.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/input_paths.json",
+   "uncertainty": "Test split only. The equivalence is latent and would break if features.matrix gains a step."
+  },
+  {
+   "name": "serving_import_footprint",
+   "command": "$PY scripts/sprint/a11-architecture/probes.py serving",
+   "result": "import api loads 12 project modules plus matplotlib.pyplot and shap; the first score() adds calibration, ood and adversarial (15).",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/serving.json",
+   "uncertainty": "Module lists are deterministic. The timings (10.6 s import) were taken at load average ~35 and are not performance numbers."
+  },
+  {
+   "name": "provenance_stamp",
+   "command": "$PY scripts/sprint/a11-architecture/probes.py provenance",
+   "result": "A one-line file at RAW_CSV flips data_source() from the synthetic stamp to 'PaySim (Kaggle ealaxi/paysim1)' with data/processed unchanged.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/provenance.json",
+   "uncertainty": "Deterministic."
+  },
+  {
+   "name": "scorecard_nan",
+   "command": "PYTHONPATH=<base src> python scripts/sprint/a11-architecture/probes.py scorecard_nan; $PY ... scorecard_nan",
+   "result": "Before: IntCastingNaNError. After: NaN ranked last.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/scorecard_nan_after.json",
+   "uncertainty": "Deterministic. Reachable only when a model catches no test fraud or no segment can be audited."
+  },
+  {
+   "name": "ece_equivalence",
+   "command": "$PY scripts/sprint/a11-architecture/probes.py ece_equivalence",
+   "result": "max abs difference 0.0 over 2,000 random cases",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-7/experiments/results/a11-architecture/ece_equivalence.json",
+   "uncertainty": "Covers equal-width bins only (the benchmark's adaptive variant is a different metric by design)."
+  }
+ ],
+ "lint_status": "ruff check src tests: All checks passed (scripts/sprint/a11-architecture also clean)",
+ "next_tasks": [
+  "Makefile and README: put tune before train in `make real` and the quick start (or have fraud-tune retrain the winner); make fraud-tune write exactly what this search chose. This flips test_make_real_tunes_before_it_trains and test_tune_drops_parameters_that_a_new_search_rejects.",
+  "Makefile: add ablation, experiments, release, feedback and poison to `make trust` before lineage and the documents, and end with `lineage --strict`. This flips test_make_real_writes_documents_after_the_modules_they_quote.",
+  "monitor.py, replay.py, api.py, lineage.py, release.py: store the model fingerprint in monitor_reference.json, rebuild or refuse a mismatched reference, track it in lineage and invalidate it on promotion.",
+  "data.py and config.py: write data/processed/manifest.json and derive data_source() and the datasheet from it; patch RAW_CSV in tests/conftest.py.",
+  "Migrate the remaining 30 import-time path constants to config.under_root, delete the 38 hand-written test redirects, and add a random-order CI job wrapped in write_audit.py.",
+  "Move EXPECTED_SHIFT, MONEY and the attack names to a dependency-free module and split ood.py into the detector and its evaluation, so the API stops importing matplotlib and the training code.",
+  "Add one raw-split loader and route load_split users through features.matrix; move release.TOLERANCE to config to break the confidence<->release cycle.",
+  "Compute the documents' derived facts once and have fairness.json record its flag line; remove config.TRAIN_FRAC; let only evaluate write best.joblib and replace the 16 threshold-0.5 fallbacks with an accessor that raises."
+ ],
+ "remaining_uncertainties": [
+  "The artifact read/write graph is static. It resolves literals, path constants, argparse defaults and other modules' constants per function scope, but not paths built from data at run time.",
+  "E5 is a single seed on 58 test frauds. That the gap is systematic rests on the orchestrator's 20-seed paired analysis, not on this review.",
+  "The write audit covers writes, not reads. Tests still read real-repository files (monitor.REFERENCE_PATH, lineage.DOCS mtimes, config.RAW_CSV), so results can differ on a checkout that has them.",
+  "The golden fixture freezes the text for one synthetic artifact set. It guards the wording, not whether the numbers are true. An intended wording change needs `make_golden.py --text-only` and a review of the diff.",
+  "All timings were taken at load average 25-200 on a shared, memory-bound machine and are not performance measurements.",
+  "Severity ratings (MEDIUM for ARC-01/03/04/06) are judgements about the project's claims and the real-data run. None of these defects has been observed on real PaySim, which is not available."
+ ]
+}

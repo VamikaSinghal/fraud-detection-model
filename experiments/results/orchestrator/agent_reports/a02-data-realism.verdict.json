@@ -1,0 +1,166 @@
+{
+ "agent": "A02 (Data scientist: data realism)",
+ "branch_head": "03cb46eef28911ace1b0e280a12ec0c135062043",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 03cb46e: 120 passed, 10 xfailed, 3 warnings in 146 s (matches the specialist's count). ruff check src tests: All checks passed; ruff --line-length 120 on scripts/sprint/a02-data-realism: All checks passed. tests/test_sprint_data_realism.py: 16 pass + 4 strict xfails; with --runxfail the 4 pinned tests fail with AssertionError as intended (zero-amount rows, drain crediting, drift.psi == 0.0 on a binary feature, monitor reference missing type_TRANSFER). With the original synth.py (af9bdc1) shadowed in, the whole test module errors at collection (AttributeError: no attribute 'Realism'), so every test in it fails without the src change. Worktree left clean (git status empty).",
+ "ownership_violations": [],
+ "findings": [
+  {
+   "id": "default-output-byte-identical",
+   "verdict": "confirmed",
+   "evidence": "Executed the original source (git show af9bdc1:src/fraud_detection/synth.py) as a separate module and compared sha256 of generate(...).to_csv against the branch for 5 configs, two of them my own: (6000,0.02,1), (2000,0.02,3), (5000,0.05,7), (300000,0.0013,42), (300000,0.0013,43) - all equal. data/raw/synthetic.csv file sha256 = ccd154d7...636d = the pinned hash. Code reading agrees: resolve() and keep= consume no random numbers; _apply_realism runs only when cfg is non-default, on a separate SeedSequence([seed, 0xA02]) stream."
+  },
+  {
+   "id": "DR-01",
+   "verdict": "confirmed",
+   "evidence": "Independent count on data/raw/synthetic.csv: oldbalanceDest>0 & newbalanceDest==oldbalanceDest fires on 227 of 390 frauds and 0 of 299,610 legit; on the shipped test split 35 alerts, 35 frauds. Also holds out of sample: on 3 fresh default draws (seeds 1001-1003, 900k rows, 1,170 frauds) 671 alerts, 671 frauds, precision 1.000. Zero legit hits is structural (legit customer destinations are credited or overwritten by an unrelated draw; merchants start at 0)."
+  },
+  {
+   "id": "DR-02",
+   "verdict": "partially_confirmed",
+   "evidence": "Numbers reproduce exactly with my own H1 implementation and models/best.joblib: H1 47/58 in 94 alerts vs HGB 53/58 in 92, discordant 8 vs 2, exact McNemar p=0.109; S2+type booster 0.8284 on the shipped test. But 'cannot be told apart' / 'convincing that the gap is within noise' is a low-power statement, not equivalence: on 3 fresh default draws (1,170 frauds) the shipped booster has recall 0.930 vs H1 0.794 (discordant 198 vs 39, McNemar p~8e-27) at precision 0.525 vs 0.508. The substantive leg survives and is sharper on fresh data: the nine-identity+type booster reaches PR-AUC 0.859 vs 0.886 for the shipped 28-feature model (97%), paired stratified bootstrap -0.027 [-0.047, -0.007] - close, but the full model is detectably better. 'Beats it at seed 43 (+0.147)' is the full model's training-seed lottery (see DR-12)."
+  },
+  {
+   "id": "DR-03",
+   "verdict": "confirmed",
+   "evidence": "Independent pipeline without the specialist's common.py (synth.generate -> add_account_history -> data.split -> engineer/to_matrix -> train.build_models HGB + tuned params): default seed 42 = 0.8887, consistent seed 42 = 0.42778 (identical to the committed 0.4277825921), paired consistent-minus-default -0.457 [-0.584, -0.349] (theirs -0.461 [-0.583, -0.332]). Robust to the training seed alone: model random_state 0 and 1 on the same data give 0.872->0.389 (paired -0.479 [-0.607, -0.364]) and 0.878->0.454 (-0.420 [-0.544, -0.312]). Seeds 43/44 and the harder variant were traced to committed JSON only, not re-run. Caveat that remains: hyperparameters tuned on default (disclosed)."
+  },
+  {
+   "id": "DR-16",
+   "verdict": "confirmed",
+   "evidence": "Seed 42, independent pipeline on consistent: drop balance_errors 0.428->0.411 (delta -0.016, paired [-0.091, +0.051]); drop history 0.428->0.219 (delta -0.208, paired [-0.323, -0.089]). Matches the doc to three digits. Seeds 43/44 and harder not re-run (numbers trace to sweep/*_ablation.json)."
+  },
+  {
+   "id": "DR-11",
+   "verdict": "partially_confirmed",
+   "evidence": "Seed 42 reproduced independently: decision-time minus full is -0.421 [-0.543, -0.306] on default (0.468) and -0.010 [-0.097, +0.063] on consistent (0.418). The title 'carry only bookkeeping artifacts' is stronger than an interval of +/-0.08 on 58 frauds supports; 'no detectable signal beyond bookkeeping' is what was shown. Seeds 43/44 not re-run."
+  },
+  {
+   "id": "DR-04",
+   "verdict": "partially_confirmed",
+   "evidence": "Re-ran e6_sweep --variant consistent --seed 42 --part trust at HEAD (output to a scratch tag): bit-identical to the committed consistent_42_trust.json apart from runtime. Frauds caught of 58: clean 22, partial_drain 23, consistent_dest 22, small_amounts 3, split 10, combined 30; OOD lift 0.0458/0.00087 = 52x. Seeds 43/44 and harder traced to JSON only. Overstated parts: combined's '+1, +1' at seeds 43/44 is one fraud; the partial_drain 'artifact' verdict is underpowered (on default it costs 3-8 of ~50 caught frauds, so on 17-26 caught frauds the expected loss is 1-4). The attacks measured are the branch-base adversarial.py, which has since been rewritten on worktree-sprint; not re-checked post-merge."
+  },
+  {
+   "id": "DR-06",
+   "verdict": "partially_confirmed",
+   "evidence": "Seed 42 consistent values reproduce bit-identically (temporal 0.218 [0.152, 0.308] vs random 0.428, gap -0.209). Seed 43/44 not re-run. The 'unstable' conclusion is consistent with my seed decomposition (training seed alone moves PR-AUC by 0.10 on one dataset), which also means the per-seed 'non-overlapping intervals' are not evidence of a generator property: the row-bootstrap intervals omit training-seed variance."
+  },
+  {
+   "id": "DR-07",
+   "verdict": "confirmed",
+   "evidence": "Exact counts reproduced on the shipped file: 3,129 zero-amount legit rows (0 fraud); 7,223 funded legit drains, 0.0% credit the recorded amount vs 73.2% of other legit TRANSFER/CASH_OUT. PR-AUC effect of Realism(consistent_drains=True) at seed 42 reproduced (0.799, paired -0.089 [-0.141, -0.037]) and is robust to the training seed: -0.073, -0.113, -0.072 at model seeds 0, 1, 2 (all intervals below 0). One generator/split seed only. Wording error: the knob fixes both defects together, so the doc's 'fixing the second defect alone' was not measured."
+  },
+  {
+   "id": "DR-08",
+   "verdict": "confirmed",
+   "evidence": "drift.psi returns 0.0 for Bernoulli(0.1) vs Bernoulli(0.9) (two-bin PSI 3.46 on my draw) and for an 8%->50% share (0.97). On the shipped validation matrix: 28 columns, 6 exempt (EXPECTED_SHIFT), 22 monitorable, 9 collapse to fewer than three quantile edges (the five type dummies, destIsMerchant, destIsNew, origEmptiedOut, orig_prior_txns_24h); monitor.build_reference keeps 13 features. Code read at drift.py psi() and monitor.build_reference confirms the early return / continue."
+  },
+  {
+   "id": "DR-10",
+   "verdict": "confirmed",
+   "evidence": "178 distinct fraud destinations; 0 legit rows go to any of them (independent count). The '100% of frauds vs 0% of legit with history' statement follows from that purity; not separately recomputed. The mule_legit_share knob result (+0.135 on harder) was not re-run."
+  },
+  {
+   "id": "DR-12",
+   "verdict": "refuted",
+   "evidence": "The numbers reproduce (all-seeds-43 gives 0.7523), but the attribution 'generator seed alone' and 'the shipped draw is the best of three generator draws' is wrong: the harness seed drives generator, split and model together. Changing only the generator seed to 43 (split and model at 42) gives 0.894, higher than the shipped 0.889. On the seed-43 data and split, changing only the model random_state gives 0.752 (43), 0.852 (42), 0.838 (0); generator 43 + split 42 + model 43 gives 0.900; generator 42 + split 43 + model 42 gives 0.818; generator 42 + split 42 + model 43 gives 0.873. The 0.14 spread is mostly one bad training-seed draw (early stopping), a noise source the prior audits already documented."
+  },
+  {
+   "id": "DR-13",
+   "verdict": "not_checked",
+   "evidence": "E7 not re-run (resources). Committed e7_temporal_row_order.json traces to the doc (0.9381 / 0.9276 / permutations 0.892-0.940) and the mechanism (positional early-stopping hold-out with a fixed random_state) is plausible from the code. The generalisation in section 5.13 is flagged under overstatements."
+  },
+  {
+   "id": "DR-05",
+   "verdict": "not_checked",
+   "evidence": "e1 rules-under-attack table not re-run. Only the booster side on consistent seed 42 was reproduced (small_amounts 22 -> 3 frauds caught)."
+  },
+  {
+   "id": "DR-09",
+   "verdict": "not_checked",
+   "evidence": "E2 adversarial validation and E4 time tests not re-run. psi 0.0 for destIsNew is consistent with DR-08."
+  },
+  {
+   "id": "DR-14",
+   "verdict": "not_checked",
+   "evidence": "ULB reference (E5, E8) not re-run."
+  },
+  {
+   "id": "DR-15",
+   "verdict": "not_checked",
+   "evidence": "By the specialist's own statement it rests on recalled, unverified PaySim figures; nothing to reproduce."
+  },
+  {
+   "id": "tests-and-lint-claim",
+   "verdict": "confirmed",
+   "evidence": "120 passed, 10 xfailed; ruff clean on src, tests and the specialist's scripts."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/synth.py",
+   "verdict": "correct",
+   "note": "Additive, keyword-only `realism=` option plus --seed/--realism CLI flags; within the ownership rule. It is not a bug fix: it is a methodology-enabling option, and the two real generator defects are deliberately left in the default and pinned by xfails. Default path verified byte-identical against the original source on 5 configs. Variant logic reads correctly (fixed-order draws on a separate stream give paired variants; legit_drain_rate arithmetic gives the stated total share; validation in resolve()). Minor issues: (1) `python -m fraud_detection.synth --realism consistent` still writes to the default data/raw/synthetic.csv unless --out is given, silently replacing the canonical dataset with a variant; (2) the `keep=` out-parameter on _pooled_ids is an awkward way to return the mule pool; (3) 176 added lines is not minimal, though self-contained."
+  },
+  {
+   "file": "tests/test_sprint_data_realism.py",
+   "verdict": "correct",
+   "note": "With the original synth.py the module fails at collection (parametrize builds synth.Realism at import), so all tests fail without the src change; by design the three byte-identity tests would pass on the original, which I confirmed by executing the original source separately. The 4 strict xfails fail with AssertionError under --runxfail for the stated reasons; two of them target drift.py/monitor.py, which follows the brief's protocol for files the specialist does not own."
+  },
+  {
+   "file": "scripts/sprint/a02-data-realism/common.py",
+   "verdict": "questionable",
+   "note": "Faithful to the documented pipeline (my independent rebuild matches to 10 digits on default and consistent seed 42). But one seed drives the generator, data.split and the model random_state at once (splits(variant, seed), hgb(seed)), which is what let the doc attribute a joint-seed spread to 'the generator seed alone'."
+  },
+  {
+   "file": "scripts/sprint/a02-data-realism/e6_sweep.py",
+   "verdict": "correct",
+   "note": "Re-run of the consistent/42/trust part is bit-identical to the committed JSON. Paired intervals are row bootstraps only and omit training-seed variance (0.10 swing observed at seed 43)."
+  },
+  {
+   "file": "scripts/sprint/a02-data-realism/e1_signatures.py",
+   "verdict": "correct",
+   "note": "H1 and R_dest definitions match the doc; my separate implementation gives the same counts. Docstring says H1 was written 'before looking at any data' while the doc says class-level shares had been seen first; the doc's version is the candid one."
+  },
+  {
+   "file": "docs/data_realism_audit.md",
+   "verdict": "questionable",
+   "note": "Core results reproduce; several statements are stronger than the evidence (listed under overstatements)."
+  },
+  {
+   "file": "experiments/registry/a02-data-realism/*.json",
+   "verdict": "questionable",
+   "note": "All 12 records were written in one batch at 10:22 by record_results.py from summary.json and carry commit 4f85d4b, the commit that contains the results, not a commit made before the runs as the brief asks. The two parts I re-ran at HEAD reproduce exactly, so no discrepancy was found."
+  }
+ ],
+ "overstatements": [
+  "DR-02 title and strength ('The shipped booster cannot be told apart from bookkeeping rules'; 'convincing that the gap is within noise'): true only as a statement about 58 test frauds. On 1,170 fresh frauds the booster beats H1 by 13.6 recall points (p~1e-26) and the identity model by 0.027 PR-AUC [0.007, 0.047].",
+  "Summary item 8, DR-12, section 5.4 and section 8 ('The generator seed alone moves the default headline from 0.752 to 0.889'; 'the shipped draw is the best of three generator draws'): the seed also changes the split and the model. Generator seed 43 alone gives 0.894; the 0.752 becomes 0.852 when only the model random_state changes.",
+  "Section 5.3 / summary item 1 ('beat it at seed 43 by +0.147 [+0.046, +0.273]'): the full model at seed 43 is a poor training-seed draw; the interval is a row bootstrap that ignores training-seed variance.",
+  "Summary item 4 and section 5.11 ('Fixing the second defect alone lowers test PR-AUC by 0.09'): the knob consistent_drains fixes both defects together; one generator/split seed.",
+  "Section 7 and scorecard row 6 ('copies and strengthens the bookkeeping artifacts PaySim's documentation warns about'; 'PaySim-like, stronger'): no real PaySim was available; section 6 of the same doc says 'copies it, weaker', and the merged dataset research reports a precision-1.0, recall-0.978 rule on real PaySim.",
+  "Section 5.6 ('at no point does it describe a behaviour that would transfer to real fraud') and section 7 ('none is a behavioural property one would expect to transfer to real fraud'): claims about real fraud from synthetic data only; mule reuse in particular is listed as 'unknown' in the doc's own scorecard.",
+  "Section 5.13 ('That spread applies to every single-run booster comparison in the project: a difference under about 0.05 ... is within what row order alone produces'): generalised from 5 permutations of one 53-fraud temporal test set, four of which fall in 0.925-0.940.",
+  "DR-04 and section 8: partial_drain called an 'artifact' and the three attacks 'statistically convincing in direction (exact counts)'; partial_drain is underpowered at 17-26 caught frauds, and combined's +1/+1 at seeds 43/44 is a single fraud.",
+  "DR-11 title ('carry only bookkeeping artifacts'): the evidence is intervals of about +/-0.08 that contain 0.",
+  "Section 5.4 ('The model ranking is itself an artifact'; logistic regression 'does not drop at all'): seed 42 only, unpaired intervals.",
+  "Section 3 ('Decision rules fixed before any variant result was seen (written at 22:30 ...)'): no committed artifact carries the rules or the expectations; the first commit (22:33:44) contains the presets and harness only, so the pre-registration cannot be traced. The presets themselves did not change after that commit.",
+  "'Statistically convincing' rule (paired interval excludes 0 on every seed) is applied to single-seed one-knob results such as zero_balance_frauds -0.044 [-0.088, -0.009], comparable in size to training-seed noise.",
+  "Numbers that cannot be traced to a command or file: the recalled PaySim figures in section 6 (type mix, 4,097/532,909 and 4,116/2,237,500, about 2.7M unique destinations, hour-of-day profile). They are labelled as recalled and unverified."
+ ],
+ "required_fixes": [
+  "docs/data_realism_audit.md DR-02 (summary item 1, findings row, section 5.1, section 8): replace 'cannot be told apart' and 'convincing that the gap is within noise' with a power statement, and add the fresh-data result: booster recall 0.930 vs H1 0.794 on 1,170 fresh frauds (discordant 198 vs 39), identity+type model PR-AUC 0.859 vs 0.886 (paired -0.027 [-0.047, -0.007]). Keep the substantive claim that 14 yes/no inputs recover about 97% of the PR-AUC.",
+  "DR-12, summary item 8, section 5.4, section 8 and the report's claims_invalidated: remove 'generator seed alone' and 'best of three generator draws'. State that seeds 42/43/44 change generator, split and model together, that generator seed 43 with split/model 42 gives 0.894, and that 0.752 vs 0.852 at seed 43 is the model random_state alone. Add the same caveat to the seed-43 '+0.147' identity-model result.",
+  "State next to the 'statistically convincing' rule that per-seed paired intervals are row bootstraps and omit training-seed variance (0.10 observed), and downgrade single-seed one-knob effects of that size (zero_balance_frauds, mule_legit on harder, time at seed 44) to directionally suggestive.",
+  "Summary item 4, DR-07, section 5.11: say consistent_drains fixes both drain defects together and that the -0.09 is one generator/split seed (it is robust across four training seeds: -0.07 to -0.11).",
+  "Section 7, scorecard row 6, section 5.6: drop 'strengthens', 'PaySim-like, stronger' and the two 'would not transfer to real fraud' sentences, or mark them unsupported; reconcile with section 6 ('copies it, weaker') and with docs/dataset_research.md.",
+  "Section 5.13: limit the row-order conclusion to what was measured (one temporal split, 53 test frauds, 5 permutations, range 0.892-0.940 with four of five in 0.925-0.940).",
+  "DR-04: mark the partial_drain verdict as underpowered, describe combined at seeds 43/44 as unchanged within one fraud, and note the numbers describe the branch-base adversarial.py; re-run the trust part on worktree-sprint, where the legacy attacks were rewritten.",
+  "DR-11 title: 'no detectable signal beyond bookkeeping' instead of 'carry only'.",
+  "Section 3: either commit the pre-registration note or say the timing is not independently verifiable.",
+  "Low priority, src (route to the generator's owner): make `python -m fraud_detection.synth --realism <non-default>` refuse to write to the default data/raw/synthetic.csv unless --out is given, so a variant cannot silently replace the canonical dataset."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "Verified sprint/a02-data-realism at 03cb46e. The core of the report holds up, but two of its headline framings do not, so the recommendation is merge with documentation fixes.\n\nBecause the branch is already merged, `git diff worktree-sprint...HEAD` is empty; I diffed against af9bdc1, the parent of the first specialist commit. That shows 98 paths, all owned: `src/fraud_detection/synth.py` modified, the rest new files under the specialist's own names. No ownership violations.\n\n**What survived my attempts to refute it**\n- **Default output is byte-identical.** I executed the original generator source separately and compared hashes on five configurations, two of my own choosing; all match, including the shipped CSV.\n- **DR-01 (zero-false-positive identity).** 227 of 390 frauds and 0 of 299,610 legit rows, exactly. On three fresh draws it also fired 671 times, all frauds.\n- **DR-03 (about half the headline is bookkeeping).** A pipeline I rebuilt without the specialist's harness gives 0.8887 on default and 0.4278 on `consistent` at seed 42, paired drop -0.457 [-0.584, -0.349]. The drop is the same size at two other training seeds (-0.48, -0.42).\n- **DR-16 and DR-11 at seed 42.** Dropping balance errors on `consistent` costs -0.016; dropping history costs -0.208; the decision-time model is -0.010 on `consistent` and -0.42 on default.\n- **DR-04 and DR-06 at seed 42.** Re-running the trust part from HEAD gives output bit-identical to the committed JSON.\n- **DR-07 and DR-08.** Counts are exact (3,129 zero-amount rows; 7,223 drains, 0% credited). The drain-fix effect holds across four training seeds (-0.07 to -0.11). `drift.psi` returns 0.0 on binary features and 9 of 22 monitorable inputs are skipped.\n\n**What did not survive**\n- **DR-12 is refuted as worded.** The \"generator seed alone\" spread of 0.14 is not a generator effect: the harness seed also drives the split and the model. Generator seed 43 with the split and model held at 42 gives 0.894, above the shipped 0.889. On the seed-43 data, changing only the model's random state moves 0.752 to 0.852.\n- **DR-02's \"cannot be told apart\" is a power artifact.** The test-set numbers reproduce exactly (47/94 vs 53/92, p = 0.109). On 1,170 fresh frauds the shipped booster has recall 0.930 against 0.794 for the hand rule (198 vs 39 discordant frauds). The nine-identity model is close but detectably worse: PR-AUC 0.859 vs 0.886, paired -0.027 [-0.047, -0.007].\n- **Smaller overstatements** are listed in the structured fields: unsupported claims about real PaySim and real fraud, the row-order generalisation, the underpowered `partial_drain` verdict, \"second defect alone\", and a pre-registration with no committed artifact.\n\n**Not checked:** seeds 43/44 and the `harder` variant were traced to committed JSON but not re-run; DR-05, DR-09, DR-13, DR-14 and DR-15 were not reproduced. All results are on synthetic data.\n\nMy scripts and outputs are in `/private/tmp/claude-501/-Users-vamikasinghal-new-project/af3df2be-3d52-4fd9-890d-2dd75b9f963a/scratchpad/a02/` (`cheap.json`, `train.json`, `s2_fresh.json`, `seed43.json`, `drains.json`). The worktree was left clean; nothing was committed."
+}

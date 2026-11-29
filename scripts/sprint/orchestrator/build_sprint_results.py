@@ -65,7 +65,7 @@ def load(path: Path):
 def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
     report = load(REPORTS / f"{slug}.report.json")
     verdict = load(REPORTS / f"{slug}.verdict.json")
-    candidates = (f"sprint/{slug}-resume", f"sprint/{slug}")
+    candidates = (f"sprint/{slug}-r2", f"sprint/{slug}-resume", f"sprint/{slug}")
     branch = next((b for b in candidates if git("rev-parse", "--verify", "--quiet", b)), None)
     by_id = {f["id"]: f for f in (verdict or {}).get("findings", [])}
     findings = []
