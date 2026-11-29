@@ -27,7 +27,9 @@ mutants, 22 test files) are kept in `mutation_before_9e70ce6.json` for compariso
    identity calibrator (M23: AUD-40's example, still alive after the sprint added 164 test functions), a training
    seed that is ignored (M21, M22), PSI binned on the wrong sample (M09) and the ensemble scored at the single
    model's threshold (M08, the AUD-30 bug put back). A twelfth (M14, an unstratified split) is killed only by
-   accident. The new tests kill all 11 survivors, which is by construction; ⟦P:SUMMARY_RANDOM⟧
+   accident. The new tests kill all 11 survivors, which is by construction; on eight held-out mechanical
+   mutants the whole suite kills five (the existing tests four, the new tests three, one of them alone), and the
+   three that survive everything are an unspecified constant and an untested edge case (section 5.3).
 2. **The cost-threshold tuner is wrong on weak models, and a committed result shows it (TST-03, new).**
    `evaluate.tune_threshold` costs every threshold that flags legitimate rows but no fraud as if it flagged nothing.
    Three cells of the committed benchmark (`ulb_creditcard`, real data, common features, temporal split, seeds 0-2)
@@ -45,7 +47,7 @@ mutants, 22 test files) are kept in `mutation_before_9e70ce6.json` for compariso
 5. **The suite is hermetic and independent of file order; one pin is not independent of test order.** The suite
    writes nothing into the repository; every file passes alone with the same outcomes; shuffling files and the
    tests inside them changes nothing. Shuffling all tests turns the AUD-09 pin from an expected failure into a skip
-   (2 of 2 seeds), and several tests silently skip their main assertion when an earlier test has not prepared the
+   (2 of 2 seeds), and two tests silently skip their main assertion when an earlier test has not prepared the
    shared bundle (section 7).
 6. **The replay test's "detected on day 0" is not detection (TST-07).** In the tests' workspace the label-free
    monitor alerts on all 15 days before the replayed shift (25-37 rows a day; a feature PSI above the alert level on
@@ -115,9 +117,9 @@ Severity is for the test suite and what it lets through, on synthetic data unles
 | TST-07 | LOW | `test_replay_detects_population_shift` asserts that the monitor alerts on the day the shift starts, but in the tests' workspace it alerts on all 15 days before the shift too, with the workspace's own reference and with the main checkout's real reference alike | `replay_reference.json`: pre-shift alert days 15 of 15 with both references; 25-37 rows a day; a feature PSI over 0.25 on 15 of 15 days (0.57-2.74 with the own reference) | `$PY scripts/sprint/a12-testing/replay_reference.py`; pins `test_replay_monitor_is_not_already_alerting_before_the_shift`, `test_monitor_reference_follows_the_configured_models_dir` | open; new evidence for AUD-32, AUD-12 and AUD-39's open part; pinned |
 | TST-05 | LOW | One pin and several assertions depend on test order: shuffled, the AUD-09 pin skips instead of xfailing; two `test_trust` tests run their main assertion only if an earlier test attached a calibrator | `isolation.json`: `all_1`, `all_2`; `test_audit_regressions.py:171`, `test_trust.py:342`, `:369` | `$PY scripts/sprint/a12-testing/run_all.py isolation` | open; the random-order CI job AUD-39 asked for does not exist |
 | TST-14 | LOW | `thresholds.evaluate` raises `AttributeError` when a policy has no false positive on the scored rows (`thresholds.py:71`) | reproduced with every score 0; reached by the suite's own workspace under mutant M14 | pin `test_threshold_policy_report_survives_a_policy_with_no_false_positives` | open; new; pinned |
-| TST-12 | LOW | Three leakage regression tests compute their expected value with the function under test (`choose_band`, `selective_table`, `fit_quantiles`), so a bug inside it passes them (M19 survives) | `test_audit_regressions.py:41`, `:209`; M19 in `mutation_before.json` | `mutate.py --only M19` | closed for `choose_band` by `test_chosen_review_band_respects_the_budget` |
+| TST-12 | LOW | Three leakage regression tests compute their expected value with the function under test (`choose_band`, `selective_table`, `fit_quantiles`), so a bug inside it passes them (M19 survives) | `test_aud01` (`test_audit_regressions.py:41`), `test_aud03_conformal_alpha_is_chosen_on_validation`, `test_aud29` (`:209`); M19 in `mutation_before.json` | `mutate.py --only M19` | closed for `choose_band` by `test_chosen_review_band_respects_the_budget` |
 | TST-08 | LOW | `test_full_pipeline`'s only quality check (recall > 0.7) is measured on the whole raw file, 70% of which is training data | `tests/test_pipeline.py:19-25` | read the test | open; proposal: score the test split |
-| TST-13 | LOW | `test_tracking::test_validate_load_compare` requires the repository to be a git checkout; it fails in an exported copy (a source archive, a Docker build context without `.git`) | `tests/test_tracking.py:73`; failed in the mutation harness's scratch copy, passes in the worktree | copy the tree without `.git`, `pytest tests/test_tracking.py` | open; new; proposal: skip when `git rev-parse` fails |
+| TST-13 | LOW | `test_tracking::test_validate_load_compare` requires the repository to be a git checkout; it fails in an exported copy of the tree (for example a source archive) | `tests/test_tracking.py:73`; failed in the mutation harness's scratch copy, passes in the worktree | copy the tree without `.git`, `pytest tests/test_tracking.py` | open; new; proposal: skip when `git rev-parse` fails |
 | TST-11 | LOW | Two benchmark smoke tests take 27% of the suite's time, ten tests 55%; no markers exist | section 8 | `run_all.py gate` | proposal in section 8 |
 | TST-06 | NOT AN ISSUE | The suite writes nothing into the repository, and its outcomes do not depend on file order or on running a file alone | `isolation.json`: 0 files changed, created or deleted; 0 differences in 27 per-file runs, the reversed run and the within-file shuffles | `run_all.py gate isolation` | survived |
 | TST-10 | NOT AN ISSUE | No saved decision rule depends on the test labels | `label_invariance.json`: 0 of 27 bundle components differ; every differing JSON leaf is a test-split measurement | `$PY scripts/sprint/a12-testing/label_invariance.py` | survived; guarded by a new test for evaluate, calibrate and conformal |
@@ -448,10 +450,37 @@ existing security tests kill them directly.
 
 ### 5.3 Held-out mechanical mutants
 
-⟦P:RANDOM_PROSE⟧
+`random_mutants.py` finds 223 mutable sites (comparisons, `+ - *`, small integer constants) in 29 decision-path
+functions of 11 modules. Eight were drawn with seed 0 after the new tests were written, and each was run against all
+27 test files (`mutation_random.json`).
 
 <!-- BEGIN:RANDOM_TABLE -->
+| Mutant | Mechanical change (file:line) | Killed by existing tests | Killed by new tests |
+|---|---|---|---|
+| R01 | fit_envelope: '+' -> '-' in `hi[c] + pad[c]` (`ood.py:72`) | 2 | 0 |
+| R02 | fit_quantiles: integer 1 -> 2 (`conformal.py:39`) | 2 | 3 |
+| R03 | _allowed_numbers: '*' -> '/' in `float(v) * 100` (`narrate.py:153`) | 3 | 0 |
+| R04 | fit_quantiles: integer 1 -> 2 (`conformal.py:42`) | 1 | 3 |
+| R05 | add_history: integer 0 -> 1 (`sequence.py:53`) | 0 | 2 |
+| R06 | selective_table: integer 8 -> 9 (`calibration.py:53`) | 0 | 0 |
+| R07 | evaluate: integer 0 -> 1 (`conformal.py:71`) | 0 | 0 |
+| R08 | evaluate: '==' -> '!=' in `y == 0` (`conformal.py:71`) | 0 | 0 |
 <!-- END:RANDOM_TABLE -->
+
+Five of the eight are killed. The existing tests kill four (R01-R04), the new tests kill three (R02, R04, R05), and
+R05 (the history window clamped at step 1 instead of 0) is killed only by the new tests. Three survive every test,
+existing and new:
+
+- **R06** changes one candidate upper bound of the review-band grid (`t * 8` to `t * 9`, `calibration.py`). Nothing
+  specifies the grid, so no test can say which is right: a tunable constant, not a contract.
+- **R07 and R08** change the guard `(y == 0).any()` in `conformal.evaluate` (the same line, twice). The result
+  differs only when the evaluated split lacks one of the classes, which no test constructs.
+
+None of the three is a leak or a wrong number on ordinary data, and none is strictly equivalent either: R07 and R08
+are an untested edge case. The sample is small and not eight independent draws (R02 and R04 mutate the same
+function, R07 and R08 the same line). As a score it is highly uncertain (5 of 8; Wilson 95% interval 0.31-0.86; 3.6%
+of the sites). What it does show is narrower: the new tests were not fitted only to the hand mutants, since they
+kill three mutants they were not written for, one of which nothing else kills.
 
 ## 6. Do saved decision rules depend on the test labels?
 
@@ -608,7 +637,7 @@ every suite run start one joblib worker per core (8 here); on a shared machine j
 |---|---|---|---|---|
 | 1 | 24 hand mutants against the 26 existing test files (`mutation_before.json`) | tests' workspace (synthetic, 6,000 rows, 18 test frauds) | 13 killed, 11 survive (score 0.54; Wilson 95% interval 0.35-0.72 if the mutants were a random sample, which they are not); 10 have a killer in a pre-sprint file | each kill or survival: statistically convincing (deterministic, repeatable). The score as a measure of the suite: directionally suggestive (24 hand-picked bugs) |
 | 2 | Each mutant against the new test written for it (`mutation_after.json`) | same | 22 of 22 killed, including all 11 survivors of the existing suite | convincing that each test detects its mutant; as a suite score it is by construction and should not be quoted |
-⟦P:EXP_RANDOM⟧
+| 3 | Eight held-out mechanical mutants against all 27 test files (`mutation_random.json`) | same | 5 of 8 killed (existing tests 4, new tests 3, only the new tests 1); 3 survive everything | highly uncertain as a score (n = 8 of 223 sites, two pairs on one statement; Wilson 95% interval 0.31-0.86) |
 | 4 | Test labels permuted, twelve modules re-run (`label_invariance.json`) | same | 0 of 27 bundle components differ; 13 JSON artifacts, every differing leaf a test-split measurement or a timing | convincing for these modules on this workspace; one permutation |
 ⟦P:EXP_ISO⟧
 | 6 | Threshold tuner on the committed benchmark's `ulb_creditcard` cells (`threshold_on_weak_model.json`) | REAL: PCA-anonymised card transactions, frozen benchmark splits; 24 / 49 validation and 75 / 99 test frauds | 12 of 12 cells reproduce the stored threshold and cost; 3 miscosted (temporal, common, seeds 0-2): reported 240, true 279 / 270 / 296; test 841 / 826 / 870 vs 750 for flagging nothing | statistically convincing (an exact recount, 3 of 3 seeds); the seeds share one split, so this is one dataset and one split |
