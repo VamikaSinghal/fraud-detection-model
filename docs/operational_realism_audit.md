@@ -4,7 +4,7 @@ _Sprint agent A06 (fraud operations), branch `sprint/a06-operations-r2`. All num
 PaySim-shaped data from the project's own generator (`synth.generate`), scored by the deployed bundle
 `models/best.joblib` (static study) or by the project's pipeline refitted on a synthetic stream (dynamic study).
 Nothing here is evidence about real fraud. Every number comes from a script in `scripts/sprint/a06-operations/` and a
-file in `experiments/results/a06-operations/`; commands are in section 6.10. The work was interrupted twice by
+file in `experiments/results/a06-operations/`; commands are in section 6.11. The work was interrupted twice by
 machine restarts and resumed each time: what that means for each result file is in section 4._
 
 ## 1. Summary
@@ -18,7 +18,7 @@ a bank receives them, and fraud changes?
 threshold, because it sends frauds the model is already sure about to a human who can only make them worse and
 leaves the queue they wait in undefined. But the component that causes this, the novelty review, is also the only
 part of the system that reaches fraud the model has not seen: once fraudsters adapted and labels took 60 days to
-mature, every rule without it was the most expensive rule tested. What survives every condition is narrow: let
+mature, both rules without it cost more than both rules with it in every run. What survives every condition is narrow: let
 novelty escalate a transaction to review but never unblock one, define the queue, and stop the band where review
 stops paying. How much money that is worth turns on one number the project has never measured: how often an analyst
 gets a case wrong when the model is already sure. In order of importance:
@@ -104,8 +104,8 @@ of the break-evens, including the ones here. Details and sensitivities are in se
 
 What none of these measured, and this audit adds: what the deployed rule costs when the queue is finite, ordered (or
 not) and overflows; where the fraud *value* goes and what a missed fraud costs in money; whether the band is
-consistent with its own cost model case by case; what the OOD flag does when a genuinely new fraud type appears; and
-how retraining behaves on a time-ordered stream with delayed, selective labels; and whether the answers survive
+consistent with its own cost model case by case; what the OOD flag does when a genuinely new fraud type appears; how
+retraining behaves on a time-ordered stream with delayed, selective labels; and whether the answers survive
 fraudsters who adapt.
 
 ## 3. Implicit operational assumptions in the current code
@@ -222,7 +222,10 @@ fraud after 7 days; "no news" legitimate after 60 days. These five rules and the
 assumptions, not measurements and not something the repository implements. `train_on="matured"` trains only on rows
 older than 60 days. `flagged_only` and `implicit_negative` reproduce `feedback.py`'s assumptions (A8, A9). Policy
 `deployed_risk`, capacity 1% (20 reviews a day), 90% flat analysts, overflow to the model's decision. Outcomes are
-from sampled analyst verdicts with random numbers common to every run of a seed.
+from sampled analyst verdicts with random numbers common to every run of a seed. That is part d1 (label regimes)
+and part d3 (a two-by-two on the label rules, and reruns). Parts d2 and d5 replace the scripted new type by
+fraudsters who re-weight four fraud patterns every 14 days towards what worked (6.9). Part d4 crosses review
+capacity, analyst accuracy and label delay on d1's scenario (6.10).
 
 **Provenance and the interruptions.** Three sessions produced this audit; two were cut off by machine restarts.
 (a) The first session committed the simulator and ran the static study and most of part d1. Its static result files
@@ -234,11 +237,13 @@ tables (which `analyze.py` regenerates from the static files) and ran the simula
 three pieces: seeds 0 and 1 and four configurations of seed 2 in the first session, nothing more before the second
 restart, and the remaining eight configurations of seed 2 in this session (`dynamic_labels.py --resume` keeps
 finished (configuration, seed) pairs and runs only the missing ones). Part d3 was run in the second session for
-seed 0 (four of five configurations) and completed here for all three seeds. Parts d2 and d4 were run entirely in
-this session. Runs are deterministic given configuration and seed: part d3 re-runs two d1 configurations for all
+seed 0 (four of five configurations) and completed here for all three seeds. Parts d2, d4 and d5 were run entirely
+in this session, and two configurations were added to d1 (matured labels at unlimited capacity, with and without
+the audit). Runs are deterministic given configuration and seed: part d3 re-runs two d1 configurations for all
 three seeds and `analyze.py` checks that they reproduce d1's rows exactly, across sessions and machine restarts
-(table `D3_reproducibility`; section 6.8). The only simulator change between the first session's rows and the later
-ones is the `confirm_declines` switch (default: the old behaviour). (c) According to the first session's notes,
+(table `D3_reproducibility`; section 6.8). The simulator changed twice between the first rows and the last: the
+`confirm_declines` switch (second session) and the fraudsters' `adapt_objective` (this session, after the first
+seven d2 configurations had run); both default to the old behaviour. REPRO_CHECK_SENTENCE (c) According to the first session's notes,
 month 1001 was used for a smoke run while the policy list was being finalised (`escalate_risk` and `threshold_cal`
 were added after it); every paired comparison is therefore also computed without it (`T3_paired.csv`, column
 `excluded`): no point estimate changes side, and two marginal money intervals widen to include 1 (6.2).

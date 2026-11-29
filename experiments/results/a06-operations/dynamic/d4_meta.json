@@ -13,7 +13,8 @@
     "adaptive": false,
     "adapt_eta": 4.0,
     "adapt_explore": 0.05,
-    "adapt_init": -5.0
+    "adapt_init": -5.0,
+    "adapt_objective": "success"
   },
   "operation": {
     "policy": "deployed_risk",
