@@ -24,12 +24,27 @@ from fraud_detection.train import fit
 DRIFT_PATH = config.ROOT / "reports" / "drift.md"
 
 
-def psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
-    """Population stability index between two samples, with quantile bins from `expected`."""
+def psi_edges(expected: np.ndarray, bins: int = 10) -> np.ndarray:
+    """Bin edges for the PSI: quantiles of `expected`, open-ended at both sides.
+
+    When the quantiles collapse (a binary flag, a one-hot type column, or one value holding almost all the mass) the
+    most common value gets a bin of its own and the remainder is quantile-binned. Before this, such features got a
+    PSI of 0.0 whatever happened to them: a flag going from 10% to 90% of rows read as "no drift" (sprint A07)."""
+    expected = np.asarray(expected, dtype=float)
     edges = np.unique(np.quantile(expected, np.linspace(0, 1, bins + 1)))
-    if len(edges) < 3:
-        return 0.0
-    edges[0], edges[-1] = -np.inf, np.inf
+    if len(edges) >= 3:
+        edges[0], edges[-1] = -np.inf, np.inf
+        return edges
+    values, counts = np.unique(expected, return_counts=True)
+    mode = values[counts.argmax()]
+    rest = expected[expected != mode]
+    inner = np.quantile(rest, np.linspace(0, 1, bins)) if len(rest) else np.array([])
+    return np.unique(np.r_[-np.inf, mode, np.nextafter(mode, np.inf), inner, np.inf])
+
+
+def psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
+    """Population stability index between two samples, with quantile bins from `expected` (see `psi_edges`)."""
+    edges = psi_edges(expected, bins)
     e = np.histogram(expected, edges)[0] / len(expected)
     a = np.histogram(actual, edges)[0] / len(actual)
     e, a = np.clip(e, 1e-6, None), np.clip(a, 1e-6, None)
@@ -54,14 +69,18 @@ def feature_psi(X_early: pd.DataFrame, X_late: pd.DataFrame) -> pd.Series:
 
 
 def daily_monitoring(test: pd.DataFrame, proba: np.ndarray, thr: float) -> pd.DataFrame:
+    """Per-day counts and rates. Recall is undefined (NaN) on a day without frauds and precision on a day without
+    alerts; they used to read 0.00, which looks like a collapse of the model on a quiet day (sprint A07)."""
     d = pd.DataFrame({"day": test["step"].to_numpy() // 24, "y": test[config.TARGET].to_numpy(),
                       "alert": proba >= thr, "score": proba})
+    d["hit"] = d["alert"] & (d["y"] == 1)
     g = d.groupby("day")
+    frauds, alerts, hits = g["y"].sum(), g["alert"].sum(), g["hit"].sum()
     out = pd.DataFrame({
         "transactions": g.size(), "fraud_rate": g["y"].mean(), "alert_rate": g["alert"].mean(),
         "mean_score": g["score"].mean(),
-        "recall": g.apply(lambda x: (x.alert & (x.y == 1)).sum() / max((x.y == 1).sum(), 1)),
-        "precision": g.apply(lambda x: (x.alert & (x.y == 1)).sum() / max(x.alert.sum(), 1)),
+        "recall": (hits / frauds.where(frauds > 0)).astype(float),
+        "precision": (hits / alerts.where(alerts > 0)).astype(float),
     })
     return out
 

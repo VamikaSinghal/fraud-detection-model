@@ -1,0 +1,58 @@
+{
+  "experiment_id": "a07-observability.world_rerun_reproducibility.20261128T103936.fc1abcbe76",
+  "study": "a07-observability",
+  "name": "world_rerun_reproducibility",
+  "timestamp": "2026-11-28T10:39:36+00:00",
+  "git": {
+    "commit": "ac2ae434b9a19ac73e4be0a4c0f240017c353ada",
+    "branch": "sprint/a07-observability",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "f5481eeecfed8b2388e39e471d885dfab9fee0174f830fae68605d5f7598d978",
+  "split": "fresh synthetic worlds (300k rows, 31 days) by role: calibration / held-out null / scenario",
+  "seeds": [
+    5001,
+    7001,
+    6002
+  ],
+  "config": {
+    "files": [
+      "daily_calib_5001.parquet",
+      "daily_scen_6002.parquet",
+      "daily_scenx_6002.parquet",
+      "daily_verify_7001.parquet",
+      "frauds_scen_6002.parquet",
+      "frauds_scenx_6002.parquet",
+      "windows_calib_5001.parquet",
+      "windows_scen_6002.parquet",
+      "windows_scenx_6002.parquet",
+      "windows_verify_7001.parquet"
+    ]
+  },
+  "model": "hist_gradient_boosting (shipped models/best.joblib, models/ensemble.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "files_checked": 10,
+    "all_reproduced": true,
+    "max_rel_diff": 0.0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a07-observability/rerun_check.json",
+      "sha256": "6e982544624e4a54a9441943536d0864071e543a75000940c47b39bb48061287"
+    }
+  ],
+  "notes": "Worlds regenerated from the committed code into a scratch directory and compared with the saved files."
+}

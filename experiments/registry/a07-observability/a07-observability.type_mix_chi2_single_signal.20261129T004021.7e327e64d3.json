@@ -1,0 +1,236 @@
+{
+  "experiment_id": "a07-observability.type_mix_chi2_single_signal.20261129T004021.7e327e64d3",
+  "study": "a07-observability",
+  "name": "type_mix_chi2_single_signal",
+  "timestamp": "2026-11-29T00:40:21+00:00",
+  "git": {
+    "commit": "9e977c81dba819d587f4c5431a53436b624cc9e2",
+    "branch": "sprint/a07-observability-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "f5481eeecfed8b2388e39e471d885dfab9fee0174f830fae68605d5f7598d978",
+  "split": "saved window tables: calibration / held-out null / scenario",
+  "seeds": [],
+  "config": {
+    "alpha_per_signal": 0.01,
+    "parts": {
+      "type_mix_chi2": "type_chi2",
+      "binary_flags_chi2": "binary_chi2",
+      "pooled_categorical_chi2": "cat_chi2"
+    },
+    "status": "post hoc, one signal, no family-wise correction"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": "label-free monitoring",
+  "metrics": {
+    "type_mix_chi2@1000|threshold": 13.273816211169185,
+    "type_mix_chi2@1000|held_out_false_alarm_rate": 0.009837962962962963,
+    "type_mix_chi2@1000|legit_new_merchants": 0.8958333333333334,
+    "type_mix_chi2@1000|legit_scale_x2": 0.010416666666666666,
+    "type_mix_chi2@1000|adv_split": 0.010416666666666666,
+    "binary_flags_chi2@1000|threshold": 57.25945235912671,
+    "binary_flags_chi2@1000|held_out_false_alarm_rate": 0.005787037037037037,
+    "binary_flags_chi2@1000|legit_new_merchants": 0.234375,
+    "binary_flags_chi2@1000|legit_scale_x2": 0.0,
+    "binary_flags_chi2@1000|adv_split": 0.006944444444444444,
+    "pooled_categorical_chi2@1000|threshold": 61.297202677968926,
+    "pooled_categorical_chi2@1000|held_out_false_alarm_rate": 0.005208333333333333,
+    "pooled_categorical_chi2@1000|legit_new_merchants": 0.5347222222222222,
+    "pooled_categorical_chi2@1000|legit_scale_x2": 0.0,
+    "pooled_categorical_chi2@1000|adv_split": 0.008680555555555556,
+    "type_mix_chi2@10000|threshold": 14.951118483950577,
+    "type_mix_chi2@10000|held_out_false_alarm_rate": 0.017241379310344827,
+    "type_mix_chi2@10000|legit_new_merchants": 1.0,
+    "type_mix_chi2@10000|legit_scale_x2": 0.005747126436781609,
+    "type_mix_chi2@10000|adv_split": 0.028735632183908046,
+    "binary_flags_chi2@10000|threshold": 444.2864180596293,
+    "binary_flags_chi2@10000|held_out_false_alarm_rate": 0.011494252873563218,
+    "binary_flags_chi2@10000|legit_new_merchants": 0.4367816091954023,
+    "binary_flags_chi2@10000|legit_scale_x2": 0.0,
+    "binary_flags_chi2@10000|adv_split": 0.011494252873563218,
+    "pooled_categorical_chi2@10000|threshold": 446.8486132507157,
+    "pooled_categorical_chi2@10000|held_out_false_alarm_rate": 0.011494252873563218,
+    "pooled_categorical_chi2@10000|legit_new_merchants": 0.7873563218390804,
+    "pooled_categorical_chi2@10000|legit_scale_x2": 0.0,
+    "pooled_categorical_chi2@10000|adv_split": 0.011494252873563218,
+    "type_mix_chi2@45000|threshold": 20.767436855162078,
+    "type_mix_chi2@45000|held_out_false_alarm_rate": 0.0,
+    "type_mix_chi2@45000|legit_new_merchants": 1.0,
+    "type_mix_chi2@45000|legit_scale_x2": 0.0,
+    "type_mix_chi2@45000|adv_split": 0.0,
+    "binary_flags_chi2@45000|threshold": 1001.1406424292197,
+    "binary_flags_chi2@45000|held_out_false_alarm_rate": 0.00980392156862745,
+    "binary_flags_chi2@45000|legit_new_merchants": 0.8333333333333334,
+    "binary_flags_chi2@45000|legit_scale_x2": 0.0,
+    "binary_flags_chi2@45000|adv_split": 0.0,
+    "pooled_categorical_chi2@45000|threshold": 1005.9995144037138,
+    "pooled_categorical_chi2@45000|held_out_false_alarm_rate": 0.00980392156862745,
+    "pooled_categorical_chi2@45000|legit_new_merchants": 1.0,
+    "pooled_categorical_chi2@45000|legit_scale_x2": 0.0,
+    "pooled_categorical_chi2@45000|adv_split": 0.0
+  },
+  "ci": {
+    "type_mix_chi2@1000|held_out_false_alarm_rate": [
+      0.005787037037037037,
+      0.015046296296296295
+    ],
+    "type_mix_chi2@1000|legit_new_merchants": [
+      0.8611111111111112,
+      0.9322916666666666
+    ],
+    "type_mix_chi2@1000|legit_scale_x2": [
+      0.003472222222222222,
+      0.017361111111111112
+    ],
+    "type_mix_chi2@1000|adv_split": [
+      0.005208333333333333,
+      0.015625
+    ],
+    "binary_flags_chi2@1000|held_out_false_alarm_rate": [
+      0.0023148148148148147,
+      0.009837962962962963
+    ],
+    "binary_flags_chi2@1000|legit_new_merchants": [
+      0.203125,
+      0.2604166666666667
+    ],
+    "binary_flags_chi2@1000|legit_scale_x2": [
+      0.0,
+      0.0
+    ],
+    "binary_flags_chi2@1000|adv_split": [
+      0.0,
+      0.020833333333333332
+    ],
+    "pooled_categorical_chi2@1000|held_out_false_alarm_rate": [
+      0.001736111111111111,
+      0.010416666666666666
+    ],
+    "pooled_categorical_chi2@1000|legit_new_merchants": [
+      0.5034722222222222,
+      0.5608072916666664
+    ],
+    "pooled_categorical_chi2@1000|legit_scale_x2": [
+      0.0,
+      0.0
+    ],
+    "pooled_categorical_chi2@1000|adv_split": [
+      0.0,
+      0.022569444444444444
+    ],
+    "type_mix_chi2@10000|held_out_false_alarm_rate": [
+      0.009578544061302681,
+      0.02681992337164751
+    ],
+    "type_mix_chi2@10000|legit_new_merchants": [
+      1.0,
+      1.0
+    ],
+    "type_mix_chi2@10000|legit_scale_x2": [
+      0.0,
+      0.017241379310344827
+    ],
+    "type_mix_chi2@10000|adv_split": [
+      0.011494252873563218,
+      0.04597701149425287
+    ],
+    "binary_flags_chi2@10000|held_out_false_alarm_rate": [
+      0.0038314176245210726,
+      0.019157088122605363
+    ],
+    "binary_flags_chi2@10000|legit_new_merchants": [
+      0.40804597701149425,
+      0.45977011494252873
+    ],
+    "binary_flags_chi2@10000|legit_scale_x2": [
+      0.0,
+      0.0
+    ],
+    "binary_flags_chi2@10000|adv_split": [
+      0.0,
+      0.022988505747126436
+    ],
+    "pooled_categorical_chi2@10000|held_out_false_alarm_rate": [
+      0.0038314176245210726,
+      0.019157088122605363
+    ],
+    "pooled_categorical_chi2@10000|legit_new_merchants": [
+      0.7528735632183908,
+      0.8218390804597702
+    ],
+    "pooled_categorical_chi2@10000|legit_scale_x2": [
+      0.0,
+      0.0
+    ],
+    "pooled_categorical_chi2@10000|adv_split": [
+      0.0,
+      0.022988505747126436
+    ],
+    "type_mix_chi2@45000|held_out_false_alarm_rate": [
+      0.0,
+      0.0
+    ],
+    "type_mix_chi2@45000|legit_new_merchants": [
+      1.0,
+      1.0
+    ],
+    "type_mix_chi2@45000|legit_scale_x2": [
+      0.0,
+      0.0
+    ],
+    "type_mix_chi2@45000|adv_split": [
+      0.0,
+      0.0
+    ],
+    "binary_flags_chi2@45000|held_out_false_alarm_rate": [
+      0.0,
+      0.0196078431372549
+    ],
+    "binary_flags_chi2@45000|legit_new_merchants": [
+      0.803921568627451,
+      0.8627450980392157
+    ],
+    "binary_flags_chi2@45000|legit_scale_x2": [
+      0.0,
+      0.0
+    ],
+    "binary_flags_chi2@45000|adv_split": [
+      0.0,
+      0.0
+    ],
+    "pooled_categorical_chi2@45000|held_out_false_alarm_rate": [
+      0.0,
+      0.0196078431372549
+    ],
+    "pooled_categorical_chi2@45000|legit_new_merchants": [
+      1.0,
+      1.0
+    ],
+    "pooled_categorical_chi2@45000|legit_scale_x2": [
+      0.0,
+      0.0
+    ],
+    "pooled_categorical_chi2@45000|adv_split": [
+      0.0,
+      0.0
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-2/experiments/results/a07-observability/type_mix_check.json",
+      "sha256": "b2009205a7ac50295093b195372149c8cccb2eb36c32d7c9c7f874fe10c031f6"
+    }
+  ],
+  "notes": "The type-mix chi-square calibrated on its own against the pooled categorical signal of the battery."
+}
