@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.571" timestamp="2026-11-28T16:17:32.336142-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_ensemble_abstention_uses_the_ensembles_own_threshold" time="4.289"><failure message="assert [0.123456789] == [0.022112234640532143]&#10;  &#10;  At index 0 diff: 0.123456789 != 0.022112234640532143&#10;  Use -v to get more diff">trained_workspace = (PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-8/workspace0'), PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-8/workspace0/raw.csv'))
+tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-8/test_ensemble_abstention_uses_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1208b3550&gt;
+
+    def test_ensemble_abstention_uses_the_ensembles_own_threshold(trained_workspace, tmp_path, monkeypatch):
+        """AUD-30 (fixed without a test): the ensemble's abstention curve must be scored at the threshold tuned for the
+        ensemble mean on validation, not at the single model's. The single model's threshold is set to a sentinel no
+        tuning could return, and the threshold the curve receives is recomputed from the saved members."""
+        ws = _private_workspace(trained_workspace[0], tmp_path / "ws", monkeypatch)
+        best = json.loads((ws / "models_dir" / "metrics_val.json").read_text())["best"]
+        sentinel = 0.123456789
+        joblib.dump({**joblib.load(ws / "models_dir" / f"{best}.joblib"), "threshold": sentinel},
+                    ws / "models_dir" / "best.joblib")
+        received = []
+        real = uncertainty.abstain_by_std
+    
+        def spy(mean, std, y, threshold, *args, **kwargs):
+            received.append(threshold)
+            return real(mean, std, y, threshold, *args, **kwargs)
+    
+        monkeypatch.setattr(uncertainty, "abstain_by_std", spy)
+        _run(monkeypatch, uncertainty.main, "uncertainty", "-k", "2")
+        ens = joblib.load(ws / "models_dir" / "ensemble.joblib")
+        X_val, y_val = train.load_split("val")
+        mean_val = uncertainty.predict(ens["members"], X_val.reindex(columns=ens["columns"], fill_value=0))[0]
+        own, _ = evaluate.tune_threshold(y_val.to_numpy(), mean_val)
+&gt;       assert received == [own]
+E       assert [0.123456789] == [0.022112234640532143]
+E         
+E         At index 0 diff: 0.123456789 != 0.022112234640532143
+E         Use -v to get more diff
+
+tests/test_sprint_testing.py:524: AssertionError</failure></testcase></testsuite></testsuites>

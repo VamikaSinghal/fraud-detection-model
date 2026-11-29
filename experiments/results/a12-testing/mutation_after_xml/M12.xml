@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.637" timestamp="2026-11-28T16:17:46.268511-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_decision_rules_do_not_depend_on_test_labels" time="3.515"><failure message="AssertionError: calibrator changed when only the test labels changed&#10;assert [0.0, 0.0, 0....0.0, 0.0, ...] == [0.0192962542...56526674, ...]&#10;  &#10;  At index 0 diff: 0.0 != 0.019296254256526674&#10;  Use -v to get more diff">trained_workspace = (PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-9/workspace0'), PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-9/workspace0/raw.csv'))
+tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-9/test_decision_rules_do_not_dep0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x11f18bb90&gt;
+
+    def test_decision_rules_do_not_depend_on_test_labels(trained_workspace, tmp_path, monkeypatch):
+        """Replace the test labels with garbage (a permutation) and re-run evaluate, calibrate and conformal: every rule
+        they save (each model's threshold, the calibrator, the review band, the conformal quantiles and alpha) must be
+        identical, and every number they report about the test split must change, which shows the labels did reach the
+        code. A threshold tuned on test, or a calibrator fitted on test, fails the first half."""
+        out = {}
+        for name in ("clean", "garbled"):
+            ws = _private_workspace(trained_workspace[0], tmp_path / name, monkeypatch)
+            if name == "garbled":
+                path = ws / "processed_dir" / "test.parquet"
+                test = pd.read_parquet(path)
+                test[config.TARGET] = np.random.default_rng(0).permutation(test[config.TARGET].to_numpy())
+                test.to_parquet(path, index=False)
+            _run(monkeypatch, evaluate.main, "evaluate")
+            _run(monkeypatch, calibration.main, "calibrate")
+            _run(monkeypatch, conformal.main, "conformal")
+            out[name] = _rules_and_test_numbers(ws / "models_dir")
+        (rules, numbers), (rules_g, numbers_g) = out["clean"], out["garbled"]
+        for key in rules:
+&gt;           assert rules[key] == rules_g[key], f"{key} changed when only the test labels changed"
+E           AssertionError: calibrator changed when only the test labels changed
+E           assert [0.0, 0.0, 0....0.0, 0.0, ...] == [0.0192962542...56526674, ...]
+E             
+E             At index 0 diff: 0.0 != 0.019296254256526674
+E             Use -v to get more diff
+
+tests/test_sprint_testing.py:122: AssertionError</failure></testcase></testsuite></testsuites>

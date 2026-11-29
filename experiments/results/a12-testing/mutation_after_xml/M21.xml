@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.102" timestamp="2026-11-28T16:18:32.070479-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_seed_variance_study_retrains_with_each_seed" time="0.086"><failure message="assert ([0, 0, 0] == [11, 12, 13]&#10;  &#10;  At index 0 diff: 0 != 11&#10;  Use -v to get more diff)">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x11cab0590&gt;
+
+    def test_seed_variance_study_retrains_with_each_seed(monkeypatch):
+        """confidence.seed_variance backs "PR-AUC varies by X across training seeds"; each retrain must get its seed."""
+        X, y = _small_matrix(rows=600)
+        seen = []
+    
+        def spy(model, name, X_tr, y_tr, X_val, y_val):
+            seen.append(model.get_params()["random_state"])
+            model.fit(X_tr, y_tr)
+    
+        monkeypatch.setattr(confidence, "fit", spy)
+        bundle = {"name": "hist_gradient_boosting", "model": HistGradientBoostingClassifier(max_iter=3, random_state=0)}
+        out = confidence.seed_variance(bundle, X, y, X, y, X, y, seeds=(11, 12, 13))
+&gt;       assert seen == [11, 12, 13] and out["seed"].tolist() == [11, 12, 13]
+E       assert ([0, 0, 0] == [11, 12, 13]
+E         
+E         At index 0 diff: 0 != 11
+E         Use -v to get more diff)
+
+tests/test_sprint_testing.py:220: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.230" timestamp="2026-11-28T16:18:05.243052-08:00" hostname="Vamikas-MacBook-Air-7.local"><testcase classname="tests.test_sprint_testing" name="test_out_of_distribution_rows_are_always_reviewed" time="0.009"><failure message="AssertionError: assert ['legit', 'fr...git', 'fraud'] == ['legit', 'fr...ew', 'review']&#10;  &#10;  At index 2 diff: 'legit' != 'review'&#10;  Use -v to get more diff">def test_out_of_distribution_rows_are_always_reviewed():
+        """A row the novelty detector flags goes to review whether the rule would have allowed or blocked it; rows it
+        does not flag keep their decision."""
+        bundle = _stub_bundle()
+        unbounded = (float("-inf"), float("inf"))
+        bundle["ood"] = {"detector": _StepIsNovelty(), "cutoff": 500.0, "bounds": {"amount": unbounded, "step": unbounded}}
+        out = predict.score(_raw_rows([64.0, 896.0, 64.0, 896.0], [1, 1, 600, 600]), bundle)
+        assert out["is_ood"].tolist() == [False, False, True, True]
+&gt;       assert out["decision"].tolist() == ["legit", "fraud", "review", "review"]
+E       AssertionError: assert ['legit', 'fr...git', 'fraud'] == ['legit', 'fr...ew', 'review']
+E         
+E         At index 2 diff: 'legit' != 'review'
+E         Use -v to get more diff
+
+tests/test_sprint_testing.py:481: AssertionError</failure></testcase></testsuite></testsuites>

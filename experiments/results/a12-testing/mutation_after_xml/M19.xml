@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="15.085" timestamp="2026-11-28T16:18:08.411809-08:00" hostname="Vamikas-MacBook-Air-7.local"><properties><property name="hypothesis-statistics-tests/test_sprint_testing.py::test_chosen_review_band_respects_the_budget" value="dGVzdHMvdGVzdF9zcHJpbnRfdGVzdGluZy5weTo6dGVzdF9jaG9zZW5fcmV2aWV3X2JhbmRfcmVzcGVjdHNfdGhlX2J1ZGdldDoKCiAgLSBkdXJpbmcgZ2VuZXJhdGUgcGhhc2UgKDAuMTUgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gMS01NiBtcywgb2Ygd2hpY2ggfiAwLTggbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDIgcGFzc2luZywgOCBmYWlsaW5nLCBhbmQgMCBpbnZhbGlkIHRlc3QgY2FzZXMKICAgIC0gRm91bmQgMSBkaXN0aW5jdCBlcnJvciBpbiB0aGlzIHBoYXNlCgogIC0gZHVyaW5nIHNocmluayBwaGFzZSAoMi4wMyBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAyLTEwIG1zLCBvZiB3aGljaCB+IDItNiBtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gMTEgcGFzc2luZywgMTA2IGZhaWxpbmcsIGFuZCAyMTAgaW52YWxpZCB0ZXN0IGNhc2VzCiAgICAtIFRyaWVkIDMyNyBzaHJpbmtzIG9mIHdoaWNoIDExMCB3ZXJlIHN1Y2Nlc3NmdWwKCiAgLSBkdXJpbmcgZXhwbGFpbiBwaGFzZSAoMTEuODUgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gNy04IG1zLCBvZiB3aGljaCB+IDItMyBtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gMCBwYXNzaW5nLCAxMjg0IGZhaWxpbmcsIGFuZCAwIGludmFsaWQgdGVzdCBjYXNlcwoKICAtIFN0b3BwZWQgYmVjYXVzZSBub3RoaW5nIGxlZnQgdG8gZG8=" /></properties><testcase classname="tests.test_sprint_testing" name="test_chosen_review_band_respects_the_budget" time="14.136"><failure message="assert np.float64(0.05) &lt;= 0.01&#10;Failing test case: test_chosen_review_band_respects_the_budget(&#10;    # The test always failed when commented parts were varied together.&#10;    scores=[(&#10;         False,  # or any other generated value&#10;         0,  # or any other generated value&#10;     ), (&#10;         False,  # or any other generated value&#10;         0,  # or any other generated value&#10;     ), (&#10;         False,  # or any other generated value&#10;         0,  # or any other generated value&#10;     ), (&#10;[+53 more lines; full report in element text]">@PROPERTY
+&gt;   @given(scores=st.lists(st.tuples(st.booleans(), st.integers(0, 100)), min_size=20, max_size=120),
+                   ^^^
+           budget=st.sampled_from([0.0, 0.01, 0.05, 0.2, 0.5, 1.0]))
+
+tests/test_sprint_testing.py:485: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+scores = [(False, 0), (False, 0), (False, 0), (False, 0), (False, 0), (False, 0), ...]
+budget = 0.01
+
+    @PROPERTY
+    @given(scores=st.lists(st.tuples(st.booleans(), st.integers(0, 100)), min_size=20, max_size=120),
+           budget=st.sampled_from([0.0, 0.01, 0.05, 0.2, 0.5, 1.0]))
+    def test_chosen_review_band_respects_the_budget(scores, budget):
+        """The band the chooser returns is checked against the table directly: within the review budget whenever some
+        band is, at the lowest automatic cost among those; otherwise the band that reviews least."""
+        y = np.array([int(label) for label, _ in scores])
+        p = np.array([s / 100 for _, s in scores])
+        table = calibration.selective_table(y, p, calibration.cost_threshold())
+        chosen = calibration.choose_band(table, budget)
+        feasible = table[table["review_rate"] &lt;= budget]
+        if len(feasible):
+&gt;           assert chosen["review_rate"] &lt;= budget
+E           assert np.float64(0.05) &lt;= 0.01
+E           Failing test case: test_chosen_review_band_respects_the_budget(
+E               # The test always failed when commented parts were varied together.
+E               scores=[(
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    0,  # or any other generated value
+E                ), (
+E                    False,  # or any other generated value
+E                    1,
+E                )],
+E               budget=0.01,
+E           )
+
+tests/test_sprint_testing.py:496: AssertionError</failure></testcase></testsuite></testsuites>
