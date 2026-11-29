@@ -120,7 +120,8 @@ MUTANTS = [
     ("M23", "src/fraud_detection/calibration.py",
      [("y_max=1.0).fit(p_val, y_val)", "y_max=1.0).fit(p_val, p_val)")],
      "the isotonic calibrator is the identity (AUD-40's 'identity calibrator', re-tested)", "statistical"),
-    # added after replay_reference.py showed the suite's replay test passes with every pre-shift day alerting
+    # added after replay_reference.py showed the suite's replay test passes with every pre-shift day alerting,
+    # to see whether anything else in the suite asks the monitor to stay quiet (one test does)
     ("M24", "src/fraud_detection/monitor.py",
      [("reasons, level = [], 0", "reasons, level = [], 2")],
      "the label-free monitor always says 'alert'", "statistical"),

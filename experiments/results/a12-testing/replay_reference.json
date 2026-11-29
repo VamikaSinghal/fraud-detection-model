@@ -3,6 +3,18 @@
   "pre_shift_days": 15,
   "pre_shift_alert_days": 15,
   "pre_shift_warn_days": 0,
+  "pre_shift_rows_per_day": [
+   25,
+   29.0,
+   37
+  ],
+  "pre_shift_days_feature_psi_over_alert": 15,
+  "pre_shift_days_score_psi_over_alert": 13,
+  "pre_shift_days_alert_rate_z_over_alert": 0,
+  "pre_shift_max_feature_psi_range": [
+   0.571740021653564,
+   2.736632677614496
+  ],
   "shifted_days_alerting": 1.0,
   "monitor_alert_lag": 0,
   "monitor_warn_lag": 0
@@ -11,6 +23,18 @@
   "pre_shift_days": 15,
   "pre_shift_alert_days": 15,
   "pre_shift_warn_days": 0,
+  "pre_shift_rows_per_day": [
+   25,
+   29.0,
+   37
+  ],
+  "pre_shift_days_feature_psi_over_alert": 15,
+  "pre_shift_days_score_psi_over_alert": 15,
+  "pre_shift_days_alert_rate_z_over_alert": 7,
+  "pre_shift_max_feature_psi_range": [
+   3.6552756829591866,
+   3.6552756829591866
+  ],
   "shifted_days_alerting": 1.0,
   "monitor_alert_lag": 0,
   "monitor_warn_lag": 0

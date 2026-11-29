@@ -354,10 +354,11 @@ def test_monitor_alert_rate_z_uses_the_batch_size():
 
 
 def test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved():
-    """A monitor that cannot say "ok" detects nothing, and no other test asks it to. Known truth: 20,000 reference
-    rows and two batches of 5,000 (large enough that PSI noise, about bins / n, is far below the 0.10 warning level),
-    one from the same distribution and one with a feature moved by one standard deviation while the scores stay
-    put. The first must be "ok" with no reasons; the second must alert and name the feature."""
+    """A monitor that cannot say "ok" detects nothing. The suite's other check of that accepts "ok" or "warn" on
+    1,500 workspace rows (test_trust.py::test_monitor_flags_shifted_batch); this one fixes the truth. 20,000
+    reference rows and two batches of 5,000 (large enough that PSI noise, about bins / n, is far below the 0.10
+    warning level), one from the same distribution and one with a feature moved by one standard deviation while
+    the scores stay put. The first must be "ok" with no reasons; the second must alert and name the feature."""
     rng = np.random.default_rng(0)
 
     def frame(n: int, shift: float = 0.0) -> pd.DataFrame:
@@ -598,7 +599,7 @@ def test_threshold_policy_report_survives_a_policy_with_no_false_positives():
 @open_issue("TST-07 (AUD-32 seen from the suite): in the tests' workspace the label-free monitor alerts on every day "
             "before the replayed shift (about 30 rows a day against PSI thresholds meant for large samples), so "
             "'the monitor alerts on the day the shift starts', which test_replay_detects_population_shift asserts, "
-            "is equally true of a monitor that always alerts")
+            "says nothing about detection there")
 def test_replay_monitor_is_not_already_alerting_before_the_shift(trained_workspace, tmp_path, monkeypatch):
     from fraud_detection import replay
 

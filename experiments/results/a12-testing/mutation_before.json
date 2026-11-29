@@ -1127,6 +1127,53 @@
    "returncode": 1,
    "seconds": 114.5,
    "tail": "scatter plot\n\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_datasets.py::test_lean_paysim_features_equal_the_benchmark_native_features\nFAILED tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack\nFAILED tests/test_sprint_defenses.py::test_model_card_does_not_say_ood_catches_combined_attack\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\n4 failed, 275 passed, 2 skipped, 32 xfailed, 6 warnings in 110.95s (0:01:50)\n"
+  },
+  "M24": {
+   "file": "src/fraud_detection/monitor.py",
+   "what": "the label-free monitor always says 'alert'",
+   "category": "statistical",
+   "edits": [
+    [
+     "reasons, level = [], 0",
+     "reasons, level = [], 2"
+    ]
+   ],
+   "tests": [
+    "tests/test_api.py",
+    "tests/test_audit_regressions.py",
+    "tests/test_benchmark.py",
+    "tests/test_dashboard.py",
+    "tests/test_data.py",
+    "tests/test_features.py",
+    "tests/test_llm_path.py",
+    "tests/test_pipeline.py",
+    "tests/test_properties.py",
+    "tests/test_research_dashboard.py",
+    "tests/test_schema.py",
+    "tests/test_sequence.py",
+    "tests/test_sprint_architecture.py",
+    "tests/test_sprint_data_realism.py",
+    "tests/test_sprint_datasets.py",
+    "tests/test_sprint_defenses.py",
+    "tests/test_sprint_integration.py",
+    "tests/test_sprint_llm_safety.py",
+    "tests/test_sprint_methodology.py",
+    "tests/test_sprint_novelty.py",
+    "tests/test_sprint_redteam.py",
+    "tests/test_sprint_security.py",
+    "tests/test_sprint_stats.py",
+    "tests/test_sprint_stats_regressions.py",
+    "tests/test_tracking.py",
+    "tests/test_trust.py"
+   ],
+   "killed_by": [
+    "tests.test_trust::test_monitor_flags_shifted_batch"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 105.4,
+   "tail": "ad of \"bad\" in the scatter plot\n\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack\nFAILED tests/test_sprint_defenses.py::test_model_card_does_not_say_ood_catches_combined_attack\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\nFAILED tests/test_trust.py::test_monitor_flags_shifted_batch - AssertionError...\n4 failed, 275 passed, 2 skipped, 32 xfailed, 6 warnings in 102.00s (0:01:42)\n"
   }
  },
  "baseline": {

@@ -47,6 +47,12 @@ def summary(days: pd.DataFrame, lags: dict) -> dict:
     pre = days[~days.shifted]
     return {"pre_shift_days": int(len(pre)), "pre_shift_alert_days": int((pre.verdict == "alert").sum()),
             "pre_shift_warn_days": int((pre.verdict == "warn").sum()),
+            # why the days before the shift alert: which of the monitor's three alert conditions hold on them
+            "pre_shift_rows_per_day": [int(pre.n.min()), float(pre.n.median()), int(pre.n.max())],
+            "pre_shift_days_feature_psi_over_alert": int((pre.max_feature_psi > monitor.PSI_ALERT).sum()),
+            "pre_shift_days_score_psi_over_alert": int((pre.score_psi > monitor.PSI_ALERT).sum()),
+            "pre_shift_days_alert_rate_z_over_alert": int((pre.alert_z.abs() > monitor.Z_ALERT).sum()),
+            "pre_shift_max_feature_psi_range": [float(pre.max_feature_psi.min()), float(pre.max_feature_psi.max())],
             "shifted_days_alerting": float((days[days.shifted].verdict == "alert").mean()),
             "monitor_alert_lag": lags.get("monitor alert"), "monitor_warn_lag": lags.get("monitor warn")}
 
