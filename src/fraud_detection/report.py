@@ -71,6 +71,11 @@ class Artifacts:
             self.missing.append(name)
 
 
+# The gate's own red team is in-sample: its corpus was written alongside the gate (audit AUD-24, sprint LLM-00).
+GATE_SCOPE = ("measured on the corpus the gate was developed against; an independently written corpus gives much "
+              "lower catch rates and some false rejections (`docs/llm_safety_red_team.md`)")
+
+
 def executive_summary() -> list[str]:
     out, art = [], Artifacts()
     val, test = art("metrics_val.json"), art("test_metrics.json")
@@ -117,11 +122,18 @@ def executive_summary() -> list[str]:
     cf = art("counterfactual.json")
     if cf and cf["summary"].get("detected frauds/baseline"):
         tp = cf["summary"]["detected frauds/baseline"]; hd = cf["summary"].get("detected frauds/hardened")
-        out.append(f"**Fragility.** {tp['fragile_share']:.0%} of detected frauds can be hidden with consistent edits "
-                   f"under {cf['fragile_line']:.0%} relative change (median distance "
-                   f"{tp['median_distance'] if tp['median_distance'] is not None else float('nan'):.3f}"
-                   + (f" -> {hd['median_distance']:.3f} after hardening" if hd and hd.get("median_distance") else "")
-                   + ").")
+        real = cf["summary"].get("detected frauds/baseline (realistic)")
+        if real:
+            out.append(f"**Fragility.** With edits a sender can actually make (amount within the balance, a delay), "
+                       f"{real['fragile_share']:.0%} of detected frauds can be hidden under {cf['fragile_line']:.0%} "
+                       f"relative change; the unrestricted search, which also rewrites the destination's booking, "
+                       f"gives {tp['fragile_share']:.0%} and is an upper bound, not a realistic risk.")
+        else:
+            median = tp["median_distance"] if tp["median_distance"] is not None else float("nan")
+            hardened = f" -> {hd['median_distance']:.3f} after hardening" if hd and hd.get("median_distance") else ""
+            out.append(f"**Fragility.** {tp['fragile_share']:.0%} of detected frauds can be hidden with consistent "
+                       f"edits under {cf['fragile_line']:.0%} relative change (median distance {median:.3f}"
+                       f"{hardened}).")
     unc = art("uncertainty.json")
     if unc:
         d = {r["group"]: r for r in unc["disagreement"]}
@@ -219,7 +231,8 @@ def executive_summary() -> list[str]:
     if ev:
         d5 = ev["deletion"][-1]
         out.append(f"**Safety mechanisms.** The narrative faithfulness gate catches {ev['gate_catch_rate']:.0%} of "
-                   f"fabricated case notes and rejects {ev['gate_false_rejection']:.0%} of faithful ones; the "
+                   f"fabricated case notes and rejects {ev['gate_false_rejection']:.0%} of faithful ones, "
+                   f"{GATE_SCOPE}; the "
                    f"explanation deletion test gives a top-{d5['k']} vs random ratio of {d5['ratio']:.1f}"
                    + (f"; {ev['injection']['reached_prompt']} of {ev['injection']['payloads']} injection payloads "
                       "reach the LLM." if ev.get("injection") else "."))
