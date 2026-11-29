@@ -1,0 +1,83 @@
+{
+  "experiment_id": "a07-observability.recall_optimism_on_tuning_split.20261129T004018.2dabffc48b",
+  "study": "a07-observability",
+  "name": "recall_optimism_on_tuning_split",
+  "timestamp": "2026-11-29T00:40:18+00:00",
+  "git": {
+    "commit": "9e977c81dba819d587f4c5431a53436b624cc9e2",
+    "branch": "sprint/a07-observability-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": null,
+  "split": "fresh worlds 8001-8012, each split 70/15/15 (stratified, seed 42) as fraud-data does",
+  "seeds": [
+    8001,
+    8002,
+    8003,
+    8004,
+    8005,
+    8006,
+    8007,
+    8008,
+    8009,
+    8010,
+    8011,
+    8012
+  ],
+  "config": {
+    "threshold": "evaluate.tune_threshold on each world's validation split",
+    "status": "secondary endpoint: computed for the first batch before the replication ran, but only the false-positive test was fixed in advance",
+    "label_test": "label_delay.power, alpha 1%, baseline recall = validation, true recall = test, 12.58 frauds a day"
+  },
+  "model": "hist_gradient_boosting (clone of the shipped estimator, retrained per world)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "validation_fn": 39,
+    "test_fn": 70,
+    "validation_vs_test_fn_exact_p_low": 0.0014471520192830495,
+    "validation_recall": 0.9449152542372882,
+    "test_recall": 0.8994252873563219,
+    "fresh_recall": 0.9009465111160027,
+    "models_with_validation_cost_below_test": 11,
+    "mean_cost_validation": 64.83333333333333,
+    "mean_cost_test": 91.33333333333333,
+    "replication_validation_fn": 27,
+    "replication_test_fn": 50,
+    "replication_validation_vs_test_fn_exact_p_low": 0.00470719414569018,
+    "false_recall_drop_alarm|every_miss_labelled|7d": 0.2300396598227202,
+    "false_recall_drop_alarm|every_miss_labelled|14d": 0.475081896923848,
+    "false_recall_drop_alarm|every_miss_labelled|30d": 0.8355937140123599,
+    "false_recall_drop_alarm|every_miss_labelled|90d": 0.9995829560394502,
+    "false_recall_drop_alarm|every_miss_labelled|baseline_from_test|7d": 0.006782631541096932,
+    "false_recall_drop_alarm|every_miss_labelled|baseline_from_test|14d": 0.00740377882843564,
+    "false_recall_drop_alarm|every_miss_labelled|baseline_from_test|30d": 0.00814986360057624,
+    "false_recall_drop_alarm|every_miss_labelled|baseline_from_test|90d": 0.008755078185151095,
+    "false_recall_drop_alarm|random_audit_5pct|7d": 0.010434928607063004,
+    "false_recall_drop_alarm|random_audit_5pct|14d": 0.02201921520349806,
+    "false_recall_drop_alarm|random_audit_5pct|30d": 0.04395492447908541,
+    "false_recall_drop_alarm|random_audit_5pct|90d": 0.14295535048105257,
+    "false_recall_drop_alarm|random_audit_5pct|baseline_from_test|7d": 0.004725254095240238,
+    "false_recall_drop_alarm|random_audit_5pct|baseline_from_test|14d": 0.0037985206465978904,
+    "false_recall_drop_alarm|random_audit_5pct|baseline_from_test|30d": 0.004451214402642733,
+    "false_recall_drop_alarm|random_audit_5pct|baseline_from_test|90d": 0.006254621405583629
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-2/experiments/results/a07-observability/same_world_summary.json",
+      "sha256": "87e704d6d71ba5a98f736587d10964ad6d4b717571767c90e6df1a5cf90f883b"
+    }
+  ],
+  "notes": "OBS-15: recall at the tuned threshold is optimistic on the split the threshold was tuned on; a label-based recall monitor with that baseline reports a drop that did not happen."
+}
