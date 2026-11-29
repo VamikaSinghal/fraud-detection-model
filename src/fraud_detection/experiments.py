@@ -25,19 +25,33 @@ EXPERIMENTS_PATH = config.ROOT / "reports" / "experiments.md"
 FRACTIONS = (0.05, 0.10, 0.25, 0.50, 1.00)
 
 
+def _final_step(model):
+    """(parameter prefix, estimator) of the step that is actually fitted: the last step of a Pipeline (train.py's
+    logistic regression is `StandardScaler -> LogisticRegression`), otherwise the model itself."""
+    if hasattr(model, "steps"):
+        name, est = model.steps[-1]
+        return f"{name}__", est
+    return "", model
+
+
 def _fit(model, X, y, weighting: str):
     if weighting == "cost":
         w = np.where(y == 1, config.COST_FALSE_NEGATIVE, config.COST_FALSE_POSITIVE)
-        model.fit(X, y, sample_weight=w)
+        prefix, _ = _final_step(model)  # a Pipeline only accepts step-prefixed fit parameters
+        model.fit(X, y, **{f"{prefix}sample_weight": w})
     else:
         model.fit(X, y)
     return model
 
 
 def _configured(base, weighting: str):
+    """A copy of `base` with its class weighting set for `weighting`. A model whose weighting cannot be switched
+    raises instead of being reported under a weighting it does not use (the rows would be mislabeled)."""
     m = clone(base)
-    if "class_weight" in m.get_params():
-        m.set_params(class_weight="balanced" if weighting == "balanced" else None)
+    prefix, est = _final_step(m)
+    if "class_weight" not in est.get_params():
+        raise ValueError(f"cannot set class weighting on {type(est).__name__}: it has no class_weight parameter")
+    m.set_params(**{f"{prefix}class_weight": "balanced" if weighting == "balanced" else None})
     return m
 
 
