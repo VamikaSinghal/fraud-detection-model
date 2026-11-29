@@ -387,3 +387,18 @@ def test_money_seeking_fraudsters_see_the_same_stream_and_part_ways():
     assert by_count.rows[first][["y", "archetype", "amount"]].equals(by_value.rows[first][["y", "archetype", "amount"]])
     with pytest.raises(ValueError, match="adapt_objective"):
         ops.Scenario(adapt_objective="profit")
+
+
+@pytest.mark.parametrize("a,lo,hi", [(0.85, 0.0173, 0.362), (0.90, 0.0110, 0.474), (0.95, 0.0052, 0.655),
+                                     (0.99, 0.0010, 0.908)])
+def test_review_is_the_cheapest_action_only_inside_the_closed_form_region(a, lo, hi):
+    """Under the project's 10:1 costs and its flat analyst model, review beats both automatic actions exactly for
+    (1 - a) / (1 + 9a) < p < a / (10 - 9a): the table in docs/operational_realism_audit.md, section 3. The deployed
+    band's upper edge (0.9) is inside that region only for analysts above 98.9% accuracy."""
+    assert (1 - a) / (1 + 9 * a) == pytest.approx(lo, abs=5e-5) and a / (10 - 9 * a) == pytest.approx(hi, abs=5e-4)
+    p = np.linspace(0.0005, 0.9995, 4000)
+    c_allow, c_block, c_review = ops.expected_action_costs(p, np.ones_like(p), ops.COUNT, a, a)
+    cheapest = (c_review < c_allow) & (c_review < c_block)
+    assert np.array_equal(cheapest, (p > (1 - a) / (1 + 9 * a)) & (p < a / (10 - 9 * a)))
+    at_band_top = ops.expected_action_costs(np.array([0.9]), np.ones(1), ops.COUNT, a, a)
+    assert (at_band_top[2][0] < at_band_top[1][0]) == (a > 9 / 9.1)

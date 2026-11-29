@@ -20,3 +20,9 @@ deployed_risk_matured,2,0.012,0.012,0.846,0.129
 threshold_matured,2,0.012,0.012,0.013,0.962
 expected_loss_matured,2,0.012,0.012,0.094,0.881
 deployed_risk_no_retrain,2,0.012,0.012,0.949,0.026
+escalate_risk_oracle,0,0.012,0.012,0.953,0.022
+escalate_risk_matured,0,0.012,0.012,0.959,0.016
+escalate_risk_oracle,1,0.012,0.012,0.962,0.012
+escalate_risk_matured,1,0.012,0.012,0.93,0.045
+escalate_risk_oracle,2,0.012,0.013,0.434,0.541
+escalate_risk_matured,2,0.012,0.012,0.904,0.071
