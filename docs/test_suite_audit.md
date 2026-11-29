@@ -649,10 +649,11 @@ every suite run start one joblib worker per core (8 here); on a shared machine j
 
 ## 10. Claims invalidated or weakened
 
-- **"100 passed" (now 303 passed) as evidence that the pipeline is right.** Weakened: 11 of 24 realistic bugs,
-  including two that leak test labels into a decision rule, leave every existing test green (TST-02). This
-  quantifies AUD-40 on a committed, repeatable harness and shows that the sprint's 164 added test functions raised
-  the count of killed mutants from 10 to 13 of 24 without reaching the claim-level bugs.
+- **"100 passed" (277 passed in the 26 existing files at the sprint head) as evidence that the pipeline is right.**
+  Weakened: 11 of 24 realistic bugs, including two that leak test labels into a decision rule, change the outcome
+  of no existing test (TST-02). This quantifies AUD-40 on a committed, repeatable harness and shows that the
+  sprint's 164 added test functions raised the count of killed mutants from 10 to 13 of 24 without reaching the
+  claim-level bugs.
 - **"cost-optimal threshold" in the benchmark's `ulb_creditcard` common-feature rows.** Invalidated for three
   stored rows (REAL data): the threshold costs more than flagging nothing, on validation and on test (TST-03).
 - **The threshold step is "sound" (`docs/independent_audit.md:86`).** True of the split it uses; the arithmetic is

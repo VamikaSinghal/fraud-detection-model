@@ -1,27 +1,27 @@
 {
- "collected": 342,
- "functions": 293,
+ "collected": 344,
+ "functions": 295,
  "by_category_collected": {
   "code_path": 57,
   "security": 77,
   "integration": 25,
-  "scientific": 33,
+  "scientific": 34,
   "numerical": 60,
   "data": 67,
-  "statistical": 23
+  "statistical": 24
  },
  "by_category_functions": {
   "code_path": 52,
   "security": 56,
   "integration": 25,
-  "scientific": 33,
+  "scientific": 34,
   "numerical": 57,
   "data": 49,
-  "statistical": 21
+  "statistical": 22
  },
- "pins": 37,
- "uses_workspace_functions": 92,
- "uses_workspace_collected": 101,
+ "pins": 38,
+ "uses_workspace_functions": 93,
+ "uses_workspace_collected": 102,
  "by_file": {
   "test_api.py": {
    "code_path": 3,
@@ -138,10 +138,10 @@
    "code_path": 1
   },
   "test_sprint_testing.py": {
-   "scientific": 3,
+   "scientific": 4,
    "numerical": 9,
    "data": 2,
-   "statistical": 3,
+   "statistical": 4,
    "security": 1,
    "integration": 4,
    "code_path": 1
