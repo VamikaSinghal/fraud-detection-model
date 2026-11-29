@@ -62,7 +62,13 @@ rate (point 4 and OBS-03), which failed a replication on eight new worlds._
      a02 and a04 studies). **Fixed:** the reference now carries 22 of 28 inputs.
    - **Coverage was not the limit; the thresholds are.** Measured on the study's windows, the nine added inputs raise
      no false alarm (0 of 2,556 held-out null windows over 0.10) and reveal nothing either: with 10% of legitimate
-     traffic moved to new merchants, the largest PSI among them is 0.05 at 1,000 rows and 0.02 at 45,000.
+     traffic moved to new merchants, the largest PSI on a transaction-type input is 0.05 at 1,000 rows and 0.02 at
+     45,000 (`destIsNew` reaches 0.07 and 0.04, against 0.07 and 0.02 with no change at all).
+   - **A side effect of the coverage fix:** a stream that starts with no account history trips the new `destIsNew`
+     check. All 18 held-out 10,000-row windows that overlap a world's first day cross 0.10, and 18 of 72 such
+     1,000-row windows cross 0.25. Those windows are excluded from every table here as burn-in. Served traffic is in
+     that state permanently (AUD-25, AUD-32: `destIsNew` is 1.0 on every request), so `/monitor` gains one more
+     standing reason to alert; it already alerted there.
 4. **The shipped monitoring reference sits low, and neither explanation I tried for it holds. What tuning on
    validation does bias is recall.**
    - **The gap (a fact):** the reference is the validation split. Its alert rate is 0.204% against 0.231% on fresh
@@ -190,8 +196,13 @@ answers AUD-12 and AUD-32. The shipped verdict is recomputed exactly as `monitor
 
 **The monitor the worlds were scored with.** The worlds were scored against the reference as found: 13 continuous
 inputs. The coverage fix (22 inputs) came afterwards. The study code pins the 13 (`obs.has_deciles`) so that its
-tables stay reproducible, and `coverage_check.py` measures the nine added inputs on the same windows: @@COVTXT. So
-the "after the fixes" columns below also describe the monitor with all three fixes.
+tables stay reproducible, and `coverage_check.py` measures the nine added inputs on the same windows: none of them
+crosses the 0.10 line on any of the 14,484 study windows outside day 0 (2,556 held-out null windows and 11,928
+scenario windows; the largest value is 0.098, the origin's 24-hour count at 1,000 rows under splitting). So the
+"after the fixes" columns below also describe the monitor with all three fixes. Windows that overlap day 0 are the
+exception, and the analysis already leaves them out: there `destIsNew` crosses 0.10 in 32 of 72 held-out 1,000-row
+windows (0.25 in 18) and in 18 of 18 10,000-row windows, because every destination of a world without history is
+new.
 
 **Uncertainty.** Rates carry 95% percentile-bootstrap intervals that resample whole worlds (2,000 resamples). Windows
 of one world are correlated, and the 45k windows overlap, so this matters. Scenario power uses 6 worlds: 576 windows
@@ -213,7 +224,7 @@ Severity: CRITICAL / HIGH / MEDIUM / LOW / INFO. Data: synthetic throughout.
 | OBS-01 | HIGH | The shipped monitor alerts on every window that spans less than a day: it compares `hourOfDay` with a whole-day reference. `/monitor`'s default window of 1,000 requests covers minutes to hours at any real volume. AUD-32 used random row samples, which span all hours, so it did not see this. | 1,000-row null windows: 2,304 of 2,304 (calibration) and 1,728 of 1,728 (held out) alert; median `hourOfDay` PSI 10.5, above 0.25 in 100%. 10k windows (about 1 day): median 0.0071. | `run_all.sh`, `analyse.py`; `monitor.py:check_features` | **fixed**: time-of-day features skipped when the window spans < 24 steps (`test_sub_day_window_is_not_compared_with_the_whole_day_hour_profile`). Residual: a 1-3 day window still has partial-day skew (a 36-hour window gives PSI ≈ 0.12, analytically). Proposal: a span-matched reference |
 | OBS-02 | HIGH | The alert-rate z treated the reference rate as exact. Its SE was too small by √(1 + n/N), so false alarms grew with window size: 1.0% at 1k, 1.7% [0.8, 2.7] at 10k, 4.2% [1.6, 7.2] at 45k (7.1% [4.2, 10.3] on calibration worlds). Nominal is 0.27%. `/monitor` allows windows of 100,000 rows, larger than the 45,000-row reference. | Held-out null windows: z-only false-alarm rates as listed; two-sample z: 1.0%, 0.0%, 0.0%. | `analyse.py` (`shipped_alert_z_only`, `two_sample_alert_z`) | **fixed**: `monitor.alert_rate_z`, pooled two-sample (`test_alert_rate_z_*`) |
 | OBS-03 | LOW | The shipped monitoring reference (validation) has a lower alert rate than the same model on fresh traffic: 0.204% vs 0.231%; false-positive rate 0.080% vs 0.110% [0.108, 0.112] on 12.2M fresh rows. The cause is not established. Two explanations were tested by retraining and neither holds, so the draft's claim of a winner's curse on false positives is **retracted**. | Shipped model: validation 36 false positives vs 49.4 expected (p = 0.03), test 39 (p = 0.08); in alerts 92 vs 104, 1.2 SD of a 45k sample. Same-world advantage: 12 retrains, own test split 396 vs 403.8 expected (×0.98, stratified p = 0.36). Winner's curse on false positives: first 4 retrains validation 92 vs test 127 (p = 0.011); pre-specified replication on 8 new worlds 296 vs 269 (p = 0.88); all twelve 388 vs 396. Effect on the monitor: 45k null windows average 102.5-104.9 alerts vs 92.0 expected, which is what pushed the as-found z-test to 4-7% false alarms. | `same_world_check.py` (`--replication`, `--summarise`); `analyse.py` → `analysis.json:reference_bias` | open: a 45k reference carries a 10% sampling SD on its alert count; the z-test now counts it (OBS-02). Proposal 8.2 |
-| OBS-04 | HIGH | Even after the fixes, the shipped monitor misses legitimate drift and adaptation that a calibrated battery sees: its fixed PSI lines are an order of magnitude too high for 45k windows. As found, 15 of 28 inputs were not monitored at all, nine of them silently (the transaction-type mix among them). | 45k windows, after both verdict fixes: 20% inflation 0 of 102, new merchants 0 of 102, `small_amounts` 21%, `combined` 2%, `split` 2%. Battery: 102 of 102 for each. Unmonitored inputs: `worlds/reference.json`. Coverage check: with the nine inputs added, @@COV windows cross 0.10 on one of them; largest PSI under new merchants 0.050 (1k), 0.026 (10k), 0.022 (45k). | `analyse.py`, `coverage_check.py` | coverage **fixed** (`test_monitor_reference_covers_binary_and_near_constant_inputs`; the reference carries 22 of 28 inputs). Thresholds open: proposals 8.1, 8.3 |
+| OBS-04 | HIGH | Even after the fixes, the shipped monitor misses legitimate drift and adaptation that a calibrated battery sees: its fixed PSI lines are an order of magnitude too high for 45k windows. As found, 15 of 28 inputs were not monitored at all, nine of them silently (the transaction-type mix among them). | 45k windows, after both verdict fixes: 20% inflation 0 of 102, new merchants 0 of 102, `small_amounts` 21%, `combined` 2%, `split` 2%. Battery: 102 of 102 for each. Unmonitored inputs: `worlds/reference.json`. Coverage check: with the nine inputs added, 0 of 14,484 windows outside day 0 cross 0.10 on one of them; under new merchants the largest PSI on a type input (`type_PAYMENT`) is 0.050 (1k), 0.026 (10k), 0.022 (45k), and `destIsNew` reaches 0.074 / 0.053 / 0.044 against 0.074 / 0.054 / 0.023 with no change. | `analyse.py`, `coverage_check.py` | coverage **fixed** (`test_monitor_reference_covers_binary_and_near_constant_inputs`; the reference carries 22 of 28 inputs). Thresholds open: proposals 8.1, 8.3 |
 | OBS-05 | HIGH | replay.md's conclusion that adapted frauds leave the score distribution unmoved, so only labels reveal them, is false for monitor-unaware adaptation. The fraud-relevant part of the score distribution moves (blocks, calibrated mean, alerts) and is detectable from about 10k rows. Daily windows of about 1,450 rows are too small. | Battery power, 45k: small_amounts 1.00, combined 1.00, split 1.00 [1.00, 1.00]; 10k: 0.50 [0.44, 0.56], 0.24 [0.17, 0.30], 0.06 [0.03, 0.09]; 1k: ≤ 0.01. Daily trailing 10k: change on day 15 detected on days 15, 15, 17, 15, 16, 18 (6/6 worlds); null 0 of 18 worlds | `analyse.py` | evidence (refines AUD-12) |
 | OBS-06 | HIGH | A monitor-aware adversary who adds caught decoys is invisible to every label-free signal tested, at every window size. | adv_small_amounts_decoys: battery 0.01 (1k), 0 of 174 (10k), 0.02 [0, 0.04] (45k); every mean signed z within ±0.3; window recall 0.56 counting decoys (real frauds about 0.25) | `run_worlds.py --extra`, `analyse.py` | open: inherent. Mitigation is labels (OBS-08) |
 | OBS-07 | MEDIUM | A calendar-only change alarms, and the alarm pattern reads as evasion. The model uses step/dayOfMonth (AUD-07) and the isolation forest still sees step (AUD-04 residual). | calendar_next_month at 45k: battery alarms 40% [33, 47] of windows, 36 of 41 attributed "adversarial". Mean signed z: alerts −1.7, OOD +2.9, review +2.7, score PSI +2.7. Alerts per window 88.6 vs about 103 on the null. Score PSI alone has 0.99 power at a 1% per-signal false-alarm rate | `analyse.py`, `facts.py` | open: fix AUD-07 (drop absolute time from the model and the isolation forest) |
@@ -537,6 +548,8 @@ Figure: `experiments/results/a07-observability/label_delay.png`.
 - **The coverage fix is measured on windows, not through the scored tables.** The worlds were scored before it.
   `coverage_check.py` rebuilds every world's inputs and shows no added input crosses a PSI line on any study window
   outside day 0, so no verdict in this document changes; the scored tables themselves still hold 13 features.
+  On windows that overlap a cold start the fix does change the verdict (`destIsNew`, see section 3), and that was
+  not scored either.
 - **The label model is stylized.** Labels for caught frauds share the audit delay. There are no chargebacks and no
   analyst errors. The h values for targeted audits at very small rates rest on few missed frauds.
 - **The battery is a demonstration, not a product.**
@@ -556,9 +569,10 @@ Figure: `experiments/results/a07-observability/label_delay.png`.
    chi-square on the type mix, calibrated on null windows by itself, sees the new merchant cluster in 90% of
    1,000-row windows and in every 10k and 45k window, at 1.0%, 1.7% and 0% held-out false alarms
    (`type_mix_check.py`; one signal, chosen after the fact, no family-wise correction). Keep it apart from
-   destIsNew: pooled with the binary flags, as in this study's battery, it crossed the battery's threshold in at
-   most 1% of those windows, because destIsNew drifts within a month and widens the pooled null. Compare `hourOfDay`
-   only against a span-matched reference.
+   destIsNew: pooled with the binary flags, as in this study's battery, the same shift crosses the pooled signal's
+   own 1% threshold in 53%, 79% and 100% of windows, and the battery's family-wise threshold in at most 1% of them,
+   because destIsNew drifts within a month and widens the pooled null (null median of the pooled chi-square 72 at
+   10k rows against 3.5 for the type mix alone). Compare `hourOfDay` only against a span-matched reference.
 2. **Build the reference from more traffic, and from traffic the calibrator and OOD cut-off were not fitted on.** A
    45,000-row reference carries a 10% sampling SD on its alert count (OBS-03). Ideally use a post-deployment
    burn-in, and calibrate thresholds on resampled windows of it.
