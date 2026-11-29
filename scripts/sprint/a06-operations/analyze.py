@@ -461,6 +461,61 @@ def dynamic_tables(head: dict) -> dict:
                          "late_novel_stopped": lt.merchant_collusion_stopped.sum()
                          / max(lt.merchant_collusion_frauds.sum(), 1)})
         tables["D3_two_by_two"] = pd.DataFrame(rows)
+    p = RES / "dynamic" / "d4_runs.csv"
+    if p.exists():
+        # the cube with retraining in the loop: capacity x analyst accuracy x label delay, whole deployment
+        # (days 60-239), mean and t-interval over the seeds (three: a range). Costs are from sampled verdicts.
+        r = pd.read_csv(p)
+        r["capacity"] = r["capacity"].fillna(np.inf)
+        r["label_delay"] = np.where(r.regime == "oracle", 0, r.delay)
+        rows, seed_rows = [], []
+        for (cap, acc, lag), x in r.groupby(["capacity", "accuracy", "label_delay"]):
+            g_ = x.groupby("seed")
+            per = pd.DataFrame({
+                "loss_share": g_.fraud_loss.sum() / g_.fraud_value.sum(),
+                "fraud_loss": g_.fraud_loss.sum(), "false_declines": g_.false_declines.sum(),
+                "decline_cost": g_.decline_cost.sum(), "review_cost": g_.review_cost.sum(),
+                "friction_cost": g_.friction_cost.sum(), "money_cost": g_.money_cost.sum(),
+                "count_cost": g_.count_cost.sum(), "reviews": g_.reviews.sum(),
+                "novel_stopped": g_.merchant_collusion_stopped.sum() / g_.merchant_collusion_frauds.sum(),
+                "base_stopped": g_.base_stopped.sum() / g_.base_frauds.sum()})
+            rows.append({"capacity": cap, "accuracy": acc, "label_delay": lag, "seeds": len(per),
+                         "loss_share": fmt(*tci(per.loss_share), pct=True, digits=1),
+                         "fraud_loss_k": fmt(*tci(per.fraud_loss), scale=1e3),
+                         "false_declines": fmt(*tci(per.false_declines)),
+                         "decline_cost_k": fmt(*tci(per.decline_cost), scale=1e3, digits=1),
+                         "review_cost_k": fmt(*tci(per.review_cost), scale=1e3, digits=1),
+                         "friction_cost_k": fmt(*tci(per.friction_cost), scale=1e3, digits=1),
+                         "money_cost_k": fmt(*tci(per.money_cost), scale=1e3),
+                         "count_cost": fmt(*tci(per.count_cost)),
+                         "novel_stopped": fmt(*tci(per.novel_stopped), pct=True, digits=0),
+                         "base_stopped": fmt(*tci(per.base_stopped), pct=True, digits=0)})
+            for seed, v in per.iterrows():
+                seed_rows.append({"capacity": cap, "accuracy": acc, "label_delay": lag, "seed": seed,
+                                  **v.round(4).to_dict()})
+            key = f"d4_cap{cap}_acc{acc}_L{lag}"
+            head[f"{key}_money_cost"] = tci(per.money_cost)
+            head[f"{key}_loss_share"] = tci(per.loss_share)
+            head[f"{key}_false_declines"] = tci(per.false_declines)
+        tables["D4_cube"] = pd.DataFrame(rows)
+        ps = pd.DataFrame(seed_rows)
+        tables["D4_per_seed"] = ps
+        # main effects, paired within seed: each factor's levels averaged over the other two factors
+        rows = []
+        for factor in ("capacity", "accuracy", "label_delay"):
+            m_ = ps.groupby([factor, "seed"])[["money_cost", "count_cost", "loss_share", "false_declines",
+                                               "novel_stopped"]].mean()
+            levels = sorted(ps[factor].unique())
+            for lev in levels[1:]:
+                d = m_.loc[lev] - m_.loc[levels[0]]
+                rec = {"factor": factor, "level": lev, "vs": levels[0], "seeds": len(d)}
+                for col, scale, digits in (("money_cost", 1e3, 0), ("count_cost", 1, 0), ("loss_share", 0.01, 2),
+                                           ("false_declines", 1, 0), ("novel_stopped", 0.01, 1)):
+                    mm, lo, hi = tci(d[col].to_numpy(float) / scale)
+                    rec[f"diff_{col}"] = f"{mm:,.{digits}f} [{lo:,.{digits}f}, {hi:,.{digits}f}]"
+                    rec[f"diff_{col}_per_seed"] = " / ".join(f"{v:,.{digits}f}" for v in d[col].to_numpy(float) / scale)
+                rows.append(rec)
+        tables["D4_main_effects"] = pd.DataFrame(rows)
     p = RES / "dynamic" / "d2_runs.csv"
     if p.exists():
         r = pd.read_csv(p)
@@ -560,11 +615,32 @@ def record(head: dict, boots: list) -> None:
                         split="time-ordered stream; retrain every 14 days on labels known that day",
                         seeds=dm.get("seeds", []), config=dm, model="hist_gradient_boosting (refitted)",
                         attack="merchant_collusion from day 90 on 50% of frauds",
-                        metrics={k: v[0] for k, v in head.items() if k.startswith(("d1_", "d2_"))},
-                        ci={k: [v[1], v[2]] for k, v in head.items() if k.startswith(("d1_", "d2_"))},
-                        artifacts=[f for f in (dyn / "d1_runs.csv", dyn / "d1_retrains.csv", dyn / "d2_runs.csv",
-                                               dyn / "d2_mix.csv", dyn / "d3_runs.csv", dyn / "d3_retrains.csv")
-                                   if f.exists()])
+                        metrics={k: v[0] for k, v in head.items() if k.startswith("d1_")},
+                        ci={k: [v[1], v[2]] for k, v in head.items() if k.startswith("d1_")},
+                        artifacts=[f for f in (dyn / "d1_runs.csv", dyn / "d1_retrains.csv", dyn / "d3_runs.csv",
+                                               dyn / "d3_retrains.csv", OUT / "D1_per_seed.csv",
+                                               OUT / "D1_paired.csv", OUT / "D3_two_by_two.csv") if f.exists()],
+                        notes="parts d1 (label regimes) and d3 (2 x 2 on the label process, deterministic reruns); "
+                              "three seeds, so every interval is a range; synthetic data only")
+    for part, name, attack, note in (
+            ("d2", "dynamic_adaptive_fraudsters", "fraud mix re-weighted every 14 days towards the archetypes that "
+             "got through (exponential weights, eta 4, 5% exploration)", "adaptive fraudsters; three policies under "
+             "instant and matured bank labels, and the deployed rule never retrained"),
+            ("d4", "dynamic_capacity_accuracy_delay", "merchant_collusion from day 90 on 50% of frauds",
+             "review capacity x analyst accuracy x label delay with retraining in the loop")):
+        if (dyn / f"{part}_runs.csv").exists():
+            dm = json.loads((dyn / f"{part}_meta.json").read_text())
+            keys = [k for k in head if k.startswith(f"{part}_")]
+            tracking.record(name, study="a06-operations", dataset="synthetic_paysim",
+                            dataset_fingerprint="ops_sim.base_stream: 240 days x 2,000 rows/day, synth.generate "
+                                                "months with seeds 10000*(seed+1)+m",
+                            split="time-ordered stream; retrain every 14 days on labels known that day",
+                            seeds=dm.get("seeds", []), config=dm, model="hist_gradient_boosting (refitted)",
+                            attack=attack, metrics={k: head[k][0] for k in keys},
+                            ci={k: [head[k][1], head[k][2]] for k in keys},
+                            artifacts=[f for f in (dyn / f"{part}_runs.csv", dyn / f"{part}_retrains.csv",
+                                                   dyn / f"{part}_mix.csv") if f.exists()],
+                            notes=note + "; three seeds, so every interval is a range; synthetic data only")
 
 
 def main():

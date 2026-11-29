@@ -206,19 +206,24 @@ older than 60 days. `flagged_only` and `implicit_negative` reproduce `feedback.p
 `deployed_risk`, capacity 1% (20 reviews a day), 90% flat analysts, overflow to the model's decision. Outcomes are
 from sampled analyst verdicts with random numbers common to every run of a seed.
 
-**Provenance and the interruption.** The first session committed the simulator and ran the static study and most of
-part d1 before a machine restart. (a) The static result files of that session had lost the overflow-rule column to a
-name collision in the script (fixed there, uncommitted); this session re-ran `static_policies.py --months 7`
-unchanged otherwise. `composition.csv` is byte-identical to the interrupted run's file and every shared column of
-`grid.csv.gz` has the same checksum, so the static numbers are reproducible. (b) Part d1 had finished seeds 0 and 1
-(12 configurations each) and four configurations of seed 2; those rows are kept, and `dynamic_labels.py --resume`
-ran only the missing (configuration, seed) pairs. Runs are deterministic given configuration and seed; part d3
-re-runs two d1 configurations and `analyze.py` checks that they reproduce d1 exactly (table D3_reproducibility).
-The only simulator change between the kept rows and the new ones is the `confirm_declines` switch (default: the old
-behaviour). (c) According to the first session's notes, month 1001 was used for a smoke run while the policy list
-was being finalised (`escalate_risk` and `threshold_cal` were added after it); every paired comparison is therefore
-also computed without it (`T3_paired.csv`, column `excluded`): no point estimate changes side, and two marginal money
-intervals widen to include 1 (6.2).
+**Provenance and the interruptions.** Three sessions produced this audit; two were cut off by machine restarts.
+(a) The first session committed the simulator and ran the static study and most of part d1. Its static result files
+had lost the overflow-rule column to a name collision in the script; the second session fixed that and re-ran
+`static_policies.py --months 7` unchanged otherwise. According to the second session's notes, `composition.csv` was
+byte-identical to the interrupted run's file and every shared column of `grid.csv.gz` had the same checksum. This
+third session did not re-run the static study: it re-read every static number in this document against the summary
+tables (which `analyze.py` regenerates from the static files) and ran the simulator's tests. (b) Part d1 was run in
+three pieces: seeds 0 and 1 and four configurations of seed 2 in the first session, nothing more before the second
+restart, and the remaining eight configurations of seed 2 in this session (`dynamic_labels.py --resume` keeps
+finished (configuration, seed) pairs and runs only the missing ones). Part d3 was run in the second session for
+seed 0 (four of five configurations) and completed here for all three seeds. Parts d2 and d4 were run entirely in
+this session. Runs are deterministic given configuration and seed: part d3 re-runs two d1 configurations for all
+three seeds and `analyze.py` checks that they reproduce d1's rows exactly, across sessions and machine restarts
+(table `D3_reproducibility`; section 6.8). The only simulator change between the first session's rows and the later
+ones is the `confirm_declines` switch (default: the old behaviour). (c) According to the first session's notes,
+month 1001 was used for a smoke run while the policy list was being finalised (`escalate_risk` and `threshold_cal`
+were added after it); every paired comparison is therefore also computed without it (`T3_paired.csv`, column
+`excluded`): no point estimate changes side, and two marginal money intervals widen to include 1 (6.2).
 
 ## 5. Findings
 

@@ -25,9 +25,16 @@ d3  Mechanism checks for d1 with OOD and review diagnostics per window: a 2 x 2 
     legitimate at once and corrected by the chargeback), and reruns of two d1 configurations (deterministic, so they
     must reproduce d1's numbers) that add the diagnostic columns.
 
+d4  The sensitivity cube with retraining in the loop: review capacity {0.5%, 1%, unlimited} x analyst accuracy
+    {0.75, 0.9, 1.0} x label delay L {0, 30, 60 days}, d1's scenario (the new archetype from day 90). L = 0 is
+    instant true labels; for L > 0 the bank's label process with chargebacks after L days and training only on rows
+    at least L days old (the regime that did not run away in d1), so L is both the chargeback delay and the age at
+    which "no news" counts as legitimate.
+
 Outputs (experiments/results/a06-operations/dynamic/): <part>_runs.csv (one row per run and 28-day window),
 <part>_retrains.csv, d2_mix.csv, <part>_meta.json.
-Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2 d3] [--seeds 0 1 2] [--resume]
+Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2 d3 d4] [--seeds 0 1 2] [--resume]
+       [--only CONFIG ...]
 """
 
 import argparse
@@ -88,6 +95,15 @@ D2 = {  # name: (operation, label process); the scenario is BASE without the scr
 }
 
 
+D4 = {  # capacity x analyst accuracy x label delay (see the module docstring)
+    f"cap{'inf' if c is None else c}_acc{a}_L{L}": (
+        replace(OP, capacity_share=c, tpr=a, tnr=a, train_on="matured" if L else "known"),
+        ORACLE if L == 0 else replace(REALISTIC, delay=L, maturity=L))
+    for c in (0.005, 0.01, None) for a in (0.75, 0.9, 1.0) for L in (0, 30, 60)
+}
+PARTS = {"d1": D1, "d3": D3, "d4": D4}
+
+
 def windows(rows: pd.DataFrame, start: int, end: int, width: int = WINDOW) -> list[dict]:
     """Per-window outcomes from the sampled states (analyst draws are common to every run of a seed)."""
     out = []
@@ -109,6 +125,7 @@ def windows(rows: pd.DataFrame, start: int, end: int, width: int = WINDOW) -> li
             rec[f"{arch}_loss"] = float(amt[m & executed].sum())
         parts = ops.realised_costs(state, r.y.to_numpy(), amt, r.decided_day.to_numpy() - r.day.to_numpy(), ops.MONEY)
         rec["money_cost"] = float(sum(parts[k].sum() for k in ops.COST_PARTS))
+        rec.update({k: float(parts[k].sum()) for k in ops.COST_PARTS if k != "fraud_loss"})  # the other components
         rec["count_cost"] = 10.0 * rec["frauds_executed"] + rec["false_declines"]
         ood, p_cal = r.ood.to_numpy(bool), r.p_cal.to_numpy(float)
         novel = fraud & (r.archetype.to_numpy() == "merchant_collusion")
@@ -134,8 +151,8 @@ def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> No
         runs, retrains = _previous(out / f"{part}_runs.csv"), _previous(out / f"{part}_retrains.csv")
         mixes = _previous(out / f"{part}_mix.csv")
     done = {(r["config"], r["seed"]) for r in runs}
-    if part in ("d1", "d3"):
-        configs = {k: (v[0], v[1], BASE) for k, v in (D1 if part == "d1" else D3).items()}
+    if part in PARTS:
+        configs = {k: (v[0], v[1], BASE) for k, v in PARTS[part].items()}
     else:
         configs = {k: (v[0], v[1], replace(BASE, novel_start=None, adaptive=True)) for k, v in D2.items()}
     if only:
@@ -150,7 +167,8 @@ def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> No
             res = ops.run_dynamic(sc, op, lp)
             meta = {"part": part, "config": name, "seed": seed, "policy": op.policy, "capacity": op.capacity_share,
                     "regime": lp.regime, "delay": lp.delay, "train_on": op.train_on,
-                    "retrain_every": op.retrain_every, "runtime_s": round(time.time() - t0, 1)}
+                    "retrain_every": op.retrain_every, "runtime_s": round(time.time() - t0, 1),
+                    "accuracy": op.tpr, "maturity": lp.maturity}
             runs += [{**meta, **w} for w in windows(res.rows, sc.warmup, sc.days)]
             retrains += [{**meta, **{k: (json.dumps(v) if isinstance(v, list) else v) for k, v in r.items()}}
                          for r in res.retrains]
@@ -165,7 +183,7 @@ def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> No
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2", "d3"])
+    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2", "d3", "d4"])
     p.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     p.add_argument("--out", default=str(OUT))
     p.add_argument("--resume", action="store_true", help="keep finished (configuration, seed) runs and skip them")

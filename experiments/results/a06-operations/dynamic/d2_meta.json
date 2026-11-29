@@ -1,0 +1,47 @@
+{
+  "scenario": {
+    "days": 240,
+    "warmup": 60,
+    "rows_per_day": 2000,
+    "fraud_rate": 0.0013,
+    "seed": 0,
+    "novel_start": 90,
+    "novel_share": 0.5,
+    "novel_kind": "merchant_collusion",
+    "prevalence_start": null,
+    "prevalence_factor": 1.0,
+    "adaptive": false,
+    "adapt_eta": 4.0,
+    "adapt_explore": 0.05,
+    "adapt_init": -5.0
+  },
+  "operation": {
+    "policy": "deployed_risk",
+    "capacity_share": 0.01,
+    "tpr": 0.9,
+    "tnr": 0.9,
+    "overflow": "fallback",
+    "audit_rate": 0.0,
+    "retrain_every": 14,
+    "train_on": "known",
+    "window": null,
+    "val_frac": 0.25,
+    "neg_sample": 0.1
+  },
+  "labels": {
+    "regime": "realistic",
+    "delay": 30,
+    "report_rate": 0.9,
+    "maturity": 60,
+    "complaint_rate": 0.3,
+    "complaint_delay": 2,
+    "confirm_window": 7,
+    "confirm_declines": true
+  },
+  "window_days": 28,
+  "seeds": [
+    0,
+    1
+  ],
+  "part": "d2"
+}
