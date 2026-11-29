@@ -53,10 +53,12 @@ def verify() -> dict:
 
     Returns {"ok", "rows", "same_labels", "differing_columns": {column: [rows differing, largest relative gap]},
     "max_abs_score_gap", "flags_changed"}. `ok` requires the same rows and labels, every feature identical except the
-    two `*_prior_amount` columns, those two equal to 1e-9 relative, and no row whose flag at the shipped threshold
-    changes. The prior-amount columns are allowed their last bits because data/processed was written before
-    `sequence.add_history` began summing within each account (commit eb8430f), which changed that sum's rounding and
-    nothing else. Raw dtypes differ too (the shipped file went through CSV: category type, int32 step)."""
+    two `*_prior_amount` columns, those two equal to 1e-6 relative, and the shipped model's score identical on every
+    row (so no flag changes). The prior-amount columns are allowed their last bits because data/processed was written
+    before `sequence.add_history` began summing within each account (commit eb8430f), which changed that sum's
+    rounding and nothing else (measured here: 19,578 test rows differ in dest_prior_amount, largest relative gap
+    1.6e-8, score gap exactly 0). Raw dtypes differ too (the shipped file went through CSV: category type, int32
+    step)."""
     from fraud_detection.features import matrix
 
     bundle = load_shipped()
@@ -76,11 +78,11 @@ def verify() -> dict:
         if d.any():
             rel = float(np.max(np.abs(x[d] - y[d]) / np.maximum(np.abs(y[d]), 1.0)))
             out["differing_columns"][c] = [int(d.sum()), rel]
-            tolerated &= c.endswith("_prior_amount") and rel <= 1e-9
+            tolerated &= c.endswith("_prior_amount") and rel <= 1e-6
     pa, pb = bundle["model"].predict_proba(a)[:, 1], bundle["model"].predict_proba(b)[:, 1]
     out["max_abs_score_gap"] = float(np.max(np.abs(pa - pb)))
     out["flags_changed"] = int(((pa >= bundle["threshold"]) != (pb >= bundle["threshold"])).sum())
-    out["ok"] = bool(out["same_labels"] and tolerated and out["flags_changed"] == 0)
+    out["ok"] = bool(out["same_labels"] and tolerated and out["max_abs_score_gap"] == 0.0 and out["flags_changed"] == 0)
     return out
 
 
