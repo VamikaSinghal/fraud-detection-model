@@ -296,11 +296,6 @@ def test_a_template_outside_the_ledger_is_not_subtracted(world):
 
 
 # ----------------------------------------------------------------------------------------------- open issues elsewhere
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a04-redteam: monitor.build_reference drops every feature with fewer than three "
-                          "distinct decile edges, i.e. all binary indicators (the five type one-hots, destIsNew, "
-                          "destIsMerchant, origEmptiedOut) and orig_prior_txns_24h, so a shift in the transaction-type "
-                          "mix or the new-payee share is invisible to the feature PSI")
 def test_monitor_reference_watches_the_transaction_type_mix(world, bundle):
     full, _ = world
     ref = monitor.build_reference(bundle, matrix(bundle, full))
