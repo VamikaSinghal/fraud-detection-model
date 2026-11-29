@@ -1,0 +1,8 @@
+metric,groups,covered,missed
+fpr,19,18,amount_band=q3
+fnr,11,10,hour_band=night 0-5
+precision,12,12,
+alert_rate,19,18,hour_band=morning 6-11
+legit_review_rate,19,18,origin_balance=high
+false_block_rate,19,19,
+review_rate,19,18,origin_balance=high
