@@ -400,8 +400,8 @@ comparison), M05 (the two re-implementations of the deployed stack in `test_spri
 - **M19 (band chooser inverted).** The two tests that involve `choose_band` compute their expected value by
   calling it (TST-12).
 - **M20 (tuner misaligned by one).** The tuner has one direct test (`test_pipeline.py:28`: all frauds caught when a
-  miss costs ten false blocks), and the shifted alignment satisfies it. `test_trust.py::test_tune_threshold_and_ece_basics`
-  never calls the tuner, despite its name.
+  miss costs ten false blocks), and the shifted alignment satisfies it.
+  `test_trust.py::test_tune_threshold_and_ece_basics` never calls the tuner, despite its name.
 - **M21 (seed study ignores its seeds).** `test_confidence_intervals_and_paired_bootstrap` runs two seeds and
   asserts `len(res["seeds"]) == 2`: the number of rows, not that the retrains differ.
 - **M22 (training ignores its seed).** `test_training_is_deterministic_for_a_seed` trains twice with seed 7 and
@@ -467,7 +467,8 @@ functions of 11 modules. Eight were drawn with seed 0 after the new tests were w
 | R08 | evaluate: '==' -> '!=' in `y == 0` (`conformal.py:71`) | 0 | 0 |
 <!-- END:RANDOM_TABLE -->
 
-Five of the eight are killed. The existing tests kill four (R01-R04), the new tests kill three (R02, R04, R05), and
+The two right-hand columns count failing tests (a parametrised test counts once per case). Five of the eight are
+killed. The existing tests kill four (R01-R04), the new tests kill three (R02, R04, R05), and
 R05 (the history window clamped at step 1 instead of 0) is killed only by the new tests. Three survive every test,
 existing and new:
 
