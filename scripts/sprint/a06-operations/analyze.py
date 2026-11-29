@@ -581,6 +581,29 @@ def dynamic_tables(head: dict) -> dict:
             cols = (("late_executed_share", 3), ("late_loss_share", 3), ("late_money_cost_k", 0),
                     ("late_count_cost", 0), ("late_false_declines", 0))
             tables[f"{pre}_paired"] = paired_seed_table(tables[f"{pre}_per_seed"], pairs, cols)
+            # the whole deployment (days 60-239): when the fraudsters find what works differs between seeds and
+            # objectives, so a fixed late period catches some runs before and some after the model has learned it
+            whole = []
+            for (cfg, seed), x in r.groupby(["config", "seed"], sort=False):
+                whole.append({"config": cfg, "seed": seed, "frauds": int(x.frauds.sum()),
+                              "executed_share": x.frauds_executed.sum() / max(x.frauds.sum(), 1),
+                              "fraud_value_k": x.fraud_value.sum() / 1e3, "fraud_loss_k": x.fraud_loss.sum() / 1e3,
+                              "loss_share": x.fraud_loss.sum() / max(x.fraud_value.sum(), 1),
+                              "false_declines": int(x.false_declines.sum()), "reviews": int(x.reviews.sum()),
+                              "money_cost_k": x.money_cost.sum() / 1e3, "count_cost": x.count_cost.sum()})
+            whole = pd.DataFrame(whole)
+            tables[f"{pre}_whole_per_seed"] = whole
+            cols = (("executed_share", 3), ("loss_share", 3), ("fraud_value_k", 0), ("fraud_loss_k", 0),
+                    ("money_cost_k", 0), ("count_cost", 0), ("false_declines", 0))
+            tables[f"{pre}_whole_paired"] = paired_seed_table(whole, pairs, cols)
+            for rec in tables[f"{pre}_whole_paired"].to_dict("records"):
+                for col in ("money_cost_k", "count_cost", "loss_share"):
+                    head[f"{part}_whole_{col}_{rec['a']}_minus_{rec['b']}"] = (
+                        rec[f"diff_{col}"], rec[f"diff_{col}_lo"], rec[f"diff_{col}_hi"])
+            for cfg, x in whole.groupby("config"):
+                head[f"{part}_whole_money_cost_k_{cfg}"] = tci(x.money_cost_k)
+                head[f"{part}_whole_loss_share_{cfg}"] = tci(x.loss_share)
+                head[f"{part}_whole_executed_share_{cfg}"] = tci(x.executed_share)
         p = RES / "dynamic" / f"{part}_mix.csv"
         if p.exists():
             m = pd.read_csv(p)

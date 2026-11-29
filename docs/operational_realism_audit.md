@@ -11,57 +11,73 @@ machine restarts and resumed each time: what that means for each result file is 
 
 The question: does the deployed decision rule (`predict.score`: calibrated score, review band [0.0091, 0.9), block
 above, every out-of-distribution row forced to review) optimise outcomes once review is an operation (finite
-analysts, fallible verdicts, an order and an overflow rule), a missed fraud costs its amount, and labels arrive the
-way a bank receives them?
+analysts, fallible verdicts, an order and an overflow rule), a missed fraud costs its amount, labels arrive the way
+a bank receives them, and fraud changes?
 
-**No, and the size of the gap turns on one number the project has never measured: how often an analyst gets a case
-wrong when the model is already sure.** Under the project's own analyst model (the same error rate on every reviewed
-case, `policy.analyst_sweep`) the deployed rule costs more than the plain threshold in every operating condition
-tested with analysts below about 93% accuracy (count costs) or 97% (money costs). If analysts never err on cases the
-model calls certain, the deployed rule with a risk-ordered queue ties the plain threshold and the choice hardly
-matters. In order of importance:
+**No, and the obvious fix is worse.** On fraud of known types the deployed rule costs about three times the plain
+threshold, because it sends frauds the model is already sure about to a human who can only make them worse and
+leaves the queue they wait in undefined. But the component that causes this, the novelty review, is also the only
+part of the system that reaches fraud the model has not seen: once fraudsters adapted and labels took 60 days to
+mature, every rule without it was the most expensive rule tested. What survives every condition is narrow: let
+novelty escalate a transaction to review but never unblock one, define the queue, and stop the band where review
+stops paying. How much money that is worth turns on one number the project has never measured: how often an analyst
+gets a case wrong when the model is already sure. In order of importance:
 
-1. **The deployed rule puts 91% of the fraud money in the review queue and auto-blocks 8%.** On seven fresh months
-   it auto-blocks 8.2% [5.3, 11.1] of fraud value where the band alone would block 57.7% [43.8, 71.6] and the plain
-   threshold 96.6%. The mechanism is already known (A05-02, verified by the orchestrator: the OOD override pulls
-   already-blocked frauds into review); what is new is the value dimension and the reason: the isolation forest calls
-   large transactions novel, the generator's frauds are large, so the flagged frauds carry 80.0% [74.7, 85.3] of
-   fraud value, and 502 of the 510 rows that were both flagged and scored p >= 0.9 were fraud. Everything below
-   follows from this. (Convincing on this generator; on real data "novel" and "fraud" need not coincide.)
-2. **With a finite queue the two things the project leaves undefined, the order and the overflow rule, decide the
+1. **The deployed rule puts 91% of the fraud money in the review queue and auto-blocks 8%** (OPS-01). On seven fresh
+   months it auto-blocks 8.2% [5.3, 11.1] of fraud value where the band alone would block 57.7% [43.8, 71.6] and the
+   plain threshold 96.6%. The mechanism is known (A05-02: the OOD override pulls already-blocked frauds into
+   review); new are the value dimension and the reason: the isolation forest calls large transactions novel, the
+   generator's frauds are large, so the flagged frauds carry 80.0% [74.7, 85.3] of fraud value, and 502 of the 510
+   rows that were both flagged and scored p >= 0.9 were fraud. (Convincing on this generator; on real data "novel"
+   and "fraud" need not coincide.)
+2. **With a finite queue, the two things the project leaves undefined, the order and the overflow rule, decide the
    outcome** (OPS-02). The deployed rule asks for 123 reviews a day (1.27% of traffic). At a capacity of 1% (97 a
    day) the simplest implementation, arrival order with unreviewed cases released, loses 21.1% [17.5, 24.7] of fraud
    value and costs 6.1 times the plain threshold in money (paired day-block interval [3.6, 11.7]), 1.94 times
    [1.80, 2.10] under the project's count costs. The same queue falling back to the model's own decision loses 8.6%.
-   (Convincing inside the simulator; the cost model is an assumption, the ordering of the designs is not sensitive
-   to it.)
-3. **More analysts is not monotonically better, because the band is inconsistent with its own cost model** (OPS-04).
-   Under the project's 10:1 costs and a flat 90% analyst, the cheapest action for a case is review only for
-   calibrated p in [0.011, 0.474); the deployed band reviews up to 0.9, and its upper edge is simply where the
-   candidate grid ends. So with 90% analysts the deployed rule gets more expensive as capacity grows from 0.5% to
-   unlimited (count cost 532 to 764; money cost 3.05M to 3.30M a month). The published "85% break-even" is
-   reproduced for the band alone (84.4% [83.4, 85.3]); for the rule as deployed it is 92.8% [92.3, 93.3] (inside
-   A05's 0.89-0.94) and 96.9% [93.5, 100.3] under money costs. (Exact for the closed form; convincing for the
-   break-evens under the flat analyst model.)
-4. **The OOD flag is novelty insurance, and that qualifies A05's "it never pays"** (OPS-07). On clean months it adds
-   2,776 reviews a month (76% of all reviews) containing 1.3 frauds. On months where half the frauds are a type the
-   model never saw (colluding-merchant PAYMENTs) it sends 55% of them to an analyst; the plain threshold stops 1%,
-   and a score-ranked queue of the same size 6%. An override that only escalates (allow to review, never block to
-   review) keeps that and costs about half as much as the deployed override on clean months (0.51 [0.40, 0.62],
-   paired) (OPS-08; A05 proposed the same variant from count costs). (Suggestive: three months and one constructed
-   archetype that inherits the generator's fraud signature.)
-5. **An amount-aware expected-loss rule costs about half of the plain threshold on known patterns and is fragile**
-   (OPS-09): 0.47 [0.33, 0.77] of the threshold's money cost, 0.56 [0.53, 0.60] under count costs. It is blind to
-   the novel type (52% of fraud value lost, as the threshold), worse than the threshold when it optimises the wrong
-   loss model (393k against 300k when losses are in fact capped), and worse when analysts are much weaker than it
-   assumes. (Convincing on the base months; the fragility is the point.)
-6. **Retraining on a bank's raw label stream is unsafe as the pipeline does it** (OPS-05, OPS-06): see section 6.8
-   for what was and was not established; it depends on labelling rules that are this audit's assumptions.
+   (Convincing inside the simulator; the ordering of the designs is not sensitive to the cost model.)
+3. **More analysts is not monotonically better, because the band is inconsistent with its own cost model**
+   (OPS-03, OPS-04). Under the project's 10:1 costs and a 90% analyst, review is the cheapest action only for
+   calibrated p in [0.011, 0.474); the deployed band reviews up to 0.9, which is simply where the candidate grid
+   ends. So with 90% analysts the deployed rule gets more expensive as capacity grows from 0.5% to unlimited (count
+   cost 532 to 764). The published "85% break-even" is reproduced for the band alone (84.4% [83.4, 85.3]); for the
+   rule as deployed it is 92.8% [92.3, 93.3] (inside A05's 0.89-0.94) and 96.9% [93.5, 100] under money costs.
+   (Exact for the closed form; convincing for the break-evens under the flat analyst model.)
+4. **The ranking reverses when fraud adapts** (OPS-12). Against simulated fraudsters who move to whatever gets
+   through, the plain threshold cost more than the deployed rule in twelve of twelve paired runs (two fraudster
+   objectives, two label regimes, three seeds): 0.1M to 14.6M more over 180 days when the refit gets true labels at
+   once, 10.3M to 18.7M more when it gets a bank's labels after 60 days, against a deployed-rule cost of 1.5M to
+   6.1M. An override that only escalates (allow to review, never block to review) keeps that protection (cheaper
+   than the deployed override in eight of nine adaptive runs) and costs half as much on known patterns
+   (0.51 [0.40, 0.62], paired) (OPS-07, OPS-08; A05 proposed the same variant from count costs). (Convincing inside
+   the simulator for matured labels; suggestive otherwise. The new pattern is unusual in feature space by
+   construction, which is what the novelty review needs.)
+5. **An amount-aware expected-loss rule is the cheapest policy on known patterns and the most fragile** (OPS-09):
+   0.47 [0.33, 0.77] of the plain threshold's money cost, 0.56 [0.53, 0.60] under count costs. It is blind to a new
+   type (52% of fraud value lost, as the threshold), worse than the threshold when it optimises the wrong loss model
+   (393k against 300k), and with matured labels it was dearer than the deployed rule in six of six adaptive runs,
+   with four to six times the false declines. (Convincing on the base months; the fragility is the point.)
+6. **Refitting on a bank's raw label stream ran away in every run** (OPS-05): false declines grew from 44-68 per
+   28 days to 868-4,941 in all nine seed-runs. A two-by-two on the label process shows which rule does it: the loop
+   needs recent allowed transactions to be unlabelled (remove that and it never starts: 166-261 late false declines
+   against 2,048-7,218), while recording undisputed declines as fraud is harmless alone and multiplies the loop four
+   to ten times when the negatives are missing. Training on 60-day-old rows only is safe and slow (17 points fewer
+   new-type frauds stopped than with true labels). `feedback.py`'s ranking of labelling policies reverses on a
+   stream with the deployed rule: assuming unflagged rows are legitimate is nearly free, and training on flagged
+   rows only is worse than never retraining (-31 / -26 / -30 points) (OPS-06). (Convincing inside the simulator and
+   conditional on label rules that are this audit's assumptions; the repository has no retraining job.)
+7. **Counts and money part ways under adaptation** (OPS-13). Against a deployed rule that is never retrained,
+   fraudsters who chase approvals get 56-67% of their frauds through (77% in the last 96 days, from 16%), which by
+   the project's count metrics is a collapse; they get there by moving to small frauds, and take 10-20% of what
+   they attempt. Fraudsters who chase money stay on the large pattern and get 24-37% of frauds and 8-12% of value
+   through. (Suggestive: three seeds, a menu of four patterns.)
+CUBE_SUMMARY
 
 Recommendation, under these assumptions: make novelty escalate-only; define the queue (risk order, unreviewed cases
 decided by the model, never released); stop the band where review stops paying for the analysts you have, not at the
 end of a grid; size capacity to the rule's real demand (about 1.3% of traffic here, not the 0.5% the band was chosen
-for); and measure analyst accuracy by score band before believing any of the break-evens, including the ones here.
+for); do not replace review with a pure score rule; and measure analyst accuracy by score band before believing any
+of the break-evens, including the ones here. Details and sensitivities are in section 10.
 
 ## 2. What was already known (and is not re-reported as new)
 
@@ -89,7 +105,8 @@ for); and measure analyst accuracy by score band before believing any of the bre
 What none of these measured, and this audit adds: what the deployed rule costs when the queue is finite, ordered (or
 not) and overflows; where the fraud *value* goes and what a missed fraud costs in money; whether the band is
 consistent with its own cost model case by case; what the OOD flag does when a genuinely new fraud type appears; and
-how retraining behaves on a time-ordered stream with delayed, selective labels.
+how retraining behaves on a time-ordered stream with delayed, selective labels; and whether the answers survive
+fraudsters who adapt.
 
 ## 3. Implicit operational assumptions in the current code
 
@@ -106,6 +123,7 @@ how retraining behaves on a time-ordered stream with delayed, selective labels.
 | A9 | "Flagged" means the raw score over the tuned threshold | `feedback.py:120` | the deployed rule labels what it reviews and declines: the band plus OOD rows |
 | A10 | Retraining rounds are random subsets of one period, not a time-ordered stream; the threshold is tuned on the original validation split | `feedback.py:97-107` | each retrain sees only the past, with the most recent labels missing or biased, and has to choose its operating points on those labels too |
 | A11 | Fraud does not react to the policy | every module except the red-team code | fraudsters move to what gets through |
+| A12 | Policies are compared by counts of errors on raw-threshold decisions | `thresholds.py:72` (`test_cost = 10 fn + fp`), `policy.py:52-54` | the deployed decision is three-way, and a missed fraud's cost is its amount; counts and money can rank policies differently (6.2, 6.9) |
 
 ### The band against its own cost model (exact, no data)
 
@@ -236,13 +254,16 @@ sprint document; findings that confirm or extend A05 or RT-10 say so.
 | OPS-02 | MEDIUM | With finite capacity the undefined queue order and overflow rule decide the outcome; arrival order with release is the worst held-queue design in every scenario, cost model and analyst model tested | capacity 1% (97/day vs demand 123), 90% analysts, money: loss share 21.1% [17.5, 24.7] (FIFO, release) vs 8.6% [7.6, 9.5] (FIFO, model decides) vs 9.5% (risk order) vs 3.4% threshold; FIFO+release / threshold cost 6.1 [3.6, 11.7] money, 1.94 [1.80, 2.10] count, 3.4 [3.1, 3.8] capped; at 0.1% capacity FIFO+release loses 86% | convincing inside the simulator | T2, T3, T5 | open; new quantification (RT-10 flagged "overflow undefined") |
 | OPS-03 | MEDIUM | The published 85% break-even is for the band alone; the deployed rule needs about 93% accurate analysts to beat the plain threshold under the project's 10:1 count costs with unlimited free review, about 97% under the money model | count, unlimited capacity, flat analysts: band alone 84.4% [83.4, 85.3], deployed 92.8% [92.3, 93.3], escalate-only 91.9% [91.3, 92.4]; money: deployed 96.9% [93.5, 100.3], escalate 94.8%, band 95.3% (wide) | convincing (count); suggestive (money) | T6 | open; confirms A05 (0.89-0.94) on fresh months, money figure new |
 | OPS-04 | MEDIUM | The band's upper edge is the end of the candidate grid, not a cost trade-off; per case the band is consistent with its own cost model only for analysts >= 98.9% accurate, so with 90% analysts more review capacity raises cost | exact derivation (section 3); deployed, risk order, model fallback: count cost 532 at 0.5% capacity, 683 at 1%, 764 unlimited; money 3.05M, 3.23M, 3.30M; FIFO with block-on-overflow loses 1.1% of fraud value at 0.1% capacity and 9.5% unlimited | exact (closed form); convincing (simulation, flat analysts) | section 3; T4, T5 | open; new (A05-16 proposes the remedy) |
-| OPS-05 | MEDIUM | Refitting the pipeline (model, threshold, band) every 14 days on every label a bank has that day produced a runaway false-decline loop in all 8 seed-runs | 240-day stream: false declines per 28 days grew from about 50-70 to 870-4,900 (peak window, by seed and delay); wrong training labels grew to 1,070-5,860; the tuned threshold collapsed from 0.87 to about 0.02 (seed 0); training on matured labels only stayed at 19-80 per window | see 6.8 | `dynamic_labels.py --parts d1 d3`; D1, D3 | open; new for this project (a hypothetical loop: the repository has no such retraining job); mechanism known in the delayed-feedback literature |
-| OPS-06 | MEDIUM | `feedback.py`'s ranking of labelling policies does not carry over to the deployed rule on a time-ordered stream | late novel-type stop rate: oracle 0.78 / 0.83 / 0.77, implicit negatives 0.76 / 0.80, flagged-only 0.30 / 0.31, never retraining 0.62 / 0.57 / 0.56 (per seed); `feedback.py` reports oracle 0.72 > flagged-only 0.62 > implicit negatives 0.57 | suggestive (2-3 seeds, consistent sign) | D1 | open; new (AUD-17 already showed the published ranking is within noise) |
-| OPS-07 | MEDIUM | The OOD flag's value is novelty insurance: on clean months it buys almost nothing, on a never-seen fraud type it is the only component that reaches it | clean: 2,776 extra reviews a month for 0-2 frauds; novel months: 51-58% of colluding-merchant frauds reach review (threshold blocks 0-6 of ~190; a same-size score-ranked queue reaches 6-7%); money cost at 1% capacity 3.2M (escalate) / 3.7M (deployed) vs 14.0M (threshold) | suggestive (3 months, one constructed archetype) | T1, T8, T11 | open; new; qualifies A05-02 ("paid in no condition tested") |
-| OPS-08 | MEDIUM | An escalate-only override (novelty may raise allow to review, never unblock) was never worse than the deployed override and much cheaper under flat analysts | capacity 1%, 90% flat analysts, money, escalate / deployed: base 0.51 [0.40, 0.62] (1.65M vs 3.23M); count 0.91 [0.90, 0.92]; surge 3.69M vs 8.27M; novel 3.21M vs 3.75M; with clear-case analysts the two tie (1.05M base, 1.50M novel) | convincing (base); suggestive (surge, novel) | T2, T3, T8, T9 | proposal; extends A05's allow-only variant to money and finite capacity |
-| OPS-09 | MEDIUM | Amount-aware expected-loss decisions cost about half of the plain threshold on known patterns, but are fragile: blind to novelty, worse than the threshold when the loss model is wrong or analysts are much worse than assumed | base, 1% capacity, vs threshold: money 0.47 [0.33, 0.77] (0.49M vs 1.05M), count 0.56 [0.53, 0.60], capped 0.65 [0.60, 0.70]; novel months 13.9M (52% of value lost); optimising uncapped losses when they are capped: 393k vs 300k; 60% analysts: 771 vs 588 (count), 1.31M vs 1.05M (money) | convincing (base); fragility shown by construction | T2, T3, T4, T7, T8 | proposal (with caveats); new |
+| OPS-05 | MEDIUM | Refitting the pipeline (model, calibrator, threshold, band, OOD cut-off) every 14 days on every label a bank has that day produced a runaway false-decline loop in every run; the cause is that recent allowed transactions have no label yet, not that undisputed declines are booked as fraud | 240-day stream, 3 seeds: worst 28-day window 868-4,941 false declines in 9 of 9 runs at 1% capacity and 435-3,936 in 6 of 6 at unlimited capacity (first window 44-68; true labels at most 84); mean calibrated probability of a legitimate row 0.0008 to 0.019, tuned threshold 0.87-0.95 to 0.02-0.19. Two-by-two, late false declines per seed: both rules 7,218 / 2,048 / 5,558; declines left unlabelled 702 / 504 / 763; provisional negatives 166 / 210 / 261; neither 182 / 257 / 201; true labels 202 / 187 / 204. Training on rows at least 60 days old: at most 80 in any window, 17 points [6, 28] fewer new-type frauds stopped than true labels | convincing inside the simulator (every run, 3- to 36-fold); conditional on assumed label rules | `dynamic_labels.py --parts d1 d3`; `D1_per_seed`, `D3_two_by_two`, `D3_diagnostics` | open; new for this project (a hypothetical loop: the repository has no retraining job); delayed-feedback bias is known in the literature |
+| OPS-06 | MEDIUM | `feedback.py`'s ranking of labelling policies reverses for the deployed rule on a time-ordered stream: assuming unflagged rows are legitimate is nearly free, and training on flagged rows only is worse than never retraining, because the refit recalibrates the OOD cut-off and band on the rows the rule itself flagged | late new-type stop rate per seed: true labels 0.78 / 0.83 / 0.77, implicit negatives 0.76 / 0.80 / 0.82, never retrained 0.62 / 0.57 / 0.56, flagged-only 0.30 / 0.31 / 0.26; flagged-only minus never retrained -0.29 [-0.36, -0.23]; under flagged-only the OOD flag rate falls from 0.78% to 0.11% of traffic and reviews from 509 to 92 per window; `feedback.py` reports 0.72 > 0.62 (flagged-only) > 0.57 (implicit negatives) | suggestive (3 seeds, same sign in each, large effect); conditional on the refit design | `D1_per_seed`, `D1_paired`, `D3_diagnostics` | open; new (AUD-17 already showed the published ranking is within noise) |
+| OPS-07 | MEDIUM | The OOD flag's value is novelty insurance: on clean months it buys almost nothing, on a never-seen fraud type that is unusual in feature space it is the only component that reaches it | clean: 2,776 extra reviews a month for 0-2 frauds; novel months: 51-58% of colluding-merchant frauds reach review (threshold blocks 0-6 of ~190; a same-size score-ranked queue reaches 6-7%); money cost at 1% capacity 3.2M (escalate) / 3.7M (deployed) vs 14.0M (threshold); adaptive fraudsters with matured labels: threshold loses 40-53% of fraud value, deployed 7-17% | suggestive (3 months or 3 seeds, one constructed archetype) | T1, T8, T11, `D2_whole_per_seed`, `D5_whole_per_seed` | open; new; qualifies A05-02 ("paid in no condition tested") |
+| OPS-08 | MEDIUM | An escalate-only override (novelty may raise allow to review, never unblock) is much cheaper than the deployed override under flat analysts and keeps the novelty protection | capacity 1%, 90% flat analysts, money, escalate / deployed: base 0.51 [0.40, 0.62] (1.65M vs 3.23M); count 0.91 [0.90, 0.92]; surge 3.69M vs 8.27M; novel 3.21M vs 3.75M; with clear-case or perfect analysts the two tie (within 5k a month); adaptive fraudsters: cheaper in 8 of 9 paired runs (by 0.04M-1.4M; one +0.07M) | convincing (base); suggestive (surge, novel, adaptive) | T2, T3, T8, T9, `D2_whole_paired`, `D5_whole_paired` | proposal; extends A05's allow-only variant to money, finite capacity and adaptive fraud |
+| OPS-09 | MEDIUM | Amount-aware expected-loss decisions cost about half of the plain threshold on known patterns, but are fragile: blind to novelty, worse than the threshold when the loss model is wrong or analysts are much worse than assumed, and dependent on fresh labels | base, 1% capacity, vs threshold: money 0.47 [0.33, 0.77] (0.49M vs 1.05M), count 0.56 [0.53, 0.60], capped 0.65 [0.60, 0.70]; novel months 13.9M (52% of value lost); optimising uncapped losses when they are capped: 393k vs 300k; 60% analysts: 771 vs 588 (count), 1.31M vs 1.05M (money); adaptive fraudsters: cheaper than deployed with true labels (3 of 3, by 0.1M-1.6M), dearer with matured labels (6 of 6, by 1.5M-4.8M, false declines 1,695-2,548 vs 389-479) | convincing (base); fragility shown by construction; suggestive (adaptive) | T2, T3, T4, T7, T8, `D2_whole_paired`, `D5_whole_paired` | proposal (with caveats); new |
 | OPS-10 | LOW | Capacities of 5-20% of daily volume never bind for the deployed rule (its demand is about 1.27%); the operationally relevant range is 0.1-1.3% | review share 1.24-1.31% on the 7 base months; T4 identical from 2% up | convincing | T1, T4 | informational |
 | OPS-11 | LOW | A 1-3 day review SLA absorbs day-to-day variation near capacity, but cannot fix a queue that is over capacity on average | FIFO+release at 1.25% capacity: loss 12.9% (same day) to 9.5% (3-day wait, 0.26 days mean wait per reviewed legitimate customer); at 1% capacity 21.1% to 15.3% with 2.7 days mean wait | convincing inside the simulator | T10 (`static/latency.csv`) | informational |
+| OPS-12 | MEDIUM | The static ranking reverses when fraud adapts: a rule with no input but the model's score (the plain threshold) cost more than the deployed rule in every adaptive run, most with a bank's label maturity | 180 days, 3 seeds, fraudsters chasing approvals / money; threshold minus deployed, money cost: true labels +3.3M / +3.1M / +11.4M and +2.1M / +0.1M / +14.6M; matured labels +15.4M / +11.2M / +13.0M and +18.7M / +10.3M / +11.8M (deployed cost 1.5M-6.1M); label maturity costs the threshold +11.6M / +8.6M / +2.5M and +16.7M / +10.5M / -1.9M, the deployed rule between -0.5M and +0.9M | convincing inside the simulator for matured labels (6 of 6, 10M or more); suggestive for true labels (6 of 6, one by 0.1M); the new pattern is unusual in feature space by construction | `dynamic_labels.py --parts d2 d5`; `D2_whole_per_seed`, `D2_whole_paired`, `D5_*` | open; new; qualifies this audit's own static result (OPS-03) |
+| OPS-13 | LOW | Under adaptation counts and money part ways, and which one moves depends on what the fraudsters want: the project's count-based metrics would report a collapse where little money is lost, and nothing where the fraud has moved to the high-value pattern | deployed rule never retrained: approval-seekers get 58 / 67 / 56% of frauds through (77 / 80 / 73% late, 16% at the start) and 10 / 20 / 16% of the value, attempting 2.4M-4.7M per 96 days instead of about 25M; money-seekers get 35 / 37 / 24% of frauds and 8 / 12 / 12% of value through and keep attempting 18M-19M; final mix: small amounts 72-96% in 14 of 15 runs with a novelty review (approvals), merchant collusion in 20 of 21 runs (money) | suggestive (3 seeds, a menu of four patterns, a fixed learning rule) | `D2_whole_per_seed`, `D2_per_seed`, `D2_final_mix_per_seed`, `D5_*` | informational; new |
+CUBE_FINDING_ROW
 
 ## 6. Experiments
 
@@ -574,7 +595,7 @@ on day 90, its first allowed frauds become usable on day 150, and the first refi
 
 **`feedback.py`'s two assumptions, on a stream with the deployed rule (OPS-06).** Assuming that every unflagged row
 is legitimate is nearly free here: the new-type stop rate is within 5 points of true labels in every seed
-(-2 / -3 / +5), with 52 to 87 wrong labels among the 336,000 deployed rows of the last refit, because at 0.13% fraud almost
+(-2 / -3 / +5), with 52 to 87 wrong labels among the roughly 336,000 deployed rows of the last refit, because at 0.13% fraud almost
 every unflagged row is legitimate. Training on flagged rows only is the worst thing tested, worse than never retraining
 in every seed (-31 / -26 / -30 points; +0.9M / +1.3M / +1.5M money cost): the refit picks its OOD cut-off and its
 band on the latest labelled rows, those rows are the ones the rule itself flagged, and a novelty detector
@@ -582,6 +603,18 @@ recalibrated on its own alerts stops alerting (the OOD flag rate falls from 0.78
 reviews from 509 to 92 per window; `flagged_only_rerun` in `D3_diagnostics.csv`). `feedback.py` reports the opposite
 order for these two (flagged-only 0.62, implicit negatives 0.57, full labels 0.72 recall on a new pattern), on random
 rounds of one period, with the raw threshold and no review rule; AUD-17 already found that ranking within noise.
+
+**A random audit (1% of the transactions the rule would allow).** As a decision device it is a cost. In the static
+study, at a capacity that does not bind, it adds 96 reviews a day (219 against 123), finds 0.14 frauds a month (1%
+of the 12.6 the rule allows) and, with 90% analysts, adds 297 false declines a month (count cost 764 to 1,060, money
+cost 3.30M to 3.36M); at 1% capacity there is no spare capacity and nothing changes (6.2). As a source of labels it
+did nothing measurable here. On top of the runaway regime the loop swamps it (late false declines +2,439 / +192 /
+-3,272). On top of matured labels at unlimited capacity the new-type stop rate is the same (-0.8 / 0.0 / 0.0
+points) with 194 / 77 / 261 more false declines in the 96 late days; that regime uses a label only when its row is
+60 days old, so it could not show a speed benefit, and an audit feeding a regime with provisional negatives was not
+run. The arithmetic says not to expect much: at 0.13% fraud a 1% audit of 2,000 transactions a day reviews 20 rows
+containing 0.026 frauds, one fraud every 38 days. A targeted audit (the highest-scoring unflagged rows, as
+`feedback.py`'s `flagged_plus_targeted_audit`) is what the `topk` policy does (6.2, 6.7).
 
 **Reproducibility.** Part d3 re-ran two d1 configurations for all three seeds, in a later session, after two machine
 restarts and a simulator change that should not affect them: all 21 window rows of each agree exactly with d1 in
@@ -598,7 +631,88 @@ construction. Strength: the loop and the two-by-two are convincing inside the si
 36 times) and conditional on the label rules; the ranking of regimes is suggestive (three seeds, the same sign in
 each).
 
-SECTION_69_PLACEHOLDER
+### 6.9 Fraudsters who adapt (dynamic parts d2 and d5)
+
+The same stream without the scripted new type. From day 60 on, every 14 days the fraudsters re-weight four ways of
+committing a fraud (the generator's own pattern; `partial_drain` and `small_amounts`, two of the project's evasion
+attacks; the colluding-merchant PAYMENT) towards whatever worked in the last 14 days (exponential weights, eta 4, 5%
+of frauds spread uniformly; they see only whether their own transactions went through). "Worked" means the share of
+attempts that went through in d2, and the money taken per attempt in d5. Each policy is refitted on true labels at
+once (the defender's best case) or on the bank's labels at least 60 days old (the regime of 6.8 that does not run
+away); the deployed rule is also run without any refit. Capacity 1%, 90% flat analysts, three seeds, common random
+numbers. Outcomes are over the whole deployment (days 60-239, 180 days), seed 0 / 1 / 2, because the day on which
+the fraudsters find what works differs between seeds, so a fixed late period catches some runs before and some after
+the model has seen the new pattern. Tables: `D2_whole_per_seed.csv`, `D2_whole_paired.csv`, `D2_final_mix_per_seed.csv`
+and the same with `D5`; the late-period versions are `D2_per_seed.csv` and `D2_paired.csv`.
+
+| Fraudsters chase | Policy | Refit on | Frauds that went through | Fraud value lost (k) | False declines | Money cost (k) |
+|---|---|---|---|---|---|---|
+| approvals (d2) | deployed, risk order | never | 58 / 67 / 56% | 2,254 / 2,285 / 4,091 | 346 / 335 / 470 | 2,646 / 2,658 / 4,530 |
+| | deployed, risk order | true labels | 32 / 34 / 38% | 3,083 / 1,101 / 3,702 | 315 / 360 / 369 | 3,471 / 1,450 / 4,100 |
+| | deployed, risk order | matured labels | 41 / 56 / 51% | 2,512 / 1,660 / 4,631 | 479 / 389 / 417 | 2,952 / 2,021 / 5,047 |
+| | escalate-only | true labels | 35 / 34 / 37% | 2,221 / 1,027 / 2,392 | 519 / 364 / 360 | 2,698 / 1,388 / 2,795 |
+| | escalate-only | matured labels | 40 / 55 / 54% | 2,324 / 1,586 / 3,827 | 434 / 403 / 435 | 2,854 / 1,981 / 4,258 |
+| | expected loss | true labels | 28 / 25 / 32% | 1,418 / 984 / 3,095 | 1,165 / 875 / 1,098 | 1,898 / 1,374 / 3,580 |
+| | expected loss | matured labels | 34 / 43 / 45% | 3,952 / 4,508 / 5,955 | 2,548 / 1,695 / 2,361 | 4,728 / 4,986 / 7,071 |
+| | plain threshold | true labels | 51 / 39 / 44% | 6,567 / 4,311 / 15,240 | 567 / 922 / 828 | 6,794 / 4,573 / 15,509 |
+| | plain threshold | matured labels | 61 / 63 / 63% | 17,893 / 12,972 / 17,599 | 1,325 / 664 / 1,086 | 18,374 / 13,206 / 18,017 |
+| money (d5) | deployed, risk order | never | 35 / 37 / 24% | 3,076 / 3,574 / 5,299 | 329 / 328 / 458 | 3,447 / 3,944 / 5,727 |
+| | deployed, risk order | true labels | 30 / 23 / 12% | 2,784 / 3,272 / 4,743 | 316 / 323 / 349 | 3,179 / 3,619 / 5,141 |
+| | deployed, risk order | matured labels | 33 / 34 / 27% | 2,788 / 3,577 / 5,681 | 449 / 430 / 395 | 3,215 / 3,961 / 6,090 |
+| | escalate-only | matured labels | 33 / 34 / 25% | 2,757 / 3,431 / 4,250 | 371 / 493 / 439 | 3,287 / 3,920 / 4,689 |
+| | expected loss | matured labels | 33 / 39 / 44% | 3,927 / 8,312 / 8,707 | 2,532 / 1,774 / 2,249 | 4,705 / 8,807 / 9,752 |
+| | plain threshold | true labels | 33 / 29 / 36% | 4,992 / 3,543 / 19,602 | 678 / 639 / 432 | 5,239 / 3,760 / 19,790 |
+| | plain threshold | matured labels | 67 / 62 / 37% | 21,432 / 14,028 / 17,488 | 1,222 / 696 / 926 | 21,893 / 14,274 / 17,863 |
+
+**The ranking of the static study reverses (OPS-12).** On stationary fraud the plain threshold costs a third of the
+deployed rule (6.2). Against fraudsters who adapt it cost more in all twelve paired runs (two objectives, two label
+regimes, three seeds): 3.3M / 3.1M / 11.4M and 2.1M / 0.1M / 14.6M more with true labels, 15.4M / 11.2M / 13.0M and
+18.7M / 10.3M / 11.8M more with matured labels, over 180 days in which the deployed rule cost 1.5M to 6.1M. With
+matured labels the threshold loses 40 to 53% of the fraud value and the deployed rule 7 to 17%. The fraudsters find
+the one pattern the model has never seen, a rule with no input except the model's score lets all of it through
+until labelled examples arrive, and with a bank's label maturity that takes two months; the novelty review reaches
+about half of those frauds from the first day (6.7). The label delay is what the pure-model rule cannot afford: for
+the threshold, matured labels cost 11.6M / 8.6M / 2.5M and 16.7M / 10.5M / -1.9M more than true labels; for the
+deployed rule the same difference is between -0.5M and +0.9M in all six runs.
+
+**The escalate-only override keeps that protection.** It cost less than the deployed override in eight of nine
+paired runs (by 0.04M to 1.4M; the exception is +0.07M), so the recommendation of 6.2 does not give up the
+insurance.
+
+**The expected-loss rule depends on fresh labels.** With true labels it was cheaper than the deployed rule in all
+three seeds (by 1.6M / 0.1M / 0.5M). With matured labels it was dearer in all six runs (by 1.5M to 4.8M), with four
+to six times the false declines (1,695 to 2,548 against 389 to 479): it has no novelty input, and once it half-learns
+the new pattern it declines large legitimate payments on small probabilities, because for a large amount a few
+percent of fraud probability already outweighs the cost of a decline.
+
+**Where the fraud goes depends on the rule, and counts and money part ways (OPS-13).** Fraudsters who chase
+approvals end on small-amount fraud against every rule with a novelty review (72 to 96% of the final mix in 14 of
+the 15 deployed and escalate-only runs) and on merchant collusion against the threshold with matured labels (96% in
+each seed). Against the deployed rule that is never retrained, 58 / 67 / 56% of their frauds go through, 77 / 80 /
+73% in the last 96 days against 16% in the first window: by the count-based metrics the project reports, the model
+has collapsed. The value lost is 10 / 20 / 16% of what was attempted, and the attempted value itself is down to
+2.4M / 3.5M / 4.7M in the last 96 days from about 25M at the starting pattern's rate, because small frauds are what
+gets through. Fraudsters who chase money do not make that move: they end on merchant collusion in 20 of 21 runs,
+keep attempting 18M to 19M per 96 days, and against the same never-retrained rule get 35 / 37 / 24% of their frauds
+and 8 / 12 / 12% of the value through. A count-based recall and a money-based loss rate can therefore move in
+opposite directions, and which one moves depends on what the fraudsters want.
+
+**Refitting bought little money in 180 days.** For the deployed rule, refitting on matured labels against never
+refitting changed the money cost by +0.3M / -0.6M / +0.5M (d2) and -0.2M / 0.0M / +0.4M (d5): no consistent sign.
+Refitting on true labels: +0.8M / -1.2M / -0.4M (d2), -0.3M / -0.3M / -0.6M (d5). The novelty review does most of the
+work on this menu of patterns; retraining lowers the number of frauds that go through (d2: 32 to 38% with true
+labels against 56 to 67%) more than the money.
+
+**Limits.** The menu has four patterns. `partial_drain` never works. `small_amounts` is the only way to look
+ordinary and it is low-value by construction (amounts capped at 1,000 to 10,000). Merchant collusion is unusual in
+feature space by construction (6.7), which is why the novelty review reaches it. A fraud that looks ordinary and
+takes a large amount is not on the menu, and the red-team study (`docs/adaptive_red_team_report.md`) shows such
+attacks exist against this stack; against them the novelty review would not help and these rankings need not hold.
+The fraudsters learn by a fixed rule and see only approvals. Three seeds; the spread between seeds is large (seed 2
+of the threshold with true labels loses 15M to 20M where the other seeds lose 3.5M to 6.6M, because of when the
+new pattern is found relative to the refits). Strength: the reversal against the threshold with matured labels is
+convincing inside the simulator (six of six runs, differences of 10M or more against costs of 2M to 6M); with true
+labels it is suggestive (six of six, one by 0.1M); everything else here is suggestive.
 
 SECTION_610_PLACEHOLDER
 
@@ -625,4 +739,103 @@ files first. `analyze.py` regenerates every table in `summary/` from the files i
 records are in `experiments/registry/a06-operations/` (`static_policy_comparison`, `dynamic_label_regimes`,
 `dynamic_adaptive_fraudsters`, `dynamic_money_seeking_fraudsters`, `dynamic_capacity_accuracy_delay`).
 
-SECTIONS_7_10_PLACEHOLDER
+## 7. Claims invalidated or qualified
+
+| Claim | Source | Verdict | Evidence |
+|---|---|---|---|
+| "Review band [0.009, 0.900) sends 0.30% of traffic to review" | README | True of the band alone (0.32% on fresh months). The rule as deployed asks for 1.27% [1.25, 1.29] of traffic, 123 reviews a day on 9,680 transactions (known: AUD-09, AUD-26) | 6.1 |
+| "Review band pays only if analysts beat 85% accuracy" | README, `policy.py` | Holds for the band alone, under count costs, with unlimited free review and the same analyst error on every case (84.4% [83.4, 85.3]). The deployed rule needs 92.8% [92.3, 93.3] (confirms A05) and 96.9% [93.5, 100] when a missed fraud costs its amount. With a finite queue there is no single break-even: it depends on the order and the overflow rule | 6.5, 6.3 |
+| Review is a safe default: a wider band and more capacity cannot hurt (the band is chosen by `choose_band` as the widest within budget, and review is costed as free) | `calibration.py:49-72` | With fallible analysts both hurt. At 90% the deployed rule's cost rises with capacity (count 532 at 0.5% to 764 unlimited), and the band's top is reviewed at a loss per case for any analyst below 98.9% | section 3, 6.3 |
+| Labelling policies rank oracle 0.72 > flagged-only 0.62 > implicit negatives 0.57 on a new pattern | README, `feedback.py` | Does not carry over to the deployed rule on a stream: implicit negatives match true labels (-2 / -3 / +5 points) and flagged-only is worse than never retraining (-31 / -26 / -30 points). AUD-17 had already found the published ranking within noise | 6.8 |
+| "The OOD override paid in no condition tested" | A05-02 (`docs/defense_effectiveness_audit.md`) | Qualified. It is the only component that reaches a fraud type the model has not seen, when that type is unusual in feature space: 51-58% of the new type reaches review on the novel months, and against adaptive fraudsters the rules with it cost 10M to 19M less than the plain threshold under matured labels. A05's finding holds for known patterns and for its evasion attacks | 6.7, 6.9 |
+| This audit's own static result: below 93-97% analyst accuracy the plain threshold is cheaper than the deployed rule | 6.2, 6.5 | Holds on stationary fraud. Against adaptive fraudsters the plain threshold cost more in twelve of twelve paired runs | 6.9 |
+| An amount-aware expected-loss rule is the cheapest policy | 6.2, 6.3 | On known patterns and with fresh labels. Blind to a new type (6.7), worse than the threshold when the loss model is wrong (6.6), and dearer than the deployed rule in six of six adaptive runs with matured labels | 6.6, 6.7, 6.9 |
+
+## 8. Claims that survived
+
+- AUD-09's composition of the deployed decision on the test split (12 frauds auto-blocked, 43 reviewed, 3 allowed;
+  1.17% of traffic reviewed) is reproduced exactly by an independent implementation of the rule (`ops_sim.actions`
+  against `predict.score`).
+- The 85% break-even, as a statement about the band alone under the project's own cost and analyst model
+  (84.4% [83.4, 85.3] on seven fresh months); `ops_sim` reproduces `policy.analyst_sweep` exactly in that limit
+  (`test_expected_cost_matches_the_projects_analyst_break_even`).
+- A05's range for the deployed rule's break-even (0.89-0.94 on the test split): 92.8% [92.3, 93.3] on fresh months.
+- A05-02's mechanism (the OOD override turns blocks into reviews and rescues almost nothing on known patterns):
+  72 blocked frauds a month are moved to review; below the band the override's 2,776 extra reviews a month contain
+  1.3 frauds.
+- RT-10's observation that the queue is over a 1% capacity: the demand is 123 reviews a day against 97.
+- Under the project's own count costs the band alone is cheaper than the plain threshold (0.73 [0.69, 0.77] of its
+  cost at 90% analysts).
+
+## 9. Open uncertainties
+
+1. **The generator.** Its frauds are large and look novel to the isolation forest (the data-realism audit showed
+   that "frauds look novel" is a generator artifact). OPS-01's value shares and the novelty review's reach on the
+   new type both rest on this. Nothing here was run on real data; the open PaySim copy registered by the dataset
+   agent was not available in this worktree.
+2. **Analyst error by score band** is not known for any real team and decides more than any other number: under
+   the flat model the deployed rule loses to the plain threshold on known patterns, under the clear-case model they
+   tie (6.6). Both models are assumptions.
+3. **The cost models** are assumptions (10:1 counts from `config.py`; the money model is this audit's). The ordering
+   "threshold below deployed on known patterns" holds in all six variants; "band alone against threshold" flips
+   with the loss model.
+4. **The label process** (five rules, their rates) and the **refit design** (the latest quarter of usable rows
+   chooses the operating points) are this audit's constructions. OPS-05 and OPS-06 are conditional on them, and the
+   repository has no retraining job.
+5. **Three seeds** in every dynamic part, a stream of 2,000 transactions a day (the static months have 9,680) and
+   240 days. Every dynamic bracket is a range. The spread between seeds is large where a loop or an onset time is
+   involved.
+6. **The fraudsters** choose among four patterns by a fixed learning rule; no pattern on the menu is both
+   ordinary-looking and large (6.9). The new type's five merchant accounts accumulate history, which makes it
+   easier over time (6.8).
+7. **Multiple comparisons.** About a dozen paired comparisons under three cost models were computed and none is
+   corrected. The ones called convincing have intervals far from 1; band alone / threshold and escalate-only /
+   threshold under money costs are marginal and are called suggestive.
+8. **One deployed model.** The static study uses the one shipped bundle, which the methodology audit showed to be
+   one draw of an unstable training recipe, with a band that is one draw of an unstable choice (A05-06). The refits
+   of the dynamic study choose other bands (the first one is [0.036, 0.61)), so static and dynamic numbers are not
+   about the same band.
+9. **Month 1001** was looked at while the policy list was being finalised; the paired comparisons are also given
+   without it (6.2).
+10. **Not modelled:** customers who retry or leave after a decline, linked frauds (one review settling several
+    transactions), analyst accuracy that depends on queue load, capacity that varies by day, within-day timing
+    (a day is a batch), recoveries after a chargeback, and the cost of holding a legitimate payment beyond a flat
+    friction charge.
+
+## 10. Recommendations and next steps
+
+Under the assumptions above; each line says what it depends on.
+
+1. **Make the novelty override escalate-only** (`predict.py:31-32`: let an OOD flag raise an allow to a review, never
+   turn a block into one). On known patterns it costs half of the deployed override in money at 90% flat analysts
+   (0.51 [0.40, 0.62]) and 9% less under count costs; with clear-case analysts the two tie; on a new type and
+   against adaptive fraudsters it keeps the protection (6.7, 6.9). Where it was worse than the deployed override the
+   difference was small: about 5k a month with perfect or clear-case analysts (it auto-blocks the one legitimate
+   row a month that is both flagged and scored above 0.9), and 0.07M in one adaptive run of nine. `predict.py` is
+   not this agent's file: the behaviour is pinned by a
+   strict expected-failure test (`test_novelty_never_turns_a_confident_block_into_a_review`).
+2. **Define the queue**: risk order, and an unreviewed case gets the model's decision (never a release). This is
+   insensitive to the cost and analyst model (6.2, 6.4, 6.6): arrival order with release is the worst design in
+   every condition tested.
+3. **Choose the band's upper edge from the analysts you have**, not from the end of a grid: review pays up to
+   p = a / (10 - 9a) under the project's costs (0.47 at 90%, 0.66 at 95%). Sensitive to the analyst model: if
+   analysts do not err on confident cases the edge does not matter.
+4. **Staff for the rule's real demand or shrink the rule**: 1.27% of traffic, not the 0.5% the band was chosen
+   for; 76% of the reviews come from the OOD flag.
+5. **Measure analyst accuracy by score band** before trusting any break-even, including these. It is the one
+   measurement that would settle whether OPS-01, OPS-03 and OPS-08 matter in practice.
+6. **Report money next to counts** in `policy.py` and `thresholds.py` (fraud value lost, value-weighted recall):
+   counts and money disagree about the band (6.2) and move in opposite directions under adaptation (6.9).
+7. **Do not remove review in favour of a pure score rule** (plain threshold or expected loss) unless there is
+   another novelty input: on stationary fraud they are cheaper, against adaptive fraudsters with matured labels
+   they were the most expensive rules tested. Depends on the new pattern being unusual in feature space.
+8. **If a retraining loop is built**: give allowed transactions provisional negative labels or train on matured
+   rows only; never choose calibrator, band or OOD cut-off on rows that the rule itself selected; expect a 60-day
+   maturity to cost about 17 points of detection on a new type in its first months (6.8). Conditional on the label
+   rules assumed here.
+
+Experiments worth running next, in order of value: (a) the static study on real data (the open PaySim copy), since
+OPS-01 depends on generator artifacts; (b) the expected-loss rule with an escalate-only novelty input, which the
+results suggest would combine the two strengths and which was not built; (c) fraudsters with an ordinary-looking,
+large-amount pattern from the red-team library; (d) a refit that calibrates its operating points on a random audit
+sample with provisional negatives; (e) more seeds for every dynamic part.
