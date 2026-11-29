@@ -1,7 +1,8 @@
 """Gate, commit, then run the experiments, all inside one sprint compute slot (sprint a09-fairness).
 
 1. Old-code check: the regression tests in tests/test_sprint_fairness.py run against a temporary copy of the package
-   whose fairness.py and thresholds.py are the committed (pre-fix) versions (`git show HEAD:...`). They must fail.
+   whose fairness.py and thresholds.py are the pre-fix versions (`git show <base>:...`, base = 31ce390, the commit
+   the branch started from). They must fail.
    This child is started with the venv's interpreter and an explicit PYTHONPATH (the wrapper would put the worktree's
    src first and shadow the copy); it runs inside this process's slot.
 2. Full test suite and ruff on the fixed code. Both must pass.
@@ -34,6 +35,7 @@ RUFF = "/Users/vamikasinghal/new_project/.venv/bin/ruff"
 FIXED = ("src/fraud_detection/fairness.py", "src/fraud_detection/thresholds.py")
 CODE_PATHS = [*FIXED, "tests/test_sprint_fairness.py", "scripts/sprint/a09-fairness"]
 LOG = common.RESULTS / "gate"
+BASE = os.environ.get("A09_BASE", "31ce390")  # the commit this branch started from (before the fixes)
 
 
 def run(cmd, log_name, env=None):
@@ -48,15 +50,15 @@ def run(cmd, log_name, env=None):
 
 
 def head_env() -> dict:
-    """Environment whose `fraud_detection` is the committed (HEAD) package: a copy of src with the two fixed files
-    replaced by their HEAD versions (every other file is unchanged from HEAD)."""
+    """Environment whose `fraud_detection` is the pre-fix package: a copy of src with the two fixed files
+    replaced by their versions at BASE (no other source file is changed on this branch)."""
     tmp = common.CACHE / "oldsrc"
     shutil.rmtree(tmp, ignore_errors=True)
     shutil.copytree(ROOT / "src" / "fraud_detection", tmp / "fraud_detection",
                     ignore=shutil.ignore_patterns("__pycache__"))
     for f in FIXED:
-        old = subprocess.run(["git", "show", f"HEAD:{f}"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-        (tmp / "fraud_detection" / Path(f).name).write_text(old)
+        old = subprocess.run(["git", "show", f"{BASE}:{f}"], cwd=ROOT, capture_output=True, text=True, check=True)
+        (tmp / "fraud_detection" / Path(f).name).write_text(old.stdout)
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     env["PYTHONPATH"] = str(tmp)
     return env
@@ -100,7 +102,7 @@ def main():
                              text=True).stdout.split("\n")
     unexpected = [ln for ln in changed if ln.strip() and not any(ln[3:].startswith(p) for p in CODE_PATHS)]
     ok = rc_old != 0 and suite_ok and rc_ruff == 0 and not unexpected
-    print(f"[gate] old code fails: {rc_old != 0}; suite passes apart from failures that also fail on HEAD: "
+    print(f"[gate] old code fails: {rc_old != 0}; suite passes apart from failures that also fail before the fix: "
           f"{suite_ok} (failed {sorted(failed)}, of which pre-existing {sorted(pre_existing)}); ruff clean: "
           f"{rc_ruff == 0}; unexpected tracked changes: {unexpected}", flush=True)
     if not ok:

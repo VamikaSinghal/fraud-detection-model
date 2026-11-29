@@ -152,7 +152,11 @@ def wilson(k, n, z: float = 1.959963984540054):
         den = 1 + z ** 2 / n
         mid = (p + z ** 2 / (2 * n)) / den
         half = z * np.sqrt(p * (1 - p) / n + z ** 2 / (4 * n ** 2)) / den
-    return np.where(n > 0, mid - half, np.nan), np.where(n > 0, mid + half, np.nan)
+    # at k = 0 the lower bound is exactly 0 and at k = n the upper bound exactly 1; in floating point mid - half came
+    # out as +-1e-20, so an interval [1e-20, hi] "missed" a population rate of exactly 0
+    lo = np.where(k == 0, 0.0, np.clip(mid - half, 0.0, 1.0))
+    hi = np.where(k == n, 1.0, np.clip(mid + half, 0.0, 1.0))
+    return np.where(n > 0, lo, np.nan), np.where(n > 0, hi, np.nan)
 
 
 def write_json(path: Path, obj) -> None:

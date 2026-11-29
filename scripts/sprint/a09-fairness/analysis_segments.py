@@ -16,6 +16,7 @@ label array ever spans the whole 2.4M-row pool. Sections:
   chunks      the three rules on 48 fresh test-sized sets: how often each segment is flagged, interval coverage
   floor       the smallest ratio a policy can reach without flagging groups that never carry fraud
   aud37       the shipped test's ratios with per-frame bins vs bins fitted on training data
+  deployed    the ratio for the deployed three-way decision (legit rows held for review or blocked; OOD-forced)
 
     $PY scripts/sprint/a09-fairness/analysis_segments.py
 """
@@ -373,6 +374,42 @@ def floor_section(rt: pd.DataFrame, test: pd.DataFrame, thr: float) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
+def deployed_section(test: pd.DataFrame, edges: dict) -> pd.DataFrame:
+    """The same worst-group / overall ratio for the rule that is deployed (predict.score: calibrated probability,
+    review band, OOD override), on legitimate rows. Events: `held` = not allowed straight through (reviewed or
+    blocked), `held_by_score` = held without the OOD flag, `ood_forced` = flagged out-of-distribution (always reviewed).
+    fairness.py audits `p >= threshold`, which is not the deployed rule (AUD-09)."""
+    events = {"held": lambda f: f["dec_m0"].to_numpy() >= 1,
+              "held_by_score": lambda f: (f["dec_m0"].to_numpy() >= 1) & ~f["ood_m0"].to_numpy().astype(bool),
+              "ood_forced": lambda f: f["ood_m0"].to_numpy().astype(bool)}
+    acc = {}
+    for _, f in pool_files():
+        legit = f[config.TARGET].to_numpy() == 0
+        for seg in SEGS:
+            g = labels(f, seg, edges, {})[legit]
+            for ev, fn in events.items():
+                c = cell_counts(g, fn(f)[legit])
+                acc[(seg, ev)] = merge_counts(acc[(seg, ev)], c) if (seg, ev) in acc else c
+    legit = test[config.TARGET].to_numpy() == 0
+    rows = []
+    for seg in SEGS:
+        g = labels(test, seg, edges, {})[legit]
+        for ev, fn in events.items():
+            names, C = cells(g, fn(test)[legit])
+            pn, pC = to_cells(acc[(seg, ev)])
+            pr, pj = ratio_from_cells(pC)
+            lo, hi = common.wilson(pC[:, 1], pC.sum(axis=1))
+            rows.append({"segment": seg, "event": ev, **disparity_row(names, C), "pop_ratio": pr,
+                         "pop_worst": pn[pj] if pj is not None else None, "pop_events": int(pC[:, 1].sum()),
+                         "pop_legit": int(pC.sum()), "pop_overall_rate": float(pC[:, 1].sum() / pC.sum()),
+                         "pop_group_rate": {n: float(pC[i, 1] / max(pC[i].sum(), 1)) for i, n in enumerate(pn)},
+                         "pop_group_rate_wilson": {n: [float(lo[i]), float(hi[i])] for i, n in enumerate(pn)},
+                         "pop_group_events": {n: int(pC[i, 1]) for i, n in enumerate(pn)},
+                         "test_group_events": {n: int(C[i, 1]) for i, n in enumerate(names)},
+                         "test_group_legit": {n: int(C[i].sum()) for i, n in enumerate(names)}})
+    return pd.DataFrame(rows).rename(columns={"fp_total": "events_total"})
+
+
 def main():
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -413,6 +450,7 @@ def main():
     chunk_extra = {k: extra[k] for k in ("hour_24", "hour_6", "new_destination", "type_fraud_bearing_only")}
     m0 = disp[disp.model == "m0"].set_index("segment")["pop_ratio"].to_dict()
     chunk_rules(edges, thr0, chunk_extra, m0).to_csv(OUT / "chunk_rules.csv", index=False)
+    deployed_section(test, edges).to_csv(OUT / "deployed_disparity.csv", index=False)  # last: keeps the RNG stream
     print(f"done: {time.time() - t0:.0f}s", flush=True)
 
 
