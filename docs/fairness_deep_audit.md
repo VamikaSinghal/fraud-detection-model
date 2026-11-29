@@ -130,7 +130,7 @@ or the merged sprint documents.
 | FAIR-12 | LOW | Gaming: choosing the type costs 1.4-2.9 recall points; capping the amount defeats the model under every policy alike | section 5.9 | `policies/side_effects.json` | open; the amount weakness is known (small_amounts) |
 | FAIR-13 | LOW | The report printed "FNR 0.00%, precision 0.000, recall 0.000" for 8 of 19 test groups that hold no fraud; only 5 groups have 20 or more frauds | section 5.1; `fairness.py:171-179` | 1 test | fixed (new) |
 | FAIR-14 | LOW | Per-group calibration is within about 15% in every group that has enough frauds to tell; the test split cannot tell | section 5.10 | `policies/calibration_by_group_pool.csv` | informational (new) |
-| FAIR-15 | INFO | Two strict expected-failure tests of another specialist pass unexpectedly at the commit this branch started from (31ce390) and so fail the suite | `tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack`, `::test_model_card_does_not_say_ood_catches_combined_attack`; they fail identically with the pre-fix `fairness.py` / `thresholds.py` (`gate/failures_on_head.txt`) | `gate_and_run.py` | not owned |
+| FAIR-15 | INFO | Two strict expected-failure tests of another specialist pass unexpectedly at the commit this branch started from (31ce390) and so fail the suite | `tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack`, `::test_model_card_does_not_say_ood_catches_combined_attack`; they fail identically with the pre-fix `fairness.py` / `thresholds.py` (`gate/failures_on_head.txt`). Cause: commit 9e70ce6 (in this branch's base) fixed `report.py` and `model_card.py` but left the two `@open_issue` markers in place; the test file is unchanged on `worktree-sprint` (7dc185f), so the markers probably need removing there too | `gate_and_run.py` | not owned; for the orchestrator |
 
 ## 5. Experiments
 
@@ -340,11 +340,13 @@ Readings:
 
 - **DEBIT.** 2,945 of 24,177 legitimate DEBIT rows are held, every one of them by the OOD flag. DEBIT is 1% of
   traffic; the isolation forest (`ood.py:48-52`) isolates a rare one-hot column in few splits, so rarity alone reads
-  as novelty. The test split shows it by itself: 50 of 423, binomial-Holm p = 4e-30. A fresh, smaller refit of the
-  detector reproduces the effect (the strict expected-failure test
+  as novelty. The test split shows it by itself: 50 of 423, binomial-Holm p = 4e-30, and all 50 come from the
+  isolation forest (the range envelope, the detector's other half, flags none of them; it flags 2 legitimate test
+  rows in total). A detector refitted from scratch on a fresh 100,000-row file does the same, more strongly: 55 of
+  209 legitimate DEBIT rows flagged (26%) against 0.97% of all legitimate rows (the strict expected-failure test
   `test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often`). **Statistically convincing** that
-  this bundle does it and that the mechanism is the detector; the size (10x) is specific to a 1% category and a 1%
-  flag budget.
+  this bundle does it and that the mechanism is the isolation forest; the size (10x here, 27x in the refit) depends
+  on the category's share and the flag budget.
 - **Half of the held legitimate transactions cannot be fraud here**: CASH_IN 3,937 + DEBIT 2,945 + PAYMENT 7,282 =
   14,164 of 28,120 (50.4%), all OOD-forced. The defense audit already showed that the override rescues no fraud
   (A05); this adds who pays for it.
@@ -578,9 +580,10 @@ frauds in the pool (`policies/calibration_by_group_pool.csv`):
 
 ## 6. Bugs fixed (owned files only)
 
-Each has regression tests in `tests/test_sprint_fairness.py` that fail on the pre-fix code: 36 of the 40 collected
-at that time failed when run against the pre-fix modules (`experiments/results/a09-fairness/gate/old_code_tests.txt`;
-the FAIR-13 test and the FAIR-08 xfail were added afterwards).
+Each has regression tests in `tests/test_sprint_fairness.py` that fail on the pre-fix code: run against the modules
+as they were at the branch's starting commit (31ce390), 37 of the 42 tests fail, 3 pass (contract checks the old code
+happened to meet for those inputs) and the 2 strict expected failures fail as expected
+(`experiments/results/a09-fairness/gate/old_code_tests.txt`). On the fixed code: 40 pass, 2 expected failures.
 
 1. **FAIR-01, `thresholds.threshold_for_fpr`.** `np.quantile(p, 1 - target, method="higher")` returns the score of
    the row at rank `ceil((1 - target)(n - 1))`, and `>=` then flags that row and everything tied with it: 11 of 101
@@ -703,5 +706,11 @@ $PY -m pytest -q tests/test_sprint_fairness.py
 
 Random seeds are fixed (`analysis_segments.RNG`, per-file generators), so a re-run reproduces the tables exactly;
 this was checked once (the second run of `analysis_segments.py` changed only the Wilson end points fixed between the
-runs). Tests: `tests/test_sprint_fairness.py` (40 pass, 2 strict expected failures). Full suite and lint status are
-in `experiments/results/a09-fairness/gate/`.
+runs). Tests: `tests/test_sprint_fairness.py` (40 pass, 2 strict expected failures).
+
+Full suite at commit c4df1cf (`experiments/results/a09-fairness/gate/full_suite.txt`): 304 passed, 34 expected
+failures, **2 failed**. The two failures are FAIR-15: strict expected-failure tests in `tests/test_sprint_defenses.py`
+that pass unexpectedly; they fail in exactly the same way with the pre-fix `fairness.py` and `thresholds.py`
+(`gate/failures_on_head.txt`), touch neither module, and are in a file this task may not edit. Ruff is clean on
+`src`, `tests` and `scripts/sprint/a09-fairness`. The nine registry records were written at c4df1cf from a clean
+tree.
