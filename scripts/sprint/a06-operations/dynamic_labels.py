@@ -15,7 +15,11 @@ d1  A new archetype from day 90: half the frauds become colluding-merchant PAYME
     audit of would-be-allowed rows on top.
 d2  Adaptive fraudsters: from the warm-up on, each period the fraud mix over {base, partial_drain, small_amounts,
     merchant_collusion} moves towards the archetypes that got through (exponential weights on log-weights, eta 4,
-    5% uniform exploration). Policies: the deployed rule (risk-ordered queue), the plain threshold, expected loss.
+    5% uniform exploration). Policies: the deployed rule (risk-ordered queue), the plain threshold, expected loss,
+    each retrained on instant true labels (`_oracle`: the best case for the defender) and on the bank's labels past
+    the 60-day maturity (`_matured`: the regime that did not run away in d1), plus the deployed rule never
+    retrained. (Training on every known bank label is left out on purpose: d1 shows it runs away by itself, which
+    would hide what the fraudsters do.)
 d3  Mechanism checks for d1 with OOD and review diagnostics per window: a 2 x 2 around `bank_delay30` (undisputed
     declines recorded as fraud or left unlabelled; allowed transactions unlabelled for 60 days or recorded as
     legitimate at once and corrected by the chargeback), and reruns of two d1 configurations (deterministic, so they
@@ -72,10 +76,15 @@ D3 = {  # mechanism checks for d1, with OOD and review diagnostics per window.
     "bank_delay7_rerun": (OP, replace(REALISTIC, delay=7)),
     "flagged_only_rerun": (OP, ops.LabelProcess(regime="flagged_only")),
 }
-D2 = {
-    "deployed_risk": replace(OP, policy="deployed_risk"),
-    "threshold": replace(OP, policy="threshold"),
-    "expected_loss": replace(OP, policy="expected_loss"),
+ORACLE = ops.LabelProcess(regime="oracle")
+D2 = {  # name: (operation, label process); the scenario is BASE without the scripted archetype, fraudsters adaptive
+    "deployed_risk_oracle": (OP, ORACLE),
+    "threshold_oracle": (replace(OP, policy="threshold"), ORACLE),
+    "expected_loss_oracle": (replace(OP, policy="expected_loss"), ORACLE),
+    "deployed_risk_matured": (replace(OP, train_on="matured"), REALISTIC),
+    "threshold_matured": (replace(OP, policy="threshold", train_on="matured"), REALISTIC),
+    "expected_loss_matured": (replace(OP, policy="expected_loss", train_on="matured"), REALISTIC),
+    "deployed_risk_no_retrain": (replace(OP, retrain_every=None), REALISTIC),
 }
 
 
@@ -128,7 +137,7 @@ def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> No
     if part in ("d1", "d3"):
         configs = {k: (v[0], v[1], BASE) for k, v in (D1 if part == "d1" else D3).items()}
     else:
-        configs = {k: (v, REALISTIC, replace(BASE, novel_start=None, adaptive=True)) for k, v in D2.items()}
+        configs = {k: (v[0], v[1], replace(BASE, novel_start=None, adaptive=True)) for k, v in D2.items()}
     if only:
         configs = {k: v for k, v in configs.items() if k in only}
     for seed in seeds:

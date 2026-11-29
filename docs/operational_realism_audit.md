@@ -1,11 +1,11 @@
 # Operational realism audit (sprint a06-operations)
 
-_Sprint agent A06 (fraud operations), branch `sprint/a06-operations-resume`. All numbers are on synthetic
+_Sprint agent A06 (fraud operations), branch `sprint/a06-operations-r2`. All numbers are on synthetic
 PaySim-shaped data from the project's own generator (`synth.generate`), scored by the deployed bundle
 `models/best.joblib` (static study) or by the project's pipeline refitted on a synthetic stream (dynamic study).
 Nothing here is evidence about real fraud. Every number comes from a script in `scripts/sprint/a06-operations/` and a
-file in `experiments/results/a06-operations/`; commands are in section 6.9. The work was interrupted once by a machine
-restart and resumed: what that means for each result file is in section 4._
+file in `experiments/results/a06-operations/`; commands are in section 6.10. The work was interrupted twice by
+machine restarts and resumed each time: what that means for each result file is in section 4._
 
 ## 1. Summary
 
