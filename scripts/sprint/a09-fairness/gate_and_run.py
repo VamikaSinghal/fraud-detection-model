@@ -33,7 +33,8 @@ ROOT = common.config.ROOT
 WRAPPER = os.environ.get("SPRINT_PY", "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py")
 RUFF = "/Users/vamikasinghal/new_project/.venv/bin/ruff"
 FIXED = ("src/fraud_detection/fairness.py", "src/fraud_detection/thresholds.py")
-CODE_PATHS = [*FIXED, "tests/test_sprint_fairness.py", "scripts/sprint/a09-fairness"]
+CODE_PATHS = [*FIXED, "tests/test_sprint_fairness.py", "scripts/sprint/a09-fairness", "docs/fairness_deep_audit.md",
+              "experiments/results/a09-fairness", "experiments/registry/a09-fairness"]  # everything this task owns
 LOG = common.RESULTS / "gate"
 BASE = os.environ.get("A09_BASE", "31ce390")  # the commit this branch started from (before the fixes)
 
@@ -108,7 +109,7 @@ def main():
     if not ok:
         sys.exit(1)
     if not a.no_commit:
-        subprocess.run(["git", "add", "--", *CODE_PATHS], cwd=ROOT, check=True)
+        subprocess.run(["git", "add", "--", *[p for p in CODE_PATHS if (ROOT / p).exists()]], cwd=ROOT, check=True)
         c = subprocess.run(["git", "-c", "user.name=Vamika Singhal", "-c", "user.email=vamikasinghal@gmail.com",
                             "commit", "-q", "-m", a.message], cwd=ROOT, capture_output=True, text=True)
         head = subprocess.run(["git", "log", "--oneline", "-1"], cwd=ROOT, capture_output=True, text=True).stdout
