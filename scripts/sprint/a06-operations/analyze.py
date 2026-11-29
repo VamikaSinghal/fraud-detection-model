@@ -77,6 +77,30 @@ def ratio_boot(daily: pd.DataFrame, a: str, b: str, cost_model: str, scenario: s
             "share_days_a_cheaper": float((va < vb).mean())}
 
 
+def paired_seed_table(per_seed: pd.DataFrame, pairs, cols) -> pd.DataFrame:
+    """Per-seed differences a - b for configurations that saw the same stream and the same random draws: the mean,
+    a t-interval over the seeds (three seeds: read it as a range) and the per-seed values themselves."""
+    ps = per_seed.set_index(["config", "seed"])
+    names = set(ps.index.get_level_values(0))
+    rows = []
+    for a, b in pairs:
+        if a not in names or b not in names:
+            continue
+        xa, xb = ps.loc[a], ps.loc[b]
+        j = xa.index.intersection(xb.index)
+        if len(j) < 2:
+            continue
+        rec = {"a": a, "b": b, "seeds": len(j)}
+        for col, digits in cols:
+            d = (xa.loc[j, col] - xb.loc[j, col]).to_numpy(float)
+            m, lo, hi = tci(d)
+            rec[f"diff_{col}"], rec[f"diff_{col}_lo"], rec[f"diff_{col}_hi"] = (round(m, digits), round(lo, digits),
+                                                                             round(hi, digits))
+            rec[f"diff_{col}_per_seed"] = " / ".join(f"{v:.{digits}f}" for v in d)
+        rows.append(rec)
+    return pd.DataFrame(rows)
+
+
 def static_tables(head: dict) -> dict:
     g = pd.read_csv(RES / "static" / "grid.csv.gz")
     comp = pd.read_csv(RES / "static" / "composition.csv")
@@ -339,6 +363,40 @@ def dynamic_tables(head: dict) -> dict:
                                                            / x.merchant_collusion_frauds.sum())
                 head[f"d1_late_false_declines_{cfg}"] = tci(x.false_declines.sum())
                 head[f"d1_late_money_cost_{cfg}"] = tci(x.money_cost.sum())
+        # three seeds: show each of them. "late" = days 144-239; a "window" is 28 days (the last one, 228, has 12)
+        rows = []
+        for (cfg, seed), x in r.groupby(["config", "seed"], sort=False):
+            lt, fw = x[x.window_start >= 144], x[x.window_start < 228]
+            rows.append({"config": cfg, "seed": seed,
+                         "late_novel_frauds": int(lt.merchant_collusion_frauds.sum()),
+                         "late_novel_stopped": lt.merchant_collusion_stopped.sum()
+                         / max(lt.merchant_collusion_frauds.sum(), 1),
+                         "late_base_stopped": lt.base_stopped.sum() / max(lt.base_frauds.sum(), 1),
+                         "late_value_lost": lt.fraud_loss.sum() / max(lt.fraud_value.sum(), 1),
+                         "first_window_false_declines": int(x[x.window_start == 60].false_declines.sum()),
+                         "peak_window_false_declines": int(fw.false_declines.max()),
+                         "late_false_declines": int(lt.false_declines.sum()),
+                         "late_reviews": int(lt.reviews.sum()),
+                         "late_money_cost_k": lt.money_cost.sum() / 1e3, "late_count_cost": lt.count_cost.sum()})
+        per_seed = pd.DataFrame(rows)
+        tables["D1_per_seed"] = per_seed
+        # paired contrasts: every configuration of a seed sees the same stream and the same analyst, report and
+        # complaint draws, so the per-seed difference is the comparison. Three seeds: a range, not a test.
+        pairs = (("oracle", "no_retrain"), ("bank_delay30_matured", "no_retrain"), ("implicit_negative", "oracle"),
+                 ("flagged_only", "no_retrain"), ("flagged_only", "oracle"), ("bank_delay30", "oracle"),
+                 ("bank_delay30", "bank_delay30_matured"), ("bank_delay30_matured", "oracle"),
+                 ("bank_delay7", "bank_delay30"), ("bank_delay60", "bank_delay30"), ("oracle_unlimited", "oracle"),
+                 ("bank_delay30_unlimited_audit1", "bank_delay30_unlimited"),
+                 ("bank_delay30_noconfirm", "bank_delay30"), ("bank_delay30_provisional", "bank_delay30"),
+                 ("bank_delay30_noconfirm", "oracle"), ("bank_delay30_provisional", "oracle"),
+                 ("bank_delay30_provisional_noconfirm", "oracle"))
+        cols = (("late_novel_stopped", 3), ("late_false_declines", 0), ("late_money_cost_k", 0),
+                ("late_count_cost", 0))
+        tables["D1_paired"] = paired_seed_table(per_seed, pairs, cols)
+        for rec in tables["D1_paired"].to_dict("records"):
+            for col in ("late_novel_stopped", "late_false_declines"):
+                head[f"d1_paired_{col}_{rec['a']}_minus_{rec['b']}"] = (rec[f"diff_{col}"], rec[f"diff_{col}_lo"],
+                                                                        rec[f"diff_{col}_hi"])
     p = RES / "dynamic" / "d1_retrains.csv"
     if p.exists():
         t = pd.concat([pd.read_csv(f) for f in (p, RES / "dynamic" / "d3_retrains.csv") if f.exists()],
@@ -349,6 +407,16 @@ def dynamic_tables(head: dict) -> dict:
                                       deployed_frauds=("deployed_frauds", "mean")).reset_index())
         tables["D1_wrong_labels_curve"] = (t.groupby(["config", "day"]).wrong_labels.mean().unstack("day")
                                            .reset_index())
+        # the operating points each retrain chose: the raw threshold and the review band, per seed
+        t["band_lo"] = [json.loads(b)[0] if isinstance(b, str) else np.nan for b in t.band]
+        t["band_hi"] = [json.loads(b)[1] if isinstance(b, str) else np.nan for b in t.band]
+        tables["D1_threshold_curve"] = (t.pivot_table(index=["config", "seed"], columns="day", values="threshold")
+                                        .round(4).reset_index())
+        tables["D1_band_curve"] = (t.groupby(["config", "day"])[["band_lo", "band_hi"]].mean().round(4)
+                                   .reset_index())
+        tables["D1_wrong_labels_per_seed"] = (t[t.day == t.day.max()]
+                                              .pivot_table(index="config", columns="seed", values="wrong_labels")
+                                              .reset_index())
         last = t[t.day == t.day.max()]
         for cfg, x in last.groupby("config"):
             head[f"d1_wrong_labels_day{int(t.day.max())}_{cfg}"] = tci(x.wrong_labels)
@@ -374,30 +442,90 @@ def dynamic_tables(head: dict) -> dict:
         late = d3[d3.window_start >= 144]
         for cfg, x in late.groupby("config"):
             head[f"d1_late_false_declines_{cfg}"] = tci(x.groupby("seed").false_declines.sum())
+        # the 2 x 2 on the label process (d1's bank_delay30 is the cell with both ingredients), per seed
+        both = pd.concat([d1[d1.config.isin(["bank_delay30", "oracle"])], d3], ignore_index=True)
+        both = both[~both.config.str.endswith("_rerun")]
+        cell = {"bank_delay30": ("fraud after 7 days", "unlabelled for 60 days"),
+                "bank_delay30_noconfirm": ("unlabelled", "unlabelled for 60 days"),
+                "bank_delay30_provisional": ("fraud after 7 days", "legitimate at once, corrected"),
+                "bank_delay30_provisional_noconfirm": ("unlabelled", "legitimate at once, corrected"),
+                "oracle": ("true label at once", "true label at once")}
+        rows = []
+        for (cfg, seed), x in both.groupby(["config", "seed"]):
+            lt, fw = x[x.window_start >= 144], x[x.window_start < 228]
+            rows.append({"config": cfg, "undisputed_decline": cell[cfg][0], "allowed_no_news": cell[cfg][1],
+                         "seed": seed, "first_window_false_declines": int(x[x.window_start == 60].false_declines.sum()),
+                         "peak_window_false_declines": int(fw.false_declines.max()),
+                         "late_false_declines": int(lt.false_declines.sum()),
+                         "late_reviews": int(lt.reviews.sum()),
+                         "late_novel_stopped": lt.merchant_collusion_stopped.sum()
+                         / max(lt.merchant_collusion_frauds.sum(), 1)})
+        tables["D3_two_by_two"] = pd.DataFrame(rows)
     p = RES / "dynamic" / "d2_runs.csv"
     if p.exists():
         r = pd.read_csv(p)
-        rows = []
+        rows, seed_rows = [], []
+        arch = ("base", "partial_drain", "small_amounts", "merchant_collusion")
         for cfg, x in r.groupby("config", sort=False):
             late = x[x.window_start >= 144].groupby("seed")
+            first = x[x.window_start == 60].groupby("seed")  # the first window: the mix has barely moved
             rows.append({"config": cfg, "seeds": x.seed.nunique(),
+                         "executed_share_first_window": fmt(*tci(first.frauds_executed.sum() / first.frauds.sum()),
+                                                            pct=True, digits=0),
+                         "executed_share_late": fmt(*tci(late.frauds_executed.sum() / late.frauds.sum()), pct=True,
+                                                    digits=0),
+                         "loss_share_first_window": fmt(*tci(first.fraud_loss.sum() / first.fraud_value.sum()),
+                                                        pct=True, digits=0),
                          "loss_share_late": fmt(*tci(late.fraud_loss.sum() / late.fraud_value.sum()), pct=True,
                                                 digits=0),
+                         "fraud_value_late_k": fmt(*tci(late.fraud_value.sum()), scale=1e3),
+                         "fraud_loss_late_k": fmt(*tci(late.fraud_loss.sum()), scale=1e3),
                          "frauds_executed_late": f"{late.frauds_executed.sum().mean():.0f}",
                          "false_declines_late": f"{late.false_declines.sum().mean():.0f}",
-                         "money_cost_late_k": fmt(*tci(late.money_cost.sum()), scale=1e3)})
+                         "reviews_late": f"{late.reviews.sum().mean():.0f}",
+                         "money_cost_late_k": fmt(*tci(late.money_cost.sum()), scale=1e3),
+                         "count_cost_late": fmt(*tci(late.count_cost.sum()))})
             head[f"d2_late_loss_share_{cfg}"] = tci(late.fraud_loss.sum() / late.fraud_value.sum())
+            head[f"d2_late_executed_share_{cfg}"] = tci(late.frauds_executed.sum() / late.frauds.sum())
             head[f"d2_late_money_cost_{cfg}"] = tci(late.money_cost.sum())
+            head[f"d2_late_count_cost_{cfg}"] = tci(late.count_cost.sum())
+            for seed, lt in x[x.window_start >= 144].groupby("seed"):
+                rec = {"config": cfg, "seed": seed, "late_frauds": int(lt.frauds.sum()),
+                       "late_executed_share": lt.frauds_executed.sum() / max(lt.frauds.sum(), 1),
+                       "late_loss_share": lt.fraud_loss.sum() / max(lt.fraud_value.sum(), 1),
+                       "late_fraud_loss_k": lt.fraud_loss.sum() / 1e3,
+                       "late_false_declines": int(lt.false_declines.sum()),
+                       "late_money_cost_k": lt.money_cost.sum() / 1e3, "late_count_cost": lt.count_cost.sum()}
+                for a_ in arch:
+                    nf = lt[f"{a_}_frauds"].sum()
+                    rec[f"{a_}_frauds"] = int(nf)
+                    rec[f"{a_}_executed_share"] = 1 - lt[f"{a_}_stopped"].sum() / nf if nf else float("nan")
+                seed_rows.append(rec)
         tables["D2_adaptive"] = pd.DataFrame(rows)
+        tables["D2_per_seed"] = pd.DataFrame(seed_rows)
         tables["D2_loss_share_curve"] = (r.groupby(["config", "window_start"])
                                          .apply(lambda x: x.fraud_loss.sum() / max(x.fraud_value.sum(), 1),
                                                 include_groups=False).unstack("window_start").reset_index())
+        tables["D2_executed_share_curve"] = (r.groupby(["config", "window_start"])
+                                             .apply(lambda x: x.frauds_executed.sum() / max(x.frauds.sum(), 1),
+                                                    include_groups=False).unstack("window_start").reset_index())
+        pairs = (("deployed_risk_oracle", "threshold_oracle"), ("expected_loss_oracle", "threshold_oracle"),
+                 ("deployed_risk_matured", "threshold_matured"), ("expected_loss_matured", "threshold_matured"),
+                 ("deployed_risk_oracle", "deployed_risk_no_retrain"),
+                 ("deployed_risk_matured", "deployed_risk_no_retrain"),
+                 ("deployed_risk_matured", "deployed_risk_oracle"), ("threshold_matured", "threshold_oracle"),
+                 ("expected_loss_matured", "expected_loss_oracle"))
+        cols = (("late_executed_share", 3), ("late_loss_share", 3), ("late_money_cost_k", 0),
+                ("late_count_cost", 0), ("late_false_declines", 0))
+        tables["D2_paired"] = paired_seed_table(tables["D2_per_seed"], pairs, cols)
     p = RES / "dynamic" / "d2_mix.csv"
     if p.exists():
         m = pd.read_csv(p)
         last = m[m.period_start == m.period_start.max()]
-        tables["D2_final_mix"] = last.groupby("config")[["base", "partial_drain", "small_amounts",
-                                                          "merchant_collusion"]].mean().reset_index()
+        arch = ["base", "partial_drain", "small_amounts", "merchant_collusion"]
+        tables["D2_final_mix"] = last.groupby("config")[arch].mean().round(3).reset_index()
+        tables["D2_final_mix_per_seed"] = last[["config", "seed", *arch]].round(3)
+        tables["D2_mix_curve"] = m.groupby(["config", "period_start"])[arch].mean().round(3).reset_index()
     return tables
 
 
