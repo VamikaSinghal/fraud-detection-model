@@ -479,7 +479,7 @@ def main():
             continue
         cat, second, notes = L[key]
         rows.append({"file": Path(path).name, "test": name, "function": func, "category": cat, "secondary": second,
-                     "pin": notes.startswith("pin"), "uses_workspace": "trained_workspace" in fixtures[node],
+                     "pin": bool(re.match(r"pin(\W|$)", notes)), "uses_workspace": "trained_workspace" in fixtures[node],
                      "notes": notes})
     if missing:
         raise SystemExit(f"unlabelled tests: {sorted(set(missing))}")
