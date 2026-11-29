@@ -227,5 +227,37 @@
   "mean_cost_validation": 64.83333333333333,
   "mean_cost_test": 91.33333333333333
  },
- "note": "The hypothesis (validation below test = fresh) was formed on the first batch; the replication batch is the out-of-sample test (pre-specified: validation_vs_test_exact_p_low < 0.05)."
+ "note": "The hypothesis (validation below test = fresh) was formed on the first batch; the replication batch is the out-of-sample test (pre-specified: validation_vs_test_exact_p_low < 0.05).",
+ "label_baseline_optimism": {
+  "believed_recall_validation": 0.9449152542372882,
+  "true_recall_test": 0.8994252873563219,
+  "frauds_per_day": 12.580645161290322,
+  "nominal_alpha": 0.01,
+  "false_alarm_probability": {
+   "every_miss_labelled": {
+    "7": 0.2300396598227202,
+    "14": 0.475081896923848,
+    "30": 0.8355937140123599,
+    "90": 0.9995829560394502
+   },
+   "every_miss_labelled|baseline_from_test": {
+    "7": 0.006782631541096932,
+    "14": 0.00740377882843564,
+    "30": 0.00814986360057624,
+    "90": 0.008755078185151095
+   },
+   "random_audit_5pct": {
+    "7": 0.010434928607063004,
+    "14": 0.02201921520349806,
+    "30": 0.04395492447908541,
+    "90": 0.14295535048105257
+   },
+   "random_audit_5pct|baseline_from_test": {
+    "7": 0.004725254095240238,
+    "14": 0.0037985206465978904,
+    "30": 0.004451214402642733,
+    "90": 0.006254621405583629
+   }
+  }
+ }
 }

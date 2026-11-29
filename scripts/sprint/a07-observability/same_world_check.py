@@ -210,7 +210,7 @@ def summarise():
                                                                  out["combined"]["test_recall"])
     (obs.RESULTS / SUMMARY).write_text(json.dumps(out, indent=1, default=float))
     for name, s in out.items():
-        if isinstance(s, dict):
+        if isinstance(s, dict) and "validation_fp" in s:
             print(f"{name}: validation FP {s['validation_fp']} test FP {s['test_fp']} "
                   f"(expected at fresh rate {s['validation_fp_expected_at_fresh_rate']:.1f}); "
                   f"val/fresh x{s['validation_to_fresh_ratio']:.2f} "

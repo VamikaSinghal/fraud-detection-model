@@ -6,9 +6,11 @@ twelve more 300,000-row worlds for the retrain check, and the shipped validation
 `models/best.joblib` (HistGradientBoosting) with its isotonic calibrator, review band, OOD detector and the 5-member
 ensemble. Nothing here is real data or a benchmark. Every number has a command in section 9._
 
-_This document was finished by a second agent after a machine restart cut the first one off. Every number was checked
-against the result files. One conclusion of the first draft did not survive: the explanation of the reference's low
-alert rate (point 4 and OBS-03), which failed a replication on eight new worlds._
+_This document was written by three agents in turn: two machine restarts cut the first two off. The second checked
+every number of the first draft against the result files; the third (this version) reran what the second had left
+unfinished (the coverage check, the type-mix check, the label-baseline calculation and the rerun check) and checked
+the numbers again. One conclusion of the first draft did not survive: the explanation of the reference's low alert
+rate (point 4 and OBS-03), which failed a replication on eight new worlds._
 
 ## 1. Summary: what matters most
 
@@ -80,7 +82,7 @@ alert rate (point 4 and OBS-03), which failed a replication on eight new worlds.
    - **Consequences:** (a) the reference is a noisy draw, not a biased one, and the fixed z-test now counts that
      noise; (b) a recall baseline for label-based monitoring must not come from the split the threshold was tuned on.
      With the baseline at 0.945 and the true recall at 0.899, the label test of section 5.6 raises a "recall
-     dropped" alarm with probability @@FA30 after 30 days of complete labels although nothing changed (nominal 1%).
+     dropped" alarm with probability 84% after 30 days of complete labels although nothing changed (nominal 1%).
    - Strength: *statistically convincing* for the recall optimism (replicated on a secondary endpoint) and for the
      refutation of explanation 1; the low reference itself is *unexplained*, and chance is enough to produce it.
 5. **Attributing an alarm to a cause works for the scenarios tried, except for the calendar.**
@@ -222,7 +224,7 @@ Severity: CRITICAL / HIGH / MEDIUM / LOW / INFO. Data: synthetic throughout.
 | OBS-12 | LOW | AUD-39 remainder: `monitor.REFERENCE_PATH` is bound at import, so a workspace that moves `config.MODELS_DIR` read the repository's reference. | — | test file | **fixed** in `monitor.main` and `replay.main` (`monitor.reference_path()`); `api.py` (not owned here) still reads `monitor.REFERENCE_PATH` |
 | OBS-13 | INFO | AUD-12's label half, quantified: at the replay's test-split volume (58 frauds / 31 days = 1.87 a day), even complete labels need 11 labelled post-change days for 80% power. With random audits ≤ 20%, detection within 30 days is impossible at any delay. | `label_delay.json` (replay volume) | `label_delay.py` | confirms AUD-12 |
 | OBS-14 | INFO | Seen in passing: with history-exact splitting, 61% of split pieces are flagged OOD (their origin's 24-hour count was never non-zero in training) and 67% go to review. adversarial.py copies stale history columns, so this effect is invisible there. | `facts.json:fraud_decisions_by_scenario` | `facts.py` | not studied further (relevant to the red-team work) |
-| OBS-15 | MEDIUM | Tuning the cost threshold on validation makes validation recall at that threshold optimistic, by about 4.5 points. A recall baseline for label-based monitoring taken from that split manufactures a "recall drop". | 12 retrains on fresh worlds: misses 39 on validation vs 70 on the equally sized test split (exact p = 0.001; replication batch alone 27 vs 50, p = 0.005); recall 0.945 vs 0.899 (test) vs 0.901 (fresh worlds); tuned cost 64.8 vs 91.3, lower on validation in 11 of 12. With the baseline at 0.945 and a true, unchanged recall of 0.899, the exact label test of 5.6 alarms with probability @@FA7 / @@FA14 / @@FA30 after 7 / 14 / 30 days of complete labels (nominal 1%). The shipped model's own counts (56 of 59 vs 53 of 58) are too few to show it. | `same_world_check.py --summarise` → `same_world_summary.json` | open: proposal 8.7. The headline recall is measured on test and is not affected |
+| OBS-15 | MEDIUM | Tuning the cost threshold on validation makes validation recall at that threshold optimistic, by about 4.5 points. A recall baseline for label-based monitoring taken from that split manufactures a "recall drop". | 12 retrains on fresh worlds: misses 39 on validation vs 70 on the equally sized test split (exact p = 0.001; replication batch alone 27 vs 50, p = 0.005); recall 0.945 vs 0.899 (test) vs 0.901 (fresh worlds); tuned cost 64.8 vs 91.3, lower on validation in 11 of 12. With the baseline at 0.945 and a true, unchanged recall of 0.899, the exact label test of 5.6 alarms with probability 23% / 48% / 84% after 7 / 14 / 30 days of complete labels (nominal 1%). The shipped model's own counts (56 of 59 vs 53 of 58) are too few to show it. | `same_world_check.py --summarise` → `same_world_summary.json` | open: proposal 8.7. The headline recall is measured on test and is not affected |
 
 ## 5. Experiments with uncertainty
 
@@ -417,8 +419,8 @@ the cost threshold is itself noisy.
 
 **What the recall optimism does to label-based monitoring.** A recall baseline read off the tuning split is about
 4.5 points too high. Feeding the exact label test of 5.6 a baseline of 0.945 while the true recall stays at 0.899
-(every miss labelled, 12.6 frauds a day) gives a "recall dropped" alarm with probability @@FA7 after 7 days of
-labels, @@FA14 after 14 and @@FA30 after 30, against a nominal 1% (`same_world_summary.json:label_baseline_optimism`).
+(every miss labelled, 12.6 frauds a day) gives a "recall dropped" alarm with probability 23% after 7 days of
+labels, 48% after 14 and 84% after 30, against a nominal 1% (`same_world_summary.json:label_baseline_optimism`).
 With the baseline taken from the test split the same test stays at or below 1%.
 
 ### 5.6 Label delay and audit rate (recall 0.9 → 0.6, 80% power, one-sided exact test at α = 1%)
