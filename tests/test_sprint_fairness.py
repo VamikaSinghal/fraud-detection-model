@@ -6,6 +6,13 @@ Each test pins a bug fixed in fairness.py or thresholds.py and fails on the code
 - FAIR-03 (AUD-37): amount and origin-balance bins were recomputed on every frame, so a row's group, and the
   per-segment threshold applied to it, depended on the other rows it was scored with.
 - FAIR-04 (AUD-18): calibration parity called a group with no fraud and a predicted rate of 1e-7 "overstates".
+- FAIR-13: the report printed "FNR 0.00%, precision 0.000, recall 0.000" for groups with no fraud or no alert.
+
+Two strict expected-failure tests pin open findings that are not fixed here:
+- FAIR-05: the disparity ratio flags a segment whose fraud-bearing groups are treated identically (a methodology
+  change, proposed in the document).
+- FAIR-08: the OOD detector (ood.py, not owned by this task) sends a rare legitimate type to review about ten times
+  as often as legitimate traffic overall.
 """
 
 import numpy as np
@@ -160,6 +167,23 @@ def test_parity_gives_no_verdict_for_a_group_without_frauds():
     assert by2.loc["PAYMENT", "over_or_under"] == "overstates"
 
 
+# ------------------------------------------------------------------------------------------------------ FAIR-13
+def test_report_shows_no_rate_for_a_group_without_frauds_or_alerts(tmp_path):
+    """A group with no fraud has no FNR or recall, and a group with no alert no precision. The report printed
+    "FNR 0.00% | precision 0.000 | recall 0.000" for them (8 of the 19 shipped test groups)."""
+    rng = np.random.default_rng(10)
+    df = _frame(6_000, rng)
+    y = df[config.TARGET].to_numpy()
+    pred = ((y == 1) | ((df["type"] == "TRANSFER").to_numpy() & (rng.random(len(df)) < 0.02))).astype(int)
+    table, summary = fairness.audit(df, pred)
+    out = tmp_path / "fairness.md"
+    fairness.write_report(table, summary, 0.5, path=out)
+    rows = {ln.split("|")[1].strip(): [c.strip() for c in ln.split("|")] for ln in out.read_text().splitlines()
+            if ln.startswith("| ") and ln.count("|") == 9}
+    assert rows["PAYMENT"][6:9] == ["n/a", "n/a", "n/a"]  # no fraud and never flagged: FNR, precision, recall
+    assert rows["TRANSFER"][6] == "0.00%" and rows["TRANSFER"][8] == "1.000"  # frauds, all caught: measured values
+
+
 # ------------------------------------------------------------------------------------------------------ FAIR-05
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="SPRINT-a09-fairness: FAIR-05 the disparity ratio divides the worst group's FPR by the "
@@ -179,3 +203,27 @@ def test_a_segment_whose_fraud_bearing_groups_have_the_same_fpr_is_not_flagged()
     if not 1.4 < row["disparity_ratio"] < 1.6:  # 1 / (share of legit rows that are CASH_OUT or TRANSFER) = about 1.5
         pytest.fail(f"the fixture should give a ratio near 1.5, got {row['disparity_ratio']}")
     assert not row["flag"]
+
+
+# ------------------------------------------------------------------------------------------------------ FAIR-08
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SPRINT-a09-fairness: FAIR-08 ood.py's isolation forest isolates the rare one-hot type_DEBIT "
+                          "column, so legitimate DEBIT transactions (1% of traffic, never fraud) are forced to review "
+                          "about ten times as often as legitimate traffic overall (12.2% vs 1.17% on 2.4M fresh rows "
+                          "for the shipped bundle); ood.py is not owned by this sprint task, see "
+                          "docs/fairness_deep_audit.md")
+def test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often():
+    from fraud_detection import ood, sequence, synth
+    from fraud_detection.features import engineer, matrix, to_matrix
+
+    df = synth.generate(100_000, 0.0013, seed=11).drop(columns=config.LEAKAGE_COLS)
+    df = sequence.add_account_history(df).reset_index(drop=True)
+    train, val, test = df.iloc[:60_000], df.iloc[60_000:80_000], df.iloc[80_000:]
+    bundle = {"columns": list(to_matrix(engineer(train))[0].columns)}  # to_matrix pops the label
+    ood.attach(bundle, matrix(bundle, train), matrix(bundle, val))
+    _, is_ood = ood.flag(bundle, matrix(bundle, test))
+    legit = (test[config.TARGET] == 0).to_numpy()
+    debit = legit & (test["type"] == "DEBIT").to_numpy()
+    if debit.sum() < 100:
+        pytest.fail(f"the fixture should hold at least 100 legitimate DEBIT rows, got {debit.sum()}")
+    assert is_ood[debit].mean() <= 3 * is_ood[legit].mean()

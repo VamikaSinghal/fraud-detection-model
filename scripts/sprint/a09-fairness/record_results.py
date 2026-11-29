@@ -11,6 +11,7 @@ to overwrite). Synthetic PaySim-shaped data only.
 
 from __future__ import annotations
 
+import ast
 import json
 import sys
 from pathlib import Path
@@ -64,6 +65,13 @@ def summary() -> dict:
     out["pairwise"] = pd.read_csv(SEG / "pairwise.csv").to_dict(orient="records")
     out["floor"] = pd.read_csv(SEG / "floor.csv").to_dict(orient="records")
     out["aud37"] = pd.read_csv(SEG / "aud37_bins.csv").to_dict(orient="records")
+    dep = pd.read_csv(SEG / "deployed_disparity.csv")
+    out["deployed_disparity"] = {f"{r.segment}|{r.event}": {
+        "test_ratio": f(r.ratio), "test_worst": r.worst_group, "test_boot": [f(r.boot_lo), f(r.boot_hi)],
+        "test_binom_holm_p": f(r.binom_holm_p), "test_events": int(r.events_total), "pop_ratio": f(r.pop_ratio),
+        "pop_worst": r.pop_worst, "pop_events": int(r.pop_events), "pop_overall_rate": f(r.pop_overall_rate),
+        "pop_group_rate": ast.literal_eval(r.pop_group_rate),
+        "pop_group_events": ast.literal_eval(r.pop_group_events)} for r in dep.itertuples()}
     pv = pd.read_csv(POL / "paired_vs_global.csv")
     out["paired_vs_global"] = {f"{r.model}|{r.policy}|{r.metric}": {
         "mean": f(r.mean_diff), "ci": [f(r.ci_lo), f(r.ci_hi)], "draw_p05_p95": [f(r.draw_p05), f(r.draw_p95)],
@@ -83,7 +91,7 @@ def main():
     if "--summary-only" in sys.argv[1:]:  # write summary.json and stop (nothing is recorded in the registry)
         print(f"wrote {common.RESULTS / 'summary.json'}")
         return
-    common_kw =dict(study=STUDY, dataset=DATASET, data_paths=TEST, seeds=SEEDS, model=MODEL, notes=NOTE)
+    common_kw = dict(study=STUDY, dataset=DATASET, data_paths=TEST, seeds=SEEDS, model=MODEL, notes=NOTE)
     d0 = s["disparity_m0"]
     print(tracking.record(
         "segment_disparity_flags", split="shipped test (58 frauds) + 2.4M-row fresh pool",
@@ -97,6 +105,19 @@ def main():
                 "binom_test": "conditional exact one-sided test of ratio <= 1.25 per group, Holm within segment",
                 "bins": "fitted on shipped training split"},
         artifacts=[SEG / "disparity.csv"], **common_kw))
+    dd = s["deployed_disparity"]
+    print(tracking.record(
+        "deployed_decision_disparity", split="shipped test + 2.4M-row fresh pool, legitimate rows",
+        defense="deployed three-way decision (calibrated probability, review band, OOD override)",
+        metrics={**{f"{k}_population_ratio": v["pop_ratio"] for k, v in dd.items()},
+                 **{f"{k}_test_ratio": v["test_ratio"] for k, v in dd.items()},
+                 **{f"type|held_population_rate_{g}": r for g, r in dd["type|held"]["pop_group_rate"].items()},
+                 "held_population_rate_overall": dd["type|held"]["pop_overall_rate"],
+                 "ood_forced_share_of_held_legit": dd["type|ood_forced"]["pop_events"] / dd["type|held"]["pop_events"]},
+        ci={f"{k}_test_ratio_bootstrap_worst_group_reselected": v["test_boot"] for k, v in dd.items()},
+        config={"events": {"held": "reviewed or blocked", "held_by_score": "held without the OOD flag",
+                           "ood_forced": "flagged out-of-distribution"}},
+        artifacts=[SEG / "deployed_disparity.csv", SEG / "group_rates.csv"], **common_kw))
     nf = s["null_false_flag"]
     print(tracking.record(
         "flag_rule_null_calibration", split="shipped test legit rows, random partitions into k groups",
