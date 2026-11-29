@@ -598,4 +598,31 @@ construction. Strength: the loop and the two-by-two are convincing inside the si
 36 times) and conditional on the label rules; the ranking of regimes is suggestive (three seeds, the same sign in
 each).
 
-DYNAMIC_SECTION_PLACEHOLDER
+SECTION_69_PLACEHOLDER
+
+SECTION_610_PLACEHOLDER
+
+### 6.11 Commands
+
+Everything was run from the worktree root through the sprint's Python wrapper
+(`PY=/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py`). It needs the baseline artifacts
+(`models/best.joblib`, `data/processed/test.parquet`).
+
+    $PY -m pytest -q tests/test_sprint_ops.py                                          # 209 passed, 1 xfailed, 8 s
+    $PY scripts/sprint/a06-operations/static_policies.py --months 7                    # static study, about 10 min
+    $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d1 --seeds 0 1 2 --resume   # label regimes
+    $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d3 --seeds 0 1 2 --resume   # 2 x 2 and reruns
+    $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d2 --seeds 0 1 2 --resume   # adaptive fraudsters
+    $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d5 --seeds 0 1 2 --resume   # ... chasing money
+    $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d4 --seeds 0 1 2 --resume   # the cube
+    $PY scripts/sprint/a06-operations/analyze.py                                       # summary/*.csv, headline.json
+    $PY scripts/sprint/a06-operations/analyze.py --record                              # the registry records
+    $PY -m fraud_detection.ops_sim --seed 1001 --capacity 0.01 --accuracy 0.9 --overflow allow   # one month, one table
+
+A dynamic run takes 20 to 60 seconds on this machine; `--resume` keeps finished (configuration, seed) runs, and
+`--only NAME ...` runs single configurations. To reproduce a dynamic number from scratch, delete the part's two CSV
+files first. `analyze.py` regenerates every table in `summary/` from the files in `static/` and `dynamic/`. Registry
+records are in `experiments/registry/a06-operations/` (`static_policy_comparison`, `dynamic_label_regimes`,
+`dynamic_adaptive_fraudsters`, `dynamic_money_seeking_fraudsters`, `dynamic_capacity_accuracy_delay`).
+
+SECTIONS_7_10_PLACEHOLDER
