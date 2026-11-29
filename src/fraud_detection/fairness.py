@@ -168,8 +168,14 @@ def write_report(table, summary, threshold, parity=None, path=None):
         part = table[table.segment == seg]
         lines += [f"## {seg}", "", "| Group | n | Fraud rate | Alert rate | FPR | FNR | Precision | Recall |",
                   "|---|---|---|---|---|---|---|---|"]
-        lines += [f"| {r.group} | {r.n:,} | {r.fraud_rate:.3%} | {r.alert_rate:.3%} | {r.fpr:.4%} | {r.fnr:.2%} | "
-                  f"{r.precision:.3f} | {r.recall:.3f} |" for r in part.itertuples()]
+        # a rate whose denominator is zero is "n/a": a group with no fraud used to show "FNR 0.00%, recall 0.000" and
+        # a group with no alert "precision 0.000", which read as measurements
+        lines += [f"| {r.group} | {r.n:,} | {r.fraud_rate:.3%} | {r.alert_rate:.3%} | {r.fpr:.4%} | "
+                  + (f"{r.fnr:.2%}" if r.fraud_rate > 0 else "n/a") + " | "
+                  + (f"{r.precision:.3f}" if r.alert_rate > 0 else "n/a") + " | "
+                  + (f"{r.recall:.3f}" if r.fraud_rate > 0 else "n/a") + " |" for r in part.itertuples()]
+        if (part.fraud_rate == 0).any():
+            lines += ["", "n/a: the group has no fraud (FNR, recall) or no alert (precision) in this split."]
         lines.append("")
     if parity is not None and len(parity):
         lines += ["## Calibration parity (is the probability equally honest for every group?)", "",

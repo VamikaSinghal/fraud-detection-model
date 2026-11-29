@@ -304,10 +304,11 @@ the 39 real false positives. No grouping can have a disparity, so every flag is 
 Why the bootstrap fails: resampling re-centres on the observed table, whose maximum is already inflated by
 selection; re-selecting the maximum in each resample adds the selection bias a second time instead of removing it.
 With two or three groups the bias is small and the rule is conservative; with five it is not; with ten or more it
-flags everything. The intervals in AUD-18 (E18) and in the statistics audit (R22a-e) come from this construction.
-Their conclusions for type and amount stand (the binomial test agrees, p < 0.001); the statistics audit's own verdict
-for hour_band ("highly uncertain") also stands; but "flag when the bootstrap lower bound exceeds 1.25" should not be
-adopted as the rule.
+flags everything. The statistics audit's R22a-e intervals come from this construction (AUD-18's own E18 intervals
+are Wilson intervals for the already-selected worst group at a fixed overall rate, which ignore selection
+altogether). The conclusions for type and amount stand (the binomial test agrees, p < 0.001), and the statistics
+audit's own verdict for hour_band ("highly uncertain") also stands; but "flag when the bootstrap lower bound exceeds
+1.25", the action AUD-18 recommends and this task's brief repeats, should not be adopted as the rule.
 
 The binomial test is valid (conditional on the segment's total false positives, a group's count is binomial with
 success probability `ratio * share`; the test of `ratio <= 1.25` is exact and Holm controls the segment), but look at

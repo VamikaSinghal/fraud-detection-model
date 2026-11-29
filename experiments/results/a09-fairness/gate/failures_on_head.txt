@@ -9,6 +9,6 @@ _________ test_report_summary_does_not_say_ood_catches_combined_attack _________
 =========================== short test summary info ============================
 FAILED tests/test_sprint_defenses.py::test_model_card_does_not_say_ood_catches_combined_attack
 FAILED tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack
-2 failed in 0.61s
+2 failed in 0.52s
 
 --- stderr ---

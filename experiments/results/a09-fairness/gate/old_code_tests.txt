@@ -1,33 +1,6 @@
 $ /Users/vamikasinghal/new_project/.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_sprint_fairness.py
-# exit 1, 3s
-     +  where np.float64(0.10011918951132301) = <built-in method mean of numpy.ndarray object at 0x11b7979f0>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7979f0> = array([0.29849114, 0.81422574, 0.09191594, ..., 0.19945625, 0.99099732,\n       0.9046369 ], shape=(4195,)) >= 0.9020809179098286.mean
-
-tests/test_sprint_fairness.py:44: AssertionError
-_ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.1-3] _
-
-seed = 3, target = 0.1
-
-    @pytest.mark.parametrize("seed", range(6))
-    @pytest.mark.parametrize("target", [0.0005, 0.001, 0.01, 0.1, 0.37])
-    def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
-        rng = np.random.default_rng(seed)
-        p = rng.random(int(rng.integers(50, 5000)))
-        if seed % 2:
-            p = p.round(2)  # many ties, as tree-model scores have
-        t = thresholds.threshold_for_fpr(p, target)
->       assert (p >= t).mean() <= target + 1e-12
-E       assert np.float64(0.10181997048696508) <= (0.1 + 1e-12)
-E        +  where np.float64(0.10181997048696508) = <built-in method mean of numpy.ndarray object at 0x11b7dd230>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7dd230> = array([0.24, 0.8 , 0.58, ..., 0.38, 0.95, 0.89], shape=(4066,)) >= 0.9.mean
-
-tests/test_sprint_fairness.py:44: AssertionError
-_ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.1-4] _
-
-seed = 4, target = 0.1
-
-    @pytest.mark.parametrize("seed", range(6))
-    @pytest.mark.parametrize("target", [0.0005, 0.001, 0.01, 0.1, 0.37])
+# exit 1, 4s
+0.01, 0.1, 0.37])
     def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
         rng = np.random.default_rng(seed)
         p = rng.random(int(rng.integers(50, 5000)))
@@ -36,10 +9,10 @@ seed = 4, target = 0.1
         t = thresholds.threshold_for_fpr(p, target)
 >       assert (p >= t).mean() <= target + 1e-12
 E       assert np.float64(0.10013717421124829) <= (0.1 + 1e-12)
-E        +  where np.float64(0.10013717421124829) = <built-in method mean of numpy.ndarray object at 0x11b7976f0>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7976f0> = array([0.51132755, 0.97624371, 0.08083602, ..., 0.88014617, 0.68898251,\n       0.84268006], shape=(3645,)) >= 0.9051527836431548.mean
+E        +  where np.float64(0.10013717421124829) = <built-in method mean of numpy.ndarray object at 0x11bff6a30>()
+E        +    where <built-in method mean of numpy.ndarray object at 0x11bff6a30> = array([0.51132755, 0.97624371, 0.08083602, ..., 0.88014617, 0.68898251,\n       0.84268006], shape=(3645,)) >= 0.9051527836431548.mean
 
-tests/test_sprint_fairness.py:44: AssertionError
+tests/test_sprint_fairness.py:51: AssertionError
 _ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.1-5] _
 
 seed = 5, target = 0.1
@@ -54,10 +27,10 @@ seed = 5, target = 0.1
         t = thresholds.threshold_for_fpr(p, target)
 >       assert (p >= t).mean() <= target + 1e-12
 E       assert np.float64(0.10563798219584569) <= (0.1 + 1e-12)
-E        +  where np.float64(0.10563798219584569) = <built-in method mean of numpy.ndarray object at 0x11b7dfa50>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7dfa50> = array([0.81, 0.52, 0.29, ..., 0.88, 0.4 , 0.73], shape=(3370,)) >= 0.9.mean
+E        +  where np.float64(0.10563798219584569) = <built-in method mean of numpy.ndarray object at 0x11bff4c30>()
+E        +    where <built-in method mean of numpy.ndarray object at 0x11bff4c30> = array([0.81, 0.52, 0.29, ..., 0.88, 0.4 , 0.73], shape=(3370,)) >= 0.9.mean
 
-tests/test_sprint_fairness.py:44: AssertionError
+tests/test_sprint_fairness.py:51: AssertionError
 _ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-1] _
 
 seed = 1, target = 0.37
@@ -72,10 +45,10 @@ seed = 1, target = 0.37
         t = thresholds.threshold_for_fpr(p, target)
 >       assert (p >= t).mean() <= target + 1e-12
 E       assert np.float64(0.3733277591973244) <= (0.37 + 1e-12)
-E        +  where np.float64(0.3733277591973244) = <built-in method mean of numpy.ndarray object at 0x11b7de610>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7de610> = array([0.95, 0.14, 0.95, ..., 0.33, 0.3 , 0.3 ], shape=(2392,)) >= 0.62.mean
+E        +  where np.float64(0.3733277591973244) = <built-in method mean of numpy.ndarray object at 0x11bff6610>()
+E        +    where <built-in method mean of numpy.ndarray object at 0x11bff6610> = array([0.95, 0.14, 0.95, ..., 0.33, 0.3 , 0.3 ], shape=(2392,)) >= 0.62.mean
 
-tests/test_sprint_fairness.py:44: AssertionError
+tests/test_sprint_fairness.py:51: AssertionError
 _ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-3] _
 
 seed = 3, target = 0.37
@@ -90,10 +63,10 @@ seed = 3, target = 0.37
         t = thresholds.threshold_for_fpr(p, target)
 >       assert (p >= t).mean() <= target + 1e-12
 E       assert np.float64(0.3708804722085588) <= (0.37 + 1e-12)
-E        +  where np.float64(0.3708804722085588) = <built-in method mean of numpy.ndarray object at 0x11b7df4b0>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7df4b0> = array([0.24, 0.8 , 0.58, ..., 0.38, 0.95, 0.89], shape=(4066,)) >= 0.64.mean
+E        +  where np.float64(0.3708804722085588) = <built-in method mean of numpy.ndarray object at 0x11bf5b870>()
+E        +    where <built-in method mean of numpy.ndarray object at 0x11bf5b870> = array([0.24, 0.8 , 0.58, ..., 0.38, 0.95, 0.89], shape=(4066,)) >= 0.64.mean
 
-tests/test_sprint_fairness.py:44: AssertionError
+tests/test_sprint_fairness.py:51: AssertionError
 _ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-4] _
 
 seed = 4, target = 0.37
@@ -108,10 +81,10 @@ seed = 4, target = 0.37
         t = thresholds.threshold_for_fpr(p, target)
 >       assert (p >= t).mean() <= target + 1e-12
 E       assert np.float64(0.3700960219478738) <= (0.37 + 1e-12)
-E        +  where np.float64(0.3700960219478738) = <built-in method mean of numpy.ndarray object at 0x11b7debb0>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7debb0> = array([0.51132755, 0.97624371, 0.08083602, ..., 0.88014617, 0.68898251,\n       0.84268006], shape=(3645,)) >= 0.6368089606580102.mean
+E        +  where np.float64(0.3700960219478738) = <built-in method mean of numpy.ndarray object at 0x11bff6b50>()
+E        +    where <built-in method mean of numpy.ndarray object at 0x11bff6b50> = array([0.51132755, 0.97624371, 0.08083602, ..., 0.88014617, 0.68898251,\n       0.84268006], shape=(3645,)) >= 0.6368089606580102.mean
 
-tests/test_sprint_fairness.py:44: AssertionError
+tests/test_sprint_fairness.py:51: AssertionError
 _ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-5] _
 
 seed = 5, target = 0.37
@@ -126,10 +99,10 @@ seed = 5, target = 0.37
         t = thresholds.threshold_for_fpr(p, target)
 >       assert (p >= t).mean() <= target + 1e-12
 E       assert np.float64(0.37507418397626113) <= (0.37 + 1e-12)
-E        +  where np.float64(0.37507418397626113) = <built-in method mean of numpy.ndarray object at 0x11b7de1f0>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11b7de1f0> = array([0.81, 0.52, 0.29, ..., 0.88, 0.4 , 0.73], shape=(3370,)) >= 0.61.mean
+E        +  where np.float64(0.37507418397626113) = <built-in method mean of numpy.ndarray object at 0x11bff7690>()
+E        +    where <built-in method mean of numpy.ndarray object at 0x11bff7690> = array([0.81, 0.52, 0.29, ..., 0.88, 0.4 , 0.73], shape=(3370,)) >= 0.61.mean
 
-tests/test_sprint_fairness.py:44: AssertionError
+tests/test_sprint_fairness.py:51: AssertionError
 _______________ test_threshold_for_fpr_on_the_documented_example _______________
 
     def test_threshold_for_fpr_on_the_documented_example():
@@ -138,21 +111,21 @@ _______________ test_threshold_for_fpr_on_the_documented_example _______________
 >       assert (p >= t).sum() == 10 and t >= 0.9  # floor(0.10 * 101) = 10 rows may be flagged; the old code flagged 11
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       assert (np.int64(11) == 10)
-E        +  where np.int64(11) = <built-in method sum of numpy.ndarray object at 0x11b797c90>()
-E        +    where <built-in method sum of numpy.ndarray object at 0x11b797c90> = array([0.  , 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1 ,\n       0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0....3, 0.84, 0.85, 0.86, 0.87,\n       0.88, 0.89, 0.9 , 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98,\n       0.99, 1.  ]) >= 0.9.sum
+E        +  where np.int64(11) = <built-in method sum of numpy.ndarray object at 0x11bff7930>()
+E        +    where <built-in method sum of numpy.ndarray object at 0x11bff7930> = array([0.  , 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1 ,\n       0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0....3, 0.84, 0.85, 0.86, 0.87,\n       0.88, 0.89, 0.9 , 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98,\n       0.99, 1.  ]) >= 0.9.sum
 
-tests/test_sprint_fairness.py:53: AssertionError
+tests/test_sprint_fairness.py:60: AssertionError
 ______ test_threshold_for_fpr_without_legit_rows_does_not_block_the_group ______
 
     def test_threshold_for_fpr_without_legit_rows_does_not_block_the_group():
 >       assert thresholds.threshold_for_fpr(np.array([]), 0.01) == 0.0
 E       assert 1.0 == 0.0
-E        +  where 1.0 = <function threshold_for_fpr at 0x11b78f380>(array([], dtype=float64), 0.01)
-E        +    where <function threshold_for_fpr at 0x11b78f380> = thresholds.threshold_for_fpr
+E        +  where 1.0 = <function threshold_for_fpr at 0x11bf4f380>(array([], dtype=float64), 0.01)
+E        +    where <function threshold_for_fpr at 0x11bf4f380> = thresholds.threshold_for_fpr
 E        +    and   array([], dtype=float64) = <built-in function array>([])
 E        +      where <built-in function array> = np.array
 
-tests/test_sprint_fairness.py:57: AssertionError
+tests/test_sprint_fairness.py:64: AssertionError
 ___ test_capped_policy_meets_its_cap_on_the_validation_rows_it_was_fitted_on ___
 
     def test_capped_policy_meets_its_cap_on_the_validation_rows_it_was_fitted_on():
@@ -168,10 +141,10 @@ ___ test_capped_policy_meets_its_cap_on_the_validation_rows_it_was_fitted_on ___
             legit = (groups == g) & (y == 0)
 >           assert (p[legit] >= pols["capped_fpr"][g]).mean() <= pols["_global_fpr"] + 1e-12
 E           assert np.float64(0.0348120764017252) <= (0.03468559837728195 + 1e-12)
-E            +  where np.float64(0.0348120764017252) = <built-in method mean of numpy.ndarray object at 0x11b8bd230>()
-E            +    where <built-in method mean of numpy.ndarray object at 0x11b8bd230> = array([0.10938549, 0.10002655, 0.03625603, ..., 0.02973886, 0.024354  ,\n       0.03194094], shape=(6492,)) >= 0.6349316861944968.mean
+E            +  where np.float64(0.0348120764017252) = <built-in method mean of numpy.ndarray object at 0x11c0155f0>()
+E            +    where <built-in method mean of numpy.ndarray object at 0x11c0155f0> = array([0.10938549, 0.10002655, 0.03625603, ..., 0.02973886, 0.024354  ,\n       0.03194094], shape=(6492,)) >= 0.6349316861944968.mean
 
-tests/test_sprint_fairness.py:71: AssertionError
+tests/test_sprint_fairness.py:78: AssertionError
 ____ test_a_group_missing_from_validation_gets_the_global_threshold_not_one ____
 
     def test_a_group_missing_from_validation_gets_the_global_threshold_not_one():
@@ -190,10 +163,10 @@ ____ test_a_group_missing_from_validation_gets_the_global_threshold_not_one ____
                                      test[config.TARGET].to_numpy()[:5_000] == 0].sum()) + flagged_debit
                        for name in ("capped_fpr", "per_segment_cost")}
 
-tests/test_sprint_fairness.py:86: 
+tests/test_sprint_fairness.py:93: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-.0 = <tuple_iterator object at 0x11b7a6ec0>
+.0 = <tuple_iterator object at 0x11c079e70>
 
 >   expected_fp = {name: int((thresholds.apply(pols[name], test["type"].to_numpy()[:5_000], p_te[:5_000],
                                                default=pols["global"]["__all__"]) == 1)[
@@ -201,14 +174,14 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
                    for name in ("capped_fpr", "per_segment_cost")}
 E   TypeError: apply() got an unexpected keyword argument 'default'
 
-tests/test_sprint_fairness.py:86: TypeError
+tests/test_sprint_fairness.py:93: TypeError
 _____________ test_apply_refuses_an_unseen_group_without_a_default _____________
 
     def test_apply_refuses_an_unseen_group_without_a_default():
 >       with pytest.raises(ValueError, match="DEBIT"):
 E       Failed: DID NOT RAISE ValueError
 
-tests/test_sprint_fairness.py:95: Failed
+tests/test_sprint_fairness.py:102: Failed
 _ test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_on _
 
     def test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_on():
@@ -217,7 +190,7 @@ _ test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_f
                 ^^^^^^^^^^^^^^^^^^
 E       AttributeError: module 'fraud_detection.fairness' has no attribute 'fit_edges'
 
-tests/test_sprint_fairness.py:104: AttributeError
+tests/test_sprint_fairness.py:111: AttributeError
 ____ test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with _____
 
     def test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with():
@@ -227,7 +200,7 @@ ____ test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with _____
                 ^^^^^^^^^^^^^^^^^^
 E       AttributeError: module 'fraud_detection.fairness' has no attribute 'fit_edges'
 
-tests/test_sprint_fairness.py:114: AttributeError
+tests/test_sprint_fairness.py:121: AttributeError
 _______ test_threshold_policy_groups_test_rows_with_the_validation_bins ________
 
     def test_threshold_policy_groups_test_rows_with_the_validation_bins():
@@ -248,7 +221,7 @@ _______ test_threshold_policy_groups_test_rows_with_the_validation_bins ________
                                                        ^^^^^^^^^^^^^^
 E       KeyError: '_edges'
 
-tests/test_sprint_fairness.py:136: KeyError
+tests/test_sprint_fairness.py:143: KeyError
 ___________ test_parity_gives_no_verdict_for_a_group_without_frauds ____________
 
     def test_parity_gives_no_verdict_for_a_group_without_frauds():
@@ -267,7 +240,31 @@ E
 E         - too few frauds
 E         + overstates
 
-tests/test_sprint_fairness.py:156: AssertionError
+tests/test_sprint_fairness.py:163: AssertionError
+________ test_report_shows_no_rate_for_a_group_without_frauds_or_alerts ________
+
+tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-49/test_report_shows_no_rate_for_0')
+
+    def test_report_shows_no_rate_for_a_group_without_frauds_or_alerts(tmp_path):
+        """A group with no fraud has no FNR or recall, and a group with no alert no precision. The report printed
+        "FNR 0.00% | precision 0.000 | recall 0.000" for them (8 of the 19 shipped test groups)."""
+        rng = np.random.default_rng(10)
+        df = _frame(6_000, rng)
+        y = df[config.TARGET].to_numpy()
+        pred = ((y == 1) | ((df["type"] == "TRANSFER").to_numpy() & (rng.random(len(df)) < 0.02))).astype(int)
+        table, summary = fairness.audit(df, pred)
+        out = tmp_path / "fairness.md"
+        fairness.write_report(table, summary, 0.5, path=out)
+        rows = {ln.split("|")[1].strip(): [c.strip() for c in ln.split("|")] for ln in out.read_text().splitlines()
+                if ln.startswith("| ") and ln.count("|") == 9}
+>       assert rows["PAYMENT"][6:9] == ["n/a", "n/a", "n/a"]  # no fraud and never flagged: FNR, precision, recall
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ['0.00%', '0.000', '0.000'] == ['n/a', 'n/a', 'n/a']
+E         
+E         At index 0 diff: '0.00%' != 'n/a'
+E         Use -v to get more diff
+
+tests/test_sprint_fairness.py:183: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_sprint_fairness.py::test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.0005-0]
 FAILED tests/test_sprint_fairness.py::test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.0005-1]
@@ -305,6 +302,7 @@ FAILED tests/test_sprint_fairness.py::test_fitted_bins_reproduce_the_within_fram
 FAILED tests/test_sprint_fairness.py::test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with
 FAILED tests/test_sprint_fairness.py::test_threshold_policy_groups_test_rows_with_the_validation_bins
 FAILED tests/test_sprint_fairness.py::test_parity_gives_no_verdict_for_a_group_without_frauds
-36 failed, 3 passed, 1 xfailed in 0.85s
+FAILED tests/test_sprint_fairness.py::test_report_shows_no_rate_for_a_group_without_frauds_or_alerts
+37 failed, 3 passed, 2 xfailed in 1.92s
 
 --- stderr ---

@@ -1,10 +1,10 @@
 $ /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py -m pytest -q -p no:cacheprovider -rf
-# exit 1, 117s
+# exit 1, 98s
 ...............xxxxx...x................................................ [ 21%]
 ...............xxxxxx................xxxx...............FxF............. [ 42%]
-..........................x..................xxxxxxx...xx........x...... [ 63%]
-.............................x..............................xx.......... [ 85%]
-...xx.............................................                       [100%]
+...........................xx..................xxxxxxx...xx........x.... [ 63%]
+...............................x..............................xx........ [ 84%]
+.....xx.............................................                     [100%]
 =================================== FAILURES ===================================
 _________ test_report_summary_does_not_say_ood_catches_combined_attack _________
 [XPASS(strict)] SPRINT-a05-defenses: report.executive_summary repeats ood.py's old 'caught' rule and tells README/REPORT that the OOD detector catches combined_attack; it should call ood.shift_verdicts
@@ -40,6 +40,6 @@ tests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_l
 =========================== short test summary info ============================
 FAILED tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack
 FAILED tests/test_sprint_defenses.py::test_model_card_does_not_say_ood_catches_combined_attack
-2 failed, 303 passed, 33 xfailed, 6 warnings in 114.61s (0:01:54)
+2 failed, 304 passed, 34 xfailed, 6 warnings in 95.02s (0:01:35)
 
 --- stderr ---
