@@ -533,6 +533,7 @@ def simulate_policy(frame: pd.DataFrame, policy: str, params: PolicyParams, queu
 # --------------------------------------------------------------------------- dynamic mode
 ARCHETYPES = ("base", "partial_drain", "small_amounts", "merchant_collusion")
 TIME_FEATURES = ("step", "dayOfMonth")  # absolute time (audit AUD-07): meaningless on a stream longer than a month
+ADAPT_OBJECTIVES = ("success", "value")
 
 
 def merchant_collusion(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
@@ -577,6 +578,12 @@ class Scenario:
     adapt_eta: float = 4.0  # log-weight gained per period per unit of success above the archetypes' mean
     adapt_explore: float = 0.05  # share of frauds spread uniformly over the archetypes
     adapt_init: float = -5.0  # starting log-weight of each non-base archetype (base: 0)
+    adapt_objective: str = "success"  # what the fraudsters chase: "success" (share of attempts that went through)
+    # or "value" (money taken per attempt, relative to the best archetype they tried that period)
+
+    def __post_init__(self):
+        if self.adapt_objective not in ADAPT_OBJECTIVES:
+            raise ValueError(f"adapt_objective must be one of {ADAPT_OBJECTIVES}, got {self.adapt_objective!r}")
 
 
 def base_stream(sc: Scenario) -> pd.DataFrame:
@@ -697,6 +704,21 @@ def _archetype_choice(sc: Scenario, days: np.ndarray, u: np.ndarray, scores: np.
     return np.where(novel & (u < sc.novel_share), ARCHETYPES.index(sc.novel_kind), 0), None
 
 
+def adapt_rewards(arch: np.ndarray, got: np.ndarray, amount: np.ndarray, objective: str = "success"):
+    """What the fraudsters learned from one period: for each archetype, whether they tried it (`seen`) and how well
+    it did, in [0, 1]. "success": the share of its attempts that went through. "value": the money taken per attempt
+    (the amount if it went through, else 0) divided by that of the best archetype tried. Untried archetypes get 0."""
+    if objective not in ADAPT_OBJECTIVES:
+        raise ValueError(f"adapt_objective must be one of {ADAPT_OBJECTIVES}, got {objective!r}")
+    arch, got = np.asarray(arch), np.asarray(got, dtype=bool)
+    seen = np.array([(arch == a).any() for a in ARCHETYPES])
+    gain = got.astype(float) if objective == "success" else np.asarray(amount, dtype=float) * got
+    reward = np.array([gain[arch == a].mean() if s else 0.0 for a, s in zip(ARCHETYPES, seen, strict=True)])
+    if objective == "value" and reward.max() > 0:
+        reward = reward / reward.max()
+    return seen, reward
+
+
 def run_dynamic(sc: Scenario, op: Operation, labels: LabelProcess, period: int = 14) -> DynamicResult:
     """Simulate the scenario under one operation and label process.
 
@@ -709,7 +731,9 @@ def run_dynamic(sc: Scenario, op: Operation, labels: LabelProcess, period: int =
     moves, each period, towards the archetypes whose frauds got through: the log-weight of each archetype seen that
     period grows by `adapt_eta` times its success rate minus the mean success rate of the archetypes seen
     (exponential weights), and `adapt_explore` of the frauds are spread uniformly. The fraudsters observe only
-    whether their own transactions went through, at once."""
+    whether their own transactions went through, at once. With `adapt_objective="value"` the success rate is
+    replaced by the money taken per attempt (the amount if it went through, else 0), divided by that of the best
+    archetype tried in the period, so fraudsters chase money rather than approvals."""
     if op.policy not in POLICIES:
         raise ValueError(f"unknown policy {op.policy!r}")
     stream_rng, op_rng = np.random.default_rng([sc.seed, 1]), np.random.default_rng([sc.seed, 2])
@@ -780,8 +804,7 @@ def run_dynamic(sc: Scenario, op: Operation, labels: LabelProcess, period: int =
         if adaptive_now and len(rows):
             got = np.isin(state[rows], EXECUTED)
             arch = raw["archetype"].to_numpy()[rows]
-            seen = np.array([(arch == a).any() for a in ARCHETYPES])
-            succ = np.array([got[arch == a].mean() if s else 0.0 for a, s in zip(ARCHETYPES, seen, strict=True)])
+            seen, succ = adapt_rewards(arch, got, raw["amount"].to_numpy(float)[rows], sc.adapt_objective)
             ref = succ[seen].mean() if seen.any() else 0.0
             scores = scores + sc.adapt_eta * np.where(seen, succ - ref, 0.0)
     after = raw_day >= sc.warmup

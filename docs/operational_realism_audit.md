@@ -508,4 +508,94 @@ generator artifact); A05 found the opposite for the project's own evasion attack
 The defensible reading is narrow: the override pays when a new fraud type is unusual in feature space, and an
 escalate-only override keeps all of that benefit.
 
+### 6.8 Retraining on delayed, selective labels (dynamic parts d1 and d3)
+
+Setup as in section 4: a 240-day stream, 2,000 transactions a day, half the frauds a new type from day 90, the
+deployed rule with a risk-ordered queue of 20 reviews a day (1%), 90% flat analysts, a refit every 14 days. "Late"
+is days 144-239 (125, 134 and 133 new-type frauds in the three seeds). Every configuration of a seed sees the same
+transactions and the same analyst, report and complaint draws, so differences within a seed are paired. There are
+three seeds: every bracket below is a t-interval over three values and should be read as a range, and the three
+values are given (seed 0 / 1 / 2). Tables: `D1_per_seed.csv`, `D1_paired.csv`, `D3_two_by_two.csv`,
+`D3_diagnostics.csv`, `D1_threshold_curve.csv`, `D1_band_curve.csv`.
+
+| What the refit is given | New-type frauds stopped, late | False declines, late | Worst 28-day window | Wrong training labels at the last refit |
+|---|---|---|---|---|
+| nothing (never retrained) | 62 / 57 / 56% | 181 / 155 / 234 | 63 / 62 / 77 | - |
+| the true label at once (`oracle`) | 78 / 83 / 77% | 202 / 187 / 204 | 83 / 84 / 65 | 0 |
+| flagged rows true, every other row assumed legitimate (`implicit_negative`, as `feedback.py`) | 76 / 80 / 82% | 177 / 152 / 171 | 64 / 60 / 65 | 87 / 73 / 52 |
+| the bank's labels, rows at least 60 days old only (`matured`) | 62 / 61 / 65% | 207 / 182 / 213 | 53 / 80 / 72 | 141 / 140 / 183 |
+| flagged rows only (`flagged_only`, as `feedback.py`) | 30 / 31 / 26% | 307 / 262 / 325 | 167 / 133 / 130 | 0 |
+| the bank's labels, everything known that day; chargebacks after 7 days | 84 / 63 / 68% | 11,276 / 2,089 / 4,084 | 4,941 / 922 / 1,679 | 5,856 / 1,139 / 2,114 |
+| the same; chargebacks after 30 days | 70 / 66 / 68% | 7,218 / 2,048 / 5,558 | 3,004 / 873 / 2,371 | 3,522 / 1,075 / 2,856 |
+| the same; chargebacks after 60 days | 70 / 65 / 65% | 7,263 / 1,976 / 2,872 | 3,005 / 868 / 1,184 | 3,557 / 1,072 / 1,514 |
+
+In the first window (days 60-87) every configuration in the table has 44 to 77 false declines.
+
+**A runaway false-decline loop (OPS-05).** Refitting on every label the bank has that day ran away in all nine runs
+(three chargeback delays, three seeds): the worst 28-day window has 868 to 4,941 false declines, against at most 84
+in any window with true labels at the same capacity, and the daily count is still rising when the stream ends. The six runs at unlimited
+capacity (with and without a 1% random audit) did the same (435 to 3,936 in the worst window). What goes wrong is
+visible in the diagnostics of the rerun with chargebacks after 7 days (mean of three seeds): 2,489 of the 2,514 false
+declines of days 200-227 are automatic blocks, not analyst errors; the mean calibrated fraud probability of a
+legitimate transaction rises from 0.0008 to 0.019; the review band chosen by the refit shrinks from [0.036, 0.61)
+to [0.083, 0.091); and the tuned raw threshold falls from 0.87 / 0.95 / 0.87 to 0.02 / 0.18 / 0.09. The refit learns
+its calibrator and operating points from the most recent labelled rows, and under a bank's label process those rows
+are not a sample of traffic.
+
+Which part of the label process does it (part d3; false declines over days 144-239, seed 0 / 1 / 2):
+
+| | An allowed transaction has no label for 60 days | An allowed transaction is recorded as legitimate at once, corrected by its chargeback |
+|---|---|---|
+| An undisputed decline is recorded as fraud after 7 days | 7,218 / 2,048 / 5,558 | 166 / 210 / 261 |
+| An undisputed decline stays unlabelled | 702 / 504 / 763 | 182 / 257 / 201 |
+| (true labels at once, for reference) | 202 / 187 / 204 | |
+
+The loop needs the missing negatives. With provisional negatives it does not start in any seed, even though every
+undisputed decline is still booked as fraud (166 to 261 false declines, the level of true labels). Without
+provisional negatives it starts even when declines are left unlabelled (504 to 763, about three times the
+true-label level, and the lowest new-type stop rate of any retrained configuration: 53 / 54 / 55%), and booking
+undisputed declines as fraud multiplies it by four to ten. So the ingredient that looks most suspicious (calling a
+decline a fraud because nobody complained) is harmless by itself here, and the one that looks innocent (waiting for
+labels to mature before calling a transaction legitimate, while still training on the recent positives) is the one
+that matters.
+
+**What did not matter.** The chargeback delay: late false declines with a 7-day delay minus a 30-day delay are
++4,058 / +41 / -1,474, and 60 days minus 30 days +45 / -72 / -2,686; no consistent sign, and the loop's own
+variation between seeds is larger than any delay effect. Review capacity: with true labels, unlimited capacity
+stopped exactly the same new-type frauds as 1% in every seed and added 81 / 60 / 78 false declines (the queue is
+ordered by risk, so the extra reviews are the least risky cases, each a chance for a 90% analyst to decline a
+legitimate customer; OPS-04 again).
+
+**The safe regime is slow.** Training only on rows at least 60 days old never ran away (53 to 80 false declines in
+its worst window). Its price is detection speed: 16 / 22 / 13 points fewer new-type frauds stopped than with true
+labels (-17 points [-28, -6]), a money cost 307k / 227k / 215k higher over the 96 late days, and within the five
+months after the new type appears it is barely ahead of never retraining (+1 / +5 / +8 points). The new type appears
+on day 90, its first allowed frauds become usable on day 150, and the first refit that sees them is on day 158.
+
+**`feedback.py`'s two assumptions, on a stream with the deployed rule (OPS-06).** Assuming that every unflagged row
+is legitimate is nearly free here: the new-type stop rate is within 5 points of true labels in every seed
+(-2 / -3 / +5), with 52 to 87 wrong labels among the 336,000 deployed rows of the last refit, because at 0.13% fraud almost
+every unflagged row is legitimate. Training on flagged rows only is the worst thing tested, worse than never retraining
+in every seed (-31 / -26 / -30 points; +0.9M / +1.3M / +1.5M money cost): the refit picks its OOD cut-off and its
+band on the latest labelled rows, those rows are the ones the rule itself flagged, and a novelty detector
+recalibrated on its own alerts stops alerting (the OOD flag rate falls from 0.78% of traffic to 0.11% and the
+reviews from 509 to 92 per window; `flagged_only_rerun` in `D3_diagnostics.csv`). `feedback.py` reports the opposite
+order for these two (flagged-only 0.62, implicit negatives 0.57, full labels 0.72 recall on a new pattern), on random
+rounds of one period, with the raw threshold and no review rule; AUD-17 already found that ranking within noise.
+
+**Reproducibility.** Part d3 re-ran two d1 configurations for all three seeds, in a later session, after two machine
+restarts and a simulator change that should not affect them: all 21 window rows of each agree exactly with d1 in
+every shared column (`D3_reproducibility.csv`).
+
+**Limits.** The five labelling rules and their rates are assumptions of this audit, and so is the refit design (the
+latest quarter of the usable rows chooses calibrator, threshold, band and OOD cut-off, which is how one would port
+the pipeline's validation step to a stream). The repository has no retraining job, so OPS-05 and OPS-06 describe a
+loop someone would have to build, not one that exists. The stream has 2,000 transactions a day. The new type gets
+easier with time even for the model that is never retrained (its stop rate rises from 28% in days 88-115 to 75% in
+days 228-239), because the five colluding merchant accounts accumulate transaction history; the comparisons between
+regimes are within the same stream and are not affected, but the absolute stop rates are specific to this
+construction. Strength: the loop and the two-by-two are convincing inside the simulator (every run, effects of 3 to
+36 times) and conditional on the label rules; the ranking of regimes is suggestive (three seeds, the same sign in
+each).
+
 DYNAMIC_SECTION_PLACEHOLDER

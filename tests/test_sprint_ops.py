@@ -353,3 +353,37 @@ def test_adaptive_fraudsters_move_towards_what_gets_through():
     assert best != "base" and got[best] > got["base"] + 0.3  # a static threshold model misses a new archetype
     assert mix[best].iloc[-1] > mix[best].iloc[0] + 0.3  # and the fraudsters move to it
     assert mix["base"].iloc[0] > 0.9
+
+
+def test_fraudsters_rewards_count_approvals_or_money():
+    arch = np.array(["base"] * 4 + ["small_amounts"] * 4 + ["merchant_collusion"] * 4)
+    got = np.array([1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0], dtype=bool)
+    amount = np.array([1000.0] * 4 + [10.0] * 4 + [5000.0] * 4)
+    seen, by_count = ops.adapt_rewards(arch, got, amount, "success")
+    assert dict(zip(ops.ARCHETYPES, seen, strict=True)) == {"base": True, "partial_drain": False,
+                                                           "small_amounts": True, "merchant_collusion": True}
+    assert dict(zip(ops.ARCHETYPES, by_count, strict=True)) == {"base": 0.25, "partial_drain": 0.0,
+                                                               "small_amounts": 1.0, "merchant_collusion": 0.5}
+    _, by_value = ops.adapt_rewards(arch, got, amount, "value")  # 250, -, 10 and 2,500 taken per attempt
+    assert np.allclose(by_value, [0.1, 0.0, 0.004, 1.0])
+    _, nothing = ops.adapt_rewards(arch, np.zeros(12, dtype=bool), amount, "value")
+    assert (nothing == 0).all()  # nothing went through: no division by zero
+    with pytest.raises(ValueError, match="adapt_objective"):
+        ops.adapt_rewards(arch, got, amount, "profit")
+
+
+def test_money_seeking_fraudsters_see_the_same_stream_and_part_ways():
+    base = dict(days=62, warmup=20, rows_per_day=300, fraud_rate=0.03, seed=5, novel_start=None, adaptive=True,
+                adapt_eta=6.0)
+    op, lp = ops.Operation(policy="threshold", capacity_share=None, retrain_every=None), ops.LabelProcess("oracle")
+    by_count = ops.run_dynamic(ops.Scenario(**base), op, lp)
+    by_value = ops.run_dynamic(ops.Scenario(**base, adapt_objective="value"), op, lp)
+    m_count = pd.DataFrame(by_count.mix).set_index("period_start")
+    m_value = pd.DataFrame(by_value.mix).set_index("period_start")
+    assert m_count.iloc[0].equals(m_value.iloc[0])  # nothing has been observed yet
+    assert not m_count.iloc[-1].equals(m_value.iloc[-1])
+    assert np.allclose(m_value.sum(axis=1), 1.0, atol=1e-3)
+    first = by_count.rows.day < 34  # the first period after the warm-up: the same mix, hence the same transactions
+    assert by_count.rows[first][["y", "archetype", "amount"]].equals(by_value.rows[first][["y", "archetype", "amount"]])
+    with pytest.raises(ValueError, match="adapt_objective"):
+        ops.Scenario(adapt_objective="profit")
