@@ -3,6 +3,8 @@
     $PY scripts/sprint/a14-performance/profile_step.py poison
     $PY scripts/sprint/a14-performance/profile_step.py adversarial --harden
     $PY scripts/sprint/a14-performance/profile_step.py tune --no-profile     # wall time and peak memory only
+    $PY scripts/sprint/a14-performance/profile_step.py tune --no-profile --shim --tag tune_shim
+                                # the same step with the vectorised bin thresholds of binning_patch.py installed
 
 Writes experiments/results/a14-performance/steps/<module>.json with:
   wall_s, cpu_s (user + system, children included), peak_rss_mb (this process), import_s (time to import the module),
@@ -17,6 +19,7 @@ reports with `git checkout -- reports README.md ...` before committing.
 """
 
 import argparse
+import contextlib
 import cProfile
 import importlib
 import json
@@ -61,6 +64,7 @@ def main():
     p.add_argument("module")
     p.add_argument("--no-profile", action="store_true")
     p.add_argument("--tag", default=None, help="output name (default: the module name)")
+    p.add_argument("--shim", action="store_true", help="install binning_patch (vectorised weighted bin thresholds)")
     a, rest = p.parse_known_args()
 
     t0 = time.perf_counter()
@@ -71,18 +75,25 @@ def main():
     r0 = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
     t0 = time.perf_counter()
     code = 0
+    shim = contextlib.nullcontext()
+    if a.shim:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import binning_patch
+
+        shim = binning_patch.installed()
     try:
-        if profile is None:
-            mod.main()
-        else:
-            profile.runcall(mod.main)
+        with shim:
+            if profile is None:
+                mod.main()
+            else:
+                profile.runcall(mod.main)
     except SystemExit as e:  # some steps end with SystemExit(code)
         code = int(e.code or 0) if not isinstance(e.code, str) else 1
     wall = time.perf_counter() - t0
     r1 = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu = sum((b.ru_utime + b.ru_stime) - (x.ru_utime + x.ru_stime) for x, b in zip(r0, r1, strict=True))
     rss_div = 1024 * 1024 if platform.system() == "Darwin" else 1024  # ru_maxrss: bytes on macOS, KiB on Linux
-    out = {"module": a.module, "args": rest, "exit_code": code, "profiled": profile is not None,
+    out = {"module": a.module, "args": rest, "exit_code": code, "profiled": profile is not None, "shim": a.shim,
            "wall_s": round(wall, 2), "cpu_s": round(cpu, 2), "import_s": round(import_s, 2),
            "peak_rss_mb": round(r1[0].ru_maxrss / rss_div, 1)}
     if profile is not None:

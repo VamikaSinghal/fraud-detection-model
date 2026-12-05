@@ -1,0 +1,267 @@
+"""Smaller measurements for docs/performance_audit.md, one function each; results are merged into
+experiments/results/a14-performance/extras.json.
+
+    $PY scripts/sprint/a14-performance/extras.py history_scale cold_start monitor_endpoint bundle_anatomy tree_dispatch
+
+history_scale     `sequence.add_history` on the synthetic ledger tiled to 0.3M, 1M, 3M and 6M rows (each tile gets
+                  its own account names, so accounts repeat as often as in the original): seconds and peak memory.
+                  Checks the module's claim that 6M rows take seconds.
+cold_start        a fresh interpreter: import the API module, load the bundle and the ensemble, score the first and
+                  the second request; seconds and resident memory after each (median of 3 processes).
+monitor_endpoint  GET /monitor over the last 1,000 / 5,000 / 20,000 logged rows: total and per-step milliseconds.
+bundle_anatomy    bytes and load time of each part of models/best.joblib.
+tree_dispatch     a one-row predict_proba of the served model and of each ensemble member against its number of
+                  trees: the per-tree cost of scikit-learn's Python loop over boosting iterations.
+
+Synthetic PaySim-shaped data; wall-clock on a shared machine.
+"""
+
+import io
+import json
+import os
+import pickle
+import resource
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from fraud_detection import config
+
+OUT = config.ROOT / "experiments" / "results" / "a14-performance" / "extras.json"
+RSS_DIV = 1024 * 1024 if sys.platform == "darwin" else 1024
+
+
+def peak_rss_mb() -> float:
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / RSS_DIV, 1)
+
+
+def med_ms(fn, reps: int, warm: int = 1) -> dict:
+    for _ in range(warm):
+        fn()
+    lat = []
+    for _ in range(reps):
+        t0 = time.perf_counter()
+        fn()
+        lat.append((time.perf_counter() - t0) * 1000)
+    return {"median_ms": round(float(np.median(lat)), 3), "p95_ms": round(float(np.percentile(lat, 95)), 3),
+            "n": reps}
+
+
+# --------------------------------------------------------------------------- sequence.add_history at scale
+def _history_child(rows: int) -> dict:
+    from fraud_detection.sequence import add_history
+
+    base = pd.read_csv(config.RAW_DIR / "synthetic.csv", usecols=["step", "amount", "nameOrig", "nameDest"])
+    tiles = -(-rows // len(base))
+    parts = []
+    for k in range(tiles):
+        part = base.copy()
+        part["nameOrig"] = part["nameOrig"] + f"_{k}"
+        part["nameDest"] = part["nameDest"] + f"_{k}"
+        parts.append(part)
+    df = pd.concat(parts, ignore_index=True).iloc[:rows]
+    del parts, base
+    out = {"rows": int(len(df)), "rss_before_mb": peak_rss_mb()}
+    for col, prefix in (("nameDest", "dest"), ("nameOrig", "orig")):
+        t0 = time.perf_counter()
+        res = add_history(df, col, prefix)
+        out[f"{prefix}_s"] = round(time.perf_counter() - t0, 3)
+        out[f"{prefix}_max_prior_txns"] = int(res[f"{prefix}_prior_txns"].max())
+        del res
+    out["both_s"] = round(out["dest_s"] + out["orig_s"], 3)
+    out["peak_rss_mb"] = peak_rss_mb()
+    return out
+
+
+def history_scale(sizes=(300_000, 1_000_000, 3_000_000, 6_000_000)) -> list[dict]:
+    """One process per size so the peak memory is that size's own."""
+    out = []
+    for n in sizes:
+        if out and out[-1]["peak_rss_mb"] * n / out[-1]["rows"] > 1500:  # stay inside the sprint's memory budget
+            out.append({"rows": n, "skipped": "estimated peak memory "
+                        f"{out[-1]['peak_rss_mb'] * n / out[-1]['rows']:.0f} MB is over the 1.5 GB budget"})
+            break
+        r = subprocess.run([sys.executable, __file__, "_history_child", str(n)], capture_output=True, text=True,
+                           check=False)
+        if r.returncode != 0:
+            out.append({"rows": n, "error": r.stderr[-300:]})
+            break
+        out.append(json.loads(r.stdout.strip().splitlines()[-1]))
+        print("  ", out[-1])
+    return out
+
+
+# --------------------------------------------------------------------------- cold start
+_COLD = r"""
+import json, os, resource, sys, time
+os.environ["FRAUD_LOG_REQUESTS"] = "0"
+div = 1024 * 1024 if sys.platform == "darwin" else 1024
+rss = lambda: round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / div, 1)
+out = {}
+t0 = time.perf_counter()
+for name in ("numpy", "pandas", "sklearn.ensemble", "fastapi", "matplotlib.pyplot", "shap"):
+    t = time.perf_counter(); __import__(name); out["import " + name] = round(time.perf_counter() - t, 3)
+t = time.perf_counter(); from fraud_detection import api
+out["import fraud_detection.api (rest)"] = round(time.perf_counter() - t, 3)
+out["import_total_s"] = round(time.perf_counter() - t0, 3); out["rss_after_import_mb"] = rss()
+t = time.perf_counter(); b = api.get_bundle(); out["load_bundle_s"] = round(time.perf_counter() - t, 3)
+t = time.perf_counter(); api.get_ensemble(); out["load_ensemble_s"] = round(time.perf_counter() - t, 3)
+out["rss_after_load_mb"] = rss()
+txn = [api.Transaction(step=10, type="TRANSFER", amount=1000.0, nameOrig="C1", oldbalanceOrg=5000.0,
+                       newbalanceOrig=4000.0, nameDest="C2", oldbalanceDest=0.0, newbalanceDest=1000.0)]
+t = time.perf_counter(); api._score(txn, False); out["first_request_s"] = round(time.perf_counter() - t, 4)
+t = time.perf_counter(); api._score(txn, False); out["second_request_s"] = round(time.perf_counter() - t, 4)
+t = time.perf_counter(); api._score(txn, True); out["first_request_with_reasons_s"] = round(time.perf_counter() - t, 4)
+t = time.perf_counter(); api._score(txn, True); out["second_request_with_reasons_s"] = round(time.perf_counter() - t, 4)
+out["rss_after_requests_mb"] = rss(); out["ready_total_s"] = round(time.perf_counter() - t0, 3)
+print(json.dumps(out))
+"""
+
+
+def cold_start(reps: int = 3) -> dict:
+    runs = []
+    for _ in range(reps):
+        r = subprocess.run([sys.executable, "-c", _COLD], capture_output=True, text=True, check=True)
+        runs.append(json.loads(r.stdout.strip().splitlines()[-1]))
+    return {"runs": runs, "median": {k: float(np.median([x[k] for x in runs])) for k in runs[0]}}
+
+
+# --------------------------------------------------------------------------- GET /monitor
+def monitor_endpoint(sizes=(1000, 5000, 20000)) -> dict:
+    from fastapi.testclient import TestClient
+
+    from fraud_detection import api, monitor
+    from fraud_detection.features import matrix
+
+    ref_path = monitor.reference_path()
+    made_reference = False
+    bundle = api.get_bundle()
+    if not ref_path.exists():  # the baseline artifacts carry no monitoring reference: build one, remove it after
+        from fraud_detection.train import load_split
+
+        X_val, _ = load_split("val")
+        ref_path.write_text(json.dumps(monitor.build_reference(
+            bundle, X_val.reindex(columns=bundle["columns"], fill_value=0).astype(float))))
+        made_reference = True
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").iloc[:max(sizes)]
+    X = matrix(bundle, test)
+    p = bundle["model"].predict_proba(X)[:, 1]
+    scored = [{"fraud_probability": float(v), "decision": "legit", "ensemble_std": 0.0} for v in p]
+    tmp = Path(tempfile.mkdtemp(prefix="a14-monitor-")) / "requests.jsonl"
+    original = api.requests_log_path
+    api.requests_log_path = lambda: tmp
+    os.environ["FRAUD_LOG_REQUESTS"] = "1"
+    out = {"made_reference": made_reference, "sizes": {}}
+    try:
+        api._log(X, scored)
+        out["log_bytes"] = tmp.stat().st_size
+        out["log_bytes_per_row"] = round(tmp.stat().st_size / len(X), 1)
+        client = TestClient(api.app)
+        ref = json.loads(ref_path.read_text())
+        for n in sizes:
+            lines = api._tail_lines(tmp, n)
+            rows, _ = api._parse_log(lines)
+            frame = pd.DataFrame([r["features"] for r in rows]).reindex(columns=bundle["columns"],
+                                                                        fill_value=0).astype(float)
+            reps = 5 if n >= 20000 else 10
+            out["sizes"][str(n)] = {
+                "endpoint": med_ms(lambda n=n: client.get(f"/monitor?last={n}"), reps),
+                "read tail": med_ms(lambda n=n: api._tail_lines(tmp, n), reps),
+                "parse JSON lines": med_ms(lambda lines=lines: api._parse_log(lines), reps),
+                "build frame": med_ms(lambda rows=rows: pd.DataFrame([r["features"] for r in rows]).reindex(
+                    columns=bundle["columns"], fill_value=0).astype(float), reps),
+                "monitor.check_features": med_ms(lambda frame=frame: monitor.check_features(bundle, frame, ref),
+                                                 reps)}
+            print("  ", n, {k: v["median_ms"] for k, v in out["sizes"][str(n)].items()})
+    finally:
+        api.requests_log_path = original
+        os.environ["FRAUD_LOG_REQUESTS"] = "0"
+        tmp.unlink(missing_ok=True)
+        if made_reference:
+            ref_path.unlink(missing_ok=True)
+    return out
+
+
+# --------------------------------------------------------------------------- the bundle, part by part
+def bundle_anatomy() -> dict:
+    path = config.MODELS_DIR / "best.joblib"
+    bundle = joblib.load(path)
+    out = {"file_bytes": path.stat().st_size, "load_whole_file": med_ms(lambda: joblib.load(path), 5), "parts": {}}
+    for k, v in bundle.items():
+        buf = io.BytesIO()
+        joblib.dump(v, buf)
+        data = buf.getvalue()
+        if len(data) < 2000:
+            continue
+        out["parts"][k] = {"bytes": len(data), "share_of_file": round(len(data) / out["file_bytes"], 3),
+                           "load": med_ms(lambda data=data: joblib.load(io.BytesIO(data)), 5),
+                           "pickle_bytes": len(pickle.dumps(v, protocol=pickle.HIGHEST_PROTOCOL))}
+    det = bundle.get("ood", {}).get("detector")
+    if det is not None:
+        out["ood_detector"] = {"trees": len(det.estimators_), "max_samples": int(det._max_samples),
+                               "nodes_total": int(sum(e.tree_.node_count for e in det.estimators_)),
+                               "n_jobs": det.n_jobs}
+    ens_path = config.MODELS_DIR / "ensemble.joblib"
+    if ens_path.exists():
+        out["ensemble_file"] = {"bytes": ens_path.stat().st_size, "load": med_ms(lambda: joblib.load(ens_path), 5)}
+    return out
+
+
+# --------------------------------------------------------------------------- per-tree dispatch in predict_proba
+def tree_dispatch() -> dict:
+    from fraud_detection.features import matrix
+
+    bundle = joblib.load(config.MODELS_DIR / "best.joblib")
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")
+    X1, X1000 = matrix(bundle, test.iloc[[3]]), matrix(bundle, test.iloc[:1000])
+    models = {"served model": bundle["model"]}
+    ens_path = config.MODELS_DIR / "ensemble.joblib"
+    if ens_path.exists():
+        ens = joblib.load(ens_path)
+        models.update({f"ensemble member {i}": m for i, m in enumerate(ens["members"])})
+    out = {}
+    for name, m in models.items():
+        one = med_ms(lambda m=m: m.predict_proba(X1), 200, 5)
+        many = med_ms(lambda m=m: m.predict_proba(X1000), 40, 3)
+        trees = int(getattr(m, "n_iter_", 0))
+        out[name] = {"boosting_iterations": trees, "one_row_ms": one["median_ms"], "thousand_rows_ms":
+                     many["median_ms"], "one_row_us_per_tree": round(one["median_ms"] * 1000 / trees, 2) if trees
+                     else None}
+    try:
+        from sklearn.utils._openmp_helpers import _openmp_effective_n_threads
+
+        out["openmp_threads"] = int(_openmp_effective_n_threads())
+    except ImportError:
+        pass
+    return out
+
+
+TASKS = {"history_scale": history_scale, "cold_start": cold_start, "monitor_endpoint": monitor_endpoint,
+         "bundle_anatomy": bundle_anatomy, "tree_dispatch": tree_dispatch}
+
+
+def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "_history_child":
+        print(json.dumps(_history_child(int(sys.argv[2]))))
+        return
+    names = sys.argv[1:] or list(TASKS)
+    res = json.loads(OUT.read_text()) if OUT.exists() else {}
+    res["thread_env"] = {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "LOKY_MAX_CPU_COUNT")}
+    for name in names:
+        print(name, "...")
+        t0 = time.perf_counter()
+        res[name] = TASKS[name]()
+        print(f"  done in {time.perf_counter() - t0:.1f}s")
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps(res, indent=1))
+    print(json.dumps({k: res[k] for k in names}, indent=1)[:6000])
+
+
+if __name__ == "__main__":
+    main()

@@ -143,7 +143,8 @@ def matrix_fast(bundle: dict, df: pd.DataFrame) -> pd.DataFrame:
     if not isinstance(kind, pd.StringDtype) or not all(
             isinstance(df[c].dtype, np.dtype) and df[c].dtype.kind in "iufb" for c in passthrough):
         return matrix(bundle, df)  # a frame the fast path was not verified on
-    out = np.zeros((len(df), len(cols)), dtype=np.float64)
+    # column-major, like the single float block pandas builds: writing a column is then one contiguous run
+    out = np.zeros((len(df), len(cols)), dtype=np.float64, order="F")
     kinds = df["type"].to_numpy(dtype=object) if any(c.startswith("type_") for c in cols) else None
     for j, c in enumerate(cols):
         if c in new:
