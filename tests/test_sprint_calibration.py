@@ -322,3 +322,22 @@ def test_results_files_carry_the_numbers_the_document_quotes():
     assert d["brier"]["ci95"][0] < 0 < d["brier"]["ci95"][1]
     assert d["logloss"]["ci95"][1] < 0
     assert isinstance(pd.DataFrame(pop["methods"]).T, pd.DataFrame)
+    # the label-free prior correction leaves probabilities that account for about half the frauds
+    assert pop["methods"]["prior"]["ci95"]["expected_over_observed"][1] < 0.6
+
+    results = path.parent
+    if (results / "e2_small_sets.json").exists():
+        paired = json.loads((results / "e2_small_sets.json").read_text())["paired"]
+        # isotonic loses to Platt at the shipped size and wins on Brier with 1,170 frauds
+        assert paired["59"]["isotonic_minus_platt.logloss"]["ci95"][0] > 0
+        assert paired["59"]["isotonic_minus_platt.cost_per_45k"]["ci95"][0] > 0
+        assert paired["1170"]["isotonic_minus_platt.brier"]["ci95"][1] < 0
+    if (results / "e8_threshold.json").exists():
+        e8 = json.loads((results / "e8_threshold.json").read_text())["sizes"]
+        assert e8["59"]["tuned_vs_isotonic_in_sample_cost_equal_share"] == 1.0
+        assert e8["59"]["paired_cost"]["tuned_minus_platt"]["ci95"][0] > 0
+        assert e8["59"]["optimism_in_sample"]["tuned"]["ci95"][0] > 0
+    if (results / "e3_prevalence.json").exists():
+        k5 = json.loads((results / "e3_prevalence.json").read_text())["by_k"]["5.0"]
+        assert k5["known_prior_isotonic_minus_platt"]["cost_per_45k"]["ci95"][0] > 0
+        assert k5["methods"]["platt"]["stale"]["regret"] > 10 * k5["methods"]["platt"]["known_prior"]["regret"]

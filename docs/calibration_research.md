@@ -7,7 +7,7 @@ false alarm. E/O is expected frauds (the sum of predicted probabilities) over ob
 
 ## What matters most
 
-1. **The shipped isotonic calibrator is the wrong tool for 59 calibration frauds.** Refitted on 180 fresh
+1. **Isotonic regression is the weaker choice at 59 calibration frauds.** Refitted on 180 fresh
    calibration sets of the shipped size, isotonic loses to two-parameter Platt scaling on the logit of the score:
    log loss +21% (paired +0.30e-3 [0.27e-3, 0.33e-3], worse in 98% of sets), Brier +1.9% (worse in 83%), cost of the
    rule "flag when p >= 1/11" +3.7 [2.7, 4.6] with a worst case of 122 against 86. At 10 frauds its log loss is
@@ -105,7 +105,8 @@ Severity is for a reader deciding whether to trust the calibrated probabilities 
 
 ## E1. Calibrators fitted on the shipped validation split, scored on the population
 
-`$PY scripts/sprint/a19-calibration/e1_methods.py` (65 s) writes `experiments/results/a19-calibration/e1_methods.json`.
+`$PY scripts/sprint/a19-calibration/e1_methods.py` (1 to 2 minutes) writes
+`experiments/results/a19-calibration/e1_methods.json`. A second run reproduced every number bit for bit.
 9,000,000 rows, 11,700 frauds; 95% cluster-bootstrap intervals.
 
 | method | Brier x1e6 | log loss x1e3 | slope | E/O | top-1% ECE | cost of p >= 1/11 | cost its own p predicts | frauds at p = 0 |
@@ -144,7 +145,7 @@ cost -3.3 [-4.7, -1.9]; beta Brier -0.2e-6 [-2.4e-6, +2.0e-6], log loss -0.119e-
 
 ## E2. Calibration-set size and the calibration-set lottery
 
-`$PY scripts/sprint/a19-calibration/e2_small_sets.py` (9 minutes) writes `e2_small_sets.json` and
+`$PY scripts/sprint/a19-calibration/e2_small_sets.py` (9 to 18 minutes) writes `e2_small_sets.json` and
 `e2_small_sets_fits.csv` (one row per fit). Calibration sets are disjoint stratified pieces of the 30 pool files at
 the natural prevalence (10 frauds = 7,692 rows; 59 = 45,385; 390 = one file; 1,170 = three files). The model is the
 shipped one, so the spread is calibrator variance only. Mean over sets and [5%, 95%] across sets.
@@ -210,7 +211,8 @@ isotonic is worse):
   there (0.989, never below 0.945). The published "0.30% of traffic to review" is the middle of a range that runs
   from 0.12% to 0.63% for isotonic. When the repository's band selection is re-run on each calibration set, isotonic
   returns the shipped band in 30 of 180 sets and five other bands at least ten times each; Platt returns it in 106.
-  The band rows of this experiment were computed before the CAL-B1 fix and re-run after it; see "Reproduction".
+  (E2 was run before and after the CAL-B1 fix. The fix changed the selected band in 14 of the 540 band selections
+  and nothing else; the committed files and these counts are from the run after the fix.)
 
 ## E8. The calibrated rule as a threshold selector
 
