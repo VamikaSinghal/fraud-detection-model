@@ -28,6 +28,11 @@ from fraud_detection.opsim.config import LEGIT_PER_MONTH, make_config
 from fraud_detection.opsim.policies import POLICIES
 from fraud_detection.sequence import add_account_history
 
+# The simulator scores numpy arrays (built column by column in the model's own feature order, tested equal to
+# `features.matrix`) with models fitted on named DataFrame columns; sklearn warns about the missing names.
+pytestmark = pytest.mark.filterwarnings("ignore:X does not have valid feature names")
+
+
 SMALL = {"traffic": {"scale": 0.02, "months": 1}, "fraud": {"prevalence": 10.0},
          "retrain": {"first_day": 8, "every_days": 8, "ensemble_k": 2, "base_negatives": 3000},
          "review": {"capacity_share": 0.01, "label_delay_hours": 30.0},

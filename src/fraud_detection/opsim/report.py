@@ -237,6 +237,46 @@ def comparison_section(runs: pd.DataFrame, run_dir: Path, figdir: Path, scen_ord
                           "separated": bool(b["lo"] > 0)})
     md += ["Day-block bootstrap (resampling (seed, week) blocks of daily cost, paired) of runner-up minus cheapest:",
            "", md_table(pd.DataFrame(boot_rows), 1), ""]
+    # the same comparison in money: the currency value of approved frauds, kept out of the total (see metrics.py)
+    money_rows, money = [], pd.DataFrame()
+    if "fraud_loss_amount" in runs:
+        money = (runs.groupby(["variant", "policy"])["fraud_loss_amount"].mean().unstack("variant")
+                 .reindex(index=order, columns=[v for v in scen_order if v in set(runs["variant"])]))
+        cheapest = {h["scenario"]: h["cheapest"] for h in head}
+        for var in money.columns:
+            col = money[var].dropna()
+            if col.empty or var not in cheapest:
+                continue
+            b = cheapest[var]
+            money_rows.append({"scenario": var, "least money lost": col.idxmin(), "amount": col.min(),
+                               "cheapest by total cost": b, "its money lost": col[b], "ratio": col[b] / col.min()})
+        md += ["Money lost to fraud: the PaySim amounts of approved frauds, mean per run. It is not part of the total "
+               "cost, so that one large ticket cannot decide a comparison; this table is the check. The two rankings "
+               "can disagree, because the total counts missed frauds and not their size.", "",
+               md_table(pd.DataFrame(money_rows), 2), "",
+               "<details><summary>Money lost by policy and scenario (millions)</summary>", "",
+               md_table((money / 1e6).reset_index().rename(columns={"policy": "policy"}), 2), "", "</details>", ""]
+    amt_rows = []
+    if "cost_total_amt" in runs:
+        pa = analysis.paired_vs_best(runs, "cost_total_amt")
+        cheapest = {h["scenario"]: h["cheapest"] for h in head}
+        for var in scen_order:
+            g = pa[pa["variant"] == var].sort_values("mean")
+            if g.empty:
+                continue
+            best = g.iloc[0]
+            near = g[g["mean"] <= best["mean"] * (1 + TIE_PRACTICAL)]["policy"]
+            cnt = g.set_index("policy").loc[cheapest[var]]
+            static = g[g["policy"] == "static_threshold"]["mean"]
+            amt_rows.append({"scenario": var, "cheapest (amount-weighted)": best["policy"], "cost": best["mean"],
+                             "tied (paired CI)": ", ".join(SHORT[q] for q in g.loc[g["tied"], "policy"]),
+                             "within 5%": ", ".join(SHORT[q] for q in near),
+                             "count-based cheapest": cheapest[var], "its rank": int(cnt["rank"]),
+                             "its cost / cheapest": float(cnt["mean"] / best["mean"]),
+                             "static / cheapest": float(static.iloc[0] / best["mean"]) if len(static) else None})
+        md += ["The same comparison with each missed fraud priced by its size (c_fn x its amount / the run's mean "
+               "attempted fraud amount, so the average fraud keeps its price; `report.with_amount_weighted`):", "",
+               md_table(pd.DataFrame(amt_rows), 2), ""]
     fig = heatmap_relative_cost(T["means"], paired, scen_order, order, figdir / "comparison_heatmap.png")
     md += [f"![cost relative to the cheapest policy]({fig})", ""]
     # per-scenario tables
@@ -279,7 +319,7 @@ def comparison_section(runs: pd.DataFrame, run_dir: Path, figdir: Path, scen_ord
     out = {"headline": head, "bootstrap": boot_rows,
            "stats": stats.to_dict("records"), "paired": paired.to_dict("records"),
            "wins": T["wins"].to_dict("records"), "novel": T["novel"].to_dict("records"),
-           "ops": T["ops"].to_dict("records")}
+           "ops": T["ops"].to_dict("records"), "money": money_rows, "amount_weighted": amt_rows}
     pmd, pout = pareto_section(T["means"], T["pareto"], scen_order, figdir)
     md += pmd
     out.update(pout)
@@ -399,13 +439,13 @@ def pareto_section(means, pareto, scen_order, figdir: Path) -> tuple[list[str], 
         front = g["pareto"].to_numpy()
         ax.scatter(x[~front], yv[~front], s=22, color="#c9c9c9", edgecolor="white", linewidth=1, zorder=2)
         ax.scatter(x[front], yv[front], s=30, color=SERIES[0], edgecolor="white", linewidth=1, zorder=3)
-        for xi, yi, p, f in zip(x, yv, g["policy"], front, strict=True):
-            ax.annotate(SHORT[p], (xi, yi), xytext=(3, 3), textcoords="offset points", fontsize=6.5,
-                        color=TEXT if f else TEXT2)
+        ax.set_yscale("log")  # one policy can cost ten times the rest; a log axis keeps the cheap cluster legible
+        ax.margins(x=0.08, y=0.15)
+        _place_labels(ax, x, yv, [SHORT[p] for p in g["policy"]], [TEXT if f else TEXT2 for f in front])
         ax.set_title(var, fontsize=9, color=TEXT, loc="left")
         ax.set_xlabel("fraud cost", fontsize=8)
         if k % cols == 0:
-            ax.set_ylabel("operating + friction cost", fontsize=8)
+            ax.set_ylabel("operating + friction cost (log)", fontsize=8)
     for k in range(n, nr * cols):
         axes[k // cols][k % cols].set_visible(False)
     fig.suptitle("Frontier policies (blue) per scenario; grey points are dominated on the three objectives",
@@ -433,7 +473,7 @@ def pareto_section(means, pareto, scen_order, figdir: Path) -> tuple[list[str], 
            "cost) under which each policy is the cheapest. A policy that wins only a sliver of the simplex is the "
            "right choice only for a team with unusual priorities.", "", md_table(wtab[keep], 2), ""]
     if wmaps:
-        var0 = scen_order[0] if scen_order[0] in wmaps else next(iter(wmaps))
+        var0 = "baseline" if "baseline" in wmaps else (scen_order[0] if scen_order[0] in wmaps else next(iter(wmaps)))
         md += [f"![weight map]({ternary(wmaps[var0], var0, figdir / 'weight_map.png')})", ""]
     return md, {"pareto": pareto.to_dict("records"), "weight_shares": wrows}
 
@@ -486,11 +526,14 @@ def sensitivity_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Pa
             best = pv.iloc[0]
             near = pv[pv["mean"] <= best["mean"] * (1 + TIE_PRACTICAL)]["policy"]
             static = pv[pv["policy"] == "static_threshold"]["mean"]
+            amt = (analysis.paired_vs_best(g.assign(variant="x"), "cost_total_amt").sort_values("mean")
+                   if "cost_total_amt" in g else pd.DataFrame())
             rows.append({"factor": factor, "level": _level_str(level), "centre": level == c_val,
                          "cheapest": best["policy"], "cost": best["mean"],
                          "tied (paired CI)": ", ".join(SHORT[p] for p in pv.loc[pv["tied"], "policy"]),
                          "within 5%": ", ".join(SHORT[p] for p in near),
-                         "static / cheapest": float(static.iloc[0] / best["mean"]) if len(static) else None})
+                         "static / cheapest": float(static.iloc[0] / best["mean"]) if len(static) else None,
+                         "cheapest (amount-weighted)": amt.iloc[0]["policy"] if len(amt) else None})
             for _, r in pv.iterrows():
                 curves.append({"factor": factor, "level": _level_str(level), "policy": r["policy"], "cost": r["mean"],
                                "rel": r["mean"] / best["mean"]})
@@ -557,14 +600,17 @@ def sensitivity_figure(cur: pd.DataFrame, order, path: Path) -> str:
 
 
 # --------------------------------------------------------------------------- factorial / decision map
-def factorial_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Path) -> tuple[str, dict]:
+def factorial_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Path,
+                      metric: str = "cost_total") -> tuple[str, dict]:
     fac = exp["factorial"]
     names = list(fac["factors"])
+    amount = metric == "cost_total_amt"
+    suffix = "_amount" if amount else ""
     cells = []
     for _, g in runs.groupby("variant"):
-        means = g.groupby("policy")["cost_total"].mean().sort_values()
+        means = g.groupby("policy")[metric].mean().sort_values()
         best = means.index[0]
-        pv = analysis.paired_vs_best(g)
+        pv = analysis.paired_vs_best(g, metric)
         frontier = analysis.pareto_table(_seed_means(g, ["variant", "policy"], list(analysis.OBJECTIVES)))
         factors = g["factors"].iloc[0]
         cells.append({**{n: factors[n] for n in names}, "cheapest": best, "cost": float(means.iloc[0]),
@@ -578,17 +624,20 @@ def factorial_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Path
     numeric = [n for n in names if pd.api.types.is_numeric_dtype(C[n])]
     rules = analysis.decision_rules(C.rename(columns={"cheapest": "best"}), numeric, max_depth=3) if numeric else ""
     C.assign(within_5pct=C["within_5pct"].map(", ".join), tied=C["tied"].map(", ".join),
-             frontier=C["frontier"].map(", ".join)).to_csv(run_dir / "decision_map.csv", index=False)
+             frontier=C["frontier"].map(", ".join)).to_csv(run_dir / f"decision_map{suffix}.csv", index=False)
     win_share = C["cheapest"].value_counts(normalize=True)
     n_seeds = int(runs["seed"].nunique())
-    md = ["## Decision map", "",
-          f"A full factorial over {', '.join(f'`{n}`' for n in names)} around the `{fac['center']}` scenario, "
-          f"{len(C)} cells × {n_seeds} seeds. Each cell names the cheapest policy by mean total cost; 'within 5%' "
-          "lists every policy whose mean cost is within 5% of it (with few seeds per cell the paired interval is wide, "
-          "so the practical tie is the honest reading).", "",
-          "Share of cells where each policy is cheapest: " + ", ".join(f"{SHORT[p]} {s:.0%}" for p, s in
-                                                                       win_share.items()) + ".", ""]
-    md += [f"![decision map]({decision_map_figure(C, names, figdir / 'decision_map.png')})", ""]
+    md = (["## Decision map", "",
+           f"A full factorial over {', '.join(f'`{n}`' for n in names)} around the `{fac['center']}` scenario, "
+           f"{len(C)} cells × {n_seeds} seeds. Each cell names the cheapest policy by mean total cost; 'within 5%' "
+           "lists every policy whose mean cost is within 5% of it (with few seeds per cell the paired interval is "
+           "wide, so the practical tie is the honest reading).", ""] if not amount else
+          ["### Decision map with amount-weighted fraud cost", "",
+           "The same cells, with each missed fraud priced by its size (see the comparison section). Where this map "
+           "and the one above disagree, the choice depends on whether losses scale with the amount stolen.", ""])
+    md += ["Share of cells where each policy is cheapest: "
+           + ", ".join(f"{SHORT[p]} {s:.0%}" for p, s in win_share.items()) + ".", ""]
+    md += [f"![decision map]({decision_map_figure(C, names, figdir / f'decision_map{suffix}.png')})", ""]
     if rules:
         md += ["A depth-3 decision tree fitted to the cells (a summary of the map, not a model of the world):", "",
                "```", rules.strip(), "```", ""]
@@ -669,13 +718,53 @@ def scenario_table(exp: dict, names: list[str]) -> str:
     return f"Base settings for every scenario: {base}.\n\n" + md_table(pd.DataFrame(rows)) + "\n"
 
 
+
+def _place_labels(ax, x, y, labels, colors, fontsize=6.5):
+    """Direct labels that do not sit on each other: each label starts just right of its point and moves up, in
+    steps of one line, until it clears every label already placed (points taken from the bottom up). A label that
+    had to move gets a thin leader line to its point."""
+    ax.figure.canvas.draw()  # fixes the limits, so data -> axes-fraction coordinates are final
+    to_axes = ax.transData + ax.transAxes.inverted()
+    pts = to_axes.transform(np.column_stack([x, y]))
+    w_char, h = 0.0155 * fontsize / 6.5, 0.075 * fontsize / 6.5
+    placed = []
+    for i in np.argsort(pts[:, 1]):
+        px, py = pts[i]
+        w = w_char * len(labels[i])
+        lx, ly = px + 0.015, py + 0.01
+        if lx + w > 1.0:
+            lx = px - 0.015 - w
+        while any(abs(ly - qy) < h and lx < qx + qw and qx < lx + w for qx, qy, qw in placed):
+            ly += h
+        placed.append((lx, ly, w))
+        moved = ly - (py + 0.01) > h / 2
+        ax.annotate(labels[i], (x[i], y[i]), xytext=(lx, ly), textcoords="axes fraction", fontsize=fontsize,
+                    color=colors[i], va="bottom",
+                    arrowprops={"arrowstyle": "-", "color": "#b0b0b0", "lw": 0.5} if moved else None)
+
+
+def with_amount_weighted(runs: pd.DataFrame) -> pd.DataFrame:
+    """Add `cost_fraud_amt` and `cost_total_amt`: the same total, with each missed fraud priced by its size instead
+    of a flat c_fn. A missed fraud costs c_fn x (its amount / the run's mean attempted fraud amount), so the average
+    fraud keeps its price and only the weighting by size changes. c_fn is the run's own (cost_fraud / missed)."""
+    r = runs.copy()
+    if not {"fraud_loss_amount", "fraud_attempt_amount", "fraud_missed", "frauds"} <= set(r.columns):
+        return r
+    missed = r["fraud_missed"].astype(float)
+    c_fn = np.where(missed > 0, r["cost_fraud"] / missed.clip(lower=1), 0.0)
+    share_lost = np.where(r["fraud_attempt_amount"] > 0, r["fraud_loss_amount"] / r["fraud_attempt_amount"], 0.0)
+    r["cost_fraud_amt"] = c_fn * r["frauds"] * share_lost
+    r["cost_total_amt"] = r["cost_total"] - r["cost_fraud"] + r["cost_fraud_amt"]
+    return r
+
+
 def write_report(run_dir: Path) -> Path:
     run_dir = Path(run_dir)
     figdir = run_dir / "figures"
     figdir.mkdir(exist_ok=True)
     meta = _load_meta(run_dir)
     exp = meta["exp"]
-    runs = load_runs(run_dir)
+    runs = with_amount_weighted(load_runs(run_dir))
     u = meta["units"]
     name = exp["run"].get("name", run_dir.name)
     md = [f"# Operations simulation: run `{name}`", "",
@@ -711,6 +800,10 @@ def write_report(run_dir: Path) -> Path:
         s, o = factorial_section(fac, exp, run_dir, figdir)
         md.append(s)
         summary["factorial"] = o
+        if "cost_total_amt" in fac:
+            s, o = factorial_section(fac, exp, run_dir, figdir, metric="cost_total_amt")
+            md.append(s)
+            summary["factorial_amount"] = o
     (run_dir / "report.md").write_text("\n".join(md))
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=_json_default))
     return run_dir / "report.md"

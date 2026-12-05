@@ -120,7 +120,7 @@ def block_bootstrap_diff(daily: pd.DataFrame, a: str, b: str, metric: str = "cos
 
 def decision_rules(cells: pd.DataFrame, factor_cols: list[str], target: str = "best", max_depth: int = 3) -> str:
     """A shallow decision tree from factor levels to the best policy, printed as rules."""
-    from sklearn.tree import DecisionTreeClassifier, export_text
+    from sklearn.tree import DecisionTreeClassifier
 
     X = cells[factor_cols].astype(float).to_numpy()
     y = cells[target].to_numpy()
@@ -129,4 +129,33 @@ def decision_rules(cells: pd.DataFrame, factor_cols: list[str], target: str = "b
     tree = DecisionTreeClassifier(max_depth=max_depth, min_samples_leaf=2, random_state=0).fit(X, y)
     acc = tree.score(X, y)
     names = [c.split(".")[-1] for c in factor_cols]
-    return export_text(tree, feature_names=names) + f"\n(training accuracy {acc:.0%} over {len(y)} cells)"
+    return _tree_text(tree, names) + f"\n(training accuracy {acc:.0%} over {len(y)} cells)"
+
+
+def _tree_text(tree, names: list[str]) -> str:
+    """Like sklearn's export_text, but a split whose every leaf names the same policy is printed as that one leaf,
+    with the number of cells it covers."""
+    t = tree.tree_
+    classes = tree.classes_
+
+    def leaves(i):
+        if t.children_left[i] < 0:
+            return {classes[int(np.argmax(t.value[i][0]))]}
+        return leaves(t.children_left[i]) | leaves(t.children_right[i])
+
+    lines = []
+
+    def walk(i, depth):
+        pad = "|   " * depth
+        same = leaves(i)
+        if t.children_left[i] < 0 or len(same) == 1:
+            lines.append(f"{pad}|--- {next(iter(same))} ({int(t.n_node_samples[i])} cells)")
+            return
+        name, thr = names[t.feature[i]], t.threshold[i]
+        lines.append(f"{pad}|--- {name} <= {thr:g}")
+        walk(t.children_left[i], depth + 1)
+        lines.append(f"{pad}|--- {name} >  {thr:g}")
+        walk(t.children_right[i], depth + 1)
+
+    walk(0, 0)
+    return "\n".join(lines) + "\n"

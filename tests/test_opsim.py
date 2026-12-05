@@ -46,6 +46,10 @@ from fraud_detection.opsim.traffic import (
 )
 from fraud_detection.train import load_split
 
+# The simulator scores numpy arrays (built column by column in the model's own feature order, tested equal to
+# `features.matrix`) with models fitted on named DataFrame columns; sklearn warns about the missing names.
+pytestmark = pytest.mark.filterwarnings("ignore:X does not have valid feature names")
+
 
 # --------------------------------------------------------------------------- hermetic reference
 def build_reference(tmp_path_factory, workspace):
