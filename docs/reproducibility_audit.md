@@ -32,9 +32,9 @@ none of them: tune before you train, have no working xgboost, and use Python 3.1
 2. **Following the README quick start literally reproduces none of the 30 documents it regenerates (REP-02;
    confirms and extends ARC-04 and ARC-14).** In a fresh copy of the repository the printed order (train, evaluate,
    then tune) gives PR-AUC 0.8547, precision 0.7385, recall 0.8276 at threshold 0.2471; 27 documents differ from the
-   committed ones in substance and 3 in timings only, and 20 of the 24 README bullets print different numbers: evasion 83% to 16% (committed 91% to 22%), ensemble disagreement 250x
-   (80x), conformal alpha 0.05 with fraud coverage 0.879 (0.02 and 0.966), membership-inference AUC 0.610 (0.538),
-   top-reason stability 38% (70%). The run's own README then says "_Not run: `make poison`, `make feedback`,
+   committed ones in substance and 3 in timings only, and 20 of the 24 README bullets print different numbers:
+   evasion 83% to 16% (committed 91% to 22%), ensemble disagreement 250x (80x), conformal alpha 0.05 with fraud
+   coverage 0.879 (0.02 and 0.966), membership-inference AUC 0.610 (0.538), top-reason stability 38% (70%). The run's own README then says "_Not run: `make poison`, `make feedback`,
    `make release`_" although all three ran, because the documents are written before them, and the last command of
    the quick start, `make lineage STRICT=1`, exits 1. With `tune` moved before `train` the same code reproduces
    every number of 17 of the 24 bullets; the other 7 differ because of fixes made during this sprint or because of
@@ -65,10 +65,11 @@ none of them: tune before you train, have no working xgboost, and use Python 3.1
    Python 3.11 it pins numba 0.53.1 and llvmlite 0.36.0 from March 2021, source distributions only, which I expect
    cannot be built there (read from the lock, not tried).
 7. **No report says which code, data or model produced it (REP-07, MEDIUM, new).** The committed reports were
-   written over four days from at least 11 different commits (39 commits apart, 31 of them touching `src/`), and
+   written over four days at 11 different points of the history (the newest commit before each file was written;
+   39 commits from first to last, 31 of them touching `src/`), and
    the benchmark manifest records `"dirty": true` with a commit that is the parent of the code that actually ran.
    The regeneration shows the mosaic is consistent; the repository alone cannot show it.
-8. **What is solid.** No randomness source is unseeded (61 call sites, read from the syntax tree). The generator is
+8. **What is solid.** No randomness source is unseeded (60 call sites, read from the syntax tree). The generator is
    byte-identical for five seeds across process environments. `PYTHONHASHSEED` 0 against 123 changed no data file,
    no model, no figure and no number in a 17-step run. Thread count (2 against 8) changed no prediction. The
    baseline regeneration at `4e2fb2f` differs from the committed documents only in timings, dates and the two
@@ -131,7 +132,7 @@ without being told. "New" means not in `docs/audit_findings.json` or another spe
 | REP-11 | LOW | The synthetic file's identity is checked nowhere | SHA-256 `ccd154d7...` appears only in experiment records; nothing fails if a library upgrade changes the generator's output | test | **fixed** in tests (`test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_on`, skipped off the recorded platform) |
 | REP-12 | LOW | The scoring image cannot be built from a fresh clone and can load a model under other library versions than it was trained with | `COPY models/best.joblib` of a file that is not in git; the image installs the newest scikit-learn satisfying `>=1.5` at build time while the pickle comes from the host. Read from the Dockerfile; not built | `env_audit.json` | open (extends SEC-11) |
 | REP-13 | NOT AN ISSUE | Hypothesis: outputs depend on `PYTHONHASHSEED` | 100,000 rows, 17 steps: 10 of 10 data and model files and 16 of 16 figures byte-identical; 44 of 51 text artifacts identical, 4 timing only, 3 differ only in the old size-and-time data fingerprint | `ws.py --plan core --hashseed`; `compare_hashseed_0_vs_123.json` | refuted |
-| REP-14 | NOT AN ISSUE | Hypothesis: a randomness source is unseeded | 61 call sites in 60 modules (32 `random_state`, 28 numpy generators, 1 CV splitter): all seeded; no `hash()`, no iteration over a `set` into an output, no stdlib `random`, no global numpy state | `seed_audit.py`; `seed_audit.json` | refuted |
+| REP-14 | NOT AN ISSUE | Hypothesis: a randomness source is unseeded | 60 call sites in 60 modules (31 `random_state`, 28 numpy generators, 1 CV splitter): all seeded; no `hash()`, no iteration over a `set` into an output, no stdlib `random`, no global numpy state | `seed_audit.py`; `seed_audit.json` | refuted |
 | REP-15 | NOT AN ISSUE | Hypothesis: thread count changes results | 2 vs 8 threads: predictions of all 5 boosted and linear models bit-identical, all reports identical apart from timings and the two legacy identifiers | `compare_threads_2_vs_8.json` | refuted for HGB and logistic regression; see REP-09 for the forest |
 | REP-16 | NOT AN ISSUE | Hypothesis: the synthetic data is not byte-stable | Seeds 42, 0, 1, 2, 123 at 300,000 rows, each generated in two processes (hash seed 0 with 2 threads, hash seed 123 with 8): 5 of 5 pairs byte-identical, 5 distinct files, 390 frauds each; seed 42 equals the file behind the committed numbers (`ccd154d7...`). Processed splits byte-identical across all four full-size runs at this head | `data_determinism.py`; run snapshots | refuted on this platform |
 
@@ -269,7 +270,7 @@ logistic regression and the forest do not depend on the tuned parameters and are
   only, 5 differing only in the two legacy identifiers.
 - Modules not covered by these two runs (they are slow): uncertainty, privacy, feedback, poison, experiments,
   ablation, confidence, scorecard, release, explain, bench, site. The next item covers them.
-- Static: `seed_audit.py` finds 61 randomness call sites, all seeded. A static pass cannot prove a seeded generator
+- Static: `seed_audit.py` finds 60 randomness call sites, all seeded. A static pass cannot prove a seeded generator
   is not shared in an order-dependent way; the runs above are the evidence for that.
 - Full size, everything changed at once: the `reproduce` run (xgboost loadable, hash seed 123, 4 threads) against
   the tuned run (no xgboost, hash seed 0, 2 threads), 300,000 rows, every module including uncertainty, privacy,
@@ -384,7 +385,7 @@ Survived:
 | The deployed decision rule is the one the reports describe | Decision fingerprint `3e71173464d3bebc` for both the author's current `models/best.joblib` and the regenerated baseline |
 | Benchmark datasets are checksum-locked | Both files on this machine match the lock |
 | "The bullets ... are regenerated by `fraud-report` from the artifacts" | True; each bullet maps to one JSON and one module (section 4.7) |
-| Every random draw is seeded | 61 of 61 call sites (static), and no output moved under a different hash seed (dynamic) |
+| Every random draw is seeded | 60 of 60 call sites (static), and no output moved under a different hash seed (dynamic) |
 
 ## 7. Reproduce-this-project checklist
 
@@ -478,7 +479,7 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Data | `$PY $S/data_determinism.py` | 5 seeds x 2 environments, 300,000 rows | 5 of 5 identical; default seed equals the committed file | one platform |
 | Processed data drift | inline comparison, saved as `$R/baseline_vs_head_processed_data.json` | 300,000 rows | 44% of rows differ by <= 3.4e-7 in one column | deterministic |
 | xgboost identifiers | `$PY $S/xgb_fingerprint_probe.py` | toy model, 4 fits | 3 legacy fingerprints, 1 content fingerprint, 1 prediction hash | toy data; identifiers only |
-| Seeds | `$PY $S/seed_audit.py` | 60 modules | 61 of 61 seeded | static |
+| Seeds | `$PY $S/seed_audit.py` | 60 modules | 60 of 60 seeded | static |
 | Environment | `$PY $S/env_audit.py` | `uv.lock` and 4 files | section 4.6 | static; nothing installed |
 | Artifact commits | `$PY $S/artifact_commits.py` | 27 rows | 11 commits | upper bound on code age |
 | Registry | `$PY $S/record_results.py` | | `experiments/registry/a15-reproducibility/` | |

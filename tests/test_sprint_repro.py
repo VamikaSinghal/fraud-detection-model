@@ -229,8 +229,8 @@ def test_canonical_walk_ignores_dict_order_and_padding_and_reads_values():
     assert digest(loop) == digest(loop) and digest(loop) != digest([1])
 
 
-def test_lineage_audit_and_report_carry_the_content_identifiers(trained_workspace, monkeypatch):
-    out = trained_workspace[0] / "lineage_repro.md"
+def test_lineage_audit_and_report_carry_the_content_identifiers(trained_workspace, tmp_path, monkeypatch):
+    out = tmp_path / "lineage_repro.md"
     monkeypatch.setattr(lineage, "LINEAGE_PATH", out)
     res = lineage.audit()
     m = res["model"]
@@ -246,30 +246,26 @@ def test_lineage_audit_and_report_carry_the_content_identifiers(trained_workspac
 
 # ---- run log -----------------------------------------------------------------------------------------------------
 
-def test_run_log_entry_says_which_code_data_parameters_and_libraries(trained_workspace, monkeypatch):
-    params = config.MODELS_DIR / "tuned_params.json"
-    existed = params.read_text() if params.exists() else None
-    try:
-        if params.exists():
-            params.unlink()
-        without = runlog.record(kind="repro-test")
-        assert without["tuned_params_on_disk"] is None
-        params.write_text(json.dumps({"hist_gradient_boosting": {"max_leaf_nodes": 15}}))
-        entry = runlog.record(kind="repro-test")
-    finally:
-        if existed is None:
-            params.unlink(missing_ok=True)
-        else:
-            params.write_text(existed)
+def test_run_log_entry_says_which_code_data_parameters_and_libraries(trained_workspace, tmp_path, monkeypatch):
+    # a private models directory and log file: the session workspace is shared with every other test
+    models = tmp_path / "models"
+    models.mkdir()
+    shutil.copyfile(config.MODELS_DIR / "best.joblib", models / "best.joblib")
+    monkeypatch.setattr(config, "MODELS_DIR", models)
+    monkeypatch.setattr(runlog, "runs_path", lambda: tmp_path / "runs" / "runs.jsonl")
+    without = runlog.record(kind="repro-test")
+    assert without["tuned_params_on_disk"] is None
+    (models / "tuned_params.json").write_text(json.dumps({"hist_gradient_boosting": {"max_leaf_nodes": 15}}))
+    entry = runlog.record(kind="repro-test")
     assert entry["tuned_params_on_disk"] == {"hist_gradient_boosting": {"max_leaf_nodes": 15}}
     assert entry["data_fingerprint"] == lineage.data_fingerprint() and entry["data_fingerprint"]
-    best = joblib.load(config.MODELS_DIR / "best.joblib")
+    best = joblib.load(models / "best.joblib")
     assert entry["best_model"] == {"name": best["name"], "estimator_fingerprint": lineage.estimator_fingerprint(best),
                                    "decision_fingerprint": lineage.decision_fingerprint(best)}
     assert "git_dirty" in entry and entry["git_dirty"] in (True, False, None)
     env = entry["environment"]
     assert env["python"] and env["scikit-learn"] and env["numpy"] and env["cpu_count"]
-    assert runlog.load()[-1] == json.loads(json.dumps(entry))  # round-trips through the log file
+    assert runlog.load() == [json.loads(json.dumps(without)), json.loads(json.dumps(entry))]  # round-trips
 
 
 def test_run_log_marks_a_dirty_tree_and_handles_a_directory_that_is_not_a_checkout(tmp_path, monkeypatch):
