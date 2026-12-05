@@ -60,6 +60,24 @@ def data_fingerprint() -> str | None:
     return lineage.data_fingerprint()
 
 
+def best_model() -> dict | None:
+    """Content identifiers of `models/best.joblib` as it is on disk when the entry is written (`fraud-train` records
+    after saving it), so a log line names the model it produced; None when there is no such file."""
+    path = config.MODELS_DIR / "best.joblib"
+    if not path.exists():
+        return None
+    import joblib
+
+    from fraud_detection import lineage
+
+    try:
+        bundle = joblib.load(path)
+        return {"name": bundle.get("name"), "estimator_fingerprint": lineage.estimator_fingerprint(bundle),
+                "decision_fingerprint": lineage.decision_fingerprint(bundle)}
+    except Exception as e:  # the log must not fail a training run because a model file cannot be read
+        return {"unreadable": type(e).__name__}
+
+
 def tuned_params() -> dict | None:
     """What `models/tuned_params.json` held when the run was recorded; None when there was no such file."""
     p = config.MODELS_DIR / "tuned_params.json"
@@ -72,7 +90,8 @@ def tuned_params() -> dict | None:
 def record(**fields) -> dict:
     entry = {"time": datetime.now(UTC).isoformat(timespec="seconds"), "git_sha": git_sha(),
              "git_dirty": git_dirty(), "data": config.data_source(), "data_fingerprint": data_fingerprint(),
-             "tuned_params_on_disk": tuned_params(), "environment": environment(), **fields}
+             "tuned_params_on_disk": tuned_params(), "best_model": best_model(), "environment": environment(),
+             **fields}
     runs_path().parent.mkdir(parents=True, exist_ok=True)
     with runs_path().open("a") as f:
         f.write(json.dumps(entry) + "\n")

@@ -241,6 +241,9 @@ def test_run_log_entry_says_which_code_data_parameters_and_libraries(trained_wor
             params.write_text(existed)
     assert entry["tuned_params_on_disk"] == {"hist_gradient_boosting": {"max_leaf_nodes": 15}}
     assert entry["data_fingerprint"] == lineage.data_fingerprint() and entry["data_fingerprint"]
+    best = joblib.load(config.MODELS_DIR / "best.joblib")
+    assert entry["best_model"] == {"name": best["name"], "estimator_fingerprint": lineage.estimator_fingerprint(best),
+                                   "decision_fingerprint": lineage.decision_fingerprint(best)}
     assert "git_dirty" in entry and entry["git_dirty"] in (True, False, None)
     env = entry["environment"]
     assert env["python"] and env["scikit-learn"] and env["numpy"] and env["cpu_count"]
@@ -268,6 +271,10 @@ def test_run_log_marks_a_dirty_tree_and_handles_a_directory_that_is_not_a_checko
     assert runlog.git_dirty() is True
     entry = runlog.record(kind="repro-test")
     assert entry["git_dirty"] is True and entry["data_fingerprint"] is None and entry["tuned_params_on_disk"] is None
+    assert entry["best_model"] is None
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / "best.joblib").write_bytes(b"not a pickle")
+    assert "unreadable" in runlog.record(kind="repro-test")["best_model"]  # logged, and the run is not failed
 
 
 def test_fraud_runs_prints_old_and_new_entries(tmp_path, monkeypatch, capsys):
@@ -313,3 +320,24 @@ def test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_
     df = synth.generate(300_000, 0.0013, config.SEED)
     assert hashlib.sha256(df.to_csv(index=False).encode()).hexdigest() == COMMITTED_SYNTHETIC_SHA256
     assert int(df[config.TARGET].sum()) == 390
+
+
+# ---- open, in files this branch does not own ------------------------------------------------------------------------
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SPRINT-a15-reproducibility: which model becomes models/best.joblib depends on whether the "
+                          "xgboost library can load on the machine (train.HAS_XGB; it cannot on a Mac without "
+                          "libomp). With it, xgboost wins validation (0.9100 vs 0.8859) and every headline number "
+                          "describes another model. Nothing train.py writes records that a candidate was skipped")
+def test_training_records_which_candidate_models_were_unavailable(trained_workspace):
+    recorded = (config.MODELS_DIR / "metrics_val.json").read_text()
+    assert "xgboost" in recorded  # as a trained model, or as a candidate that was requested or skipped
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SPRINT-a15-reproducibility: no report or JSON artifact names the commit, the data or the "
+                          "model it was computed from (only reports/lineage.md does, by modification time), so a "
+                          "number in reports/results.md cannot be tied to the splits and estimator that produced it")
+def test_results_report_names_the_data_it_was_computed_from(trained_workspace):
+    text = config.RESULTS_PATH.read_text() + (config.MODELS_DIR / "test_metrics.json").read_text()
+    assert lineage.data_fingerprint() in text
