@@ -17,25 +17,25 @@
  },
  "reproduce": {
   "logistic_regression": {
-   "auc_fraud": 0.482164,
-   "advantage_fraud": 0.12069,
-   "auc_legit": 0.508487,
+   "auc_fraud": 0.481306,
+   "advantage_fraud": 0.091386,
+   "auc_legit": 0.502887,
    "auc_all": 0.501123,
    "train_loss": 0.124897,
    "test_loss": 0.123219
   },
   "random_forest": {
-   "auc_fraud": 0.750892,
-   "advantage_fraud": 0.413793,
-   "auc_legit": 0.502496,
+   "auc_fraud": 0.751421,
+   "advantage_fraud": 0.397436,
+   "auc_legit": 0.499687,
    "auc_all": 0.500242,
    "train_loss": 0.008124,
    "test_loss": 0.008814
   },
   "hist_gradient_boosting": {
-   "auc_fraud": 0.537753,
-   "advantage_fraud": 0.155172,
-   "auc_legit": 0.501436,
+   "auc_fraud": 0.547651,
+   "advantage_fraud": 0.188582,
+   "auc_legit": 0.502473,
    "auc_all": 0.496803,
    "train_loss": 0.003668,
    "test_loss": 0.00434
@@ -43,7 +43,7 @@
  },
  "subsample": {
   "logistic_regression": {
-   "published": 0.482164,
+   "published": 0.481306,
    "mean": 0.48068,
    "sd": 0.03109,
    "min": 0.377527,
@@ -53,7 +53,7 @@
    "n_draws": 1000
   },
   "random_forest": {
-   "published": 0.750892,
+   "published": 0.751421,
    "mean": 0.751023,
    "sd": 0.024197,
    "min": 0.66736,
@@ -63,7 +63,7 @@
    "n_draws": 1000
   },
   "hist_gradient_boosting": {
-   "published": 0.537753,
+   "published": 0.547651,
    "mean": 0.546865,
    "sd": 0.028213,
    "min": 0.457788,
@@ -392,14 +392,14 @@
   "mean": 0.107224,
   "p95": 0.224138,
   "published": {
-   "logistic_regression": 0.12069,
-   "random_forest": 0.413793,
-   "hist_gradient_boosting": 0.155172
+   "logistic_regression": 0.091386,
+   "random_forest": 0.397436,
+   "hist_gradient_boosting": 0.188582
   },
   "p_value": {
-   "logistic_regression": 0.4264,
+   "logistic_regression": 0.5348,
    "random_forest": 0.0002,
-   "hist_gradient_boosting": 0.243
+   "hist_gradient_boosting": 0.1186
   }
  },
  "es_holdout": {
@@ -503,6 +503,7 @@
  },
  "artifacts": {
   "hardened": {
+   "n_iter": 1000,
    "note": "members = the shipped training split's frauds; the artifact's own training set differs (adversarially augmented / time-ordered), so this is only what privacy.py would print",
    "train_vs_test": {
     "point": {
@@ -535,6 +536,7 @@
    }
   },
   "temporal": {
+   "n_iter": 158,
    "note": "members = the shipped training split's frauds; the artifact's own training set differs (adversarially augmented / time-ordered), so this is only what privacy.py would print",
    "train_vs_test": {
     "point": {
@@ -566,6 +568,7 @@
     "n_boot": 2000
    }
   },
+  "single_model_n_iter": 161,
   "ensemble_members": {
    "note": "in-bag = drawn at least once into the member's bootstrap sample (it also contains the member's own 10% early-stopping hold-out); out-of-bag training frauds are non-members from the same split",
    "members": [
@@ -578,7 +581,12 @@
      "auc_oob_vs_test_placebo": 0.453503,
      "loss_in": 0.016744,
      "loss_oob": 0.254098,
-     "loss_test": 0.443083
+     "loss_test": 0.443083,
+     "n_iter": 149,
+     "share_of_early_stopping_holdout_also_in_fitted_rows": 0.589286,
+     "share_of_holdout_frauds_also_in_fitted_rows": 0.464286,
+     "auc_drawn_twice_or_more_vs_oob": 0.626278,
+     "auc_drawn_once_vs_oob": 0.589539
     },
     {
      "member": 1,
@@ -589,7 +597,12 @@
      "auc_oob_vs_test_placebo": 0.440467,
      "loss_in": 0.038067,
      "loss_oob": 0.216537,
-     "loss_test": 0.395306
+     "loss_test": 0.395306,
+     "n_iter": 133,
+     "share_of_early_stopping_holdout_also_in_fitted_rows": 0.588286,
+     "share_of_holdout_frauds_also_in_fitted_rows": 0.392857,
+     "auc_drawn_twice_or_more_vs_oob": 0.677804,
+     "auc_drawn_once_vs_oob": 0.57975
     },
     {
      "member": 2,
@@ -600,7 +613,12 @@
      "auc_oob_vs_test_placebo": 0.504808,
      "loss_in": 0.001497,
      "loss_oob": 0.355745,
-     "loss_test": 0.696085
+     "loss_test": 0.696085,
+     "n_iter": 237,
+     "share_of_early_stopping_holdout_also_in_fitted_rows": 0.597238,
+     "share_of_holdout_frauds_also_in_fitted_rows": 0.666667,
+     "auc_drawn_twice_or_more_vs_oob": 0.682757,
+     "auc_drawn_once_vs_oob": 0.617814
     },
     {
      "member": 3,
@@ -611,7 +629,12 @@
      "auc_oob_vs_test_placebo": 0.454582,
      "loss_in": 0.045324,
      "loss_oob": 0.341094,
-     "loss_test": 0.427778
+     "loss_test": 0.427778,
+     "n_iter": 180,
+     "share_of_early_stopping_holdout_also_in_fitted_rows": 0.591048,
+     "share_of_holdout_frauds_also_in_fitted_rows": 0.64,
+     "auc_drawn_twice_or_more_vs_oob": 0.763091,
+     "auc_drawn_once_vs_oob": 0.604621
     },
     {
      "member": 4,
@@ -622,7 +645,12 @@
      "auc_oob_vs_test_placebo": 0.470876,
      "loss_in": 0.008275,
      "loss_oob": 0.379356,
-     "loss_test": 0.646998
+     "loss_test": 0.646998,
+     "n_iter": 208,
+     "share_of_early_stopping_holdout_also_in_fitted_rows": 0.58981,
+     "share_of_holdout_frauds_also_in_fitted_rows": 0.6,
+     "auc_drawn_twice_or_more_vs_oob": 0.758143,
+     "auc_drawn_once_vs_oob": 0.685242
     }
    ],
    "pooled_in_vs_oob": {
@@ -636,24 +664,94 @@
     },
     "ci95": {
      "auc": [
-      0.590949,
-      0.69373
+      0.590209,
+      0.696047
      ],
      "tpr@0.001": [
       0.0,
-      0.033959
+      0.037048
      ],
      "tpr@0.01": [
       0.0,
-      0.046405
+      0.046861
      ],
      "tpr@0.05": [
-      0.04117,
-      0.109746
+      0.03845,
+      0.113409
      ]
     },
     "n_clusters": 5,
     "n_boot": 1000
+   }
+  },
+  "ensemble_std_as_membership_signal": {
+   "note": "score = ensemble_std as the API returns it; members = training-split frauds",
+   "train_vs_val_and_test": {
+    "point": {
+     "n_member": 273,
+     "n_non": 117,
+     "auc": 0.468504,
+     "tpr@0.001": 0.029304,
+     "tpr@0.01": 0.03663,
+     "tpr@0.05": 0.10989
+    },
+    "ci95": {
+     "auc": [
+      0.407937,
+      0.531545
+     ],
+     "tpr@0.001": [
+      0.010989,
+      0.095238
+     ],
+     "tpr@0.01": [
+      0.014652,
+      0.117216
+     ],
+     "tpr@0.05": [
+      0.051282,
+      0.150183
+     ]
+    },
+    "n_boot": 2000
+   },
+   "train_vs_test": {
+    "point": {
+     "n_member": 273,
+     "n_non": 58,
+     "auc": 0.516357,
+     "tpr@0.001": 0.029304,
+     "tpr@0.01": 0.029304,
+     "tpr@0.05": 0.10989
+    },
+    "ci95": {
+     "auc": [
+      0.432291,
+      0.595998
+     ],
+     "tpr@0.001": [
+      0.010989,
+      0.128205
+     ],
+     "tpr@0.01": [
+      0.010989,
+      0.128205
+     ],
+     "tpr@0.05": [
+      0.025641,
+      0.153846
+     ]
+    },
+    "n_boot": 2000
+   },
+   "mean_std": {
+    "train": 0.052219,
+    "val": 0.044407,
+    "test": 0.037597
+   },
+   "share_elevated_or_high_0.05": {
+    "train": 0.172161,
+    "val_and_test": 0.17094
    }
   }
  },
@@ -921,5 +1019,5 @@
   },
   "calibrated_distinct_values": 39
  },
- "runtime_s": 239.0
+ "runtime_s": 560.4
 }
