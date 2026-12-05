@@ -66,7 +66,11 @@ class Run:
         self.res = pd.DataFrame(self.s["results"])
         from fraud_detection.redteam.attacks import THREAT_MODELS  # fills fields added after an older run
 
-        self.tm = {k: {**THREAT_MODELS.get(k, {}), **v} for k, v in self.s["threat_models"].items()}
+        # the stored threat models decide tiers; the realism note is documentation and follows the current code
+        self.tm = {k: {**THREAT_MODELS.get(k, {}), **v,
+                       **({"realism": THREAT_MODELS[k]["realism"]} if THREAT_MODELS.get(k, {}).get("tier") ==
+                          v.get("tier") and "realism" in THREAT_MODELS.get(k, {}) else {})}
+                   for k, v in self.s["threat_models"].items()}
 
     def get(self, attack, system, world="recorded", population="synthetic_victims") -> dict | None:
         r = self.res[(self.res.attack == attack) & (self.res.system == system) & (self.res.world == world)
@@ -774,8 +778,10 @@ def write_threat_models(run: Run, path: Path) -> Path:
           "`legacy.clean` is the test frauds unmodified. It is 100% valid and reproduces the headline recall, which "
           "checks the validator and the systems.", "",
           "What the review changes:", "",
-          "- `consistent_dest` and `combined` are not attacks. Their drop in recall measures how much the model "
-          "relies on a recording artifact, not what an attacker can do.",
+          "- `consistent_dest` and `combined` are not attacks. `consistent_dest` is valid only on the rows where it "
+          "changes nothing (the destination was already recorded as updated), and `combined` only where it reduces "
+          "to `partial_drain`. Their drop in recall measures how much the model relies on a recording artifact, not "
+          "what an attacker can do.",
           "- `split_transaction` is a real tactic implemented with impossible transactions. Its pieces keep the "
           "parent's history, so the model never sees the campaign's own earlier pieces. The constraint-aware "
           "version of splitting is in the study's plan space, with history counted correctly.",
@@ -810,6 +816,11 @@ def write_threat_models(run: Run, path: Path) -> Path:
 
 
 # ---------------------------------------------------------------------------------------------- the report
+def _missed_reviews(r: dict) -> float:
+    """Share of campaigns flagged at some piece but never stopped (a review the analyst missed)."""
+    return float(r.get("flag_rate", 0) - r.get("block_rate", 0) - r.get("review_catch_rate", 0))
+
+
 def _legacy_sentence(run: Run) -> str:
     """How many of the scripted attacks' transactions could happen, from the stored validity of each."""
     v = pd.DataFrame(run.s["legacy_validity"]).groupby("attack", sort=False)["valid_share"].mean()
@@ -1010,7 +1021,8 @@ def world_notes(run: Run, world: str) -> list[str]:
     fs0 = _r(run, "feature_space", "S0_model", world)
     out = [f"- The naive theft: S0 flags {_pct(n0['flag_rate'])} of campaigns and S2 flags "
            f"{_pct(n2['flag_rate'])}. Thieves still keep {_pct(n2['money_share'])} of the money against S2, "
-           "mostly through reviews the analyst misses.",
+           + ("mostly through reviews the analyst misses." if _missed_reviews(n2) > 1 - n2["flag_rate"]
+              else "mostly through thefts no gate flags."),
            f"- The white-box attacker takes {_pct(wb0['money_share'])} against S0, {_pct(wb2['money_share'])} "
            f"against S2 and {_pct(wb5['money_share'])} against S5, with every transaction valid.",
            f"- The feature-space bound (invalid) takes {_pct(fs0['money_share'])} against S0. The gap between it "

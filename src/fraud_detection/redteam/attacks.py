@@ -33,7 +33,8 @@ THREAT_MODELS = {
     "legacy.partial_drain": dict(
         tier="realistic",
         family="legacy", knowledge="none", access="none", adaptivity="static",
-        capabilities="amount (leaves 5-40% behind)", realism="realistic action, valid transaction",
+        capabilities="amount (leaves 5-40% behind)",
+        realism="realistic action; invalid where the destination was recorded as updated (its record is left stale)",
         constraint_aware=False),
     "legacy.consistent_dest": dict(
         tier="impossible",
@@ -43,7 +44,8 @@ THREAT_MODELS = {
     "legacy.small_amounts": dict(
         tier="realistic",
         family="legacy", knowledge="none", access="none", adaptivity="static",
-        capabilities="amount (caps at 1k-10k)", realism="realistic action, valid transaction",
+        capabilities="amount (caps at 1k-10k)",
+        realism="realistic action; invalid where the destination was recorded as updated (its record is left stale)",
         constraint_aware=False),
     "legacy.split_transaction": dict(
         tier="impossible",
