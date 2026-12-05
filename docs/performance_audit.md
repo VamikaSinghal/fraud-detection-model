@@ -136,7 +136,7 @@ sorts once and then loops over the ranks (`sklearn/utils/stats.py:117`, `:143`).
 repeats the argsort, the gather of the weights and the cumulative sum 254 times per feature. For 28 features that is
 7,112 sorts of 189,000 values per fit.
 
-| Step (ranked by re-measured time) | Baseline s | Re-measured s, profiled | CPU s | Peak MB | Boosting fits | Fit s | of which bin mapper s | Bin mapper share of step |
+| Step (ranked by re-measured time; 2 threads) | Baseline s | Re-measured s, profiled | CPU s | Peak MB | Boosting fits | Fit s | of which bin mapper s | Bin mapper share of step |
 |---|---|---|---|---|---|---|---|---|
 | poison | 203 | 157.0 | 271 | 459 | 21 | 151.3 | 110.9 | 71% |
 | tune | 111 | 107.5 | 197 | 451 | 13 | 106.2 | 80.2 | 75% |
@@ -197,7 +197,11 @@ the later unprofiled one (123.5 s) and for `uncertainty` it was 53.9 s against 7
 Extrapolating to the whole pipeline (four more steps with 46 s of bin mapper between them, not re-run) suggests
 roughly 13 minutes becoming 6: an estimate, not a measurement.
 
-Three things limit this finding. It is a property of scikit-learn 1.9.1 (the weighted branch arrived in 1.8,
+Four things limit this finding. Every pipeline timing here was taken with two threads
+(`OMP_NUM_THREADS=2`, the sprint wrapper's setting, which also caps the bin mapper's thread pool). The redundant
+work, 7,112 sorts per fit, is the same at any thread count, but scikit-learn spreads the features over its threads,
+so on eight free cores the bin mapper's share of wall time is probably smaller than 62% and the factor of 3 smaller
+with it; that was not measured. It is a property of scikit-learn 1.9.1 (the weighted branch arrived in 1.8,
 which was not checked) with sample weights and at most 200,000 rows after the early-stopping split: on real PaySim (4.4 million training rows) the bin mapper subsamples
 and never takes this path, so nothing here says the real pipeline would speed up. The shim replaces a private
 function; it checks a hash of that function's source and refuses to install on anything else. And scikit-learn's
@@ -457,8 +461,11 @@ Each is prototyped in `scripts/sprint/a14-performance/` and held to exact equali
   single-pass implementation does on four configurations here, which is a proxy, not a test of the release.
 - **Private scikit-learn attributes.** The binning shim and the compiled isolation forest both depend on internals
   of 1.9.1; each has a fallback or a guard and a test that compares it with the public path.
+- **Thread count of the pipeline timings.** Two threads throughout (the wrapper's setting). PERF-01's redundant
+  work does not depend on it; its share of wall time does, and was not measured with more.
 - **Profiler coverage.** `cProfile` sees the main thread; time in worker threads appears as waiting. The shares in
-  PERF-01 are of functions called from the main thread, which is where the bin mapper runs.
+  PERF-01 are the cumulative wall time of `_BinMapper.fit` as seen from the main thread, which includes waiting for
+  its worker threads; the fit-level and step-level timings without the profiler agree with them.
 - **Not profiled in depth:** `dashboard.py` (Streamlit), the benchmark layer, `narrate.py` with a real LLM (no API
   calls were made), `adaptive_attack.py`, the test suite's own run time.
 
