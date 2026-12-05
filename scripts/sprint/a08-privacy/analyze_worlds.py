@@ -242,6 +242,29 @@ def per_world_rows(D: dict, name: str) -> dict:
     return {"rows": rows, "spearman": corr}
 
 
+def shadow_mismatch(B: dict, D: dict) -> dict:
+    """Does the attacker need the exact recipe? Offline LiRA against the served booster (and the forest) with
+    shadow models of another recipe, on the same worlds and rows. Fraud rows."""
+    assert np.array_equal(B["world"], D["world"]) and np.array_equal(B["seeds"], D["seeds"])
+    c = (B["y"] == 1) & (B["world"] != L.SHIPPED_SEED)
+    res = {}
+    for target in ("hgb", "rf"):
+        own, _, own_row = own_and_out(B["S"][target], B["seeds"], B["world"])
+        member = B["R"][target][own_row, np.arange(len(own))] >= 1
+        shadows = {"same recipe": B["S"][target], "other tree model": B["S"]["rf" if target == "hgb" else "hgb"],
+                   "logistic regression": B["S"]["lr"]}
+        if target == "hgb":
+            shadows |= {"booster, untuned hyperparameters": D["S"]["hgb_untuned"],
+                        "booster, 400 trees without early stopping": D["S"]["hgb_noES_iter400"]}
+        res[target] = {"loss_global (no shadows)": L.cluster_bootstrap(own[c], member[c], B["world"][c],
+                                                                       n_boot=N_BOOT, seed=21)}
+        for label, S in shadows.items():
+            _, out, _ = own_and_out(S, B["seeds"], B["world"])
+            res[target][label] = L.cluster_bootstrap(L.lira_offline(own[c], out[:, c]), member[c], B["world"][c],
+                                                     n_boot=N_BOOT, seed=22)
+    return res
+
+
 def coarsening(D: dict) -> dict:
     """Output coarsening on the baseline models: what the attacker (and every shadow model) exposes is the rounded
     probability, the calibrated probability, or only the decision."""
@@ -371,6 +394,8 @@ def main():
         B = load_suite("main", seeds=seeds)
         out["baseline_same_worlds"] = {k: analyze_variant(B, k, detail=False) for k in ("lr", "rf", "hgb")}
         out["overfitting_baseline_same_worlds"] = overfit_table(B["metrics"])
+        if a.suite == "mitig":
+            out["shadow_mismatch"] = shadow_mismatch(B, D)
         out["paired_vs_baseline"] = {}
         for name in D["R"]:
             base = "hgb" if name.startswith("hgb") else name.split("_")[0].split("@")[0]

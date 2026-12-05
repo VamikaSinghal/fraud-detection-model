@@ -166,6 +166,19 @@ def suite_tables(out, suite, title):
     out.append("")
 
 
+def mismatch_table(out):
+    d = load("worlds_mitig.json")
+    if not d or "shadow_mismatch" not in d:
+        return
+    out += ["## Does the attacker need the exact recipe? (offline LiRA, fraud rows, 10 worlds)", "",
+            "| Target | Shadow models | AUC | TPR at 1% FPR | TPR at 5% FPR |", "|---|---|---|---|---|"]
+    for target, block in d["shadow_mismatch"].items():
+        for label, e in block.items():
+            out.append(f"| {target} | {label} | {ci(e, 'auc')} | {ci(e, 'tpr@0.01', True)} | "
+                       f"{ci(e, 'tpr@0.05', True)} |")
+    out.append("")
+
+
 def lira_table(out):
     d = load("lira_online.json")
     if not d:
@@ -197,6 +210,7 @@ def main():
     main_tables(out)
     suite_tables(out, "size", "Training-set size (10% and 50% of the training split)")
     suite_tables(out, "mitig", "Regularisation and early stopping")
+    mismatch_table(out)
     suite_tables(out, "weights", "Without class weights")
     suite_tables(out, "hard", "Adversarial training and bootstrap-ensemble members")
     suite_tables(out, "api", "Lone-transaction scoring (no account history, as /predict scores one row)")
