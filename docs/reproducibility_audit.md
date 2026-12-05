@@ -19,13 +19,16 @@ none of them: tune before you train, have no working xgboost, and use Python 3.1
 1. **Which model ships depends on whether an OpenMP runtime is installed (REP-01, HIGH, new).** `train.py` adds
    xgboost to the candidates only when the library can load. On the author's Mac it cannot (no `libomp`), so three
    models compete and `hist_gradient_boosting` wins validation at 0.8859. With the runtime available (the README
-   itself recommends `brew install libomp`; on Linux the xgboost wheel bundles it) xgboost scores 0.9100 on
-   validation, becomes `models/best.joblib`, and the headline becomes test PR-AUC 0.8842, precision 0.5521, recall
-   0.9138 at threshold 0.0702 instead of 0.8887, 0.5761, 0.9138 at 0.6053. The README sentence
-   "`hist_gradient_boosting` wins on validation PR-AUC" is true only among three candidates. The two models are not
-   distinguishable on 58 test frauds; the point is that the selection, and with it every downstream report, flips
-   on a system library that no artifact records. Tested on this Mac by lending xgboost the OpenMP runtime inside the
-   scikit-learn wheel; not tested on Linux. XGBOOST_DOWNSTREAM
+   itself recommends `brew install libomp`; Linux wheels of xgboost normally ship their own, which I did not check)
+   xgboost scores 0.9100 on validation, becomes `models/best.joblib`, and the headline becomes test PR-AUC 0.8842,
+   precision 0.5521, recall 0.9138 at threshold 0.0702 instead of 0.8887, 0.5761, 0.9138 at 0.6053. Run to the end,
+   that pipeline prints different numbers in 20 of the 24 README bullets (evasion 91% to 36%, recovered to 60%,
+   against 22% and 78%; membership-inference AUC of the served model 0.651 against 0.538; review band from 0.091
+   instead of 0.009), and `fraud-experiments` crashes, because it refits the served model without the validation
+   set xgboost's early stopping needs. The README sentence "`hist_gradient_boosting` wins on validation PR-AUC" is
+   true only among three candidates. The two models are not distinguishable on 58 test frauds; the point is that
+   the selection, and with it every downstream report, flips on a system library that no artifact records. Tested
+   on this Mac by lending xgboost the OpenMP runtime inside the scikit-learn wheel; not tested on Linux.
 2. **Following the README quick start literally reproduces none of the 30 documents it regenerates (REP-02;
    confirms and extends ARC-04 and ARC-14).** In a fresh copy of the repository the printed order (train, evaluate,
    then tune) gives PR-AUC 0.8547, precision 0.7385, recall 0.8276 at threshold 0.2471; 27 documents differ from the
@@ -115,7 +118,7 @@ without being told. "New" means not in `docs/audit_findings.json` or another spe
 
 | ID | Severity | Finding | Evidence | Reproduce | Status |
 |---|---|---|---|---|---|
-| REP-01 | HIGH | The selected model, and so every headline number, depends on whether xgboost can load | Without: HGB wins validation 0.8859, test PR-AUC 0.8887, P 0.5761, R 0.9138, threshold 0.6053. With: xgboost 0.9100 on validation, test 0.8842, P 0.5521, R 0.9138, threshold 0.0702 (TP 53, FP 43, FN 5). Same result in README order (HGB untuned 0.8126 on validation). `train.py:23-28, 61-75, 157`; README line 84. `train.py:129` prints "xgboost available/unavailable" to the terminal and writes it nowhere. A01-12 predicted the mechanism (xgboost early-stops on the split that selects the model) without being able to run it | `ws.py --plan tune_train_eval --xgboost`; `runs/xgb_tune_train_eval/`, `runs/xgb_train_only/` | open (`train.py` not owned); strict xfail `test_training_records_which_candidate_models_were_unavailable`; `make reproduce` names the candidates |
+| REP-01 | HIGH | The selected model, and so every headline number, depends on whether xgboost can load | Without: HGB wins validation 0.8859, test PR-AUC 0.8887, P 0.5761, R 0.9138, threshold 0.6053. With: xgboost 0.9100 on validation, test 0.8842, P 0.5521, R 0.9138, threshold 0.0702 (TP 53, FP 43, FN 5). Same result in README order (HGB untuned 0.8126 on validation). `train.py:23-28, 61-75, 157`; README line 84. `train.py:129` prints "xgboost available/unavailable" to the terminal and writes it nowhere. A01-12 predicted the mechanism (xgboost early-stops on the split that selects the model) without being able to run it. Whole quick start with xgboost loadable: 20 of 24 README bullets differ from committed and `fraud-experiments` exits 1 (`experiments.py` refits the served model without a validation set) | `ws.py --plan tune_train_eval --xgboost`; `ws.py --plan tuned_first --xgboost`; `runs/xgb_tune_train_eval/`, `runs/xgb_train_only/`, `runs/xgb_tuned_first/` | open (`train.py` not owned); strict xfail `test_training_records_which_candidate_models_were_unavailable`; `make reproduce` names the candidates |
 | REP-02 | HIGH | The README quick start, followed literally from a fresh clone, reproduces none of the 30 documents it regenerates, leaves a README that says three studies were not run, and ends with a failing command | 27 documents differ substantively, 3 in timings only; 20 of 24 README bullets print other numbers; `lineage --strict` exit 1 (stale: model card, report, readme summary). ARC-04 found the untuned model (0.8547); ARC-14 the document order | `ws.py --plan literal`; `compare_literal_vs_committed_4e2fb2f.json`; `readme_bullets.json` | open (README, Makefile targets `trust`/`real` not owned); `make reproduce` added |
 | REP-03 | MEDIUM | `lineage.model_fingerprint` changes with the training machine's thread count | Committed `32dbb8fc4dbd2364` vs regenerated `d26f74f8446a19e3`: predictions bit-identical on 45,000 rows, one fitted attribute differs, `_bin_mapper.n_threads` 8 vs 2. Same pipeline at 2 and 8 threads: different fingerprints and model file bytes, identical predictions and metrics. xgboost has the same property by another route: its pickled booster embeds the training configuration, so one toy model fitted with `n_jobs` 1, 2 and 4 has 3 legacy fingerprints, 1 raw model and 1 set of predictions. `lineage.py:41-45` (old) | `fingerprint_forensics.py`; `compare_threads_2_vs_8.json`; `xgb_fingerprint_probe.py` | fixed for lineage (`estimator_fingerprint`, same value for both files); **open** for `/version`, `X-Model-Fingerprint` and the generated documents, which still call the legacy function (strict xfail; see section 5) |
 | REP-04 | MEDIUM | Pickle bytes and `joblib.hash` of a reloaded tree model differ in every process, so SEC-07's proposed fix is not stable either | 4 processes, one file: 4 pickle fingerprints, 4 `joblib.hash` values, 1 content fingerprint. Node table raw bytes differ, field-by-field bytes do not; 7 padding bytes per 64-byte node, 31,122 nodes | `rf_determinism.py`; `rf_hash_mechanism.py` | fixed (content fingerprint reads fields); extends SEC-07 |
@@ -173,7 +176,32 @@ deterministic fact on this machine (**reproduced exactly**, two runs). That a Li
 scores is **directionally suggestive** only: same library version, different OpenMP runtime, not run. xgboost's own
 predictions are bit-identical at 2 and at 8 threads (`compare_xgb_threads_2_vs_8.json`), so the thread count is not
 a second source of variation.
-XGBOOST_FULL
+
+The whole quick start with xgboost loadable (`runs/xgb_tuned_first/`, tune first, 40 steps): `fraud-experiments`
+exits 1 (`ValueError: Must have at least 1 validation dataset for early stopping`; `experiments.py` refits a clone
+of the served model, and the xgboost candidate is configured with `early_stopping_rounds=50`), every other step
+exits 0 except the closing strict lineage check, and the run's README says "_Not run: `make experiments`,
+`make poison`, `make feedback`, `make release`_". 20 of 24 bullets print other numbers than the committed README:
+
+| Bullet | Committed (HGB) | xgboost loadable |
+|---|---|---|
+| Model: PR-AUC / precision / recall / threshold | 0.8887 / 0.5761 / 0.9138 / 0.6053 | 0.8842 / 0.5521 / 0.9138 / 0.0702 |
+| Confidence: PR-AUC interval; recall interval | [0.81, 0.95]; [0.83, 0.98] | [0.80, 0.96]; [0.84, 0.98] |
+| Features: PR-AUC lost without balance errors | 0.408 | 0.353 |
+| Evasion: recall before, under `small_amounts`, after hardening | 91%, 22%, 78% | 91%, 36%, 60% |
+| Uncertainty: disagreement ratio; ensemble PR-AUC | 80x; 0.889 | 269x; 0.898 |
+| Calibration: ECE before, after; review band; review share | 0.0019, 0.0002; [0.009, 0.900); 0.30% | 0.0004, 0.0002; [0.091, 0.900); 0.15% |
+| Policy: analyst break-even; model alone | 85%; 70% | 86%; 38% |
+| Conformal (alpha 0.02): fraud coverage; ambiguous | 0.966; 0.60% | 0.931; 1.22% |
+| Time: temporal vs random PR-AUC | 0.9381 vs 0.8887 | 0.9223 vs 0.8842 |
+| Thresholds: disparity before, after; cost before, after | 4.19, 2.84; 89, 124 | 3.80, 2.50; 93, 115 |
+| Privacy: MI AUC of the served model | 0.538 | 0.651 |
+| Explanations: top reason survives jitter; models agree | 70%; 18% | 60%; 82% |
+| Scorecard | 3 models, HGB best on 6 of 9 axes | 4 models, xgboost best on 4 of 9 |
+
+These are single-run numbers about a different model, not a claim that either model is better; several of them
+(the evasion and explanation rows) also contain the sprint's code changes. The pinned `reproduce` order on the same
+xgboost-enabled environment gives the HGB numbers (section 4.4).
 
 ### 4.3 The README order, the tuned order and the committed documents (REP-02)
 
@@ -442,6 +470,7 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Threads | `... --name core_h0_t8 --hashseed 0 --threads 8`; `compare_runs.py core_h0 core_h0_t8` | same | predictions identical; legacy fingerprint and model bytes differ | same |
 | Forest determinism | `$PY $S/rf_determinism.py`; `$PY $S/rf_hash_mechanism.py` | 1 file, 8 calls, 4 + 3 processes | 8 outputs, 2.2e-16; 4 hashes; padding bytes | scheduling-dependent: counts vary run to run, the bound does not |
 | xgboost present | `$PY $S/ws.py --name xgb_tune_train_eval --plan tune_train_eval --xgboost --work $W`; `--name xgb_train_only --plan train_only` | 300,000 rows | xgboost selected in both orders | one seed; macOS stand-in runtime |
+| xgboost present, whole quick start | `$PY $S/ws.py --name xgb_tuned_first --plan tuned_first --xgboost --work $W`; `readme_bullets.py committed xgb_tuned_first` | 300,000 rows, 40 steps | xgboost served; `experiments` exit 1; 20 of 24 bullets differ | one seed; macOS stand-in runtime |
 | README order | `$PY $S/ws.py --name literal --plan literal --work $W`; `compare_runs.py literal ref:4e2fb2f` | 300,000 rows, 40 steps | of 30 regenerated documents: 0 identical, 3 timing, 27 substantive; last step exit 1 | deterministic |
 | Tuned order | `... --name tuned_first --plan tuned_first`; `compare_runs.py tuned_first ref:4e2fb2f`; `compare_runs.py tuned_first <baseline dir>` | same | 12 identical, 3 timing, 15 substantive (sprint fixes); last step exit 1 | deterministic |
 | Bullets | `$PY $S/readme_bullets.py committed tuned_first literal` | 24 bullets | 7 and 20 differ | numbers compared as printed |

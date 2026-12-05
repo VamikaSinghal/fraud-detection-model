@@ -17,7 +17,7 @@ Plans (the Makefile targets, with `uv run` replaced by the interpreter that runs
   small dataset.
 `--xgboost` makes xgboost loadable on this Mac by pointing the dynamic loader at the OpenMP runtime that ships inside
 the scikit-learn wheel (DYLD_FALLBACK_LIBRARY_PATH); nothing is installed. It stands in for a machine where
-`brew install libomp` was run, or for Linux, where the xgboost wheel bundles its own runtime.
+`brew install libomp` was run, or for Linux, where the xgboost wheel normally ships its own runtime (not checked).
 
 Output: `experiments/results/a15-reproducibility/runs/<name>/` with `snapshot.json` (sha256 of every file written,
 prediction hashes of every saved model on the test split, step timings and exit codes) and copies of the small text
