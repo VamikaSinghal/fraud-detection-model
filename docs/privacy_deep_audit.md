@@ -73,4 +73,40 @@ thresholds are calibrated on other worlds and applied to held-out worlds (five f
 actually do; the realized false-positive rate is reported next to the target. TPR at 0.1% FPR on frauds rests on four
 allowed false positives among 4,680 non-members: its order of magnitude is informative, its second digit is not.
 
-PENDING: sections 4 to 14.
+## 4. The published numbers on the shipped artifacts
+
+Command: `$PY scripts/sprint/a08-privacy/shipped_audit.py` (4 minutes; `shipped_audit.json`). One split, one model
+per kind, 273 training / 59 validation / 58 test frauds; intervals here are row bootstraps and so leave out
+training-seed variation.
+
+**They reproduce.** `privacy.attack` on the saved models returns 0.4822 / 0.7509 / 0.5378 (logistic regression /
+random forest / booster), the README values.
+
+**They are one draw of 58 from 273.** Redrawing the 58 member frauds 1,000 times:
+
+| Model | Published | Mean over draws | sd | Range | All 273 vs 58 test | All 273 vs 117 validation+test |
+|---|---|---|---|---|---|---|
+| logistic regression | 0.482 | 0.481 | 0.031 | 0.378 to 0.575 | 0.481 [0.393, 0.563] | 0.498 [0.435, 0.566] |
+| random forest | 0.751 | 0.751 | 0.024 | 0.667 to 0.840 | 0.751 [0.676, 0.816] | 0.766 [0.711, 0.821] |
+| booster (served) | 0.538 | 0.547 | 0.028 | 0.458 to 0.634 | 0.548 [0.455, 0.633] | 0.583 [0.519, 0.652] |
+
+With all members and both held-out splits the booster's interval excludes 0.5 even for the weak attack. (The
+validation split was used to tune the booster's hyperparameters, which could only make validation frauds look more
+like members; a placebo comparison of validation against test frauds gives 0.45 to 0.48 with intervals that include
+0.5 for all three models.) Classification: the forest's leak under the weak attack is statistically convincing; the
+booster's is directionally suggestive on this one split and confirmed across worlds in section 5.
+
+**The "advantage" of the booster and the linear model is chance.** max(TPR - FPR) with the threshold picked on the
+evaluated rows averages 0.107 and reaches 0.224 in 5% of runs when 58 members and 58 non-members come from the same
+distribution (5,000 simulated runs). Published: 0.121 (logistic regression, p = 0.43), 0.155 (booster, p = 0.24),
+0.414 (forest, p = 0.0002).
+
+**Ten training seeds on the shipped split** (`train_seeds`): forest 0.771 (sd 0.006) against validation+test; booster
+0.574 (sd 0.030, range 0.527 to 0.626), with 104 to 239 trees depending on where early stopping lands.
+
+**The booster's early-stopping hold-out.** The rows sklearn held out can be reconstructed exactly from
+`model._random_seed`: refitting on the remaining 189,000 rows alone, with the same class weights and 161 trees,
+reproduces the shipped model's test probabilities to 0.0, while removing a different tenth changes them by up to
+0.82. Mean loss: 0.0020 on the 246 fitted frauds, 0.123 on the 27 held-out frauds, 0.290 on the 117 unseen frauds.
+
+PENDING: ensemble members, hardened model, sections 5 to 14.
