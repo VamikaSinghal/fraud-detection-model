@@ -3,11 +3,11 @@
     $PY scripts/sprint/a15-reproducibility/data_determinism.py [--rows 300000] [--seeds 42 0 1 2 123]
         [--out experiments/results/a15-reproducibility/data_determinism.json]
 
-For each seed the CSV text `synth.generate(rows, seed=seed).to_csv(index=False)` is produced in two fresh processes
-that differ in everything the wrapper normally fixes (PYTHONHASHSEED 0 against 123, OMP/BLAS threads 2 against 8)
-and the SHA-256 of the two texts is compared. The default seed's hash is also compared with the hash of the file
-the committed numbers were computed on (recorded in experiments/baseline/2026-11-28-4e2fb2f/snapshot.json) and
-with `data/raw/synthetic.csv` in this worktree when it exists. One process at a time.
+For each seed the CSV text `synth.generate(rows, 0.0013, seed=seed).to_csv(index=False)` is produced in two fresh
+processes that differ in everything the wrapper normally fixes (PYTHONHASHSEED 0 against 123, OMP and BLAS threads 2
+against 8) and the SHA-256 of the two texts is compared. The default seed's hash is also compared with the hash of
+the file the committed numbers were computed on (recorded in experiments/baseline/2026-11-28-4e2fb2f/snapshot.json)
+and with `data/raw/synthetic.csv` in this worktree when it exists. One process at a time.
 
 What this cannot show: that another operating system, CPU or numpy/pandas version gives the same bytes. The
 generator draws lognormal values (libm `exp`) and rounds to two decimals, so a last-bit difference would have to
@@ -30,7 +30,7 @@ from fraud_detection import config
 
 COMMITTED_SHA = "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d"  # 300,000 rows, seed 42
 SNIPPET = ("import hashlib, sys; from fraud_detection import synth; "
-           "df = synth.generate(int(sys.argv[1]), seed=int(sys.argv[2])); "
+           "df = synth.generate(int(sys.argv[1]), 0.0013, seed=int(sys.argv[2])); "
            "print(hashlib.sha256(df.to_csv(index=False).encode()).hexdigest(), int(df['isFraud'].sum()))")
 
 
