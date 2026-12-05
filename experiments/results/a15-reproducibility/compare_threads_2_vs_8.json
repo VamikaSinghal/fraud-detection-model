@@ -50,6 +50,7 @@
  "timing_only": [
   "models/metrics_val.json",
   "reports/lineage.md",
+  "reports/tuning.md",
   "runs/runs.jsonl"
  ],
  "substantive": {
@@ -57,8 +58,8 @@
    "differing_lines": 2,
    "substantive_lines": 2,
    "examples": [
-    "-- Artifact lineage: model fingerprint `5e47222a133ab2dd`, data fingerprint `09f2f59f62cf9823`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-li",
-    "+- Artifact lineage: model fingerprint `e3e98a5faddda686`, data fingerprint `70d6c33736951c85`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-li"
+    "-- Artifact lineage: model fingerprint `5e47222a133ab2dd`, data fingerprint `09f2f59f62cf9823`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-lineage --strict` fails when any",
+    "+- Artifact lineage: model fingerprint `e3e98a5faddda686`, data fingerprint `70d6c33736951c85`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-lineage --strict` fails when any"
    ]
   },
   "README.md": {
@@ -70,19 +71,11 @@
    ]
   },
   "REPORT.md": {
-   "differing_lines": 46,
-   "substantive_lines": 12,
+   "differing_lines": 38,
+   "substantive_lines": 4,
    "examples": [
     "-- **Lineage.** Model fingerprint `5e47222a133ab2dd`; stale at report time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence.",
     "+- **Lineage.** Model fingerprint `e3e98a5faddda686`; stale at report time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence.",
-    "-| 2 | 0.7587 | 2.8 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
-    "-| 3 | 0.7188 | 2.7 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "-| 1 | 0.7067 | 3.1 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "-| 0 | 0.5891 | 3.0 | `default` |",
-    "+| 2 | 0.7587 | 2.4 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
-    "+| 3 | 0.7188 | 2.9 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "+| 1 | 0.7067 | 4.0 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "+| 0 | 0.5891 | 3.6 | `default` |",
     "-",
     "+"
    ]
@@ -110,20 +103,6 @@
      "b": "e3e98a5faddda686"
     }
    ]
-  },
-  "reports/tuning.md": {
-   "differing_lines": 8,
-   "substantive_lines": 8,
-   "examples": [
-    "-| 2 | 0.7587 | 2.8 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
-    "-| 3 | 0.7188 | 2.7 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "-| 1 | 0.7067 | 3.1 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "-| 0 | 0.5891 | 3.0 | `default` |",
-    "+| 2 | 0.7587 | 2.4 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
-    "+| 3 | 0.7188 | 2.9 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "+| 1 | 0.7067 | 4.0 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
-    "+| 0 | 0.5891 | 3.6 | `default` |"
-   ]
   }
  },
  "binary_files_identical": {
@@ -147,6 +126,9 @@
   "best.joblib": {
    "predictions_bit_identical": true,
    "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
    "threshold": [
     0.005090257743786525,
     0.005090257743786525
@@ -155,6 +137,9 @@
   "hardened.joblib": {
    "predictions_bit_identical": true,
    "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
    "threshold": [
     0.7751661256240523,
     0.7751661256240523
@@ -163,6 +148,9 @@
   "hist_gradient_boosting.joblib": {
    "predictions_bit_identical": true,
    "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
    "threshold": [
     null,
     null
@@ -171,6 +159,9 @@
   "logistic_regression.joblib": {
    "predictions_bit_identical": true,
    "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
    "threshold": [
     null,
     null
@@ -179,6 +170,9 @@
   "random_forest.joblib": {
    "predictions_bit_identical": false,
    "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
    "threshold": [
     null,
     null
@@ -187,6 +181,9 @@
   "temporal.joblib": {
    "predictions_bit_identical": true,
    "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
    "threshold": [
     0.021206451455800107,
     0.021206451455800107
@@ -218,7 +215,7 @@
  "summary": {
   "files_compared": 51,
   "identical": 42,
-  "timing_only": 3,
-  "substantive": 6
+  "timing_only": 4,
+  "substantive": 5
  }
 }

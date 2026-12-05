@@ -1,0 +1,774 @@
+{
+ "versions": [
+  "committed",
+  "tuned_first",
+  "literal"
+ ],
+ "bullets": [
+  {
+   "bullet": "Model",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "0.8887",
+     "0.5761",
+     "0.9138",
+     "0.6053"
+    ],
+    "tuned_first": [
+     "0.8887",
+     "0.5761",
+     "0.9138",
+     "0.6053"
+    ],
+    "literal": [
+     "0.8547",
+     "0.7385",
+     "0.8276",
+     "0.2471"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
+    "tuned_first": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
+    "literal": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8547, precision 0.7385 and recall 0.8276 at a cost-tuned threshold of 0.2471."
+   }
+  },
+  {
+   "bullet": "Confidence",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "58",
+     "95%",
+     "0.81",
+     "0.95",
+     "0.83",
+     "0.98"
+    ],
+    "tuned_first": [
+     "58",
+     "95%",
+     "0.81",
+     "0.95",
+     "0.83",
+     "0.98"
+    ],
+    "literal": [
+     "58",
+     "95%",
+     "0.77",
+     "0.93",
+     "0.72",
+     "0.93"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
+    "tuned_first": "With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
+    "literal": "With 58 test frauds the PR-AUC 95% interval is [0.77, 0.93] and recall's is [0.72, 0.93]; differences smaller than that are noise."
+   }
+  },
+  {
+   "bullet": "Scorecard",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "3",
+     "6",
+     "9"
+    ],
+    "tuned_first": [
+     "3",
+     "6",
+     "9"
+    ],
+    "literal": [
+     "3",
+     "7",
+     "9"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
+    "tuned_first": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
+    "literal": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 7 of 9 axes and loses on boundary distance, privacy (MI AUC)."
+   }
+  },
+  {
+   "bullet": "Tuning",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [],
+    "tuned_first": [],
+    "literal": []
+   },
+   "all_versions_print_the_same_numbers": true,
+   "text": {
+    "committed": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
+    "tuned_first": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
+    "literal": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`)."
+   }
+  },
+  {
+   "bullet": "Features",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "-0.408"
+    ],
+    "tuned_first": [
+     "-0.408"
+    ],
+    "literal": [
+     "-0.385"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
+    "tuned_first": "Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
+    "literal": "Most load-bearing group: `balance_errors` (-0.385 PR-AUC when removed); account-history features are computed from strictly earlier transactions only."
+   }
+  },
+  {
+   "bullet": "Training",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "89"
+    ],
+    "tuned_first": [
+     "89"
+    ],
+    "literal": [
+     "99"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Lowest test cost from `balanced` weighting with a `tuned` threshold (89).",
+    "tuned_first": "Lowest test cost from `balanced` weighting with a `tuned` threshold (89).",
+    "literal": "Lowest test cost from `cost` weighting with a `tuned` threshold (99)."
+   }
+  },
+  {
+   "bullet": "Evasion",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "91%",
+     "22%",
+     "78%"
+    ],
+    "tuned_first": [
+     "91%",
+     "22%",
+     "78%"
+    ],
+    "literal": [
+     "83%",
+     "16%",
+     "76%"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.",
+    "tuned_first": "`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.",
+    "literal": "`small_amounts` cuts recall from 83% to 16%; adversarial training recovers it to 76%."
+   }
+  },
+  {
+   "bullet": "Fragility",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "49%",
+     "10%",
+     "0.103",
+     "0.291"
+    ],
+    "tuned_first": [
+     "2%",
+     "10%",
+     "49%"
+    ],
+    "literal": [
+     "8%",
+     "10%",
+     "52%"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).",
+    "tuned_first": "With edits a sender can actually make (amount within the balance, a delay), 2% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 49% and is an upper bound, not a realistic risk.",
+    "literal": "With edits a sender can actually make (amount within the balance, a delay), 8% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 52% and is an upper bound, not a realistic risk."
+   }
+  },
+  {
+   "bullet": "Uncertainty",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "5",
+     "80x",
+     "0.889"
+    ],
+    "tuned_first": [
+     "5",
+     "80x",
+     "0.889"
+    ],
+    "literal": [
+     "5",
+     "250x",
+     "0.872"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).",
+    "tuned_first": "A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).",
+    "literal": "A 5-member bootstrap ensemble disagrees 250x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.872 as an ensemble)."
+   }
+  },
+  {
+   "bullet": "Novelty",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "0.88%"
+    ],
+    "tuned_first": [
+     "0.88%",
+     "27.6%",
+     "32.8%"
+    ],
+    "literal": [
+     "0.88%",
+     "27.6%",
+     "32.8%"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, combined_attack and misses far_future, payment_to_customer, corrupted_balances.",
+    "tuned_first": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.",
+    "literal": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion."
+   }
+  },
+  {
+   "bullet": "Calibration",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "0.0019",
+     "0.0002",
+     "0.009",
+     "0.900",
+     "0.30%"
+    ],
+    "tuned_first": [
+     "0.0019",
+     "0.0002",
+     "0.009",
+     "0.900",
+     "0.30%"
+    ],
+    "literal": [
+     "0.0004",
+     "0.0003",
+     "0.009",
+     "0.900",
+     "0.45%"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.",
+    "tuned_first": "ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.",
+    "literal": "ECE 0.0004 -> 0.0003; a review band of [0.009, 0.900) sends 0.45% of traffic to a human."
+   }
+  },
+  {
+   "bullet": "Policy",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "85%",
+     "70%"
+    ],
+    "tuned_first": [
+     "85%",
+     "70%"
+    ],
+    "literal": [
+     "87%",
+     "90%"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
+    "tuned_first": "The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
+    "literal": "The review band pays only if analysts beat 87% accuracy on its cases (the model alone: 90%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`)."
+   }
+  },
+  {
+   "bullet": "Conformal",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "0.02",
+     "0.981",
+     "0.966",
+     "0.60%"
+    ],
+    "tuned_first": [
+     "0.02",
+     "0.981",
+     "0.966",
+     "0.60%"
+    ],
+    "literal": [
+     "0.05",
+     "0.957",
+     "0.879",
+     "3.92%"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.",
+    "tuned_first": "At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.",
+    "literal": "At alpha 0.05, class coverage legit 0.957 / fraud 0.879 with 3.92% ambiguous sets."
+   }
+  },
+  {
+   "bullet": "Poisoning",
+   "present": {
+    "committed": true,
+    "tuned_first": false,
+    "literal": false
+   },
+   "numbers": {
+    "committed": [
+     "1.00%",
+     "0.84",
+     "0.66",
+     "0.889",
+     "0.746"
+    ],
+    "tuned_first": [],
+    "literal": []
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.",
+    "tuned_first": null,
+    "literal": null
+   }
+  },
+  {
+   "bullet": "Time to detect",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "0"
+    ],
+    "tuned_first": [
+     "0"
+    ],
+    "literal": [
+     "0"
+    ]
+   },
+   "all_versions_print_the_same_numbers": true,
+   "text": {
+    "committed": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
+    "tuned_first": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
+    "literal": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react."
+   }
+  },
+  {
+   "bullet": "Feedback loop",
+   "present": {
+    "committed": true,
+    "tuned_first": false,
+    "literal": false
+   },
+   "numbers": {
+    "committed": [
+     "4",
+     "0.72",
+     "0.62",
+     "0.71"
+    ],
+    "tuned_first": [],
+    "literal": []
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags; a targeted audit of unflagged near-misses gets 0.71.",
+    "tuned_first": null,
+    "literal": null
+   }
+  },
+  {
+   "bullet": "Time",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "0.9381",
+     "0.8887",
+     "0.015"
+    ],
+    "tuned_first": [
+     "0.9381",
+     "0.8887",
+     "0.022"
+    ],
+    "literal": [
+     "0.9067",
+     "0.8547",
+     "0.022"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.015.",
+    "tuned_first": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.022.",
+    "literal": "Temporal-split PR-AUC 0.9067 vs random-split 0.8547; largest feature PSI 0.022."
+   }
+  },
+  {
+   "bullet": "Segments",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "5",
+     "5",
+     "1.25x"
+    ],
+    "tuned_first": [
+     "5",
+     "5",
+     "1.25x"
+    ],
+    "literal": [
+     "5",
+     "5",
+     "1.25x"
+    ]
+   },
+   "all_versions_print_the_same_numbers": true,
+   "text": {
+    "committed": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
+    "tuned_first": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
+    "literal": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit."
+   }
+  },
+  {
+   "bullet": "Thresholds",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "4.19",
+     "2.84",
+     "89",
+     "124"
+    ],
+    "tuned_first": [
+     "4.19",
+     "2.84",
+     "89",
+     "124"
+    ],
+    "literal": [
+     "2.96",
+     "2.84",
+     "117",
+     "129"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.",
+    "tuned_first": "Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.",
+    "literal": "Capping per-segment FPR moves disparity 2.96 -> 2.84 at cost 117 -> 129; not applied by default."
+   }
+  },
+  {
+   "bullet": "Privacy",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "0.751",
+     "0.5",
+     "0.538"
+    ],
+    "tuned_first": [
+     "0.751",
+     "0.5",
+     "0.538"
+    ],
+    "literal": [
+     "0.751",
+     "0.5",
+     "0.610"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.",
+    "tuned_first": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.",
+    "literal": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.610."
+   }
+  },
+  {
+   "bullet": "Release gate",
+   "present": {
+    "committed": true,
+    "tuned_first": false,
+    "literal": false
+   },
+   "numbers": {
+    "committed": [
+     "0.8345",
+     "0.8887",
+     "0.8621",
+     "0.9138",
+     "5.8795",
+     "4.1869"
+    ],
+    "tuned_first": [],
+    "literal": []
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "`models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).",
+    "tuned_first": null,
+    "literal": null
+   }
+  },
+  {
+   "bullet": "Explanations",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "1%",
+     "70%",
+     "18%"
+    ],
+    "tuned_first": [
+     "1%",
+     "70%",
+     "17%"
+    ],
+    "literal": [
+     "1%",
+     "38%",
+     "63%"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 18% of the time.",
+    "tuned_first": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 17% of the time.",
+    "literal": "Top reason survives a 1% jitter 38% of the time; baseline and hardened models agree on it 63% of the time."
+   }
+  },
+  {
+   "bullet": "Lineage",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [],
+    "tuned_first": [],
+    "literal": []
+   },
+   "all_versions_print_the_same_numbers": true,
+   "text": {
+    "committed": "Model fingerprint `32dbb8fc4dbd2364`; every artifact postdates the current model and data.",
+    "tuned_first": "Model fingerprint `311e9a1710b77be5`; stale at report time: release, feedback, poison.",
+    "literal": "Model fingerprint `c13928e58c433e62`; stale at report time: release, feedback, poison."
+   }
+  },
+  {
+   "bullet": "Safety mechanisms",
+   "present": {
+    "committed": true,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [
+     "100%",
+     "0%",
+     "5",
+     "2.1",
+     "0",
+     "6"
+    ],
+    "tuned_first": [
+     "100%",
+     "0%",
+     "5",
+     "2.1",
+     "0",
+     "6"
+    ],
+    "literal": [
+     "100%",
+     "0%",
+     "5",
+     "1.9",
+     "0",
+     "6"
+    ]
+   },
+   "all_versions_print_the_same_numbers": false,
+   "text": {
+    "committed": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.",
+    "tuned_first": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.",
+    "literal": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 1.9; 0 of 6 injection payloads reach the LLM."
+   }
+  },
+  {
+   "bullet": "(not run)",
+   "present": {
+    "committed": false,
+    "tuned_first": true,
+    "literal": true
+   },
+   "numbers": {
+    "committed": [],
+    "tuned_first": [],
+    "literal": []
+   },
+   "all_versions_print_the_same_numbers": true,
+   "text": {
+    "committed": null,
+    "tuned_first": "_Not run: `make poison`, `make feedback`, `make release`._",
+    "literal": "_Not run: `make poison`, `make feedback`, `make release`._"
+   }
+  }
+ ],
+ "bullets_with_different_numbers_vs_first": {
+  "tuned_first": [
+   "Fragility",
+   "Novelty",
+   "Poisoning",
+   "Feedback loop",
+   "Time",
+   "Release gate",
+   "Explanations"
+  ],
+  "literal": [
+   "Model",
+   "Confidence",
+   "Scorecard",
+   "Features",
+   "Training",
+   "Evasion",
+   "Fragility",
+   "Uncertainty",
+   "Novelty",
+   "Calibration",
+   "Policy",
+   "Conformal",
+   "Poisoning",
+   "Feedback loop",
+   "Time",
+   "Thresholds",
+   "Privacy",
+   "Release gate",
+   "Explanations",
+   "Safety mechanisms"
+  ]
+ }
+}

@@ -96,20 +96,20 @@ def main():
                   "distinguishable; the point is that the deterministic selection, and so every downstream report, "
                   "changes with a system library. Tested on macOS arm64 only.")
     for name, a, b, note in (
-            ("readme_literal_order_vs_committed", "literal", "git:4e2fb2f",
+            ("readme_literal_order_vs_committed", "literal", "ref:4e2fb2f",
              "README quick start in printed order (train and evaluate before tune) against the committed reports."),
-            ("tuned_first_vs_committed", "tuned_first", "git:4e2fb2f",
+            ("tuned_first_vs_committed", "tuned_first", "ref:4e2fb2f",
              "Tune before train at the sprint branch head against the reports committed before the sprint."),
-            ("reproduce_recipe_vs_committed", "reproduce_xgb_present", "git:4e2fb2f",
+            ("reproduce_recipe_vs_committed", "reproduce_xgb_present", "ref:4e2fb2f",
              "The `make reproduce` order with xgboost loadable against the committed reports.")):
-        c = load(f"compare_{a}_vs_{b.replace('git:', 'committed_')}.json")
+        c = load(f"compare_{a}_vs_{b.replace('ref:', 'committed_')}.json")
         if c:
             snap = load(f"runs/{a}/snapshot.json") or {}
             rec(name, {**c["summary"], "substantive_files": sorted(c["substantive"]),
                        "headline": headline(a),
                        "failed_steps": [s["step"] for s in snap.get("steps", []) if s["rc"]]},
                 config={"rows": 300_000, "run": a, "against": b, "commit_run": snap.get("git_commit")},
-                artifacts=[f"compare_{a}_vs_{b.replace('git:', 'committed_')}.json", f"runs/{a}/snapshot.json"],
+                artifacts=[f"compare_{a}_vs_{b.replace('ref:', 'committed_')}.json", f"runs/{a}/snapshot.json"],
                 notes=note + " Timing-only differences are counted separately from substantive ones.")
     d = load("data_determinism.json")
     if d:
