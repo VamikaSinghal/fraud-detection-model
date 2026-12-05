@@ -195,7 +195,25 @@ def main():
                 "10% early-stopping hold-out); out-of-bag training frauds are non-members from the same split",
         "members": members,
         "pooled_in_vs_oob": L.cluster_bootstrap(sc, mem, cl, n_boot=1000, seed=9)}
+    # /predict returns `ensemble_std`, the spread of the five members' probabilities. A training fraud the single
+    # model would miss is scored high by the members that drew it and low by the others, so the spread itself may
+    # tell members of the TRAINING SPLIT from unseen frauds without any label or loss.
+    def spread(X):
+        P = np.column_stack([m.predict_proba(X.reindex(columns=ens["columns"], fill_value=0))[:, 1]
+                             for m in ens["members"]])
+        return P.std(1)
+
+    s_tr, s_va, s_te = (spread(X)[y == 1] for X, y in ((X_tr, y_tr), (X_va, y_va), (X_te, y_te)))
+    art["ensemble_std_as_membership_signal"] = {
+        "note": "score = ensemble_std as the API returns it; members = training-split frauds",
+        "train_vs_val_and_test": L.row_bootstrap(s_tr, np.r_[s_va, s_te], seed=13),
+        "train_vs_test": L.row_bootstrap(s_tr, s_te, seed=14),
+        "mean_std": {"train": float(s_tr.mean()), "val": float(s_va.mean()), "test": float(s_te.mean())},
+        "share_elevated_or_high_0.05": {"train": float((s_tr >= 0.05).mean()),
+                                        "val_and_test": float((np.r_[s_va, s_te] >= 0.05).mean())}}
     out["artifacts"] = art
+    print("ensemble_std MI", art["ensemble_std_as_membership_signal"]["train_vs_val_and_test"]["point"]["auc"],
+          art["ensemble_std_as_membership_signal"]["train_vs_val_and_test"]["ci95"]["auc"], flush=True)
     print("ensemble in-vs-oob", art["ensemble_members"]["pooled_in_vs_oob"]["point"],
           art["ensemble_members"]["pooled_in_vs_oob"]["ci95"]["auc"], flush=True)
 
