@@ -1,0 +1,91 @@
+variant,policy,cost_operating,cost_fraud,cost_friction,cost_total,pareto,dominated_by
+baseline,abstention,52.45,762.0,127.96300000000001,942.4129999999999,False,hybrid
+baseline,conformal,150.4,432.0,6961.531,7543.931,True,
+baseline,cost_threshold,0.0,750.0,360.2,1110.2,True,
+baseline,ensemble_disagreement,164.15,604.0,417.668,1185.818,True,
+baseline,hybrid,51.65,742.0,117.38699999999999,911.0369999999999,True,
+baseline,ood_review,185.9,742.0,1582.688,2510.5879999999997,False,"ensemble_disagreement, hybrid, random_audit, review_band, static_threshold, targeted_audit"
+baseline,random_audit,164.0,616.0,1212.038,1992.0379999999998,False,targeted_audit
+baseline,review_band,123.1,724.0,132.923,980.0229999999999,True,
+baseline,static_threshold,0.0,636.0,831.4,1467.4,True,
+baseline,targeted_audit,159.7,542.0,958.508,1660.2079999999999,True,
+calm,abstention,54.8,440.0,125.624,620.424,True,
+calm,conformal,156.6,258.0,7276.276000000001,7690.876000000001,True,
+calm,cost_threshold,0.0,442.0,384.8,826.8,True,
+calm,ensemble_disagreement,164.1,358.0,387.11,909.21,True,
+calm,hybrid,51.8,448.0,134.523,634.323,True,
+calm,ood_review,185.9,512.0,1508.194,2206.094,False,"abstention, cost_threshold, ensemble_disagreement, hybrid, random_audit, review_band, static_threshold, targeted_audit"
+calm,random_audit,164.0,326.0,1212.283,1702.2830000000001,False,targeted_audit
+calm,review_band,118.65,458.0,119.251,695.9010000000001,True,
+calm,static_threshold,0.0,354.0,820.2,1174.2,True,
+calm,targeted_audit,160.35,296.0,1002.175,1458.525,True,
+fast_adaptation,abstention,51.95,874.0,112.96799999999999,1038.9180000000001,False,hybrid
+fast_adaptation,conformal,161.8,458.0,6800.067999999999,7419.8679999999995,True,
+fast_adaptation,cost_threshold,0.0,832.0,368.4,1200.4,True,
+fast_adaptation,ensemble_disagreement,164.1,680.0,387.036,1231.136,True,
+fast_adaptation,hybrid,47.65,868.0,105.14000000000001,1020.7900000000002,True,
+fast_adaptation,ood_review,185.9,778.0,1610.386,2574.286,False,"ensemble_disagreement, random_audit, static_threshold, targeted_audit"
+fast_adaptation,random_audit,164.05,698.0,1166.317,2028.3669999999997,False,targeted_audit
+fast_adaptation,review_band,122.15,832.0,176.993,1131.143,True,
+fast_adaptation,static_threshold,0.0,732.0,776.6,1508.6,True,
+fast_adaptation,targeted_audit,161.2,594.0,992.106,1747.306,True,
+gradual_drift,abstention,72.0,938.0,188.733,1198.733,True,
+gradual_drift,conformal,178.25,508.0,9608.645,10294.895,True,
+gradual_drift,cost_threshold,0.0,926.0,487.4,1413.4,True,
+gradual_drift,ensemble_disagreement,173.35,698.0,577.17,1448.52,True,
+gradual_drift,hybrid,64.5,916.0,189.55,1170.05,True,
+gradual_drift,ood_review,185.9,878.0,1951.1439999999998,3015.044,False,"ensemble_disagreement, random_audit, static_threshold, targeted_audit"
+gradual_drift,random_audit,164.0,756.0,1384.665,2304.665,True,
+gradual_drift,review_band,136.15,924.0,162.39600000000002,1222.5459999999998,True,
+gradual_drift,static_threshold,0.0,762.0,1051.0,1813.0,True,
+gradual_drift,targeted_audit,164.6,656.0,1257.123,2077.723,True,
+high_prevalence,abstention,77.35,2408.0,108.8,2594.15,True,
+high_prevalence,conformal,176.0,1174.0,6102.298,7452.298,True,
+high_prevalence,cost_threshold,0.0,2410.0,383.2,2793.2,True,
+high_prevalence,ensemble_disagreement,172.85,1872.0,463.812,2508.662,True,
+high_prevalence,hybrid,83.1,2372.0,164.6,2619.7,True,
+high_prevalence,ood_review,185.95,2300.0,1806.232,4292.182,False,"ensemble_disagreement, random_audit, review_band, static_threshold, targeted_audit"
+high_prevalence,random_audit,163.65,1952.0,1412.3310000000001,3527.9809999999998,False,static_threshold
+high_prevalence,review_band,152.65,2226.0,200.136,2578.786,True,
+high_prevalence,static_threshold,0.0,1898.0,1258.0,3156.0,True,
+high_prevalence,targeted_audit,164.0,1492.0,1229.4389999999999,2885.439,True,
+noisy_reviewers,abstention,44.9,790.0,197.31199999999998,1032.212,True,
+noisy_reviewers,conformal,177.4,426.0,5770.469,6373.869000000001,True,
+noisy_reviewers,cost_threshold,0.0,750.0,360.2,1110.2,True,
+noisy_reviewers,ensemble_disagreement,161.25,654.0,464.867,1280.117,True,
+noisy_reviewers,hybrid,33.9,824.0,141.88,999.78,True,
+noisy_reviewers,ood_review,185.9,794.0,1739.1919999999998,2719.092,False,"abstention, cost_threshold, ensemble_disagreement, random_audit, static_threshold, targeted_audit"
+noisy_reviewers,random_audit,164.05,606.0,1364.15,2134.2,False,targeted_audit
+noisy_reviewers,review_band,123.25,850.0,184.53,1157.78,False,hybrid
+noisy_reviewers,static_threshold,0.0,636.0,831.4,1467.4,True,
+noisy_reviewers,targeted_audit,156.75,542.0,1308.329,2007.0790000000002,True,
+slow_labels,abstention,44.6,804.0,104.821,953.4209999999999,True,
+slow_labels,conformal,166.7,506.0,5796.368,6469.068,True,
+slow_labels,cost_threshold,0.0,844.0,302.4,1146.4,True,
+slow_labels,ensemble_disagreement,166.1,702.0,384.73400000000004,1252.834,True,
+slow_labels,hybrid,46.9,798.0,106.856,951.7560000000001,True,
+slow_labels,ood_review,185.9,806.0,1207.702,2199.602,False,"abstention, ensemble_disagreement, hybrid, random_audit, review_band, static_threshold, targeted_audit"
+slow_labels,random_audit,164.05,736.0,893.628,1793.6779999999999,False,targeted_audit
+slow_labels,review_band,106.7,794.0,92.81200000000001,993.512,True,
+slow_labels,static_threshold,0.0,746.0,564.0,1310.0,True,
+slow_labels,targeted_audit,160.75,644.0,799.54,1604.29,True,
+sudden_drift,abstention,69.0,974.0,166.355,1209.355,True,
+sudden_drift,conformal,183.55,548.0,9257.309,9988.859,True,
+sudden_drift,cost_threshold,0.0,960.0,563.8,1523.8,True,
+sudden_drift,ensemble_disagreement,174.6,706.0,608.21,1488.81,True,
+sudden_drift,hybrid,72.2,934.0,189.645,1195.845,True,
+sudden_drift,ood_review,185.9,908.0,1978.27,3072.17,False,"ensemble_disagreement, random_audit, review_band, static_threshold, targeted_audit"
+sudden_drift,random_audit,164.0,782.0,1510.2540000000001,2456.254,True,
+sudden_drift,review_band,140.6,896.0,236.27800000000002,1272.8780000000002,True,
+sudden_drift,static_threshold,0.0,836.0,1185.4,2021.4,True,
+sudden_drift,targeted_audit,167.1,630.0,1408.0520000000001,2205.152,True,
+understaffed,abstention,50.2,780.0,124.76199999999999,954.9619999999999,True,
+understaffed,conformal,77.2,406.0,6637.084,7120.284,True,
+understaffed,cost_threshold,0.0,750.0,360.2,1110.2,True,
+understaffed,ensemble_disagreement,62.2,660.0,316.63,1038.8300000000002,True,
+understaffed,hybrid,46.65,742.0,130.71800000000002,919.368,True,
+understaffed,ood_review,77.5,858.0,1573.884,2509.384,False,"abstention, cost_threshold, ensemble_disagreement, hybrid, random_audit, review_band, static_threshold, targeted_audit"
+understaffed,random_audit,64.15,614.0,1069.556,1747.7060000000001,False,targeted_audit
+understaffed,review_band,63.9,750.0,203.274,1017.1740000000002,False,hybrid
+understaffed,static_threshold,0.0,636.0,831.4,1467.4,True,
+understaffed,targeted_audit,59.95,574.0,821.662,1455.6119999999999,True,

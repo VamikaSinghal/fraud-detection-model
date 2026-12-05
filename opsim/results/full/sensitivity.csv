@@ -1,0 +1,35 @@
+factor,level,centre,cheapest,cost,recommended,tied (paired CI),within 5%,static / cheapest,cheapest (amount-weighted)
+review.capacity_share,0.002,False,hybrid,925.64,hybrid,"hybrid, cost-thr, ensemble",hybrid,1.577647177448396,hybrid
+review.capacity_share,0.005,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+review.capacity_share,0.0125,False,abstention,913.1261111111112,abstention,"abstain, hybrid, cost-thr, band","abstain, hybrid",1.5992679604314115,abstention
+fraud.prevalence,0.5,False,abstention,541.82,abstention,"abstain, hybrid, band","abstain, hybrid",1.9256087507536326,hybrid
+fraud.prevalence,1.0,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+fraud.prevalence,3.0,False,ensemble_disagreement,2496.6733333333336,abstention,"ensemble, abstain, band, hybrid, cost-thr, static, tgt-audit","ensemble, abstain",1.1513987946627644,abstention
+fraud.adaptation,0.0,False,hybrid,708.9733333333334,hybrid,"hybrid, abstain, band, cost-thr",hybrid,1.8228236134880482,hybrid
+fraud.adaptation,1.0,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+fraud.adaptation,4.0,False,hybrid,1003.4016666666666,review_band,"hybrid, band, abstain, cost-thr","hybrid, band",1.4862775126610979,hybrid
+review.tpr,0.75,False,hybrid,960.235,cost_threshold,"hybrid, abstain, cost-thr","hybrid, abstain, cost-thr",1.5208082743633935,hybrid
+review.tpr,0.9,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+review.fpr,0.03,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+review.fpr,0.1,False,abstention,917.9949999999999,abstention,"abstain, hybrid, cost-thr, band",abstain,1.590785715971583,abstention
+review.label_delay_hours,24.0,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+review.label_delay_hours,96.0,False,hybrid,891.4266666666666,abstention,"hybrid, abstain, band, cost-thr, ensemble","hybrid, abstain",1.6381979448674036,hybrid
+labels.chargeback_median_days,14.0 (preset),True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+labels.chargeback_median_days,45.0,False,hybrid,956.4483333333334,abstention,"hybrid, abstain, band, cost-thr, static","hybrid, abstain",1.2152599286596766,hybrid
+labels.regime,oracle,False,abstention,823.785,abstention,"abstain, hybrid, band, cost-thr, ensemble, static","abstain, hybrid",1.3348952295400702,abstention
+labels.regime,production,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+labels.regime,reviewed_only,False,hybrid,973.535,abstention,"hybrid, abstain, ensemble","hybrid, abstain",1.2627520667806842,hybrid
+costs.c_fn,3.0,False,hybrid,341.99,abstention,"hybrid, abstain, band","hybrid, abstain",3.103404582980009,hybrid
+costs.c_fn,10.0,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+costs.c_fn,30.0,False,ensemble_disagreement,2251.99,cost_threshold,"ensemble, band, cost-thr, hybrid, static, tgt-audit","ensemble, band, cost-thr",1.1546824512246208,ensemble_disagreement
+drift.novel_ramp_days,1,False,abstention,879.5,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6642031457267388,hybrid
+drift.novel_ramp_days,3,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+drift.novel_ramp_days,14,False,abstention,869.5316666666668,abstention,"abstain, hybrid, cost-thr, conformal","abstain, hybrid",1.6886484870207907,hybrid
+retrain.mode,none,False,hybrid,897.1349999999999,abstention,"hybrid, abstain","hybrid, abstain",1.1399250577300704,hybrid
+retrain.mode,on_alarm,False,abstention,937.5866666666667,abstention,"abstain, hybrid, cost-thr, band, static, tgt-audit","abstain, hybrid",1.225842233251326,abstention
+retrain.mode,periodic,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+retrain.every_days,7,False,hybrid,895.4766666666666,abstention,"hybrid, abstain, band, conformal","hybrid, abstain",1.5835141805295505,abstention
+retrain.every_days,21,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+review.overflow,approve,True,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, ensemble","abstain, hybrid",1.6667300741867985,hybrid
+review.overflow,carry,False,abstention,876.1666666666666,abstention,"abstain, hybrid, cost-thr, band, conformal","abstain, hybrid",1.6667300741867985,hybrid
+review.overflow,decline,False,abstention,876.1666666666666,abstention,"abstain, hybrid, band, cost-thr, conformal","abstain, hybrid",1.6667300741867985,hybrid

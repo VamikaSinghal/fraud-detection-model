@@ -54,3 +54,6 @@ redteam/results/smoke/
 defenses/logs/
 defenses/results/defense-smoke/
 defenses/frozen/defense-smoke/
+
+# operations simulator smoke runs (the full run is committed)
+opsim/results/smoke/

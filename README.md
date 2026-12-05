@@ -207,6 +207,48 @@ uv run fraud-defense run defenses/configs/defense.toml
 uv run fraud-defense report defense-v1
 ```
 
+## Operations simulation
+
+`fraud-opsim` asks under what operating conditions each decision policy is the better choice. It simulates a fraud
+operation day by day: customers who may leave after a decline or a hold, five fraudster archetypes that learn from
+what gets through, a new fraud pattern switched on at a known day, a review team with a fixed capacity, a shift,
+fatigue, errors and an explicit overflow rule, labels from reviews, chargebacks, complaints and audits that arrive
+late and are sometimes wrong, label-free monitoring, and retraining only from labels that have arrived. Ten policies
+(static threshold, cost threshold, review band, abstention, conformal sets, OOD review, ensemble disagreement,
+random and targeted audits, and a cost-aware hybrid) share one review team and face the same customers and the same
+fraud draws. Everything about people and time is assumed rather than measured and is swept in a sensitivity
+analysis; a replica run checks that, on traffic built like the training data, the simulator reproduces the
+repository's own test-split recall and precision. Method, assumptions, results and limitations:
+`docs/operations_simulation.md`; every number is in `opsim/results/full/`.
+
+```bash
+uv run fraud-opsim run --config opsim/configs/smoke.toml      # a couple of minutes; needs the saved bundles
+uv run fraud-opsim report --config opsim/configs/smoke.toml
+```
+
+Findings of the `full` run (nine scenarios x five seeds, a one-at-a-time sensitivity analysis and a 54-cell
+factorial; all simulated, under assumptions the doc lists one by one):
+
+- Deciding on the calibrated probability and reviewing only the cases where a review is worth its cost
+  (abstention, or the hybrid that adds a budget) is within 5% of the cheapest policy in all nine scenarios. The
+  two cannot be told apart; the simpler abstention is the recommended choice. They use about a third of the review
+  team and win on customer friction, not on fraud caught.
+- The static threshold costs 1.3-1.9 times as much, mostly because it is not refitted when the model is: after a
+  retrain it declines about four times as many legitimate payments as before.
+- Policies that fill the review team (random and targeted audits, OOD review) pay for every hold; OOD review flags
+  twice the team's capacity and ends up approving, through the overflow rule, frauds its threshold would have
+  declined. The saved conformal bundle declines everything above a score of 0.01 and is last everywhere.
+- The cheapest policies are the slowest to notice a new fraud pattern (about four weeks, after a retrain), and with
+  slow chargebacks they catch only 2-5% of it within two months; OOD review and ensemble disagreement find a
+  large new wave within a week.
+- Across a 54-cell factorial (team size, fraud rate, cost of a missed fraud, adaptation), abstention or the hybrid
+  is within 5% of the cheapest in 45 cells, and no single assumption in the sensitivity analysis puts abstention more
+  than 8% above it. Three conditions change the choice: a small team (about five reviews a day), where the hybrid's
+  automatic fallback for cases nobody can reach beats abstention by 8%; common fraud that is cheap to miss, where a
+  cost threshold with no reviews does as well; and common, expensive, fast-adapting fraud, where a targeted audit of
+  the model's near misses wins because the calibrated policies leave reviewers idle while the calibrator lags (but
+  not once each missed fraud is priced by its amount).
+
 ## Layout
 
 ```

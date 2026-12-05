@@ -1,4 +1,4 @@
-.PHONY: setup real benchmark benchmark-smoke defense defense-smoke benchmark-data data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds tune validate runs ood counterfactual privacy release replay feedback poison datasheet policy stability lineage scorecard threat-model bench confidence site narrate model-card report trust serve demo docker test lint all
+.PHONY: setup real benchmark benchmark-smoke defense defense-smoke opsim opsim-smoke benchmark-data data synth splits train evaluate attack calibrate drift explain fairness conformal monitor safety-evals ablation uncertainty experiments thresholds tune validate runs ood counterfactual privacy release replay feedback poison datasheet policy stability lineage scorecard threat-model bench confidence site narrate model-card report trust serve demo docker test lint all
 
 setup:
 	uv venv --python 3.11
@@ -161,6 +161,15 @@ defense: benchmark-data
 defense-smoke:
 	uv run fraud-defense run defenses/configs/smoke.toml
 	uv run fraud-defense report defense-smoke --docs defenses/results/defense-smoke
+
+# ---- operations simulator (docs/operations_simulation.md); needs the saved bundles (train calibrate conformal ood uncertainty)
+opsim:
+	uv run fraud-opsim run --config opsim/configs/full.toml --workers 3
+	uv run fraud-opsim report --config opsim/configs/full.toml
+
+opsim-smoke:
+	uv run fraud-opsim run --config opsim/configs/smoke.toml
+	uv run fraud-opsim report --config opsim/configs/smoke.toml
 
 # the whole pipeline on the real PaySim file (needs ~/.kaggle/kaggle.json); hours, not minutes, on 6M rows
 real: data splits train tune evaluate trust replay feedback poison

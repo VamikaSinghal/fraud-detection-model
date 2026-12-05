@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection.opsim import analysis
+from fraud_detection.opsim import labels as labels_mod
 from fraud_detection.opsim.config import get_dotted, make_config, to_dict
 from fraud_detection.opsim.experiments import load_daily, load_runs
 from fraud_detection.opsim.policies import POLICIES
@@ -38,6 +39,18 @@ BLUES = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3
 TABLE_METRICS = ["cost_total", "cost_fraud", "cost_friction", "cost_operating", "recall", "declines_per_1k_legit",
                  "reviews", "utilisation", "overflow_approved", "churned_customers", "labels_total"]
 TIE_PRACTICAL = 0.05  # "within 5% of the cheapest": the practical tie used where seeds are too few for a paired CI
+# The recommended policy of a scenario or cell is the simplest one within 5% of the cheapest: when policies cost the
+# same within the precision of these runs, take the one with fewer moving parts. The order, simplest first, is a
+# judgement (stated in docs/operations_simulation.md): no review, then review rules of growing machinery.
+SIMPLICITY = ["static_threshold", "cost_threshold", "review_band", "abstention", "random_audit", "targeted_audit",
+              "conformal", "ensemble_disagreement", "ood_review", "hybrid"]
+
+
+def recommended(means: pd.Series) -> str:
+    """The simplest policy whose mean cost is within TIE_PRACTICAL of the cheapest (`means`: mean cost by policy)."""
+    best = means.min()
+    near = [p for p in means.index if means[p] <= best * (1 + TIE_PRACTICAL)]
+    return min(near, key=lambda q: SIMPLICITY.index(q) if q in SIMPLICITY else len(SIMPLICITY))
 
 
 # --------------------------------------------------------------------------- helpers
@@ -60,6 +73,19 @@ def _color(p: str) -> str:
 
 def _style(p: str) -> str:
     return "-" if p in POLICY_COLOR else "--"
+
+
+def _hatch(p: str) -> str | None:
+    """Fills of the two grey policies differ by texture: cost threshold solid, random audit hatched."""
+    return "////" if p == "random_audit" else None
+
+
+def _ink(hex_color: str) -> str:
+    """Dark or white text, whichever contrasts more with the fill (WCAG relative luminance)."""
+    rgb = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lum = sum(w * (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+              for w, c in zip((0.2126, 0.7152, 0.0722), rgb, strict=True))
+    return TEXT if lum > 0.2 else "white"
 
 
 def _fmt(v, digits: int = 1) -> str:
@@ -164,8 +190,10 @@ def validation_section(runs: pd.DataFrame, exp: dict) -> tuple[str, dict]:
         tol = 0.05 if m != "fpr" else 0.001
         ok = bool(abs(d) <= tol or abs(d) <= hw)
         out["checks"][m] = {"diff": d, "ci_halfwidth": hw, "tolerance": tol, "pass": ok}
-        rows.append({"metric": m, "test split": test[m], "simulated": sim[m], "difference": d,
-                     "95% CI of difference": f"± {hw:.3f}", "tolerance": tol, "consistent": ok})
+        f = "{:.5f}" if m == "fpr" else "{:.3f}"  # the false-positive rate lives in the fourth decimal
+        rows.append({"metric": m, "test split": f.format(test[m]), "simulated": f.format(sim[m]),
+                     "difference": ("{:+.5f}" if m == "fpr" else "{:+.3f}").format(d),
+                     "95% CI of difference": "± " + f.format(hw), "tolerance": tol, "consistent": ok})
     md = ["## Validation: the simulator against the model's own test split", "",
           "The replica scenario (`[validation]` in the config) runs the static threshold on traffic built the way the "
           "training data was built: the `classic` fraud recipe only, no adaptation, no drift, no retraining. If the "
@@ -173,7 +201,7 @@ def validation_section(runs: pd.DataFrame, exp: dict) -> tuple[str, dict]:
           "decline precision and false-positive rate should match the test split. 'Consistent' means the gap is inside "
           "the 95% interval of two independent proportions or inside the tolerance (0.05; 0.001 for the "
           "false-positive rate).", "",
-          f"Test split: {n_fraud} frauds, {n_legit:,} legitimate rows. Simulated: {frauds} frauds, {legit:,} "
+          f"Test split: {n_fraud} frauds, {n_legit:,} legitimate rows. Simulated: {frauds:,} frauds, {legit:,} "
           f"legitimate transactions over {sim['seeds']} seeds.", "", md_table(pd.DataFrame(rows), 3), ""]
     return "\n".join(md), out
 
@@ -219,6 +247,7 @@ def comparison_section(runs: pd.DataFrame, run_dir: Path, figdir: Path, scen_ord
         second = pv.iloc[1] if len(pv) > 1 else None
         static = pv[pv["policy"] == "static_threshold"]
         head.append({"scenario": var, "cheapest": best["policy"], "cost": best["mean"],
+                     "recommended": recommended(pv.set_index("policy")["mean"]),
                      "runner-up": second["policy"] if second is not None else "-",
                      "runner-up Δ": _pm(second["diff"], second["diff_ci"]) if second is not None else "-",
                      "tied with cheapest": ", ".join(SHORT[p] for p in pv.loc[pv["tied"], "policy"]),
@@ -509,11 +538,16 @@ def sensitivity_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Pa
     centre_cfg = to_dict(make_config(exp["base"], exp["scenarios"][sens["center"]]))
     centre = runs[runs["variant"] == "center"]
     order = _policy_order(runs)
-    rows, curves = [], []
+    rows, curves, wide = [], [], []
+    centre_regime = labels_mod.resolve(make_config(exp["base"], exp["scenarios"][sens["center"]]).labels)
     for factor, levels in sens["factors"].items():
         c_val = get_dotted(centre_cfg, factor)
+        c_show, c_sort = _level_str(c_val), c_val
+        if c_val is None and factor.startswith("labels."):  # a field the regime preset fills
+            c_sort = getattr(centre_regime, factor.split(".", 1)[1])
+            c_show = f"{_level_str(c_sort)} (preset)"
         lv = [c_val] + [x for x in levels if x != c_val]
-        lv = sorted(lv, key=_sort_key)
+        lv = sorted(lv, key=lambda x: _sort_key(c_sort if x == c_val else x))
         for level in lv:
             if level == c_val:
                 g = centre
@@ -528,15 +562,23 @@ def sensitivity_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Pa
             static = pv[pv["policy"] == "static_threshold"]["mean"]
             amt = (analysis.paired_vs_best(g.assign(variant="x"), "cost_total_amt").sort_values("mean")
                    if "cost_total_amt" in g else pd.DataFrame())
-            rows.append({"factor": factor, "level": _level_str(level), "centre": level == c_val,
-                         "cheapest": best["policy"], "cost": best["mean"],
+            rows.append({"factor": factor, "level": c_show if level == c_val else _level_str(level),
+                         "centre": level == c_val, "cheapest": best["policy"], "cost": best["mean"],
+                         "recommended": recommended(pv.set_index("policy")["mean"]),
                          "tied (paired CI)": ", ".join(SHORT[p] for p in pv.loc[pv["tied"], "policy"]),
                          "within 5%": ", ".join(SHORT[p] for p in near),
                          "static / cheapest": float(static.iloc[0] / best["mean"]) if len(static) else None,
                          "cheapest (amount-weighted)": amt.iloc[0]["policy"] if len(amt) else None})
+            # a policy "tied" by the t interval although it costs at least twice the cheapest: too few seeds for
+            # a policy whose cost swings that much from seed to seed
+            per_seed = g.pivot_table(index="seed", columns="policy", values="cost_total")
+            for q in pv.loc[pv["tied"] & (pv["mean"] >= 2 * best["mean"]), "policy"]:
+                wide.append({"level": f"{factor}={c_show if level == c_val else _level_str(level)}", "policy": q,
+                             "lo": per_seed[q].min(), "hi": per_seed[q].max(),
+                             "every_seed": bool((per_seed[q] > per_seed[best["policy"]]).all())})
             for _, r in pv.iterrows():
-                curves.append({"factor": factor, "level": _level_str(level), "policy": r["policy"], "cost": r["mean"],
-                               "rel": r["mean"] / best["mean"]})
+                curves.append({"factor": factor, "level": c_show if level == c_val else _level_str(level),
+                               "policy": r["policy"], "cost": r["mean"], "rel": r["mean"] / best["mean"]})
     tab = pd.DataFrame(rows)
     cur = pd.DataFrame(curves)
     tab.to_csv(run_dir / "sensitivity.csv", index=False)
@@ -545,18 +587,35 @@ def sensitivity_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Pa
     md = ["## Sensitivity: one factor at a time", "",
           f"Each factor moves alone around the `{sens['center']}` scenario ({n_seeds} seeds per level; the centre "
           "level is the same run for every factor). 'Tied' uses the paired 95% interval over seeds; 'within 5%' is "
-          "the practical tie. A factor matters for the decision when the cheapest policy changes along it.", ""]
+          "the practical tie. A factor matters for the decision when the recommended policy changes along it.", ""]
     changes = []
     for factor, g in tab.groupby("factor", sort=False):
-        winners = g["cheapest"].tolist()
+        winners = g["recommended"].tolist()
         if len(set(winners)) > 1:
             changes.append(f"- `{factor}`: " + " → ".join(f"{lv}: {SHORT[w]}" for lv, w in
                                                          zip(g["level"], winners, strict=True)))
-    md += (["Factors along which the cheapest policy changes:", ""] + changes + [""] if changes else
-           ["The cheapest policy is the same at every level of every factor.", ""])
+    md += ["'Recommended' is the simplest policy within 5% of the cheapest (simplest first: "
+           + ", ".join(SHORT[q] for q in SIMPLICITY) + "); the cheapest alone flips between policies that cost the "
+           "same.", ""]
+    md += (["Factors along which the recommended policy changes:", ""] + changes + [""] if changes else
+           ["The recommended policy is the same at every level of every factor.", ""])
     md += [md_table(tab, 2), ""]
-    md += [f"![sensitivity]({sensitivity_figure(cur, order, figdir / 'sensitivity.png')})", ""]
-    return "\n".join(md), {"table": rows, "curves": curves, "changes": changes}
+    if wide:
+        W = pd.DataFrame(wide)
+        md += ["At some levels the paired interval also reaches zero for a policy that costs at least twice the "
+               "cheapest: " + "; ".join(f"{SHORT[q]} at {', '.join(f'`{lv}`' for lv in w['level'])} (cost "
+                                         f"{w['lo'].min():,.0f} to {w['hi'].max():,.0f} across seeds)"
+                                         for q, w in W.groupby("policy")) + ". "
+               + ("It costs more than the cheapest policy in every seed at each of these levels; "
+                  if W["every_seed"].all() else "")
+               + f"with {n_seeds} seeds a t interval cannot separate a policy whose cost swings that much. "
+               "The 'within 5%' column does not have this problem.", ""]
+    centres = dict(zip(tab.loc[tab["centre"], "factor"], tab.loc[tab["centre"], "level"], strict=True))
+    md += ["The figure shows the four policies that are cheapest on average plus the static threshold, as cost "
+           "relative to the cheapest policy at each level; the shaded column is the centre level, and a value above "
+           "the top of the scale is drawn at the top with its number.", ""]
+    md += [f"![sensitivity]({sensitivity_figure(cur, order, figdir / 'sensitivity.png', centres)})", ""]
+    return "\n".join(md), {"table": rows, "curves": curves, "changes": changes, "wide_ties": wide}
 
 
 def _level_str(v) -> str:
@@ -567,7 +626,7 @@ def _sort_key(v):
     return (0, float(v), "") if isinstance(v, int | float) and not isinstance(v, bool) else (1, 0.0, _level_str(v))
 
 
-def sensitivity_figure(cur: pd.DataFrame, order, path: Path) -> str:
+def sensitivity_figure(cur: pd.DataFrame, order, path: Path, centres: dict | None = None) -> str:
     plt = _plt()
     factors = list(dict.fromkeys(cur["factor"]))
     rank = cur.groupby("policy")["rel"].mean().sort_values()
@@ -575,20 +634,28 @@ def sensitivity_figure(cur: pd.DataFrame, order, path: Path) -> str:
     shown = [p for p in order if p in shown]
     cols = 3
     nr = int(np.ceil(len(factors) / cols))
+    top = float(min(2.0, cur[cur["policy"].isin(shown)]["rel"].max()) * 1.05)  # one scale for every panel
     fig, axes = plt.subplots(nr, cols, figsize=(3.6 * cols, 2.6 * nr), squeeze=False)
     for k, f in enumerate(factors):
         ax = axes[k // cols][k % cols]
         g = cur[cur["factor"] == f]
         levels = list(dict.fromkeys(g["level"]))
+        if centres and centres.get(f) in levels:
+            c = levels.index(centres[f])
+            ax.axvspan(c - 0.12, c + 0.12, color="#e8e8e8", zorder=0, lw=0)
         for p in shown:
             gp = g[g["policy"] == p].set_index("level").reindex(levels)
-            ax.plot(range(len(levels)), gp["rel"].clip(upper=3), _style(p), color=_color(p), lw=1.5, marker="o",
+            ax.plot(range(len(levels)), gp["rel"].clip(upper=top), _style(p), color=_color(p), lw=1.5, marker="o",
                     ms=3.5, label=SHORT[p])
+            for i, v in enumerate(gp["rel"]):
+                if v > top:  # clipped: say how far off the scale it is
+                    ax.annotate(f"{v:.2f}", (i, top), xytext=(4, -9), textcoords="offset points", fontsize=7,
+                                color=TEXT)
         ax.set_xticks(range(len(levels)), [lv if len(lv) < 12 else lv[:11] + "…" for lv in levels], fontsize=7)
-        ax.set_title(f.split(".")[-1] if "." in f else f, fontsize=9, color=TEXT, loc="left")
-        ax.set_ylim(0.95, 3.05)
+        ax.set_title(f, fontsize=8.5, color=TEXT, loc="left")
+        ax.set_ylim(0.97, top)
         if k % cols == 0:
-            ax.set_ylabel("cost / cheapest (capped at 3)", fontsize=8)
+            ax.set_ylabel("cost / cheapest", fontsize=8)
     for k in range(len(factors), nr * cols):
         axes[k // cols][k % cols].set_visible(False)
     h, lab = axes[0][0].get_legend_handles_labels()
@@ -614,6 +681,7 @@ def factorial_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Path
         frontier = analysis.pareto_table(_seed_means(g, ["variant", "policy"], list(analysis.OBJECTIVES)))
         factors = g["factors"].iloc[0]
         cells.append({**{n: factors[n] for n in names}, "cheapest": best, "cost": float(means.iloc[0]),
+                      "recommended": recommended(means),
                       "runner_up": means.index[1] if len(means) > 1 else None,
                       "margin": float(means.iloc[1] / means.iloc[0] - 1) if len(means) > 1 else None,
                       "within_5pct": [p for p in means.index if means[p] <= means.iloc[0] * (1 + TIE_PRACTICAL)],
@@ -622,48 +690,57 @@ def factorial_section(runs: pd.DataFrame, exp: dict, run_dir: Path, figdir: Path
                       "static_ratio": float(means.get("static_threshold", np.nan) / means.iloc[0])})
     C = pd.DataFrame(cells)
     numeric = [n for n in names if pd.api.types.is_numeric_dtype(C[n])]
-    rules = analysis.decision_rules(C.rename(columns={"cheapest": "best"}), numeric, max_depth=3) if numeric else ""
+    rules = analysis.decision_rules(C.rename(columns={"recommended": "best"}), numeric, max_depth=3) if numeric else ""
     C.assign(within_5pct=C["within_5pct"].map(", ".join), tied=C["tied"].map(", ".join),
              frontier=C["frontier"].map(", ".join)).to_csv(run_dir / f"decision_map{suffix}.csv", index=False)
-    win_share = C["cheapest"].value_counts(normalize=True)
+    win_share = C["recommended"].value_counts(normalize=True)
+    cheapest_share = C["cheapest"].value_counts(normalize=True)
     n_seeds = int(runs["seed"].nunique())
     md = (["## Decision map", "",
            f"A full factorial over {', '.join(f'`{n}`' for n in names)} around the `{fac['center']}` scenario, "
-           f"{len(C)} cells × {n_seeds} seeds. Each cell names the cheapest policy by mean total cost; 'within 5%' "
-           "lists every policy whose mean cost is within 5% of it (with few seeds per cell the paired interval is "
-           "wide, so the practical tie is the honest reading).", ""] if not amount else
+           f"{len(C)} cells × {n_seeds} seeds. Each cell names the recommended policy: the simplest one whose mean "
+           "total cost is within 5% of the cheapest (simplest first: " + ", ".join(SHORT[q] for q in SIMPLICITY)
+           + "). With one seed per cell the paired interval is too wide to separate close policies, so the practical "
+           "tie is the honest reading, and the cheapest alone would flip between policies that cost the same.", ""]
+          if not amount else
           ["### Decision map with amount-weighted fraud cost", "",
            "The same cells, with each missed fraud priced by its size (see the comparison section). Where this map "
            "and the one above disagree, the choice depends on whether losses scale with the amount stolen.", ""])
-    md += ["Share of cells where each policy is cheapest: "
-           + ", ".join(f"{SHORT[p]} {s:.0%}" for p, s in win_share.items()) + ".", ""]
-    md += [f"![decision map]({decision_map_figure(C, names, figdir / f'decision_map{suffix}.png')})", ""]
+    md += ["Share of cells where each policy is recommended: "
+           + ", ".join(f"{SHORT[p]} {s:.0%}" for p, s in win_share.items()) + "; where it is the cheapest: "
+           + ", ".join(f"{SHORT[p]} {s:.0%}" for p, s in cheapest_share.items()) + ".", ""]
+    md += [f"![decision map]({decision_map_figure(C, names, figdir / f'decision_map{suffix}.png', amount)})", ""]
     if rules:
         md += ["A depth-3 decision tree fitted to the cells (a summary of the map, not a model of the world):", "",
                "```", rules.strip(), "```", ""]
     show = C.copy()
     show["within 5%"] = show["within_5pct"].map(lambda xs: ", ".join(SHORT[p] for p in xs))
     show["frontier"] = show["frontier"].map(lambda xs: ", ".join(SHORT[p] for p in xs))
-    show = show[names + ["cheapest", "cost", "margin", "within 5%", "static_ratio"]].rename(
+    show = show[names + ["recommended", "cheapest", "cost", "margin", "within 5%", "static_ratio"]].rename(
         columns={n: n.split(".")[-1] for n in names}
         | {"margin": "runner-up margin", "static_ratio": "static / cheapest"})
     md += ["<details><summary>Every cell</summary>", "", md_table(show, 2), "", "</details>", ""]
-    return "\n".join(md), {"cells": C.to_dict("records"), "rules": rules, "win_share": win_share.to_dict()}
+    return "\n".join(md), {"cells": C.to_dict("records"), "rules": rules, "win_share": win_share.to_dict(),
+                           "cheapest_share": cheapest_share.to_dict()}
 
 
-def decision_map_figure(C: pd.DataFrame, names: list[str], path: Path) -> str:
+def decision_map_figure(C: pd.DataFrame, names: list[str], path: Path, amount: bool = False) -> str:
     """Heatmap grid: the first two factors are the axes of each panel; the others index the panels."""
     plt = _plt()
     f1, f2 = names[0], names[1]
     rest = names[2:]
-    panel_keys = [()] if not rest else list(dict.fromkeys(tuple(r[n] for n in rest) for _, r in C.iterrows()))
+    panel_keys = [()] if not rest else sorted(dict.fromkeys(tuple(r[n] for n in rest) for _, r in C.iterrows()),
+                                                key=lambda k: tuple(_sort_key(v) for v in k))
     v1 = sorted(C[f1].unique(), key=_sort_key)
     v2 = sorted(C[f2].unique(), key=_sort_key)
-    cols = min(len(panel_keys), 3 if len(panel_keys) % 3 == 0 or len(panel_keys) > 4 else 2) if rest else 1
+    if len(rest) == 2:  # rows: levels of the third factor, columns: levels of the fourth
+        cols = C[rest[1]].nunique()
+    else:
+        cols = min(len(panel_keys), 3 if len(panel_keys) % 3 == 0 or len(panel_keys) > 4 else 2) if rest else 1
     nr = int(np.ceil(len(panel_keys) / cols))
     fig, axes = plt.subplots(nr, cols, figsize=(0.95 * len(v2) * cols + 1.2, 0.62 * len(v1) * nr + 1.0),
                              squeeze=False)
-    winners = [p for p in POLICIES if p in set(C["cheapest"])]
+    winners = [p for p in POLICIES if p in set(C["recommended"])]
     for k, key in enumerate(panel_keys):
         ax = axes[k // cols][k % cols]
         sub = C if not rest else C[np.all([C[n] == v for n, v in zip(rest, key, strict=True)], axis=0)]
@@ -672,11 +749,13 @@ def decision_map_figure(C: pd.DataFrame, names: list[str], path: Path) -> str:
         ax.grid(False)
         for _, r in sub.iterrows():
             i, j = v1.index(r[f1]), v2.index(r[f2])
-            col = _color(r["cheapest"])
-            ax.add_patch(plt.Rectangle((j - 0.48, i - 0.46), 0.96, 0.92, color=col, alpha=0.9, lw=0))
+            col = _color(r["recommended"])
+            ax.add_patch(plt.Rectangle((j - 0.48, i - 0.46), 0.96, 0.92, facecolor=col, lw=0,
+                                       hatch=_hatch(r["recommended"]), edgecolor="white"))
             extra = len(r["within_5pct"]) - 1
-            ax.text(j, i, SHORT[r["cheapest"]] + (f"\n+{extra}" if extra else ""), ha="center", va="center",
-                    fontsize=6.5, color="white")
+            ax.text(j, i, SHORT[r["recommended"]] + (f"\n+{extra}" if extra else ""), ha="center", va="center",
+                    fontsize=6.5, color=_ink(col),
+                    bbox={"facecolor": col, "edgecolor": "none", "pad": 0.5} if _hatch(r["recommended"]) else None)
         ax.set_xticks(range(len(v2)), [_level_str(v) for v in v2], fontsize=7)
         ax.set_yticks(range(len(v1)), [_level_str(v) for v in v1], fontsize=7)
         ax.set_xlabel(f2.split(".")[-1], fontsize=8)
@@ -688,10 +767,13 @@ def decision_map_figure(C: pd.DataFrame, names: list[str], path: Path) -> str:
             s.set_visible(False)
     for k in range(len(panel_keys), nr * cols):
         axes[k // cols][k % cols].set_visible(False)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=_color(p)) for p in winners]
+    handles = [plt.Rectangle((0, 0), 1, 1, facecolor=_color(p), hatch=_hatch(p), edgecolor="white", lw=0)
+               for p in winners]
     fig.legend(handles, [SHORT[p] for p in winners], loc="upper center", ncol=len(winners),
                bbox_to_anchor=(0.5, 1.04), fontsize=8)
-    fig.suptitle("Cheapest policy per cell ('+n' = n more policies within 5% of it)", fontsize=9, y=1.08, x=0.01,
+    fig.suptitle("Recommended policy per cell: the simplest within 5% of the cheapest ('+n' = n others within 5%)"
+                 + ("\nMissed fraud priced by its size (amount-weighted)" if amount else ""),
+                 fontsize=9, y=1.08, x=0.01,
                  ha="left", color=TEXT)
     fig.tight_layout()
     fig.savefig(path)

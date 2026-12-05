@@ -84,6 +84,19 @@ defenses with paired deterministic refits, `stats.py` the paired cluster bootstr
 `runner.py` the run (configuration schema, code-hash-stamped results), and `report.py` writes
 `docs/defense_comparison.md` and `docs/defense_ablation_report.md` from stored per-row outcomes.
 
+## The operations simulator
+
+`src/fraud_detection/opsim/` runs the saved bundles inside a simulated fraud operation, day by day, to compare
+decision policies under operating conditions rather than on a fixed test split. `config.py` holds every parameter
+with its source (measured, repository convention or assumed); `traffic.py` the legitimate stream (the legitimate
+half of `synth.generate`, with history features computed as the pipeline computes them, tested equal), customers and
+legitimate drift; `fraudsters.py` the archetypes, their adaptation and novel waves; `models.py` scoring and
+retraining from the labels that have arrived; `reviewers.py` the review team (capacity, shift, fatigue, errors,
+overflow); `labels.py` the label regimes; `monitoring.py` label-free drift checks; `policies.py` the ten policies;
+`engine.py` the day loop; `metrics.py` the cost model; `experiments.py` the resumable runner and its SQLite store;
+`analysis.py` and `report.py` the statistics, tables and figures. Method and results:
+`docs/operations_simulation.md`.
+
 ## The bundle
 
 `models/best.joblib` is a plain dict. Everything downstream reads it through `predict.score()`, which applies
