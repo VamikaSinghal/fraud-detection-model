@@ -5,14 +5,16 @@ still open. All on tiny synthetic data.
 
 Fixed here:
 - `lineage.data_fingerprint` hashed file size and modification time, so byte-identical data got a new fingerprint
-  whenever it was regenerated or copied (REP-03);
+  whenever it was regenerated or copied (REP-05);
 - there was no identifier of a model that survives a reload, a new process, a different PYTHONHASHSEED or a training
-  machine with another thread count; `lineage.estimator_fingerprint` and `lineage.decision_fingerprint` are (REP-01,
-  REP-02, and SEC-07 of docs/security_audit.md);
+  machine with another thread count; `lineage.estimator_fingerprint` and `lineage.decision_fingerprint` are (REP-03,
+  REP-04, and SEC-07 of docs/security_audit.md);
 - `runlog.record` stamped a commit but not whether the tree was dirty, which data, which tuned parameters or which
-  library versions (REP-10).
+  library versions (REP-08).
 Open (strict xfail): the legacy `model_fingerprint`, which `/version` and the generated documents still quote,
-changes with the training machine's thread count.
+changes with the training machine's thread count (REP-03); nothing records that xgboost was skipped (REP-01); no
+report names the data it was computed from (REP-07); the SHAP summary figure is drawn with an unseeded generator
+(REP-17).
 """
 
 import copy
@@ -359,3 +361,25 @@ def test_training_records_which_candidate_models_were_unavailable(trained_worksp
 def test_results_report_names_the_data_it_was_computed_from(trained_workspace):
     text = config.RESULTS_PATH.read_text() + (config.MODELS_DIR / "test_metrics.json").read_text()
     assert lineage.data_fingerprint() in text
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SPRINT-a15-reproducibility: explain.global_figures calls shap.summary_plot without `rng`, "
+                          "so shap orders and jitters the points with numpy's unseeded global generator and "
+                          "reports/figures/shap_summary.png is a different file on every run of the same model and "
+                          "data (three full-size runs, three files). Passing rng=np.random.default_rng(seed) fixes it")
+def test_shap_summary_figure_is_the_same_file_on_every_run(trained_workspace, tmp_path, monkeypatch):
+    from fraud_detection import explain
+    if not explain.HAS_SHAP:
+        pytest.skip("shap is not installed")
+    bundle = joblib.load(config.MODELS_DIR / "hist_gradient_boosting.joblib")
+    written = []
+    for name in ("first", "second"):
+        monkeypatch.setattr(config, "FIGURES_DIR", tmp_path / name)
+        explain.global_figures(bundle, n=300)
+        written.append({f: (tmp_path / name / f).read_bytes()
+                        for f in ("shap_bar.png", "shap_mean_abs.csv", "shap_summary.png")})
+    if written[0]["shap_bar.png"] != written[1]["shap_bar.png"] or (
+            written[0]["shap_mean_abs.csv"] != written[1]["shap_mean_abs.csv"]):
+        raise RuntimeError("the attributions themselves changed between two calls; that is a different problem")
+    assert written[0]["shap_summary.png"] == written[1]["shap_summary.png"]

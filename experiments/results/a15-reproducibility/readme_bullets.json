@@ -1,29 +1,25 @@
 {
  "versions": [
   "committed",
-  "tuned_first",
   "literal",
+  "tuned_first",
   "reproduce_xgb_present",
-  "xgb_tuned_first"
+  "xgb_tuned_first",
+  "reproduce_final"
  ],
  "bullets": [
   {
    "bullet": "Model",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "0.8887",
-     "0.5761",
-     "0.9138",
-     "0.6053"
-    ],
-    "tuned_first": [
      "0.8887",
      "0.5761",
      "0.9138",
@@ -34,6 +30,12 @@
      "0.7385",
      "0.8276",
      "0.2471"
+    ],
+    "tuned_first": [
+     "0.8887",
+     "0.5761",
+     "0.9138",
+     "0.6053"
     ],
     "reproduce_xgb_present": [
      "0.8887",
@@ -46,36 +48,36 @@
      "0.5521",
      "0.9138",
      "0.0702"
+    ],
+    "reproduce_final": [
+     "0.8887",
+     "0.5761",
+     "0.9138",
+     "0.6053"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
-    "tuned_first": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
     "literal": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8547, precision 0.7385 and recall 0.8276 at a cost-tuned threshold of 0.2471.",
+    "tuned_first": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
     "reproduce_xgb_present": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
-    "xgb_tuned_first": "`xgboost` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8842, precision 0.5521 and recall 0.9138 at a cost-tuned threshold of 0.0702."
+    "xgb_tuned_first": "`xgboost` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8842, precision 0.5521 and recall 0.9138 at a cost-tuned threshold of 0.0702.",
+    "reproduce_final": "`hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053."
    }
   },
   {
    "bullet": "Confidence",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "58",
-     "95%",
-     "0.81",
-     "0.95",
-     "0.83",
-     "0.98"
-    ],
-    "tuned_first": [
      "58",
      "95%",
      "0.81",
@@ -90,6 +92,14 @@
      "0.93",
      "0.72",
      "0.93"
+    ],
+    "tuned_first": [
+     "58",
+     "95%",
+     "0.81",
+     "0.95",
+     "0.83",
+     "0.98"
     ],
     "reproduce_xgb_present": [
      "58",
@@ -106,33 +116,38 @@
      "0.96",
      "0.84",
      "0.98"
+    ],
+    "reproduce_final": [
+     "58",
+     "95%",
+     "0.81",
+     "0.95",
+     "0.83",
+     "0.98"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
-    "tuned_first": "With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
     "literal": "With 58 test frauds the PR-AUC 95% interval is [0.77, 0.93] and recall's is [0.72, 0.93]; differences smaller than that are noise.",
+    "tuned_first": "With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
     "reproduce_xgb_present": "With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
-    "xgb_tuned_first": "With 58 test frauds the PR-AUC 95% interval is [0.80, 0.96] and recall's is [0.84, 0.98]; differences smaller than that are noise."
+    "xgb_tuned_first": "With 58 test frauds the PR-AUC 95% interval is [0.80, 0.96] and recall's is [0.84, 0.98]; differences smaller than that are noise.",
+    "reproduce_final": "With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise."
    }
   },
   {
    "bullet": "Scorecard",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "3",
-     "6",
-     "9"
-    ],
-    "tuned_first": [
      "3",
      "6",
      "9"
@@ -142,6 +157,11 @@
      "7",
      "9"
     ],
+    "tuned_first": [
+     "3",
+     "6",
+     "9"
+    ],
     "reproduce_xgb_present": [
      "3",
      "6",
@@ -151,126 +171,141 @@
      "4",
      "4",
      "9"
+    ],
+    "reproduce_final": [
+     "3",
+     "6",
+     "9"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
-    "tuned_first": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
     "literal": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 7 of 9 axes and loses on boundary distance, privacy (MI AUC).",
+    "tuned_first": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
     "reproduce_xgb_present": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
-    "xgb_tuned_first": "Across 4 models no single one dominates; `xgboost` is best on 4 of 9 axes and loses on PR-AUC, precision, boundary distance, privacy (MI AUC), FPR disparity."
+    "xgb_tuned_first": "Across 4 models no single one dominates; `xgboost` is best on 4 of 9 axes and loses on PR-AUC, precision, boundary distance, privacy (MI AUC), FPR disparity.",
+    "reproduce_final": "Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC)."
    }
   },
   {
    "bullet": "Tuning",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [],
-    "tuned_first": [],
     "literal": [],
+    "tuned_first": [],
     "reproduce_xgb_present": [],
-    "xgb_tuned_first": []
+    "xgb_tuned_first": [],
+    "reproduce_final": []
    },
    "all_versions_print_the_same_numbers": true,
    "text": {
     "committed": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
-    "tuned_first": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
     "literal": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
+    "tuned_first": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
     "reproduce_xgb_present": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
-    "xgb_tuned_first": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`)."
+    "xgb_tuned_first": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).",
+    "reproduce_final": "Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`)."
    }
   },
   {
    "bullet": "Features",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
      "-0.408"
     ],
-    "tuned_first": [
-     "-0.408"
-    ],
     "literal": [
      "-0.385"
+    ],
+    "tuned_first": [
+     "-0.408"
     ],
     "reproduce_xgb_present": [
      "-0.408"
     ],
     "xgb_tuned_first": [
      "-0.353"
+    ],
+    "reproduce_final": [
+     "-0.408"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
-    "tuned_first": "Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
     "literal": "Most load-bearing group: `balance_errors` (-0.385 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
+    "tuned_first": "Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
     "reproduce_xgb_present": "Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
-    "xgb_tuned_first": "Most load-bearing group: `balance_errors` (-0.353 PR-AUC when removed); account-history features are computed from strictly earlier transactions only."
+    "xgb_tuned_first": "Most load-bearing group: `balance_errors` (-0.353 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
+    "reproduce_final": "Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only."
    }
   },
   {
    "bullet": "Training",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": false
+    "xgb_tuned_first": false,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
      "89"
     ],
-    "tuned_first": [
-     "89"
-    ],
     "literal": [
      "99"
+    ],
+    "tuned_first": [
+     "89"
     ],
     "reproduce_xgb_present": [
      "89"
     ],
-    "xgb_tuned_first": []
+    "xgb_tuned_first": [],
+    "reproduce_final": [
+     "89"
+    ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Lowest test cost from `balanced` weighting with a `tuned` threshold (89).",
-    "tuned_first": "Lowest test cost from `balanced` weighting with a `tuned` threshold (89).",
     "literal": "Lowest test cost from `cost` weighting with a `tuned` threshold (99).",
+    "tuned_first": "Lowest test cost from `balanced` weighting with a `tuned` threshold (89).",
     "reproduce_xgb_present": "Lowest test cost from `balanced` weighting with a `tuned` threshold (89).",
-    "xgb_tuned_first": null
+    "xgb_tuned_first": null,
+    "reproduce_final": "Lowest test cost from `balanced` weighting with a `tuned` threshold (89)."
    }
   },
   {
    "bullet": "Evasion",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "91%",
-     "22%",
-     "78%"
-    ],
-    "tuned_first": [
      "91%",
      "22%",
      "78%"
@@ -279,6 +314,11 @@
      "83%",
      "16%",
      "76%"
+    ],
+    "tuned_first": [
+     "91%",
+     "22%",
+     "78%"
     ],
     "reproduce_xgb_present": [
      "91%",
@@ -289,25 +329,32 @@
      "91%",
      "36%",
      "60%"
+    ],
+    "reproduce_final": [
+     "91%",
+     "22%",
+     "78%"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.",
-    "tuned_first": "`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.",
     "literal": "`small_amounts` cuts recall from 83% to 16%; adversarial training recovers it to 76%.",
+    "tuned_first": "`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.",
     "reproduce_xgb_present": "`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.",
-    "xgb_tuned_first": "`small_amounts` cuts recall from 91% to 36%; adversarial training recovers it to 60%."
+    "xgb_tuned_first": "`small_amounts` cuts recall from 91% to 36%; adversarial training recovers it to 60%.",
+    "reproduce_final": "`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%."
    }
   },
   {
    "bullet": "Fragility",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
@@ -316,15 +363,15 @@
      "0.103",
      "0.291"
     ],
-    "tuned_first": [
-     "2%",
-     "10%",
-     "49%"
-    ],
     "literal": [
      "8%",
      "10%",
      "52%"
+    ],
+    "tuned_first": [
+     "2%",
+     "10%",
+     "49%"
     ],
     "reproduce_xgb_present": [
      "2%",
@@ -335,33 +382,35 @@
      "6%",
      "10%",
      "47%"
+    ],
+    "reproduce_final": [
+     "2%",
+     "10%",
+     "49%"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).",
-    "tuned_first": "With edits a sender can actually make (amount within the balance, a delay), 2% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 49% and is an upper bound, not a realistic risk.",
     "literal": "With edits a sender can actually make (amount within the balance, a delay), 8% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 52% and is an upper bound, not a realistic risk.",
+    "tuned_first": "With edits a sender can actually make (amount within the balance, a delay), 2% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 49% and is an upper bound, not a realistic risk.",
     "reproduce_xgb_present": "With edits a sender can actually make (amount within the balance, a delay), 2% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 49% and is an upper bound, not a realistic risk.",
-    "xgb_tuned_first": "With edits a sender can actually make (amount within the balance, a delay), 6% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 47% and is an upper bound, not a realistic risk."
+    "xgb_tuned_first": "With edits a sender can actually make (amount within the balance, a delay), 6% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 47% and is an upper bound, not a realistic risk.",
+    "reproduce_final": "With edits a sender can actually make (amount within the balance, a delay), 2% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 49% and is an upper bound, not a realistic risk."
    }
   },
   {
    "bullet": "Uncertainty",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "5",
-     "80x",
-     "0.889"
-    ],
-    "tuned_first": [
      "5",
      "80x",
      "0.889"
@@ -370,6 +419,11 @@
      "5",
      "250x",
      "0.872"
+    ],
+    "tuned_first": [
+     "5",
+     "80x",
+     "0.889"
     ],
     "reproduce_xgb_present": [
      "5",
@@ -380,36 +434,43 @@
      "5",
      "269x",
      "0.898"
+    ],
+    "reproduce_final": [
+     "5",
+     "80x",
+     "0.889"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).",
-    "tuned_first": "A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).",
     "literal": "A 5-member bootstrap ensemble disagrees 250x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.872 as an ensemble).",
+    "tuned_first": "A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).",
     "reproduce_xgb_present": "A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).",
-    "xgb_tuned_first": "A 5-member bootstrap ensemble disagrees 269x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.898 as an ensemble)."
+    "xgb_tuned_first": "A 5-member bootstrap ensemble disagrees 269x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.898 as an ensemble).",
+    "reproduce_final": "A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble)."
    }
   },
   {
    "bullet": "Novelty",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
      "0.88%"
     ],
-    "tuned_first": [
+    "literal": [
      "0.88%",
      "27.6%",
      "32.8%"
     ],
-    "literal": [
+    "tuned_first": [
      "0.88%",
      "27.6%",
      "32.8%"
@@ -423,35 +484,35 @@
      "0.88%",
      "27.6%",
      "32.8%"
+    ],
+    "reproduce_final": [
+     "0.88%",
+     "27.6%",
+     "32.8%"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, combined_attack and misses far_future, payment_to_customer, corrupted_balances.",
-    "tuned_first": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.",
     "literal": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.",
+    "tuned_first": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.",
     "reproduce_xgb_present": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.",
-    "xgb_tuned_first": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion."
+    "xgb_tuned_first": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.",
+    "reproduce_final": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion."
    }
   },
   {
    "bullet": "Calibration",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "0.0019",
-     "0.0002",
-     "0.009",
-     "0.900",
-     "0.30%"
-    ],
-    "tuned_first": [
      "0.0019",
      "0.0002",
      "0.009",
@@ -464,6 +525,13 @@
      "0.009",
      "0.900",
      "0.45%"
+    ],
+    "tuned_first": [
+     "0.0019",
+     "0.0002",
+     "0.009",
+     "0.900",
+     "0.30%"
     ],
     "reproduce_xgb_present": [
      "0.0019",
@@ -478,38 +546,47 @@
      "0.091",
      "0.900",
      "0.15%"
+    ],
+    "reproduce_final": [
+     "0.0019",
+     "0.0002",
+     "0.009",
+     "0.900",
+     "0.30%"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.",
-    "tuned_first": "ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.",
     "literal": "ECE 0.0004 -> 0.0003; a review band of [0.009, 0.900) sends 0.45% of traffic to a human.",
+    "tuned_first": "ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.",
     "reproduce_xgb_present": "ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.",
-    "xgb_tuned_first": "ECE 0.0004 -> 0.0002; a review band of [0.091, 0.900) sends 0.15% of traffic to a human."
+    "xgb_tuned_first": "ECE 0.0004 -> 0.0002; a review band of [0.091, 0.900) sends 0.15% of traffic to a human.",
+    "reproduce_final": "ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human."
    }
   },
   {
    "bullet": "Policy",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
      "85%",
      "70%"
     ],
-    "tuned_first": [
-     "85%",
-     "70%"
-    ],
     "literal": [
      "87%",
      "90%"
+    ],
+    "tuned_first": [
+     "85%",
+     "70%"
     ],
     "reproduce_xgb_present": [
      "85%",
@@ -518,34 +595,34 @@
     "xgb_tuned_first": [
      "86%",
      "38%"
+    ],
+    "reproduce_final": [
+     "85%",
+     "70%"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
-    "tuned_first": "The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
     "literal": "The review band pays only if analysts beat 87% accuracy on its cases (the model alone: 90%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
+    "tuned_first": "The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
     "reproduce_xgb_present": "The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
-    "xgb_tuned_first": "The review band pays only if analysts beat 86% accuracy on its cases (the model alone: 38%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`)."
+    "xgb_tuned_first": "The review band pays only if analysts beat 86% accuracy on its cases (the model alone: 38%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).",
+    "reproduce_final": "The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`)."
    }
   },
   {
    "bullet": "Conformal",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "0.02",
-     "0.981",
-     "0.966",
-     "0.60%"
-    ],
-    "tuned_first": [
      "0.02",
      "0.981",
      "0.966",
@@ -556,6 +633,12 @@
      "0.957",
      "0.879",
      "3.92%"
+    ],
+    "tuned_first": [
+     "0.02",
+     "0.981",
+     "0.966",
+     "0.60%"
     ],
     "reproduce_xgb_present": [
      "0.02",
@@ -568,25 +651,33 @@
      "0.980",
      "0.931",
      "1.22%"
+    ],
+    "reproduce_final": [
+     "0.02",
+     "0.981",
+     "0.966",
+     "0.60%"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.",
-    "tuned_first": "At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.",
     "literal": "At alpha 0.05, class coverage legit 0.957 / fraud 0.879 with 3.92% ambiguous sets.",
+    "tuned_first": "At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.",
     "reproduce_xgb_present": "At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.",
-    "xgb_tuned_first": "At alpha 0.02, class coverage legit 0.980 / fraud 0.931 with 1.22% ambiguous sets."
+    "xgb_tuned_first": "At alpha 0.02, class coverage legit 0.980 / fraud 0.931 with 1.22% ambiguous sets.",
+    "reproduce_final": "At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets."
    }
   },
   {
    "bullet": "Poisoning",
    "present": {
     "committed": true,
-    "tuned_first": false,
     "literal": false,
+    "tuned_first": false,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": false
+    "xgb_tuned_first": false,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
@@ -596,8 +687,8 @@
      "0.889",
      "0.746"
     ],
-    "tuned_first": [],
     "literal": [],
+    "tuned_first": [],
     "reproduce_xgb_present": [
      "1.00%",
      "0.84",
@@ -605,34 +696,43 @@
      "0.889",
      "0.746"
     ],
-    "xgb_tuned_first": []
+    "xgb_tuned_first": [],
+    "reproduce_final": [
+     "1.00%",
+     "0.84",
+     "0.66",
+     "0.889",
+     "0.746"
+    ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.",
-    "tuned_first": null,
     "literal": null,
+    "tuned_first": null,
     "reproduce_xgb_present": "1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.",
-    "xgb_tuned_first": null
+    "xgb_tuned_first": null,
+    "reproduce_final": "1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746."
    }
   },
   {
    "bullet": "Time to detect",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
      "0"
     ],
-    "tuned_first": [
+    "literal": [
      "0"
     ],
-    "literal": [
+    "tuned_first": [
      "0"
     ],
     "reproduce_xgb_present": [
@@ -640,25 +740,30 @@
     ],
     "xgb_tuned_first": [
      "0"
+    ],
+    "reproduce_final": [
+     "0"
     ]
    },
    "all_versions_print_the_same_numbers": true,
    "text": {
     "committed": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
-    "tuned_first": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
     "literal": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
+    "tuned_first": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
     "reproduce_xgb_present": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
-    "xgb_tuned_first": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react."
+    "xgb_tuned_first": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react.",
+    "reproduce_final": "Population shift: monitor lag 0 days. Evasion shift: only ood_rate, review, backlog grows react."
    }
   },
   {
    "bullet": "Feedback loop",
    "present": {
     "committed": true,
-    "tuned_first": false,
     "literal": false,
+    "tuned_first": false,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": false
+    "xgb_tuned_first": false,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
@@ -667,33 +772,41 @@
      "0.62",
      "0.71"
     ],
-    "tuned_first": [],
     "literal": [],
+    "tuned_first": [],
     "reproduce_xgb_present": [
      "4",
      "0.72",
      "0.62",
      "0.71"
     ],
-    "xgb_tuned_first": []
+    "xgb_tuned_first": [],
+    "reproduce_final": [
+     "4",
+     "0.72",
+     "0.62",
+     "0.71"
+    ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags; a targeted audit of unflagged near-misses gets 0.71.",
-    "tuned_first": null,
     "literal": null,
+    "tuned_first": null,
     "reproduce_xgb_present": "Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags; a targeted audit of unflagged near-misses gets 0.71.",
-    "xgb_tuned_first": null
+    "xgb_tuned_first": null,
+    "reproduce_final": "Recall on the new fraud pattern after 4 retrains: 0.72 with full labels vs 0.62 labelling only what the model flags; a targeted audit of unflagged near-misses gets 0.71."
    }
   },
   {
    "bullet": "Time",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
@@ -701,14 +814,14 @@
      "0.8887",
      "0.015"
     ],
-    "tuned_first": [
-     "0.9381",
-     "0.8887",
-     "0.022"
-    ],
     "literal": [
      "0.9067",
      "0.8547",
+     "0.022"
+    ],
+    "tuned_first": [
+     "0.9381",
+     "0.8887",
      "0.022"
     ],
     "reproduce_xgb_present": [
@@ -720,25 +833,32 @@
      "0.9223",
      "0.8842",
      "0.022"
+    ],
+    "reproduce_final": [
+     "0.9381",
+     "0.8887",
+     "0.022"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.015.",
-    "tuned_first": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.022.",
     "literal": "Temporal-split PR-AUC 0.9067 vs random-split 0.8547; largest feature PSI 0.022.",
+    "tuned_first": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.022.",
     "reproduce_xgb_present": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.022.",
-    "xgb_tuned_first": "Temporal-split PR-AUC 0.9223 vs random-split 0.8842; largest feature PSI 0.022."
+    "xgb_tuned_first": "Temporal-split PR-AUC 0.9223 vs random-split 0.8842; largest feature PSI 0.022.",
+    "reproduce_final": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.022."
    }
   },
   {
    "bullet": "Segments",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
@@ -746,12 +866,12 @@
      "5",
      "1.25x"
     ],
-    "tuned_first": [
+    "literal": [
      "5",
      "5",
      "1.25x"
     ],
-    "literal": [
+    "tuned_first": [
      "5",
      "5",
      "1.25x"
@@ -765,34 +885,35 @@
      "5",
      "5",
      "1.25x"
+    ],
+    "reproduce_final": [
+     "5",
+     "5",
+     "1.25x"
     ]
    },
    "all_versions_print_the_same_numbers": true,
    "text": {
     "committed": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
-    "tuned_first": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
     "literal": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
+    "tuned_first": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
     "reproduce_xgb_present": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
-    "xgb_tuned_first": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit."
+    "xgb_tuned_first": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit.",
+    "reproduce_final": "5 of 5 segments exceed the 1.25x false-positive disparity line: type, amount_band, origin_balance, destination, hour_band. PaySim has no demographics; this is an operational audit."
    }
   },
   {
    "bullet": "Thresholds",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "4.19",
-     "2.84",
-     "89",
-     "124"
-    ],
-    "tuned_first": [
      "4.19",
      "2.84",
      "89",
@@ -803,6 +924,12 @@
      "2.84",
      "117",
      "129"
+    ],
+    "tuned_first": [
+     "4.19",
+     "2.84",
+     "89",
+     "124"
     ],
     "reproduce_xgb_present": [
      "4.19",
@@ -815,33 +942,36 @@
      "2.50",
      "93",
      "115"
+    ],
+    "reproduce_final": [
+     "4.19",
+     "2.84",
+     "89",
+     "124"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.",
-    "tuned_first": "Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.",
     "literal": "Capping per-segment FPR moves disparity 2.96 -> 2.84 at cost 117 -> 129; not applied by default.",
+    "tuned_first": "Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.",
     "reproduce_xgb_present": "Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default.",
-    "xgb_tuned_first": "Capping per-segment FPR moves disparity 3.80 -> 2.50 at cost 93 -> 115; not applied by default."
+    "xgb_tuned_first": "Capping per-segment FPR moves disparity 3.80 -> 2.50 at cost 93 -> 115; not applied by default.",
+    "reproduce_final": "Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124; not applied by default."
    }
   },
   {
    "bullet": "Privacy",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "0.751",
-     "0.5",
-     "0.538"
-    ],
-    "tuned_first": [
      "0.751",
      "0.5",
      "0.538"
@@ -850,6 +980,11 @@
      "0.751",
      "0.5",
      "0.610"
+    ],
+    "tuned_first": [
+     "0.751",
+     "0.5",
+     "0.538"
     ],
     "reproduce_xgb_present": [
      "0.751",
@@ -860,25 +995,32 @@
      "0.751",
      "0.5",
      "0.651"
+    ],
+    "reproduce_final": [
+     "0.751",
+     "0.5",
+     "0.538"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.",
-    "tuned_first": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.",
     "literal": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.610.",
+    "tuned_first": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.",
     "reproduce_xgb_present": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.",
-    "xgb_tuned_first": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `xgboost` scores 0.651."
+    "xgb_tuned_first": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `xgboost` scores 0.651.",
+    "reproduce_final": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538."
    }
   },
   {
    "bullet": "Release gate",
    "present": {
     "committed": true,
-    "tuned_first": false,
     "literal": false,
+    "tuned_first": false,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": false
+    "xgb_tuned_first": false,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
@@ -889,8 +1031,8 @@
      "5.8795",
      "4.1869"
     ],
-    "tuned_first": [],
     "literal": [],
+    "tuned_first": [],
     "reproduce_xgb_present": [
      "0.8501",
      "0.8887",
@@ -899,25 +1041,35 @@
      "6.2803",
      "4.1869"
     ],
-    "xgb_tuned_first": []
+    "xgb_tuned_first": [],
+    "reproduce_final": [
+     "0.8501",
+     "0.8887",
+     "0.8621",
+     "0.9138",
+     "6.2803",
+     "4.1869"
+    ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "`models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).",
-    "tuned_first": null,
     "literal": null,
+    "tuned_first": null,
     "reproduce_xgb_present": "`models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8501 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 6.2803 vs champion 4.1869).",
-    "xgb_tuned_first": null
+    "xgb_tuned_first": null,
+    "reproduce_final": "`models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8501 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 6.2803 vs champion 4.1869)."
    }
   },
   {
    "bullet": "Explanations",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
@@ -925,15 +1077,15 @@
      "70%",
      "18%"
     ],
-    "tuned_first": [
-     "1%",
-     "70%",
-     "17%"
-    ],
     "literal": [
      "1%",
      "38%",
      "63%"
+    ],
+    "tuned_first": [
+     "1%",
+     "70%",
+     "17%"
     ],
     "reproduce_xgb_present": [
      "1%",
@@ -944,61 +1096,63 @@
      "1%",
      "60%",
      "82%"
+    ],
+    "reproduce_final": [
+     "1%",
+     "70%",
+     "17%"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 18% of the time.",
-    "tuned_first": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 17% of the time.",
     "literal": "Top reason survives a 1% jitter 38% of the time; baseline and hardened models agree on it 63% of the time.",
+    "tuned_first": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 17% of the time.",
     "reproduce_xgb_present": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 17% of the time.",
-    "xgb_tuned_first": "Top reason survives a 1% jitter 60% of the time; baseline and hardened models agree on it 82% of the time."
+    "xgb_tuned_first": "Top reason survives a 1% jitter 60% of the time; baseline and hardened models agree on it 82% of the time.",
+    "reproduce_final": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 17% of the time."
    }
   },
   {
    "bullet": "Lineage",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": false,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [],
-    "tuned_first": [],
     "literal": [],
+    "tuned_first": [],
     "reproduce_xgb_present": [],
-    "xgb_tuned_first": []
+    "xgb_tuned_first": [],
+    "reproduce_final": []
    },
    "all_versions_print_the_same_numbers": true,
    "text": {
     "committed": "Model fingerprint `32dbb8fc4dbd2364`; every artifact postdates the current model and data.",
-    "tuned_first": "Model fingerprint `311e9a1710b77be5`; stale at report time: release, feedback, poison.",
     "literal": "Model fingerprint `c13928e58c433e62`; stale at report time: release, feedback, poison.",
+    "tuned_first": "Model fingerprint `311e9a1710b77be5`; stale at report time: release, feedback, poison.",
     "reproduce_xgb_present": null,
-    "xgb_tuned_first": "Model fingerprint `d7c9e42e44d2f41b`; stale at report time: experiments, release, feedback, poison."
+    "xgb_tuned_first": "Model fingerprint `d7c9e42e44d2f41b`; stale at report time: experiments, release, feedback, poison.",
+    "reproduce_final": "Model fingerprint `52def63ff3941bbf`; every artifact postdates the current model and data."
    }
   },
   {
    "bullet": "Safety mechanisms",
    "present": {
     "committed": true,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": true
    },
    "numbers": {
     "committed": [
-     "100%",
-     "0%",
-     "5",
-     "2.1",
-     "0",
-     "6"
-    ],
-    "tuned_first": [
      "100%",
      "0%",
      "5",
@@ -1011,6 +1165,14 @@
      "0%",
      "5",
      "1.9",
+     "0",
+     "6"
+    ],
+    "tuned_first": [
+     "100%",
+     "0%",
+     "5",
+     "2.1",
      "0",
      "6"
     ],
@@ -1029,53 +1191,56 @@
      "2.0",
      "0",
      "6"
+    ],
+    "reproduce_final": [
+     "100%",
+     "0%",
+     "5",
+     "2.1",
+     "0",
+     "6"
     ]
    },
    "all_versions_print_the_same_numbers": false,
    "text": {
     "committed": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.",
-    "tuned_first": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.",
     "literal": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 1.9; 0 of 6 injection payloads reach the LLM.",
+    "tuned_first": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.",
     "reproduce_xgb_present": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.",
-    "xgb_tuned_first": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.0; 0 of 6 injection payloads reach the LLM."
+    "xgb_tuned_first": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.0; 0 of 6 injection payloads reach the LLM.",
+    "reproduce_final": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM."
    }
   },
   {
    "bullet": "(not run)",
    "present": {
     "committed": false,
-    "tuned_first": true,
     "literal": true,
+    "tuned_first": true,
     "reproduce_xgb_present": true,
-    "xgb_tuned_first": true
+    "xgb_tuned_first": true,
+    "reproduce_final": false
    },
    "numbers": {
     "committed": [],
-    "tuned_first": [],
     "literal": [],
+    "tuned_first": [],
     "reproduce_xgb_present": [],
-    "xgb_tuned_first": []
+    "xgb_tuned_first": [],
+    "reproduce_final": []
    },
    "all_versions_print_the_same_numbers": true,
    "text": {
     "committed": null,
-    "tuned_first": "_Not run: `make poison`, `make feedback`, `make release`._",
     "literal": "_Not run: `make poison`, `make feedback`, `make release`._",
+    "tuned_first": "_Not run: `make poison`, `make feedback`, `make release`._",
     "reproduce_xgb_present": "_Not run: `make lineage`._",
-    "xgb_tuned_first": "_Not run: `make experiments`, `make poison`, `make feedback`, `make release`._"
+    "xgb_tuned_first": "_Not run: `make experiments`, `make poison`, `make feedback`, `make release`._",
+    "reproduce_final": null
    }
   }
  ],
  "bullets_with_different_numbers_vs_first": {
-  "tuned_first": [
-   "Fragility",
-   "Novelty",
-   "Poisoning",
-   "Feedback loop",
-   "Time",
-   "Release gate",
-   "Explanations"
-  ],
   "literal": [
    "Model",
    "Confidence",
@@ -1097,6 +1262,15 @@
    "Release gate",
    "Explanations",
    "Safety mechanisms"
+  ],
+  "tuned_first": [
+   "Fragility",
+   "Novelty",
+   "Poisoning",
+   "Feedback loop",
+   "Time",
+   "Release gate",
+   "Explanations"
   ],
   "reproduce_xgb_present": [
    "Fragility",
@@ -1126,6 +1300,13 @@
    "Release gate",
    "Explanations",
    "Safety mechanisms"
+  ],
+  "reproduce_final": [
+   "Fragility",
+   "Novelty",
+   "Time",
+   "Release gate",
+   "Explanations"
   ]
  }
 }

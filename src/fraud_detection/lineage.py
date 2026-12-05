@@ -42,7 +42,7 @@ DOCS = {"model card": config.ROOT / "MODEL_CARD.md", "report": config.ROOT / "RE
 def model_fingerprint(bundle: dict) -> str:
     """Legacy identifier: a hash of the estimator's pickle bytes and its columns. It is what `/version`,
     `X-Model-Fingerprint` and the generated documents quote, and it is NOT a function of the model alone
-    (docs/reproducibility_audit.md, REP-01 and REP-02; docs/security_audit.md, SEC-07): pickle writes a shared
+    (docs/reproducibility_audit.md, REP-03 and REP-04; docs/security_audit.md, SEC-07): pickle writes a shared
     object once and a back-reference afterwards, so the bytes depend on which strings happen to be one object in
     this process, and scikit-learn stores the number of OpenMP threads of the training machine inside the fitted
     booster. `estimator_fingerprint` below is the stable replacement."""

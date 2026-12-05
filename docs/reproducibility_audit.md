@@ -69,12 +69,15 @@ none of them: tune before you train, have no working xgboost, and use Python 3.1
    39 commits from first to last, 31 of them touching `src/`), and
    the benchmark manifest records `"dirty": true` with a commit that is the parent of the code that actually ran.
    The regeneration shows the mosaic is consistent; the repository alone cannot show it.
-8. **What is solid.** No randomness source is unseeded (60 call sites, read from the syntax tree). The generator is
-   byte-identical for five seeds across process environments. `PYTHONHASHSEED` 0 against 123 changed no data file,
-   no model, no figure and no number in a 17-step run. Thread count (2 against 8) changed no prediction. The
-   baseline regeneration at `4e2fb2f` differs from the committed documents only in timings, dates and the two
-   noisy identifiers. Random-forest scoring is the one place that is not bit-reproducible (one unit in the last
-   place, no decision affected).
+8. **What is solid.** No randomness source in the repository's own code is unseeded (60 call sites, read from the
+   syntax tree). The generator is byte-identical for five seeds across process environments. `PYTHONHASHSEED` 0
+   against 123 changed no data file, no model, no figure and no number in a 17-step run. Thread count (2 against 8)
+   changed no prediction. The baseline regeneration at `4e2fb2f` differs from the committed documents only in
+   timings, dates and the two noisy identifiers. Two things are not bit-reproducible even between two runs of the
+   same commit in the same environment, and neither moves a printed number: random-forest scoring (one unit in the
+   last place, no decision affected; it reached one stored value, a training loss in `models/privacy.json`, in the
+   17th significant digit), and one figure, `shap_summary.png`, which shap draws with numpy's unseeded global
+   generator (REP-17, LOW, new).
 
 Fixed here, in the two files this agent owns, each with regression tests: content-based data fingerprint; stable
 estimator and decision fingerprints, in `lineage.audit()`, `models/lineage.json` and `reports/lineage.md`; a run
@@ -82,7 +85,10 @@ log that records whether the tree was dirty, the data fingerprint, the tuned par
 produced and the library versions. Added: `make reproduce`, the one order that regenerates the committed numbers on
 a machine with or without xgboost. Run as the same module calls with xgboost loadable, another hash seed and
 another thread count, it gave every study's JSON byte for byte as the plain tuned run, 19 of the 24 README bullets
-exactly as committed (the other 5 are the sprint's code fixes), and a passing strict lineage check.
+exactly as committed (the other 5 are the sprint's code fixes), and a passing strict lineage check. Run a second
+time in its final order (35 steps, all exit 0), it left a README with every bullet present and no "Not run" line,
+and matched the first run in every data file, every model file, every report and every stored number except the
+one last-digit loss above, timings, and the SHAP figure.
 
 ## 2. Method
 
@@ -90,7 +96,12 @@ exactly as committed (the other 5 are the sprint's code fixes), and a passing st
   directory (exactly what a fresh clone contains: no data, no models, no `models/tuned_params.json`), runs each
   pipeline step as its own process with that directory as the repository root, and collects the SHA-256 of every
   file written, the test-split predictions of every saved model, exit codes and the text artifacts. Plans mirror the
-  Makefile targets with `uv run` replaced by the interpreter. One step at a time.
+  Makefile targets with `uv run` replaced by the interpreter. One step at a time. In git: each run's
+  `snapshot.json` (hashes of every file written, exit codes, environment, prediction hashes) under
+  `experiments/results/a15-reproducibility/runs/<name>/`, added by explicit path because the repository's
+  `.gitignore` excludes every directory named `runs/`. Not in git: the copies of each run's reports and logs that
+  `compare_runs.py` reads (845 files, 5 MB); the committed `compare_*.json` and `readme_bullets.json` hold what was
+  derived from them, and `ws.py` regenerates them in about 20 minutes per full-size run.
 - **Comparison.** `compare_runs.py` compares two runs, or a run with the committed documents, file by file; JSON by
   key path, Markdown by line. A difference counts as timing only when the JSON key is one of eight exact names
   (`fit_seconds`, `seconds`, `checked_at`, `written`, ...) or the line carries a timestamp, a latency or the seconds
@@ -127,14 +138,15 @@ without being told. "New" means not in `docs/audit_findings.json` or another spe
 | REP-06 | MEDIUM | The lock is not used by any install path and forks by Python version and platform | `make setup`, CI: `uv pip install -e ".[dev,serve,llm]"`; Dockerfile: `uv pip install -e ".[serve]"`, no `COPY uv.lock`, `python:3.11-slim` by tag (SEC-11 reported CI and Docker). 8 packages locked at two versions; `requires-python >=3.11` admits the untested 3.12+ stack; numba 0.53.1 and llvmlite 0.36.0 (2021, no wheels) for x86_64 macOS on 3.11. Installed versions equal the lock's 3.11 branch for all 11 numerical packages checked | `env_audit.py`; `env_audit.json` | open (proposal; `pyproject.toml` dependency pins are outside this agent's permission) |
 | REP-07 | MEDIUM | Reports carry no commit, data or model identity; the committed set spans 11 commits; the benchmark was run from an uncommitted tree | 25 of 27 reports carry a data-source sentence and nothing else about their origin; none names a commit, and only `reports/lineage.md` carries a fingerprint. Artifact timestamps in the committed `reports/lineage.md` run from 24 to 28 November and map to 11 commits, 39 apart, 31 touching `src/`. `benchmarks/results/benchmark-v1/manifest.json`: `"commit": "5bf4f3b", "dirty": true`, started 3 s before `964e886` was committed | `artifact_commits.py`; `artifact_commits.json` | open; strict xfail `test_results_report_names_the_data_it_was_computed_from`; `lineage` now offers the identifiers to stamp |
 | REP-08 | LOW | The run log could not tell two runs apart | One line per training run with a short commit and no dirty flag, no data identity, no record of `models/tuned_params.json` (not in git, changes the fit), no library versions. `runs/` is not in git, so the log of the run behind the committed numbers exists only on the author's disk (`767ad51`, 24 November, consistent with REP-07's reconstruction) | tests | **fixed** (`runlog.record`, `fraud-runs`) |
-| REP-09 | LOW | Random-forest scoring is not bit-reproducible | 8 calls on one loaded forest: 8 distinct outputs, largest difference 2.2e-16, 89 of 45,000 rows; with `n_jobs=1`: 1 output. No decision at the validation threshold changed (nearest score is 5e-4 away), PR-AUC 0.7451 in all 8 | `rf_determinism.py` | open, harmless here; set `n_jobs=1` when scoring if bit-identical outputs are ever required |
+| REP-09 | LOW | Random-forest scoring is not bit-reproducible | 8 calls on one loaded forest: 8 distinct outputs, largest difference 2.2e-16, 89 of 45,000 rows; with `n_jobs=1`: 1 output. No decision at the validation threshold changed (nearest score is 5e-4 away), PR-AUC 0.7451 in all 8. Downstream, two runs of the same commit in the same environment differ in one stored number: `models/privacy.json` `sweep[3].train_loss` (a forest retrained with `min_samples_leaf=100`) 0.0210045948428151 vs 0.021004594842815104; `reports/privacy.md` prints four decimals and is identical | `rf_determinism.py`; `compare_reproduce_final_vs_reproduce_xgb_present.json` | open, harmless here; set `n_jobs=1` when scoring if bit-identical outputs are ever required |
 | REP-10 | LOW | The processed splits every specialist was given are not what the branch's code generates | Baseline splits (from `4e2fb2f`) and splits generated at this head differ in `dest_prior_amount` on 44% of rows by at most 3.4e-7 (relative 1.5e-8) and in `orig_prior_amount` on 44 rows; nothing else. Cause: `eb8430f` changed the order of a running sum. The trained estimator differs in content (`8ede32ddfdeafc99` vs `0fb7aed76a11d215`); test metrics are identical to four decimals; the logistic-regression threshold moves in the 13th decimal | `baseline_vs_head_processed_data.json`; `compare_tuned_first_vs_baseline_4e2fb2f_code.json` | open (informational); refresh the sprint baseline before final verification |
 | REP-11 | LOW | The synthetic file's identity is checked nowhere | SHA-256 `ccd154d7...` appears only in experiment records; nothing fails if a library upgrade changes the generator's output | test | **fixed** in tests (`test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_on`, skipped off the recorded platform) |
 | REP-12 | LOW | The scoring image cannot be built from a fresh clone and can load a model under other library versions than it was trained with | `COPY models/best.joblib` of a file that is not in git; the image installs the newest scikit-learn satisfying `>=1.5` at build time while the pickle comes from the host. Read from the Dockerfile; not built | `env_audit.json` | open (extends SEC-11) |
 | REP-13 | NOT AN ISSUE | Hypothesis: outputs depend on `PYTHONHASHSEED` | 100,000 rows, 17 steps: 10 of 10 data and model files and 16 of 16 figures byte-identical; 44 of 51 text artifacts identical, 4 timing only, 3 differ only in the old size-and-time data fingerprint | `ws.py --plan core --hashseed`; `compare_hashseed_0_vs_123.json` | refuted |
-| REP-14 | NOT AN ISSUE | Hypothesis: a randomness source is unseeded | 60 call sites in 60 modules (31 `random_state`, 28 numpy generators, 1 CV splitter): all seeded; no `hash()`, no iteration over a `set` into an output, no stdlib `random`, no global numpy state | `seed_audit.py`; `seed_audit.json` | refuted |
+| REP-14 | NOT AN ISSUE | Hypothesis: a randomness source is unseeded | 60 call sites in 60 modules (31 `random_state`, 28 numpy generators, 1 CV splitter): all seeded; no `hash()`, no iteration over a `set` into an output, no stdlib `random`, no global numpy state | `seed_audit.py`; `seed_audit.json` | refuted for the repository's own code; a static pass over `src/` cannot see what a library does with the global generator, and one library call does use it (REP-17) |
 | REP-15 | NOT AN ISSUE | Hypothesis: thread count changes results | 2 vs 8 threads: predictions of all 5 boosted and linear models bit-identical, all reports identical apart from timings and the two legacy identifiers | `compare_threads_2_vs_8.json` | refuted for HGB and logistic regression; see REP-09 for the forest |
 | REP-16 | NOT AN ISSUE | Hypothesis: the synthetic data is not byte-stable | Seeds 42, 0, 1, 2, 123 at 300,000 rows, each generated in two processes (hash seed 0 with 2 threads, hash seed 123 with 8): 5 of 5 pairs byte-identical, 5 distinct files, 390 frauds each; seed 42 equals the file behind the committed numbers (`ccd154d7...`). Processed splits byte-identical across all four full-size runs at this head | `data_determinism.py`; run snapshots | refuted on this platform |
+| REP-17 | LOW | `reports/figures/shap_summary.png` is a different file on every run | Three full-size runs with the same served model (equal estimator fingerprint), byte-identical `shap_bar.png` and identical attribution table: three different `shap_summary.png` (`2bbb6cd1...`, `2ee4ee8f...`, `7bed41f0...`), two of them from the same environment. `explain.py:119` calls `shap.summary_plot` without `rng`; shap 0.51.0 then shuffles and jitters the points with `np.random.shuffle` and `np.random.randn` on the unseeded global generator (`shap/plots/_beeswarm.py:792-793, 812-813`). A picture, not a number: no report text depends on it. The other 26 figures are byte-identical | run snapshots (`files` -> `reports/figures/shap_summary.png`); `compare_reproduce_final_vs_reproduce_xgb_present.json` | open (`explain.py` not owned); strict xfail `test_shap_summary_figure_is_the_same_file_on_every_run`; fix: pass `rng=np.random.default_rng(seed)` |
 
 Prior findings confirmed with new evidence: ARC-04 (literal order evaluates an untuned model: reproduced, 0.8547),
 ARC-05 and ARC-06 (not re-tested; cited), ARC-14 (document order: its concrete end state measured), SEC-07 (two
@@ -279,8 +291,17 @@ logistic regression and the forest do not depend on the tuned parameters and are
   only; the 6 others differ in what the different document order changes (three README bullets present instead of
   "Not run", the staleness lines) and in the legacy fingerprint (`52def63ff3941bbf` vs `311e9a1710b77be5`, the
   thread count again). Estimator and decision fingerprints are equal for all 6 models; predictions are bit-identical
-  for 5 and differ in the last bit for the forest. 26 of 27 figures are byte-identical; `shap_summary.png` is not,
-  and I did not isolate which of the three changes moves it (a plot, not a number).
+  for 5 and differ in the last bit for the forest. 26 of 27 figures are byte-identical; `shap_summary.png` is not
+  (REP-17: it differs between any two runs).
+- Full size, nothing changed: the `reproduce` plan a second time in the same environment (`reproduce_final` against
+  `reproduce_xgb_present`; xgboost loadable, hash seed 123, 4 threads both times; the second run has the corrected
+  order with a `lineage` pass before the documents, 35 steps, all exit 0, strict lineage exit 0). All 11 data and
+  model files byte-identical, the legacy fingerprint included (`52def63ff3941bbf` twice: same thread count, same
+  load order); 49 of 61 text artifacts identical, 7 timing only; of the 5 others, 4 are the documents that now
+  carry the lineage line instead of "Not run: `make lineage`", and the fifth is `models/privacy.json`, where one
+  training loss of a retrained forest differs in the 17th significant digit (REP-09). 26 of 27 figures identical,
+  `shap_summary.png` not. This is the only same-environment repeat at full size: one pair, so "run-to-run
+  identical apart from these two things" rests on two runs.
 - Data: `data_determinism.py` generated seeds 42, 0, 1, 2 and 123 (300,000 rows, 390 frauds each) twice each, in
   processes differing in hash seed (0, 123) and thread count (2, 8): 5 of 5 pairs byte-identical, 5 distinct files,
   and seed 42 is the file behind the committed numbers and the one on disk. The three processed splits have the same
@@ -345,7 +366,13 @@ Fixed in `src/fraud_detection/runlog.py`: each entry adds `git_dirty`, `data_fin
 versions, CPU count, `OMP_NUM_THREADS`, `PYTHONHASHSEED`); `fraud-runs` shows the data fingerprint, whether tuned
 parameters were present, and marks dirty commits.
 
-Added to the `Makefile`: `reproduce` (section 7). REPRODUCE_FINAL_NOTE
+Added to the `Makefile`: `reproduce` (section 7). Its recipe was run in its final form, as the same module calls
+in the same order (`ws.py --plan reproduce`, run `reproduce_final`): 35 steps, every exit code 0 including the
+closing strict lineage check; the README it leaves has all 24 bullets, the lineage bullet among them, and no "Not
+run" line; 19 of the 24 bullets print the committed numbers and the other 5 (Fragility, Novelty, Time, Release
+gate, Explanations) are the sprint's code changes, the same 5 as in the first `reproduce` run. An earlier version
+of the recipe wrote the documents before any `lineage` pass, and its documents said "Not run: `make lineage`";
+that is why `lineage` appears twice in the target. `make` itself was not run.
 
 **Not changed: `lineage.model_fingerprint`.** It still hashes pickle bytes, so `/version`, `X-Model-Fingerprint`,
 the dashboard and the generated documents still quote a value that depends on thread count and load order. The fix
@@ -357,9 +384,11 @@ with its own strict xfail, which will then also need removing. The second SEC-07
 (`test_fingerprint_changes_when_the_decision_rule_changes`) is answered by `decision_fingerprint`, which the API
 does not serve yet.
 
-Tests: `tests/test_sprint_repro.py`: 15 passed, 1 skipped (the xgboost test, where xgboost cannot load) and 3 strict
-expected failures here; 16 passed and 3 expected failures with xgboost loadable. Full suite on this branch: 359
-passed, 3 skipped, 33 expected failures; ruff clean. The first full run failed one test of `tests/test_trust.py`
+Tests: `tests/test_sprint_repro.py`, 20 tests: 15 passed, 1 skipped (the xgboost test, where xgboost cannot load)
+and 4 strict expected failures here (legacy fingerprint, REP-03; unrecorded candidates, REP-01; unstamped reports,
+REP-07; SHAP figure, REP-17). With xgboost loadable the file gave 16 passed and 3 expected failures; that run
+predates the fourth expected-failure test, which does not involve xgboost. Full suite on this branch: 359 passed,
+3 skipped, 34 expected failures; ruff clean. The first full run failed one test of `tests/test_trust.py`
 because my run-log test appended to the log of the workspace all tests share (the AUD-39 kind of mistake); the test
 now uses its own directory. I checked that the two data-fingerprint tests fail against the
 previous `lineage.py` (copy with new modification time: old value changes; one byte flipped at equal size and time:
@@ -389,7 +418,7 @@ Survived:
 | The deployed decision rule is the one the reports describe | Decision fingerprint `3e71173464d3bebc` for both the author's current `models/best.joblib` and the regenerated baseline |
 | Benchmark datasets are checksum-locked | Both files on this machine match the lock |
 | "The bullets ... are regenerated by `fraud-report` from the artifacts" | True; each bullet maps to one JSON and one module (section 4.7) |
-| Every random draw is seeded | 60 of 60 call sites (static), and no output moved under a different hash seed (dynamic) |
+| Every random draw that feeds a number is seeded | 60 of 60 call sites in `src/` (static), no output moved under a different hash seed, and a same-environment repeat of the whole pipeline moved no printed number. Not true of one figure (REP-17) |
 
 ## 7. Reproduce-this-project checklist
 
@@ -441,7 +470,10 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 - **Hash-seed and thread tests at 100,000 rows** cover 17 of the pipeline's steps one factor at a time. The
   full-size check changes hash seed, thread count and xgboost availability together, once: it shows that none of
   them matters, and would not have said which one did. Two hash seeds are not all hash seeds.
-- **One figure** (`shap_summary.png`) differs between the two full-size environments; the cause is not isolated.
+- **Run-to-run repeatability at full size rests on one pair of runs.** The pair differs in one last-digit loss and
+  one figure; a third run could surface another forest-derived last digit somewhere else. The figure's cause
+  (REP-17) is read from shap's source and from three differing files; I did not run the one-line fix to confirm
+  the files then agree.
 - **Notebooks** were not examined.
 
 ## 9. Recommended next steps
@@ -462,6 +494,8 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
    line, so the repository's numbers and code agree again (REP-07, REP-10).
 7. Record `OMP_NUM_THREADS` and the CPU count wherever timings are reported; `reports/bench.md` is the only report
    that should differ between machines.
+8. Pass `rng=np.random.default_rng(seed)` to `shap.summary_plot` in `explain.py` and remove the strict xfail marker
+   (REP-17); score forests with `n_jobs=1` in `privacy.py` if stored values are ever compared bit for bit (REP-09).
 
 ## 10. Experiments and commands
 
@@ -480,6 +514,7 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Tuned order | `... --name tuned_first --plan tuned_first`; `compare_runs.py tuned_first ref:4e2fb2f`; `compare_runs.py tuned_first <baseline dir>` | same | 12 identical, 3 timing, 15 substantive (sprint fixes); last step exit 1 | deterministic |
 | Bullets | `$PY $S/readme_bullets.py committed tuned_first literal` | 24 bullets | 7 and 20 differ | numbers compared as printed |
 | Recipe | `$PY $S/ws.py --name reproduce_xgb_present --plan reproduce --xgboost --hashseed 123 --threads 4 --work $W`; `compare_runs.py reproduce_xgb_present tuned_first`; `readme_bullets.py committed tuned_first literal reproduce_xgb_present` | 300,000 rows, 34 steps | all study JSON identical to the tuned run; strict lineage exit 0; 5 of 24 bullets differ from committed (sprint fixes) | one run; the three environment changes are confounded by design |
+| Recipe, final order, repeated | `$PY $S/ws.py --name reproduce_final --plan reproduce --xgboost --hashseed 123 --threads 4 --work $W`; `compare_runs.py reproduce_final reproduce_xgb_present`; `compare_runs.py reproduce_final tuned_first`; `compare_runs.py reproduce_final ref:4e2fb2f`; `readme_bullets.py committed literal tuned_first reproduce_xgb_present xgb_tuned_first reproduce_final` | 300,000 rows, 35 steps | all exit 0; no "Not run" line; same environment twice: 11 of 11 data and model files identical, 1 stored number differs in its last digit, 1 figure differs; against the committed documents 14 identical, 3 timing, 15 substantive (sprint fixes), 5 of 24 bullets differ | one pair of runs |
 | Data | `$PY $S/data_determinism.py` | 5 seeds x 2 environments, 300,000 rows | 5 of 5 identical; default seed equals the committed file | one platform |
 | Processed data drift | inline comparison, saved as `$R/baseline_vs_head_processed_data.json` | 300,000 rows | 44% of rows differ by <= 3.4e-7 in one column | deterministic |
 | xgboost identifiers | `$PY $S/xgb_fingerprint_probe.py` | toy model, 4 fits | 3 legacy fingerprints, 1 content fingerprint, 1 prediction hash | toy data; identifiers only |
@@ -487,4 +522,4 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Environment | `$PY $S/env_audit.py` | `uv.lock` and 4 files | section 4.6 | static; nothing installed |
 | Artifact commits | `$PY $S/artifact_commits.py` | 27 rows | 11 commits | upper bound on code age |
 | Registry | `$PY $S/record_results.py` | | `experiments/registry/a15-reproducibility/` | |
-| Tests | `$PY -m pytest -q tests/test_sprint_repro.py`; `$PY -m pytest -q` | 19 tests; whole suite | 15 passed, 1 skipped, 3 xfailed; 359 passed, 3 skipped, 33 xfailed | |
+| Tests | `$PY -m pytest -q tests/test_sprint_repro.py`; `$PY -m pytest -q` | 20 tests; whole suite | 15 passed, 1 skipped, 4 xfailed; 359 passed, 3 skipped, 34 xfailed | |

@@ -1,14 +1,16 @@
 """Write the audit's headline experiments into the registry (experiments/registry/a15-reproducibility/).
 
-    $PY scripts/sprint/a15-reproducibility/record_results.py
+    $PY scripts/sprint/a15-reproducibility/record_results.py [EXPERIMENT_NAME ...]
 
 Reads the result files the other scripts in this directory wrote under experiments/results/a15-reproducibility/ and
 records one registry entry per headline experiment with `fraud_detection.tracking.record`. It runs nothing itself, so
 commit the scripts and results first: the recorded commit then contains the code that produced them. A record is
-never overwritten; running this twice adds a second set with a later timestamp.
+never overwritten; running this twice adds a second set with a later timestamp, so name the experiments to record
+when only some are new.
 """
 
 import json
+import sys
 from pathlib import Path
 
 from fraud_detection import tracking
@@ -17,6 +19,7 @@ REPO = Path(__file__).resolve().parents[3]
 RES = REPO / "experiments" / "results" / "a15-reproducibility"
 STUDY = "a15-reproducibility"
 SYNTH_SHA = "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d"
+ONLY: set[str] = set()  # experiment names given on the command line; empty means all
 
 
 def load(name: str) -> dict | None:
@@ -26,6 +29,8 @@ def load(name: str) -> dict | None:
 
 def rec(name: str, metrics: dict, *, config: dict, artifacts: list[str], notes: str, model=None, seeds=(42,),
         split="random 70/15/15 (stratified), seed 42"):
+    if ONLY and name not in ONLY:
+        return
     path = tracking.record(name, study=STUDY, dataset="synthetic_paysim", dataset_fingerprint=SYNTH_SHA, split=split,
                            seeds=list(seeds), config=config, model=model, metrics=metrics,
                            artifacts=[str(RES / a) for a in artifacts], notes=notes)
@@ -147,7 +152,29 @@ def main():
                     "environments": ["PYTHONHASHSEED=0, 2 threads", "PYTHONHASHSEED=123, 8 threads"]},
             artifacts=["data_determinism.json"], seeds=[s["seed"] for s in d["seeds"]], split=None,
             notes="Same machine, same library versions; another platform was not tested.")
+    c = load("compare_reproduce_final_vs_reproduce_xgb_present.json")
+    if c:
+        snap = load("runs/reproduce_final/snapshot.json") or {}
+        rec("same_environment_repeat_of_the_reproduce_recipe",
+            {**c["summary"], "substantive_files": sorted(c["substantive"]),
+             "data_and_model_files_byte_identical": sum(c["binary_files_identical"].values()),
+             "data_and_model_files_compared": len(c["binary_files_identical"]),
+             "stored_numbers_that_differ": c["substantive"].get("models/privacy.json", {}).get("examples", []),
+             "figures_identical": c["figures"]["identical"], "figures_compared": c["figures"]["compared"],
+             "figures_different": c["figures"]["different"], "headline": headline("reproduce_final"),
+             "failed_steps": [s["step"] for s in snap.get("steps", []) if s["rc"]],
+             "steps": len(snap.get("steps", []))},
+            config={"rows": 300_000, "a": c["env"]["a"], "b": c["env"]["b"], "xgboost_loadable": c["env"]["xgboost"],
+                    "a_plan": "reproduce, final order (lineage before the documents)",
+                    "b_plan": "reproduce, first version (no lineage pass before the documents)"},
+            artifacts=["compare_reproduce_final_vs_reproduce_xgb_present.json", "runs/reproduce_final/snapshot.json",
+                       "runs/reproduce_xgb_present/snapshot.json"],
+            notes="One pair of runs in the same environment. Four documents differ because the second run has a "
+                  "lineage pass before them; one stored training loss of a retrained random forest differs in its "
+                  "last digit (thread-order summation); shap_summary.png differs because shap draws it with "
+                  "numpy's unseeded global generator.")
 
 
 if __name__ == "__main__":
+    ONLY.update(sys.argv[1:])
     main()
