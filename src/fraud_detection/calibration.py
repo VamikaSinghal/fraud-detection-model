@@ -53,13 +53,17 @@ def selective_table(y, p, t, c_fn=config.COST_FALSE_NEGATIVE, c_fp=config.COST_F
     his = [t] + [min(1.0, t * f) for f in (2, 4, 8)] + [0.5, 0.7, 0.9]
     for lo in los:
         for hi in his:
+            # The table's four-decimal bounds are what main() stores as the deployed band, so score exactly that
+            # band. Scoring the unrounded one described a rule that is not served: at a 1000:1 cost ratio a lower
+            # bound of 0.00002 was stored as 0.0, a band that sends every row below `hi` to review.
+            lo, hi = round(lo, 4), round(hi, 4)
             review = (p >= lo) & (p < hi)
             auto, pred = ~review, p >= t
             tp = int((auto & pred & (y == 1)).sum())
             fp = int((auto & pred & (y == 0)).sum())
             fn = int((auto & ~pred & (y == 1)).sum())
             rows.append({
-                "lo": round(lo, 4), "hi": round(hi, 4), "review_rate": float(review.mean()),
+                "lo": lo, "hi": hi, "review_rate": float(review.mean()),
                 "frauds_in_review": int((review & (y == 1)).sum()),
                 "auto_fn": fn, "auto_fp": fp, "auto_cost": c_fn * fn + c_fp * fp,
                 "auto_precision": tp / max(tp + fp, 1), "auto_recall": tp / max(tp + fn, 1),
@@ -74,7 +78,10 @@ def choose_band(table: pd.DataFrame, review_budget: float) -> pd.Series:
 
 def decide(p_cal: np.ndarray, t: float, band) -> np.ndarray:
     lo, hi = band
-    return np.where((p_cal >= lo) & (p_cal < hi), "review", np.where(p_cal >= t, "fraud", "legit"))
+    p_cal = np.asarray(p_cal, dtype=float)
+    out = np.where((p_cal >= lo) & (p_cal < hi), "review", np.where(p_cal >= t, "fraud", "legit"))
+    # every comparison with NaN is False, so an undefined probability used to be allowed automatically
+    return np.where(np.isnan(p_cal), "review", out)
 
 
 def plot_reliability(y, p_raw, p_cal, path, n_bins=15, min_count=20):
@@ -117,14 +124,16 @@ def write_report(metrics, t, chosen, table, path=None):
         f"(flag when p × {config.COST_FALSE_NEGATIVE:g} > (1 − p) × {config.COST_FALSE_POSITIVE:g}).", "",
         "## Human-in-the-loop review band", "",
         f"Chosen band: calibrated p in **[{chosen.lo}, {chosen.hi})** goes to a reviewer. "
-        f"That is {chosen.review_rate:.2%} of traffic, and it contains {chosen.frauds_in_review} test frauds "
+        f"That is {chosen.review_rate:.2%} of traffic, and it contains {int(chosen.frauds_in_review)} test frauds "
         f"the model would otherwise have had to call on its own.", "",
         "| band lo | band hi | review % | frauds in review | auto FN | auto FP | auto cost "
         "| auto precision | auto recall |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for _, r in table.head(10).iterrows():
-        lines.append(f"| {r.lo} | {r.hi} | {r.review_rate:.2%} | {r.frauds_in_review} | {r.auto_fn} | {r.auto_fp} | "
+        # a DataFrame row is a float Series, so the counts printed as "29.0" without the casts
+        lines.append(f"| {r.lo} | {r.hi} | {r.review_rate:.2%} | {int(r.frauds_in_review)} | {int(r.auto_fn)} | "
+                     f"{int(r.auto_fp)} | "
                      f"{r.auto_cost:.0f} | {r.auto_precision:.3f} | {r.auto_recall:.3f} |")
     lines += ["", "Figures: `reports/figures/reliability.png`, `reports/figures/selective.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
