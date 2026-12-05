@@ -24,10 +24,11 @@ server and no idle machine in any of it. Scripts: `scripts/sprint/a14-performanc
    edges by calling `_weighted_percentile` once per edge, and every call re-sorts the whole column: 7,112 sorts of a
    189,000-element array per fit instead of 28. Calling it once with all 254 ranks gives bit-identical bin edges,
    iteration counts and test scores and takes the shipped model's fit from 9.73 s to 2.94 s (median of 3
-   alternating fits; 8.83 s to 2.83 s in a second run; 12.2 s to 5.3 s with eight threads on a busier machine). On whole pipeline steps, run back to back from the same
-   artifacts without a profiler: `tune` 123 s to 33 s, `ablation` 84 s to 34 s, `confidence` 51 s to 16 s,
-   `uncertainty` 71 s to 21 s, with byte-identical JSON artifacts; the six slowest steps together go from about
-   590 s to 195 s. Above 200,000 rows scikit-learn subsamples and the slow path is not taken, so this is a property
+   alternating fits; 8.83 s to 2.83 s in a second run; 12.2 s to 5.3 s with eight threads on a busier machine). On
+   whole pipeline steps, run back to back from the same artifacts without a profiler: `tune` 123 s to 33 s,
+   `ablation` 84 s to 34 s, `confidence` 51 s to 16 s, `uncertainty` 71 s to 21 s, with byte-identical JSON
+   artifacts; the six slowest steps together go from about 590 s to 195 s. All pipeline timings used two threads
+   (the sprint wrapper's setting); on idle cores the share may differ. Above 200,000 rows scikit-learn subsamples and the slow path is not taken, so this is a property
    of this 300,000-row configuration, not of real PaySim. scikit-learn's development branch has already replaced
    the loop; 1.9.1, the latest release today, has not.
 2. **The published latency, 63 ms for one decision, is what an all-core OpenMP thread pool costs; the same call
