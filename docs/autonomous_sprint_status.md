@@ -4,7 +4,26 @@ _Paused on 28 November 2026 at the owner's request, to save usage. This is an in
 All results are on synthetic PaySim-shaped data unless a line says otherwise. Machine-readable version:
 [`autonomous_sprint_results.json`](autonomous_sprint_results.json)._
 
-## Where things stand
+## Update, 4 December 2026 (paused again)
+
+The sprint was restarted on 4 December and paused the same evening at the owner's request, shortly after free disk
+fell to 1.5 GB (swap had grown to 13 GB while the sprint and two other sessions ran together). What changed since
+the account below:
+
+- **Three more specialists finished, none verified or merged yet.** Their structured reports are in
+  `experiments/results/orchestrator/agent_reports/`; their documents are on their own branches.
+  - A19 calibration, `sprint/a19-calibration` (`docs/calibration_research.md`).
+  - A14 performance, `sprint/a14-performance` (`docs/performance_audit.md`).
+  - A15 reproducibility, `sprint/a15-reproducibility` (`docs/reproducibility_audit.md`).
+- **A08 privacy is about two hours in**, with checkpoints on `sprint/a08-privacy`. Its last commit holds changes to
+  `privacy.py` and a new test file that were never run against the full suite.
+- **Not started in this run:** the resumes of A06, A12, A18 and A20, every verification, and every correction.
+  The three verifiers that were running (A19, A14, A15) were stopped and left nothing.
+- **To resume:** `.claude/sprint/workflow5.js` encodes this state (privacy resumes, the three finished specialists go
+  straight to verification, at most three agents). The Python wrapper now holds new runs while free disk is under
+  2.3 GB. Free disk before restarting; the largest candidate outside the project is the 15 GB uv package cache.
+
+## Where things stand (as of 28 November)
 
 - **Branch.** All work is on the local branch `worktree-sprint` (worktree `.claude/worktrees/sprint`), branched from
   `main` at `4e2fb2f`. Nothing is pushed and `main` is untouched. A trial merge into the current `main` (`e72611b`)
