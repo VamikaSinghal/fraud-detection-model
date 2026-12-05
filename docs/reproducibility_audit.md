@@ -521,5 +521,5 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Seeds | `$PY $S/seed_audit.py` | 60 modules | 60 of 60 seeded | static |
 | Environment | `$PY $S/env_audit.py` | `uv.lock` and 4 files | section 4.6 | static; nothing installed |
 | Artifact commits | `$PY $S/artifact_commits.py` | 27 rows | 11 commits | upper bound on code age |
-| Registry | `$PY $S/record_results.py` | | `experiments/registry/a15-reproducibility/` | |
+| Registry | `$PY $S/record_results.py [name ...]` | 10 records | `experiments/registry/a15-reproducibility/`; `fraud-registry validate --study a15-reproducibility`: 10 of 10 with complete provenance, each recorded from a clean commit | |
 | Tests | `$PY -m pytest -q tests/test_sprint_repro.py`; `$PY -m pytest -q` | 20 tests; whole suite | 15 passed, 1 skipped, 4 xfailed; 359 passed, 3 skipped, 34 xfailed | |
