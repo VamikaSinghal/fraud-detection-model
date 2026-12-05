@@ -210,6 +210,18 @@ def test_history_prototype_equals_add_history_on_arbitrary_small_ledgers(rows):
     _same(add_history(df, "nameDest", "dest"), fp.add_history_fast(df, "nameDest", "dest"))
 
 
+def test_history_prototype_handles_missing_accounts_ties_and_a_single_row():
+    df = pd.DataFrame({"nameDest": ["C1", None, "C1", "C2", None, "C1", "C2", "C1"],
+                       "step": [5, 5, 5, 1, 40, 30, 1, 29], "amount": [10.0, 1.0, 0.1, 7.0, 3.0, 1e15, 2.5, 0.3]})
+    _same(add_history(df, "nameDest", "dest"), fp.add_history_fast(df, "nameDest", "dest"))
+    assert fp.add_history_fast(df, "nameDest", "dest")["dest_prior_txns"].tolist() == \
+        add_history(df, "nameDest", "dest")["dest_prior_txns"].tolist()
+    one = df.iloc[[3]]
+    _same(add_history(one, "nameDest", "dest"), fp.add_history_fast(one, "nameDest", "dest"))
+    numeric_names = df.assign(nameDest=[1, 2, 1, 3, 2, 1, 3, 1])  # not strings: both cast with astype(str)
+    _same(add_history(numeric_names, "nameDest", "dest"), fp.add_history_fast(numeric_names, "nameDest", "dest"))
+
+
 # --------------------------------------------------------------------------- prototypes: OOD, API, log
 def test_compiled_ood_detector_equals_ood_flag(full_bundle, raw_rows):
     compiled = fp.CompiledOOD(full_bundle)

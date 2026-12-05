@@ -1,9 +1,9 @@
 ...............xxxxx...x................................................ [ 18%]
 ...............xxxxxx................xx....ss........................... [ 36%]
 ..........................................xx....................xxxxxxx. [ 54%]
-..xx........x....................................xxx.................... [ 72%]
-..............................................xx.............xx......... [ 90%]
-....................................                                     [100%]
+..xx........x.....................................xxx................... [ 72%]
+...............................................xx.............xx........ [ 90%]
+.....................................                                    [100%]
 =============================== warnings summary ===============================
 ../../../.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47
   /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
@@ -31,4 +31,4 @@ tests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_l
     n_iter_i = _check_optimize_result(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-361 passed, 2 skipped, 33 xfailed, 6 warnings in 129.06s (0:02:09)
+362 passed, 2 skipped, 33 xfailed, 6 warnings in 201.89s (0:03:21)

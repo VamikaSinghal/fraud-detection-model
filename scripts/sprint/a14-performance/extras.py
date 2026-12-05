@@ -13,6 +13,11 @@ bundle_anatomy    bytes and load time of each part of models/best.joblib.
 tree_dispatch     a one-row predict_proba of the served model and of each ensemble member against its number of
                   trees: the per-tree cost of scikit-learn's Python loop over boosting iterations.
 
+history_scale_prototype / history_breakdown / feature_memory
+                  the prototype history at the same sizes (checked against the shipped function up to 3M rows),
+                  `add_history` statement by statement, and peak allocations of the feature path.
+thread_limit_scope  whether `threadpoolctl.threadpool_limits(1)` set in the main thread is seen by worker threads.
+
 Synthetic PaySim-shaped data; wall-clock on a shared machine.
 """
 
@@ -366,7 +371,35 @@ def feature_memory() -> dict:
             "process_peak_rss_mb": peak_rss_mb()}
 
 
+# --------------------------------------------------------------------------- does a run-time limit reach workers?
+def thread_limit_scope() -> dict:
+    """OpenMP threads scikit-learn would use, seen from the main thread and from threads started while
+    `threadpool_limits(1)` is active in the main thread. If the workers still report the environment's value, a
+    limit set at start-up does not protect request handlers, which run in worker threads."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from sklearn.utils._openmp_helpers import _openmp_effective_n_threads
+    from threadpoolctl import threadpool_limits
+
+    out = {"OMP_NUM_THREADS": os.environ.get("OMP_NUM_THREADS"),
+           "main_thread_before_limit": int(_openmp_effective_n_threads())}
+    with threadpool_limits(limits=1, user_api="openmp"):
+        out["main_thread_under_limit_1"] = int(_openmp_effective_n_threads())
+        seen = []
+        t = threading.Thread(target=lambda: seen.append(int(_openmp_effective_n_threads())))
+        t.start()
+        t.join()
+        out["new_thread_under_limit_1"] = seen[0]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            out["pool_workers_under_limit_1"] = sorted(pool.map(lambda _: int(_openmp_effective_n_threads()),
+                                                                range(4)))
+    out["limit_reaches_worker_threads"] = out["new_thread_under_limit_1"] == 1
+    return out
+
+
 TASKS = {"history_scale": history_scale, "history_scale_prototype": history_scale_prototype,
+         "thread_limit_scope": thread_limit_scope,
          "history_breakdown": history_breakdown, "cold_start": cold_start,
          "monitor_endpoint": monitor_endpoint, "bundle_anatomy": bundle_anatomy, "tree_dispatch": tree_dispatch,
          "feature_memory": feature_memory}

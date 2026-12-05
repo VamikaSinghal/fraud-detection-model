@@ -41,6 +41,7 @@ def jobs(scratch: str) -> dict:
                               "8", "--no-stages", "--json", str(RES / "bench_omp1_concurrency.json"), "--no-report"],
         "extras": [py, str(HERE / "extras.py")],
         "history": [py, str(HERE / "extras.py"), "history_scale_prototype", "feature_memory"],
+        "thread_scope": [py, str(HERE / "extras.py"), "thread_limit_scope"],
         "features": [py, str(HERE / "compare_fast_paths.py"), "--sections", "features"],
         "fast_paths": [py, str(HERE / "compare_fast_paths.py")],
         "binning": [py, str(HERE / "compare_binning.py"), "--reps", "3"],

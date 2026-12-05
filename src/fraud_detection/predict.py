@@ -16,15 +16,15 @@ def score_with_matrix(df: pd.DataFrame, bundle: dict,
                       threshold: float | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """`score(df, bundle, threshold)` together with the feature matrix it was computed from.
 
-    A caller that also needs the model's input (the API logs it and feeds it to the ensemble) used to call
-    `features.matrix` a second time, which engineers the request again: 2.6 ms of a 21 ms single decision
-    (docs/performance_audit.md, PERF-04). The matrix returned here is that same object's value, so nothing has to be
-    recomputed.
+    A caller that also needs the model's input (the API logs it and feeds it to the ensemble) has to call
+    `features.matrix` a second time otherwise, which engineers the request again: about 3 ms of a 21 ms single
+    decision (docs/performance_audit.md, PERF-04). The matrix returned here is the one the scores were computed
+    from, so nothing has to be recomputed.
 
     The new columns are computed as arrays and attached at the end. The frame is identical to the one the earlier
-    column-by-column version built (values, dtypes, column order and index; tests/test_sprint_perf.py compares the
-    two on the whole test split); what goes away is a boolean-mask `.loc` write and several Series round trips,
-    about 0.5 ms a call."""
+    column-by-column version built (values, dtypes, column order and index; tests/test_sprint_perf.py and
+    scripts/sprint/a14-performance/compare_fast_paths.py compare the two, the latter on the whole test split). The
+    rewrite itself is not a speed-up worth the name (2% or less either way): it exists so the matrix can be shared."""
     thr = bundle.get("threshold", 0.5) if threshold is None else threshold
     X = matrix(bundle, df)
     raw = bundle["model"].predict_proba(X)[:, 1]
