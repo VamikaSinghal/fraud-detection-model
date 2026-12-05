@@ -32,7 +32,7 @@ false alarm. E/O is expected frauds (the sum of predicted probabilities) over ob
 5. **Under adversarial drift no calibrator is reliable, and isotonic fails hardest**: it gives exactly zero
    probability to 70% of `small_amounts` frauds and 59% of `split_transaction` rows (0.95% of clean frauds). The
    probabilities account for only 29% to 57% of the frauds present under three of five attacks, and the cost they
-   predict for themselves stays near 70 to 110 while the realised cost is 315 to 1,460. Recalibrating on labelled
+   predict for themselves stays between 68 and 110 while the realised cost is 315 to 1,460. Recalibrating on labelled
    attacked frauds restores the level but not the cost: the damage is in the ranking.
 6. **The label-free prior correction is not a substitute for calibration.** It recovers 79% of the Brier gain
    (consistent with A17-01) but its probabilities account for half the frauds (E/O 0.504 [0.499, 0.509]; 0.37 to
