@@ -12,25 +12,46 @@ from fraud_detection import config
 from fraud_detection.features import matrix
 
 
-def score(df: pd.DataFrame, bundle: dict, threshold: float | None = None) -> pd.DataFrame:
+def score_with_matrix(df: pd.DataFrame, bundle: dict,
+                      threshold: float | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """`score(df, bundle, threshold)` together with the feature matrix it was computed from.
+
+    A caller that also needs the model's input (the API logs it and feeds it to the ensemble) used to call
+    `features.matrix` a second time, which engineers the request again: 2.6 ms of a 21 ms single decision
+    (docs/performance_audit.md, PERF-04). The matrix returned here is that same object's value, so nothing has to be
+    recomputed.
+
+    The new columns are computed as arrays and attached at the end. The frame is identical to the one the earlier
+    column-by-column version built (values, dtypes, column order and index; tests/test_sprint_perf.py compares the
+    two on the whole test split); what goes away is a boolean-mask `.loc` write and several Series round trips,
+    about 0.5 ms a call."""
     thr = bundle.get("threshold", 0.5) if threshold is None else threshold
     X = matrix(bundle, df)
-    out = df.copy()
-    out["fraud_probability"] = bundle["model"].predict_proba(X)[:, 1]
-    out["is_fraud_pred"] = (out["fraud_probability"] >= thr).astype(int)
+    raw = bundle["model"].predict_proba(X)[:, 1]
+    new = {"fraud_probability": raw, "is_fraud_pred": (raw >= thr).astype(int)}
     if "calibrator" in bundle:
         from fraud_detection.calibration import decide
 
-        out["calibrated_probability"] = bundle["calibrator"].predict(out["fraud_probability"].to_numpy())
-        out["decision"] = decide(out["calibrated_probability"].to_numpy(), bundle["cost_threshold"],
-                                 bundle["review_band"])
+        new["calibrated_probability"] = bundle["calibrator"].predict(raw)
+        new["decision"] = decide(new["calibrated_probability"], bundle["cost_threshold"], bundle["review_band"])
+    is_ood = None
     if "ood" in bundle:
         from fraud_detection.ood import flag
 
-        out["ood_score"], out["is_ood"] = flag(bundle, X)
-        if "decision" in out:  # novelty overrides either automatic decision
-            out.loc[out["is_ood"], "decision"] = "review"
-    return out
+        new["ood_score"], is_ood = flag(bundle, X)
+        new["is_ood"] = is_ood
+        if "decision" in new:  # novelty overrides either automatic decision
+            new["decision"][is_ood] = "review"
+    out = df.copy()
+    for name, values in new.items():
+        out[name] = values
+    if is_ood is not None and "decision" not in new and "decision" in out:
+        out.loc[is_ood, "decision"] = "review"  # a decision column the caller brought, as before
+    return out, X
+
+
+def score(df: pd.DataFrame, bundle: dict, threshold: float | None = None) -> pd.DataFrame:
+    return score_with_matrix(df, bundle, threshold)[0]
 
 
 def main():

@@ -1,0 +1,106 @@
+{
+ "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "n_train": 210000,
+ "n_features": 28,
+ "rows_binned": 189000,
+ "bin_mapper_subsample_threshold": 200000,
+ "sklearn_source_sha256": "ab2729a3fe8c8742e42cc69268f51f6289202fe845f486d4e8d0e0a606c3fa51",
+ "fits": [
+  {
+   "rep": 0,
+   "patched": false,
+   "fit_s": 9.908,
+   "bin_mapper_s": 6.738
+  },
+  {
+   "rep": 0,
+   "patched": true,
+   "fit_s": 2.914,
+   "bin_mapper_s": 0.343
+  },
+  {
+   "rep": 1,
+   "patched": false,
+   "fit_s": 9.616,
+   "bin_mapper_s": 6.809
+  },
+  {
+   "rep": 1,
+   "patched": true,
+   "fit_s": 3.398,
+   "bin_mapper_s": 0.347
+  },
+  {
+   "rep": 2,
+   "patched": false,
+   "fit_s": 9.729,
+   "bin_mapper_s": 6.852
+  },
+  {
+   "rep": 2,
+   "patched": true,
+   "fit_s": 2.936,
+   "bin_mapper_s": 0.341
+  }
+ ],
+ "equality": {
+  "shipped_configuration": {
+   "thresholds_equal": true,
+   "n_iter_equal": true,
+   "n_iter": 161,
+   "test_scores_equal": true
+  },
+  "stock_refit_equals_shipped_model_on_test": true,
+  "patched_refit_equals_shipped_model_on_test": true,
+  "other_seeds_and_subsamples": [
+   {
+    "seed": 1,
+    "train_fraction": 0.5,
+    "rows": 105000,
+    "thresholds_equal": true,
+    "n_iter_equal": true,
+    "n_iter": 163,
+    "test_scores_equal": true,
+    "stock_fit_s": 4.488,
+    "patched_fit_s": 1.504,
+    "stock_bin_s": 3.167,
+    "patched_bin_s": 0.231
+   },
+   {
+    "seed": 2,
+    "train_fraction": 0.25,
+    "rows": 52500,
+    "thresholds_equal": true,
+    "n_iter_equal": true,
+    "n_iter": 99,
+    "test_scores_equal": true,
+    "stock_fit_s": 2.1,
+    "patched_fit_s": 0.643,
+    "stock_bin_s": 1.693,
+    "patched_bin_s": 0.181
+   },
+   {
+    "seed": 3,
+    "train_fraction": 0.9,
+    "rows": 189000,
+    "thresholds_equal": true,
+    "n_iter_equal": true,
+    "n_iter": 118,
+    "test_scores_equal": true,
+    "stock_fit_s": 7.537,
+    "patched_fit_s": 1.947,
+    "stock_bin_s": 5.865,
+    "patched_bin_s": 0.316
+   }
+  ]
+ },
+ "summary": {
+  "stock_fit_s_median": 9.729,
+  "patched_fit_s_median": 2.936,
+  "stock_bin_mapper_s_median": 6.809,
+  "patched_bin_mapper_s_median": 0.343,
+  "fit_speedup": 3.31,
+  "bin_mapper_share_of_stock_fit": 0.7,
+  "all_equal": true
+ }
+}
