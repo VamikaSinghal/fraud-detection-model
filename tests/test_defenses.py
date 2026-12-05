@@ -625,3 +625,63 @@ def test_test_hashes_are_content_based(tmp_path):
     h = [runner.prepare(key, cfg["datasets"][key], cfg, s, "screen", frozen_path=tmp_path / "f.json").meta["test_hash"]
          for s in (0, 1)]
     assert h[0] != h[1]
+
+
+def test_a_seed_where_the_defense_changed_nothing_is_neutral():
+    from fraud_detection.defenses import report
+
+    s = {"point": -2.0, "ci95": [-3.0, -1.0], "p": 1e-6, "p_holm": 1e-5}  # significant reduction
+    assert report._verdict(s, [-1.0, 0.0, 0.0, -2.0, -3.0], True) == "helps"  # zeros neither support nor contradict
+    assert report._verdict(s, [-1.0, 0.0, 0.0, 0.0, 0.0], True) == "inconsistent across seeds"  # one active seed
+    assert report._verdict(s, [-1.0, 0.5, 0.0, -2.0, -3.0], True) == "inconsistent across seeds"  # a real reversal
+    assert report._verdict(s, [-1.0, -2.0], True) == "helps"
+    assert report._verdict(s, [-1.0, 0.0], True) == "inconsistent across seeds"  # two seeds: both must be active
+    weak = {**s, "p_holm": 0.2}
+    assert report._verdict(weak, [-1.0, -2.0, -3.0], True) == "no measurable effect"
+    r = {"seed_diff": {"cost": [-1.0, 0.0, 0.0, -2.0, -3.0]}, "inactive_seeds": 2, "verdict": {"cost": "helps"}}
+    assert report._active_tag(r) == " 3/5"
+    assert report._active_tag({**r, "verdict": {"cost": "no measurable effect"}}) == ""
+    assert report._active_tag({**r, "inactive_seeds": 0}) == ""
+    assert report._or(["a"]) == "a" and report._or(["a", "b", "c"]) == "a, b or c"
+
+
+def test_price_sheet_recommends_only_what_its_verdicts_support():
+    from fraud_detection.defenses import report
+
+    def row(cell, d, v, allow="helps"):
+        return {"cell": cell, "cost_rel": {"point": d}, "vs_allow": {"verdict": allow},
+                "diff": {"cost": {"point": d, "ci95": [d - 1, d + 1]}, "legit_blocked": {"point": 0.0, "ci95": [0, 0]}},
+                "verdict": {"cost": v, "legit_blocked": "no measurable effect"}}
+
+    names = {"full stack": "ARCSBQEOH", "best screened run (none)": "B", "best screened run (realistic)": "AB"}
+    good = {n: row(c, -1.0, "helps") for n, c in names.items()}
+    threats = {th: {"rows": dict(good)} for th in report.PRICE_THREATS}
+    threats["realistic"]["rows"]["best screened run (none)"] = row("B", 0.2, "no measurable effect")
+    scen = {sc: {"rows": dict(good)} for sc in report.SCENARIOS}
+    scen["amount_shift"]["rows"]["best screened run (realistic)"] = row("AB", 3.0, "hurts")
+    rec = {"attack_inert": False, "stage3": {"in_sample": False, "targets": names, "threats": threats,
+                                             "scenarios": scen}}
+    rows = {r["cell"]: r for r in report._price_rows(rec, {})}
+    assert rows["B"]["recommendation"].startswith("use it")  # cheaper where selected, dearer nowhere
+    assert rows["AB"]["recommendation"].startswith("priced") and "amounts +50%" in rows["AB"]["recommendation"]
+    assert rows["ARCSBQEOH"]["recommendation"] is None  # the full stack is shown for comparison only
+    threats["none"]["rows"]["best screened run (none)"] = row("B", -1.0, "inconsistent across seeds")
+    assert report._price_rows(rec, {})[0]["recommendation"].startswith("keep the baseline")
+    rec["stage3"]["in_sample"] = True
+    assert report._price_rows(rec, {})[0]["recommendation"] == "unconfirmed (in-sample)"
+    assert report._price_rows(rec, {"realistic": {"best_run": "-"}})[0]["kinds"]  # baseline selected: still listed
+
+
+def test_report_text_helpers():
+    from fraud_detection.defenses import report
+
+    assert report._lc("OOD detection") == "OOD detection" and report._lc("Human review") == "human review"
+    xs = [{"dataset": "d", "scenario": "later_half", "rel": 6.2}, {"dataset": "d", "scenario": "amount_shift",
+                                                                   "rel": 1.0}]
+    assert report._shift_list(xs) == "d (later half: +6%, amounts +50%: +1%)"
+    la = {"A0R0": {"model": {"single_ms_p50": 2.0}, "ensemble": {"single_ms_p50": 20.0},
+                   "ood": {"single_ms_p50": 10.0}},
+          "A1R0": {"model": {"single_ms_p50": 3.0}}, "decision_us_per_row": {"AE": 500.0, "-": 10.0}}
+    assert abs(report._system_latency("AE", la) - (3.0 + 20.0 + 0.5)) < 1e-9
+    assert abs(report._system_latency("-", la) - 2.01) < 1e-9
+    assert report._system_latency("ALLOW", la) is None
