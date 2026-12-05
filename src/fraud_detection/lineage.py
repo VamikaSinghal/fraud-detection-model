@@ -85,6 +85,10 @@ def _feed(h, obj, path: tuple = ()) -> None:
         h.update(f"named:{getattr(obj, '__module__', '')}.{obj.__qualname__};".encode())
     elif id(obj) in path:
         h.update(b"cycle;")
+    elif callable(getattr(obj, "save_raw", None)) and callable(getattr(obj, "save_config", None)):
+        # an xgboost Booster: its pickled state embeds the training configuration, thread count included, while the
+        # raw model (trees, objective, learned attributes) does not
+        h.update(b"booster:" + hashlib.sha256(bytes(obj.save_raw())).digest())
     elif isinstance(obj, list | tuple):
         h.update(f"{type(obj).__name__}:{len(obj)};".encode())
         for item in obj:

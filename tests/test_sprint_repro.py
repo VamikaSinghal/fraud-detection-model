@@ -170,6 +170,28 @@ def test_estimator_fingerprint_changes_when_the_model_changes():
     assert lineage.estimator_fingerprint({"model": more_trees, "columns": cols}) != base
 
 
+def test_xgboost_fingerprint_ignores_the_thread_count_in_the_pickled_booster():
+    """A pickled xgboost Booster embeds its training configuration, `nthread` included, so the pickle of one model
+    differs between machines; the raw model does not. Skipped where xgboost cannot load (a Mac without libomp)."""
+    from fraud_detection import train
+
+    if not train.HAS_XGB:
+        pytest.skip("xgboost cannot load here (no OpenMP runtime)")
+    from xgboost import XGBClassifier
+
+    X, y = _toy(800)
+    cols = list("abcd")
+
+    def fit(**kw):
+        params = {"n_estimators": 30, "max_depth": 3, "tree_method": "hist", "random_state": 0, **kw}
+        return {"model": XGBClassifier(**params).fit(X, y), "columns": cols}
+
+    one, two = fit(n_jobs=1), fit(n_jobs=2)
+    assert (one["model"].predict_proba(X) == two["model"].predict_proba(X)).all()
+    assert lineage.estimator_fingerprint(one) == lineage.estimator_fingerprint(two)
+    assert lineage.estimator_fingerprint(fit(n_jobs=1, n_estimators=31)) != lineage.estimator_fingerprint(one)
+
+
 def test_decision_fingerprint_covers_the_rule_and_the_estimator_fingerprint_does_not(trained_workspace):
     b = joblib.load(config.MODELS_DIR / "best.joblib")
     est, dec = lineage.estimator_fingerprint(b), lineage.decision_fingerprint(b)
