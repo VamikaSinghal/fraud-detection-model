@@ -1,6 +1,7 @@
 """Register the headline measurements of the performance audit with `fraud_detection.tracking`.
 
     $PY scripts/sprint/a14-performance/record_results.py
+    $PY scripts/sprint/a14-performance/record_results.py --extra    # the eight-thread fit and the thread-limit scope
 
 Reads the result files under experiments/results/a14-performance/ (written by the scripts next to this one) and
 writes one record each to experiments/registry/a14-performance/. Run it after committing the code that produced
@@ -8,6 +9,7 @@ the results, so the recorded commit describes them. A record is never overwritte
 """
 
 import json
+import sys
 from pathlib import Path
 
 from fraud_detection import config, tracking
@@ -24,6 +26,7 @@ def load(name: str):
 
 def main():
     written = []
+    extra_only = "--extra" in sys.argv  # only the results added after the first six records were written
 
     def rec(name, metrics, **kw):
         kw.setdefault("dataset", "synthetic_paysim")
@@ -31,6 +34,24 @@ def main():
         kw.setdefault("split", "random 70/15/15")
         written.append(tracking.record(name, study=STUDY, metrics=metrics, **kw))
 
+    b8 = load("binning_8_threads.json")
+    if b8 and extra_only:
+        rec("weighted_binning_shim_fit_8_threads",
+            {**b8["summary"], **b8["equality"]["shipped_configuration"],
+             "single_pass_equals_1_9_1": b8["single_pass_without_resorting"]["shipped_configuration"]
+             ["thresholds_equal"]},
+            seeds=[42, 1, 2, 3], model="hist_gradient_boosting", config={"fits": b8["fits"], "threads": b8["threads"]},
+            artifacts=[RES / "binning_8_threads.json"],
+            notes="OMP_NUM_THREADS=8 LOKY_MAX_CPU_COUNT=8 compare_binning.py --reps 2 --out ...; load average 12.7")
+    scope = (load("extras.json") or {}).get("thread_limit_scope")
+    if scope and extra_only:
+        rec("runtime_thread_limit_scope", scope, dataset="not_applicable", data_paths=[], split=None,
+            artifacts=[RES / "extras.json"],
+            notes="scripts/sprint/a14-performance/extras.py thread_limit_scope")
+    if extra_only:
+        for p in written:
+            print("recorded", Path(p).relative_to(config.ROOT))
+        return
     b = load("binning.json")
     if b:
         rec("weighted_binning_shim_fit", {**b["summary"], **b["equality"]["shipped_configuration"],

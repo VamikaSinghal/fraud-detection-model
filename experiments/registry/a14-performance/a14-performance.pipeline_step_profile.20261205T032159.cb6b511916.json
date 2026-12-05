@@ -1,0 +1,205 @@
+{
+  "experiment_id": "a14-performance.pipeline_step_profile.20261205T032159.cb6b511916",
+  "study": "a14-performance",
+  "name": "pipeline_step_profile",
+  "timestamp": "2026-12-05T03:21:59+00:00",
+  "git": {
+    "commit": "77c1d1fc5996a6a03b178a101cecd8544287f48f",
+    "branch": "sprint/a14-performance",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "e7378b35e044e8d75dc7d3db2105a9694a6e7792a4e4efa58e29101a5bfae7f4",
+  "split": "random 70/15/15",
+  "seeds": [],
+  "config": {
+    "steps": {
+      "ablation": {
+        "wall_s": 83.19,
+        "cpu_s": 152.69,
+        "peak_rss_mb": 441.8,
+        "baseline_s": 81.0,
+        "hgb_fits": 15,
+        "hgb_fit_s": 79.309,
+        "bin_mapper_s": 51.485,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.619,
+        "model_fit_share_of_wall": 0.953,
+        "bin_mapper_s_per_fit": 3.43
+      },
+      "attack": {
+        "wall_s": 19.16,
+        "cpu_s": 34.52,
+        "peak_rss_mb": 493.3,
+        "baseline_s": 27.0,
+        "hgb_fits": 1,
+        "hgb_fit_s": 16.34,
+        "bin_mapper_s": 7.548,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.394,
+        "model_fit_share_of_wall": 0.853,
+        "bin_mapper_s_per_fit": 7.55
+      },
+      "confidence": {
+        "wall_s": 44.17,
+        "cpu_s": 78.94,
+        "peak_rss_mb": 400.2,
+        "baseline_s": 51.0,
+        "hgb_fits": 5,
+        "hgb_fit_s": 41.432,
+        "bin_mapper_s": 31.082,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.704,
+        "model_fit_share_of_wall": 0.938,
+        "bin_mapper_s_per_fit": 6.22
+      },
+      "counterfactual": {
+        "wall_s": 3.47,
+        "cpu_s": 3.82,
+        "peak_rss_mb": 271.9,
+        "baseline_s": 2.0,
+        "hgb_fits": 0,
+        "hgb_fit_s": 0.0,
+        "bin_mapper_s": 0.0,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.0,
+        "model_fit_share_of_wall": 0.0,
+        "bin_mapper_s_per_fit": null
+      },
+      "drift": {
+        "wall_s": 10.04,
+        "cpu_s": 17.65,
+        "peak_rss_mb": 468.7,
+        "baseline_s": 13.0,
+        "hgb_fits": 1,
+        "hgb_fit_s": 8.845,
+        "bin_mapper_s": 6.382,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.636,
+        "model_fit_share_of_wall": 0.881,
+        "bin_mapper_s_per_fit": 6.38
+      },
+      "experiments": {
+        "wall_s": 41.1,
+        "cpu_s": 74.18,
+        "peak_rss_mb": 391.1,
+        "baseline_s": 41.0,
+        "hgb_fits": 8,
+        "hgb_fit_s": 38.627,
+        "bin_mapper_s": 25.494,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.62,
+        "model_fit_share_of_wall": 0.94,
+        "bin_mapper_s_per_fit": 3.19
+      },
+      "feedback": {
+        "wall_s": 105.13,
+        "cpu_s": 185.21,
+        "peak_rss_mb": 381.2,
+        "baseline_s": 176.0,
+        "hgb_fits": 21,
+        "hgb_fit_s": 96.155,
+        "bin_mapper_s": 61.85,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.588,
+        "model_fit_share_of_wall": 0.915,
+        "bin_mapper_s_per_fit": 2.95
+      },
+      "poison": {
+        "wall_s": 157.0,
+        "cpu_s": 271.06,
+        "peak_rss_mb": 458.9,
+        "baseline_s": 203.0,
+        "hgb_fits": 21,
+        "hgb_fit_s": 151.319,
+        "bin_mapper_s": 110.904,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.706,
+        "model_fit_share_of_wall": 0.964,
+        "bin_mapper_s_per_fit": 5.28
+      },
+      "privacy": {
+        "wall_s": 26.81,
+        "cpu_s": 51.21,
+        "peak_rss_mb": 550.4,
+        "baseline_s": 17.0,
+        "hgb_fits": 0,
+        "hgb_fit_s": 0.0,
+        "bin_mapper_s": 0.0,
+        "forest_fit_s": 23.458,
+        "bin_mapper_share_of_wall": 0.0,
+        "model_fit_share_of_wall": 0.875,
+        "bin_mapper_s_per_fit": null
+      },
+      "train": {
+        "wall_s": 20.12,
+        "cpu_s": 36.13,
+        "peak_rss_mb": 435.6,
+        "baseline_s": 17.0,
+        "hgb_fits": 1,
+        "hgb_fit_s": 9.16,
+        "bin_mapper_s": 6.606,
+        "forest_fit_s": 9.333,
+        "bin_mapper_share_of_wall": 0.328,
+        "model_fit_share_of_wall": 0.919,
+        "bin_mapper_s_per_fit": 6.61
+      },
+      "tune": {
+        "wall_s": 107.54,
+        "cpu_s": 196.92,
+        "peak_rss_mb": 451.4,
+        "baseline_s": 111.0,
+        "hgb_fits": 13,
+        "hgb_fit_s": 106.193,
+        "bin_mapper_s": 80.215,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.746,
+        "model_fit_share_of_wall": 0.987,
+        "bin_mapper_s_per_fit": 6.17
+      },
+      "uncertainty": {
+        "wall_s": 53.92,
+        "cpu_s": 97.12,
+        "peak_rss_mb": 468.9,
+        "baseline_s": 75.0,
+        "hgb_fits": 5,
+        "hgb_fit_s": 50.418,
+        "bin_mapper_s": 35.631,
+        "forest_fit_s": 0.0,
+        "bin_mapper_share_of_wall": 0.661,
+        "model_fit_share_of_wall": 0.935,
+        "bin_mapper_s_per_fit": 7.13
+      }
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "profiled_wall_s": 671.6,
+    "profiled_bin_mapper_s": 417.2,
+    "profiled_hgb_fit_s": 597.8,
+    "hgb_fits": 91,
+    "baseline_s_of_profiled_steps": 814.0,
+    "bin_mapper_share_of_profiled_wall": 0.621,
+    "profiled_steps_share_of_baseline_pipeline": 0.912,
+    "baseline_total_s": 893.0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/steps_summary.json",
+      "sha256": "62ac637b22293f67a98ade39655a7901ab27d33a537a4fcf494d3d9da80a3d0a"
+    }
+  ],
+  "notes": "cProfile of each step's main(); scripts/sprint/a14-performance/profile_pipeline.sh"
+}

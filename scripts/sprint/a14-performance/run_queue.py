@@ -51,6 +51,7 @@ def jobs(scratch: str) -> dict:
         "shim": [py, str(HERE / "shim_pipeline.py"), scratch],
         "shim_uncertainty": [py, str(HERE / "shim_pipeline.py"), scratch, "--paired", "uncertainty", "--shim-only"],
         "record": [py, str(HERE / "record_results.py")],
+        "record_extra": [py, str(HERE / "record_results.py"), "--extra"],
         "mytests": [py, "-m", "pytest", "-q", "tests/test_sprint_perf.py", "tests/test_api.py"],
         "suite": [py, "-m", "pytest", "-q"],
     }

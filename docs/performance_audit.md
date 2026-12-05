@@ -24,7 +24,7 @@ server and no idle machine in any of it. Scripts: `scripts/sprint/a14-performanc
    edges by calling `_weighted_percentile` once per edge, and every call re-sorts the whole column: 7,112 sorts of a
    189,000-element array per fit instead of 28. Calling it once with all 254 ranks gives bit-identical bin edges,
    iteration counts and test scores and takes the shipped model's fit from 9.73 s to 2.94 s (median of 3
-   alternating fits; 8.83 s to 2.83 s in a second run). On whole pipeline steps, run back to back from the same
+   alternating fits; 8.83 s to 2.83 s in a second run; 12.2 s to 5.3 s with eight threads on a busier machine). On whole pipeline steps, run back to back from the same
    artifacts without a profiler: `tune` 123 s to 33 s, `ablation` 84 s to 34 s, `confidence` 51 s to 16 s,
    `uncertainty` 71 s to 21 s, with byte-identical JSON artifacts; the six slowest steps together go from about
    590 s to 195 s. Above 200,000 rows scikit-learn subsamples and the slow path is not taken, so this is a property
@@ -40,7 +40,7 @@ server and no idle machine in any of it. Scripts: `scripts/sprint/a14-performanc
    the served model and the five ensemble members. The Dockerfile sets no thread variable, so a container uses
    every core it can see. A run-time limit does not fix it: OpenMP's thread count is per thread, and the API runs
    its handlers in worker threads that start from the environment's value (an in-process sweep of limits 1 to 8
-   gave 77, 82, 82, 69 ms). The size of the penalty on an idle machine was not measured.
+   gave 77, 82, 82, 69 ms, and a thread started under a limit of 1 still reports the environment's count). The size of the penalty on an idle machine was not measured.
 3. **At sane thread settings one decision's 21 ms splits three ways: a feature matrix computed twice, the
    isolation forest, and the ensemble (PERF-03, PERF-04, PERF-05; MEDIUM).** The model itself is 4 to 5% of the call.
    `api._score` engineers every request twice (and a third time when reasons are asked for). The out-of-distribution
@@ -108,8 +108,8 @@ suggestive, HU highly uncertain.
 
 | ID | Severity | Finding | Evidence | Reproduce | Status |
 |---|---|---|---|---|---|
-| PERF-01 | HIGH | Weighted bin edges are computed with 254 separate sorts per feature; this is 62% of the heavy pipeline steps | 91 fits, 417.2 s of 671.6 s in `binning.py:212(fit)` (`steps_summary.json`); per fit 6.81 s of 9.73 s; with one call per feature 0.34 s of 2.94 s, same thresholds / iterations / test scores (`binning.json`; second run 6.51 of 8.83 s and 0.32 of 2.83 s); scikit-learn `binning.py:96-100`, `train.py:54-56` | `bash scripts/sprint/a14-performance/profile_pipeline.sh`; `$PY scripts/sprint/a14-performance/compare_binning.py --reps 3`; `$PY scripts/sprint/a14-performance/shim_pipeline.py <scratch>` | Open. Shim prototyped (`binning_patch.py`), pinned by a strict expected failure. SC |
-| PERF-02 | HIGH | All-core OpenMP makes a single decision 3.6x slower; only that setting reproduces the published 63 ms | `OMP_NUM_THREADS` 1 / 2 / 8: 20.6 / 21.8 / 73.7 ms median, 21.8 / 24.0 / 90.6 ms p95 (60 calls each); 500-row batch 49 / 47 / 103 ms (`bench.json`); a second all-core run: 78.5 ms; in-process limits 1 / 2 / 4 / 8: 77 / 82 / 82 / 69 ms (`bench_all_cores_inprocess_limit.json`); `Dockerfile:12,24` set nothing | the `fraud-bench` command above | Open (Dockerfile and Makefile are not this agent's). `bench.py` now records and sweeps threads. SC on this loaded machine; HU for an idle one |
+| PERF-01 | HIGH | Weighted bin edges are computed with 254 separate sorts per feature; this is 62% of the heavy pipeline steps | 91 fits, 417.2 s of 671.6 s in `binning.py:212(fit)` (`steps_summary.json`); per fit 6.81 s of 9.73 s; with one call per feature 0.34 s of 2.94 s, same thresholds / iterations / test scores (`binning.json`; second run 6.51 of 8.83 s and 0.32 of 2.83 s; with eight threads 6.15 of 12.2 s and 0.52 of 5.3 s, `binning_8_threads.json`); scikit-learn `binning.py:96-100`, `train.py:54-56` | `bash scripts/sprint/a14-performance/profile_pipeline.sh`; `$PY scripts/sprint/a14-performance/compare_binning.py --reps 3`; `$PY scripts/sprint/a14-performance/shim_pipeline.py <scratch>` | Open. Shim prototyped (`binning_patch.py`), pinned by a strict expected failure. SC |
+| PERF-02 | HIGH | All-core OpenMP makes a single decision 3.6x slower; only that setting reproduces the published 63 ms | `OMP_NUM_THREADS` 1 / 2 / 8: 20.6 / 21.8 / 73.7 ms median, 21.8 / 24.0 / 90.6 ms p95 (60 calls each); 500-row batch 49 / 47 / 103 ms (`bench.json`); a second all-core run: 78.5 ms; in-process limits 1 / 2 / 4 / 8: 77 / 82 / 82 / 69 ms (`bench_all_cores_inprocess_limit.json`); under `threadpool_limits(1)` worker threads still report the environment's thread count (`extras.json`, `thread_limit_scope`); `Dockerfile:12,24` set nothing | the `fraud-bench` command above | Open (Dockerfile and Makefile are not this agent's). `bench.py` now records and sweeps threads. SC on this loaded machine; HU for an idle one |
 | PERF-03 | MEDIUM | The ensemble is the largest or second-largest step of every decision and buys a known score proxy | 4.8 to 6.2 ms of 18.8 to 21.9 ms at 1 to 2 threads (26 to 28%), 57 ms of 78 ms at 8 threads; 907 trees in 5 members against 161 in the served model, about 6 microseconds per tree per call (`extras.json`, `tree_dispatch`); `api.py:283` | `fraud-bench`; `$PY scripts/sprint/a14-performance/extras.py tree_dispatch` | Open; a design decision, not an optimisation. SC for the cost; the value judgement rests on AUD-11 |
 | PERF-04 | MEDIUM | `api._score` engineers each request twice, three times with reasons | `api.py:278` (`score`) then `api.py:279` (`matrix` again); `explain.py:86` a third time; 2.8 to 3.1 ms per pass for one row, 29 to 31% of the call | `$PY scripts/sprint/a14-performance/compare_fast_paths.py`; `pytest tests/test_sprint_perf.py -k engineers` | `predict.score_with_matrix` shipped (owned file). `api.py` patch described in section 6; pinned by a strict expected failure. SC |
 | PERF-05 | MEDIUM | The OOD isolation forest costs 5x the model for one row and about three quarters of batch scoring | one row: 4.6 to 5.3 ms against 0.7 to 1.0 ms for the model; 45,000 rows: 336 to 356 ms of a 454 to 485 ms `predict.score` (two runs); 96.5% of the bundle's bytes; `ood.py:49,56`; compiled prototype 0.36 ms against 4.97 ms for one row (x13.7), 9.6 against 15.1 ms for 1,000 (x1.6), x1.08 for 45,000; scores and flags equal on train, val and test (300,000 rows) and on 1,056 single rows | `compare_fast_paths.py --sections ood` | Open. Prototype `CompiledOOD`. SC |
@@ -197,11 +197,15 @@ the later unprofiled one (123.5 s) and for `uncertainty` it was 53.9 s against 7
 Extrapolating to the whole pipeline (four more steps with 46 s of bin mapper between them, not re-run) suggests
 roughly 13 minutes becoming 6: an estimate, not a measurement.
 
-Four things limit this finding. Every pipeline timing here was taken with two threads
-(`OMP_NUM_THREADS=2`, the sprint wrapper's setting, which also caps the bin mapper's thread pool). The redundant
-work, 7,112 sorts per fit, is the same at any thread count, but scikit-learn spreads the features over its threads,
-so on eight free cores the bin mapper's share of wall time is probably smaller than 62% and the factor of 3 smaller
-with it; that was not measured. It is a property of scikit-learn 1.9.1 (the weighted branch arrived in 1.8,
+Four things limit this finding. Every pipeline timing above was taken with two threads
+(`OMP_NUM_THREADS=2`, the sprint wrapper's setting, which also caps the bin mapper's thread pool). scikit-learn
+spreads the features over its threads, so more cores could have hidden the cost. They do not: with
+`OMP_NUM_THREADS=8` the bin mapper still took 6.6 and 5.7 s per stock fit (0.55 and 0.49 s with the shim), 51% of
+a 12.2 s fit, and the shim made the fit 2.3 times faster (13.6, 10.7 s against 5.5, 5.2 s; thresholds, iterations
+and test scores equal again; `binning_8_threads.json`). The per-rank loop is Python-level and does not parallelise.
+That run had a load average of 12.7, and the whole fit was slower with eight threads than with two (PERF-02's
+effect again), so the factor on eight idle cores is still unmeasured; it is 2.3 to 3.3 on everything measured here.
+It is a property of scikit-learn 1.9.1 (the weighted branch arrived in 1.8,
 which was not checked) with sample weights and at most 200,000 rows after the early-stopping split: on real PaySim (4.4 million training rows) the bin mapper subsamples
 and never takes this path, so nothing here says the real pipeline would speed up. The shim replaces a private
 function; it checks a hash of that function's source and refuses to install on anything else. And scikit-learn's
@@ -244,10 +248,10 @@ every row of the table and 2 to 4 times faster than eight.
 A limit set at run time does not help. The first version of the sweep used `threadpoolctl.threadpool_limits`
 in the main thread and measured 77, 82, 82 and 69 ms for limits 1, 2, 4 and 8: no effect. FastAPI runs synchronous
 handlers in worker threads, and OpenMP's thread count is a per-thread setting that a new thread takes from the
-environment, not from the thread that set a limit. That explanation fits the measurement but was not checked
-directly here (`extras.py thread_limit_scope` does the check: it asks scikit-learn for its thread count from the
-main thread and from threads started under the limit). `bench.py --threads` therefore starts a child process per
-value, and a fix has to be the environment variable, not a call at start-up.
+environment, not from the thread that set a limit. Checked directly (`extras.py thread_limit_scope`, with
+`OMP_NUM_THREADS=2`): under `threadpool_limits(1)` scikit-learn reports 1 thread in the main thread and 2 in a
+thread started inside the block and in all four tasks of a thread pool. `bench.py --threads` therefore starts a
+child process per value, and a fix has to be the environment variable, not a call at start-up.
 
 ### PERF-03, PERF-04, PERF-05: where a 21 ms decision goes
 
@@ -353,12 +357,13 @@ All on synthetic PaySim-shaped data. n is the number of timed calls or runs behi
 | Experiment | Command | Result | Uncertainty |
 |---|---|---|---|
 | Step profile | `bash scripts/sprint/a14-performance/profile_pipeline.sh` then `$PY scripts/sprint/a14-performance/summarise_steps.py` | table in PERF-01; `steps/*.json`, `steps_summary.json` | one profiled run per step; shares are within a run and do not depend on load; absolute seconds vary about 15% between runs |
-| Bin thresholds, fit level | `$PY scripts/sprint/a14-performance/compare_binning.py --reps 3` | 9.73 s to 2.94 s, bit-identical | 3 alternating repetitions, ranges do not overlap; equality exact on 4 configurations |
+| Bin thresholds, fit level | `$PY scripts/sprint/a14-performance/compare_binning.py --reps 3` | 9.73 s to 2.94 s and 8.83 s to 2.83 s, bit-identical | two runs of 3 alternating repetitions, ranges do not overlap; equality exact on 4 configurations |
+| The same with eight threads | `OMP_NUM_THREADS=8 LOKY_MAX_CPU_COUNT=8 $PY scripts/sprint/a14-performance/compare_binning.py --reps 2 --out experiments/results/a14-performance/binning_8_threads.json` | 12.2 s to 5.3 s, bit-identical | 2 alternating repetitions at load average 12.7; ranges do not overlap |
 | Bin thresholds, pipeline level | `$PY scripts/sprint/a14-performance/shim_pipeline.py <scratch>` and `... <scratch> --paired uncertainty --shim-only` | table in PERF-01; `shim_outputs.json` | one run per cell; four steps paired, two compared with an earlier stock run |
 | Serving benchmark | `fraud-bench` command in section 2 | tables in PERF-02 and PERF-03 to 05; `bench.json` | 60 calls per single-call row, 12 per batch row, 30 per step; one child process per thread count |
 | First all-core run | `OMP_NUM_THREADS=8 LOKY_MAX_CPU_COUNT=8 $PY -m fraud_detection.bench --repeats 100 --threads 1 2 4 8 --concurrency 1 2 4 8` at commit `58d3765` (the in-process sweep, since replaced) | 78.5 ms; limits had no effect; `bench_all_cores_inprocess_limit.json` | 100 calls; it pushed the load average to 38, so it was not repeated |
 | Fast paths: equality and paired timings | `$PY scripts/sprint/a14-performance/compare_fast_paths.py` | 32 equality checks, all equal; `fast_paths.json` | 120 / 60 / 20 alternating calls for 1 / 100 / 1,000 rows; 5 for whole-split calls |
-| History at scale, cold start, `/monitor`, bundle, per-tree cost, memory | `$PY scripts/sprint/a14-performance/extras.py` | PERF-10, PERF-13, PERF-14; `extras.json` | one process per history size; 3 processes for cold start; 5 to 10 calls per `/monitor` size |
+| History at scale, cold start, `/monitor`, bundle, per-tree cost, memory, scope of a run-time thread limit | `$PY scripts/sprint/a14-performance/extras.py` | PERF-10, PERF-13, PERF-14; `extras.json` | one process per history size; 3 processes for cold start; 5 to 10 calls per `/monitor` size |
 
 Registry: `$PY scripts/sprint/a14-performance/record_results.py` writes the headline results to
 `experiments/registry/a14-performance/` (commit, environment, data fingerprint).
@@ -461,8 +466,9 @@ Each is prototyped in `scripts/sprint/a14-performance/` and held to exact equali
   single-pass implementation does on four configurations here, which is a proxy, not a test of the release.
 - **Private scikit-learn attributes.** The binning shim and the compiled isolation forest both depend on internals
   of 1.9.1; each has a fallback or a guard and a test that compares it with the public path.
-- **Thread count of the pipeline timings.** Two threads throughout (the wrapper's setting). PERF-01's redundant
-  work does not depend on it; its share of wall time does, and was not measured with more.
+- **Thread count of the pipeline timings.** Two threads throughout (the wrapper's setting). One fit-level
+  comparison with eight threads, on a machine at load average 12.7, gave a factor of 2.3 instead of 3.1 to 3.3;
+  eight idle cores were not available.
 - **Profiler coverage.** `cProfile` sees the main thread; time in worker threads appears as waiting. The shares in
   PERF-01 are the cumulative wall time of `_BinMapper.fit` as seen from the main thread, which includes waiting for
   its worker threads; the fit-level and step-level timings without the profiler agree with them.

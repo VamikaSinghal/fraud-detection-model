@@ -31,4 +31,4 @@ tests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_l
     n_iter_i = _check_optimize_result(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-362 passed, 2 skipped, 33 xfailed, 6 warnings in 201.89s (0:03:21)
+362 passed, 2 skipped, 33 xfailed, 6 warnings in 159.85s (0:02:39)
