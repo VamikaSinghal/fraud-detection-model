@@ -1,0 +1,11 @@
+{
+ "module": "tune",
+ "args": [],
+ "exit_code": 0,
+ "profiled": false,
+ "shim": true,
+ "wall_s": 32.51,
+ "cpu_s": 63.23,
+ "import_s": 1.58,
+ "peak_rss_mb": 397.0
+}

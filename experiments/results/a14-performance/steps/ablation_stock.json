@@ -1,0 +1,11 @@
+{
+ "module": "ablation",
+ "args": [],
+ "exit_code": 0,
+ "profiled": false,
+ "shim": false,
+ "wall_s": 84.4,
+ "cpu_s": 151.85,
+ "import_s": 1.65,
+ "peak_rss_mb": 337.4
+}

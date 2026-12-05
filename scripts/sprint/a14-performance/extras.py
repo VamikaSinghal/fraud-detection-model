@@ -54,9 +54,7 @@ def med_ms(fn, reps: int, warm: int = 1) -> dict:
 
 
 # --------------------------------------------------------------------------- sequence.add_history at scale
-def _history_child(rows: int) -> dict:
-    from fraud_detection.sequence import add_history
-
+def _tiled_ledger(rows: int) -> pd.DataFrame:
     base = pd.read_csv(config.RAW_DIR / "synthetic.csv", usecols=["step", "amount", "nameOrig", "nameDest"])
     tiles = -(-rows // len(base))
     parts = []
@@ -65,8 +63,57 @@ def _history_child(rows: int) -> dict:
         part["nameOrig"] = part["nameOrig"] + f"_{k}"
         part["nameDest"] = part["nameDest"] + f"_{k}"
         parts.append(part)
-    df = pd.concat(parts, ignore_index=True).iloc[:rows]
-    del parts, base
+    return pd.concat(parts, ignore_index=True).iloc[:rows]
+
+
+def _history_prototype_child(rows: int, check: bool) -> dict:
+    """The prototype `fast_paths.history_arrays` on the same tiled ledger; with `check`, also the shipped function
+    and an exact comparison of all three columns for both account columns."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fast_paths as fp
+
+    from fraud_detection.sequence import WINDOW, add_history
+
+    df = _tiled_ledger(rows)
+    out = {"rows": int(len(df)), "checked_against_shipped": check}
+    for col, prefix in (("nameDest", "dest"), ("nameOrig", "orig")):
+        t0 = time.perf_counter()
+        txns, amount, recent = fp.history_arrays(df, col)
+        out[f"{prefix}_s"] = round(time.perf_counter() - t0, 3)
+        if check:
+            t0 = time.perf_counter()
+            ref = add_history(df, col, prefix)
+            out[f"{prefix}_shipped_s"] = round(time.perf_counter() - t0, 3)
+            out[f"{prefix}_equal"] = bool(
+                np.array_equal(ref[f"{prefix}_prior_txns"].to_numpy(), txns)
+                and np.array_equal(ref[f"{prefix}_prior_amount"].to_numpy(), amount)
+                and np.array_equal(ref[f"{prefix}_prior_txns_{WINDOW}h"].to_numpy(), recent))
+            del ref
+        del txns, amount, recent
+    out["both_s"] = round(out["dest_s"] + out["orig_s"], 3)
+    out["peak_rss_mb"] = peak_rss_mb()
+    return out
+
+
+def history_scale_prototype(sizes=(300_000, 1_000_000, 3_000_000, 6_000_000)) -> list[dict]:
+    """Prototype timings at each size (one process each); checked against the shipped function up to 3M rows (the
+    6M comparison would hold both results at once and pass the memory budget)."""
+    out = []
+    for n in sizes:
+        r = subprocess.run([sys.executable, __file__, "_history_prototype_child", str(n),
+                            "check" if n <= 3_000_000 else "nocheck"], capture_output=True, text=True, check=False)
+        if r.returncode != 0:
+            out.append({"rows": n, "error": r.stderr[-300:]})
+            break
+        out.append(json.loads(r.stdout.strip().splitlines()[-1]))
+        print("  ", out[-1])
+    return out
+
+
+def _history_child(rows: int) -> dict:
+    from fraud_detection.sequence import add_history
+
+    df = _tiled_ledger(rows)
     out = {"rows": int(len(df)), "rss_before_mb": peak_rss_mb()}
     for col, prefix in (("nameDest", "dest"), ("nameOrig", "orig")):
         t0 = time.perf_counter()
@@ -319,7 +366,8 @@ def feature_memory() -> dict:
             "process_peak_rss_mb": peak_rss_mb()}
 
 
-TASKS = {"history_scale": history_scale, "history_breakdown": history_breakdown, "cold_start": cold_start,
+TASKS = {"history_scale": history_scale, "history_scale_prototype": history_scale_prototype,
+         "history_breakdown": history_breakdown, "cold_start": cold_start,
          "monitor_endpoint": monitor_endpoint, "bundle_anatomy": bundle_anatomy, "tree_dispatch": tree_dispatch,
          "feature_memory": feature_memory}
 
@@ -327,6 +375,9 @@ TASKS = {"history_scale": history_scale, "history_breakdown": history_breakdown,
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "_history_child":
         print(json.dumps(_history_child(int(sys.argv[2]))))
+        return
+    if len(sys.argv) >= 4 and sys.argv[1] == "_history_prototype_child":
+        print(json.dumps(_history_prototype_child(int(sys.argv[2]), sys.argv[3] == "check")))
         return
     names = sys.argv[1:] or list(TASKS)
     res = json.loads(OUT.read_text()) if OUT.exists() else {}

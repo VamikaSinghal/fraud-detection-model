@@ -1,1 +1,56 @@
 tune (paired)
+  tune_stock: 123.45 s
+  tune_shim: 32.51 s
+ablation (paired)
+  ablation_stock: 84.4 s
+  ablation_shim: 33.91 s
+confidence (paired)
+  confidence_stock: 50.81 s
+  confidence_shim: 16.05 s
+uncertainty (shim only)
+  uncertainty_shim: 20.99 s
+poison (shim only)
+  poison_shim: 48.39 s
+feedback (shim only)
+  feedback_shim: 42.57 s
+{
+ "tune": {
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 123.45,
+  "shim_wall_s": 32.51,
+  "speedup": 3.8,
+  "artifacts_rewritten_by_the_step": [],
+  "all_json_artifacts_equal": true
+ },
+ "ablation": {
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 84.4,
+  "shim_wall_s": 33.91,
+  "speedup": 2.49,
+  "artifacts_rewritten_by_the_step": [],
+  "all_json_artifacts_equal": true
+ },
+ "confidence": {
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 50.81,
+  "shim_wall_s": 16.05,
+  "speedup": 3.17,
+  "artifacts_rewritten_by_the_step": [],
+  "all_json_artifacts_equal": true
+ },
+ "uncertainty": {
+  "design": "shim run compared with the JSON a stock run of the same code left earlier",
+  "shim_wall_s": 20.99,
+  "all_json_artifacts_equal": false
+ },
+ "poison": {
+  "design": "shim run compared with the JSON a stock run of the same code left earlier",
+  "shim_wall_s": 48.39,
+  "all_json_artifacts_equal": true
+ },
+ "feedback": {
+  "design": "shim run compared with the JSON a stock run of the same code left earlier",
+  "shim_wall_s": 42.57,
+  "all_json_artifacts_equal": true
+ }
+}

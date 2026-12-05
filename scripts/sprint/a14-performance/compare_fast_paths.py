@@ -16,8 +16,9 @@ Equality means equal, not close: `pandas.testing.assert_frame_equal(check_exact=
                                   reasons on 150 single rows and two batches of 200
   api._log                        the lines written for a 1,000-row batch and for single rows
 
-Timings alternate the variants call by call (so load drift on this shared machine hits all of them alike) and report
-the median, the 95th percentile and the ratio of medians. Results: experiments/results/a14-performance/fast_paths.json.
+The API timings include building the `Scored` response models on both sides. Timings alternate the variants call by
+call (so load drift on this shared machine hits all of them alike) and report the median, the 95th percentile and
+the ratio of medians. Results: experiments/results/a14-performance/fast_paths.json.
 Synthetic PaySim-shaped data.
 """
 
@@ -83,6 +84,12 @@ def txns_from(df: pd.DataFrame) -> list:
 
 def shipped_score(txns, explain):
     return [s.model_dump() for s in api._score(txns, explain)]
+
+
+def as_models(scored: list[dict]) -> list:
+    """The response models `api._score` returns. The timings build them for the prototypes too, so both sides do the
+    same work up to the point FastAPI takes over (equality is checked on the dicts)."""
+    return [api.Scored(**d) for d in scored]
 
 
 def main():
@@ -238,12 +245,12 @@ def main():
                                 ("1000_rows", batch_txns[0], max(reps // 3, 8))):
                 tm[f"api_score_{label}"] = paired(
                     {"shipped": lambda t=t: api._score(t, False),
-                     **{k: (lambda t=t, f=f: f(t, False)) for k, f in variants.items()}}, r)
+                     **{k: (lambda t=t, f=f: as_models(f(t, False))) for k, f in variants.items()}}, r)
             t = single_txns[3]
             tm["api_score_1_row_with_reasons"] = paired(
                 {"shipped": lambda: api._score(t, True),
-                 "minimal_patch": lambda: variants["minimal_patch"](t, True),
-                 "all_three": lambda: variants["all_three"](t, True)}, max(reps // 2, 10))
+                 "minimal_patch": lambda: as_models(variants["minimal_patch"](t, True)),
+                 "all_three": lambda: as_models(variants["all_three"](t, True))}, max(reps // 2, 10))
             tm["explain_1_row"] = paired(
                 {"shipped": lambda: explain_rows(bundle, one),
                  "prototype": lambda: fp.reasons_from(explainer.shap_values(bundle["model"], matrix(bundle, one)),
