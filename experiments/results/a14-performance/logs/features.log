@@ -1,0 +1,68 @@
+history and features ...
+
+equality:
+  predict_score_whole_test_split: True
+  predict_score_test_raw_columns: True
+  predict_score_batches_of_1000: True
+  predict_score_single_rows: True
+  predict_score_single_rows_n: 1056
+  predict_score_threshold_override: True
+  predict_score_bundle_without_attachments: True
+  score_with_matrix_returns_the_matrix: True
+  add_history_dest_raw_300k: True
+  add_history_orig_raw_300k: True
+  engineer_raw_300k: True
+  matrix_raw_300k: True
+  engineer_train_split: True
+  matrix_train_split: True
+  engineer_val_split: True
+  matrix_val_split: True
+  engineer_test_split: True
+  matrix_test_split: True
+  matrix_api_batches_of_1000: True
+  matrix_api_single_rows: True
+  ood_flag_train_matrix: True
+  ood_flag_train_rows: 210000
+  ood_flag_val_matrix: True
+  ood_flag_val_rows: 45000
+  ood_flag_test_matrix: True
+  ood_flag_test_rows: 45000
+  ood_flag_single_rows: True
+  api_score_minimal_patch: True
+  api_score_plus_fast_features: True
+  api_score_plus_compiled_ood: True
+  api_score_all_three: True
+  api_score_rows_in_batches: 45000
+  api_score_single_rows: 1056
+  api_score_with_reasons_minimal_patch: True
+  api_score_with_reasons_plus_fast_features: True
+  api_score_with_reasons_plus_compiled_ood: True
+  api_score_with_reasons_all_three: True
+  api_log_lines: True
+
+timing (median ms; speed-up vs shipped):
+  predict_score_1_row: shipped 11.198; new 10.941 (x1.02)
+  predict_score_1000_rows: shipped 23.337; new 23.022 (x1.01)
+  predict_score_45000_rows: shipped 484.544; new 473.649 (x1.02)
+  add_history_dest_300k: shipped 163.100; prototype 160.695 (x1.01)
+  add_history_orig_300k: shipped 116.521; prototype 113.307 (x1.03)
+  engineer_raw_300k: shipped 330.096; prototype 290.722 (x1.14)
+  matrix_raw_300k: shipped 308.840; prototype 340.333 (x0.91)
+  engineer_1_row: shipped 2.038; prototype 0.471 (x4.32)
+  matrix_1_row: shipped 3.040; prototype 0.608 (x5.0)
+  engineer_1000_rows: shipped 2.623; prototype 0.927 (x2.83)
+  matrix_1000_rows: shipped 3.558; prototype 1.166 (x3.05)
+  engineer_45000_rows: shipped 2.077; prototype 1.303 (x1.59)
+  matrix_45000_rows: shipped 4.048; prototype 6.323 (x0.64)
+  ood_flag_1_row: shipped 4.584; prototype 0.326 (x14.06)
+  ood_flag_1000_rows: shipped 13.165; prototype 8.398 (x1.57)
+  ood_flag_45000_rows: shipped 336.304; prototype 315.775 (x1.07)
+  api_score_1_row: shipped 22.218; minimal_patch 17.472 (x1.27); plus_fast_features 14.048 (x1.58); plus_compiled_ood 11.710 (x1.9); all_three 8.345 (x2.66)
+  api_score_100_rows: shipped 24.471; minimal_patch 18.050 (x1.36); plus_fast_features 14.737 (x1.66); plus_compiled_ood 12.760 (x1.92); all_three 9.726 (x2.52)
+  api_score_1000_rows: shipped 63.184; minimal_patch 41.654 (x1.52); plus_fast_features 36.901 (x1.71); plus_compiled_ood 33.883 (x1.86); all_three 30.360 (x2.08)
+  api_score_1_row_with_reasons: shipped 45.880; minimal_patch 40.132 (x1.14); all_three 9.959 (x4.61)
+  explain_1_row: shipped 22.475; prototype 9.349 (x2.4)
+  api_log_1_row: shipped 0.576; prototype 0.095 (x6.07)
+  api_log_1000_rows: shipped 16.053; prototype 13.908 (x1.15)
+
+all equal: True - wrote experiments/results/a14-performance/fast_paths.json

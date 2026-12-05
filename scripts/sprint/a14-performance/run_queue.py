@@ -15,6 +15,8 @@ Jobs (all write under experiments/results/a14-performance/):
   fast_paths   compare_fast_paths.py (everything)
   binning      compare_binning.py --reps 3
   shim         shim_pipeline.py: whole pipeline steps with and without the vectorised bin thresholds
+  record       record_results.py: register the headline results with fraud_detection.tracking
+  mytests / suite   pytest on this agent's test file and the API tests / on everything
 """
 
 import os
@@ -42,6 +44,9 @@ def jobs(scratch: str) -> dict:
         "fast_paths": [py, str(HERE / "compare_fast_paths.py")],
         "binning": [py, str(HERE / "compare_binning.py"), "--reps", "3"],
         "shim": [py, str(HERE / "shim_pipeline.py"), scratch],
+        "record": [py, str(HERE / "record_results.py")],
+        "mytests": [py, "-m", "pytest", "-q", "tests/test_sprint_perf.py", "tests/test_api.py"],
+        "suite": [py, "-m", "pytest", "-q"],
     }
 
 

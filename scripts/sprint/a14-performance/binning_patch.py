@@ -16,8 +16,17 @@ just under the threshold. So every fit takes the slow path.
 arithmetic per rank is unchanged, so the thresholds, and therefore the fitted model, are bit-identical
 (`compare_binning.py` checks thresholds, predictions and the fitted iteration count).
 
-`installed()` swaps it in for the duration of a `with` block. It is a shim around a private scikit-learn function:
-it refuses to install on a scikit-learn whose function body it has not been checked against.
+scikit-learn's development branch has since replaced the loop with one call to a new helper
+(`_weighted_percentile_1d_sorted`, read on 4 December 2026); 1.9.1, the latest release on that day, has not. Whether
+the next release reproduces 1.9.1's bin edges bit for bit could not be tested here (it is not installed). As a
+proxy, `find_binning_thresholds_single_pass` is an independent implementation of the same idea, one pass with no
+re-sorting, and `compare_binning.py` reports whether it reproduces 1.9.1's edges on this data. Re-run that script
+against the shipped model when upgrading.
+
+Adapted from scikit-learn 1.9.1 (`sklearn/ensemble/_hist_gradient_boosting/binning.py`, BSD-3-Clause).
+
+`installed()` swaps the vectorised function in for the duration of a `with` block. It is a shim around a private
+scikit-learn function: it refuses to install on a scikit-learn whose function body it has not been checked against.
 """
 
 import contextlib
@@ -74,13 +83,53 @@ def find_binning_thresholds_vectorised(col_data, max_bins, sample_weight=None):
     return bin_thresholds
 
 
+def weighted_percentiles_single_pass(values, weights, ranks):
+    """Weighted "averaged inverted CDF" percentiles of already-sorted values, written from the definition: one
+    running sum of the weights in the order given, one binary search per rank, and the mean of two neighbours where
+    a rank falls exactly on a step of the CDF. Unlike 1.9.1's `_weighted_percentile` it never re-sorts, so tied
+    values keep the order the caller's sort gave them. This is the approach scikit-learn's development branch has
+    moved to; it is this specialist's own implementation of it, not that code."""
+    cdf = np.cumsum(weights, dtype=values.dtype)
+    target = ranks / 100 * cdf[-1]
+    last = len(values) - 1
+    idx = np.clip(np.searchsorted(cdf, target), 0, last)
+    on_step = (cdf[idx] - target) <= np.finfo(values.dtype).eps
+    return np.where(on_step, (values[idx] + values[np.clip(idx + 1, 0, last)]) / 2, values[idx])
+
+
+def find_binning_thresholds_single_pass(col_data, max_bins, sample_weight=None):
+    """`find_binning_thresholds_vectorised` with `weighted_percentiles_single_pass` for the weighted case. Not
+    guaranteed to equal 1.9.1 (tie order); `compare_binning.py` reports whether it does on this data."""
+    missing_mask = np.isnan(col_data)
+    if missing_mask.any():
+        col_data = col_data[~missing_mask]
+        sample_weight = None if sample_weight is None else sample_weight[~missing_mask]
+    if sample_weight is None:
+        return find_binning_thresholds_vectorised(col_data, max_bins, None)
+    keep = sample_weight != 0
+    col_data, sample_weight = col_data[keep], sample_weight[keep]
+    order = np.argsort(col_data)
+    col_data, sample_weight = col_data[order], sample_weight[order]
+    distinct_values = np.unique(col_data).astype(X_DTYPE)
+    if len(distinct_values) <= max_bins:
+        return find_binning_thresholds_vectorised(col_data, max_bins, sample_weight)
+    ranks = np.linspace(0, 100, num=max_bins + 1)[1:-1]
+    bin_thresholds = weighted_percentiles_single_pass(col_data, sample_weight, ranks)
+    unique_bin_values = np.unique(bin_thresholds)
+    if unique_bin_values.shape[0] != bin_thresholds.shape[0]:
+        bin_thresholds = unique_bin_values
+    np.clip(bin_thresholds, a_min=None, a_max=ALMOST_INF, out=bin_thresholds)
+    return bin_thresholds
+
+
 @contextlib.contextmanager
-def installed(check: bool = True):
+def installed(check: bool = True, single_pass: bool = False):
     if check and source_hash() not in CHECKED_SOURCE_SHA256:
         raise RuntimeError("scikit-learn's _find_binning_thresholds differs from the version this shim was checked "
                            "against; compare the two before using it")
     original = binning._find_binning_thresholds
-    binning._find_binning_thresholds = find_binning_thresholds_vectorised
+    binning._find_binning_thresholds = (find_binning_thresholds_single_pass if single_pass
+                                        else find_binning_thresholds_vectorised)
     try:
         yield
     finally:

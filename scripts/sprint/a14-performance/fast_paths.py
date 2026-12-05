@@ -5,7 +5,8 @@ Nothing here is used by the package. Each function is the proposed replacement f
 synthetic data before measuring the speed-up. The patches are described in docs/performance_audit.md.
 
     features.engineer / features.matrix   -> engineer_fast / matrix_fast   (arrays first, one frame at the end)
-    sequence.add_history                  -> history_arrays                (no frame copies; all-new-accounts shortcut)
+    sequence.add_history                  -> history_arrays                (run starts from the sorted order instead
+                                                                            of binary searches; no frame copies)
     ood.flag                              -> CompiledOOD.flag              (isolation forest without per-tree joblib
                                                                             dispatch; bounds as two arrays)
     api._score                            -> score_request                 (feature matrix once, ensemble columns
@@ -27,13 +28,31 @@ _NUMERIC_KINDS = "iuf"
 
 
 # --------------------------------------------------------------------------- sequence.add_history
+def _run_starts(sorted_values: np.ndarray) -> np.ndarray:
+    """For each position of a sorted array, the index where its run of equal values begins: what
+    `np.searchsorted(sorted_values, sorted_values, side="left")` returns, in one linear pass."""
+    n = len(sorted_values)
+    first = np.empty(n, dtype=bool)
+    first[0] = True
+    np.not_equal(sorted_values[1:], sorted_values[:-1], out=first[1:])
+    return np.maximum.accumulate(np.where(first, np.arange(n, dtype=np.int64), 0))
+
+
 def history_arrays(df: pd.DataFrame, account_col: str, window: int = WINDOW):
     """(prior_txns, prior_amount, prior_txns_window) as arrays, equal to the three columns `add_history` appends.
 
-    Same algorithm and the same pandas group-wise running sum (it is compensated, so a plain numpy cumsum would not
-    be bit-identical); what goes away is the frame copy, the string cast of a column that already holds strings, and,
-    when every account in the frame is distinct (always true for a single transaction, and for the origin account of
-    most batches), everything after the factorisation: no account then has an earlier row, so all three are zero."""
+    Same sort key and the same pandas group-wise running sum (it is compensated, so a plain numpy cumsum would not be
+    bit-identical). What changes:
+
+    - the three binary searches of 300,000 unsorted keys in the sorted key array are 71% of the shipped function
+      (108 of 153 ms: every lookup lands on a different cache line). Two of them ask "where does this row's run of
+      equal keys start" and "where does this row's account start", which the sorted order answers in one linear pass
+      (`_run_starts`); the third (start of the trailing window) is still a search, but its queries are issued in
+      sorted order, so consecutive lookups touch neighbouring memory. The positions are integers: identical;
+    - no frame copy, no string cast of a column that already holds strings;
+    - when every account in the frame is distinct (always for a single transaction, and for the origin account of
+      most batches) nothing has an earlier row, so all three are zero and everything after the factorisation is
+      skipped."""
     names = df[account_col]
     if not isinstance(names.dtype, pd.StringDtype):
         names = names.astype(str)
@@ -49,14 +68,21 @@ def history_arrays(df: pd.DataFrame, account_col: str, window: int = WINDOW):
     base = codes * width
     key = base + rank.astype(np.int64)
     order = np.argsort(key, kind="stable")
-    skey, samount = key[order], amount[order]
-    cum_within = pd.Series(samount).groupby(codes[order], sort=False).cumsum().to_numpy()
-    group_start = np.searchsorted(skey, base, side="left")
-    before_now = np.searchsorted(skey, key, side="left")
+    skey, samount, scodes = key[order], amount[order], codes[order]
+    cum_within = pd.Series(samount).groupby(scodes, sort=False).cumsum().to_numpy()
     window_start = np.searchsorted(steps_sorted, np.maximum(step - window, 0), side="left")
-    before_window = np.searchsorted(skey, base + window_start, side="left")
-    prior_amount = np.where(before_now > group_start, cum_within[np.maximum(before_now - 1, 0)], 0.0)
-    return before_now - group_start, prior_amount, before_now - before_window
+    # in sorted order: rows of this account and step come after `now`, the account begins at `start`, and the
+    # window begins at `win` (its queries, base + window_start, are non-decreasing along the sorted order)
+    now = _run_starts(skey)
+    start = _run_starts(scodes)
+    win = np.searchsorted(skey, (base + window_start)[order], side="left")
+    prior_txns = np.empty(n, dtype=np.int64)
+    prior_amount = np.empty(n, dtype=np.float64)
+    recent = np.empty(n, dtype=np.int64)
+    prior_txns[order] = now - start
+    prior_amount[order] = np.where(now > start, cum_within[np.maximum(now - 1, 0)], 0.0)
+    recent[order] = now - win
+    return prior_txns, prior_amount, recent
 
 
 def add_history_fast(df: pd.DataFrame, account_col: str, prefix: str, window: int = WINDOW) -> pd.DataFrame:
@@ -153,7 +179,7 @@ def matrix_fast(bundle: dict, df: pd.DataFrame) -> pd.DataFrame:
             out[:, j] = df[c].to_numpy()
         elif c.startswith("type_") and kinds is not None:
             out[:, j] = kinds == c[len("type_"):]
-    return pd.DataFrame(out, columns=cols, index=df.index)
+    return pd.DataFrame(out, columns=cols, index=df.index, copy=False)  # pandas 3 copies an array by default
 
 
 # --------------------------------------------------------------------------- ood.flag

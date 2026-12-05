@@ -242,8 +242,86 @@ def tree_dispatch() -> dict:
     return out
 
 
-TASKS = {"history_scale": history_scale, "cold_start": cold_start, "monitor_endpoint": monitor_endpoint,
-         "bundle_anatomy": bundle_anatomy, "tree_dispatch": tree_dispatch}
+# --------------------------------------------------------------------------- add_history, statement by statement
+def history_breakdown() -> dict:
+    """Milliseconds of each statement of `sequence.add_history` on the 300,000-row synthetic file (destination
+    accounts), timed in sequence on the same intermediate values: where a vectorised function still spends time."""
+    from fraud_detection.sequence import WINDOW, add_history
+
+    df = pd.read_csv(config.RAW_DIR / "synthetic.csv")
+    out, t = {}, time.perf_counter
+
+    def lap(name, t0):
+        out[name] = round((t() - t0) * 1000, 2)
+
+    for _ in range(2):  # second pass is the warm one that is kept
+        t0 = t(); frame = df.copy(); lap("frame copy", t0)
+        t0 = t(); names = frame["nameDest"].astype(str); lap("cast account to str", t0)
+        t0 = t(); codes, _ = pd.factorize(names); codes = codes.astype(np.int64); lap("factorize accounts", t0)
+        step = frame["step"].to_numpy(dtype=np.int64)
+        amount = frame["amount"].to_numpy(dtype=np.float64)
+        t0 = t(); steps_sorted, rank = np.unique(step, return_inverse=True); lap("rank steps (np.unique)", t0)
+        width = len(steps_sorted) + 1
+        key = codes * width + rank.astype(np.int64)
+        t0 = t(); order = np.argsort(key, kind="stable"); lap("stable argsort of (account, step)", t0)
+        skey, samount = key[order], amount[order]
+        t0 = t(); cum = pd.Series(samount).groupby(codes[order], sort=False).cumsum().to_numpy()
+        lap("running sum per account (groupby cumsum)", t0)
+        t0 = t()
+        group_start = np.searchsorted(skey, codes * width, side="left")
+        before_now = np.searchsorted(skey, key, side="left")
+        window_start = np.searchsorted(steps_sorted, np.maximum(step - WINDOW, 0), side="left")
+        before_window = np.searchsorted(skey, codes * width + window_start, side="left")
+        lap("four searchsorted calls", t0)
+        t0 = t()
+        frame["dest_prior_txns"] = before_now - group_start
+        frame["dest_prior_amount"] = np.where(before_now > group_start, cum[np.maximum(before_now - 1, 0)], 0.0)
+        frame[f"dest_prior_txns_{WINDOW}h"] = before_now - before_window
+        lap("three column inserts", t0)
+    out["sum_of_statements_ms"] = round(sum(out.values()), 2)
+    out["whole_function"] = med_ms(lambda: add_history(df, "nameDest", "dest"), 5)
+    out["rows"] = int(len(df))
+    out["distinct_accounts"] = int(df["nameDest"].nunique())
+    return out
+
+
+# --------------------------------------------------------------------------- peak allocations of the feature path
+def feature_memory() -> dict:
+    """Peak Python-level allocation (tracemalloc) of the feature path on the raw 300,000-row file and of a whole
+    test-split `predict.score`, next to the size of the frame that goes in and the matrix that comes out."""
+    import tracemalloc
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fast_paths as fp
+
+    from fraud_detection.features import engineer, matrix
+    from fraud_detection.predict import score
+
+    bundle = joblib.load(config.MODELS_DIR / "best.joblib")
+    raw = pd.read_csv(config.RAW_DIR / "synthetic.csv").drop(columns=config.LEAKAGE_COLS)
+    test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")
+
+    def peak(fn) -> float:
+        tracemalloc.start()
+        try:
+            fn()
+            return round(tracemalloc.get_traced_memory()[1] / 2**20, 1)
+        finally:
+            tracemalloc.stop()
+
+    X = matrix(bundle, raw)
+    return {"rows": int(len(raw)), "input_frame_mb": round(raw.memory_usage(deep=True).sum() / 2**20, 1),
+            "output_matrix_mb": round(X.memory_usage(deep=True).sum() / 2**20, 1),
+            "peak_mb": {"features.engineer": peak(lambda: engineer(raw)),
+                        "features.matrix": peak(lambda: matrix(bundle, raw)),
+                        "prototype matrix_fast": peak(lambda: fp.matrix_fast(bundle, raw)),
+                        "predict.score, test split (45,000 rows)": peak(lambda: score(test, bundle))},
+            "process_peak_rss_mb": peak_rss_mb()}
+
+
+TASKS = {"history_scale": history_scale, "history_breakdown": history_breakdown, "cold_start": cold_start,
+         "monitor_endpoint": monitor_endpoint, "bundle_anatomy": bundle_anatomy, "tree_dispatch": tree_dispatch,
+         "feature_memory": feature_memory}
 
 
 def main():

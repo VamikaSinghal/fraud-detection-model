@@ -66,12 +66,12 @@ def shipped_model(pos_weight: float, seed: int = config.SEED):
     return model
 
 
-def fit_once(model, X, y, patched: bool):
+def fit_once(model, X, y, patched: bool, single_pass: bool = False):
     m = clone(model)
     with BinTimer() as bins:
         t0 = time.perf_counter()
-        if patched:
-            with binning_patch.installed():
+        if patched or single_pass:
+            with binning_patch.installed(single_pass=single_pass):
                 m.fit(X, y)
         else:
             m.fit(X, y)
@@ -133,6 +133,20 @@ def main():
                        "stock_bin_s": round(bs, 3), "patched_bin_s": round(bq, 3)})
         print(others[-1])
     res["equality"]["other_seeds_and_subsamples"] = others
+
+    # a single pass that never re-sorts (the approach of scikit-learn's development branch): same bins as 1.9.1?
+    sp, t_sp, b_sp = fit_once(model, X_tr, y_tr, False, single_pass=True)
+    single = {"shipped_configuration": {**same_model(stock, sp, X_te), "fit_s": round(t_sp, 3),
+                                        "bin_mapper_s": round(b_sp, 3)}, "other_seeds_and_subsamples": []}
+    for seed, frac in ((1, 0.5), (2, 0.25), (3, 0.9)):
+        idx = X_tr.sample(frac=frac, random_state=seed).index
+        base = shipped_model(pos_weight, seed)
+        s0, _, _ = fit_once(base, X_tr.loc[idx], y_tr.loc[idx], False)
+        s1, _, _ = fit_once(base, X_tr.loc[idx], y_tr.loc[idx], False, single_pass=True)
+        single["other_seeds_and_subsamples"].append({"seed": seed, "train_fraction": frac,
+                                                     **same_model(s0, s1, X_te)})
+    res["single_pass_without_resorting"] = single
+    print("single pass vs 1.9.1:", json.dumps(single))
 
     def med(patched_flag, key):
         return float(np.median([f[key] for f in res["fits"] if f["patched"] is patched_flag]))

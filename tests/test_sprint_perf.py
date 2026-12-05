@@ -165,7 +165,8 @@ def test_bench_records_the_machine_repeats_batches_and_splits_a_decision_into_st
     assert {"request validation", "request frame", "feature matrix", "model score", "response objects"} <= set(steps)
     assert steps["feature matrix"]["calls_per_request"] == 2
     shares = [v["share_of_score_call"] for v in steps.values() if v["share_of_score_call"] is not None]
-    assert 0.9 <= sum(shares) <= 1.6  # the steps are timed separately, so they only roughly add up to the call
+    # the steps are timed separately from the whole call; `response objects` is the remainder, never negative
+    assert all(s >= 0 for s in shares) and sum(shares) >= 0.99 and steps["request validation"]["ms"] >= 0
     assert [c["threads"] for c in res["concurrency"]] == [1, 2] and all(c["decisions_per_s"] > 0
                                                                         for c in res["concurrency"])
     bench.write_report(res)
