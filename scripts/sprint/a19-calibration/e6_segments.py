@@ -37,7 +37,7 @@ def segments(pop, edges):
     c = pop.cols
     amount_band = np.searchsorted(edges["amount"], c["amount"], side="right")
     seg = {
-        "type": (np.array(lib.TYPES)[c["type"]], None),
+        "type": (c["type"], list(lib.TYPES)),
         "amount_quintile": (amount_band, [f"Q{i + 1}" for i in range(5)]),
         "week_block": (np.minimum(c["step"] // 168, 3), ["steps 0-167", "168-335", "336-503", "504-743"]),
         "hour": (np.minimum((c["step"] % 24) // 6, 3), ["00-05", "06-11", "12-17", "18-23"]),
@@ -79,7 +79,7 @@ def main():
             for g in np.unique(codes):
                 mask = codes == g
                 n1 = int(ev.y[mask].sum())
-                row = {"segment": sname, "group": str(g) if labels is None else labels[int(g)],
+                row = {"segment": sname, "group": labels[int(g)],
                        "rows": int(mask.sum()), "frauds": n1, "observed_rate": n1 / int(mask.sum()),
                        "mean_p": float(p[mask].mean())}
                 if n1 >= MIN_FRAUDS:
