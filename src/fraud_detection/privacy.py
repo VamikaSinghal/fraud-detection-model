@@ -4,9 +4,16 @@ A fraud model is trained on real customers' transactions. If its scores reveal w
 transaction was in the training set, anyone with query access learns something about those customers, and a
 model that memorises its training frauds is also a model that generalises worse. We run the loss-threshold
 attack of Yeom et al. (2018): the attacker knows a transaction and its label, queries the model, and guesses
-"member" when the per-example loss is small. We report the attack's ROC-AUC on balanced member/non-member
-samples (training vs test rows), overall and for the fraud class alone, since rare classes are memorised most.
-0.5 means no leakage.
+"member" when the per-example loss is small. We report the attack's ROC-AUC for training rows against test rows,
+overall and for the fraud class alone, since rare classes are memorised most. 0.5 means no leakage. Every member
+row is used (up to `n_max` per side): an AUC needs no balancing, and drawing 58 of the 273 training frauds to
+match the 58 test frauds made the published number move by about +/- 0.05 with the draw. Each AUC carries a
+bootstrap interval, and the "advantage" (the best TPR - FPR over all thresholds, picked on the very rows it is
+reported on) carries the value it reaches by chance alone, which with 58 non-member frauds is about 0.2.
+
+What this audit cannot say: it is one model, one split and the weakest standard attack, with thresholds read off
+the evaluated rows. Attacks calibrated per example with shadow models, true-positive rates at low false-positive
+rates and the spread across data draws and training seeds are in `docs/privacy_deep_audit.md`.
 
 Every saved model is audited, and a utility-privacy sweep retrains the random forest with increasing minimum
 leaf size: bigger leaves average over more customers, so the attack should weaken while PR-AUC may fall. The
@@ -21,8 +28,9 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 from sklearn.base import clone
-from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
+from sklearn.metrics import average_precision_score
 
 from fraud_detection import config
 from fraud_detection.train import fit, load_split
@@ -36,15 +44,50 @@ def per_example_loss(model, X, y) -> np.ndarray:
     return -np.where(y == 1, np.log(p), np.log(1 - p))
 
 
-def _balanced(loss_in: np.ndarray, loss_out: np.ndarray, rng: np.random.Generator, n_max: int):
-    n = min(len(loss_in), len(loss_out), n_max)
-    a = rng.choice(loss_in, n, replace=False); b = rng.choice(loss_out, n, replace=False)
-    return a, b
+def _capped(x: np.ndarray, rng: np.random.Generator, n_max: int) -> np.ndarray:
+    """All of `x`, or a random `n_max` of it when there is more. Members are never thrown away to match the number
+    of non-members: with 273 training frauds and 58 test frauds that discarded four members in five and made the
+    result depend on which 58 were drawn."""
+    return x if len(x) <= n_max else rng.choice(x, n_max, replace=False)
 
 
-def attack(model, X_in, y_in, X_out, y_out, seed: int = config.SEED, n_max: int = 5000) -> dict:
-    """Loss-threshold membership inference. Returns AUC and advantage overall and per class."""
+def _auc(member_score: np.ndarray, non_score: np.ndarray) -> float:
+    """P(a member scores higher than a non-member) + half the ties: the ROC-AUC, from ranks."""
+    r = rankdata(np.r_[member_score, non_score])
+    n, m = len(member_score), len(non_score)
+    return float((r[:n].sum() - n * (n + 1) / 2) / (n * m))
+
+
+def _advantage(member_score: np.ndarray, non_score: np.ndarray) -> float:
+    """max over thresholds t of TPR - FPR for the rule "member if score >= t"."""
+    t = np.unique(np.r_[member_score, non_score])
+    tpr = 1 - np.searchsorted(np.sort(member_score), t, side="left") / len(member_score)
+    fpr = 1 - np.searchsorted(np.sort(non_score), t, side="left") / len(non_score)
+    return float(np.max(tpr - fpr))
+
+
+def uncertainty(member_score: np.ndarray, non_score: np.ndarray, rng: np.random.Generator, n_boot: int = 500,
+                n_perm: int = 200) -> dict:
+    """A 95% bootstrap interval for the AUC (rows resampled within each side) and the 95th percentile of the
+    advantage when the membership labels are shuffled: what the best threshold finds when nothing leaks. One
+    trained model is behind both, so neither includes the variation between training runs."""
+    aucs = [_auc(rng.choice(member_score, len(member_score)), rng.choice(non_score, len(non_score)))
+            for _ in range(n_boot)]
+    pooled, n = np.r_[member_score, non_score], len(member_score)
+    null = []
+    for _ in range(n_perm):
+        z = rng.permutation(pooled)
+        null.append(_advantage(z[:n], z[n:]))
+    return {"auc_lo": float(np.percentile(aucs, 2.5)), "auc_hi": float(np.percentile(aucs, 97.5)),
+            "advantage_null95": float(np.percentile(null, 95))}
+
+
+def attack(model, X_in, y_in, X_out, y_out, seed: int = config.SEED, n_max: int = 5000, n_boot: int = 500) -> dict:
+    """Loss-threshold membership inference. Returns AUC and advantage overall and per class, each AUC with a 95%
+    bootstrap interval (`auc_lo_*`, `auc_hi_*`) and each advantage with its chance level (`advantage_null95_*`).
+    `n_boot=0` skips both."""
     rng = np.random.default_rng(seed)
+    rng_unc = np.random.default_rng([seed, 1])  # its own stream: asking for intervals does not change the rows drawn
     l_in, l_out = per_example_loss(model, X_in, y_in), per_example_loss(model, X_out, y_out)
     y_in, y_out = np.asarray(y_in), np.asarray(y_out)
     out = {"train_loss": float(l_in.mean()), "test_loss": float(l_out.mean())}
@@ -53,13 +96,14 @@ def attack(model, X_in, y_in, X_out, y_out, seed: int = config.SEED, n_max: int 
         if m_in.sum() < 5 or m_out.sum() < 5:
             out[f"auc_{name}"] = float("nan"); out[f"advantage_{name}"] = float("nan")
             continue
-        a, b = _balanced(l_in[m_in], l_out[m_out], rng, n_max)
-        member = np.r_[np.ones(len(a)), np.zeros(len(b))]
-        score = -np.r_[a, b]  # low loss -> member
-        fpr, tpr, _ = roc_curve(member, score)
-        out[f"auc_{name}"] = float(roc_auc_score(member, score))
-        out[f"advantage_{name}"] = float(np.max(tpr - fpr))
-        out[f"n_{name}"] = int(len(a))
+        a, b = -_capped(l_in[m_in], rng, n_max), -_capped(l_out[m_out], rng, n_max)  # low loss -> member
+        out[f"auc_{name}"] = _auc(a, b)
+        out[f"advantage_{name}"] = _advantage(a, b)
+        out[f"n_{name}"] = int(min(len(a), len(b)))
+        out[f"n_in_{name}"], out[f"n_out_{name}"] = int(len(a)), int(len(b))
+        if n_boot:
+            for k, v in uncertainty(a, b, rng_unc, n_boot).items():
+                out[f"{k}_{name}"] = v
     return out
 
 
@@ -90,7 +134,9 @@ def leaf_sweep(X_tr, y_tr, X_val, y_val, X_te, y_te, leaves=LEAVES, seed: int = 
         r = attack(m, X_tr, y_tr, X_te, y_te, seed)
         pr = float(average_precision_score(y_te, m.predict_proba(X_te)[:, 1]))
         rows.append({"min_samples_leaf": leaf, "test_pr_auc": pr, "attack_auc_all": r["auc_all"],
-                     "attack_auc_fraud": r["auc_fraud"], "train_loss": r["train_loss"], "test_loss": r["test_loss"]})
+                     "attack_auc_fraud": r["auc_fraud"], "train_loss": r["train_loss"], "test_loss": r["test_loss"],
+                     "attack_auc_fraud_lo": r.get("auc_lo_fraud", float("nan")),
+                     "attack_auc_fraud_hi": r.get("auc_hi_fraud", float("nan"))})
         print(f"leaf {leaf}: PR-AUC {pr:.4f}, attack AUC fraud {r['auc_fraud']:.3f}")
     return pd.DataFrame(rows)
 
@@ -116,26 +162,56 @@ def plot(models: pd.DataFrame, sweep: pd.DataFrame, path):
 def write_report(models: pd.DataFrame, sweep: pd.DataFrame, path=None):
     path = path or PRIVACY_PATH
     L = ["# Membership inference audit", "", f"_Data: {config.data_source()}._", "",
-         "Loss-threshold attack (Yeom et al. 2018) on balanced samples of training vs test rows. The attacker "
-         "knows the transaction and its label and guesses 'member' when the model's loss on it is small. "
-         "ROC-AUC 0.5 means the model gives nothing away; advantage is max(TPR - FPR).", "",
-         "| Model | Attack AUC (all) | AUC (frauds) | AUC (legit) | Advantage (frauds) | Train loss | Test loss |",
-         "|---|---|---|---|---|---|---|"]
-    L += [f"| {r.model} | {r.auc_all:.3f} | {r.auc_fraud:.3f} | {r.auc_legit:.3f} | {r.advantage_fraud:.3f} | "
-          f"{r.train_loss:.4f} | {r.test_loss:.4f} |" for r in models.itertuples()]
-    if len(models):
+         "Loss-threshold attack (Yeom et al. 2018), training rows against test rows. The attacker knows the "
+         "transaction and its label and guesses 'member' when the model's loss on it is small. ROC-AUC 0.5 means "
+         "the model gives nothing away. Intervals are 95% bootstrap intervals over rows for this one trained model "
+         "(they leave out the variation between training runs). Advantage is max(TPR - FPR) with the threshold "
+         "picked on the same rows, so it is positive even when nothing leaks: the chance column is the value 95% of "
+         "label-shuffled runs stay below.", ""]
+    has_ci = "auc_lo_fraud" in models.columns
+    if has_ci:
+        L += ["| Model | Attack AUC (all) | AUC (frauds) | 95% interval | Frauds in / out | AUC (legit) | "
+              "Advantage (frauds) | Chance | Train loss | Test loss |", "|---|---|---|---|---|---|---|---|---|---|"]
+        def count(x):  # a class with fewer than five rows on one side is skipped by attack(): its counts are missing
+            return "n/a" if pd.isna(x) else f"{int(x)}"
+
+        L += [f"| {r.model} | {r.auc_all:.3f} | {r.auc_fraud:.3f} | {r.auc_lo_fraud:.3f} to {r.auc_hi_fraud:.3f} | "
+              f"{count(r.n_in_fraud)} / {count(r.n_out_fraud)} | {r.auc_legit:.3f} | {r.advantage_fraud:.3f} | "
+              f"{r.advantage_null95_fraud:.3f} | {r.train_loss:.4f} | {r.test_loss:.4f} |" for r in models.itertuples()]
+    else:
+        L += ["| Model | Attack AUC (all) | AUC (frauds) | AUC (legit) | Advantage (frauds) | Train loss | Test loss |",
+              "|---|---|---|---|---|---|---|"]
+        L += [f"| {r.model} | {r.auc_all:.3f} | {r.auc_fraud:.3f} | {r.auc_legit:.3f} | {r.advantage_fraud:.3f} | "
+              f"{r.train_loss:.4f} | {r.test_loss:.4f} |" for r in models.itertuples()]
+    if len(models) and has_ci:
+        leaky = models[models.auc_lo_fraud > 0.5]
+        unclear = models[models.auc_lo_fraud <= 0.5]
+        skipped = models[models.auc_lo_fraud.isna()]
+        if len(leaky):
+            worst = leaky.loc[leaky.auc_fraud.idxmax()]
+            L += ["", f"`{worst.model}` leaks most: this attack separates its training frauds from unseen frauds with "
+                  f"AUC {worst.auc_fraud:.3f} ({worst.auc_lo_fraud:.3f} to {worst.auc_hi_fraud:.3f}; legitimate rows: "
+                  f"{worst.auc_legit:.3f}). Rare-class rows are the ones a model memorises, and the ones whose owners "
+                  "have the most to lose from being identifiable."]
+        if len(unclear):
+            L += ["", "For " + ", ".join(f"`{m}`" for m in unclear.model) + " the interval includes 0.5: with this "
+                  "many unseen frauds this attack cannot tell a leak from none. That is not evidence of no leak, and "
+                  "it does not rank these models against each other."]
+        if len(skipped):
+            L += ["", "For " + ", ".join(f"`{m}`" for m in skipped.model) + " there were fewer than five frauds on "
+                  "one side, so the fraud-class attack was not run."]
+    elif len(models):
         worst = models.loc[models.auc_fraud.idxmax()]
-        best_name = models.loc[models.auc_fraud.idxmin(), "model"]
-        L += ["", f"`{worst.model}` leaks most: an attacker identifies training frauds with AUC {worst.auc_fraud:.3f} "
-              f"(legitimate rows: {worst.auc_legit:.3f}). Rare-class rows are the ones a model memorises, and the "
-              "ones whose owners have the most to lose from being identifiable. "
-              f"`{best_name}` leaks least."]
+        L += ["", f"`{worst.model}` has the highest attack AUC on training frauds, {worst.auc_fraud:.3f} "
+              f"(legitimate rows: {worst.auc_legit:.3f}); no intervals were computed, so no ranking is claimed."]
     if len(sweep):
+        ci = "attack_auc_fraud_lo" in sweep.columns and sweep.attack_auc_fraud_lo.notna().all()
         L += ["", "## Random forest: leaf size as a privacy knob", "",
               "| min_samples_leaf | Test PR-AUC | Attack AUC (all) | Attack AUC (frauds) | Train loss | Test loss |",
               "|---|---|---|---|---|---|"]
-        L += [f"| {r.min_samples_leaf} | {r.test_pr_auc:.4f} | {r.attack_auc_all:.3f} | {r.attack_auc_fraud:.3f} | "
-              f"{r.train_loss:.4f} | {r.test_loss:.4f} |" for r in sweep.itertuples()]
+        L += [f"| {r.min_samples_leaf} | {r.test_pr_auc:.4f} | {r.attack_auc_all:.3f} | {r.attack_auc_fraud:.3f}"
+              + (f" ({r.attack_auc_fraud_lo:.3f} to {r.attack_auc_fraud_hi:.3f})" if ci else "")
+              + f" | {r.train_loss:.4f} | {r.test_loss:.4f} |" for r in sweep.itertuples()]
         first, last = sweep.iloc[0], sweep.iloc[-1]
         near_best = sweep[sweep.test_pr_auc >= sweep.test_pr_auc.max() - 0.005]
         pick = near_best.loc[near_best.attack_auc_fraud.idxmin()]
@@ -150,7 +226,9 @@ def write_report(models: pd.DataFrame, sweep: pd.DataFrame, path=None):
                  "within 0.005 PR-AUC of the best. Whether the rest is worth paying is a policy question.")]
     L += ["", "This attack is the weakest standard one (no shadow models), so these numbers are a lower bound on "
           "leakage. A model that passes it can still fail a stronger attack; one that fails it should not be exposed "
-          "to untrusted queries without rate limits and without reconsidering its capacity.", "",
+          "to untrusted queries without rate limits and without reconsidering its capacity. Attacks calibrated per "
+          "example with shadow models, true-positive rates at low false-positive rates and the spread across data "
+          "draws and training seeds are in `docs/privacy_deep_audit.md`.", "",
           "Figure: `reports/figures/privacy.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L))
