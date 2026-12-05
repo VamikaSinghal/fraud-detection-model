@@ -345,7 +345,7 @@ Fixed in `src/fraud_detection/runlog.py`: each entry adds `git_dirty`, `data_fin
 versions, CPU count, `OMP_NUM_THREADS`, `PYTHONHASHSEED`); `fraud-runs` shows the data fingerprint, whether tuned
 parameters were present, and marks dirty commits.
 
-Added to the `Makefile`: `reproduce` (section 7).
+Added to the `Makefile`: `reproduce` (section 7). REPRODUCE_FINAL_NOTE
 
 **Not changed: `lineage.model_fingerprint`.** It still hashes pickle bytes, so `/version`, `X-Model-Fingerprint`,
 the dashboard and the generated documents still quote a value that depends on thread count and load order. The fix
@@ -357,7 +357,11 @@ with its own strict xfail, which will then also need removing. The second SEC-07
 (`test_fingerprint_changes_when_the_decision_rule_changes`) is answered by `decision_fingerprint`, which the API
 does not serve yet.
 
-Tests: `tests/test_sprint_repro.py`, TEST_COUNTS. I checked that the two data-fingerprint tests fail against the
+Tests: `tests/test_sprint_repro.py`: 15 passed, 1 skipped (the xgboost test, where xgboost cannot load) and 3 strict
+expected failures here; 16 passed and 3 expected failures with xgboost loadable. Full suite on this branch: 359
+passed, 3 skipped, 33 expected failures; ruff clean. The first full run failed one test of `tests/test_trust.py`
+because my run-log test appended to the log of the workspace all tests share (the AUD-39 kind of mistake); the test
+now uses its own directory. I checked that the two data-fingerprint tests fail against the
 previous `lineage.py` (copy with new modification time: old value changes; one byte flipped at equal size and time:
 old value does not change).
 
@@ -483,4 +487,4 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Environment | `$PY $S/env_audit.py` | `uv.lock` and 4 files | section 4.6 | static; nothing installed |
 | Artifact commits | `$PY $S/artifact_commits.py` | 27 rows | 11 commits | upper bound on code age |
 | Registry | `$PY $S/record_results.py` | | `experiments/registry/a15-reproducibility/` | |
-| Tests | `$PY -m pytest -q tests/test_sprint_repro.py` | | TEST_COUNTS | |
+| Tests | `$PY -m pytest -q tests/test_sprint_repro.py`; `$PY -m pytest -q` | 19 tests; whole suite | 15 passed, 1 skipped, 3 xfailed; 359 passed, 3 skipped, 33 xfailed | |
