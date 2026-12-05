@@ -2,6 +2,7 @@
 
     $PY scripts/sprint/a14-performance/compare_binning.py            # shipped configuration, full training split
     $PY scripts/sprint/a14-performance/compare_binning.py --reps 3
+    OMP_NUM_THREADS=8 $PY scripts/sprint/a14-performance/compare_binning.py --reps 2 --out <file>   # all cores
 
 Fits the shipped HistGradientBoosting configuration (train.build_models + models/tuned_params.json) on the full
 training split with stock scikit-learn and with `binning_patch.installed()`, alternating, and checks:
@@ -90,7 +91,9 @@ def same_model(a, b, X_test) -> dict:
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--reps", type=int, default=2)
+    p.add_argument("--out", default=str(OUT), help="result file (default: binning.json)")
     a = p.parse_args()
+    out_path = Path(a.out)
     X_tr, y_tr = load_split("train")
     X_te, _ = load_split("test")
     X_te = X_te.reindex(columns=X_tr.columns, fill_value=0)
@@ -161,12 +164,20 @@ def main():
                               ("thresholds_equal", "n_iter_equal", "test_scores_equal"))
                           and all(o["thresholds_equal"] and o["n_iter_equal"] and o["test_scores_equal"]
                                   for o in others))
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(res, indent=1))
+    import os
+
+    from sklearn.utils._openmp_helpers import _openmp_effective_n_threads
+
+    res["threads"] = {"OMP_NUM_THREADS": os.environ.get("OMP_NUM_THREADS"),
+                      "sklearn_openmp_threads": int(_openmp_effective_n_threads()),
+                      "load_average": [round(x, 2) for x in os.getloadavg()]}
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(res, indent=1))
     print(json.dumps(res["summary"], indent=1))
     print(json.dumps(res["equality"]["shipped_configuration"]), "refit equals shipped:",
           res["equality"]["stock_refit_equals_shipped_model_on_test"])
-    print("wrote", OUT.relative_to(config.ROOT))
+    print("threads:", res["threads"])
+    print("wrote", config.shown(out_path))
 
 
 if __name__ == "__main__":

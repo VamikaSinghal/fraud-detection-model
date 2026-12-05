@@ -45,6 +45,9 @@ def jobs(scratch: str) -> dict:
         "features": [py, str(HERE / "compare_fast_paths.py"), "--sections", "features"],
         "fast_paths": [py, str(HERE / "compare_fast_paths.py")],
         "binning": [py, str(HERE / "compare_binning.py"), "--reps", "3"],
+        # the same comparison with eight OpenMP threads (the bin mapper spreads the features over them)
+        "binning8": [py, str(HERE / "compare_binning.py"), "--reps", "2", "--out",
+                     str(RES / "binning_8_threads.json")],
         "shim": [py, str(HERE / "shim_pipeline.py"), scratch],
         "shim_uncertainty": [py, str(HERE / "shim_pipeline.py"), scratch, "--paired", "uncertainty", "--shim-only"],
         "record": [py, str(HERE / "record_results.py")],
@@ -61,7 +64,11 @@ def main():
     for name in names:
         t0 = time.perf_counter()
         with (RES / "logs" / f"{name}.log").open("w") as log:
-            env = {**os.environ, "OMP_NUM_THREADS": "1"} if name == "bench_concurrency" else None
+            env = None
+            if name == "bench_concurrency":
+                env = {**os.environ, "OMP_NUM_THREADS": "1"}
+            elif name == "binning8":
+                env = {**os.environ, "OMP_NUM_THREADS": "8", "LOKY_MAX_CPU_COUNT": "8"}
             r = subprocess.run(table[name], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=False, env=env)
         print(f"{name}: exit {r.returncode} in {time.perf_counter() - t0:.0f}s", flush=True)
 
