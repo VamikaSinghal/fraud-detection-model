@@ -239,9 +239,11 @@ every row of the table and 2 to 4 times faster than eight.
 
 A limit set at run time does not help. The first version of the sweep used `threadpoolctl.threadpool_limits`
 in the main thread and measured 77, 82, 82 and 69 ms for limits 1, 2, 4 and 8: no effect. FastAPI runs synchronous
-handlers in worker threads, and a thread started while the limit is active still reports the environment's thread
-count (PENDING_SCOPE). `bench.py --threads` therefore starts a child process per value, and a fix has to be the
-environment variable, not a call at start-up.
+handlers in worker threads, and OpenMP's thread count is a per-thread setting that a new thread takes from the
+environment, not from the thread that set a limit. That explanation fits the measurement but was not checked
+directly here (`extras.py thread_limit_scope` does the check: it asks scikit-learn for its thread count from the
+main thread and from threads started under the limit). `bench.py --threads` therefore starts a child process per
+value, and a fix has to be the environment variable, not a call at start-up.
 
 ### PERF-03, PERF-04, PERF-05: where a 21 ms decision goes
 
