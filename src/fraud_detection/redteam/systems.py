@@ -15,6 +15,8 @@ of them at the cost of one feature pass:
 | `S5_proposed` | a defense designed after the first attacks were seen: S3 plus two rules on the origin's outgoing |
 | | activity counted in real time (the same hour included): a 3rd TRANSFER/CASH_OUT within 24 hours, or 24-hour |
 | | outflow of at least 80% of the starting balance (and at least 10,000), each to review |
+| `S5v_velocity` | S5 with the velocity rule only (no 24-hour outflow rule), added after the first full run to |
+| | separate the two rules: on clean traffic the outflow rule is what costs review capacity |
 
 The rules in `S4_rules` are the standard ones a fraud team starts with:
 - `rule_transfer`: a TRANSFER above 200,000, PaySim's own documented rule;
@@ -44,8 +46,11 @@ from fraud_detection.features import matrix
 from fraud_detection.ood import flag as ood_flag
 from fraud_detection.redteam.constraints import HISTORY, TRANSFER_RULE_LIMIT
 
+# S5v is appended rather than inserted so every other system keeps its index (it seeds random streams)
 SYSTEMS = ("S0_model", "S1_hardened", "S2_deployed", "S2a_as_served", "S3_full_hardened", "S4_rules",
-           "S5_proposed")
+           "S5_proposed", "S5v_velocity")
+HARDENED = ("S1_hardened", "S3_full_hardened", "S5_proposed", "S5v_velocity")  # systems scored by the hardened model
+RT_GATES = {"S5v_velocity": ("rt_velocity",), "S5_proposed": ("rt_velocity", "rt_drain")}
 STD_REVIEW = 0.05  # api.STD_ELEVATED
 REVIEW_BUDGET = 0.005  # calibration.py default
 RAW = ["step", "type", "amount", "nameOrig", "oldbalanceOrg", "newbalanceOrig", "nameDest", "oldbalanceDest",
@@ -53,6 +58,7 @@ RAW = ["step", "type", "amount", "nameOrig", "oldbalanceOrg", "newbalanceOrig", 
 REALTIME = ("rt_orig_txns_24h", "rt_orig_amount_24h")
 DRAIN_SHARE, DRAIN_MIN, VELOCITY_24H = 0.9, 10_000.0, 3
 RT_COUNT, RT_DRAIN_SHARE = 3, 0.8  # proposed real-time origin rules (S5)
+RT_WINDOW_H = 24  # the window the real-time rules count over (the `rt_orig_*_24h` columns)
 
 
 @dataclass
@@ -71,7 +77,27 @@ class Stack:
                 "hardened_threshold": float(self.hardened["threshold"]),
                 "hardened_review_band": [float(x) for x in self.hard_band],
                 "ensemble_members": len(self.ensemble["members"]) if self.ensemble else 0,
-                "ensemble_review_std": STD_REVIEW}
+                "ensemble_review_std": STD_REVIEW,
+                "model_gate": {"S2_deployed": model_gate(self.best["calibrator"], self.cost_t,
+                                                         self.best["review_band"]),
+                               "S3_full_hardened": model_gate(self.hard_calibrator, self.cost_t, self.hard_band)}}
+
+
+def model_gate(cal, t: float, band) -> dict:
+    """Where a calibrated model gate lets a raw score through: the highest raw score it allows, and the widest range
+    of allowed raw scores that the calibrator maps to one value (an isotonic calibrator is flat over long stretches,
+    and every raw score in a flat stretch gets the same decision)."""
+    g = np.linspace(0.0, 1.0, 200_001)
+    c = np.asarray(cal.predict(g), float)
+    allow = _three_way(c, t, band) == "allow"
+    if not allow.any():
+        return {"max_allowed_raw": None, "flat_from_raw": None, "flat_to_raw": None, "flat_value": None}
+    ga, ca = g[allow], c[allow]
+    vals, counts = np.unique(ca, return_counts=True)
+    v = float(vals[counts.argmax()])
+    same = ga[ca == v]
+    return {"max_allowed_raw": float(ga.max()), "flat_from_raw": float(same.min()), "flat_to_raw": float(same.max()),
+            "flat_value": v}
 
 
 def load_stack(models_dir=None, val: pd.DataFrame | None = None) -> Stack:
@@ -192,9 +218,9 @@ def decisions(stack: Stack, comp: pd.DataFrame, system: str) -> tuple[np.ndarray
             d = np.where(hit, "review", d).astype(object)
             reason = np.where(hit, gate, reason).astype(object)
         return d, reason
-    if system == "S5_proposed":  # S3 plus two rules on the origin's real-time outgoing activity
+    if system in RT_GATES:  # S3 plus rules on the origin's real-time outgoing activity
         d, reason = decisions(stack, comp, "S3_full_hardened")
-        for gate in ("rt_velocity", "rt_drain"):
+        for gate in RT_GATES[system]:
             hit = comp[gate].to_numpy(bool) & (d == "allow")
             d = np.where(hit, "review", d).astype(object)
             reason = np.where(hit, gate, reason).astype(object)

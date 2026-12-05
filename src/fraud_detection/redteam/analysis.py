@@ -29,8 +29,8 @@ PIECE_COLS = ["piece", "step", "type", "amount", "oldbalanceOrg", "newbalanceOri
 GATE_COLS = ["p_best", "cal_best", "p_hard", "cal_hard", "ood_score", "is_ood", "ens_std", "rule_transfer",
              "rule_drain", "rule_velocity", "rt_velocity", "rt_drain"]
 RECOMMEND = {
-    "threshold": "lower the review band's lower edge to this score: legitimate traffic above it is within the "
-                 "existing review budget",
+    "threshold": "review on the model's raw score at this level (the calibrated score is a step function that "
+                 "ties it with most legitimate traffic): legitimate traffic above it is within the review budget",
     "realtime_rule": "count the origin's outgoing transactions in real time (the same hour included) and review "
                      "the third within 24 hours or a 24-hour outflow over 80% of the balance (S5)",
     "outside_model": "no score threshold separates it from legitimate traffic at an acceptable cost; it needs a "
@@ -41,12 +41,18 @@ RECOMMEND = {
 
 
 def _cal_col(system: str) -> str:
-    return "cal_hard" if system in ("S1_hardened", "S3_full_hardened", "S5_proposed") else (
+    return "cal_hard" if system in S.HARDENED else (
         "cal_api" if system == "S2a_as_served" else "cal_best")
 
 
+def _raw_col(system: str) -> str:
+    """The uncalibrated model score a system thresholds through its calibrator. Preventability is judged on it:
+    the isotonic calibrators are step functions whose flat steps tie most legitimate traffic with the attack."""
+    return "p_hard" if system in S.HARDENED else ("p_api" if system == "S2a_as_served" else "p_best")
+
+
 def _bundle(stack: S.Stack, system: str) -> dict:
-    return stack.hardened if system in ("S1_hardened", "S3_full_hardened", "S5_proposed") else stack.best
+    return stack.hardened if system in S.HARDENED else stack.best
 
 
 def naive_plan(victim: pd.Series) -> sim.Plan:
@@ -138,12 +144,14 @@ def explain(stack: S.Stack, arena: H.Arena, out: pd.DataFrame, cid: int, system:
         weakest = "partly stopped: some recording variants were blocked"
 
     # preventability
-    attack_max = float(comp[cal_col].max())
-    exceed = float((legit_cal[cal_col] >= attack_max).mean())
-    rt = bool(comp["rt_velocity"].any() or comp["rt_drain"].any())
+    raw_col = _raw_col(system)
+    attack_max = float(comp[raw_col].max())
+    exceed = float((legit_cal[raw_col] >= attack_max).mean())
+    # a real-time rule the system does not already have would fire on some piece
+    rt = any(bool(comp[g].any()) for g in ("rt_velocity", "rt_drain") if g not in S.RT_GATES.get(system, ()))
     if exceed <= REVIEW_COST_OK:
         cls = "threshold"
-    elif rt and system != "S5_proposed":
+    elif rt:
         cls = "realtime_rule"
     else:
         cls = "outside_model"
@@ -166,7 +174,7 @@ def analyse(stack: S.Stack, keep: dict, cfg: dict, clean: pd.DataFrame, legit_X:
     systems = acfg.get("systems", ["S2_deployed", "S3_full_hardened", "S5_proposed"])
     k = acfg.get("examples_per_pair", 3)
     lc = S.components_from_matrix(stack, legit_X)
-    legit_cal = {c: lc[c].to_numpy() for c in ("cal_best", "cal_hard", "cal_api")}
+    legit_cal = {c: lc[c].to_numpy() for c in ("cal_best", "cal_hard", "cal_api", "p_best", "p_hard", "p_api")}
     examples = []
     for _world, kept in keep.items():
         arena, chosen = kept["arena"], kept.get("chosen", {})

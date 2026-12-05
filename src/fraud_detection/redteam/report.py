@@ -13,6 +13,7 @@ import pandas as pd
 
 from fraud_detection.redteam import constraints as C
 from fraud_detection.redteam import simulator as sim
+from fraud_detection.redteam import systems as S
 from fraud_detection.redteam.analysis import REVIEW_COST_OK
 from fraud_detection.redteam.attacks import ONLINE_ARMS
 from fraud_detection.redteam.runner import REPO
@@ -140,14 +141,15 @@ def table_clean(run: Run) -> list[str]:
 
 def table_legacy(run: Run) -> list[str]:
     lv = pd.DataFrame(run.s["legacy_validity"])
-    lines = ["| Attack | Valid transactions | Violations (rows) | S0 flagged | S0 evasion | S2 flagged | "
-             "S2 evasion |", "|---|---|---|---|---|---|---|"]
+    lines = ["| Attack | Valid transactions | Valid campaigns | Violations (rows) | S0 flagged | S0 evasion | "
+             "S2 flagged | S2 evasion |", "|---|---|---|---|---|---|---|---|"]
     for name, g in lv.groupby("attack", sort=False):
         v = g.iloc[0]
         viol = ", ".join(f"{k.split('_')[0]} {n}" for k, n in v["violations"].items()) or "none"
         r0, r2 = run.get(name, "S0_model", population="test_frauds"), run.get(name, "S2_deployed",
                                                                                population="test_frauds")
-        lines.append(f"| `{name}` | {_pct(g['valid_share'].mean())} | {viol} | {_pct(r0['flag_rate'])} | "
+        camp = _pct(r0["valid_share"]) if r0 is not None and "valid_share" in r0 else "n/a"
+        lines.append(f"| `{name}` | {_pct(g['valid_share'].mean())} | {camp} | {viol} | {_pct(r0['flag_rate'])} | "
                      f"{_pct(r0['evasion'])} | {_pct(r2['flag_rate'])} | {_pct(r2['evasion'])} |")
     return lines
 
@@ -203,7 +205,7 @@ def table_monitoring(run: Run) -> list[str]:
 
 def table_examples(run: Run) -> list[str]:
     lines = ["| World | Attack | System | Plan | Changed | Decisive change | Stolen (naive -> attack) | "
-             "Legit traffic scoring higher | Preventable by |", "|---|---|---|---|---|---|---|---|---|"]
+             "Legit traffic with a raw score as high | Preventable by |", "|---|---|---|---|---|---|---|---|---|"]
     for e in run.ex:
         lines.append(f"| {e['world']} | `{e['attack']}` | {SYS_LABEL[e['system']]} | {_code(e['plan'])} | "
                      f"{', '.join(e['changed'])} | {e['decisive_change']} | "
@@ -220,7 +222,7 @@ def example_detail(e: dict) -> list[str]:
             if r["variant"] == "updated" and any(x["variant"] == "unchanged" and x["piece"] == r["piece"]
                                                  for x in rows):
                 continue  # show one recording variant per piece
-            cal = r["cal_hard"] if e["system"] in ("S3_full_hardened", "S5_proposed") else r["cal_best"]
+            cal = r["cal_hard"] if e["system"] in S.HARDENED else r["cal_best"]
             out.append(f"| {r['piece']} | {r['step']} | {r['type']} | {_money(r['amount'])} | "
                        f"{_money(r['oldbalanceOrg'])} -> {_money(r['newbalanceOrig'])} | "
                        f"{_money(r['oldbalanceDest'])} -> {_money(r['newbalanceDest'])} | "
@@ -241,7 +243,7 @@ def example_detail(e: dict) -> list[str]:
         f"- Why it gets through: {e['weakest']}. The features that moved the score most ({e['explanation_method']}, "
         f"change in log-odds contribution): {moves}.",
         f"- Decisive change: **{e['decisive_change']}**. Reverting one change at a time: {reverts}.",
-        f"- Legitimate traffic scoring at least as high as the attack's highest-scoring piece: "
+        f"- Legitimate traffic with a raw model score at least as high as the attack's highest-scoring piece: "
         f"{_pct(e['legit_share_scoring_higher'], 2)}. Preventable by: **{e['preventable'].replace('_', ' ')}**. "
         f"Recommendation: {e['recommendation']}.", "",
     ]
@@ -273,8 +275,8 @@ def largest_number(run: Run, world: str, system: str = "S2_deployed") -> dict:
     return r.sort_values("money_share", ascending=False).iloc[0].to_dict()
 
 
-ADAPTIVE = ("structuring", "blackbox_q50", "blackbox_q200", "blackbox_q1000", "surrogate", "whitebox_budget",
-            "whitebox")
+ADAPTIVE = ("blackbox_q50", "blackbox_q200", "blackbox_q1000", "surrogate", "whitebox_budget", "whitebox")
+STRONG = ("structuring", *ADAPTIVE)  # the attacks the conclusions are judged on: the learned recipe and the searches
 
 
 def _systems(run: Run) -> list[str]:
@@ -318,6 +320,40 @@ def describe_plan(key: str) -> str:
     return f"take {share} of the balance in {kind} {cap_txt}, {when}, to {dest}"
 
 
+def _plan_parts(key: str) -> dict:
+    parts = key.split("|")
+    if len(parts) < 5:
+        return {"type": None, "gap": None, "mule": None, "rotate": False}
+    return {"type": parts[0], "gap": int(parts[3][3:]), "mule": parts[4], "rotate": "rotate" in parts[5:]}
+
+
+def _mechanism(key: str) -> str:
+    """Why a plan gets past the model, stated only from how the features and mules are built."""
+    p = _plan_parts(key)
+    out = []
+    if p["gap"] == 0:
+        out.append("the model's history features count only earlier hours, so pieces sent in the same hour all look "
+                   "like the account's first transaction")
+    if p["mule"] == "fresh":
+        out.append("a fresh mule has no history to look odd")
+    if not out:
+        return ""
+    txt = ", and ".join(out) + "."
+    return " " + txt[0].upper() + txt[1:]
+
+
+def _blocklist_sentence(run: Run) -> str:
+    o = pd.DataFrame(run.s["online"])
+    if o.empty or o["blocklist"].nunique() < 2:
+        return "not run."
+    m = o.groupby(["world", "system", "blocklist"])["money_share"].mean().unstack("blocklist")
+    d = (m[True] - m[False]).dropna()
+    lower = int((d < 0).sum())
+    return (f"the attacker buys new ones. Across {len(d)} system and world pairs the blocklist changes the stolen "
+            f"share by {100 * d.min():+.1f} to {100 * d.max():+.1f} points (lower is better for the defender; it is "
+            f"lower in {lower} of {len(d)}).")
+
+
 def _plan_mix_sentence(run: Run) -> str:
     """How alike the online attacker's end-of-month plans are, component by component."""
     plans = pd.Series([o["final_plan"] for o in run.s["online"]]).str.split("|")
@@ -353,11 +389,30 @@ def _pair_text(p: dict | None) -> str:
     if p is None:
         return "not compared"
     lo, hi = p["ci"]
-    return f"{100 * p['diff']:+.1f} points, 95% interval [{100 * lo:+.1f}, {100 * hi:+.1f}]"
+    agree = f", {p['seeds_same_sign']} of {len(p['seed_diffs'])} seeds agree" if "seed_diffs" in p else ""
+    return f"{100 * p['diff']:+.1f} points, 95% interval [{100 * lo:+.1f}, {100 * hi:+.1f}]{agree}"
 
 
 def _sys(s: str) -> str:
     return SYS_LABEL.get(s, s)
+
+
+def _trained_on_sentence(run: Run) -> str:
+    """Campaign-level validity of the scripted attacks the hardened model was trained on."""
+    names = [k for k in pd.DataFrame(run.s["legacy_validity"])["attack"].unique() if k != "legacy.clean"]
+    share = {k.split(".", 1)[1]: (run.get(k, "S0_model", "recorded", "test_frauds") or {}).get("valid_share")
+             for k in names}
+    share = {k: v for k, v in share.items() if v is not None}
+    if not share:
+        return "The scripted attacks were not run."
+    zero = [f"`{k}`" for k, v in share.items() if v == 0]
+    rest = [f"{_pct(v)} for `{k}`" for k, v in share.items() if v > 0]
+    out = f"The hardened model was trained on the {_count(len(share)).lower()} scripted attacks in `adversarial.py`"
+    if zero:
+        out += f"; {', '.join(zero)} {'has' if len(zero) == 1 else 'have'} no valid campaign at all"
+    if rest:
+        out += "; the share of valid campaigns is " + ", ".join(rest)
+    return out + " (section 2)."
 
 
 def findings(run: Run) -> list[str]:
@@ -368,7 +423,6 @@ def findings(run: Run) -> list[str]:
     wb = {s: _r(run, "whitebox", s, w)["money_share"] for s in systems}
     nv = {s: _r(run, "naive", s, w)["money_share"] for s in systems}
     plan, plan_share = learned_plan(run)
-    q0 = _quarters(run, "S0_model", w)
     md_real = most_dangerous(run, w, tiers=("realistic",))
     md_org = most_dangerous(run, w, tiers=("organised",))
     big = largest_number(run, w)
@@ -379,23 +433,26 @@ def findings(run: Run) -> list[str]:
          "**The question.** If an intelligent fraudster knew our system and could adapt over time, what would "
          "actually stop them?", ""]
     # -- the short answer
-    online0 = _online_mean(run, "S0_model", w, False)
+    on_sys = next((x for x in ("S0_model", "S2_deployed") if not run.online(x, w, False).empty), "S0_model")
+    online0 = _online_mean(run, on_sys, w, False)
+    q0 = _quarters(run, on_sys, w)
     L += ["**The short answer.**", "",
           f"- **Not the model.** With every transaction valid, an attacker who knows the model takes "
           f"{_pct(wb['S0_model'])} of its victims' money from the model alone (S0) and {_pct(wb['S2_deployed'])} "
           f"from the system as deployed (S2). The naive theft gets {_pct(nv['S0_model'])} and "
           f"{_pct(nv['S2_deployed'])}.",
           f"- **Knowing the model is not needed.** An attacker that only watches which of its own thefts get "
-          f"through takes {_pct(online0)} from S0 over a month"
-          + (f", rising from {_pct(q0[0])} in the first quarter of the month to {_pct(max(q0[1:]))} once it has "
-             f"learned" if len(q0) >= 2 else "") + ".",
+          f"through takes {_pct(online0)} from {on_sys.split('_')[0]} over a month"
+          + (f" ({_pct(q0[0])} in the first quarter of the month, {_pct(q0[-1])} in the last)" if len(q0) >= 2
+             else "") + ".",
           f"- **What it learns.** {_plan_mix_sentence(run)} The most common end point, in {_pct(plan_share)} of "
-          f"runs, is {_code(plan)}: {describe_plan(plan)}. The model's history features count only earlier hours, "
-          "so pieces sent in the same hour all look like the account's first transaction, and a fresh mule has no "
-          "history to look odd.", ""]
+          f"runs, is {_code(plan)}: {describe_plan(plan)}.{_mechanism(plan)}", ""]
     if has_struct:
         st = {s: _r(run, "structuring", s, w)["money_share"] for s in systems}
-        L += ["Run as a fixed recipe on every victim, that plan (`structuring` below) takes "
+        same = plan == sim.STRUCTURING.key
+        L += [("Run as a fixed recipe on every victim, that plan (`structuring` below) takes " if same else
+               f"`structuring` below is a fixed recipe, {_code(sim.STRUCTURING.key)}, fixed after the first run of "
+               "this study and run on every victim; it is not the plan learned in this run. It takes ")
               + ", ".join(f"{_pct(st[s])} from {_sys(s)}" for s in systems if s in st) + ".", ""]
     # -- what stops it
     det2 = _r(run, "whitebox", "S2_deployed", w)
@@ -405,10 +462,14 @@ def findings(run: Run) -> list[str]:
     L += ["**What stops it, measured:**", "",
           f"1. **Counting the origin account's outgoing transactions in real time.** S5 adds two such rules to S3. "
           f"Against an attacker who re-optimises against it, S5 loses {_pct(wb.get('S5_proposed'))} to the white-box "
-          f"attacker, against {_pct(wb.get('S3_full_hardened'))} for S3 ({_pair_text(p53)}).",
-          f"2. **The analyst.** Against S2 the white-box attacker is never blocked ({_pct(det2.get('block_rate'))} "
-          f"of campaigns); whatever S2 stops, it stops in review ({_pct(det2.get('review_catch_rate'))} of "
-          "campaigns are caught there). "
+          f"attacker, against {_pct(wb.get('S3_full_hardened'))} for S3 ({_pair_text(p53)})."
+          + (f" The velocity rule alone (S5v) gets to {_pct(wb['S5v_velocity'])} "
+             f"({_pair_text(run.paired('whitebox', 'S5v_velocity', 'S3_full_hardened', w))} against S3)."
+             if "S5v_velocity" in wb else ""),
+          f"2. **The analyst.** Against S2 the white-box attacker is blocked outright in "
+          f"{_pct(det2.get('block_rate'))} of campaigns and caught in review in "
+          f"{_pct(det2.get('review_catch_rate'))}"
+          + ("; whatever S2 stops, it stops in review. " if det2.get("block_rate") == 0 else ". ")
           + (f"If analysts catch half the reviewed frauds instead of 85%, the white-box take rises from "
              f"{_pct(c2.get(0.85))} to {_pct(c2.get(0.5))}. " if 0.5 in c2.index and 0.85 in c2.index else "")
           + "That also makes review capacity a target (section 7).",
@@ -425,16 +486,14 @@ def findings(run: Run) -> list[str]:
     ood_n, ood_wb = _r(run, "naive", "S2_deployed", w).get("ood_rate"), det2.get("ood_rate")
     L += ["**What does not stop it:**", "",
           f"- **Adversarial training.** The hardened model (S1) loses {_pct(wb.get('S1_hardened'))} to the white-box "
-          f"attacker against S0's {_pct(wb['S0_model'])} ({_pair_text(p10)}). Two of the five attacks it was "
-          "trained on cannot happen (section 2).",
+          f"attacker against S0's {_pct(wb['S0_model'])} ({_pair_text(p10)}). {_trained_on_sentence(run)}",
           f"- **Out-of-distribution review.** It flags {_pct(ood_n)} of naive thefts and {_pct(ood_wb)} of white-box "
-          "campaigns against S2: the attack that matters stays in distribution. It also turns would-be blocks into "
-          "reviews.",
+          "campaigns against S2" + (": the attack that matters stays in distribution." if (ood_wb or 0) < (ood_n or 0)
+                                    else ".") + " It also turns would-be blocks into reviews.",
           "- **Label-free monitoring.** "
           + (f"Nothing at the real fraud rate; the first alert comes at {first_alert}x that volume."
              if first_alert else "Nothing at any tested volume."),
-          "- **Blocklisting detected mules** (section 6): the attacker buys new ones, and the measured effect "
-          "ranges from helping to hurting the defender depending on the system.", ""]
+          f"- **Blocklisting detected mules** (section 6): {_blocklist_sentence(run)}", ""]
     # -- the attack that matters
     L += ["**The most realistic and dangerous attack.**", ""]
     if md_real is not None:
@@ -452,20 +511,23 @@ def findings(run: Run) -> list[str]:
               + ("the model itself" if run.tm.get(big["attack"], {}).get("tier") == "insider"
                  else "transactions that cannot exist" if run.tm.get(big["attack"], {}).get("tier") == "impossible"
                  else "more than a gang has") + ".")
-    L += ["", f"The danger is that the recipe is cheap and easy to find. It needs one fresh mule per victim (cost "
-          f"{_money(run.s['mule_cost']['fresh'])}), no model knowledge and no insider. A bandit trying "
-          f"{len(ONLINE_ARMS)} plans finds "
-          f"it within a month. It beats S0, S2 and S3 for the same reason: none of them sees same-hour activity on "
-          f"the origin account. The best system measured, {_sys(best_sys)}, still loses {_pct(wb[best_sys])} to a "
-          "white-box attacker.", ""]
+    pp = _plan_parts(plan)
+    mule_need = {"fresh": f"one fresh mule per victim (cost {_money(run.s['mule_cost'].get('fresh', 0))})",
+                 "aged": f"one aged mule per victim (cost {_money(run.s['mule_cost'].get('aged', 0))})",
+                 "reused": "only mules the gang already has"}.get(pp["mule"], "mules")
+    if pp["rotate"]:
+        mule_need = mule_need.replace("one ", "a new ", 1).replace(" per victim", " for every piece")
+    L += ["", f"The recipe the online attacker settles on ({_code(plan)}) needs {mule_need}, no model knowledge and "
+          f"no insider; a bandit trying {len(ONLINE_ARMS)} plans ends the month on it in {_pct(plan_share)} of runs."
+          + (" None of S0 to S3 sees same-hour activity on the origin account; only S5's real-time rules do."
+             if pp["gap"] == 0 else "")
+          + f" The best system measured, {_sys(best_sys)}, still loses {_pct(wb[best_sys])} to a white-box attacker.",
+          ""]
     # -- the artifact
     n0r, n0l = _r(run, "naive", "S0_model", "recorded"), _r(run, "naive", "S0_model", "ledger")
-    lv = pd.DataFrame(run.s["legacy_validity"])
-    n_invalid = int((lv.groupby("attack")["valid_share"].mean() == 0).sum())
     L += ["**Two corrections to earlier reports.**", "",
-          f"- {_count(n_invalid)} of the five scripted attacks in `adversarial.py` produce no valid transaction, "
-          "and the hardened model was trained on them. Robustness numbers built on them measure the model's "
-          "reliance on a recording artifact.",
+          f"- {_trained_on_sentence(run)} Robustness numbers built on them partly measure the model's reliance on a "
+          "recording artifact.",
           f"- Part of the model's strength is that artifact. S0 flags {_pct(n0r['flag_rate'])} of naive thefts in "
           f"the recorded world and {_pct(n0l['flag_rate'])} in a correct ledger, and their take rises from "
           f"{_pct(n0r['money_share'])} to {_pct(n0l['money_share'])}.", "",
@@ -483,26 +545,35 @@ def conclusions(run: Run) -> list[str]:
     L = ["## 11. Conclusions", "", "### The best defense measured here", ""]
     rank = sorted((s for s in systems if s != "S4_rules"), key=lambda s: wb[s])
     best = rank[0]
-    adaptive = [a for a in ADAPTIVE if run.get(a, best, w) is not None]
-    L += [f"{_sys(best)} loses the least to every adaptive attacker. Money stolen in the recorded world, each "
-          "attacker re-optimised against each system:", "",
+    adaptive = [a for a in STRONG if run.get(a, best, w) is not None]
+    wins = sum(all(_r(run, a, best, w)["money_share"] <= _r(run, a, s, w)["money_share"] + 1e-12 for s in rank)
+               for a in adaptive)
+    L += [f"{_sys(best)} loses the least to the white-box attacker, and the least of any system to {wins} of the "
+          f"{len(adaptive)} attacks below. Money stolen in the recorded world (`structuring` is the fixed recipe; "
+          "every other attacker re-optimises against each system):", "",
           "| Attack | " + " | ".join(_sys(s) for s in rank) + " |", "|" + "---|" * (len(rank) + 1)]
     for a in adaptive:
         L.append(f"| `{a}` | " + " | ".join(_pct(_r(run, a, s, w)["money_share"]) for s in rank) + " |")
     L += ["", f"Its cost on ordinary traffic: {_pct(clean[best]['legit_review_rate'], 2)} of legitimate test "
-          f"transactions go to review, against {_pct(clean['S2_deployed']['legit_review_rate'], 2)} for S2 "
-          f"(the review budget the project designs for is {_pct(0.005, 1)})."]
-    if "S5v_velocity" in clean and best == "S5_proposed":
-        L[-1] += (f" Almost all of that extra review comes from the 24-hour drain rule: with the velocity rule "
-                  f"alone (S5v) it is {_pct(clean['S5v_velocity']['legit_review_rate'], 2)}, and S5v loses "
-                  f"{_pct(wb.get('S5v_velocity'))} to the white-box attacker.")
-    L += [" The velocity rule's false-positive cost cannot be measured on this data, because every origin account "
-          "here makes exactly one transaction. Before deploying it, measure it on real account histories.", ""]
+          f"transactions go to review, against {_pct(clean['S2_deployed']['legit_review_rate'], 2)} for S2 and "
+          f"{_pct(clean['S3_full_hardened']['legit_review_rate'], 2)} for S3 (the review budget the project designs "
+          f"for is {_pct(S.REVIEW_BUDGET, 1)})."]
+    if {"S5v_velocity", "S5_proposed", "S3_full_hardened"} <= set(clean):
+        r3, rv, r5 = (clean[k]["legit_review_rate"] for k in ("S3_full_hardened", "S5v_velocity", "S5_proposed"))
+        drain_part = (r5 - rv) / (r5 - r3) if r5 > r3 else float("nan")
+        p5v = run.paired("whitebox", "S5_proposed", "S5v_velocity", w)
+        L[-1] += (f" Of S5's extra review over S3, {_pct(drain_part)} comes from the 24-hour outflow rule: with the "
+                  f"velocity rule alone (S5v) the rate is {_pct(rv, 2)}, and S5v loses "
+                  f"{_pct(wb.get('S5v_velocity'))} to the white-box attacker against S5's "
+                  f"{_pct(wb.get('S5_proposed'))} ({_pair_text(p5v)}).")
+    L[-1] += (" The velocity rule's false-positive cost cannot be measured on this data, because every origin "
+              "account here makes exactly one transaction. Before deploying it, measure it on real account histories.")
+    L += [""]
     # -- no benefit
-    L += ["### Defenses with no measurable benefit against an adaptive attacker", ""]
+    L += ["### Defenses with no measurable benefit against the attacks that matter", ""]
     rows = []
     for p in run.s["paired"]:
-        if p["world"] != w or p["attack"] not in ADAPTIVE:
+        if p["world"] != w or p["attack"] not in STRONG:
             continue
         if p["verdict"] != "lower":
             rows.append(p)
@@ -517,8 +588,8 @@ def conclusions(run: Run) -> list[str]:
     by_pair = pd.DataFrame(rows).groupby(["a", "b"]).size() if rows else pd.Series(dtype=int)
     for (a, b), n in by_pair.items():
         tot = sum(1 for p in run.s["paired"] if p["world"] == w and p["a"] == a and p["b"] == b
-                  and p["attack"] in ADAPTIVE)
-        L.append(f"- {_sys(a)} over {_sys(b)}: no gain under {n} of {tot} adaptive attackers.")
+                  and p["attack"] in STRONG)
+        L.append(f"- {_sys(a)} over {_sys(b)}: no gain under {n} of {tot} of these attacks.")
     L += ["- Out-of-distribution review: the attacks that matter stay in distribution (section 7), so it adds "
           "review load on ordinary traffic and on naive fraud without touching them.",
           "- Label-free monitoring: blind at the real fraud rate (section 8). It is a drift alarm, not a fraud "
@@ -539,31 +610,62 @@ def conclusions(run: Run) -> list[str]:
                  f"(about {hi['decoys_sent_per_day']:.0f} sent, {_money(hi['decoy_cost_per_day'])} a day) the "
                  f"effective catch rate falls to {hi['catch_effective']:.2f} and the attacker steals "
                  f"{_money(hi['extra_theft_per_day'])} a day more. Overflow must be held, not released.")
-    L += ["- **Scoring each request alone (S2a, the API).** Every history feature is zero at serving time. It "
-          "costs little against these attacks only because the model's history features are already blind to the "
-          "attack that matters.", ""]
+    p2a = run.paired("whitebox", "S2a_as_served", "S2_deployed", w)
+    L += ["- **Scoring each request alone (S2a, the API).** Every history feature is zero at serving time, so the API "
+          "cannot run any rule on an account's recent activity, which is what S5's real-time rules need. "
+          f"Against the white-box attacker S2a differs from S2 by {_pair_text(p2a)}.", ""]
     # -- answer
     plan, _share = learned_plan(run)
+    pp = _plan_parts(plan)
+    p53 = run.paired("whitebox", "S5_proposed", "S3_full_hardened", w)
+    inside = pp["gap"] is not None and pp["gap"] < S.RT_WINDOW_H
+    q = _quarters(run, "S0_model", w) or _quarters(run, "S2_deployed", w)
     L += ["### What would stop an intelligent, adaptive fraudster", "",
-          f"1. Real-time velocity and outflow limits on the origin account, counting the current hour. This closes "
-          f"the recipe the adaptive attacker converges on ({_code(plan)}) and is the largest measured gain.",
+          f"1. Real-time limits on the origin account's outgoing count and value over the last {S.RT_WINDOW_H} hours, "
+          f"counting the current hour. Against the white-box attacker S5 loses {_pct(wb.get('S5_proposed'))} where "
+          f"S3 loses {_pct(wb.get('S3_full_hardened'))} ({_pair_text(p53)}). "
+          + (f"The recipe the adaptive attacker settles on ({_code(plan)}) sends its pieces inside that window."
+             if inside else
+             f"The recipe the adaptive attacker settles on here ({_code(plan)}) spaces its pieces "
+             f"{pp['gap']} hours apart, outside a {S.RT_WINDOW_H}-hour window: a fixed window can be outwaited, so "
+             "its length has to be set against how long victims take to notice, not to one day."),
           "2. Analysts with enough capacity that overflow is held rather than released, and an OOD flag that can "
           "only escalate.",
-          "3. Controls outside the model for what remains: confirmation for first payments to a new payee, delays "
-          "on new accounts receiving large sums, and mule-account detection on the receiving side. What gets past "
-          "S5 is spread over many days and many fresh mules, and scores like ordinary traffic.",
-          "4. Victim reports turned into labels quickly, because the adaptive attacker is measured learning within "
-          "weeks and label-free monitoring does not see it.", "",
+          "3. Controls outside the model for what remains (section 9 shows what gets past S5): confirmation for first "
+          "payments to a new payee, delays on new accounts receiving large sums, and mule-account detection on the "
+          "receiving side.",
+          "4. Victim reports turned into labels quickly, because label-free monitoring does not see the attack"
+          + (f" and the adaptive attacker's take moves from {_pct(q[0])} in the first quarter of the month to "
+             f"{_pct(q[-1])} in the last." if len(q) >= 2 else "."), "",
           "The model is necessary (it stops the naive theft) and nowhere near sufficient.", "",
           "### Limitations", "",
-          "- Synthetic data. Origin accounts make one transaction each, so no rule on origin activity has a measured "
-          "false-positive rate.",
+          "- Synthetic data. Origin accounts make one transaction each, so the velocity rule has no measured "
+          "false-positive rate; the drain rule's is measured only on single transactions.",
           "- Assumed constants: analyst catch rate, victim notice rate, mule costs, ten pieces at most per campaign.",
+          "- Mules are assumed to forward what they receive at once, so a mule's recorded starting balance stays the "
+          "ledger's for every piece; a mule that kept the money would show a growing balance the model could use.",
           f"- The plan space is finite ({len(sim.plan_grid())} plans). A real attacker can do things outside it, "
           "for example many victims feeding one mule in a pattern the per-victim model cannot see.",
-          "- S5 was designed after seeing the attacks. Its numbers against adaptive attackers are a test of the idea, "
-          "not an unbiased estimate of a deployed system.", ""]
-    return L
+          "- S5 and S5v were designed after seeing the attacks. Their numbers against adaptive attackers are a test of "
+          "the idea, not an unbiased estimate of a deployed system.",
+          "- OOD-flagged shares count a campaign if any planned piece is out of distribution, including pieces after "
+          "it would have stopped, so they are upper bounds."]
+    fid = pd.DataFrame(run.s.get("fidelity", []))
+    if not fid.empty:
+        wbp = fid["whitebox_s2_rows_past_month"].mean() if "whitebox_s2_rows_past_month" in fid else float("nan")
+        L.append(f"- {_pct(fid['rows_past_month'].mean(), 1)} of simulated transactions ({_pct(wbp, 1)} of those in "
+                 "the white-box attacker's campaigns against S2) fall after the month the model was trained on, so "
+                 "their day of month is one it never saw.")
+    gate = run.s["stack"].get("model_gate", {})
+    g2, g3 = gate.get("S2_deployed") or {}, gate.get("S3_full_hardened") or {}
+    if g2.get("max_allowed_raw") is not None and g3.get("max_allowed_raw") is not None:
+        L.append(f"- The model gates are coarse in the raw score. S2 allows any raw score up to "
+                 f"{g2['max_allowed_raw']:.3f}, and S3 allows hardened raw scores up to {g3['max_allowed_raw']:.3f}. "
+                 f"S3's calibrator maps every hardened raw score from {g3['flat_from_raw']:.3f} to "
+                 f"{g3['flat_to_raw']:.3f} to one value ({g3['flat_value']:.4f}), so the hardened model's ranking "
+                 "inside that range is unused; a finer calibration of the hardened model would change S3's and S5's "
+                 "numbers.")
+    return L + [""]
 
 
 # ---------------------------------------------------------------------------------------------- threat models doc
@@ -655,8 +757,10 @@ def write_threat_models(run: Run, path: Path) -> Path:
          f"({run.s['catch_rate']:.2f}). A block, or a caught review, freezes the account and ends the campaign.",
          "",
          "### Validity rules", "",
-         "A transaction that breaks any of these is not an attack, whatever score it gets "
-         "(`constraints.validate`, tested in `tests/test_redteam.py`).", "",
+         "A transaction that breaks any V rule is not an attack, whatever score it gets; a campaign whose "
+         "transactions break a P rule is not the plan it claims to be (`constraints.validate`, `validate_attack` and "
+         "`validate_plan`, tested in `tests/test_redteam.py` and `tests/test_redteam_validity.py`). Every campaign "
+         "the study scores is run through them; an invalid one is reported as invalid, never dropped.", "",
          "| Code | Rule |", "|---|---|"]
     L += [f"| `{k}` | {v} |" for k, v in C.RULES.items()]
     L += ["", "## Phase 1: the attacks that existed before this study", "",
@@ -707,14 +811,23 @@ def write_threat_models(run: Run, path: Path) -> Path:
 
 # ---------------------------------------------------------------------------------------------- the report
 def _legacy_sentence(run: Run) -> str:
+    """How many of the scripted attacks' transactions could happen, from the stored validity of each."""
     v = pd.DataFrame(run.s["legacy_validity"]).groupby("attack", sort=False)["valid_share"].mean()
     v = v.drop("legacy.clean", errors="ignore")
-    none = [k for k, x in v.items() if x == 0]
-    some = [k for k, x in v.items() if 0 < x < 0.5]
-    out = f"{_count(len(none))} of the five scripted attacks produce no valid transaction at all"
-    if some:
-        out += ", and " + ", ".join(f"`{k.split('.', 1)[1]}` is valid on only {_pct(v[k])} of its rows" for k in some)
-    return out + "."
+    name = {k: f"`{k.split('.', 1)[1]}`" for k in v.index}
+    none = [name[k] for k, x in v.items() if x == 0]
+    part = [f"{_pct(x)} for {name[k]}" for k, x in v.items() if 0 < x < 1]
+    full = [name[k] for k, x in v.items() if x == 1]
+    if v.empty:
+        return "No scripted attack was run."
+    out = []
+    if none:
+        out.append(f"{_count(len(none)).lower()} produce no valid transaction at all ({', '.join(none)})")
+    if part:
+        out.append("the share of valid transactions is " + ", ".join(part))
+    if full:
+        out.append(", ".join(full) + (" is" if len(full) == 1 else " are") + " valid throughout")
+    return f"Of the {_count(len(v)).lower()} scripted attacks, " + "; ".join(out) + "."
 
 
 def _r(run, a, s, w="recorded", pop="synthetic_victims"):
@@ -766,8 +879,11 @@ def body(run: Run) -> list[str]:
           "- **S5** is a defense proposed by this study after seeing the first attacks: S3 plus two rules on the "
           "origin account's outgoing activity, counted in real time.",
           "",
-          "S5's cost on legitimate traffic cannot be measured here, because every origin account in this dataset "
-          "makes exactly one transaction. S5 is evaluated only as a hypothesis.", "",
+          "**S5v** is S3 plus only the first of those rules (outgoing velocity), so the two rules can be told apart.",
+          "",
+          "The velocity rule's cost on legitimate traffic cannot be measured here, because every origin account in "
+          "this dataset makes exactly one transaction; the drain rule's can, and section 11 reports it. S5 and S5v are "
+          "evaluated as hypotheses.", "",
           f"A reviewed fraud is caught by the analyst with probability {s['catch_rate']:.2f}. A block, or a caught "
           "review, freezes the account and ends the campaign. The victim notices and freezes it at "
           f"{s['notice_hazard']:.3f} per hour. Mules cost {_money(s['mule_cost']['fresh'])} (fresh) or "
@@ -777,20 +893,28 @@ def body(run: Run) -> list[str]:
           "`legacy.clean` reproduces the headline numbers: S0 flags "
           f"{_pct(_r(run, 'legacy.clean', 'S0_model', pop='test_frauds')['flag_rate'], 1)} of the test frauds, as "
           f"`evaluate.py` reports. {_legacy_sentence(run)}",
-          "", "- `consistent_dest` and `combined` choose how the ledger records the destination.",
-          "- `split_transaction` freezes the history its pieces should have accumulated.", "",
-          "The validity of the other two depends on the recording they inherit. The robustness report's headline "
-          "attack numbers are therefore a mix of real and impossible attacks.", ""]
+          "", "- `consistent_dest` and `combined` choose how the ledger records the destination: they are valid "
+          "only where the clean transaction's record was already updated.",
+          "- `partial_drain` and `small_amounts` change the amount but keep the destination's record, which is "
+          "valid only where that record was left unchanged.",
+          "- `split_transaction` freezes the history its pieces should have accumulated, so no split campaign is "
+          "valid even where some of its pieces are.", "",
+          "A campaign is valid only if every one of its transactions is. The robustness report's headline attack "
+          "numbers are therefore a mix of real and impossible attacks.", ""]
     for world in ("recorded", "ledger"):
         title = ("the world the model was trained in (destination balances recorded as this dataset records them)"
                  if world == "recorded" else "a correct ledger (destination balances always update)")
         L += [f"## {3 if world == 'recorded' else 4}. Attack benchmark: {title}", "",
-              f"Share of the victims' money stolen, with a 95% interval over victims ({len(seeds)} seeds pooled). "
+              f"Share of the victims' money stolen (total stolen over total held), pooled over {len(seeds)} seeds, "
+              "with a 95% interval that resamples seeds and then victims within each seed. "
               "Each adaptive attack re-optimises against the system in its column:", "",
               *table_attacks(run, world, "money_share"), "",
               "Campaign evasion (probability that no transaction is stopped):", "",
               *table_attacks(run, world, "evasion"), "",
-              "Against the deployed system (S2), in detail:", "", *table_attack_details(run, world, "S2_deployed"),
+              "Against the deployed system (S2), in detail. Attackers maximise their own net (money less mule "
+              "costs); the tables report the defender's loss. OOD-flagged counts a campaign if any planned piece is "
+              "out of distribution, including pieces after it would have stopped, so it is an upper bound:", "",
+              *table_attack_details(run, world, "S2_deployed"),
               "", "Against the proposed system (S5):", "", *table_attack_details(run, world, "S5_proposed"), ""]
         L += world_notes(run, world)
     L += ["## 5. Real victims", "",
@@ -820,7 +944,7 @@ def body(run: Run) -> list[str]:
     L += ["## 9. Failure analysis", "",
           "For the strongest attacks against S2, S3 and S5, the highest-value campaigns that evade. The decisive "
           "change is the plan dimension whose reversion alone most reduces evasion. Preventable by:", "",
-          "- **threshold**: the model's own score could catch it, at a review cost the business already accepts "
+          "- **threshold**: the model's own raw score could catch it, at a review cost the business already accepts "
           f"(at most {_pct(REVIEW_COST_OK, 1)} of legitimate traffic scores as high);",
           "- **realtime rule**: S5's real-time origin rules fire on it;",
           "- **outside model**: neither.", "",
@@ -833,8 +957,10 @@ def body(run: Run) -> list[str]:
         shown.add(key)
         L += example_detail(e)
     L += ["## 10. Paired comparisons: does each defense help?", "",
-          "Money share stolen per victim, same victims and same attack, system A minus system B, with a 95% "
-          "paired interval. Negative means A is better for the defender:", "", *table_paired(run), ""]
+          "Money share stolen (total stolen over total held), same victims and same attack, system A minus system "
+          "B, with a 95% paired interval (seeds, then victims, resampled together for both systems) and the number "
+          "of seeds whose own difference has the same sign. Negative means A is better for the defender:", "",
+          *table_paired(run), ""]
     L += conclusions(run)
     L += ["## Reproduce", "", "```bash", "uv run fraud-redteam run --config redteam/configs/redteam.toml", "```",
           "", "```bash", "uv run fraud-redteam report", "```", "",
@@ -849,15 +975,17 @@ def body(run: Run) -> list[str]:
 
 
 def table_paired(run: Run) -> list[str]:
-    lines = ["| World | Attack | A | B | A - B (money share) | 95% interval | Verdict |",
-             "|---|---|---|---|---|---|---|"]
+    lines = ["| World | Attack | A | B | A - B (money share) | 95% interval | Seeds agreeing | Verdict |",
+             "|---|---|---|---|---|---|---|---|"]
     for p in run.s["paired"]:
-        if p["attack"] not in ("naive", "informed", "blackbox_q200", "blackbox_q1000", "surrogate", "whitebox"):
+        if p["attack"] not in ("naive", "structuring", "informed", "blackbox_q200", "blackbox_q1000", "surrogate",
+                               "whitebox"):
             continue
+        agree = (f"{p['seeds_same_sign']} of {len(p['seed_diffs'])}" if "seed_diffs" in p else "")
         v = {"lower": "A better for the defender", "higher": "A worse for the defender"}.get(p["verdict"],
                                                                                               "not distinguishable")
-        lines.append(f"| {p['world']} | `{p['attack']}` | {SYS_LABEL[p['a']]} | {SYS_LABEL[p['b']]} | "
-                     f"{100 * p['diff']:+.1f} | [{100 * p['ci'][0]:+.1f}, {100 * p['ci'][1]:+.1f}] | {v} |")
+        lines.append(f"| {p['world']} | `{p['attack']}` | {_sys(p['a'])} | {_sys(p['b'])} | "
+                     f"{100 * p['diff']:+.1f} | [{100 * p['ci'][0]:+.1f}, {100 * p['ci'][1]:+.1f}] | {agree} | {v} |")
     return lines
 
 

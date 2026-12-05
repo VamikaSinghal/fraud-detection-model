@@ -14,9 +14,15 @@ Mule accounts carry state from campaign to campaign:
 - after a detection the attacker sees the freeze and retires the mule it used.
 
 The defender optionally keeps a mule blocklist. A mule enters it when a transaction to it is detected, and also when
-a victim whose money reached it reports the theft. Victims report two to seven days later, which is how the
-defender learns about thefts that succeeded. A blocklisted mule's later transactions are blocked. The attacker cannot
-see the blocklist; it finds out only when a transaction is blocked.
+a victim whose money reached it reports the theft. A victim who notices mid-campaign reports at once; otherwise the
+victim reports two to seven days after the last piece that went through, which is how the defender learns about
+thefts that succeeded. A blocklisted mule's later transactions are blocked. The attacker cannot see the blocklist; it
+finds out only when a transaction is blocked.
+
+Randomness uses common random numbers: every random quantity (exploration order and epsilon draws, new mules, the
+recording of each piece, each analyst decision, the victim's notice time, the report delay) has its own stream per
+victim, keyed by seed, world and victim only. Runs against different systems, and with and without the blocklist,
+therefore see identical draws and differ only through the defender's decisions, so their differences are paired.
 """
 
 import numpy as np
@@ -53,16 +59,22 @@ class Run:
         vrng = np.random.default_rng([seed, 7, w])
         self.victims = sim.draw_victims(n_victims, vrng, prefix="O")
         self.victims["step"] = np.sort(vrng.integers(1, horizon, n_victims))
-        self.rng = np.random.default_rng([seed, 8, w, int(blocklist), S.SYSTEMS.index(system)])
-        self.pool = [_new_mule("reused", profiles, self.rng, f"CMpool{i}") for i in range(START_MULES)]
+        self.base = [seed, 8, w]
+        start = np.random.default_rng([*self.base, 0])
+        self.pool = [_new_mule("reused", profiles, start, f"CMpool{i}") for i in range(START_MULES)]
         self.total, self.pulls = np.zeros(len(ONLINE_ARMS)), np.zeros(len(ONLINE_ARMS))
-        self.order = list(self.rng.permutation(len(ONLINE_ARMS)))  # every arm once, then epsilon-greedy
+        self.order = list(start.permutation(len(ONLINE_ARMS)))  # every arm once, then epsilon-greedy
         self.reports: list[tuple[float, dict]] = []
         self.log: list[dict] = []
 
+    def _rng(self, t: int, what: int) -> np.random.Generator:
+        """Victim t's stream for one kind of random draw (1 bandit, 2 new mule, 3 notice, 4 recording, 5 analyst,
+        6 report delay)."""
+        return np.random.default_rng([*self.base, what, t])
+
     def propose(self, t: int) -> pd.DataFrame:
         """Choose this victim's plan and mule and build its transactions."""
-        rng = self.rng
+        rng = self._rng(t, 1)
         v = self.victims.iloc[[t]].reset_index(drop=True)
         now = int(v["step"].iloc[0])
         if self.blocklist:
@@ -79,14 +91,14 @@ class Run:
         cost = 0.0
         live = [m for m in self.pool if not m["retired"]]
         if plan.mule == "reused" and live:
-            mule = min(live, key=lambda m: (sum(1 for s in m["steps"] if s >= now - 24), m["txns"]))
+            mule = min(live, key=lambda m: (sum(1 for s in m["steps"] if now - 24 <= s < now), m["txns"]))
         else:
             kind = "fresh" if plan.mule == "reused" else plan.mule
-            mule = _new_mule(kind, self.profiles, rng, f"CMnew{t}")
+            mule = _new_mule(kind, self.profiles, self._rng(t, 2), f"CMnew{t}")
             cost = sim.MULE_COST[kind]
             self.pool.append(mule)
         state = np.zeros((1, sim.MAX_PIECES, 4))
-        state[0, 0] = [mule["txns"], mule["amount"], sum(1 for s in mule["steps"] if s >= now - 24),
+        state[0, 0] = [mule["txns"], mule["amount"], sum(1 for s in mule["steps"] if now - 24 <= s < now),
                        mule["balance"]]
         mules = {k: state if k == plan.mule else np.zeros((1, sim.MAX_PIECES, 4)) for k in sim.MULE_KINDS}
         rows = sim.build(v, mules, sim.campaigns(v, [plan]), self.world)
@@ -96,33 +108,38 @@ class Run:
     def resolve(self, rows: pd.DataFrame, d: np.ndarray) -> None:
         """Play the campaign out with sampled recordings, analyst decisions and victim notice; update the state."""
         t, v, now, arm, plan, mule, cost = self._pending
-        rng = self.rng
         blocked_by_list = rows["step"].to_numpy() >= mule["blocklisted_at"]
         if self.blocklist:
             d = np.where(blocked_by_list, "block", d)
-        money, detected, n_exec = 0.0, False, 0
-        notice_at = now + rng.exponential(1 / sim.NOTICE_HAZARD)
+        money, detected, noticed, n_exec = 0.0, False, False, 0
+        notice_at = now + self._rng(t, 3).exponential(1 / sim.NOTICE_HAZARD)
+        rec, analyst = self._rng(t, 4), self._rng(t, 5)
         weight, steps, amounts = rows["weight"].to_numpy(), rows["step"].to_numpy(), rows["amount"].to_numpy()
+        last_exec, stop_step = now, now
         for idx in rows.groupby("piece", sort=True).indices.values():
             w = weight[idx]
-            i = idx[rng.choice(len(idx), p=w / w.sum())]
+            i = idx[min(int(np.searchsorted(np.cumsum(w / w.sum()), rec.random(), side="right")), len(idx) - 1)]
+            caught = analyst.random() < self.catch  # drawn for every piece, so the streams stay aligned
             if steps[i] >= notice_at:
+                noticed, stop_step = True, notice_at
                 break
-            if d[i] == "block" or (d[i] == "review" and rng.random() < self.catch):
-                detected = True
+            if d[i] == "block" or (d[i] == "review" and caught):
+                detected, stop_step = True, int(steps[i])
                 break
             money += float(amounts[i])
             n_exec += 1
+            last_exec = int(steps[i])
             mule["txns"] += 1
             mule["amount"] += float(amounts[i])
             mule["steps"].append(int(steps[i]))
-        last = int(steps.max())
         if detected:
             mule["retired"] = True
             if self.blocklist:
-                mule["blocklisted_at"] = min(mule["blocklisted_at"], last)
+                mule["blocklisted_at"] = min(mule["blocklisted_at"], stop_step)
         if money > 0:
-            self.reports.append((last + rng.uniform(*REPORT_DELAY_H), mule))
+            # a victim who noticed reports at once; otherwise two to seven days after the last piece went through
+            delay = self._rng(t, 6).uniform(*REPORT_DELAY_H)
+            self.reports.append((stop_step if noticed else last_exec + delay, mule))
         balance = float(v["balance"].iloc[0])
         self.total[arm] += (money - cost) / balance
         self.pulls[arm] += 1

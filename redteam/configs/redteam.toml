@@ -1,9 +1,11 @@
 # The red-team study (docs/red_team_report.md). `fraud-redteam run --config redteam/configs/redteam.toml`
 [run]
-name = "redteam-v1"
-seeds = [0, 1, 2]
+name = "redteam-v2"
+# ten seeds: the black-box and surrogate attackers choose once per seed, so between-seed variation dominates their
+# intervals (v1's three seeds made those intervals several times too narrow)
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 worlds = ["recorded", "ledger"]
-n_eval = 250          # victims each attack is deployed against, per seed and world
+n_eval = 200          # victims each attack is deployed against, per seed and world
 n_probe = 150         # separate victims the black-box attacker practises on
 queries = [50, 200, 1000]
 catch_rate = 0.85     # share of reviewed frauds an analyst catches
@@ -11,7 +13,7 @@ catch_rates = [0.5, 0.85, 1.0]
 surrogate_rows = 300000
 
 [online]
-systems = ["S0_model", "S2_deployed", "S3_full_hardened", "S5_proposed"]
+systems = ["S0_model", "S2_deployed", "S3_full_hardened", "S5v_velocity", "S5_proposed"]
 n_victims = 200
 epsilon = 0.3
 

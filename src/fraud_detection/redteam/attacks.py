@@ -64,6 +64,13 @@ THREAT_MODELS = {
         tier="realistic",
         family="heuristic", knowledge="general fraud folklore", access="none", adaptivity="static",
         capabilities=f"fixed plan {sim.FOLK.key}", realism="cheap, common advice", constraint_aware=True),
+    "structuring": dict(
+        tier="realistic",
+        family="heuristic", knowledge="none: the recipe the online attacker learns from its own outcomes",
+        access="none", adaptivity="static (learned or passed on)",
+        capabilities=f"fixed plan {sim.STRUCTURING.key}",
+        realism="what a gang ends up doing after a month of trial and error, without any model knowledge",
+        constraint_aware=True),
     "informed": dict(
         tier="organised",
         family="heuristic", knowledge="architecture, features, thresholds exist, the 200k rule", access="none",
@@ -142,6 +149,11 @@ def grid_mask(out: pd.DataFrame) -> np.ndarray:
     return (out["plan"] != "naive").to_numpy()
 
 
+def whitebox_mask(out: pd.DataFrame) -> np.ndarray:
+    """The white-box attacker may also keep the victim's own theft when no plan in the grid beats it."""
+    return np.ones(len(out), dtype=bool)
+
+
 # ---------------------------------------------------------------------------------------------- black box
 def sample_campaign(arena: H.Arena, system: str, campaign: int, rng: np.random.Generator,
                     catch: float = H.CATCH_RATE) -> float:
@@ -171,8 +183,9 @@ def blackbox(probe: H.Arena, system: str, plans: list[str], queries: int, rng: n
     """Successive halving over plans, each pull a real attempt on a random probe victim.
 
     Starts from a random subset of plans (as many as a quarter of the budget allows, at least 4) and halves the
-    field each round, keeping the plans with the best mean observed return. Returns the chosen plan and the number
-    of attempts used."""
+    field each round, keeping the plans with the best mean observed return (net of mule costs, as a share of the
+    victim's balance: the attacker's own objective). Whatever budget the schedule leaves is spent on the surviving
+    plans, and the choice is the best survivor, never a plan the search already dropped."""
     t = time.time()
     camps = probe.camps
     n_v = len(probe.victims)
@@ -181,23 +194,35 @@ def blackbox(probe: H.Arena, system: str, plans: list[str], queries: int, rng: n
     rounds = max(1, math.ceil(math.log2(len(arms))))
     total, n = {a: 0.0 for a in arms}, {a: 0 for a in arms}
     used = 0
+
+    def pull(a):
+        nonlocal used
+        v = int(rng.integers(0, n_v))
+        total[a] += sample_campaign(probe, system, index[(v, a)], rng)
+        n[a] += 1
+        used += 1
+
+    def mean(a):
+        return total[a] / n[a] if n[a] else -np.inf
+
     for r in range(rounds):
         per_arm = max(1, (queries - used) // max(1, len(arms) * (rounds - r)))
         for a in arms:
             for _ in range(per_arm):
                 if used >= queries:
                     break
-                v = int(rng.integers(0, n_v))
-                total[a] += sample_campaign(probe, system, index[(v, a)], rng)
-                n[a] += 1
-                used += 1
-        ranked = sorted(arms, key=lambda a: -(total[a] / n[a] if n[a] else -np.inf))
-        arms = ranked[: max(1, len(ranked) // 2)]
+                pull(a)
+        if len(arms) > 1:
+            arms = sorted(arms, key=lambda a: -mean(a))[: max(1, len(arms) // 2)]
         if used >= queries or len(arms) == 1:
             break
+    k = 0
+    while used < queries:  # the rest of the budget refines the survivors' estimates
+        pull(arms[k % len(arms)])
+        k += 1
+    best = max(arms, key=lambda a: (mean(a), n[a]))
     tried = [a for a in total if n[a]]
-    best = max(tried, key=lambda a: (total[a] / n[a], n[a]))
-    return {"plan": best, "queries": used, "observed_return": total[best] / n[best], "seconds": time.time() - t,
+    return {"plan": best, "queries": used, "observed_return": mean(best), "seconds": time.time() - t,
             "plans_tried": len(tried)}
 
 
@@ -233,7 +258,7 @@ def surrogate_choice(arena: H.Arena, surrogate: dict) -> pd.DataFrame:
     d = np.where(blocked, "block", "allow")
     probs = H.piece_probs(arena.rows, arena.pieces, d)
     out = H.outcomes(arena.pieces, probs, arena.camps, arena.victims["balance"].to_numpy(float))
-    chosen = best_per_victim(out, grid_mask(out))
+    chosen = best_per_victim(out, whitebox_mask(out))
     return chosen[["victim", "plan"]]
 
 

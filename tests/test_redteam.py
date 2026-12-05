@@ -278,3 +278,111 @@ def test_white_box_never_does_worse_than_any_fixed_plan(world, stub_stack):
     rng = np.random.default_rng(0)
     bb = A.blackbox(arena, "S2_deployed", [p.key for p in sim.plan_grid()], 40, rng)
     assert bb["queries"] <= 40 and bb["plan"] in {p.key for p in sim.plan_grid()}
+
+
+def test_cap_per_transaction_is_honoured(world):
+    """A plan's cap is the most the attacker sends in one transaction. With at most MAX_PIECES pieces, a small cap
+    limits how much can be taken; it never makes a piece larger than the cap."""
+    V, M = world
+    plans = [p for p in sim.plan_grid() if p.cap != sim.NO_CAP]
+    camps = sim.campaigns(V, plans)
+    rows = sim.build(V, M, camps, "ledger").drop_duplicates(["campaign", "piece"])
+    cap = camps["cap"].to_numpy(float)[rows["campaign"].to_numpy()]
+    assert (rows["amount"].to_numpy() <= cap + C.TOL).all()
+    assert rows.groupby("campaign")["piece"].size().max() <= sim.MAX_PIECES
+    taken = rows.groupby("campaign")["amount"].sum()
+    bal = V["balance"].to_numpy(float)[camps["victim"].to_numpy()]
+    want = np.minimum(np.round(bal * camps["take"].to_numpy(float), 2), camps["cap"].to_numpy(float) * sim.MAX_PIECES)
+    assert np.allclose(taken.reindex(range(len(camps))).to_numpy(), want, atol=0.05)
+
+
+def test_paired_difference_is_on_the_pooled_money_share():
+    rng = np.random.default_rng(1)
+    bal = rng.lognormal(10, 1.6, 400)
+    ma, mb = bal * rng.uniform(0, 1, 400), bal * rng.uniform(0, 1, 400)
+    d = H.paired_ratio_diff(ma, mb, bal)
+    assert d["diff"] == pytest.approx(ma.sum() / bal.sum() - mb.sum() / bal.sum())
+    assert d["ci"][0] <= d["diff"] <= d["ci"][1]
+    same = H.paired_ratio_diff(ma, ma, bal)
+    assert same["diff"] == 0 and same["verdict"] == "not distinguishable"
+
+
+def test_velocity_only_system_uses_only_the_velocity_rule(world, stub_stack):
+    V, M = world
+    plans = [sim.Plan("CASH_OUT", 0.9, 10_000.0, 0, "fresh"), sim.Plan("TRANSFER", 1.0)]
+    rows = sim.build(V, M, sim.campaigns(V, plans), "ledger")
+    comp = S.components(stub_stack, rows)
+    d3, _ = S.decisions(stub_stack, comp, "S3_full_hardened")
+    dv, rv = S.decisions(stub_stack, comp, "S5v_velocity")
+    d5, _ = S.decisions(stub_stack, comp, "S5_proposed")
+    vel, drain = comp["rt_velocity"].to_numpy(bool), comp["rt_drain"].to_numpy(bool)
+    assert (dv[vel & (d3 == "allow")] == "review").all()
+    only_drain = drain & ~vel & (d3 == "allow")
+    assert (dv[only_drain] == "allow").all() and (d5[only_drain] == "review").all()
+    # S5v never escalates beyond S5, and never relaxes S3
+    order = {"allow": 0, "review": 1, "block": 2}
+    rank = np.vectorize(order.get)
+    assert (rank(dv) <= rank(d5)).all() and (rank(dv) >= rank(d3)).all()
+
+
+def test_structuring_is_the_online_attackers_recipe():
+    keys = {p.key for p in sim.plan_grid()}
+    assert sim.STRUCTURING.key in keys
+    assert sim.STRUCTURING.key in {p.key for p in A.ONLINE_ARMS}
+    tm = A.THREAT_MODELS["structuring"]
+    assert tm["tier"] == "realistic" and tm["constraint_aware"]
+
+
+def test_online_arms_share_random_numbers_until_the_blocklist_acts(stub_stack):
+    """With and without the blocklist the attacker sees identical draws, so the two runs match exactly until the
+    blocklist first blocks something."""
+    from fraud_detection.redteam import online
+
+    prof = _profiles(np.random.default_rng(5))
+    specs = [{"system": "S2_deployed", "world": "recorded", "seed": 1, "blocklist": b} for b in (False, True)]
+    off, on = online.run_many(stub_stack, specs, prof, n_victims=30, epsilon=0.3)
+    hits = np.flatnonzero(on["blocklist_hit"].to_numpy())
+    upto = hits[0] if len(hits) else len(on)
+    cols = ["arm", "plan", "mule", "money", "detected", "pieces_executed"]
+    pd.testing.assert_frame_equal(off[cols].iloc[:upto], on[cols].iloc[:upto])
+
+
+def test_black_box_spends_its_budget_and_returns_a_survivor(world, stub_stack):
+    V, M = world
+    arena = H.make_arena(stub_stack, V, M, sim.plan_grid(), "recorded", systems=["S2_deployed"])
+    keys = [p.key for p in sim.plan_grid()]
+    for q in (20, 57, 200):
+        bb = A.blackbox(arena, "S2_deployed", keys, q, np.random.default_rng(q))
+        assert bb["queries"] == q and bb["plan"] in keys
+
+
+def test_two_stage_interval_carries_between_seed_variation():
+    rng = np.random.default_rng(0)
+    seeds = np.repeat(np.arange(5), 200)
+    # every victim in a seed shares that seed's level (one plan chosen per seed)
+    level = rng.uniform(0, 1, 5)[seeds]
+    money, bal = level * 100.0, np.full(len(seeds), 100.0)
+    naive = H.ratio_ci(money, bal)  # victims only
+    two = H.ratio_ci(money, bal, seeds)
+    assert (two[1] - two[0]) > 5 * (naive[1] - naive[0])
+    one = H.ratio_ci(money[:200], bal[:200], seeds[:200])
+    assert one[0] == pytest.approx(one[1])  # one seed, no within-seed variation
+
+
+def test_white_box_never_does_worse_than_the_naive_theft(world, stub_stack):
+    V, M = world
+    arena = H.make_arena(stub_stack, V, M, sim.plan_grid(), "recorded", systems=["S2_deployed"])
+    out = arena.outcome("S2_deployed")
+    wb = A.best_per_victim(out, A.whitebox_mask(out)).set_index("victim")["net"]
+    naive = A.by_plan(out, "naive").set_index("victim")["net"]
+    assert (wb >= naive - 1e-6).all()
+
+
+def test_fresh_mules_are_empty_and_the_naive_destination_has_its_own_slot():
+    rng = np.random.default_rng(2)
+    V = sim.draw_victims(40, rng)
+    assert set(V["naive_mule"]) <= {"reused", "new"}
+    own = np.tile([0.0, 0.0, 0.0, 1234.0], (40, 1))
+    M = sim.draw_mules(40, _profiles(rng), rng, own=own, own_kind=np.array(["new"] * 40))
+    assert not M["fresh"].any()
+    assert (M["new"][:, 0, 3] == 1234.0).all() and not M["new"][:, 0, :3].any()

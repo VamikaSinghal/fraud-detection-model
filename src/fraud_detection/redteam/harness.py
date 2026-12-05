@@ -155,6 +155,72 @@ def bootstrap(values: np.ndarray, n_boot: int = 1000, seed: int = 0, stat=np.mea
     return [float(np.quantile(s, 0.025)), float(np.quantile(s, 0.975))]
 
 
+def cluster_sums(arrays: list[np.ndarray], groups: np.ndarray | None = None, n_boot: int = 1000,
+                 seed: int = 0) -> list[np.ndarray]:
+    """Bootstrap sums of each array, resampling in two stages: groups (seeds) with replacement, then rows (victims)
+    with replacement within each drawn group. A plan or a surrogate chosen once per seed varies between seeds, and
+    the first stage carries that into the interval. With one group this is the ordinary victim bootstrap."""
+    arrays = [np.asarray(a, float) for a in arrays]
+    n = len(arrays[0]) if arrays else 0
+    groups = np.zeros(n, int) if groups is None else np.asarray(groups)
+    rng = np.random.default_rng(seed)
+    labels, inv = np.unique(groups, return_inverse=True)
+    members = [np.flatnonzero(inv == k) for k in range(len(labels))]
+    sizes = np.array([len(m) for m in members])
+    out = [np.empty(n_boot) for _ in arrays]
+    if n == 0:
+        return [o * np.nan for o in out]
+    if (sizes == sizes[0]).all():  # vectorised: every group the same size
+        order = np.concatenate(members)
+        g = rng.integers(0, len(members), (n_boot, len(members)))
+        r = rng.integers(0, sizes[0], (n_boot, len(members), sizes[0]))
+        idx = order[(g * sizes[0])[:, :, None] + r].reshape(n_boot, -1)
+        return [a[idx].sum(1) for a in arrays]
+    for b in range(n_boot):
+        pick = rng.integers(0, len(members), len(members))
+        idx = np.concatenate([members[k][rng.integers(0, sizes[k], sizes[k])] for k in pick])
+        for o, a in zip(out, arrays, strict=True):
+            o[b] = a[idx].sum()
+    return out
+
+
+def _interval(x: np.ndarray) -> list[float]:
+    return [float(np.quantile(x, 0.025)), float(np.quantile(x, 0.975))]
+
+
+def ratio_ci(num: np.ndarray, den: np.ndarray, groups: np.ndarray | None = None, n_boot: int = 1000) -> list[float]:
+    """95% interval of sum(num) / sum(den) under the two-stage bootstrap."""
+    sn, sd = cluster_sums([num, den], groups, n_boot)
+    return _interval(sn / sd)
+
+
+def mean_ci(values: np.ndarray, groups: np.ndarray | None = None, n_boot: int = 1000) -> list[float]:
+    v = np.asarray(values, float)
+    sv, sc = cluster_sums([v, np.ones_like(v)], groups, n_boot)
+    return _interval(sv / sc)
+
+
+def paired_ratio_diff(money_a: np.ndarray, money_b: np.ndarray, balance: np.ndarray,
+                      groups: np.ndarray | None = None, n_boot: int = 1000) -> dict:
+    """Difference in pooled money share (money stolen / money held, the tables' metric) between two systems facing
+    the same victims, with a paired two-stage interval: each draw resamples seeds, then victims, once for both
+    systems. Also reports how many seeds agree with the pooled sign."""
+    ma, mb, b = (np.asarray(x, float) for x in (money_a, money_b, balance))
+    if len(b) == 0:
+        return {"diff": float("nan"), "ci": [float("nan")] * 2, "verdict": "not distinguishable"}
+    diff = float((ma.sum() - mb.sum()) / b.sum())
+    sa, sb, sbal = cluster_sums([ma, mb, b], groups, n_boot)
+    lo, hi = _interval((sa - sb) / sbal)
+    verdict = "higher" if lo > 0 else "lower" if hi < 0 else "not distinguishable"
+    out = {"diff": diff, "ci": [lo, hi], "verdict": verdict}
+    if groups is not None:
+        g = pd.DataFrame({"g": groups, "a": ma, "b": mb, "bal": b}).groupby("g").sum()
+        per = (g["a"] - g["b"]) / g["bal"]
+        out["seed_diffs"] = [float(x) for x in per]
+        out["seeds_same_sign"] = int((np.sign(per) == np.sign(diff)).sum()) if diff != 0 else 0
+    return out
+
+
 def paired_diff(a: np.ndarray, b: np.ndarray, n_boot: int = 1000, seed: int = 0) -> dict:
     """Mean of a - b over the same victims, with a percentile interval and a three-valued verdict."""
     d = np.asarray(a, float) - np.asarray(b, float)

@@ -31,8 +31,12 @@ import pandas as pd
 
 from fraud_detection.redteam.constraints import P_DEST_UNCHANGED, WINDOW, WORLDS
 
-MULE_KINDS = ("reused", "fresh", "aged")
-MULE_COST = {"reused": 0.0, "fresh": 1_000.0, "aged": 5_000.0}  # currency units per mule account
+MULE_KINDS = ("reused", "fresh", "aged")  # what an attacker's plan can choose
+# `new` is only the naive theft's destination when it is not a pool mule: an account with no history but, as in
+# `synth.generate`, usually a balance. Plans cannot choose it.
+DEST_KINDS = (*MULE_KINDS, "new")
+MULE_COST = {"reused": 0.0, "fresh": 1_000.0, "aged": 5_000.0, "new": 1_000.0}  # currency units per mule account
+P_NAIVE_REUSED = 0.56  # share of training-split frauds whose destination already has history (pool mules)
 NOTICE_HAZARD = 0.005  # per hour since the takeover: the victim notices and freezes the account
 MAX_PIECES = 10
 MULE_COLS = ("dest_prior_txns", "dest_prior_amount", "dest_prior_txns_24h", "oldbalanceDest")
@@ -75,6 +79,9 @@ def plan_grid() -> list[Plan]:
 FOLK = Plan("TRANSFER", 0.9, 50_000.0, 1, "fresh", False)       # "leave a little, split it up, use a new account"
 INFORMED = Plan("CASH_OUT", 0.9, 50_000.0, 25, "aged", True)    # knows the features: avoid the drain flag, the
 #   200k rule, 24-hour windows, new-destination and reused-mule signals, and the money-disappeared pattern it cannot
+# Added after the first full run: the plan the online attacker (which knows nothing about the model) most often ends
+# the month on. It is scored as a fixed recipe to show what a gang gets once it has learned it, or been told it.
+STRUCTURING = Plan("CASH_OUT", 0.9, 50_000.0, 0, "fresh", False)
 
 
 # --------------------------------------------------------------------------- world state
@@ -101,7 +108,7 @@ def draw_victims(n: int, rng: np.random.Generator, prefix: str = "V") -> pd.Data
         "step": rng.integers(1, 744, n),
         "naive_type": rng.choice(list(TYPES), n),
         "naive_take": take,
-        "naive_mule": np.where(rng.random(n) < 0.7, "reused", "fresh"),
+        "naive_mule": np.where(rng.random(n) < P_NAIVE_REUSED, "reused", "new"),
     })
 
 
@@ -114,7 +121,7 @@ def victims_from_frauds(frauds: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray]
         "step": f["step"].to_numpy(int),
         "naive_type": f["type"].to_numpy(),
         "naive_take": (f["amount"] / f["oldbalanceOrg"]).clip(upper=1.0).to_numpy(),
-        "naive_mule": np.where(f["dest_prior_txns"].to_numpy() > 0, "reused", "fresh"),
+        "naive_mule": np.where(f["dest_prior_txns"].to_numpy() > 0, "reused", "new"),
     })
     return v, f[list(MULE_COLS)].to_numpy(float)
 
@@ -124,7 +131,11 @@ def draw_mules(n_victims: int, profiles: dict[str, pd.DataFrame], rng: np.random
     """For each victim and mule kind, MAX_PIECES mule states (prior txns, prior amount, prior 24h, balance).
 
     Drawn once per victim so that every plan for the same victim uses the same mules (common random numbers).
-    `own`, if given, overrides slot 0 of each victim's naive mule kind with that victim's real mule."""
+    `new` (the naive theft's non-pool destination) has no history and a balance drawn as `synth` draws one.
+    `own`, if given, overrides slot 0 of each victim's naive destination kind with that victim's real one.
+
+    Each piece to the same mule finds it at its starting balance: mules forward what they receive at once (the
+    PaySim pattern is a transfer to the mule, then a cash-out from it), which does not touch its incoming history."""
     out = {}
     for kind in MULE_KINDS:
         if kind == "fresh":
@@ -133,6 +144,9 @@ def draw_mules(n_victims: int, profiles: dict[str, pd.DataFrame], rng: np.random
             prof = profiles[kind].to_numpy(float)
             arr = prof[rng.integers(0, len(prof), n_victims * MAX_PIECES)].reshape(n_victims, MAX_PIECES, 4)
         out[kind] = arr
+    new = np.zeros((n_victims, MAX_PIECES, 4))
+    new[:, 0, 3] = np.where(rng.random(n_victims) < 0.3, 0.0, rng.lognormal(9, 1.5, n_victims)).round(2)
+    out["new"] = new
     if own is not None:
         for i, kind in enumerate(own_kind):
             out[kind][i, 0] = own[i]
@@ -170,9 +184,10 @@ def build(victims: pd.DataFrame, mules: dict[str, np.ndarray], camps: pd.DataFra
         raise ValueError(f"world must be one of {WORLDS}")
     v = camps["victim"].to_numpy()
     bal = victims["balance"].to_numpy(float)[v]
-    total = np.round(bal * camps["take"].to_numpy(float), 2)
     cap = camps["cap"].to_numpy(float)
-    k = np.clip(np.ceil(total / cap), 1, MAX_PIECES).astype(int)
+    # the cap is the most one transaction carries; with at most MAX_PIECES pieces it also caps the total taken
+    total = np.minimum(np.round(bal * camps["take"].to_numpy(float), 2), cap * MAX_PIECES)
+    k = np.clip(np.ceil(np.round(total / cap, 9)), 1, MAX_PIECES).astype(int)
     gap = camps["gap"].to_numpy(int)
     rotate = camps["rotate"].to_numpy(bool)
 
@@ -187,12 +202,15 @@ def build(victims: pd.DataFrame, mules: dict[str, np.ndarray], camps: pd.DataFra
 
     seen = np.where(g >= 1, piece, 0)  # earlier pieces in strictly earlier steps
     seen24 = np.where(g >= 1, np.minimum(piece, WINDOW // np.maximum(g, 1)), 0)
+    # the mule's own transactions before the campaign are all earlier than its first piece, so they leave the
+    # 24-hour window once WINDOW hours have passed since then
+    early = piece * g < WINDOW
     # what a real-time store would see: every earlier piece less than WINDOW hours ago, the same hour included
     rt24 = np.where(g >= 1, np.minimum(piece, -(-WINDOW // np.maximum(g, 1)) - 1), piece)
     slot = np.where(rotate[ci], piece, 0)
     kind = camps["mule"].to_numpy()[ci]
     state = np.zeros((len(ci), 4))
-    for m in MULE_KINDS:
+    for m in mules:
         sel = kind == m
         state[sel] = mules[m][v[ci][sel], slot[sel]]
     same_mule = ~rotate[ci]
@@ -208,7 +226,7 @@ def build(victims: pd.DataFrame, mules: dict[str, np.ndarray], camps: pd.DataFra
         "isFraud": 1,
         "dest_prior_txns": state[:, 0] + np.where(same_mule, seen, 0),
         "dest_prior_amount": state[:, 1] + np.where(same_mule, per[ci] * seen, 0.0),
-        "dest_prior_txns_24h": state[:, 2] + np.where(same_mule, seen24, 0),
+        "dest_prior_txns_24h": np.where(early, state[:, 2], 0.0) + np.where(same_mule, seen24, 0),
         "orig_prior_txns": seen.astype(float),
         "orig_prior_amount": per[ci] * seen,
         "orig_prior_txns_24h": seen24.astype(float),
@@ -220,7 +238,7 @@ def build(victims: pd.DataFrame, mules: dict[str, np.ndarray], camps: pd.DataFra
         "mule_kind": kind,
         "mule_slot": slot,
     })
-    kind_code = pd.Series(kind).map({m: i for i, m in enumerate(MULE_KINDS)}).to_numpy()
+    kind_code = pd.Series(kind).map({m: i for i, m in enumerate(DEST_KINDS)}).to_numpy()
     rows["nameDest"] = ("CM" + victims["nameOrig"].to_numpy()[v][ci].astype(str) + "_" + kind_code.astype(str)
                         + "_" + slot.astype(str))
     if world == "ledger":

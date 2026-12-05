@@ -1,8 +1,8 @@
 """fraud-redteam: run the red-team study, write its report, or show one stored result.
 
   fraud-redteam run [--config redteam/configs/redteam.toml]
-  fraud-redteam report [--name redteam-v1]
-  fraud-redteam show --attack whitebox --system S2_deployed [--world recorded] [--name redteam-v1]
+  fraud-redteam report [--name redteam-v2]
+  fraud-redteam show --attack whitebox --system S2_deployed [--world recorded] [--name redteam-v2]
 """
 
 import argparse
@@ -21,10 +21,10 @@ def main(argv=None):
     r.add_argument("--config", default=str(runner.REPO / "redteam" / "configs" / "redteam.toml"))
     r.add_argument("--no-report", action="store_true")
     rep = sub.add_parser("report")
-    rep.add_argument("--name", default="redteam-v1")
+    rep.add_argument("--name", default="redteam-v2")
     rep.add_argument("--out", default=None)
     sh = sub.add_parser("show")
-    sh.add_argument("--name", default="redteam-v1")
+    sh.add_argument("--name", default="redteam-v2")
     sh.add_argument("--attack", required=True)
     sh.add_argument("--system", required=True)
     sh.add_argument("--world", default="recorded")
