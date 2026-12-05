@@ -1,0 +1,442 @@
+{
+ "python_running": "3.11.16",
+ "requires_python": ">=3.11",
+ "lock_requires_python": ">=3.11",
+ "python_version_file": "3.11",
+ "lock_packages": 178,
+ "lock_distinct_names": 170,
+ "version_forks": {
+  "contourpy": [
+   {
+    "version": "1.3.3",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   },
+   {
+    "version": "1.4.0",
+    "markers": [
+     "python_full_version == '3.14.*'",
+     "python_full_version >= '3.12' and python_full_version < '3.14'",
+     "python_full_version >= '3.15'"
+    ]
+   }
+  ],
+  "llvmlite": [
+   {
+    "version": "0.36.0",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   },
+   {
+    "version": "0.50.0",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   }
+  ],
+  "numba": [
+   {
+    "version": "0.53.1",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   },
+   {
+    "version": "0.68.1",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   }
+  ],
+  "numpy": [
+   {
+    "version": "2.4.6",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   },
+   {
+    "version": "2.5.5",
+    "markers": [
+     "python_full_version == '3.14.*'",
+     "python_full_version >= '3.12' and python_full_version < '3.14'",
+     "python_full_version >= '3.15'"
+    ]
+   }
+  ],
+  "scipy": [
+   {
+    "version": "1.17.1",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   },
+   {
+    "version": "1.18.1",
+    "markers": [
+     "python_full_version == '3.14.*'",
+     "python_full_version >= '3.12' and python_full_version < '3.14'",
+     "python_full_version >= '3.15'"
+    ]
+   }
+  ],
+  "shap": [
+   {
+    "version": "0.51.0",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   },
+   {
+    "version": "0.54.1",
+    "markers": [
+     "python_full_version == '3.14.*'",
+     "python_full_version >= '3.12' and python_full_version < '3.14'",
+     "python_full_version >= '3.15'"
+    ]
+   }
+  ],
+  "soupsieve": [
+   {
+    "version": "2.10",
+    "markers": [
+     "python_full_version < '3.11.5'"
+    ]
+   },
+   {
+    "version": "4.1.2",
+    "markers": [
+     "python_full_version == '3.14.*'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'",
+     "python_full_version >= '3.12' and python_full_version < '3.14'",
+     "python_full_version >= '3.15'"
+    ]
+   }
+  ],
+  "xgboost": [
+   {
+    "version": "3.2.0",
+    "markers": [
+     "python_full_version < '3.11.5'",
+     "python_full_version >= '3.11.5' and python_full_version < '3.12'"
+    ]
+   },
+   {
+    "version": "3.4.1",
+    "markers": [
+     "python_full_version == '3.14.*'",
+     "python_full_version >= '3.12' and python_full_version < '3.14'",
+     "python_full_version >= '3.15'"
+    ]
+   }
+  ]
+ },
+ "numeric_packages": {
+  "numpy": {
+   "installed": "2.4.6",
+   "locked_py311": "2.4.6",
+   "locked_all": [
+    "2.4.6",
+    "2.5.5"
+   ],
+   "match": true
+  },
+  "pandas": {
+   "installed": "3.1.1",
+   "locked_py311": "3.1.1",
+   "locked_all": [
+    "3.1.1"
+   ],
+   "match": true
+  },
+  "scikit-learn": {
+   "installed": "1.9.1",
+   "locked_py311": "1.9.1",
+   "locked_all": [
+    "1.9.1"
+   ],
+   "match": true
+  },
+  "scipy": {
+   "installed": "1.17.1",
+   "locked_py311": "1.17.1",
+   "locked_all": [
+    "1.17.1",
+    "1.18.1"
+   ],
+   "match": true
+  },
+  "xgboost": {
+   "installed": "3.2.0",
+   "locked_py311": "3.2.0",
+   "locked_all": [
+    "3.2.0",
+    "3.4.1"
+   ],
+   "match": true
+  },
+  "shap": {
+   "installed": "0.51.0",
+   "locked_py311": "0.51.0",
+   "locked_all": [
+    "0.51.0",
+    "0.54.1"
+   ],
+   "match": true
+  },
+  "pyarrow": {
+   "installed": "26.0.1",
+   "locked_py311": "26.0.1",
+   "locked_all": [
+    "26.0.1"
+   ],
+   "match": true
+  },
+  "joblib": {
+   "installed": "1.6.0",
+   "locked_py311": "1.6.0",
+   "locked_all": [
+    "1.6.0"
+   ],
+   "match": true
+  },
+  "imbalanced-learn": {
+   "installed": "0.14.2",
+   "locked_py311": "0.14.2",
+   "locked_all": [
+    "0.14.2"
+   ],
+   "match": true
+  },
+  "matplotlib": {
+   "installed": "3.11.2",
+   "locked_py311": "3.11.2",
+   "locked_all": [
+    "3.11.2"
+   ],
+   "match": true
+  },
+  "seaborn": {
+   "installed": "0.13.2",
+   "locked_py311": "0.13.2",
+   "locked_all": [
+    "0.13.2"
+   ],
+   "match": true
+  },
+  "numba": {
+   "installed": "0.68.1",
+   "locked_py311": "0.53.1",
+   "locked_all": [
+    "0.53.1",
+    "0.68.1"
+   ],
+   "match": false
+  },
+  "llvmlite": {
+   "installed": "0.50.0",
+   "locked_py311": "0.36.0",
+   "locked_all": [
+    "0.36.0",
+    "0.50.0"
+   ],
+   "match": false
+  }
+ },
+ "native_packages": {
+  "xgboost": {
+   "version": "3.2.0",
+   "cp311_platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "windows-amd64"
+   ],
+   "wheels": 5,
+   "all_wheels_hashed": true,
+   "has_sdist": true,
+   "macos_arm64_wheel": [
+    "xgboost-3.2.0-py3-none-macosx_12_0_arm64.whl"
+   ]
+  },
+  "scikit-learn": {
+   "version": "1.9.1",
+   "cp311_platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "windows-amd64",
+    "windows-arm64"
+   ],
+   "wheels": 42,
+   "all_wheels_hashed": true,
+   "has_sdist": true,
+   "macos_arm64_wheel": [
+    "scikit_learn-1.9.1-cp311-cp311-macosx_12_0_arm64.whl"
+   ]
+  },
+  "numpy": {
+   "version": "2.4.6",
+   "cp311_platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "musllinux-aarch64",
+    "musllinux-x86_64",
+    "windows-amd64",
+    "windows-arm64",
+    "windows-x86"
+   ],
+   "wheels": 71,
+   "all_wheels_hashed": true,
+   "has_sdist": true,
+   "macos_arm64_wheel": [
+    "numpy-2.4.6-cp311-cp311-macosx_11_0_arm64.whl",
+    "numpy-2.4.6-cp311-cp311-macosx_14_0_arm64.whl"
+   ]
+  },
+  "scipy": {
+   "version": "1.17.1",
+   "cp311_platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "musllinux-aarch64",
+    "musllinux-x86_64",
+    "windows-amd64",
+    "windows-arm64"
+   ],
+   "wheels": 60,
+   "all_wheels_hashed": true,
+   "has_sdist": true,
+   "macos_arm64_wheel": [
+    "scipy-1.17.1-cp311-cp311-macosx_12_0_arm64.whl",
+    "scipy-1.17.1-cp311-cp311-macosx_14_0_arm64.whl"
+   ]
+  },
+  "pyarrow": {
+   "version": "26.0.1",
+   "cp311_platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "musllinux-aarch64",
+    "musllinux-x86_64",
+    "windows-amd64"
+   ],
+   "wheels": 49,
+   "all_wheels_hashed": true,
+   "has_sdist": true,
+   "macos_arm64_wheel": [
+    "pyarrow-26.0.1-cp311-cp311-macosx_12_0_arm64.whl"
+   ]
+  },
+  "shap": {
+   "version": "0.51.0",
+   "cp311_platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "musllinux-aarch64",
+    "musllinux-x86_64",
+    "windows-amd64"
+   ],
+   "wheels": 31,
+   "all_wheels_hashed": true,
+   "has_sdist": true,
+   "macos_arm64_wheel": [
+    "shap-0.51.0-cp311-cp311-macosx_11_0_arm64.whl"
+   ]
+  },
+  "pandas": {
+   "version": "3.1.1",
+   "cp311_platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "musllinux-aarch64",
+    "musllinux-x86_64",
+    "windows-amd64",
+    "windows-arm64"
+   ],
+   "wheels": 57,
+   "all_wheels_hashed": true,
+   "has_sdist": true,
+   "macos_arm64_wheel": [
+    "pandas-3.1.1-cp311-cp311-macosx_11_0_arm64.whl"
+   ]
+  }
+ },
+ "packages_with_unhashed_wheels": [],
+ "pyproject_ranges": [
+  "pandas>=2.2",
+  "numpy>=1.26",
+  "scikit-learn>=1.5",
+  "xgboost>=2.1",
+  "imbalanced-learn>=0.12",
+  "joblib>=1.4",
+  "matplotlib>=3.9",
+  "seaborn>=0.13",
+  "pyarrow>=17",
+  "shap>=0.46"
+ ],
+ "lock_matches_pyproject_dependencies": true,
+ "install_paths": {
+  "make setup": {
+   "commands": [
+    "uv venv --python 3.11",
+    "uv pip install -e \".[dev,serve,llm]\""
+   ],
+   "uses_lock": false
+  },
+  "Makefile recipes": {
+   "uv_run_calls": 45,
+   "note": "`uv run` syncs the project environment to uv.lock before running unless --no-sync is given, so recipes after `make setup` use the locked versions of locked packages; extras installed by `make setup` are left in place"
+  },
+  "ci": {
+   "install": [
+    "uv venv --python 3.11",
+    "uv pip install -e \".[dev,serve,llm]\""
+   ],
+   "uses_lock": false,
+   "runner": [
+    "ubuntu-latest"
+   ],
+   "actions": [
+    "actions/checkout@v4",
+    "astral-sh/setup-uv@v5",
+    "actions/upload-artifact@v4",
+    "actions/upload-artifact@v4"
+   ]
+  },
+  "Dockerfile": {
+   "from": [
+    "python:3.11-slim"
+   ],
+   "install": [
+    "pip install --no-cache-dir uv==0.13.8 && useradd --create-home --uid 10001 app",
+    "uv pip install --no-cache -e \".[serve]\""
+   ],
+   "uses_lock": false,
+   "copies_lock": false,
+   "base_image_pinned_by_digest": false
+  }
+ }
+}

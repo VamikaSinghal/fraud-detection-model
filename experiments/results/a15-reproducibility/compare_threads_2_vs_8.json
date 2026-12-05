@@ -1,0 +1,224 @@
+{
+ "a": "core_h0",
+ "b": "core_h0_t8",
+ "only_in_a": [],
+ "only_in_b": [],
+ "identical": [
+  "DATASHEET.md",
+  "models/calibration.json",
+  "models/conformal.json",
+  "models/counterfactual.json",
+  "models/datasheet.json",
+  "models/drift.json",
+  "models/fairness.json",
+  "models/ood.json",
+  "models/policy.json",
+  "models/replay.json",
+  "models/robustness.json",
+  "models/safety_evals.json",
+  "models/stability.json",
+  "models/test_metrics.json",
+  "models/threshold_policy.json",
+  "models/thresholds.json",
+  "models/tuned_params.json",
+  "reports/ablation.md",
+  "reports/bench.md",
+  "reports/benchmark_datasets.md",
+  "reports/benchmark_transfer.md",
+  "reports/calibration.md",
+  "reports/confidence.md",
+  "reports/conformal.md",
+  "reports/counterfactual.md",
+  "reports/drift.md",
+  "reports/experiments.md",
+  "reports/fairness.md",
+  "reports/feedback.md",
+  "reports/ood.md",
+  "reports/poison.md",
+  "reports/policy.md",
+  "reports/privacy.md",
+  "reports/release.md",
+  "reports/replay.md",
+  "reports/results.md",
+  "reports/robustness.md",
+  "reports/safety_evals.md",
+  "reports/scorecard.md",
+  "reports/stability.md",
+  "reports/threshold_policy.md",
+  "reports/uncertainty.md"
+ ],
+ "timing_only": [
+  "models/metrics_val.json",
+  "reports/lineage.md",
+  "runs/runs.jsonl"
+ ],
+ "substantive": {
+  "MODEL_CARD.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-- Artifact lineage: model fingerprint `5e47222a133ab2dd`, data fingerprint `09f2f59f62cf9823`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-li",
+    "+- Artifact lineage: model fingerprint `e3e98a5faddda686`, data fingerprint `70d6c33736951c85`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-li"
+   ]
+  },
+  "README.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-- **Lineage.** Model fingerprint `5e47222a133ab2dd`; stale at report time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence.",
+    "+- **Lineage.** Model fingerprint `e3e98a5faddda686`; stale at report time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence."
+   ]
+  },
+  "REPORT.md": {
+   "differing_lines": 46,
+   "substantive_lines": 12,
+   "examples": [
+    "-- **Lineage.** Model fingerprint `5e47222a133ab2dd`; stale at report time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence.",
+    "+- **Lineage.** Model fingerprint `e3e98a5faddda686`; stale at report time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence.",
+    "-| 2 | 0.7587 | 2.8 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
+    "-| 3 | 0.7188 | 2.7 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "-| 1 | 0.7067 | 3.1 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "-| 0 | 0.5891 | 3.0 | `default` |",
+    "+| 2 | 0.7587 | 2.4 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
+    "+| 3 | 0.7188 | 2.9 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "+| 1 | 0.7067 | 4.0 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "+| 0 | 0.5891 | 3.6 | `default` |",
+    "-",
+    "+"
+   ]
+  },
+  "THREAT_MODEL.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-- **Measured.** Lineage: model fingerprint `5e47222a133ab2dd`; stale artifacts: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. _Not run: `make release`._",
+    "+- **Measured.** Lineage: model fingerprint `e3e98a5faddda686`; stale artifacts: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. _Not run: `make release`._"
+   ]
+  },
+  "models/lineage.json": {
+   "differing_values": 19,
+   "substantive_values": 2,
+   "examples": [
+    {
+     "path": "/data/fingerprint",
+     "a": "09f2f59f62cf9823",
+     "b": "70d6c33736951c85"
+    },
+    {
+     "path": "/model/fingerprint",
+     "a": "5e47222a133ab2dd",
+     "b": "e3e98a5faddda686"
+    }
+   ]
+  },
+  "reports/tuning.md": {
+   "differing_lines": 8,
+   "substantive_lines": 8,
+   "examples": [
+    "-| 2 | 0.7587 | 2.8 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
+    "-| 3 | 0.7188 | 2.7 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "-| 1 | 0.7067 | 3.1 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "-| 0 | 0.5891 | 3.0 | `default` |",
+    "+| 2 | 0.7587 | 2.4 | `{\"l2_regularization\": 0.0, \"learning_rate\": 0.2, \"max_iter\": 300, \"max_leaf_nodes\": 15, \"min_samples_leaf\": 50}` |",
+    "+| 3 | 0.7188 | 2.9 | `{\"l2_regularization\": 1.0, \"learning_rate\": 0.1, \"max_iter\": 1000, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "+| 1 | 0.7067 | 4.0 | `{\"l2_regularization\": 0.1, \"learning_rate\": 0.03, \"max_iter\": 600, \"max_leaf_nodes\": 127, \"min_samples_leaf\": 50}` |",
+    "+| 0 | 0.5891 | 3.6 | `default` |"
+   ]
+  }
+ },
+ "binary_files_identical": {
+  "data/processed/test.parquet": true,
+  "data/processed/train.parquet": true,
+  "data/processed/val.parquet": true,
+  "data/raw/synthetic.csv": true,
+  "models/best.joblib": false,
+  "models/hardened.joblib": false,
+  "models/hist_gradient_boosting.joblib": false,
+  "models/logistic_regression.joblib": true,
+  "models/random_forest.joblib": true,
+  "models/temporal.joblib": false
+ },
+ "figures": {
+  "compared": 16,
+  "identical": 16,
+  "different": []
+ },
+ "models": {
+  "best.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": false,
+   "threshold": [
+    0.005090257743786525,
+    0.005090257743786525
+   ]
+  },
+  "hardened.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": false,
+   "threshold": [
+    0.7751661256240523,
+    0.7751661256240523
+   ]
+  },
+  "hist_gradient_boosting.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": false,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "logistic_regression.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "random_forest.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "temporal.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": false,
+   "threshold": [
+    0.021206451455800107,
+    0.021206451455800107
+   ]
+  }
+ },
+ "env": {
+  "a": {
+   "PYTHONHASHSEED": "0",
+   "OMP_NUM_THREADS": "2",
+   "LOKY_MAX_CPU_COUNT": "2",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "b": {
+   "PYTHONHASHSEED": "0",
+   "OMP_NUM_THREADS": "8",
+   "LOKY_MAX_CPU_COUNT": "8",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "xgboost": [
+   false,
+   false
+  ]
+ },
+ "failed_steps": {
+  "a": [],
+  "b": []
+ },
+ "summary": {
+  "files_compared": 51,
+  "identical": 42,
+  "timing_only": 3,
+  "substantive": 6
+ }
+}

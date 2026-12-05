@@ -1,0 +1,65 @@
+{
+ "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "model": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/models/random_forest.joblib",
+ "estimator": "RandomForestClassifier",
+ "saved_n_jobs": {
+  "repeats": 8,
+  "distinct_outputs": 8,
+  "max_abs_difference": 2.220446049250313e-16,
+  "rows_that_differ": 89,
+  "pr_auc_4dp": [
+   0.7451
+  ],
+  "distinct_decision_vectors": 1,
+  "min_distance_to_threshold": 0.0005152286355661895
+ },
+ "test_rows": 45000,
+ "test_frauds": 58,
+ "threshold": 0.5419561998856337,
+ "OMP_NUM_THREADS": "2",
+ "LOKY_MAX_CPU_COUNT": "2",
+ "cpu_count": 8,
+ "n_jobs_1": {
+  "repeats": 8,
+  "distinct_outputs": 1,
+  "max_abs_difference": 0.0,
+  "rows_that_differ": 0,
+  "pr_auc_4dp": [
+   0.7451
+  ],
+  "distinct_decision_vectors": 1,
+  "min_distance_to_threshold": 0.0005152286355661895
+ },
+ "fresh_processes": [
+  {
+   "PYTHONHASHSEED": "0",
+   "joblib_hash": "3b1cb873664065134340c333bda89189",
+   "pickle_fingerprint": "7a7965d1fc84ce30",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  },
+  {
+   "PYTHONHASHSEED": "0",
+   "joblib_hash": "19bedef05e5d90fd7b3aa0aeaf08b53e",
+   "pickle_fingerprint": "754f071e233d0970",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  },
+  {
+   "PYTHONHASHSEED": "123",
+   "joblib_hash": "25e16162c538c47387accfbe3db5a8b1",
+   "pickle_fingerprint": "9f8561ce3340654d",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  },
+  {
+   "PYTHONHASHSEED": "123",
+   "joblib_hash": "8ca8f147dcfe667694a3b5959f5e4a2b",
+   "pickle_fingerprint": "fa35e9a397584f29",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  }
+ ],
+ "joblib_hash_distinct_values": 4,
+ "joblib_hash_same_within_hashseed": false,
+ "pickle_fingerprint_distinct_values": 4,
+ "pickle_fingerprint_same_within_hashseed": false,
+ "pred_sha_n_jobs_1_distinct_values": 1,
+ "pred_sha_n_jobs_1_same_within_hashseed": true
+}
