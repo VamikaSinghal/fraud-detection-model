@@ -90,13 +90,16 @@ def main():
         m = feats[keys].merge(counts, on=keys, how="left")
         link[name] = {"logged_rows_matching_exactly_one_ledger_row": float((m.n == 1).mean()),
                       "logged_rows_with_no_match": float(m.n.isna().mean())}
-    joined = feats[["step", "amount"]].merge(ledger, on=["step", "amount"], how="left")
+    # the join an insider with the ledger would run: logged (step, amount) -> the one ledger row that has them.
+    # Ledger rows whose (step, amount) is not unique are left out, so every logged row matches at most one.
+    only = ledger[~ledger.duplicated(["step", "amount"], keep=False)]
+    joined = feats[["step", "amount"]].merge(only, on=["step", "amount"], how="left")
     truth = rows[["nameOrig", "nameDest"]].reset_index(drop=True)
-    uniq = joined.groupby(["step", "amount"]).nameOrig.transform("size") == 1
+    assert len(joined) == len(truth)
     out["linkage"] = link
     out["accounts_recovered_from_log_via_step_and_amount"] = float(
-        (uniq.to_numpy() & (joined.nameOrig.to_numpy() == truth.nameOrig.to_numpy())
-         & (joined.nameDest.to_numpy() == truth.nameDest.to_numpy())).mean()) if len(joined) == len(truth) else None
+        ((joined.nameOrig.to_numpy() == truth.nameOrig.to_numpy())
+         & (joined.nameDest.to_numpy() == truth.nameDest.to_numpy())).mean())
 
     # how unique the ledger itself is under coarser logging (k-anonymity of what would be kept)
     led = ledger.copy()

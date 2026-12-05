@@ -1,0 +1,103 @@
+{
+ "data": "synthetic PaySim-shaped (shipped test split)",
+ "rows_scored": 300,
+ "log_lines": 300,
+ "logging_default": "on (FRAUD_LOG_REQUESTS unset)",
+ "bytes_per_row": 881.6,
+ "file_mode": "0o644",
+ "readable_by_group_or_others": true,
+ "top_level_keys": [
+  "decision",
+  "ensemble_std",
+  "features",
+  "request_id",
+  "row",
+  "score",
+  "time"
+ ],
+ "feature_keys": [
+  "amount",
+  "amountToOrigBalance",
+  "dayOfMonth",
+  "deltaDest",
+  "deltaOrig",
+  "destIsMerchant",
+  "destIsNew",
+  "dest_prior_amount",
+  "dest_prior_txns",
+  "dest_prior_txns_24h",
+  "errorBalanceDest",
+  "errorBalanceOrig",
+  "hourOfDay",
+  "logAmount",
+  "newbalanceDest",
+  "newbalanceOrig",
+  "oldbalanceDest",
+  "oldbalanceOrg",
+  "origEmptiedOut",
+  "orig_prior_amount",
+  "orig_prior_txns",
+  "orig_prior_txns_24h",
+  "step",
+  "type_CASH_IN",
+  "type_CASH_OUT",
+  "type_DEBIT",
+  "type_PAYMENT",
+  "type_TRANSFER"
+ ],
+ "response_fields": [
+  "calibrated_probability",
+  "decision",
+  "ensemble_std",
+  "evasion_risk",
+  "fraud_probability",
+  "ood_score",
+  "out_of_distribution",
+  "reasons",
+  "threshold"
+ ],
+ "response_score_decimals": 16,
+ "account_ids_in_feature_payload": 0,
+ "rows_whose_request_id_is_an_account_id": 50,
+ "distinct_account_ids_found_in_log_text": 50,
+ "linkage": {
+  "amount": {
+   "logged_rows_matching_exactly_one_ledger_row": 0.503333,
+   "logged_rows_with_no_match": 0.0
+  },
+  "step+amount": {
+   "logged_rows_matching_exactly_one_ledger_row": 0.976667,
+   "logged_rows_with_no_match": 0.0
+  },
+  "step+amount+oldbalanceOrg": {
+   "logged_rows_matching_exactly_one_ledger_row": 0.98,
+   "logged_rows_with_no_match": 0.0
+  }
+ },
+ "accounts_recovered_from_log_via_step_and_amount": null,
+ "ledger_uniqueness_under_coarsening": {
+  "exact: step, amount": {
+   "share_unique": 0.987643,
+   "share_k_below_5": 0.993687,
+   "median_k": 1.0
+  },
+  "day, type, amount to 2 significant digits": {
+   "share_unique": 0.02957,
+   "share_k_below_5": 0.148387,
+   "median_k": 15.0
+  },
+  "day, type, amount to 1 significant digit": {
+   "share_unique": 0.00294,
+   "share_k_below_5": 0.01202,
+   "median_k": 141.0
+  },
+  "type, amount to 1 significant digit": {
+   "share_unique": 6.3e-05,
+   "share_k_below_5": 0.000237,
+   "median_k": 4259.0
+  }
+ },
+ "history_features_all_zero_in_single_requests": true,
+ "timestamp_resolution": "seconds (UTC)",
+ "rotation_or_retention": "none: the file is appended to and never rotated or expired (api.py _tail_lines)"
+}
