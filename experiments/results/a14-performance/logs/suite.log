@@ -1,0 +1,34 @@
+...............xxxxx...x................................................ [ 18%]
+...............xxxxxx................xx....ss........................... [ 36%]
+..........................................xx....................xxxxxxx. [ 54%]
+..xx........x....................................xxx.................... [ 72%]
+..............................................xx.............xx......... [ 90%]
+....................................                                     [100%]
+=============================== warnings summary ===============================
+../../../.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47
+  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
+    red_blue.set_bad(gray_rgb.tolist(), 1.0)
+
+../../../.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48
+  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.
+    red_blue.set_over(gray_rgb.tolist(), 1.0)
+
+../../../.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49
+  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.
+    red_blue.set_under(gray_rgb.tolist(), 1.0)  # "under" is incorrectly used instead of "bad" in the scatter plot
+
+tests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels
+tests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels
+tests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels
+  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):
+  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+  
+  Increase the number of iterations to improve the convergence (max_iter=200).
+  You might also want to scale the data as shown in:
+      https://scikit-learn.org/stable/modules/preprocessing.html
+  Please also refer to the documentation for alternative solver options:
+      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+    n_iter_i = _check_optimize_result(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+361 passed, 2 skipped, 33 xfailed, 6 warnings in 129.06s (0:02:09)

@@ -15,7 +15,7 @@ server and no idle machine in any of it. Scripts: `scripts/sprint/a14-performanc
 
 ## 1. Summary: what matters most
 
-1. **Three fifths of the pipeline's run time is one redundant loop inside scikit-learn (PERF-01, HIGH, new; an
+1. **More than half of the pipeline's run time is one redundant loop inside scikit-learn (PERF-01, HIGH, new; an
    output-identical fix is prototyped).** Ten of the twelve slowest pipeline steps fit gradient-boosting models,
    91 fits in all, and 62% of those twelve steps' wall time (417 s of 672 s) is spent in `_BinMapper.fit`, the
    step that computes histogram bin edges before any tree is grown. The cause is specific and avoidable. Every
@@ -24,15 +24,18 @@ server and no idle machine in any of it. Scripts: `scripts/sprint/a14-performanc
    edges by calling `_weighted_percentile` once per edge, and every call re-sorts the whole column: 7,112 sorts of a
    189,000-element array per fit instead of 28. Calling it once with all 254 ranks gives bit-identical bin edges,
    iteration counts and test scores and takes the shipped model's fit from 9.73 s to 2.94 s (median of 3
-   alternating fits; 8.83 s to 2.83 s in a second run). On whole pipeline steps, run back to back from the same artifacts without a profiler: `tune`
-   123 s to 33 s, `ablation` 84 s to 34 s, `confidence` 51 s to 16 s, with byte-identical JSON artifacts; the six
-   slowest steps together go from about 575 s to 195 s. Above 200,000 rows scikit-learn subsamples and the slow
-   path is not taken, so this is a property of this 300,000-row configuration, not of real PaySim. scikit-learn's
-   development branch has already replaced the loop; 1.9.1, the latest release today, has not.
-2. **The published latency, 63 ms for one decision, is an OpenMP thread-pool artefact; the same call takes 21 ms
-   with one or two threads (PERF-02, HIGH, new).** With `OMP_NUM_THREADS` at 1, 2 and 8 (one fresh process each)
-   a single `/predict` took 20.6, 21.8 and 73.7 ms at the median, and a 500-row batch 49, 47 and 103 ms: on this
-   loaded machine more threads never helped and eight made everything 2 to 3.6 times slower. One row gives a thread
+   alternating fits; 8.83 s to 2.83 s in a second run). On whole pipeline steps, run back to back from the same
+   artifacts without a profiler: `tune` 123 s to 33 s, `ablation` 84 s to 34 s, `confidence` 51 s to 16 s,
+   `uncertainty` 71 s to 21 s, with byte-identical JSON artifacts; the six slowest steps together go from about
+   590 s to 195 s. Above 200,000 rows scikit-learn subsamples and the slow path is not taken, so this is a property
+   of this 300,000-row configuration, not of real PaySim. scikit-learn's development branch has already replaced
+   the loop; 1.9.1, the latest release today, has not.
+2. **The published latency, 63 ms for one decision, is what an all-core OpenMP thread pool costs; the same call
+   takes 21 ms with one or two threads (PERF-02, HIGH, new).** With `OMP_NUM_THREADS` at 1, 2 and 8 (one fresh
+   process each) a single `/predict` took 20.6, 21.8 and 73.7 ms at the median, and a 500-row batch 49, 47 and
+   103 ms: on this loaded machine more threads never helped and eight made every call 2 to 4 times slower. The
+   published run recorded neither its threads nor its load, so "is" here means: only the all-core setting
+   reproduces a number in that range (74 and 79 ms in two runs). One row gives a thread
    pool nothing to share, and scikit-learn opens a parallel region once per tree: 1,068 times per decision across
    the served model and the five ensemble members. The Dockerfile sets no thread variable, so a container uses
    every core it can see. A run-time limit does not fix it: OpenMP's thread count is per thread, and the API runs
@@ -41,20 +44,23 @@ server and no idle machine in any of it. Scripts: `scripts/sprint/a14-performanc
 3. **At sane thread settings one decision's 21 ms splits three ways: a feature matrix computed twice, the
    isolation forest, and the ensemble (PERF-03, PERF-04, PERF-05; MEDIUM).** The model itself is 4 to 5% of the call.
    `api._score` engineers every request twice (and a third time when reasons are asked for). The out-of-distribution
-   check costs five times what the model costs for one row and 69% of a 45,000-row `predict.score`. The ensemble
+   check costs five times what the model costs for one row and about three quarters of a 45,000-row
+   `predict.score`. The ensemble
    costs as much again and feeds only `evasion_risk`, which earlier audits found to be a proxy for the score
    (AUD-11, `docs/defense_effectiveness_audit.md`). A minimal patch that only removes repeated work (one feature
-   pass, ensemble columns aligned once, no `iterrows`) takes one decision from PENDING_API1_SHIPPED ms to
-   PENDING_API1_MIN ms; with three prototypes (array-based features, a compiled isolation forest, a cached SHAP
-   explainer) it is PENDING_API1_ALL ms, and the responses are equal, value for value, on all 45,000 test rows.
+   pass, ensemble columns aligned once, no `iterrows`) takes one decision from 23.3 ms to 18.2 ms and a
+   1,000-row batch from 72 ms to 48 ms; with three prototypes (array-based features, a compiled isolation forest, a
+   cached SHAP explainer) they take 8.8 ms and 35 ms, and the responses are equal, value for value, on all 45,000
+   test rows.
 4. **"SHAP reasons add 25 ms, so reasons belong on the analyst's click" is a conclusion drawn from an avoidable
    cost (PERF-07, MEDIUM).** Reasons add 20 to 24 ms because a new `TreeExplainer` is built on every call and the
-   request is engineered and scored once more. With one cached explainer and the shared matrix they add
-   PENDING_REASONS ms.
+   request is engineered and scored once more. With one cached explainer and the shared matrix they add about
+   1 ms (0.4 and 1.6 ms in two runs).
 5. **What is not a problem.** `sequence.add_history` handles 6 million rows in 9.4 s (the "6M rows take seconds"
-   claim holds), peaking at 1.2 GB. No pipeline step needs more than 640 MB. The service is ready 2.2 s after the
+   claim holds), peaking at 1.2 GB. No pipeline step needs more than 610 MB. The service is ready 2.2 s after the
    interpreter starts and holds 301 MB. Report, model card, threat model and site generation take 0 to 2 s each.
-   The 9.8 MB bundle loads in 31 to 38 ms. `predict.py`'s own overhead is 2% of a decision.
+   The 9.8 MB bundle loads in 31 to 38 ms. `predict.py` itself was never the problem: rewriting `predict.score`
+   to build its columns as arrays changes its run time by 2% or less in either direction.
 
 What changed in files this agent owns: `predict.score_with_matrix` (so a caller can stop recomputing the matrix;
 `predict.score` returns the identical frame, checked on the whole test split), and `bench.py`, which now warms up,
@@ -103,19 +109,19 @@ suggestive, HU highly uncertain.
 | ID | Severity | Finding | Evidence | Reproduce | Status |
 |---|---|---|---|---|---|
 | PERF-01 | HIGH | Weighted bin edges are computed with 254 separate sorts per feature; this is 62% of the heavy pipeline steps | 91 fits, 417.2 s of 671.6 s in `binning.py:212(fit)` (`steps_summary.json`); per fit 6.81 s of 9.73 s; with one call per feature 0.34 s of 2.94 s, same thresholds / iterations / test scores (`binning.json`; second run 6.51 of 8.83 s and 0.32 of 2.83 s); scikit-learn `binning.py:96-100`, `train.py:54-56` | `bash scripts/sprint/a14-performance/profile_pipeline.sh`; `$PY scripts/sprint/a14-performance/compare_binning.py --reps 3`; `$PY scripts/sprint/a14-performance/shim_pipeline.py <scratch>` | Open. Shim prototyped (`binning_patch.py`), pinned by a strict expected failure. SC |
-| PERF-02 | HIGH | All-core OpenMP makes a single decision 3.6x slower; the published 63 ms is this | `OMP_NUM_THREADS` 1 / 2 / 8: 20.6 / 21.8 / 73.7 ms median, 21.8 / 24.0 / 90.6 ms p95 (60 calls each); 500-row batch 49 / 47 / 103 ms (`bench.json`); a second all-core run: 78.5 ms; in-process limits 1 / 2 / 4 / 8: 77 / 82 / 82 / 69 ms (`bench_all_cores_inprocess_limit.json`); `Dockerfile:12,24` set nothing | the `fraud-bench` command above | Open (Dockerfile and Makefile are not this agent's). `bench.py` now records and sweeps threads. SC on this loaded machine; HU for an idle one |
+| PERF-02 | HIGH | All-core OpenMP makes a single decision 3.6x slower; only that setting reproduces the published 63 ms | `OMP_NUM_THREADS` 1 / 2 / 8: 20.6 / 21.8 / 73.7 ms median, 21.8 / 24.0 / 90.6 ms p95 (60 calls each); 500-row batch 49 / 47 / 103 ms (`bench.json`); a second all-core run: 78.5 ms; in-process limits 1 / 2 / 4 / 8: 77 / 82 / 82 / 69 ms (`bench_all_cores_inprocess_limit.json`); `Dockerfile:12,24` set nothing | the `fraud-bench` command above | Open (Dockerfile and Makefile are not this agent's). `bench.py` now records and sweeps threads. SC on this loaded machine; HU for an idle one |
 | PERF-03 | MEDIUM | The ensemble is the largest or second-largest step of every decision and buys a known score proxy | 4.8 to 6.2 ms of 18.8 to 21.9 ms at 1 to 2 threads (26 to 28%), 57 ms of 78 ms at 8 threads; 907 trees in 5 members against 161 in the served model, about 6 microseconds per tree per call (`extras.json`, `tree_dispatch`); `api.py:283` | `fraud-bench`; `$PY scripts/sprint/a14-performance/extras.py tree_dispatch` | Open; a design decision, not an optimisation. SC for the cost; the value judgement rests on AUD-11 |
 | PERF-04 | MEDIUM | `api._score` engineers each request twice, three times with reasons | `api.py:278` (`score`) then `api.py:279` (`matrix` again); `explain.py:86` a third time; 2.8 to 3.1 ms per pass for one row, 29 to 31% of the call | `$PY scripts/sprint/a14-performance/compare_fast_paths.py`; `pytest tests/test_sprint_perf.py -k engineers` | `predict.score_with_matrix` shipped (owned file). `api.py` patch described in section 6; pinned by a strict expected failure. SC |
-| PERF-05 | MEDIUM | The OOD isolation forest costs 5x the model for one row and 69% of batch scoring | one row: 4.6 to 5.3 ms against 0.7 to 1.0 ms for the model; 45,000 rows: 336 ms of a 485 ms `predict.score`; 96.5% of the bundle's bytes; `ood.py:49,56`; compiled prototype 0.33 ms for one row (x14), 8.4 ms against 13.2 ms for 1,000 (x1.6), x1.07 for 45,000, scores and flags equal on 300,000 rows | `compare_fast_paths.py --sections ood` | Open. Prototype `CompiledOOD`. SC |
-| PERF-06 | LOW | Feature engineering for a small request is pandas bookkeeping | one row 3.0 ms, prototype PENDING_M1 ms; 1,000 rows 3.6 ms against PENDING_M1000 ms; 45,000 rows PENDING_M45K; frames equal on train, val, test and the raw file | `compare_fast_paths.py --sections features` | Open. Prototype `matrix_fast` / `engineer_fast`. SC for small requests |
-| PERF-07 | MEDIUM | A new SHAP explainer per call; reasons look 15 times more expensive than they are | `explain.py:67` builds `shap.TreeExplainer` on every call, `explain.py:86-87` re-engineers and re-scores; reasons add 19.9 ms (`bench.json`) to 23.7 ms (`fast_paths.json`); cached: PENDING_REASONS ms | `compare_fast_paths.py --sections api`; `pytest tests/test_sprint_perf.py -k explainer` | Open. Prototype `CachedExplainer`; pinned by a strict expected failure. SC |
+| PERF-05 | MEDIUM | The OOD isolation forest costs 5x the model for one row and about three quarters of batch scoring | one row: 4.6 to 5.3 ms against 0.7 to 1.0 ms for the model; 45,000 rows: 336 to 356 ms of a 454 to 485 ms `predict.score` (two runs); 96.5% of the bundle's bytes; `ood.py:49,56`; compiled prototype 0.36 ms against 4.97 ms for one row (x13.7), 9.6 against 15.1 ms for 1,000 (x1.6), x1.08 for 45,000; scores and flags equal on train, val and test (300,000 rows) and on 1,056 single rows | `compare_fast_paths.py --sections ood` | Open. Prototype `CompiledOOD`. SC |
+| PERF-06 | LOW | Feature engineering for a small request is pandas bookkeeping | one row 3.12 ms, prototype 0.63 ms (x5.0); 1,000 rows 3.63 against 1.13 ms (x3.2); PENDING_M45K; raw 300,000-row file with history PENDING_M300K; frames equal on train, val, test, the raw file, 45 batches and 1,056 single rows | `compare_fast_paths.py --sections features` | Open. Prototype `matrix_fast` / `engineer_fast`. SC for small requests |
+| PERF-07 | MEDIUM | A new SHAP explainer per call; reasons look an order of magnitude more expensive than they are | `explain.py:67` builds `shap.TreeExplainer` on every call, `explain.py:86-87` re-engineers and re-scores; reasons add 19.9 ms (`bench.json`) to 23.7 ms (first paired run; 20.5 ms in `fast_paths.json` as committed); cached: 0.4 to 1.6 ms | `compare_fast_paths.py --sections api`; `pytest tests/test_sprint_perf.py -k explainer` | Open. Prototype `CachedExplainer`; pinned by a strict expected failure. SC |
 | PERF-08 | MEDIUM | Concurrent clients do not add throughput | all-core: 10.4, 10.6, 11.6, 9.3 decisions/s with 1, 2, 4, 8 client threads, median latency 85 to 846 ms; one OpenMP thread: 52, 44, 38, 33 decisions/s, 19 to 233 ms | `OMP_NUM_THREADS=1 $PY -m fraud_detection.bench --concurrency 1 2 4 8 --no-stages --no-report --json out.json` | Open. Measured without the HTTP layer. DS |
 | PERF-09 | LOW | The response loop and the request log are a quarter of a large batch each | "response objects" (`api.py:288`, `DataFrame.iterrows`, eight scalar look-ups per row) 11.5 to 15.0 ms of a 43 to 45 ms 500-row call; request log (`api.py:269-272`, `DataFrame.to_dict` then one `json.dumps` per row) 10.5 ms more for 500 rows, 16.1 ms for 1,000, 0.5 ms for one; 848 bytes per row | `fraud-bench`; `compare_fast_paths.py --sections api log` | Open. Prototype `score_request` / `log_lines` (x6 for one row, x1.15 for 1,000: `json.dumps` is what is left). SC |
 | PERF-10 | LOW | `GET /monitor` is dominated by parsing its own log | 16 / 72 / 301 ms for the last 1,000 / 5,000 / 20,000 rows, 39 to 50% of it `json.loads` per line, 14 to 22% the monitoring check itself; linear, so about 1.5 s at the 100,000-row maximum (extrapolated) | `$PY scripts/sprint/a14-performance/extras.py monitor_endpoint` | Open; fine at the default of 1,000. SC up to 20,000 rows |
 | PERF-11 | MEDIUM | The shipped benchmark could not support the numbers it printed | batches timed once, cold (`bench.py:60` at `c94feb0`); no record of threads, machine or load; the reasons path measured with a per-call explainer; request log switched off although it is on by default | `git show c94feb0:src/fraud_detection/bench.py` | Fixed in `bench.py` |
 | PERF-12 | LOW | `bench.run` left `FRAUD_LOG_REQUESTS=0` in the process environment | `bench.py:48` at `c94feb0`: set, never restored, so anything scored later in the same process was not logged | `pytest tests/test_sprint_perf.py -k leaves_request_logging` | Fixed, with a regression test |
 | PERF-13 | NOT AN ISSUE | Account history at scale | 0.31 / 1.06 / 4.30 / 9.39 s for 0.3M / 1M / 3M / 6M rows (both account columns), peak 242 / 391 / 730 / 1,187 MB; 71% of the function is three binary searches with unsorted queries (108 of 153 ms at 300,000 rows); prototype 0.18 / 0.66 / 2.64 / 5.94 s, equal up to 3M rows | `extras.py history_scale history_breakdown history_scale_prototype` | Claim holds. Prototype `history_arrays` |
-| PERF-14 | NOT AN ISSUE | Memory, cold start, bundle load, document generation, `predict.py` itself | peak 637 MB (privacy) over 35 baseline steps; serving process 265 MB after imports, 301 MB after the first requests; ready in 2.2 s (1.9 s imports, of which scikit-learn 0.94 s); bundle load 31 to 38 ms; report / model card / threat model / site 0 to 2 s (baseline, not re-measured); `predict.score` new against shipped 10.9 against 11.2 ms | `extras.py cold_start bundle_anatomy`; `steps.tsv` | None needed |
+| PERF-14 | NOT AN ISSUE | Memory, cold start, bundle load, document generation, `predict.py` itself | peak 607 MB (privacy; MB here is 2^20 bytes) over 35 baseline steps; serving process 265 MB after imports, 301 MB after the first requests; ready in 2.2 s (1.9 s imports, of which scikit-learn 0.94 s); bundle load 31 to 38 ms; report / model card / threat model / site 0 to 2 s (baseline, not re-measured); `predict.score` new against shipped: 10.7 against 11.0 ms for one row, 23.0 against 23.2 ms for 1,000, 464 against 454 ms for 45,000 (no real difference) | `extras.py cold_start bundle_anatomy`; `steps.tsv` | None needed |
 
 ### PERF-01 in detail
 
@@ -180,14 +186,14 @@ Whole pipeline steps, each started from the same baseline artifacts and run with
 | tune | 123.5 | 32.5 | 3.8 | `tuned_params.json` byte-identical (paired runs) |
 | ablation | 84.4 | 33.9 | 2.5 | `ablation.json` byte-identical (paired runs) |
 | confidence | 50.8 | 16.1 | 3.2 | `confidence.json` byte-identical (paired runs) |
-| uncertainty | PENDING_UNC_STOCK | PENDING_UNC_SHIM | PENDING_UNC_X | PENDING_UNC_EQ |
+| uncertainty | 70.6 | 20.9 | 3.4 | `uncertainty.json` byte-identical (paired runs) |
 | poison | 157.0 (profiled run) | 48.4 | 3.2 | `poison.json` byte-identical to the earlier stock run |
 | feedback | 105.1 (profiled run) | 42.6 | 2.5 | `feedback.json` byte-identical to the earlier stock run |
 
 One sample per cell. The stock numbers for poison and feedback come from the profiled runs an hour earlier, so
 those two factors include profiler overhead and load drift; for `tune` the profiled run (107.5 s) was faster than
-the later unprofiled one (123.5 s), which says load drift (about 15%) is the larger of the two. The six steps add
-up to about 575 s stock and 195 s with the shim. Extrapolating to the whole pipeline (four more steps with 46 s of
+the later unprofiled one (123.5 s) and for `uncertainty` it was 53.9 s against 70.6 s, which says load drift (15 to
+30%) is larger than profiler overhead. The six steps add up to about 590 s stock and 195 s with the shim. Extrapolating to the whole pipeline (four more steps with 46 s of
 bin mapper between them, not re-run) suggests roughly 12 minutes becoming 5: an estimate, not a measurement.
 
 Three things limit this finding. It is a property of scikit-learn 1.8 and 1.9 with sample weights and at most
@@ -262,10 +268,15 @@ alternate; both sides build the `Scored` response models; "shipped" uses the `pr
 
 | `api._score`, median ms (p95) | Shipped | Minimal patch | + array features | + compiled OOD | All three |
 |---|---|---|---|---|---|
-| 1 row (120 calls) | PENDING_T1 |
-| 100 rows (60 calls) | PENDING_T100 |
-| 1,000 rows (20 calls) | PENDING_T1000 |
-| 1 row with reasons (30 calls) | PENDING_TR |
+| 1 row (120 calls) | 23.3 (26.5) | 18.2 (22.0) | 14.5 (16.3) | 12.1 (14.1) | 8.8 (11.9) |
+| 100 rows (60 calls) | 27.2 (28.6) | 20.2 (24.5) | 16.5 (17.7) | 14.2 (16.6) | 10.8 (12.1) |
+| 1,000 rows (20 calls) | 72.2 (110.7) | 47.9 (72.7) | 42.2 (64.3) | 39.0 (55.4) | 35.4 (57.4) |
+| 1 row with reasons (30 calls) | 43.8 (47.9) | 39.3 (43.9) | | | 9.2 (10.9) |
+| Factor against shipped, 1 / 100 / 1,000 rows | | 1.28 / 1.35 / 1.51 | 1.60 / 1.65 / 1.71 | 1.92 / 1.91 / 1.85 | 2.66 / 2.53 / 2.04 |
+
+An earlier run of the same comparison, before the timings built the response models on the prototype side, gave
+22.2 / 17.5 / 14.0 / 11.7 / 8.3 ms for one row: the same factors (1.27, 1.58, 1.90, 2.66), so they are stable
+across two runs an hour apart.
 
 The minimal patch uses only shipped functions, each called once: `predict.score_with_matrix`, the ensemble's column
 alignment hoisted out of the per-member loop, arrays instead of `iterrows`. "All three" adds the prototypes of
@@ -281,7 +292,8 @@ tree of the model to build SHAP's own copy, and `explain_rows` first re-engineer
 (`explain.py:86-87`). Reasons therefore add 19.9 ms to a 21.5 ms decision (`bench.json`; 23.7 ms in the paired run).
 A cold-start probe shows it is not a first-call effect: the first and the second request with reasons took 37 and
 39 ms (`extras.json`, `cold_start`). With one explainer per model and the matrix the scoring pass already has, the
-SHAP values are equal and reasons add PENDING_REASONS ms. The sentence in `reports/bench.md`, "SHAP reasons add
+reasons are equal (same features, values, contributions and directions on 150 single rows and two 200-row batches)
+and they add 0.4 ms (9.2 against 8.8 ms; 1.6 ms in the earlier run), against 20.5 ms shipped. The sentence in `reports/bench.md`, "SHAP reasons add
 25 ms, so reasons belong on the analyst's click, not in the hot path", reports a real measurement of an
 implementation detail; the recommendation it draws does not follow once the explainer is cached. Whether reasons
 belong in the hot path is then a product question, not a latency one.
@@ -334,10 +346,10 @@ All on synthetic PaySim-shaped data. n is the number of timed calls or runs behi
 |---|---|---|---|
 | Step profile | `bash scripts/sprint/a14-performance/profile_pipeline.sh` then `$PY scripts/sprint/a14-performance/summarise_steps.py` | table in PERF-01; `steps/*.json`, `steps_summary.json` | one profiled run per step; shares are within a run and do not depend on load; absolute seconds vary about 15% between runs |
 | Bin thresholds, fit level | `$PY scripts/sprint/a14-performance/compare_binning.py --reps 3` | 9.73 s to 2.94 s, bit-identical | 3 alternating repetitions, ranges do not overlap; equality exact on 4 configurations |
-| Bin thresholds, pipeline level | `$PY scripts/sprint/a14-performance/shim_pipeline.py <scratch>` | table in PERF-01; `shim_outputs.json` | one run per cell; three steps paired, three compared with an earlier stock run |
+| Bin thresholds, pipeline level | `$PY scripts/sprint/a14-performance/shim_pipeline.py <scratch>` and `... <scratch> --paired uncertainty --shim-only` | table in PERF-01; `shim_outputs.json` | one run per cell; four steps paired, two compared with an earlier stock run |
 | Serving benchmark | `fraud-bench` command in section 2 | tables in PERF-02 and PERF-03 to 05; `bench.json` | 60 calls per single-call row, 12 per batch row, 30 per step; one child process per thread count |
 | First all-core run | `OMP_NUM_THREADS=8 LOKY_MAX_CPU_COUNT=8 $PY -m fraud_detection.bench --repeats 100 --threads 1 2 4 8 --concurrency 1 2 4 8` at commit `58d3765` (the in-process sweep, since replaced) | 78.5 ms; limits had no effect; `bench_all_cores_inprocess_limit.json` | 100 calls; it pushed the load average to 38, so it was not repeated |
-| Fast paths: equality and paired timings | `$PY scripts/sprint/a14-performance/compare_fast_paths.py` | 38 equality checks, all equal; `fast_paths.json` | 120 / 60 / 20 alternating calls for 1 / 100 / 1,000 rows; 5 for whole-split calls |
+| Fast paths: equality and paired timings | `$PY scripts/sprint/a14-performance/compare_fast_paths.py` | 32 equality checks, all equal; `fast_paths.json` | 120 / 60 / 20 alternating calls for 1 / 100 / 1,000 rows; 5 for whole-split calls |
 | History at scale, cold start, `/monitor`, bundle, per-tree cost, memory | `$PY scripts/sprint/a14-performance/extras.py` | PERF-10, PERF-13, PERF-14; `extras.json` | one process per history size; 3 processes for cold start; 5 to 10 calls per `/monitor` size |
 
 Registry: `$PY scripts/sprint/a14-performance/record_results.py` writes one record per row above to
@@ -352,7 +364,7 @@ Invalidated or weakened:
   threads. The benchmark that produced it recorded neither. (SC here; HU for an idle host.)
 - **"SHAP reasons add 25 ms, so reasons belong on the analyst's click, not in the hot path."** The measurement
   reproduces (20 to 24 ms); the cause is a per-call explainer and a third feature pass, and the cost with a cached
-  explainer is PENDING_REASONS ms. (SC.)
+  explainer is about 1 ms. (SC.)
 - **"Batching amortises feature engineering."** Batching amortises all fixed per-call work; feature engineering is
   18% of a 500-row call, and it is that large only because it runs twice. (SC.)
 - **The batch throughput table** (155 / 1,481 / 6,084 rows per second at 10 / 100 / 500 rows). Each was one cold
@@ -362,7 +374,8 @@ Survived:
 
 - **`sequence.py`: "fully vectorised ... so 6M rows take seconds."** 9.4 s for both columns at 6 million rows.
 - **`bench.py`: "Every safety feature in the API ... runs in the request path."** Confirmed, and now itemised.
-- **The pipeline fits in the sprint's memory budget**: no step above 640 MB.
+- **The pipeline fits in the sprint's memory budget**: no step above 610 MB (2^20 bytes) in the baseline, 550 MB
+  in the re-run.
 - **`predict.score` is deterministic across batch shapes** in the sense tested here: the rewritten function equals
   the shipped one on the whole split, in 45 batches and on 1,056 single rows.
 

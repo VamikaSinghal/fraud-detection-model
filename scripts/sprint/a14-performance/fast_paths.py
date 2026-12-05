@@ -171,14 +171,16 @@ def matrix_fast(bundle: dict, df: pd.DataFrame) -> pd.DataFrame:
         return matrix(bundle, df)  # a frame the fast path was not verified on
     # column-major, like the single float block pandas builds: writing a column is then one contiguous run
     out = np.zeros((len(df), len(cols)), dtype=np.float64, order="F")
-    kinds = df["type"].to_numpy(dtype=object) if any(c.startswith("type_") for c in cols) else None
+    # one-hot of `type` from integer codes: comparing 45,000 Python strings five times was most of a large call
+    codes, kinds = pd.factorize(df["type"])
+    code_of = {str(k): i for i, k in enumerate(kinds)}
     for j, c in enumerate(cols):
         if c in new:
             out[:, j] = new[c]
         elif c in passthrough:
             out[:, j] = df[c].to_numpy()
-        elif c.startswith("type_") and kinds is not None:
-            out[:, j] = kinds == c[len("type_"):]
+        elif c.startswith("type_") and c[len("type_"):] in code_of:
+            out[:, j] = codes == code_of[c[len("type_"):]]
     return pd.DataFrame(out, columns=cols, index=df.index, copy=False)  # pandas 3 copies an array by default
 
 

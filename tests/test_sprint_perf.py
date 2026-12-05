@@ -364,15 +364,17 @@ def test_weighted_binning_sorts_each_feature_once():
 
     X, y = _weighted_problem(3000, seed=5)
     calls = []
-    original = binning._weighted_percentile
+    original = getattr(binning, "_weighted_percentile", None)
+    if original is not None:  # a release that no longer uses it has no loop to count: the test then passes, and
+        # the strict marker reports that the shim in scripts/sprint/a14-performance/binning_patch.py can go
+        def counting(*args, **kwargs):
+            calls.append(1)
+            return original(*args, **kwargs)
 
-    def counting(*args, **kwargs):
-        calls.append(1)
-        return original(*args, **kwargs)
-
-    binning._weighted_percentile = counting
+        binning._weighted_percentile = counting
     try:
         HistGradientBoostingClassifier(max_iter=2, class_weight="balanced").fit(X[:, :1], y)
     finally:
-        binning._weighted_percentile = original
+        if original is not None:
+            binning._weighted_percentile = original
     assert len(calls) <= 1, f"_weighted_percentile called {len(calls)} times for one feature"

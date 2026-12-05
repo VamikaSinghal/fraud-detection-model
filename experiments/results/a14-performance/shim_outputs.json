@@ -576,25 +576,21 @@
   }
  },
  "uncertainty": {
-  "design": "shim run compared with the JSON a stock run of the same code left earlier",
-  "shim_wall_s": 20.99,
-  "all_json_artifacts_equal": false,
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 70.58,
+  "shim_wall_s": 20.87,
+  "speedup": 3.38,
+  "artifacts_rewritten_by_the_step": [
+   "uncertainty.json"
+  ],
+  "all_json_artifacts_equal": true,
   "files": {
    "uncertainty.json": {
-    "equal": false,
-    "leaves_differing": 8,
-    "differences": [
-     "/disagreement[2]/mean_score: 0.8044443436332974 vs 0.8567596858913613",
-     "/disagreement[2]/mean_std: 0.055263130933126285 vs 0.053840231997810836",
-     "/disagreement[2]/share_std_over_0.1: 0.22413793103448276 vs 0.1724137931034483",
-     "/disagreement[4]/mean_score: 0.19192139633858557 vs 0.1919246112432553",
-     "/disagreement[4]/mean_std: 0.030142135722854662 vs 0.030156398571539768",
-     "/disagreement[5]/mean_score: 0.25396958580080936 vs 0.2832607469274937",
-     "/disagreement[5]/mean_std: 0.0721237007668933 vs 0.07065482979245949",
-     "/disagreement[5]/share_std_over_0.1: 0.225130890052356 vs 0.2094240837696335"
-    ],
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
     "timing_keys_skipped": 0,
-    "bytes_identical": false
+    "bytes_identical": true
    }
   }
  },
