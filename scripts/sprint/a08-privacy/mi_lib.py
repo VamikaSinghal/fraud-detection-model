@@ -43,15 +43,18 @@ ATTACKER_SEEDS = tuple(range(1001, 1041))  # fresh draws with new seeds
 
 
 # ----------------------------------------------------------------------------------------------- worlds and models
-def make_world(seed: int, rows: int = ROWS, fraud_rate: float = FRAUD_RATE) -> dict:
-    """{'train'|'val'|'test': (X float64 DataFrame with COLUMNS, y int ndarray)} for one generator draw."""
+def make_world(seed: int, rows: int = ROWS, fraud_rate: float = FRAUD_RATE, raw: bool = False) -> dict:
+    """{'train'|'val'|'test': (X float64 DataFrame with COLUMNS, y int ndarray)} for one generator draw; with
+    `raw`, also {'raw': {split: the raw frame the matrix was built from, as data/processed holds it}}."""
     df = synth.generate(rows, fraud_rate, seed).drop(columns=config.LEAKAGE_COLS)
     df = add_account_history(df)
-    out = {}
+    out = {"raw": {}} if raw else {}
     for name, part in zip(("train", "val", "test"), data.split(df, seed), strict=True):
         X, y = to_matrix(engineer(part))
         out[name] = (X.reindex(columns=COLUMNS, fill_value=0).astype(float).reset_index(drop=True),
                      y.to_numpy().astype(int))
+        if raw:
+            out["raw"][name] = part.reset_index(drop=True)
     return out
 
 
@@ -93,7 +96,8 @@ def loss_from_phi(f: np.ndarray) -> np.ndarray:
 def prob_from_phi(f: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Fraud probability recovered from phi and the label."""
     raw = np.where(np.asarray(y) == 1, f, -np.asarray(f, dtype=float))
-    return 1.0 / (1.0 + np.exp(-raw))
+    with np.errstate(over="ignore"):  # exp overflows to inf for very negative raw scores; 1 / inf is the right 0
+        return 1.0 / (1.0 + np.exp(-raw))
 
 
 def es_holdout_mask(model, y_fit) -> np.ndarray | None:

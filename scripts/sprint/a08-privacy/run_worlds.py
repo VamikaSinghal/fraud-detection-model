@@ -16,6 +16,7 @@ Suites
   main   lr, rf, hgb (as shipped) on world 42 (the shipped data) and 40 attacker worlds
   size   the same three models on 10% and 50% of the training split (10 worlds)
   mitig  regularised variants of the forest and the booster (10 worlds)
+  hard   the served booster after the repository's adversarial training (10 worlds)
 """
 
 from __future__ import annotations
@@ -60,15 +61,16 @@ SUITES = {
         "hgb_untuned": ("hgb_untuned", {}, 1.0),
         "lr_C0.001": ("lr", {"C": 0.001}, 1.0),
     },
+    "hard": {"hgb_hardened": ("hgb_hardened", {}, 1.0)},
 }
 SUITE_SEEDS = {"main": (L.SHIPPED_SEED, *L.ATTACKER_SEEDS), "size": L.ATTACKER_SEEDS[:10],
-               "mitig": L.ATTACKER_SEEDS[:10]}
+               "mitig": L.ATTACKER_SEEDS[:10], "hard": L.ATTACKER_SEEDS[:10]}
 
 
-def world_data(seed: int) -> dict:
+def world_data(seed: int, raw: bool = False) -> dict:
     """World 42 is the shipped split read from data/processed (so its models equal the shipped artifacts)."""
     if seed != L.SHIPPED_SEED:
-        return L.make_world(seed)
+        return L.make_world(seed, raw=raw)
     from fraud_detection.train import load_split
 
     out = {}
@@ -134,7 +136,7 @@ def cmd_train(a):
     metrics = []
     t0 = time.time()
     for si, seed in enumerate(seeds):
-        w = world_data(seed)
+        w = world_data(seed, raw=any(v[0] == "hgb_hardened" for v in variants.values()))
         (X_tr, y_tr), (X_va, y_va), (X_te, y_te) = w["train"], w["val"], w["test"]
         own = Tworld == seed
         for name, (kind, params, frac) in variants.items():
@@ -145,14 +147,24 @@ def cmd_train(a):
             else:
                 used = np.arange(len(y_tr))
             Xf, yf = X_tr.iloc[used], y_tr[used]
-            m = L.build(kind, seed, **params).fit(Xf, yf)
+            if kind == "hgb_hardened":
+                # the repository's adversarial training: attacked copies of the training frauds are appended and the
+                # served booster's recipe is refitted (adversarial.harden); members are the original training rows
+                from fraud_detection import adversarial
+
+                base = {"name": "hist_gradient_boosting", "model": L.build("hgb", seed), "columns": L.COLUMNS}
+                hard = adversarial.harden(base, w["raw"]["train"], w["raw"]["val"], seed)
+                m, n_aug = hard["model"], hard["n_train"]
+            else:
+                m = L.build(kind, seed, **params).fit(Xf, yf)
             fit_s = time.time() - t1
             scores[name][si] = L.phi(m, TX, Ty)
             # role of this world's own target rows under this model: 0 non-member, 1 member, 2 member that the
             # booster held out for early stopping (in the training split, never in a tree)
             in_fit = np.zeros(len(y_tr), np.int8)
             in_fit[used] = 1
-            held = L.es_holdout_mask(m, yf)
+            # after adversarial training the fit data is the shuffled augmented set: the hold-out is not row-aligned
+            held = None if kind == "hgb_hardened" else L.es_holdout_mask(m, yf)
             if held is not None:
                 in_fit[used[held]] = 2
             r = np.zeros(int(own.sum()), np.int8)
@@ -175,6 +187,8 @@ def cmd_train(a):
                    "pr_auc": float(average_precision_score(y_non, p_non)),
                    "recall@0.5": float((p_non[y_non == 1] >= 0.5).mean()),
                    "fpr@0.5": float((p_non[y_non == 0] >= 0.5).mean())}
+            if kind == "hgb_hardened":
+                row["n_fit_augmented"] = int(n_aug)
             if held is not None:
                 hf = f_tr[held & (yf == 1)]
                 row["loss_held_fraud"] = float(L.loss_from_phi(hf).mean()) if len(hf) else None
