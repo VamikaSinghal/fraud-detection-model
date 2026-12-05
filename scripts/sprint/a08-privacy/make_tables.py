@@ -197,6 +197,7 @@ def main():
     main_tables(out)
     suite_tables(out, "size", "Training-set size (10% and 50% of the training split)")
     suite_tables(out, "mitig", "Regularisation and early stopping")
+    suite_tables(out, "weights", "Without class weights")
     suite_tables(out, "hard", "Adversarial training and bootstrap-ensemble members")
     suite_tables(out, "api", "Lone-transaction scoring (no account history, as /predict scores one row)")
     lira_table(out)

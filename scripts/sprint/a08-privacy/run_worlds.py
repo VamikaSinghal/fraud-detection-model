@@ -16,6 +16,7 @@ Suites
   main   lr, rf, hgb (as shipped) on world 42 (the shipped data) and 40 attacker worlds
   size   the same three models on 10% and 50% of the training split (10 worlds)
   mitig  regularised variants of the forest and the booster (10 worlds)
+  weights  the forest and the booster without class weights (10 worlds)
   hard   the served booster after the repository's adversarial training, and one bootstrap-ensemble member
          (10 worlds)
   api    the served booster scored as /predict scores a lone transaction, without account history (21 worlds)
@@ -63,6 +64,10 @@ SUITES = {
         "hgb_untuned": ("hgb_untuned", {}, 1.0),
         "lr_C0.001": ("lr", {"C": 0.001}, 1.0),
     },
+    # frauds are 0.13% of rows and both recipes weight the classes equally, so one fraud row counts as much as
+    # about 770 legitimate rows; these variants drop the class weights
+    "weights": {"rf_noweight": ("rf", {"class_weight": None}, 1.0),
+                "hgb_noweight": ("hgb", {"class_weight": None}, 1.0)},
     "hard": {"hgb_hardened": ("hgb_hardened", {}, 1.0), "hgb_bootstrap": ("hgb_bootstrap", {}, 1.0)},
     # the served booster queried the way /predict scores a lone transaction: no account history in the request, so
     # the six history features are 0 and destIsNew is 1 (features.matrix on a one-row batch)
@@ -71,6 +76,7 @@ SUITES = {
 HISTORY = [c for c in L.COLUMNS if "_prior_" in c]
 SUITE_SEEDS = {"main": (L.SHIPPED_SEED, *L.ATTACKER_SEEDS), "size": L.ATTACKER_SEEDS[:10],
                "mitig": L.ATTACKER_SEEDS[:10], "hard": L.ATTACKER_SEEDS[:10],
+               "weights": L.ATTACKER_SEEDS[:10],
                "api": (L.SHIPPED_SEED, *L.ATTACKER_SEEDS[:20])}
 
 
