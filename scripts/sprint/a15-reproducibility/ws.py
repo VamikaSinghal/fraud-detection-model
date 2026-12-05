@@ -78,8 +78,10 @@ def plan(name: str, rows: int) -> list[tuple[str, list[str]]]:
                  "report"}
         return [synth, splits, ("tune", ["fraud_detection.tune", "--n-iter", "3"]), train, evaluate,
                 *[s for s in TRUST if s[0] in cheap]]
-    if name == "train_only":
-        return [synth, splits, ("train", ["fraud_detection.train"]), evaluate]
+    if name == "train_only":  # README order up to the first results table: no tuned parameters exist yet
+        return [synth, splits, train, evaluate]
+    if name == "tune_train_eval":  # the order that produced the committed numbers
+        return [synth, splits, tune, train, evaluate]
     raise SystemExit(f"unknown plan {name}")
 
 

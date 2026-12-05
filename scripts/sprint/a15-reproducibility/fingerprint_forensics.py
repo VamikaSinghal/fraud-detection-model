@@ -17,6 +17,7 @@ It never writes to either model file.
 import argparse
 import hashlib
 import json
+import pickle
 import subprocess
 import sys
 from pathlib import Path
@@ -50,9 +51,13 @@ def in_fresh_process(path: str) -> dict:
 
 
 def same(x, y) -> bool:
+    """Equal by value. Arrays by dtype, shape and elements; anything else by a pickle made on its own, so sharing
+    with other attributes (the SEC-07 effect) cannot make two equal values look different."""
     if isinstance(x, np.ndarray) and isinstance(y, np.ndarray):
-        return x.shape == y.shape and x.dtype == y.dtype and x.tobytes() == y.tobytes()
-    return joblib.hash(x) == joblib.hash(y)
+        if x.shape != y.shape or x.dtype != y.dtype:
+            return False
+        return x.tolist() == y.tolist() if x.dtype.hasobject else x.tobytes() == y.tobytes()
+    return pickle.dumps(x, protocol=5) == pickle.dumps(y, protocol=5)
 
 
 def describe(v):
@@ -62,14 +67,17 @@ def describe(v):
     return s if len(s) < 100 else s[:100] + "..."
 
 
-def attribute_diff(a, b) -> list[dict]:
+def attribute_diff(a, b, prefix="") -> list[dict]:
     va, vb = vars(a), vars(b)
     out = []
     for k in sorted(set(va) | set(vb)):
         if k not in va or k not in vb:
-            out.append({"attribute": k, "only_in": "a" if k in va else "b"})
+            out.append({"attribute": prefix + k, "only_in": "a" if k in va else "b"})
         elif not same(va[k], vb[k]):
-            out.append({"attribute": k, "a": describe(va[k]), "b": describe(vb[k])})
+            if hasattr(va[k], "__dict__") and hasattr(vb[k], "__dict__") and not prefix:
+                out += attribute_diff(va[k], vb[k], prefix=f"{k}.")  # name the sub-attribute that differs
+            else:
+                out.append({"attribute": prefix + k, "a": describe(va[k]), "b": describe(vb[k])})
     return out
 
 
@@ -94,6 +102,9 @@ def main():
     res["predictions_bit_identical"] = bool(pa.tobytes() == pb.tobytes())
     res["predictions_max_abs_diff"] = float(np.abs(pa - pb).max())
     res["estimator_attribute_differences"] = attribute_diff(ea, eb)
+    res["estimator_fingerprint_equal"] = (res["a_file"].get("estimator_fingerprint") is not None and
+                                          res["a_file"].get("estimator_fingerprint")
+                                          == res["b_file"].get("estimator_fingerprint"))
     res["estimator_params_equal"] = ea.get_params() == eb.get_params()
     res["param_differences"] = {k: [repr(ea.get_params().get(k)), repr(eb.get_params().get(k))]
                                 for k in sorted(set(ea.get_params()) | set(eb.get_params()))

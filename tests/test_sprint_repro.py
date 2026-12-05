@@ -283,3 +283,33 @@ def test_fraud_runs_prints_old_and_new_entries(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "767ad51*" in out and "0123456789abcdef" in out and "promotion" in out and "0.8859" in out
     assert "uncommitted changes" in out
+
+
+# ---- data ----------------------------------------------------------------------------------------------------------
+
+COMMITTED_SYNTHETIC_SHA256 = "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d"
+
+
+def _same_stack_as_the_recorded_run() -> bool:
+    import platform
+
+    import pandas as pd
+
+    return (sys.platform == "darwin" and platform.machine() == "arm64"
+            and np.__version__.startswith("2.4.") and pd.__version__.startswith("3.1."))
+
+
+@pytest.mark.skipif(not _same_stack_as_the_recorded_run(),
+                    reason="the hash was recorded on macOS arm64 with numpy 2.4 and pandas 3.1; whether another "
+                           "platform or library version writes the same bytes has not been tested")
+def test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_on():
+    """Nothing in the pipeline checks this: the 300,000-row file every committed number rests on is identified only
+    by the generator's code and seed. If a library upgrade or an edit to synth.py changes one byte, every report is
+    about other data, and this is the test that says so."""
+    import hashlib
+
+    from fraud_detection import synth
+
+    df = synth.generate(300_000, 0.0013, config.SEED)
+    assert hashlib.sha256(df.to_csv(index=False).encode()).hexdigest() == COMMITTED_SYNTHETIC_SHA256
+    assert int(df[config.TARGET].sum()) == 390
