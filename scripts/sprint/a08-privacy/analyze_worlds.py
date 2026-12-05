@@ -212,6 +212,36 @@ def analyze_variant(D: dict, name: str, classes=CLASSES, detail: bool = True) ->
     return res
 
 
+def per_world_rows(D: dict, name: str) -> dict:
+    """One row per attacker world for fraud rows: how long the model trained, how far it overfits its frauds, and
+    how well the two attacks do on that world alone. Spearman correlations across worlds."""
+    from scipy.stats import spearmanr
+
+    own, out, own_row = own_and_out(D["S"][name], D["seeds"], D["world"])
+    role = D["R"][name][own_row, np.arange(len(own))]
+    lira = L.lira_offline(own, out)
+    m = D["metrics"][D["metrics"].variant == name].set_index("world")
+    rows = []
+    for w in D["seeds"].tolist():
+        if w == L.SHIPPED_SEED:
+            continue
+        c = (D["world"] == w) & (D["y"] == 1)
+        mem = role[c] >= 1
+        rows.append({"world": w, "n_iter": int(m.loc[w, "n_iter"]), "pr_auc": float(m.loc[w, "pr_auc"]),
+                     "loss_member_fraud": float(m.loc[w, "loss_member_fraud"]),
+                     "loss_non_fraud": float(m.loc[w, "loss_non_fraud"]),
+                     "auc_loss_global": L.auc(own[c][mem], own[c][~mem]),
+                     "auc_lira_offline": L.auc(lira[c][mem], lira[c][~mem])})
+    df = pd.DataFrame(rows)
+    corr = {}
+    for a_, b_ in (("n_iter", "auc_lira_offline"), ("n_iter", "auc_loss_global"), ("n_iter", "pr_auc"),
+                   ("loss_member_fraud", "auc_lira_offline"), ("pr_auc", "auc_lira_offline")):
+        if df[a_].nunique() > 1:
+            r = spearmanr(df[a_], df[b_])
+            corr[f"{a_}~{b_}"] = {"spearman": float(r.statistic), "p": float(r.pvalue)}
+    return {"rows": rows, "spearman": corr}
+
+
 def coarsening(D: dict) -> dict:
     """Output coarsening on the baseline models: what the attacker (and every shadow model) exposes is the rounded
     probability, the calibrated probability, or only the decision."""
@@ -334,6 +364,7 @@ def main():
         print(name, {k: (round(v["point"]["auc"], 3), round(v["point"]["tpr@0.01"], 3)) for k, v in fr.items()},
               f"{time.time() - t0:.0f}s", flush=True)
     if a.suite == "main":
+        out["per_world"] = {name: per_world_rows(D, name) for name in D["R"]}
         out["coarsening"] = coarsening(D)
     else:
         seeds = list(SUITE_SEEDS[a.suite])
