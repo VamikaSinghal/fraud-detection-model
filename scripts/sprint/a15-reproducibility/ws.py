@@ -78,6 +78,20 @@ def plan(name: str, rows: int) -> list[tuple[str, list[str]]]:
                  "report"}
         return [synth, splits, ("tune", ["fraud_detection.tune", "--n-iter", "3"]), train, evaluate,
                 *[s for s in TRUST if s[0] in cheap]]
+    if name == "reproduce":
+        # `make reproduce`: tune before train, the candidate models named explicitly (so an installed OpenMP runtime
+        # cannot add xgboost), every study before the documents, the documents last, then the strict lineage check
+        pinned = ("train", ["fraud_detection.train", "--models", "logistic_regression", "random_forest",
+                            "hist_gradient_boosting"])
+        documents = {"model_card", "threat_model", "report", "site", "lineage"}
+        studies = [s for s in TRUST if s[0] not in documents]
+        return [synth, splits, tune, pinned, evaluate, *middle[:2], *studies,
+                ("release", ["fraud_detection.release", "models/hardened.joblib"]),
+                ("feedback", ["fraud_detection.feedback"]), ("poison", ["fraud_detection.poison"]),
+                ("bench", ["fraud_detection.bench"]),
+                ("model_card", ["fraud_detection.model_card"]), ("threat_model", ["fraud_detection.threat_model"]),
+                ("report", ["fraud_detection.report"]), ("site", ["fraud_detection.site"]),
+                ("lineage_strict", ["fraud_detection.lineage", "--strict"])]
     if name == "train_only":  # README order up to the first results table: no tuned parameters exist yet
         return [synth, splits, train, evaluate]
     if name == "tune_train_eval":  # the order that produced the committed numbers
@@ -123,7 +137,7 @@ PREDICT = """
 import hashlib, json, sys
 from pathlib import Path
 import joblib, pandas as pd
-from fraud_detection import config
+from fraud_detection import config, lineage
 from fraud_detection.features import matrix
 test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")
 out = {}
@@ -136,6 +150,9 @@ for p in sorted(config.MODELS_DIR.glob("*.joblib")):
         proba = b["model"].predict_proba(matrix(b, test))[:, 1]
         out[p.name] = {"name": b.get("name"), "pred_sha256": hashlib.sha256(proba.tobytes()).hexdigest(),
                        "pred_mean": float(proba.mean()), "joblib_hash": joblib.hash(b["model"]),
+                       "pickle_fingerprint": lineage.model_fingerprint(b),
+                       "estimator_fingerprint": lineage.estimator_fingerprint(b),
+                       "decision_fingerprint": lineage.decision_fingerprint(b),
                        "keys": sorted(b), "threshold": b.get("threshold")}
     except Exception as e:  # a bundle this code cannot score is recorded, not fatal
         out[p.name] = {"error": f"{type(e).__name__}: {e}"[:200]}
@@ -183,7 +200,8 @@ def main():
     ws = Path(a.work) / a.name
     if ws.exists():
         shutil.rmtree(ws)
-    make_workspace(ws)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    make_workspace(ws, head)  # the commit is read once, so the recorded commit is the one that was unpacked
     env = child_env(ws, a.hashseed, a.threads, a.xgboost)
     logs = RESULTS / a.name / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -194,7 +212,6 @@ def main():
         print(f"{time.strftime('%H:%M:%S')} {a.name}: {name} rc={rc} {secs}s", flush=True)
         if rc != 0 and a.stop_on_error:
             break
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
     meta = {"name": a.name, "plan": a.plan, "rows": a.rows, "git_commit": head,
             "env": {k: env.get(k) for k in ("PYTHONHASHSEED", "OMP_NUM_THREADS", "LOKY_MAX_CPU_COUNT",
                                             "OPENBLAS_NUM_THREADS")},

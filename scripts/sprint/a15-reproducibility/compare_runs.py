@@ -116,6 +116,15 @@ def compare(a_spec: str, b_spec: str) -> dict:
         pa, pb = sa.get("predictions", {}), sb.get("predictions", {})
         res["models"] = {n: {"predictions_bit_identical": pa[n].get("pred_sha256") == pb[n].get("pred_sha256"),
                              "estimator_joblib_hash_equal": pa[n].get("joblib_hash") == pb[n].get("joblib_hash"),
+                             "pickle_fingerprint_equal": (pa[n].get("pickle_fingerprint")
+                                                          == pb[n].get("pickle_fingerprint")
+                                                          if "pickle_fingerprint" in pa[n] else None),
+                             "estimator_fingerprint_equal": (pa[n].get("estimator_fingerprint")
+                                                             == pb[n].get("estimator_fingerprint")
+                                                             if "estimator_fingerprint" in pa[n] else None),
+                             "decision_fingerprint_equal": (pa[n].get("decision_fingerprint")
+                                                            == pb[n].get("decision_fingerprint")
+                                                            if "decision_fingerprint" in pa[n] else None),
                              "threshold": [pa[n].get("threshold"), pb[n].get("threshold")]}
                          for n in sorted(set(pa) & set(pb)) if "pred_sha256" in pa[n] and "pred_sha256" in pb[n]}
         res["env"] = {"a": sa.get("env"), "b": sb.get("env"),

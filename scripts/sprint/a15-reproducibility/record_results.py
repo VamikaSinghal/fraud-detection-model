@@ -1,0 +1,127 @@
+"""Write the audit's headline experiments into the registry (experiments/registry/a15-reproducibility/).
+
+    $PY scripts/sprint/a15-reproducibility/record_results.py
+
+Reads the result files the other scripts in this directory wrote under experiments/results/a15-reproducibility/ and
+records one registry entry per headline experiment with `fraud_detection.tracking.record`. It runs nothing itself, so
+commit the scripts and results first: the recorded commit then contains the code that produced them. A record is
+never overwritten; running this twice adds a second set with a later timestamp.
+"""
+
+import json
+from pathlib import Path
+
+from fraud_detection import tracking
+
+REPO = Path(__file__).resolve().parents[3]
+RES = REPO / "experiments" / "results" / "a15-reproducibility"
+STUDY = "a15-reproducibility"
+SYNTH_SHA = "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d"
+
+
+def load(name: str) -> dict | None:
+    p = RES / name
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def rec(name: str, metrics: dict, *, config: dict, artifacts: list[str], notes: str, model=None, seeds=(42,),
+        split="random 70/15/15 (stratified), seed 42"):
+    path = tracking.record(name, study=STUDY, dataset="synthetic_paysim", dataset_fingerprint=SYNTH_SHA, split=split,
+                           seeds=list(seeds), config=config, model=model, metrics=metrics,
+                           artifacts=[str(RES / a) for a in artifacts], notes=notes)
+    print("recorded", path.relative_to(REPO))
+
+
+def headline(run: str) -> dict:
+    p = RES / "runs" / run / "models" / "test_metrics.json"
+    val = RES / "runs" / run / "models" / "metrics_val.json"
+    if not p.exists():
+        return {}
+    best = json.loads(val.read_text())["best"]
+    m = json.loads(p.read_text())[best]
+    return {"best": best, **{k: m[k] for k in ("pr_auc", "precision", "recall", "threshold", "tp", "fp", "fn")}}
+
+
+def main():
+    f = load("fingerprint_forensics_hgb.json")
+    if f:
+        rec("fingerprint_depends_on_thread_count",
+            {"predictions_bit_identical": f["predictions_bit_identical"],
+             "attributes_that_differ": [d["attribute"] for d in f["estimator_attribute_differences"]],
+             "legacy_fingerprint_a": f["a_file"]["pickle_fingerprint"],
+             "legacy_fingerprint_b": f["b_file"]["pickle_fingerprint"],
+             "estimator_fingerprint_equal": f.get("estimator_fingerprint_equal"),
+             "test_rows": f["test_rows"]},
+            config={"a": "baseline regeneration, OMP_NUM_THREADS=2", "b": "owner's model of 24 November, 8 threads"},
+            artifacts=["fingerprint_forensics_hgb.json", "compare_threads_2_vs_8.json"], model="hist_gradient_boosting",
+            notes="Two fits of the same data and parameters; the only fitted attribute that differs is "
+                  "_bin_mapper.n_threads. Deterministic observation, no sampling uncertainty.")
+    h = load("compare_hashseed_0_vs_123.json")
+    if h:
+        rec("pythonhashseed_0_vs_123",
+            {**h["summary"], "data_and_model_files_identical": sum(h["binary_files_identical"].values()),
+             "data_and_model_files_compared": len(h["binary_files_identical"]),
+             "figures_identical": h["figures"]["identical"], "figures_compared": h["figures"]["compared"],
+             "substantive_files": sorted(h["substantive"])},
+            config={"rows": 100_000, "plan": "core (17 steps)", "PYTHONHASHSEED": [0, 123]},
+            artifacts=["compare_hashseed_0_vs_123.json"],
+            notes="The files flagged substantive differ only in the size+mtime data fingerprint (fixed afterwards) "
+                  "and the seconds column of the tuning table. 100,000-row synthetic file, 20 test frauds.")
+    r = load("rf_determinism.json")
+    if r:
+        rec("forest_scoring_is_not_bit_reproducible",
+            {"distinct_outputs_saved_n_jobs": r["saved_n_jobs"]["distinct_outputs"],
+             "repeats": r["saved_n_jobs"]["repeats"], "max_abs_difference": r["saved_n_jobs"]["max_abs_difference"],
+             "rows_that_differ": r["saved_n_jobs"]["rows_that_differ"],
+             "distinct_outputs_n_jobs_1": r["n_jobs_1"]["distinct_outputs"],
+             "distinct_decision_vectors": r["saved_n_jobs"].get("distinct_decision_vectors"),
+             "joblib_hash_distinct_in_4_processes": r.get("joblib_hash_distinct_values"),
+             "pickle_fingerprint_distinct_in_4_processes": r.get("pickle_fingerprint_distinct_values"),
+             "estimator_fingerprint_distinct_in_4_processes": r.get("estimator_fingerprint_distinct_values")},
+            config={"model_file": "models/random_forest.joblib (baseline)", "test_rows": r["test_rows"]},
+            artifacts=["rf_determinism.json", "rf_hash_mechanism.json"], model="random_forest",
+            notes="One unchanged file. Differences are one unit in the last place; no decision at the validation "
+                  "threshold and no 4-decimal metric changed.")
+    xa, xb = headline("xgb_tune_train_eval"), headline("tuned_first")
+    if xa:
+        val = json.loads((RES / "runs" / "xgb_tune_train_eval" / "models" / "metrics_val.json").read_text())
+        rec("openmp_runtime_changes_the_selected_model",
+            {"with_xgboost": xa, "without_xgboost": xb or None,
+             "val_pr_auc": {k: v["val_pr_auc"] for k, v in val.items() if isinstance(v, dict)}},
+            config={"rows": 300_000, "plan": "tune, train, evaluate",
+                    "how": "DYLD_FALLBACK_LIBRARY_PATH -> scikit-learn's bundled libomp; nothing installed"},
+            artifacts=["runs/xgb_tune_train_eval/snapshot.json", "runs/xgb_train_only/snapshot.json"],
+            model="xgboost vs hist_gradient_boosting",
+            notes="Single training seed, 58 validation and 58 test frauds: the two models are not statistically "
+                  "distinguishable; the point is that the deterministic selection, and so every downstream report, "
+                  "changes with a system library. Tested on macOS arm64 only.")
+    for name, a, b, note in (
+            ("readme_literal_order_vs_committed", "literal", "git:4e2fb2f",
+             "README quick start in printed order (train and evaluate before tune) against the committed reports."),
+            ("tuned_first_vs_committed", "tuned_first", "git:4e2fb2f",
+             "Tune before train at the sprint branch head against the reports committed before the sprint."),
+            ("reproduce_recipe_vs_committed", "reproduce_xgb_present", "git:4e2fb2f",
+             "The `make reproduce` order with xgboost loadable against the committed reports.")):
+        c = load(f"compare_{a}_vs_{b.replace('git:', 'committed_')}.json")
+        if c:
+            snap = load(f"runs/{a}/snapshot.json") or {}
+            rec(name, {**c["summary"], "substantive_files": sorted(c["substantive"]),
+                       "headline": headline(a),
+                       "failed_steps": [s["step"] for s in snap.get("steps", []) if s["rc"]]},
+                config={"rows": 300_000, "run": a, "against": b, "commit_run": snap.get("git_commit")},
+                artifacts=[f"compare_{a}_vs_{b.replace('git:', 'committed_')}.json", f"runs/{a}/snapshot.json"],
+                notes=note + " Timing-only differences are counted separately from substantive ones.")
+    d = load("data_determinism.json")
+    if d:
+        rec("synthetic_generator_determinism",
+            {"all_identical_across_environments": d["all_identical_across_environments"],
+             "seeds_checked": len(d["seeds"]), "distinct_files_across_seeds": d["distinct_files_across_seeds"],
+             "default_seed_matches_committed_sha": d.get("default_seed_matches_committed_sha")},
+            config={"rows": d["rows"],
+                    "environments": ["PYTHONHASHSEED=0, 2 threads", "PYTHONHASHSEED=123, 8 threads"]},
+            artifacts=["data_determinism.json"], seeds=[s["seed"] for s in d["seeds"]], split=None,
+            notes="Same machine, same library versions; another platform was not tested.")
+
+
+if __name__ == "__main__":
+    main()
