@@ -8,6 +8,8 @@
     "pickle_fingerprint": "d26f74f8446a19e3",
     "joblib_hash": "717e60b3ac65d891013b6337c8878ce2",
     "pickle_len": 308601,
+    "estimator_fingerprint": "0fb7aed76a11d215",
+    "decision_fingerprint": "ffd65f715ab457f4",
     "pickle_fingerprint_second_load": "14d996807a2b53a1"
   },
   "b_file": {
@@ -16,6 +18,8 @@
     "pickle_fingerprint": "32dbb8fc4dbd2364",
     "joblib_hash": "bd0e9b6127f420530f6a9fa4bbdf734b",
     "pickle_len": 308601,
+    "estimator_fingerprint": "0fb7aed76a11d215",
+    "decision_fingerprint": "ffd65f715ab457f4",
     "pickle_fingerprint_second_load": "80b9cce964809f0f"
   },
   "files_byte_identical": false,
@@ -28,16 +32,12 @@
   "predictions_max_abs_diff": 0.0,
   "estimator_attribute_differences": [
     {
-      "attribute": "_bin_mapper",
-      "a": "_BinMapper(n_threads=2, random_state=np.uint64(1608637542))",
-      "b": "_BinMapper(n_threads=8, random_state=np.uint64(1608637542))"
-    },
-    {
-      "attribute": "feature_names_in_",
-      "a": "ndarray(28,) object",
-      "b": "ndarray(28,) object"
+      "attribute": "_bin_mapper.n_threads",
+      "a": "2",
+      "b": "8"
     }
   ],
+  "estimator_fingerprint_equal": true,
   "estimator_params_equal": true,
   "param_differences": {},
   "bundle_keys_a_only": [],

@@ -80,7 +80,8 @@ def plan(name: str, rows: int) -> list[tuple[str, list[str]]]:
                 *[s for s in TRUST if s[0] in cheap]]
     if name == "reproduce":
         # `make reproduce`: tune before train, the candidate models named explicitly (so an installed OpenMP runtime
-        # cannot add xgboost), every study before the documents, the documents last, then the strict lineage check
+        # cannot add xgboost), every study before the documents, lineage (which the documents quote), the documents,
+        # then the strict lineage check
         pinned = ("train", ["fraud_detection.train", "--models", "logistic_regression", "random_forest",
                             "hist_gradient_boosting"])
         documents = {"model_card", "threat_model", "report", "site", "lineage"}
@@ -88,7 +89,7 @@ def plan(name: str, rows: int) -> list[tuple[str, list[str]]]:
         return [synth, splits, tune, pinned, evaluate, *middle[:2], *studies,
                 ("release", ["fraud_detection.release", "models/hardened.joblib"]),
                 ("feedback", ["fraud_detection.feedback"]), ("poison", ["fraud_detection.poison"]),
-                ("bench", ["fraud_detection.bench"]),
+                ("bench", ["fraud_detection.bench"]), ("lineage", ["fraud_detection.lineage"]),
                 ("model_card", ["fraud_detection.model_card"]), ("threat_model", ["fraud_detection.threat_model"]),
                 ("report", ["fraud_detection.report"]), ("site", ["fraud_detection.site"]),
                 ("lineage_strict", ["fraud_detection.lineage", "--strict"])]
