@@ -1,0 +1,35 @@
+# Smoke test: every experiment type on a tiny bank (5% of the PaySim-shaped month), one month, one retrain.
+# Target: under ~2 minutes on 4 idle cores. Checks that the whole pipeline runs; its numbers mean nothing.
+
+[run]
+name = "smoke"
+workers = 4
+primary_model = "best"
+
+[base]
+traffic = { scale = 0.05, months = 1 }
+retrain = { first_day = 15, every_days = 30, ensemble_k = 2 }
+drift = { novel = [{ strategy = "merchant_drain", start_day = 8, ramp_days = 2, share = 0.3 }] }
+
+[scenarios.baseline]
+
+[scenarios.understaffed]
+review = { capacity_share = 0.002 }
+
+[validation]
+seeds = [0]
+overrides = { traffic = { scale = 0.2, months = 1 }, retrain = { mode = "none" }, fraud = { archetypes = { replica = { share = 1.0, strategies = { classic = 1.0 }, eta = 0.0 } } } }
+
+[comparison]
+scenarios = ["baseline", "understaffed"]
+seeds = [0, 1]
+
+[sensitivity]
+center = "baseline"
+seeds = [0]
+factors = { "review.capacity_share" = [0.002] }
+
+[factorial]
+center = "baseline"
+seeds = [0]
+factors = { "review.capacity_share" = [0.002, 0.01], "fraud.prevalence" = [1.0, 3.0] }

@@ -1,0 +1,90 @@
+# Full experiment: the scenario library, one-at-a-time sensitivity, and the factorial behind the decision map.
+#
+# Size: a quarter of the PaySim-shaped bank (~2,400 legitimate transactions and ~3 fraud attempts a day at the
+# measured prevalence) for two 31-day months. Retraining every 21 days (days 21 and 42) from the labels that have
+# arrived. A novel fraud pattern (merchant_drain) starts on day 14 in every scenario except `calm`, so time to
+# detect it is measured everywhere. About 170 units; 2-3 hours on 5 workers of a busy 8-core laptop.
+# Run in stages (each resumable):
+#   python -u -m fraud_detection.opsim.cli run --config opsim/configs/full.toml --only validation,comparison
+#   python -u -m fraud_detection.opsim.cli run --config opsim/configs/full.toml --only sensitivity
+#   python -u -m fraud_detection.opsim.cli run --config opsim/configs/full.toml --only factorial
+
+[run]
+name = "full"
+workers = 5
+primary_model = "best"
+
+[base]
+traffic = { scale = 0.25, months = 2 }
+retrain = { first_day = 21, every_days = 21 }
+drift = { novel_ramp_days = 3, novel = [{ strategy = "merchant_drain", start_day = 14, share = 0.15 }] }
+
+# ---------------------------------------------------------------- scenario library
+[scenarios.calm]  # fraudsters never adapt, no new pattern
+fraud = { adaptation = 0.0 }
+drift = { novel = [] }
+
+[scenarios.baseline]  # measured prevalence, moderate adaptation, one novel wave on day 14
+
+[scenarios.high_prevalence]  # three times the measured fraud rate
+fraud = { prevalence = 3.0 }
+
+[scenarios.fast_adaptation]  # every archetype learns four times faster
+fraud = { adaptation = 4.0 }
+
+[scenarios.sudden_drift]  # a large novel wave at full strength in a day, then legitimate users start emptying wallets
+drift = { novel_ramp_days = 1, legit_ramp_days = 1, novel = [{ strategy = "merchant_drain", start_day = 14, share = 0.4 }], legit = [{ kind = "wallet_drain", start_day = 31, magnitude = 0.25 }] }
+
+[scenarios.gradual_drift]  # the same changes, each phased in over two weeks
+drift = { novel_ramp_days = 14, legit_ramp_days = 14, novel = [{ strategy = "merchant_drain", start_day = 14, share = 0.4 }], legit = [{ kind = "wallet_drain", start_day = 31, magnitude = 0.25 }] }
+
+[scenarios.understaffed]  # review capacity 0.2% of traffic instead of 0.5%
+review = { capacity_share = 0.002 }
+
+[scenarios.slow_labels]  # case labels after 4 days, chargebacks after ~45 days
+review = { label_delay_hours = 96.0 }
+labels = { chargeback_median_days = 45.0 }
+
+[scenarios.noisy_reviewers]  # reviewers catch 75% of fraud and decline 10% of legitimate cases
+review = { tpr = 0.75, fpr = 0.10 }
+
+# ---------------------------------------------------------------- validation replica
+# The training data's own recipe: classic fraud only, no adaptation, no drift, no retraining, a full-size bank.
+[validation]
+seeds = [0, 1, 2]
+overrides = { traffic = { scale = 1.0, months = 1 }, retrain = { mode = "none" }, fraud = { archetypes = { replica = { share = 1.0, strategies = { classic = 1.0 }, eta = 0.0 } } } }
+
+# ---------------------------------------------------------------- experiments
+[comparison]
+scenarios = ["calm", "baseline", "high_prevalence", "fast_adaptation", "sudden_drift", "gradual_drift",
+             "understaffed", "slow_labels", "noisy_reviewers"]
+seeds = [0, 1, 2, 3, 4]
+
+[sensitivity]  # levels other than the centre's own value; the centre runs once
+center = "baseline"
+seeds = [10, 11, 12]
+
+[sensitivity.factors]
+"review.capacity_share" = [0.002, 0.0125]
+"fraud.prevalence" = [0.5, 3.0]
+"fraud.adaptation" = [0.0, 4.0]
+"review.tpr" = [0.75]
+"review.fpr" = [0.10]
+"review.label_delay_hours" = [96.0]
+"labels.chargeback_median_days" = [45.0]
+"labels.regime" = ["reviewed_only", "oracle"]
+"costs.c_fn" = [3.0, 30.0]
+"drift.novel_ramp_days" = [1, 14]
+"retrain.mode" = ["none", "on_alarm"]
+"retrain.every_days" = [7]
+"review.overflow" = ["decline", "carry"]
+
+[factorial]
+center = "baseline"
+seeds = [20]
+
+[factorial.factors]
+"review.capacity_share" = [0.002, 0.005, 0.0125]
+"fraud.prevalence" = [0.5, 1.0, 3.0]
+"costs.c_fn" = [3.0, 10.0, 30.0]
+"fraud.adaptation" = [0.0, 4.0]
