@@ -83,7 +83,8 @@ def main():
     recs = []
     for d_i in range(pool.n_draws):
         in_file = pool.draw == d_i
-        for half, mask in (("early", in_file & (pool.cols["step"] <= HALF)), ("late", in_file & (pool.cols["step"] > HALF))):
+        halves = (("early", in_file & (pool.cols["step"] <= HALF)), ("late", in_file & (pool.cols["step"] > HALF)))
+        for half, mask in halves:
             s_h, y_h = pool.s[mask], pool.y[mask]
             for j, idx in enumerate(lib.stratified_chunks(y_h, rng, 59, 3)):
                 for m in METHODS:

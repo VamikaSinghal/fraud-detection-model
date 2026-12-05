@@ -150,7 +150,8 @@ def main():
                     pick = rb.choice(uf, len(uf))
                     reps.append(np.mean(np.concatenate([d[files == f] for f in pick])))
                 out[f"isotonic_minus_{other}.{k}"] = {
-                    "mean": float(d.mean()), "ci95": [float(np.percentile(reps, 2.5)), float(np.percentile(reps, 97.5))],
+                    "mean": float(d.mean()),
+                    "ci95": [float(np.percentile(reps, 2.5)), float(np.percentile(reps, 97.5))],
                     "share_sets_isotonic_worse": float((d > 0).mean()), "n_sets": int(len(d))}
         paired[str(int(size))] = out
 
