@@ -115,7 +115,7 @@ without being told. "New" means not in `docs/audit_findings.json` or another spe
 |---|---|---|---|---|---|
 | REP-01 | HIGH | The selected model, and so every headline number, depends on whether xgboost can load | Without: HGB wins validation 0.8859, test PR-AUC 0.8887, P 0.5761, R 0.9138, threshold 0.6053. With: xgboost 0.9100 on validation, test 0.8842, P 0.5521, R 0.9138, threshold 0.0702 (TP 53, FP 43, FN 5). Same result in README order (HGB untuned 0.8126 on validation). `train.py:23-28, 61-75, 157`; README line 84. `train.py:129` prints "xgboost available/unavailable" to the terminal and writes it nowhere. A01-12 predicted the mechanism (xgboost early-stops on the split that selects the model) without being able to run it | `ws.py --plan tune_train_eval --xgboost`; `runs/xgb_tune_train_eval/`, `runs/xgb_train_only/` | open (`train.py` not owned); strict xfail `test_training_records_which_candidate_models_were_unavailable`; `make reproduce` names the candidates |
 | REP-02 | HIGH | The README quick start, followed literally from a fresh clone, reproduces none of the 30 documents it regenerates, leaves a README that says three studies were not run, and ends with a failing command | 27 documents differ substantively, 3 in timings only; 20 of 24 README bullets print other numbers; `lineage --strict` exit 1 (stale: model card, report, readme summary). ARC-04 found the untuned model (0.8547); ARC-14 the document order | `ws.py --plan literal`; `compare_literal_vs_committed_4e2fb2f.json`; `readme_bullets.json` | open (README, Makefile targets `trust`/`real` not owned); `make reproduce` added |
-| REP-03 | MEDIUM | `lineage.model_fingerprint` changes with the training machine's thread count | Committed `32dbb8fc4dbd2364` vs regenerated `d26f74f8446a19e3`: predictions bit-identical on 45,000 rows, one fitted attribute differs, `_bin_mapper.n_threads` 8 vs 2. Same pipeline at 2 and 8 threads: different fingerprints and model file bytes, identical predictions and metrics. `lineage.py:41-45` (old) | `fingerprint_forensics.py`; `compare_threads_2_vs_8.json` | fixed for lineage (`estimator_fingerprint`, same value for both files); **open** for `/version`, `X-Model-Fingerprint` and the generated documents, which still call the legacy function (strict xfail; see section 5) |
+| REP-03 | MEDIUM | `lineage.model_fingerprint` changes with the training machine's thread count | Committed `32dbb8fc4dbd2364` vs regenerated `d26f74f8446a19e3`: predictions bit-identical on 45,000 rows, one fitted attribute differs, `_bin_mapper.n_threads` 8 vs 2. Same pipeline at 2 and 8 threads: different fingerprints and model file bytes, identical predictions and metrics. xgboost has the same property by another route: its pickled booster embeds the training configuration, so one toy model fitted with `n_jobs` 1, 2 and 4 has 3 legacy fingerprints, 1 raw model and 1 set of predictions. `lineage.py:41-45` (old) | `fingerprint_forensics.py`; `compare_threads_2_vs_8.json`; `xgb_fingerprint_probe.py` | fixed for lineage (`estimator_fingerprint`, same value for both files); **open** for `/version`, `X-Model-Fingerprint` and the generated documents, which still call the legacy function (strict xfail; see section 5) |
 | REP-04 | MEDIUM | Pickle bytes and `joblib.hash` of a reloaded tree model differ in every process, so SEC-07's proposed fix is not stable either | 4 processes, one file: 4 pickle fingerprints, 4 `joblib.hash` values, 1 content fingerprint. Node table raw bytes differ, field-by-field bytes do not; 7 padding bytes per 64-byte node, 31,122 nodes | `rf_determinism.py`; `rf_hash_mechanism.py` | fixed (content fingerprint reads fields); extends SEC-07 |
 | REP-05 | MEDIUM | `lineage.data_fingerprint` hashed size and modification time | 3 regenerations of byte-identical splits: 3 fingerprints (`09f2f59f62cf9823`, `c47ff8d0d133f81b`, `70d6c33736951c85`); the committed `56e4cae20497e1ce` vs baseline `6a07184b6bdb6061` for identical files; one byte flipped with size and time kept: fingerprint unchanged. `lineage.py:48-56` (old) | `compare_hashseed_0_vs_123.json`; tests | **fixed** (SHA-256 of the three splits) |
 | REP-06 | MEDIUM | The lock is not used by any install path and forks by Python version and platform | `make setup`, CI: `uv pip install -e ".[dev,serve,llm]"`; Dockerfile: `uv pip install -e ".[serve]"`, no `COPY uv.lock`, `python:3.11-slim` by tag (SEC-11 reported CI and Docker). 8 packages locked at two versions; `requires-python >=3.11` admits the untested 3.12+ stack; numba 0.53.1 and llvmlite 0.36.0 (2021, no wheels) for x86_64 macOS on 3.11. Installed versions equal the lock's 3.11 branch for all 11 numerical packages checked | `env_audit.py`; `env_audit.json` | open (proposal; `pyproject.toml` dependency pins are outside this agent's permission) |
@@ -150,7 +150,10 @@ dataset (100,000 rows): the pipeline at `OMP_NUM_THREADS` 2 and 8 gives legacy f
 `e3e98a5faddda686`, four model files with different bytes, and bit-identical predictions for all of them.
 Deterministic; no sampling uncertainty. Statistically convincing is the wrong category for a deterministic fact: it
 is **reproduced exactly**. What is not shown: that no other environment property (BLAS, CPU, library version)
-also leaks into the pickle. The content fingerprint excludes six named execution attributes and nothing else.
+also leaks into the pickle. The content fingerprint excludes six named execution attributes and reads an xgboost
+booster through its raw model instead of its pickled state; the second rule exists because my first version failed
+this very check for xgboost (`xgb_fingerprint_probe.py`: three content fingerprints for `n_jobs` 1, 2, 4 before the
+rule, one after). An estimator type I did not try may hide machine state somewhere else.
 
 ### 4.2 xgboost availability (REP-01)
 
@@ -281,8 +284,10 @@ Fixed in `src/fraud_detection/lineage.py`:
 - `estimator_fingerprint(bundle)`: a canonical walk of the fitted estimator (class names, parameters, arrays by
   dtype, shape and element bytes, record arrays field by field, dictionaries in sorted order, no memo, no object
   identity), skipping six execution-only attributes (`n_threads`, `_n_threads`, `n_jobs`, `nthread`, `verbose`,
-  `_sklearn_version`), plus the column list. Same value for every load, process, hash seed and training thread
-  count; different when one leaf value moves by 1e-9, a column is reordered, a hyperparameter or the seed changes.
+  `_sklearn_version`), plus the column list. An xgboost booster goes in as its raw model (`save_raw()`), because its
+  pickled state embeds the thread count. Same value for every load, process, hash seed and training thread count
+  (checked for the histogram booster, the forest and xgboost); different when one leaf value moves by 1e-9, a column
+  is reordered, a hyperparameter or the seed changes.
 - `decision_fingerprint(bundle)`: the estimator fingerprint plus threshold, cost threshold, review band, calibrator,
   conformal quantiles and OOD detector. This is the second half of SEC-07 (the fingerprint ignored the decision
   rule).
@@ -380,8 +385,9 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 - **Library upgrades.** The content fingerprint walks an estimator's pickled state, so a scikit-learn release that
   renames or adds a fitted attribute changes it for an unchanged model. That is a version stamp by other means; it
   is not a defect I can remove without choosing which attributes "are" the model.
-- **Execution-only attributes** are a list of six names chosen by reading scikit-learn and xgboost. An estimator
-  that stores environment state under another name would make the content fingerprint machine-dependent again.
+- **Execution-only attributes** are a list of six names plus one rule for xgboost boosters, found by trying three
+  estimator types. An estimator that stores environment state under another name would make the content fingerprint
+  machine-dependent again; xgboost did exactly that until I tested it.
 - **Hash-seed and thread tests at 100,000 rows** cover 17 of the pipeline's steps one factor at a time.
   FULL_SIZE_UNCERTAINTY
 - **Notebooks** were not examined.
@@ -423,6 +429,7 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Recipe | REPRODUCE_COMMAND | | | |
 | Data | `$PY $S/data_determinism.py` | 5 seeds x 2 environments, 300,000 rows | DATA_DETERMINISM_TABLE | one platform |
 | Processed data drift | inline comparison, saved as `$R/baseline_vs_head_processed_data.json` | 300,000 rows | 44% of rows differ by <= 3.4e-7 in one column | deterministic |
+| xgboost identifiers | `$PY $S/xgb_fingerprint_probe.py` | toy model, 4 fits | 3 legacy fingerprints, 1 content fingerprint, 1 prediction hash | toy data; identifiers only |
 | Seeds | `$PY $S/seed_audit.py` | 60 modules | 61 of 61 seeded | static |
 | Environment | `$PY $S/env_audit.py` | `uv.lock` and 4 files | section 4.6 | static; nothing installed |
 | Artifact commits | `$PY $S/artifact_commits.py` | 27 rows | 11 commits | upper bound on code age |
