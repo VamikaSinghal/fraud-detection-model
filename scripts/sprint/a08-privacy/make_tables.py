@@ -67,6 +67,9 @@ def main_tables(out):
                         out.append(f"| {k} | {pct(float(t.split('_')[-1]))} | {pct(r['realized_fpr'], 2)} | "
                                    f"{pct(r['tpr'])} | {r['false_positives']} / {r['true_positives']} |")
                 out.append("")
+            if "placebo_validation_vs_test" in b:
+                out += ["Placebo (validation rows as 'members' against test rows; both are non-members): "
+                        + "; ".join(f"{k} AUC {ci(e, 'auc')}" for k, e in b["placebo_validation_vs_test"].items()), ""]
             if "early_stopping_holdout" in b:
                 out += ["Early-stopping hold-out (in the training split, in no tree):", "",
                         "| Attack | Members | AUC | TPR at 1% FPR |", "|---|---|---|---|"]

@@ -180,6 +180,12 @@ def analyze_variant(D: dict, name: str, classes=CLASSES, detail: bool = True) ->
             if k in ("loss_global", "lira_offline"):
                 entry["per_world_auc"] = per_world(v[att], member[att], world[c][att])
             block["attacks"][k] = entry
+        if detail:
+            # placebo: validation rows against test rows, both non-members of the base model, must give 0.5
+            non = att & ~member & (D["split"][c] != 0)
+            block["placebo_validation_vs_test"] = {
+                k: L.cluster_bootstrap(sc[k][non], D["split"][c][non] == 1, world[c][non], n_boot=nb(cname), seed=9)
+                for k in ("loss_global", "lira_offline")}
         if (role[c][att] == 2).any():  # the booster's early-stopping hold-out
             r = role[c][att]
             block["early_stopping_holdout"] = {
