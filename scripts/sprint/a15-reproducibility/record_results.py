@@ -85,9 +85,14 @@ def main():
     xa, xb = headline("xgb_tune_train_eval"), headline("tuned_first")
     if xa:
         val = json.loads((RES / "runs" / "xgb_tune_train_eval" / "models" / "metrics_val.json").read_text())
+        full = load("runs/xgb_tuned_first/snapshot.json") or {}
+        bullets = load("readme_bullets.json") or {}
+        differing = (bullets.get("bullets_with_different_numbers_vs_first") or {}).get("xgb_tuned_first")
         rec("openmp_runtime_changes_the_selected_model",
             {"with_xgboost": xa, "without_xgboost": xb or None,
-             "val_pr_auc": {k: v["val_pr_auc"] for k, v in val.items() if isinstance(v, dict)}},
+             "val_pr_auc": {k: v["val_pr_auc"] for k, v in val.items() if isinstance(v, dict)},
+             "quick_start_failed_steps_with_xgboost": [s["step"] for s in full.get("steps", []) if s["rc"]],
+             "readme_bullets_differing_from_committed": None if differing is None else len(differing)},
             config={"rows": 300_000, "plan": "tune, train, evaluate",
                     "how": "DYLD_FALLBACK_LIBRARY_PATH -> scikit-learn's bundled libomp; nothing installed"},
             artifacts=["runs/xgb_tune_train_eval/snapshot.json", "runs/xgb_train_only/snapshot.json"],
@@ -111,6 +116,27 @@ def main():
                 config={"rows": 300_000, "run": a, "against": b, "commit_run": snap.get("git_commit")},
                 artifacts=[f"compare_{a}_vs_{b.replace('ref:', 'committed_')}.json", f"runs/{a}/snapshot.json"],
                 notes=note + " Timing-only differences are counted separately from substantive ones.")
+    c = load("compare_reproduce_vs_tuned_first.json")
+    if c:
+        json_files = [n for n in c["identical"] + c["timing_only"] + list(c["substantive"])
+                      if n.startswith("models/") and n.endswith(".json")]
+        rec("full_size_determinism_hashseed_threads_xgboost",
+            {**c["summary"], "study_json_files": len(json_files),
+             "study_json_substantively_different": sorted(n for n in c["substantive"] if n.startswith("models/")),
+             "substantive_files": sorted(c["substantive"]),
+             "models_with_equal_estimator_fingerprint": sum(bool(m["estimator_fingerprint_equal"])
+                                                            for m in c["models"].values()),
+             "models_with_bit_identical_predictions": sum(m["predictions_bit_identical"]
+                                                          for m in c["models"].values()),
+             "models_compared": len(c["models"]), "figures_identical": c["figures"]["identical"],
+             "figures_compared": c["figures"]["compared"], "figures_different": c["figures"]["different"]},
+            config={"rows": 300_000, "a": c["env"]["a"], "b": c["env"]["b"], "xgboost_loadable": c["env"]["xgboost"],
+                    "a_plan": "reproduce (named candidates, documents last)", "b_plan": "tuned_first"},
+            artifacts=["compare_reproduce_vs_tuned_first.json", "runs/reproduce_xgb_present/snapshot.json",
+                       "runs/tuned_first/snapshot.json"],
+            notes="Hash seed, thread count and xgboost availability changed together, once. The substantive files "
+                  "differ in document order (three README bullets present instead of 'Not run'), staleness lines "
+                  "and the legacy pickle fingerprint; no study JSON differs.")
     d = load("data_determinism.json")
     if d:
         rec("synthetic_generator_determinism",
