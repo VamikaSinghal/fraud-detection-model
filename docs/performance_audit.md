@@ -277,8 +277,7 @@ alternate; both sides build the `Scored` response models; "shipped" uses the `pr
 | Factor against shipped, 1 / 100 / 1,000 rows | | 1.28 / 1.35 / 1.51 | 1.60 / 1.65 / 1.71 | 1.92 / 1.91 / 1.85 | 2.66 / 2.53 / 2.04 |
 
 An earlier run of the same comparison, before the timings built the response models on the prototype side, gave
-22.2 / 17.5 / 14.0 / 11.7 / 8.3 ms for one row: the same factors (1.27, 1.58, 1.90, 2.66), so they are stable
-across two runs an hour apart.
+22.2 / 17.5 / 14.0 / 11.7 / 8.3 ms for one row: the same factors (1.27, 1.58, 1.90, 2.66) in two separate runs.
 
 The minimal patch uses only shipped functions, each called once: `predict.score_with_matrix`, the ensemble's column
 alignment hoisted out of the per-member loop, arrays instead of `iterrows`. "All three" adds the prototypes of
@@ -295,10 +294,10 @@ tree of the model to build SHAP's own copy, and `explain_rows` first re-engineer
 A cold-start probe shows it is not a first-call effect: the first and the second request with reasons took 37 and
 39 ms (`extras.json`, `cold_start`). With one explainer per model and the matrix the scoring pass already has, the
 reasons are equal (same features, values, contributions and directions on 150 single rows and two 200-row batches)
-and they add 0.4 ms (9.2 against 8.8 ms; 1.6 ms in the earlier run), against 20.5 ms shipped. The sentence in `reports/bench.md`, "SHAP reasons add
-25 ms, so reasons belong on the analyst's click, not in the hot path", reports a real measurement of an
-implementation detail; the recommendation it draws does not follow once the explainer is cached. Whether reasons
-belong in the hot path is then a product question, not a latency one.
+and they add 0.4 ms (9.2 against 8.8 ms; 1.6 ms in the earlier run), against 20.5 ms shipped. The sentence in
+`reports/bench.md`, "SHAP reasons add 25 ms, so reasons belong on the analyst's click, not in the hot path", reports
+a real measurement of an implementation detail; the recommendation it draws does not follow once the explainer is
+cached. Whether reasons belong in the hot path is then a product question, not a latency one.
 
 ### PERF-08 in detail
 
@@ -315,8 +314,9 @@ which is how one server process serves concurrent clients.
 200 calls per cell (`bench_all_cores_inprocess_limit.json`, `bench_omp1_concurrency.json`; load average 6 to 8).
 One OpenMP thread gives five times the throughput of the all-core default at every level of concurrency. In both
 settings more client threads lower total throughput (52 to 33 decisions per second from one to eight threads) while
-latency grows more than in proportion (19 to 233 ms): the scoring path is Python and pandas bookkeeping that holds
-the interpreter lock, so threads queue and pay for switching. One process serves about 50 single decisions per
+latency grows more than in proportion (19 to 233 ms). The likely reason, not isolated here, is that the scoring
+path is Python and pandas bookkeeping that holds the interpreter lock, so threads queue and pay for switching. One
+process serves about 50 single decisions per
 second on this machine; more capacity has to come from more processes or from batching (a 500-row batch scores
 10,000 rows per second). This is directionally suggestive: one run per setting, no HTTP layer, a loaded machine,
 and the eight-by-eight all-core cell put 64 runnable threads on 8 cores, which is why it was not repeated.
@@ -334,7 +334,7 @@ Statement by statement at 300,000 rows (destination accounts, 153 ms in all): th
 sum 3 ms, and the frame copy and three column inserts 3 ms. Three of the searches look up 300,000 keys in file order
 in a sorted array, so each lookup lands on a different cache line. Two of them ask where a row's run of equal keys
 begins and where its account begins, which the sorted order already knows; the third can issue its queries in
-sorted order. The prototype (`fast_paths.history_arrays`) does that and nothing else differently: 0.18 s against
+sorted order. The prototype (`fast_paths.history_arrays`) does that and drops a frame copy: 0.18 s against
 0.29 s at 300,000 rows, 0.66 against 1.17 s at 1 million, 2.64 against 4.38 s at 3 million, with all three columns
 equal for both account columns at each of those sizes, and 5.9 s against 9.4 s at 6 million (timing only: holding
 both results would pass the memory budget). A factor of 1.6 on a step that takes a quarter of a second in this
