@@ -9,8 +9,11 @@ application's own and not the network's:
 - a stage breakdown of one decision (request validation, feature matrix, model, calibration, OOD check, ensemble,
   response objects, request log), so the report says which attachment the milliseconds belong to;
 - the same single call with request logging on, which is the API's default (the headline rows turn it off);
-- with `--threads 1 2 4 8`, the single call under each OpenMP thread limit: one row gives a thread pool nothing to
-  share, and waking it once per tree is most of the latency when many threads are configured;
+- with `--threads 1 2 8`, the whole benchmark again in a child process per value of OMP_NUM_THREADS: one row gives
+  a thread pool nothing to share, and waking it once per tree is most of the latency when many threads are
+  configured. It has to be the environment variable: a limit set at run time (`threadpoolctl`, `omp_set_num_threads`)
+  applies to the thread that sets it, and the API runs its handlers in worker threads, which start from the
+  environment's value;
 - with `--concurrency 1 2 4 8`, throughput when several requests are scored at once from threads, as the API's
   worker threads do;
 - with `--offline`, the batch-side hot paths: loading the bundle, account history on the raw file, the feature
@@ -248,19 +251,30 @@ class _log_to:
 
 
 # --------------------------------------------------------------------------- optional sections
-def thread_sweep(client, rows: list[dict], limits, repeats: int, warmup: int) -> list[dict]:
-    """Single-call and batch latency under each OpenMP thread limit (in-process, via threadpoolctl)."""
-    from sklearn.utils._openmp_helpers import _openmp_effective_n_threads
-    from threadpoolctl import threadpool_limits
+def thread_sweep(limits, repeats: int, batch_sizes, warmup: int, concurrency=()) -> list[dict]:
+    """The benchmark again under each value of OMP_NUM_THREADS, one child process per value.
 
+    A child process, not an in-process limit: OpenMP's thread count is a per-thread setting initialised from the
+    environment, so `threadpool_limits` in the main thread leaves the server's worker threads (which run the
+    handlers) at the environment's value. An in-process sweep showed no effect for exactly that reason."""
     out = []
     for k in limits:
-        with threadpool_limits(limits=int(k), user_api="openmp"):
-            single = summarise(time_calls(client, "/predict", rows[:20], repeats, warmup))
-            batch = summarise(time_fn(lambda: client.post("/predict/batch", json=rows), max(repeats // 5, 5), 2),
-                              len(rows))
-            out.append({"openmp_limit": int(k), "effective_threads": int(_openmp_effective_n_threads()),
-                        "single": single, "batch_rows": len(rows), "batch": batch})
+        with tempfile.TemporaryDirectory(prefix="fraud-bench-") as tmp:
+            target = Path(tmp) / "bench.json"
+            cmd = [sys.executable, "-m", "fraud_detection.bench", "--repeats", str(repeats), "--warmup", str(warmup),
+                   "--batch-sizes", *[str(n) for n in batch_sizes], "--no-report", "--json", str(target)]
+            if concurrency:
+                cmd += ["--concurrency", *[str(c) for c in concurrency]]
+            env = {**os.environ, "OMP_NUM_THREADS": str(int(k))}
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
+            if r.returncode != 0 or not target.exists():
+                out.append({"omp_num_threads": int(k), "error": r.stderr[-500:]})
+                continue
+            child = json.loads(target.read_text())
+        out.append({"omp_num_threads": int(k),
+                    "sklearn_openmp_threads": child["machine"].get("sklearn_openmp_threads"),
+                    "load_average": child["machine"].get("load_average_1_5_15"),
+                    **{key: child.get(key) for key in ("single", "batch", "stages", "concurrency")}})
     return out
 
 
@@ -356,8 +370,6 @@ def run(repeats: int = 50, batch_sizes=(10, 100, 500), warmup: int = 5, batch_re
             s = summarise(lat, n)
             out["batch"].append({"n": n, "repeats": s["n"], "total_ms": s["p50_ms"], "p95_ms": s["p95_ms"],
                                  "per_row_ms": s["p50_ms"] / n, "rows_per_s": n * 1000 / s["p50_ms"]})
-        if threads:
-            out["threads"] = thread_sweep(client, rows[:max(batch_sizes)], threads, repeats, warmup)
         with tempfile.TemporaryDirectory(prefix="fraud-bench-") as tmp, _logging("1"), \
                 _log_to(Path(tmp) / "requests.jsonl"):
             out["single"]["predict, request log on"] = summarise(
@@ -370,6 +382,8 @@ def run(repeats: int = 50, batch_sizes=(10, 100, 500), warmup: int = 5, batch_re
             out["concurrency"] = concurrency_sweep(rows, concurrency)
     if with_offline:
         out["offline"] = offline()
+    if threads:
+        out["threads"] = thread_sweep(threads, repeats, batch_sizes, warmup, concurrency)
     out["machine"]["load_average_after"] = machine_info()["load_average_1_5_15"]
     return out
 
@@ -410,12 +424,20 @@ def write_report(res: dict, path=None):
             L.append(f"| {name} | {v['ms']:.3f} | {v['calls_per_request']} | {v['ms_per_request']:.3f} | {share} |")
         L.append(f"| request log (when on) | {stage['request_log_ms']:.3f} | 1 | {stage['request_log_ms']:.3f} | "
                  "extra |")
-    if res.get("threads"):
-        L += ["", "## OpenMP threads", "",
-              "| Thread limit | Threads used | Single p50 ms | Single p95 ms | "
-              f"{res['threads'][0]['batch_rows']}-row batch ms |", "|---|---|---|---|---|"]
-        L += [f"| {t['openmp_limit']} | {t['effective_threads']} | {t['single']['p50_ms']:.1f} | "
-              f"{t['single']['p95_ms']:.1f} | {t['batch']['p50_ms']:.0f} |" for t in res["threads"]]
+    sweep = [t for t in res.get("threads") or [] if "error" not in t]
+    if sweep:
+        L += ["", "## OpenMP threads (one child process per value of OMP_NUM_THREADS)", "",
+              "| OMP_NUM_THREADS | Single p50 ms | Single p95 ms | Model score, 1 row ms | Ensemble, 1 row ms | "
+              f"{sweep[0]['batch'][-1]['n']}-row batch ms | Best concurrent decisions / s |",
+              "|---|---|---|---|---|---|---|"]
+        for t in sweep:
+            steps = (t.get("stages") or [{}])[0].get("steps", {})
+            best = max((c["decisions_per_s"] for c in t.get("concurrency") or []), default=None)
+            L.append(f"| {t['omp_num_threads']} | {t['single']['predict']['p50_ms']:.1f} | "
+                     f"{t['single']['predict']['p95_ms']:.1f} | "
+                     + " | ".join(f"{steps[k]['ms']:.2f}" if k in steps else "-"
+                                  for k in ("model score", "ensemble disagreement"))
+                     + f" | {t['batch'][-1]['total_ms']:.0f} | " + (f"{best:.0f}" if best else "-") + " |")
     if res.get("concurrency"):
         L += ["", "## Concurrent single decisions (threads in one process, no HTTP)", "",
               "| Threads | Decisions / s | p50 ms | p95 ms |", "|---|---|---|---|"]
@@ -449,7 +471,8 @@ def main():
     p.add_argument("--repeats", type=int, default=50, help="timed calls per single-call row")
     p.add_argument("--warmup", type=int, default=5, help="untimed calls before each row")
     p.add_argument("--batch-sizes", type=int, nargs="+", default=[10, 100, 500])
-    p.add_argument("--threads", type=int, nargs="*", default=[], help="OpenMP thread limits to compare, e.g. 1 2 4 8")
+    p.add_argument("--threads", type=int, nargs="*", default=[],
+                   help="OMP_NUM_THREADS values to compare, each in a child process, e.g. 1 2 8")
     p.add_argument("--concurrency", type=int, nargs="*", default=[], help="client thread counts, e.g. 1 2 4 8")
     p.add_argument("--offline", action="store_true", help="also time the batch-side hot paths")
     p.add_argument("--no-stages", action="store_true", help="skip the per-step breakdown")
@@ -470,8 +493,13 @@ def main():
             share = f"{v['share_of_score_call']:.0%}" if v.get("share_of_score_call") is not None else "  -"
             print(f"  {name:28s} {v['ms_per_request']:8.3f} ms  {share}")
     for t in res.get("threads", []):
-        print(f"OpenMP limit {t['openmp_limit']}: single median {t['single']['p50_ms']:.1f} ms, p95 "
-              f"{t['single']['p95_ms']:.1f} ms; batch {t['batch_rows']} median {t['batch']['p50_ms']:.0f} ms")
+        if "error" in t:
+            print(f"OMP_NUM_THREADS={t['omp_num_threads']}: failed: {t['error'][-200:]}")
+            continue
+        best = max((c["decisions_per_s"] for c in t.get("concurrency") or []), default=float("nan"))
+        print(f"OMP_NUM_THREADS={t['omp_num_threads']}: single median {t['single']['predict']['p50_ms']:.1f} ms, p95 "
+              f"{t['single']['predict']['p95_ms']:.1f} ms; batch {t['batch'][-1]['n']} median "
+              f"{t['batch'][-1]['total_ms']:.0f} ms; best concurrent throughput {best:.0f} decisions/s")
     for c in res.get("concurrency", []):
         print(f"{c['threads']} thread(s): {c['decisions_per_s']:.0f} decisions/s, p50 {c['p50_ms']:.1f} ms, p95 "
               f"{c['p95_ms']:.1f} ms")
