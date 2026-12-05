@@ -37,6 +37,11 @@ import mi_lib as L  # noqa: E402
 from run_worlds import CACHE, SUITE_SEEDS  # noqa: E402
 
 N_BOOT = 400
+N_BOOT_LEGIT = 100  # five times as many legitimate instances; their intervals are narrow anyway
+
+
+def nb(cname: str) -> int:
+    return N_BOOT if cname == "fraud" else N_BOOT_LEGIT
 CLASSES = {"fraud": 1, "legit": 0}
 
 
@@ -169,7 +174,7 @@ def analyze_variant(D: dict, name: str, classes=CLASSES, detail: bool = True) ->
         att, ship = ~shipped[c], shipped[c]
         block = {"n_member": int(member[att].sum()), "n_non": int((~member[att]).sum()), "attacks": {}}
         for k, v in sc.items():
-            entry = L.cluster_bootstrap(v[att], member[att], world[c][att], n_boot=N_BOOT, seed=1)
+            entry = L.cluster_bootstrap(v[att], member[att], world[c][att], n_boot=nb(cname), seed=1)
             if detail and k in ("loss_global", "lira_offline", "lira_offline_gsd", "lira_offline_4sh"):
                 entry["calibrated_thresholds"] = calibrated(v[att], member[att], world[c][att])
             if k in ("loss_global", "lira_offline"):
@@ -179,9 +184,9 @@ def analyze_variant(D: dict, name: str, classes=CLASSES, detail: bool = True) ->
             r = role[c][att]
             block["early_stopping_holdout"] = {
                 k: {"fitted_vs_non": L.cluster_bootstrap(v[att][r != 2], member[att][r != 2], world[c][att][r != 2],
-                                                         n_boot=N_BOOT, seed=2),
+                                                         n_boot=nb(cname), seed=2),
                     "held_vs_non": L.cluster_bootstrap(v[att][r != 1], member[att][r != 1], world[c][att][r != 1],
-                                                       n_boot=N_BOOT, seed=3)}
+                                                       n_boot=nb(cname), seed=3)}
                 for k, v in sc.items() if k in ("loss_global", "lira_offline")}
         if detail and cname == "fraud":
             # who is exposed: frauds a model that never saw them tends to miss (mean OUT phi < 0) vs the rest
@@ -191,7 +196,7 @@ def analyze_variant(D: dict, name: str, classes=CLASSES, detail: bool = True) ->
             for label, g in (("hard", hard), ("easy", ~hard)):
                 gm = att & g
                 block["by_difficulty"][label] = {
-                    k: L.cluster_bootstrap(sc[k][gm], member[gm], world[c][gm], n_boot=N_BOOT, seed=4)
+                    k: L.cluster_bootstrap(sc[k][gm], member[gm], world[c][gm], n_boot=nb(cname), seed=4)
                     for k in ("loss_global", "lira_offline")}
             t = L.threshold_at_fpr(sc["lira_offline"][att & ~member], 0.01)
             flagged = att & member & (sc["lira_offline"] > t)
@@ -236,9 +241,9 @@ def coarsening(D: dict) -> dict:
                     c &= D["split"] != 1  # the calibrator was fitted on validation rows
                 member = role[c] >= 1
                 res.setdefault(name, {}).setdefault(vname, {})[cname] = {
-                    "loss_global": L.cluster_bootstrap(own[c], member, world[c], n_boot=N_BOOT, seed=7),
+                    "loss_global": L.cluster_bootstrap(own[c], member, world[c], n_boot=nb(cname), seed=7),
                     "lira_offline": L.cluster_bootstrap(L.lira_offline(own[c], out[:, c]), member, world[c],
-                                                        n_boot=N_BOOT, seed=8),
+                                                        n_boot=nb(cname), seed=8),
                     "distinct_values": int(len(np.unique(own[c])))}
     m = D["metrics"]
     util = {}
@@ -281,7 +286,7 @@ def paired_delta(Dv: dict, name: str, Db: dict, base: str, n_boot: int = N_BOOT,
     def prep(D, n):
         own, out, own_row = own_and_out(D["S"][n], D["seeds"], D["world"])
         role = D["R"][n][own_row, np.arange(len(own))]
-        c = D["y"] == 1
+        c = (D["y"] == 1) & (D["world"] != L.SHIPPED_SEED)
         return {"loss_global": own[c], "lira_offline": L.lira_offline(own[c], out[:, c])}, role[c] >= 1, D["world"][c]
 
     (sv, mv, wv), (sb, mb, wb) = prep(Dv, name), prep(Db, base)
@@ -303,7 +308,7 @@ def paired_delta(Dv: dict, name: str, Db: dict, base: str, n_boot: int = N_BOOT,
                 draws[a][s].append(rv[s] - rb[s])
     pv = Dv["metrics"][Dv["metrics"].variant == name].set_index("world").pr_auc
     pb = Db["metrics"][Db["metrics"].variant == base].set_index("world").pr_auc
-    d = (pv - pb.reindex(pv.index)).to_numpy()
+    d = (pv - pb.reindex(pv.index)).drop(index=L.SHIPPED_SEED, errors="ignore").to_numpy()
     boot = [rng.choice(d, len(d)).mean() for _ in range(2000)]
     return {"baseline": base,
             "attack_delta_fraud": {a: {s: {"point": point[a][s], "ci95": [float(np.percentile(draws[a][s], 2.5)),
@@ -320,7 +325,8 @@ def main():
     a = p.parse_args()
     t0 = time.time()
     D = load_suite(a.suite)
-    out = {"suite": a.suite, "data": "synthetic PaySim-shaped", "worlds": D["seeds"].tolist(), "n_boot": N_BOOT,
+    out = {"suite": a.suite, "data": "synthetic PaySim-shaped", "worlds": D["seeds"].tolist(),
+           "n_boot": {"fraud": N_BOOT, "legit": N_BOOT_LEGIT},
            "n_targets": int(len(D["y"])), "overfitting": overfit_table(D["metrics"]), "variants": {}}
     for name in D["R"]:
         out["variants"][name] = analyze_variant(D, name)

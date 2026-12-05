@@ -16,7 +16,9 @@ Suites
   main   lr, rf, hgb (as shipped) on world 42 (the shipped data) and 40 attacker worlds
   size   the same three models on 10% and 50% of the training split (10 worlds)
   mitig  regularised variants of the forest and the booster (10 worlds)
-  hard   the served booster after the repository's adversarial training (10 worlds)
+  hard   the served booster after the repository's adversarial training, and one bootstrap-ensemble member
+         (10 worlds)
+  api    the served booster scored as /predict scores a lone transaction, without account history (21 worlds)
 """
 
 from __future__ import annotations
@@ -61,10 +63,15 @@ SUITES = {
         "hgb_untuned": ("hgb_untuned", {}, 1.0),
         "lr_C0.001": ("lr", {"C": 0.001}, 1.0),
     },
-    "hard": {"hgb_hardened": ("hgb_hardened", {}, 1.0)},
+    "hard": {"hgb_hardened": ("hgb_hardened", {}, 1.0), "hgb_bootstrap": ("hgb_bootstrap", {}, 1.0)},
+    # the served booster queried the way /predict scores a lone transaction: no account history in the request, so
+    # the six history features are 0 and destIsNew is 1 (features.matrix on a one-row batch)
+    "api": {"hgb_lone": ("hgb", {}, 1.0)},
 }
+HISTORY = [c for c in L.COLUMNS if "_prior_" in c]
 SUITE_SEEDS = {"main": (L.SHIPPED_SEED, *L.ATTACKER_SEEDS), "size": L.ATTACKER_SEEDS[:10],
-               "mitig": L.ATTACKER_SEEDS[:10], "hard": L.ATTACKER_SEEDS[:10]}
+               "mitig": L.ATTACKER_SEEDS[:10], "hard": L.ATTACKER_SEEDS[:10],
+               "api": (L.SHIPPED_SEED, *L.ATTACKER_SEEDS[:20])}
 
 
 def world_data(seed: int, raw: bool = False) -> dict:
@@ -155,16 +162,32 @@ def cmd_train(a):
                 base = {"name": "hist_gradient_boosting", "model": L.build("hgb", seed), "columns": L.COLUMNS}
                 hard = adversarial.harden(base, w["raw"]["train"], w["raw"]["val"], seed)
                 m, n_aug = hard["model"], hard["n_train"]
+            elif kind == "hgb_bootstrap":
+                # one member of the repository's bootstrap ensemble (uncertainty.train_ensemble): the served recipe
+                # on a resample with replacement; members are the rows drawn at least once, the rest of the training
+                # split is out-of-bag
+                idx = np.random.default_rng(seed).integers(0, len(y_tr), len(y_tr))
+                m = L.build("hgb", seed).fit(X_tr.iloc[idx], y_tr[idx])
+                es = L.es_holdout_mask(m, y_tr[idx])
+                dup_share = float(np.isin(idx[es], idx[~es]).mean())
+                used = np.unique(idx)
+                Xf, yf = X_tr.iloc[used], y_tr[used]
             else:
                 m = L.build(kind, seed, **params).fit(Xf, yf)
             fit_s = time.time() - t1
-            scores[name][si] = L.phi(m, TX, Ty)
+            if name.endswith("_lone"):
+                lone = TX.copy()
+                lone[HISTORY] = 0.0
+                lone["destIsNew"] = 1.0
+                scores[name][si] = L.phi(m, lone, Ty)
+            else:
+                scores[name][si] = L.phi(m, TX, Ty)
             # role of this world's own target rows under this model: 0 non-member, 1 member, 2 member that the
             # booster held out for early stopping (in the training split, never in a tree)
             in_fit = np.zeros(len(y_tr), np.int8)
             in_fit[used] = 1
             # after adversarial training the fit data is the shuffled augmented set: the hold-out is not row-aligned
-            held = None if kind == "hgb_hardened" else L.es_holdout_mask(m, yf)
+            held = None if kind in ("hgb_hardened", "hgb_bootstrap") else L.es_holdout_mask(m, yf)
             if held is not None:
                 in_fit[used[held]] = 2
             r = np.zeros(int(own.sum()), np.int8)
@@ -189,6 +212,8 @@ def cmd_train(a):
                    "fpr@0.5": float((p_non[y_non == 0] >= 0.5).mean())}
             if kind == "hgb_hardened":
                 row["n_fit_augmented"] = int(n_aug)
+            if kind == "hgb_bootstrap":
+                row["es_holdout_share_also_fitted"] = dup_share
             if held is not None:
                 hf = f_tr[held & (yf == 1)]
                 row["loss_held_fraud"] = float(L.loss_from_phi(hf).mean()) if len(hf) else None

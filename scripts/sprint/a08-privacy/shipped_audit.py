@@ -156,7 +156,8 @@ def main():
         b = joblib.load(config.MODELS_DIR / f"{name}.joblib")
         ftr, fte = (L.phi(b["model"], X.reindex(columns=b["columns"], fill_value=0), y)
                     for X, y in ((X_tr, y_tr), (X_te, y_te)))
-        art[name] = {"note": "members = the shipped training split's frauds; the artifact's own training set differs "
+        art[name] = {"n_iter": int(b["model"].n_iter_),
+                     "note": "members = the shipped training split's frauds; the artifact's own training set differs "
                              "(adversarially augmented / time-ordered), so this is only what privacy.py would print",
                      "train_vs_test": L.row_bootstrap(ftr[y_tr == 1], fte[y_te == 1], seed=7)}
     ens = joblib.load(config.MODELS_DIR / "ensemble.joblib")
@@ -170,16 +171,25 @@ def main():
         f = L.phi(m, Xc, y_tr)
         fte = L.phi(m, X_te.reindex(columns=ens["columns"], fill_value=0), y_te)[y_te == 1]
         fin, foob = f[(y_tr == 1) & (count > 0)], f[(y_tr == 1) & (count == 0)]
+        # the member's early-stopping hold-out is a tenth of a bootstrap sample: rows drawn twice can sit on both
+        # sides, so the "validation" loss that decides when to stop is partly measured on rows the trees were fitted to
+        es = L.es_holdout_mask(m, y_tr[idx])
+        dup = np.isin(idx[es], idx[~es])
         pooled_in.append(fin); pooled_oob.append(foob); pooled_te.append(fte)
         members.append({"member": i, "n_in_bag_frauds": int(len(fin)), "n_oob_frauds": int(len(foob)),
                         "auc_in_vs_oob": L.auc(fin, foob), "auc_in_vs_test": L.auc(fin, fte),
                         "auc_oob_vs_test_placebo": L.auc(foob, fte),
                         "loss_in": float(L.loss_from_phi(fin).mean()), "loss_oob": float(L.loss_from_phi(foob).mean()),
-                        "loss_test": float(L.loss_from_phi(fte).mean())})
+                        "loss_test": float(L.loss_from_phi(fte).mean()), "n_iter": int(m.n_iter_),
+                        "share_of_early_stopping_holdout_also_in_fitted_rows": float(dup.mean()),
+                        "share_of_holdout_frauds_also_in_fitted_rows": float(dup[y_tr[idx[es]] == 1].mean()),
+                        "auc_drawn_twice_or_more_vs_oob": L.auc(f[(y_tr == 1) & (count > 1)], foob),
+                        "auc_drawn_once_vs_oob": L.auc(f[(y_tr == 1) & (count == 1)], foob)})
     sc = np.r_[np.concatenate(pooled_in), np.concatenate(pooled_oob)]
     mem = np.r_[np.ones(sum(map(len, pooled_in)), bool), np.zeros(sum(map(len, pooled_oob)), bool)]
     cl = np.r_[np.repeat(np.arange(5), [len(x) for x in pooled_in]),
                np.repeat(np.arange(5), [len(x) for x in pooled_oob])]
+    art["single_model_n_iter"] = int(bundles["hgb"]["model"].n_iter_)
     art["ensemble_members"] = {
         "note": "in-bag = drawn at least once into the member's bootstrap sample (it also contains the member's own "
                 "10% early-stopping hold-out); out-of-bag training frauds are non-members from the same split",

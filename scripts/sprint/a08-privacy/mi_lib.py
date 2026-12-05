@@ -163,13 +163,18 @@ def cluster_bootstrap(score: np.ndarray, member: np.ndarray, cluster: np.ndarray
     the variation between trained models."""
     rng = np.random.default_rng(seed)
     score, member, cluster = np.asarray(score, float), np.asarray(member, bool), np.asarray(cluster)
-    ids = np.unique(cluster)
-    by = {c: np.flatnonzero(cluster == c) for c in ids}
+    order = np.argsort(cluster, kind="stable")  # rows of one cluster become one contiguous block
+    score, member, cluster = score[order], member[order], cluster[order]
+    ids, start, size = np.unique(cluster, return_index=True, return_counts=True)
     point = summarize(score[member], score[~member])
     draws = {k: [] for k in point if k.startswith(("auc", "tpr"))}
     for _ in range(n_boot):
-        pick = rng.choice(ids, len(ids), replace=True)
-        idx = np.concatenate([rng.choice(by[c], len(by[c]), replace=True) if within else by[c] for c in pick])
+        pick = rng.integers(0, len(ids), len(ids))
+        st, sz = np.repeat(start[pick], size[pick]), np.repeat(size[pick], size[pick])
+        if within:
+            idx = st + np.floor(rng.random(len(st)) * sz).astype(np.int64)
+        else:
+            idx = st + (np.arange(len(st)) - np.repeat(np.cumsum(size[pick]) - size[pick], size[pick]))
         s, m = score[idx], member[idx]
         r = summarize(s[m], s[~m])
         for k in draws:
