@@ -9,8 +9,10 @@ Everything is written to `redteam/results/<name>/`:
 `fraud-redteam report` turns them into docs/red_team_report.md.
 """
 
+import gc
 import hashlib
 import json
+import pickle
 import platform
 import sqlite3
 import subprocess
@@ -375,6 +377,41 @@ def paired(camp: pd.DataFrame) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------------------------- main
+class _Checkpoint:
+    """Per-seed results on disk, so a run that is stopped (the machine is short of memory) resumes where it stopped.
+    Keyed by the configuration and the code that produces results; a different key starts afresh."""
+
+    def __init__(self, out_dir: Path, cfg: dict):
+        self.dir = out_dir / "_partial"
+        conf = json.dumps({k: v for k, v in cfg.items() if not k.startswith("_")}, sort_keys=True, default=str)
+        code = "".join(p.read_text() for p in sorted(Path(__file__).parent.glob("*.py"))
+                       if p.name not in ("report.py", "cli.py"))
+        self.key = hashlib.sha256((conf + code).encode()).hexdigest()[:16]
+
+    def path(self, name: str) -> Path:
+        return self.dir / f"{name}.{self.key}.pkl"
+
+    def load(self, name: str):
+        p = self.path(name)
+        if not p.exists():
+            return None
+        with p.open("rb") as f:
+            return pickle.load(f)  # noqa: S301 - written by this run's own code
+
+    def save(self, name: str, obj) -> None:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        tmp = self.path(name).with_suffix(".tmp")
+        with tmp.open("wb") as f:
+            pickle.dump(obj, f, protocol=pickle.HIGHEST_PROTOCOL)
+        tmp.replace(self.path(name))
+
+    def clear(self) -> None:
+        for p in self.dir.glob("*.pkl"):
+            p.unlink()
+        if self.dir.exists() and not any(self.dir.iterdir()):
+            self.dir.rmdir()
+
+
 def run(cfg: dict, cfg_path: str | None = None) -> Path:
     t0 = time.time()
     rcfg = cfg["run"]
@@ -393,34 +430,57 @@ def run(cfg: dict, cfg_path: str | None = None) -> Path:
 
     recs, legacy_validity = [], []
     extras = {"review_flood": [], "catch": [], "monitoring": [], "queries": [], "fidelity": []}
-    keep: dict = {}
+    examples: list = []
+    part = _Checkpoint(out_dir, cfg)
     for seed in rcfg["seeds"]:
-        t = time.time()
-        surrogate = A.train_surrogate(seed, rows=rcfg.get("surrogate_rows", 300_000))
-        print(f"  seed {seed}: surrogate trained in {time.time() - t:.0f}s (threshold {surrogate['threshold']:.3f})")
-        lr, lv = run_legacy(stack, test_frauds, seed)
-        recs += lr
-        legacy_validity += [{"seed": seed, **v} for v in lv]
-        for world in rcfg["worlds"]:
-            r, e = run_world(stack, cfg, seed, world, profiles, surrogate, test_frauds, legit_X, clean, keep)
-            recs += r
-            for k in extras:
-                extras[k] += e[k]
+        done = part.load(f"seed{seed}")
+        if done is None:
+            t = time.time()
+            keep: dict = {}
+            surrogate = A.train_surrogate(seed, rows=rcfg.get("surrogate_rows", 300_000))
+            print(f"  seed {seed}: surrogate trained in {time.time() - t:.0f}s "
+                  f"(threshold {surrogate['threshold']:.3f})")
+            lr, lv = run_legacy(stack, test_frauds, seed)
+            seed_recs, seed_extras = lr, {k: [] for k in extras}
+            for world in rcfg["worlds"]:
+                r, e = run_world(stack, cfg, seed, world, profiles, surrogate, test_frauds, legit_X, clean, keep)
+                seed_recs += r
+                for k in extras:
+                    seed_extras[k] += e[k]
+            seed_examples = []
+            if keep:  # the first seed keeps its arenas for the failure analysis; analyse now and let them go
+                t = time.time()
+                seed_examples = analysis.analyse(stack, keep, cfg, clean, legit_X)
+                print(f"  failure analysis: {len(seed_examples)} examples in {time.time() - t:.0f}s")
+            keep.clear()
+            done = {"recs": pd.concat(seed_recs, ignore_index=True),
+                    "legacy": [{"seed": seed, **v} for v in lv], "extras": seed_extras, "examples": seed_examples}
+            part.save(f"seed{seed}", done)
+            del seed_recs, keep
+            gc.collect()
+        else:
+            print(f"  seed {seed}: resumed from {part.path(f'seed{seed}').name}")
+        recs.append(done["recs"])
+        legacy_validity += done["legacy"]
+        for k in extras:
+            extras[k] += done["extras"].get(k, [])
+        examples += done["examples"]
     camp = pd.concat(recs, ignore_index=True)
+    del recs
+    gc.collect()
 
     t = time.time()
     ocfg = cfg["online"]
     specs = [{"system": s, "world": w, "seed": seed, "blocklist": b} for seed in rcfg["seeds"]
              for w in rcfg["worlds"] for s in ocfg["systems"] for b in (False, True)]
-    logs = online.run_many(stack, specs, profiles, n_victims=ocfg["n_victims"], epsilon=ocfg.get("epsilon", 0.3),
-                           catch=rcfg.get("catch_rate", H.CATCH_RATE))
+    logs = part.load("online")
+    if logs is None:
+        logs = online.run_many(stack, specs, profiles, n_victims=ocfg["n_victims"],
+                               epsilon=ocfg.get("epsilon", 0.3), catch=rcfg.get("catch_rate", H.CATCH_RATE))
+        part.save("online", logs)
     online_rows = [{**sp, **online.summarise(lg)} for sp, lg in zip(specs, logs, strict=True)]
     online_log = pd.concat([lg.assign(**sp) for sp, lg in zip(specs, logs, strict=True)], ignore_index=True)
     print(f"  online attacker: {len(specs)} runs x {ocfg['n_victims']} victims in {time.time() - t:.0f}s")
-
-    t = time.time()
-    examples = analysis.analyse(stack, keep, cfg, clean, legit_X)
-    print(f"  failure analysis: {len(examples)} examples in {time.time() - t:.0f}s")
 
     summary = {
         "name": rcfg["name"], "data_source": config.data_source(), "stack": stack.describe(),
@@ -454,6 +514,7 @@ def run(cfg: dict, cfg_path: str | None = None) -> Path:
         "campaigns": int(len(camp)), "online_campaigns": int(len(online_log)),
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, default=_json))
+    part.clear()
     print(f"wrote {out_dir.relative_to(REPO)} ({len(camp):,} campaigns, {time.time() - t0:.0f}s)")
     return out_dir
 
