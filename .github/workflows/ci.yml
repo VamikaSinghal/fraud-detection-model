@@ -38,6 +38,8 @@ jobs:
           uv run fraud-drift
           uv run fraud-explain --global
           uv run fraud-ood --trees 50
+          uv run fraud-attack --harden
+          uv run fraud-redteam run --config redteam/configs/smoke.toml
           uv run fraud-counterfactual --max-rows 20
           uv run fraud-scorecard --cf-rows 10
           uv run fraud-confidence --boot 100 --no-seeds

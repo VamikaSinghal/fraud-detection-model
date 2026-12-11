@@ -1,0 +1,107 @@
+{
+ "name": "redteam-v2",
+ "config_path": "redteam/configs/redteam.toml",
+ "config": {
+  "run": {
+   "name": "redteam-v2",
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "worlds": [
+    "recorded",
+    "ledger"
+   ],
+   "n_eval": 200,
+   "n_probe": 150,
+   "queries": [
+    50,
+    200,
+    1000
+   ],
+   "catch_rate": 0.85,
+   "catch_rates": [
+    0.5,
+    0.85,
+    1.0
+   ],
+   "surrogate_rows": 300000
+  },
+  "online": {
+   "systems": [
+    "S0_model",
+    "S2_deployed",
+    "S3_full_hardened",
+    "S5v_velocity",
+    "S5_proposed"
+   ],
+   "n_victims": 200,
+   "epsilon": 0.3
+  },
+  "review_flood": {
+   "systems": [
+    "S2_deployed",
+    "S3_full_hardened",
+    "S5_proposed"
+   ],
+   "decoys_per_day": [
+    0,
+    25,
+    50,
+    100,
+    200,
+    400
+   ],
+   "daily_volume": 9677,
+   "victims_per_day": 12.6,
+   "headroom": 0.25,
+   "decoy_cost": 20.0
+  },
+  "monitoring": {
+   "multipliers": [
+    1,
+    10,
+    100
+   ]
+  },
+  "analysis": {
+   "attacks": [
+    "whitebox",
+    "blackbox_q1000",
+    "blackbox_q200",
+    "surrogate",
+    "informed"
+   ],
+   "systems": [
+    "S2_deployed",
+    "S3_full_hardened",
+    "S5_proposed"
+   ],
+   "examples_per_pair": 3
+  }
+ },
+ "git_commit": "4f219458bf0a74caa1c37768dea9a8aa77cb9512",
+ "data_source": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "seconds": 797.0,
+ "python": "3.11.16",
+ "models": {
+  "best.joblib": "b47402af3c788d09",
+  "hardened.joblib": "c74f1a46ad3a2636",
+  "ensemble.joblib": "3c2518bd57254431"
+ },
+ "data": {
+  "test.parquet": "15c3e3a17f2e8dc2",
+  "train.parquet": "7f00c3b5ce4d4a1b",
+  "val.parquet": "1d509c55a9e402dd"
+ },
+ "campaigns": 416960,
+ "online_campaigns": 40000
+}

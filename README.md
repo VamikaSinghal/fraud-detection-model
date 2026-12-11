@@ -249,6 +249,27 @@ factorial; all simulated, under assumptions the doc lists one by one):
   the model's near misses wins because the calibrated policies leave reviewers idle while the calibrator lags (but
   not once each missed fraud is priced by its amount).
 
+## Red-team study
+
+`fraud-redteam` attacks the system with attacks that respect the ledger. The attacker chooses the transaction type,
+how much to take, how to split it, when, and which mule receives it; the ledger decides every balance, history count
+and feature, and a validator rejects anything that could not happen (invalid attacks are reported as invalid, never
+dropped). Eight decision systems, from the model alone to the deployed stack with review, OOD and ensemble gates and
+real-time origin rules, face attacks at four knowledge tiers: an ordinary gang, an organised gang with months of
+probing or a look-alike dataset, an insider with the models, and impossible feature-space edits as a bound. An online
+attacker learns over a month from delayed victim reports, another floods the review queue, and the label-free monitor
+is checked for whether it notices. Results, the most realistic dangerous attack and what would stop it:
+`docs/red_team_report.md`; every attack's threat model and the review of the older attacks:
+`docs/red_team_threat_models.md`.
+
+```bash
+uv run fraud-redteam run --config redteam/configs/redteam.toml
+```
+
+```bash
+uv run fraud-redteam report --name redteam-v2
+```
+
 ## Layout
 
 ```

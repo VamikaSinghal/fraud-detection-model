@@ -97,6 +97,20 @@ overflow); `labels.py` the label regimes; `monitoring.py` label-free drift check
 `analysis.py` and `report.py` the statistics, tables and figures. Method and results:
 `docs/operations_simulation.md`.
 
+## The red-team layer
+
+`src/fraud_detection/redteam/` attacks the system as a fraud gang would, and counts an attack only if every
+transaction it produces could exist. `constraints.py` is the capability model (what the attacker chooses, what the
+ledger decides) and a validator (transaction rules V1-V16, plan rules P0-P4), in two worlds: the recorded world
+reproduces how this data records fraud destinations, the ledger world records them correctly. `simulator.py` turns a
+victim and a plan (type, share taken, cap per transaction, gap, mule kind, rotation) into ledger-consistent rows with
+exact account history and real-time origin counts. `systems.py` builds eight decision systems from the saved models;
+`harness.py` computes exact expected outcomes over recording variants and analyst catches, with sequential stopping,
+and the two-stage bootstrap. `attacks.py` defines the attacks by knowledge tier over one plan space, `online.py` an
+attacker that learns over a month from delayed victim reports, `analysis.py` the failure analysis, `runner.py` the run
+(per-seed checkpoints; every campaign, valid or not, goes to SQLite) and `report.py` writes `docs/red_team_report.md`
+and `docs/red_team_threat_models.md`. Neither this package nor `defenses/` imports the other.
+
 ## The bundle
 
 `models/best.joblib` is a plain dict. Everything downstream reads it through `predict.score()`, which applies

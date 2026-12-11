@@ -212,7 +212,7 @@ def table_examples(run: Run) -> list[str]:
              "Legit traffic with a raw score as high | Preventable by |", "|---|---|---|---|---|---|---|---|---|"]
     for e in run.ex:
         lines.append(f"| {e['world']} | `{e['attack']}` | {SYS_LABEL[e['system']]} | {_code(e['plan'])} | "
-                     f"{', '.join(e['changed'])} | {e['decisive_change']} | "
+                     f"{', '.join(e['changed']) or 'none'} | {e['decisive_change'] or 'none (the naive theft)'} | "
                      f"{_pct(e['naive_outcome']['money_share'])} -> {_pct(e['outcome']['money_share'])} | "
                      f"{_pct(e['legit_share_scoring_higher'], 2)} | {e['preventable'].replace('_', ' ')} |")
     return lines
@@ -246,7 +246,8 @@ def example_detail(e: dict) -> list[str]:
         "Original:", "", *ptable(e["original"]), "", "Modified:", "", *ptable(e["modified"]), "",
         f"- Why it gets through: {e['weakest']}. The features that moved the score most ({e['explanation_method']}, "
         f"change in log-odds contribution): {moves}.",
-        f"- Decisive change: **{e['decisive_change']}**. Reverting one change at a time: {reverts}.",
+        f"- Decisive change: **{e['decisive_change'] or 'none (the naive theft)'}**."
+        f" Reverting one change at a time: {reverts}.",
         f"- Legitimate traffic with a raw model score at least as high as the attack's highest-scoring piece: "
         f"{_pct(e['legit_share_scoring_higher'], 2)}. Preventable by: **{e['preventable'].replace('_', ' ')}**. "
         f"Recommendation: {e['recommendation']}.", "",
@@ -1108,7 +1109,7 @@ def weakest_notes(run: Run) -> list[str]:
         out.append(f"| {r['world']} | {SYS_LABEL[r['system']]} | {_pct(r['blind_share'])} | "
                    f"{_pct(r['passed_review_share'])} |")
     pv = pd.Series([e["preventable"] for e in run.ex]).value_counts()
-    dec = pd.Series([e["decisive_change"] for e in run.ex]).value_counts()
+    dec = pd.Series([e["decisive_change"] or "none" for e in run.ex]).value_counts()
     out += ["", "Across the analysed examples, the decisive change was: "
             + ", ".join(f"{k} ({v})" for k, v in dec.items()) + ". Preventable by: "
             + ", ".join(f"{k.replace('_', ' ')} ({v})" for k, v in pv.items()) + "."]
