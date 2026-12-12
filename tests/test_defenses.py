@@ -655,7 +655,8 @@ def test_price_sheet_recommends_only_what_its_verdicts_support():
 
     names = {"full stack": "ARCSBQEOH", "best screened run (none)": "B", "best screened run (realistic)": "AB"}
     good = {n: row(c, -1.0, "helps") for n, c in names.items()}
-    threats = {th: {"rows": dict(good)} for th in report.PRICE_THREATS}
+    allow = {"cost": {"point": 5.0, "ci95": [4.0, 6.0]}}  # allowing everything minus the baseline: dearer
+    threats = {th: {"rows": dict(good), "allow_minus_baseline": allow} for th in report.PRICE_THREATS}
     threats["realistic"]["rows"]["best screened run (none)"] = row("B", 0.2, "no measurable effect")
     scen = {sc: {"rows": dict(good)} for sc in report.SCENARIOS}
     scen["amount_shift"]["rows"]["best screened run (realistic)"] = row("AB", 3.0, "hurts")
@@ -666,7 +667,10 @@ def test_price_sheet_recommends_only_what_its_verdicts_support():
     assert rows["AB"]["recommendation"].startswith("priced") and "amounts +50%" in rows["AB"]["recommendation"]
     assert rows["ARCSBQEOH"]["recommendation"] is None  # the full stack is shown for comparison only
     threats["none"]["rows"]["best screened run (none)"] = row("B", -1.0, "inconsistent across seeds")
-    assert report._price_rows(rec, {})[0]["recommendation"].startswith("keep the baseline")
+    keep = report._price_rows(rec, {})[0]["recommendation"]
+    assert keep.startswith("keep the baseline") and "seeds disagree" in keep and "allowing every" not in keep
+    threats["none"]["allow_minus_baseline"] = {"cost": {"point": -2.0, "ci95": [-3.0, -1.0]}}  # baseline dearer
+    assert "baseline itself is not cheaper than allowing" in report._price_rows(rec, {})[0]["recommendation"]
     rec["stage3"]["in_sample"] = True
     assert report._price_rows(rec, {})[0]["recommendation"] == "unconfirmed (in-sample)"
     assert report._price_rows(rec, {"realistic": {"best_run": "-"}})[0]["kinds"]  # baseline selected: still listed

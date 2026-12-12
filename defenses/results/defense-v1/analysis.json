@@ -1855,7 +1855,7 @@
   "code_hash": "99a5c9b0551cb395",
   "config_hash": "b95b97b3b5973fa6",
   "report_code_hash": "99a5c9b0551cb395",
-  "report_rules_hash": "218db9a3eeb0e96a"
+  "report_rules_hash": "7327edb5abb817fa"
  },
  "datasets": {
   "baf_base": {
@@ -475713,6 +475713,12 @@
     "side_effects_hurt": [],
     "threat_shown_on": [
      "synthetic_paysim"
+    ],
+    "threat_decided_on": [
+     "baf_base",
+     "handbook_sim",
+     "synthetic_paysim",
+     "ulb_creditcard"
     ]
    },
    "targeted_audits": {
@@ -475727,7 +475733,8 @@
      "ulb_creditcard"
     ],
     "side_effects_hurt": [],
-    "threat_shown_on": []
+    "threat_shown_on": [],
+    "threat_decided_on": []
    },
    "drift_detection": {
     "comparisons": 28,
@@ -475744,7 +475751,8 @@
      "ulb_creditcard"
     ],
     "side_effects_hurt": [],
-    "threat_shown_on": []
+    "threat_shown_on": [],
+    "threat_decided_on": []
    },
    "release_gates": {
     "comparisons": 16,
@@ -475758,7 +475766,8 @@
      "ulb_creditcard"
     ],
     "side_effects_hurt": [],
-    "threat_shown_on": []
+    "threat_shown_on": [],
+    "threat_decided_on": []
    }
   },
   "inconclusive": [],
@@ -476106,8 +476115,7 @@
     "inert": false,
     "idle": [
      "E",
-     "O",
-     "Q"
+     "O"
     ],
     "threats": {
      "none": {
@@ -476201,8 +476209,7 @@
     "inert": true,
     "idle": [
      "E",
-     "O",
-     "Q"
+     "O"
     ],
     "threats": {
      "none": {
@@ -476440,7 +476447,13 @@
       "unconstrained adaptive",
       "fraud rate \u00f73"
      ],
-     "recommendation": "keep the baseline: not significantly cheaper under no attack"
+     "gains": [],
+     "lost": [
+      "none"
+     ],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": "keep the baseline: not confirmed cheaper under no attack"
     },
     {
      "cell": "ACBQOH",
@@ -476601,7 +476614,13 @@
       "unconstrained adaptive",
       "fraud rate \u00f73"
      ],
-     "recommendation": "keep the baseline: not significantly cheaper under non-adaptive"
+     "gains": [],
+     "lost": [
+      "non_adaptive"
+     ],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": "keep the baseline: not confirmed cheaper under non-adaptive"
     },
     {
      "cell": "RCSBQEH",
@@ -476762,7 +476781,994 @@
       "fraud rate \u00d73",
       "amounts +50%"
      ],
+     "gains": [
+      "realistic"
+     ],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": "priced: cheaper under realistic adaptive, dearer under no attack, fraud rate \u00d73, amounts +50%"
+    },
+    {
+     "cell": "CBQH",
+     "roles": [
+      [
+       "minimal",
+       "none"
+      ]
+     ],
+     "selected_under": [],
+     "name": "minimal combination (none)",
+     "kinds": [
+      "minimal combination under no attack"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -1.5778911334938357,
+        "ci95": [
+         -3.9328617221851574,
+         0.5691445342531612
+        ],
+        "se": 1.186569389344641,
+        "p": 0.18358663138105297,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -1.2868201037308937,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -1.245477430492059,
+        "ci95": [
+         -3.442786406426688,
+         0.8317119049650988
+        ],
+        "se": 1.1316540694548929,
+        "p": 0.27107888037433153,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -0.9404472507203027,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": 4.156948059080179,
+        "ci95": [
+         2.974349889732032,
+         5.412763341902367
+        ],
+        "se": 0.6279401779112616,
+        "p": 3.592604742533429e-11,
+        "p_holm": 1.0777814227600288e-10
+       },
+       "verdict": "hurts",
+       "rel": 2.7836554686296506,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": 4.43714280166742,
+        "ci95": [
+         3.6159209834982975,
+         5.149227445088232
+        ],
+        "se": 0.38365471984664434,
+        "p": 6.166092490334909e-31,
+        "p_holm": 3.0830462451674545e-30
+       },
+       "verdict": "hurts",
+       "rel": 2.947230352654669,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -2.5372021743643245,
+        "ci95": [
+         -5.909434403555306,
+         0.656091012609138
+        ],
+        "se": 1.70910368102179,
+        "p": 0.13767046637427746,
+        "p_holm": 0.9636932646199422
+       },
+       "verdict": "no measurable effect",
+       "rel": -1.9607213842494988,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": -13.584201270044105,
+        "ci95": [
+         -20.104073775796802,
+         -7.487880884393698
+        ],
+        "se": 3.321700016236265,
+        "p": 4.322428871798641e-05,
+        "p_holm": 0.00012967286615395924
+       },
+       "verdict": "helps",
+       "rel": -4.084555790226572,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": 2.573913965512297,
+        "ci95": [
+         1.5403100152322866,
+         3.5289741563682764
+        ],
+        "se": 0.5189326092643645,
+        "p": 7.048742917790329e-07,
+        "p_holm": 4.93412004245323e-06
+       },
+       "verdict": "hurts",
+       "rel": 5.143963261187747,
+       "vs_allow": "hurts"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": -1.7185561760741166,
+        "ci95": [
+         -4.209090805040226,
+         0.6132744836762661
+        ],
+        "se": 1.2185975317894526,
+        "p": 0.1584588506381113,
+        "p_holm": 0.7922942531905565
+       },
+       "verdict": "no measurable effect",
+       "rel": -1.3863586772018568,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": 1.3854629571059718,
+       "ci95": [
+        0.6084496695183318,
+        2.090776261463869
+       ],
+       "se": 0.3792832585247362,
+       "p": 0.00025935078874364406,
+       "p_holm": 0.0005187015774872881
+      },
+      "verdict": "inconsistent across seeds"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [
+      "realistic adaptive",
+      "unconstrained adaptive",
+      "fraud rate \u00f73"
+     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "BQ",
+     "roles": [
+      [
+       "minimal",
+       "non_adaptive"
+      ],
+      [
+       "cross-dataset",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "minimal combination (non_adaptive)",
+     "kinds": [
+      "minimal combination under non-adaptive",
+      "cross-dataset choice under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": 0.520658578571755,
+        "ci95": [
+         -0.30982909180952234,
+         1.420830929887222
+        ],
+        "se": 0.43861403632226337,
+        "p": 0.23520629212132327,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 0.42461353122794704,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -0.09119173817430237,
+        "ci95": [
+         -0.7546368949823673,
+         0.7019168607267392
+        ],
+        "se": 0.37819623121094265,
+        "p": 0.8094599340789138,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -0.06885794744634285,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -1.1089774448851983,
+        "ci95": [
+         -1.4964406037206905,
+         -0.7039001408914288
+        ],
+        "se": 0.21056767450018876,
+        "p": 1.3896734127535704e-07,
+        "p_holm": 1.3896734127535704e-07
+       },
+       "verdict": "helps",
+       "rel": -0.7426147945963733,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -1.3119451398676176,
+        "ci95": [
+         -1.597934691013083,
+         -1.0424972360829075
+        ],
+        "se": 0.14766464606459037,
+        "p": 6.413621556511726e-19,
+        "p_holm": 2.5654486226046903e-18
+       },
+       "verdict": "helps",
+       "rel": -0.8714176464599244,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": 0.11623576489176912,
+        "ci95": [
+         -0.815735299771832,
+         1.1955895907655518
+        ],
+        "se": 0.5252547935334971,
+        "p": 0.8248634761147222,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 0.08982569546117815,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": 4.076920221155547,
+        "ci95": [
+         1.8156130563371193,
+         6.5244090334959735
+        ],
+        "se": 1.2063991006994974,
+        "p": 0.0007264092195453936,
+        "p_holm": 0.0014528184390907872
+       },
+       "verdict": "hurts",
+       "rel": 1.2258658249075411,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -0.7072865094600758,
+        "ci95": [
+         -1.1151601942202272,
+         -0.31553220406045174
+        ],
+        "se": 0.20580458166861168,
+        "p": 0.0005888695732288836,
+        "p_holm": 0.0023554782929155345
+       },
+       "verdict": "helps",
+       "rel": -1.4135110452583493,
+       "vs_allow": "hurts"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": 0.8317132317919231,
+        "ci95": [
+         -0.13448702676600702,
+         1.8226069017790882
+        ],
+        "se": 0.516597385857645,
+        "p": 0.10740147348840909,
+        "p_holm": 0.7518103144188636
+       },
+       "verdict": "no measurable effect",
+       "rel": 0.670942778531904,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -1.501623955270155,
+       "ci95": [
+        -1.8289613933282298,
+        -1.1932197280467023
+       ],
+       "se": 0.16901375151971168,
+       "p": 6.413621556514552e-19,
+       "p_holm": 2.565448622605821e-18
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [
+      "fraud rate \u00d73"
+     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "ARBQ",
+     "roles": [
+      [
+       "minimal",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "minimal combination (realistic)",
+     "kinds": [
+      "minimal combination under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": 11.194312947168498,
+        "ci95": [
+         6.881854236305002,
+         15.903901701676432
+        ],
+        "se": 2.3304671917605964,
+        "p": 1.5594471051555834e-06,
+        "p_holm": 1.5594471051555835e-05
+       },
+       "verdict": "hurts",
+       "rel": 9.129316111926634,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": 1.3791295133921437,
+        "ci95": [
+         -2.3535309938395814,
+         5.264018680084139
+        ],
+        "se": 1.9653352976883434,
+        "p": 0.482849218603279,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 1.041366569560764,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -15.520427446062456,
+        "ci95": [
+         -18.385514443234435,
+         -12.854832661348603
+        ],
+        "se": 1.3950323593731964,
+        "p": 9.42796385737521e-29,
+        "p_holm": 7.542371085900168e-28
+       },
+       "verdict": "helps",
+       "rel": -10.393086976713695,
+       "vs_allow": "helps"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -8.496363127934387,
+        "ci95": [
+         -9.601255324582583,
+         -7.341048772563326
+        ],
+        "se": 0.5669834712295053,
+        "p": 9.174308389415951e-51,
+        "p_holm": 5.50458503364957e-50
+       },
+       "verdict": "helps",
+       "rel": -5.643437774509806,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": 7.346302316643403,
+        "ci95": [
+         1.002041927396067,
+         13.648648262924894
+        ],
+        "se": 3.299871808507872,
+        "p": 0.025998197201987216,
+        "p_holm": 0.25998197201987217
+       },
+       "verdict": "no measurable effect",
+       "rel": 5.677140037534916,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": 49.60106906113742,
+        "ci95": [
+         37.13447571473137,
+         62.87224561349769
+        ],
+        "se": 6.670502404235973,
+        "p": 1.0387249583529687e-13,
+        "p_holm": 1.0387249583529686e-12
+       },
+       "verdict": "hurts",
+       "rel": 14.914261781579091,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -2.088039611761502,
+        "ci95": [
+         -3.880482172991908,
+         -0.20561035570974856
+        ],
+        "se": 0.9249494404575936,
+        "p": 0.02397912702752083,
+        "p_holm": 0.04795825405504166
+       },
+       "verdict": "helps",
+       "rel": -4.172944082327984,
+       "vs_allow": "hurts"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": 9.851843787884974,
+        "ci95": [
+         5.094961553723723,
+         14.937407625462576
+        ],
+        "se": 2.4695987983080903,
+        "p": 6.628289973178318e-05,
+        "p_holm": 0.0006628289973178318
+       },
+       "verdict": "hurts",
+       "rel": 7.947479001223236,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -9.218295938960267,
+       "ci95": [
+        -10.258765062941622,
+        -8.157308719497589
+       ],
+       "se": 0.5293663199148986,
+       "p": 6.4798286865201356e-68,
+       "p_holm": 5.1838629492161085e-67
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [
+      "no attack",
+      "fraud rate \u00d73",
+      "amounts +50%"
+     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "C",
+     "roles": [
+      [
+       "best single",
+       "none"
+      ]
+     ],
+     "selected_under": [],
+     "name": "best single (none)",
+     "kinds": [
+      "best single under no attack"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": 2.9387230244715994,
+        "ci95": [
+         -0.5311666868698766,
+         6.642917543581372
+        ],
+        "se": 1.8510754443566049,
+        "p": 0.11238223964073807,
+        "p_holm": 0.7866756774851664
+       },
+       "verdict": "no measurable effect",
+       "rel": 2.3966215329529788,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": 3.9553892978876775,
+        "ci95": [
+         0.3097720017148405,
+         7.302671248321713
+        ],
+        "se": 1.7975167019414766,
+        "p": 0.027773261717550186,
+        "p_holm": 0.30550587889305203
+       },
+       "verdict": "no measurable effect",
+       "rel": 2.986673944992608,
+       "vs_allow": "no measurable effect"
+      },
+      "realistic": {
+       "diff": {
+        "point": 15.40252265084078,
+        "ci95": [
+         13.457052590380131,
+         17.204322810795798
+        ],
+        "se": 0.9620982492066726,
+        "p": 1.1003506661913073e-57,
+        "p_holm": 1.210385732810438e-56
+       },
+       "verdict": "hurts",
+       "rel": 10.314133301245086,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": 16.841119980788562,
+        "ci95": [
+         15.408041371739003,
+         18.331624607363533
+        ],
+        "se": 0.7356050868432944,
+        "p": 5.302427010637712e-116,
+        "p_holm": 5.832669711701484e-115
+       },
+       "verdict": "hurts",
+       "rel": 11.186175924161605,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -0.6032928582286559,
+        "ci95": [
+         -5.608942397131318,
+         4.368218682761888
+        ],
+        "se": 2.5918100342444914,
+        "p": 0.81594083760541,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -0.4662179545823108,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": -25.77161070137106,
+        "ci95": [
+         -35.160482946719526,
+         -16.094444369178785
+        ],
+        "se": 5.121783844408719,
+        "p": 4.859857375419954e-07,
+        "p_holm": 2.9159144252519724e-06
+       },
+       "verdict": "helps",
+       "rel": -7.749118230887968,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": 12.875072960476437,
+        "ci95": [
+         11.247526230504116,
+         14.545374014911872
+        ],
+        "se": 0.8491128085889814,
+        "p": 6.219117648755301e-52,
+        "p_holm": 6.841029413630832e-51
+       },
+       "verdict": "hurts",
+       "rel": 25.730814308947092,
+       "vs_allow": "hurts"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": 2.8827331165728793,
+        "ci95": [
+         -0.6200882299781725,
+         6.486906831352052
+        ],
+        "se": 1.829991650934179,
+        "p": 0.11519386216023937,
+        "p_holm": 0.7518103144188636
+       },
+       "verdict": "no measurable effect",
+       "rel": 2.3254998154017894,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": 17.658562685296683,
+       "ci95": [
+        16.530418884101,
+        18.869351471367928
+       ],
+       "se": 0.5982499038757702,
+       "p": 1.7405561175530725e-191,
+       "p_holm": 1.9146117293083797e-190
+      },
+      "verdict": "hurts"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [
+      "realistic adaptive",
+      "unconstrained adaptive",
+      "fraud rate \u00f73"
+     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "A",
+     "roles": [
+      [
+       "best single",
+       "non_adaptive"
+      ]
+     ],
+     "selected_under": [],
+     "name": "best single (non_adaptive)",
+     "kinds": [
+      "best single under non-adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": 0.5470816025891168,
+        "ci95": [
+         -3.0324253527696223,
+         4.410062488833627
+        ],
+        "se": 1.968460125033906,
+        "p": 0.7810709766436391,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 0.4461623426669323,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -0.11223439076371733,
+        "ci95": [
+         -3.275692194433179,
+         3.4054519570792183
+        ],
+        "se": 1.7191938509032503,
+        "p": 0.9479485577432272,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -0.08474703888315788,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": 4.760131448050743,
+        "ci95": [
+         3.263530621728942,
+         6.446893824445333
+        ],
+        "se": 0.7982983644442462,
+        "p": 2.4787966878788075e-09,
+        "p_holm": 4.957593375757615e-09
+       },
+       "verdict": "hurts",
+       "rel": 3.187570724589333,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": 4.352877840716445,
+        "ci95": [
+         3.066609131950327,
+         5.592330047332183
+        ],
+        "se": 0.6709837543671162,
+        "p": 8.738396572433101e-11,
+        "p_holm": 2.6215189717299306e-10
+       },
+       "verdict": "hurts",
+       "rel": 2.8912600443547767,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -1.2315881833674212,
+        "ci95": [
+         -6.905061206779832,
+         3.8960947850558276
+        ],
+        "se": 2.7437115928006497,
+        "p": 0.6535206108519074,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -0.9517575351765195,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": -7.6974467447610095,
+        "ci95": [
+         -17.89305432267043,
+         3.018824394024281
+        ],
+        "se": 5.58731616053367,
+        "p": 0.16830691768348904,
+        "p_holm": 0.16830691768348904
+       },
+       "verdict": "no measurable effect",
+       "rel": -2.314501239068595,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": 3.3844634531907474,
+        "ci95": [
+         1.9257121188704178,
+         4.978459841680739
+        ],
+        "se": 0.8262004861449818,
+        "p": 4.195900215433002e-05,
+        "p_holm": 0.00025175401292598014
+       },
+       "verdict": "hurts",
+       "rel": 6.7638452160077245,
+       "vs_allow": "hurts"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": 0.4055312874482695,
+        "ci95": [
+         -3.4655489386647997,
+         4.414223068871293
+        ],
+        "se": 2.0525900839864644,
+        "p": 0.8433811028152849,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 0.3271419503522253,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": 4.757195958211277,
+       "ci95": [
+        3.7456300983913007,
+        5.830495666896084
+       ],
+       "se": 0.5326239150491443,
+       "p": 4.198043304233622e-19,
+       "p_holm": 2.099021652116811e-18
+      },
+      "verdict": "hurts"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [
+      "realistic adaptive",
+      "unconstrained adaptive",
+      "fraud rate \u00f73"
+     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "R",
+     "roles": [
+      [
+       "best single",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "best single (realistic)",
+     "kinds": [
+      "best single under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": 12.171383376636498,
+        "ci95": [
+         7.730763889734143,
+         17.080246496465108
+        ],
+        "se": 2.329759924962727,
+        "p": 1.7480761813645902e-07,
+        "p_holm": 1.9228837995010493e-06
+       },
+       "verdict": "hurts",
+       "rel": 9.92614793682979,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": 2.356199942860144,
+        "ci95": [
+         -1.3366581954455896,
+         6.32523373336159
+        ],
+        "se": 2.00540782859811,
+        "p": 0.24002549089375727,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 1.7791424430185887,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -14.543357016594456,
+        "ci95": [
+         -17.64662813624521,
+         -11.83891023276551
+        ],
+        "se": 1.4392565347702295,
+        "p": 5.2618609540524974e-24,
+        "p_holm": 3.683302667836748e-23
+       },
+       "verdict": "helps",
+       "rel": -9.73880229343893,
+       "vs_allow": "helps"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -8.633776475487622,
+        "ci95": [
+         -9.702028447692754,
+         -7.5103578385830705
+        ],
+        "se": 0.5694385274358923,
+        "p": 6.320291603606131e-52,
+        "p_holm": 5.0562332828849047e-51
+       },
+       "verdict": "helps",
+       "rel": -5.734710200679319,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": 8.411585498658098,
+        "ci95": [
+         2.457306157911313,
+         14.648764604033532
+        ],
+        "se": 3.2428194103729884,
+        "p": 0.009489099954186944,
+        "p_holm": 0.10438009949605638
+       },
+       "verdict": "no measurable effect",
+       "rel": 6.500378932866889,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": 52.71637855932386,
+        "ci95": [
+         40.2111182908059,
+         66.2198771781325
+        ],
+        "se": 6.670211857333604,
+        "p": 2.7171510411388384e-15,
+        "p_holm": 2.9888661452527225e-14
+       },
+       "verdict": "hurts",
+       "rel": 15.850986377763162,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -1.8516636746109967,
+        "ci95": [
+         -3.500177798914544,
+         0.12567512650531273
+        ],
+        "se": 0.9253549347002329,
+        "p": 0.04538907669574046,
+        "p_holm": 0.04795825405504166
+       },
+       "verdict": "no measurable effect",
+       "rel": -3.7005471208044405,
+       "vs_allow": "hurts"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": 10.828914217352974,
+        "ci95": [
+         6.1966440826718445,
+         15.762120529332117
+        ],
+        "se": 2.4840043967473346,
+        "p": 1.3038464372930601e-05,
+        "p_holm": 0.0001434231081022366
+       },
+       "verdict": "hurts",
+       "rel": 8.735681381214501,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -8.838871024074503,
+       "ci95": [
+        -9.88124893373929,
+        -7.739719269023159
+       ],
+       "se": 0.5339625720603411,
+       "p": 1.5142853897049379e-61,
+       "p_holm": 1.0599997727934566e-60
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [
+      "no attack",
+      "fraud rate \u00d73",
+      "amounts +50%"
+     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
     },
     {
      "cell": "CB",
@@ -476920,163 +477926,10 @@
       "realistic adaptive",
       "unconstrained adaptive"
      ],
-     "recommendation": null
-    },
-    {
-     "cell": "BQ",
-     "roles": [
-      [
-       "cross-dataset",
-       "realistic"
-      ]
-     ],
-     "selected_under": [],
-     "name": "cross-dataset minimal (realistic)",
-     "kinds": [
-      "cross-dataset choice under realistic adaptive"
-     ],
-     "threats": {
-      "none": {
-       "diff": {
-        "point": 0.520658578571755,
-        "ci95": [
-         -0.30982909180952234,
-         1.420830929887222
-        ],
-        "se": 0.43861403632226337,
-        "p": 0.23520629212132327,
-        "p_holm": 1.0
-       },
-       "verdict": "no measurable effect",
-       "rel": 0.42461353122794704,
-       "vs_allow": "helps"
-      },
-      "non_adaptive": {
-       "diff": {
-        "point": -0.09119173817430237,
-        "ci95": [
-         -0.7546368949823673,
-         0.7019168607267392
-        ],
-        "se": 0.37819623121094265,
-        "p": 0.8094599340789138,
-        "p_holm": 1.0
-       },
-       "verdict": "no measurable effect",
-       "rel": -0.06885794744634285,
-       "vs_allow": "helps"
-      },
-      "realistic": {
-       "diff": {
-        "point": -1.1089774448851983,
-        "ci95": [
-         -1.4964406037206905,
-         -0.7039001408914288
-        ],
-        "se": 0.21056767450018876,
-        "p": 1.3896734127535704e-07,
-        "p_holm": 1.3896734127535704e-07
-       },
-       "verdict": "helps",
-       "rel": -0.7426147945963733,
-       "vs_allow": "hurts"
-      },
-      "adaptive": {
-       "diff": {
-        "point": -1.3119451398676176,
-        "ci95": [
-         -1.597934691013083,
-         -1.0424972360829075
-        ],
-        "se": 0.14766464606459037,
-        "p": 6.413621556511726e-19,
-        "p_holm": 2.5654486226046903e-18
-       },
-       "verdict": "helps",
-       "rel": -0.8714176464599244,
-       "vs_allow": "hurts"
-      }
-     },
-     "shifts": {
-      "later_half": {
-       "diff": {
-        "point": 0.11623576489176912,
-        "ci95": [
-         -0.815735299771832,
-         1.1955895907655518
-        ],
-        "se": 0.5252547935334971,
-        "p": 0.8248634761147222,
-        "p_holm": 1.0
-       },
-       "verdict": "no measurable effect",
-       "rel": 0.08982569546117815,
-       "vs_allow": "helps"
-      },
-      "prevalence": {
-       "diff": {
-        "point": 4.076920221155547,
-        "ci95": [
-         1.8156130563371193,
-         6.5244090334959735
-        ],
-        "se": 1.2063991006994974,
-        "p": 0.0007264092195453936,
-        "p_holm": 0.0014528184390907872
-       },
-       "verdict": "hurts",
-       "rel": 1.2258658249075411,
-       "vs_allow": "helps"
-      },
-      "prevalence_down": {
-       "diff": {
-        "point": -0.7072865094600758,
-        "ci95": [
-         -1.1151601942202272,
-         -0.31553220406045174
-        ],
-        "se": 0.20580458166861168,
-        "p": 0.0005888695732288836,
-        "p_holm": 0.0023554782929155345
-       },
-       "verdict": "helps",
-       "rel": -1.4135110452583493,
-       "vs_allow": "hurts"
-      },
-      "amount_shift": {
-       "diff": {
-        "point": 0.8317132317919231,
-        "ci95": [
-         -0.13448702676600702,
-         1.8226069017790882
-        ],
-        "se": 0.516597385857645,
-        "p": 0.10740147348840909,
-        "p_holm": 0.7518103144188636
-       },
-       "verdict": "no measurable effect",
-       "rel": 0.670942778531904,
-       "vs_allow": "helps"
-      }
-     },
-     "legit_blocked": {
-      "diff": {
-       "point": -1.501623955270155,
-       "ci95": [
-        -1.8289613933282298,
-        -1.1932197280467023
-       ],
-       "se": 0.16901375151971168,
-       "p": 6.413621556514552e-19,
-       "p_holm": 2.565448622605821e-18
-      },
-      "verdict": "helps"
-     },
-     "in_sample": false,
-     "inert": false,
-     "harms": [
-      "fraud rate \u00d73"
-     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     },
     {
@@ -477236,6 +478089,10 @@
       "fraud rate \u00d73",
       "amounts +50%"
      ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     }
    ],
@@ -477395,6 +478252,12 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
+     "gains": [
+      "none"
+     ],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": "use it: cheaper under no attack and significantly dearer nowhere measured"
     },
     {
@@ -477554,11 +478417,21 @@
      "harms": [
       "amounts +50%"
      ],
+     "gains": [
+      "non_adaptive"
+     ],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": "priced: cheaper under non-adaptive, dearer under amounts +50%"
     },
     {
      "cell": "ABQ",
      "roles": [
+      [
+       "minimal",
+       "non_adaptive"
+      ],
       [
        "selected",
        "realistic"
@@ -477567,8 +478440,9 @@
      "selected_under": [
       "realistic"
      ],
-     "name": "best screened run (realistic)",
+     "name": "minimal combination (non_adaptive)",
      "kinds": [
+      "minimal combination under non-adaptive",
       "selected under realistic adaptive"
      ],
      "threats": {
@@ -477713,7 +478587,663 @@
      "harms": [
       "amounts +50%"
      ],
-     "recommendation": "keep the baseline: not significantly cheaper under realistic adaptive"
+     "gains": [],
+     "lost": [
+      "realistic"
+     ],
+     "not_allow": [],
+     "baseline_not_allow": [
+      "realistic adaptive"
+     ],
+     "recommendation": "keep the baseline: not confirmed cheaper under realistic adaptive (significant, but the confirmation seeds disagree) (and the baseline itself is not cheaper than allowing every transaction under realistic adaptive)"
+    },
+    {
+     "cell": "CBQH",
+     "roles": [
+      [
+       "minimal",
+       "none"
+      ]
+     ],
+     "selected_under": [],
+     "name": "minimal combination (none)",
+     "kinds": [
+      "minimal combination under no attack"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -2.2473044902693466,
+        "ci95": [
+         -3.4045251514789117,
+         -1.2862346265430662
+        ],
+        "se": 0.5486159989675281,
+        "p": 4.197768561624873e-05,
+        "p_holm": 0.00016791074246499493
+       },
+       "verdict": "helps",
+       "rel": -9.78532504493601,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -2.2544524392564043,
+        "ci95": [
+         -3.6020239230541238,
+         -1.2158672289070243
+        ],
+        "se": 0.6034147611482588,
+        "p": 0.00018685383868281692,
+        "p_holm": 0.00018685383868281692
+       },
+       "verdict": "helps",
+       "rel": -4.582716326092011,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -1.1881899765930086,
+        "ci95": [
+         -1.7246225082177955,
+         -0.70537506051867
+        ],
+        "se": 0.2612319087827753,
+        "p": 5.40526026267136e-06,
+        "p_holm": 1.621578078801408e-05
+       },
+       "verdict": "helps",
+       "rel": -1.5139498710732453,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -0.8218833973727868,
+        "ci95": [
+         -1.1440216057452814,
+         -0.48750816076597375
+        ],
+        "se": 0.16650335510390066,
+        "p": 7.968507893213996e-07,
+        "p_holm": 2.390552367964199e-06
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -1.045858939784779,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -2.522204691293261,
+        "ci95": [
+         -4.4267383957371065,
+         -1.1355577047293661
+        ],
+        "se": 0.8575080867113545,
+        "p": 0.00326817945589518,
+        "p_holm": 0.00980453836768554
+       },
+       "verdict": "helps",
+       "rel": -11.490466359199061,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": -5.109324909428089,
+        "ci95": [
+         -8.578074766055952,
+         -2.354186079658265
+        ],
+        "se": 1.5946470620427085,
+        "p": 0.0013551012459205429,
+        "p_holm": 0.008130607475523258
+       },
+       "verdict": "helps",
+       "rel": -8.850212581317512,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -1.273926466938498,
+        "ci95": [
+         -1.718688305835781,
+         -0.868403998100806
+        ],
+        "se": 0.22352138051913784,
+        "p": 1.2026544644597912e-08,
+        "p_holm": 3.607963393379373e-08
+       },
+       "verdict": "helps",
+       "rel": -11.427611117264249,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": -10.987984395338756,
+        "ci95": [
+         -12.83608234179547,
+         -9.353539624221513
+        ],
+        "se": 0.8876875128124058,
+        "p": 3.428960501076909e-35,
+        "p_holm": 2.0573763006461454e-34
+       },
+       "verdict": "helps",
+       "rel": -18.338717722413286,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -2.7857824581939097,
+       "ci95": [
+        -3.3112187780409674,
+        -2.3269170882552364
+       ],
+       "se": 0.2482643460450986,
+       "p": 3.214923596699215e-29,
+       "p_holm": 1.6074617983496075e-28
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "BQ",
+     "roles": [
+      [
+       "minimal",
+       "realistic"
+      ],
+      [
+       "cross-dataset",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "minimal combination (realistic)",
+     "kinds": [
+      "minimal combination under realistic adaptive",
+      "cross-dataset choice under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -1.8815708397715198,
+        "ci95": [
+         -2.5125739826100504,
+         -1.232564823421497
+        ],
+        "se": 0.33509538936561833,
+        "p": 1.9652754924164143e-08,
+        "p_holm": 1.768747943174773e-07
+       },
+       "verdict": "helps",
+       "rel": -8.19282938380585,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -2.0855897841161806,
+        "ci95": [
+         -2.626166481439573,
+         -1.5923392689144857
+        ],
+        "se": 0.2771885612777796,
+        "p": 5.3091549592525255e-14,
+        "p_holm": 4.778239463327273e-13
+       },
+       "verdict": "helps",
+       "rel": -4.239462401944651,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -1.8211868627536631,
+        "ci95": [
+         -2.2097808268123975,
+         -1.4508663599730602
+        ],
+        "se": 0.19875528815414184,
+        "p": 5.0492675459896917e-20,
+        "p_holm": 3.029560527593815e-19
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -2.320492236411633,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -1.7002975192636853,
+        "ci95": [
+         -2.077749313664343,
+         -1.3679833168531261
+        ],
+        "se": 0.17887620265094564,
+        "p": 1.9919864091691653e-21,
+        "p_holm": 1.1951918455014992e-20
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -2.163654073680267,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -1.7435183468446063,
+        "ci95": [
+         -2.3862616750015584,
+         -1.1632971867345463
+        ],
+        "se": 0.30137866857664325,
+        "p": 7.245116851438006e-09,
+        "p_holm": 6.520605166294206e-08
+       },
+       "verdict": "helps",
+       "rel": -7.942986935287934,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": -2.21140813160158,
+        "ci95": [
+         -3.927601117524471,
+         -0.5349834537044098
+        ],
+        "se": 0.8652934603371156,
+        "p": 0.010598231204282904,
+        "p_holm": 0.05299115602141452
+       },
+       "verdict": "no measurable effect",
+       "rel": -3.830531903072666,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -1.7691810466876845,
+        "ci95": [
+         -2.1635964419482043,
+         -1.3915710264066767
+        ],
+        "se": 0.20175588474257303,
+        "p": 1.803894661027242e-18,
+        "p_holm": 1.2627262627190693e-17
+       },
+       "verdict": "helps",
+       "rel": -15.870235466704871,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": -1.9811339505259156,
+        "ci95": [
+         -2.426626242869563,
+         -1.5542979417657947
+        ],
+        "se": 0.22261261999610343,
+        "p": 5.611486205378353e-19,
+        "p_holm": 2.8057431026891766e-18
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -3.3064714129368915,
+       "vs_allow": "no measurable effect"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -2.0515404365471164,
+       "ci95": [
+        -2.4757556632310096,
+        -1.6691593272612297
+       ],
+       "se": 0.2029833043767869,
+       "p": 5.146576469344802e-24,
+       "p_holm": 2.058630587737921e-23
+      },
+      "verdict": "inconsistent across seeds"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "R",
+     "roles": [
+      [
+       "best single",
+       "none"
+      ]
+     ],
+     "selected_under": [],
+     "name": "best single (none)",
+     "kinds": [
+      "best single under no attack"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -3.12483770425224,
+        "ci95": [
+         -4.67747276242995,
+         -1.4623236493989549
+        ],
+        "se": 0.8193960795782746,
+        "p": 0.00013696463992243186,
+        "p_holm": 0.0003416643145628523
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -13.606323834254862,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -3.2232127644312385,
+        "ci95": [
+         -4.073710099491119,
+         -2.258802770549573
+        ],
+        "se": 0.45790189010400223,
+        "p": 1.9349891113708842e-12,
+        "p_holm": 1.5479912890967074e-11
+       },
+       "verdict": "helps",
+       "rel": -6.551954479420824,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -3.676038080754239,
+        "ci95": [
+         -4.341237692415117,
+         -3.049902226452823
+        ],
+        "se": 0.33289630559347605,
+        "p": 2.380649367928767e-28,
+        "p_holm": 2.14258443113589e-27
+       },
+       "verdict": "helps",
+       "rel": -4.683878410063813,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -3.5601407840215273,
+        "ci95": [
+         -4.218117333802208,
+         -3.0302693271482246
+        ],
+        "se": 0.28727340022700254,
+        "p": 2.856486531385007e-35,
+        "p_holm": 2.5708378782465065e-34
+       },
+       "verdict": "helps",
+       "rel": -4.530332499431739,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -3.6252806143896734,
+        "ci95": [
+         -5.837987049971528,
+         -1.6833736382073536
+        ],
+        "se": 1.0529927244252655,
+        "p": 0.0005756495884167125,
+        "p_holm": 0.003028755598574826
+       },
+       "verdict": "helps",
+       "rel": -16.515774903638704,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": -2.0225220902795797,
+        "ci95": [
+         -6.282581914229652,
+         2.7643442065279347
+        ],
+        "se": 2.290803459841699,
+        "p": 0.3772969752641211,
+        "p_holm": 0.3772969752641211
+       },
+       "verdict": "no measurable effect",
+       "rel": -3.50334941830672,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -3.499627738502057,
+        "ci95": [
+         -4.276046494815141,
+         -2.7269207832779894
+        ],
+        "se": 0.38988491716699897,
+        "p": 2.8065384638038854e-19,
+        "p_holm": 2.525884617423497e-18
+       },
+       "verdict": "helps",
+       "rel": -31.393008849955216,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": -11.317549419773584,
+        "ci95": [
+         -14.072883654258183,
+         -8.61783572779925
+        ],
+        "se": 1.3878461047820903,
+        "p": 3.4987913605449486e-16,
+        "p_holm": 1.3995165442179794e-15
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -18.888754902740406,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -3.6618950271734665,
+       "ci95": [
+        -4.297031929606696,
+        -3.1292018417542375
+       ],
+       "se": 0.29707467878210553,
+       "p": 6.520759397262627e-35,
+       "p_holm": 5.216607517810102e-34
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "A",
+     "roles": [
+      [
+       "best single",
+       "non_adaptive"
+      ],
+      [
+       "best single",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "best single (non_adaptive)",
+     "kinds": [
+      "best single under non-adaptive",
+      "best single under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -2.259100777034778,
+        "ci95": [
+         -3.6350539598244547,
+         -1.0087615574670785
+        ],
+        "se": 0.6771555930227284,
+        "p": 0.0008494364089850272,
+        "p_holm": 0.0008494364089850272
+       },
+       "verdict": "helps",
+       "rel": -9.836689023792827,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -3.0649620445441172,
+        "ci95": [
+         -4.581449472202667,
+         -1.877925944073849
+        ],
+        "se": 0.6919055909142632,
+        "p": 9.434665582008853e-06,
+        "p_holm": 2.0652450151262472e-05
+       },
+       "verdict": "helps",
+       "rel": -6.23027186371582,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -1.6063683998936824,
+        "ci95": [
+         -2.3110122689332493,
+         -0.9529193376194437
+        ],
+        "se": 0.36818493031386884,
+        "p": 1.2832672050731532e-05,
+        "p_holm": 2.5665344101463065e-05
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -2.046778107730324,
+       "vs_allow": "hurts"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -1.1541062806099234,
+        "ci95": [
+         -1.702407685511765,
+         -0.6367701514492268
+        ],
+        "se": 0.2707920667856464,
+        "p": 2.0263728714619184e-05,
+        "p_holm": 2.0263728714619184e-05
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -1.468617537348997,
+       "vs_allow": "hurts"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -1.9644557598737897,
+        "ci95": [
+         -4.47082353704383,
+         0.3400934921458828
+        ],
+        "se": 1.2265487619252016,
+        "p": 0.1092413373867805,
+        "p_holm": 0.1092413373867805
+       },
+       "verdict": "no measurable effect",
+       "rel": -8.949516627609851,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": -4.557936818204411,
+        "ci95": [
+         -8.374634119767778,
+         -1.1087209997709617
+        ],
+        "se": 1.8579202305089675,
+        "p": 0.014157317727005405,
+        "p_holm": 0.05299115602141452
+       },
+       "verdict": "no measurable effect",
+       "rel": -7.895115399470316,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -1.4774416672422817,
+        "ci95": [
+         -2.136484894151192,
+         -0.7595685654803321
+        ],
+        "se": 0.3577767546573291,
+        "p": 3.6354169413823625e-05,
+        "p_holm": 3.6354169413823625e-05
+       },
+       "verdict": "inconsistent across seeds",
+       "rel": -13.253220856822361,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": 47.37440876510364,
+        "ci95": [
+         40.835764555471094,
+         53.59842249319391
+        ],
+        "se": 3.298727885178031,
+        "p": 9.035973646529424e-47,
+        "p_holm": 8.132376281876482e-46
+       },
+       "verdict": "hurts",
+       "rel": 79.0669042065629,
+       "vs_allow": "hurts"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -1.0761603612499986,
+       "ci95": [
+        -1.6455067948425077,
+        -0.4741088083447081
+       ],
+       "se": 0.3036198316370596,
+       "p": 0.0003934574562169857,
+       "p_holm": 0.0003934574562169857
+      },
+      "verdict": "inconsistent across seeds"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [
+      "amounts +50%"
+     ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
     },
     {
      "cell": "CB",
@@ -477868,161 +479398,10 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
-     "recommendation": null
-    },
-    {
-     "cell": "BQ",
-     "roles": [
-      [
-       "cross-dataset",
-       "realistic"
-      ]
-     ],
-     "selected_under": [],
-     "name": "cross-dataset minimal (realistic)",
-     "kinds": [
-      "cross-dataset choice under realistic adaptive"
-     ],
-     "threats": {
-      "none": {
-       "diff": {
-        "point": -1.8815708397715198,
-        "ci95": [
-         -2.5125739826100504,
-         -1.232564823421497
-        ],
-        "se": 0.33509538936561833,
-        "p": 1.9652754924164143e-08,
-        "p_holm": 1.768747943174773e-07
-       },
-       "verdict": "helps",
-       "rel": -8.19282938380585,
-       "vs_allow": "helps"
-      },
-      "non_adaptive": {
-       "diff": {
-        "point": -2.0855897841161806,
-        "ci95": [
-         -2.626166481439573,
-         -1.5923392689144857
-        ],
-        "se": 0.2771885612777796,
-        "p": 5.3091549592525255e-14,
-        "p_holm": 4.778239463327273e-13
-       },
-       "verdict": "helps",
-       "rel": -4.239462401944651,
-       "vs_allow": "helps"
-      },
-      "realistic": {
-       "diff": {
-        "point": -1.8211868627536631,
-        "ci95": [
-         -2.2097808268123975,
-         -1.4508663599730602
-        ],
-        "se": 0.19875528815414184,
-        "p": 5.0492675459896917e-20,
-        "p_holm": 3.029560527593815e-19
-       },
-       "verdict": "inconsistent across seeds",
-       "rel": -2.320492236411633,
-       "vs_allow": "hurts"
-      },
-      "adaptive": {
-       "diff": {
-        "point": -1.7002975192636853,
-        "ci95": [
-         -2.077749313664343,
-         -1.3679833168531261
-        ],
-        "se": 0.17887620265094564,
-        "p": 1.9919864091691653e-21,
-        "p_holm": 1.1951918455014992e-20
-       },
-       "verdict": "inconsistent across seeds",
-       "rel": -2.163654073680267,
-       "vs_allow": "hurts"
-      }
-     },
-     "shifts": {
-      "later_half": {
-       "diff": {
-        "point": -1.7435183468446063,
-        "ci95": [
-         -2.3862616750015584,
-         -1.1632971867345463
-        ],
-        "se": 0.30137866857664325,
-        "p": 7.245116851438006e-09,
-        "p_holm": 6.520605166294206e-08
-       },
-       "verdict": "helps",
-       "rel": -7.942986935287934,
-       "vs_allow": "helps"
-      },
-      "prevalence": {
-       "diff": {
-        "point": -2.21140813160158,
-        "ci95": [
-         -3.927601117524471,
-         -0.5349834537044098
-        ],
-        "se": 0.8652934603371156,
-        "p": 0.010598231204282904,
-        "p_holm": 0.05299115602141452
-       },
-       "verdict": "no measurable effect",
-       "rel": -3.830531903072666,
-       "vs_allow": "helps"
-      },
-      "prevalence_down": {
-       "diff": {
-        "point": -1.7691810466876845,
-        "ci95": [
-         -2.1635964419482043,
-         -1.3915710264066767
-        ],
-        "se": 0.20175588474257303,
-        "p": 1.803894661027242e-18,
-        "p_holm": 1.2627262627190693e-17
-       },
-       "verdict": "helps",
-       "rel": -15.870235466704871,
-       "vs_allow": "helps"
-      },
-      "amount_shift": {
-       "diff": {
-        "point": -1.9811339505259156,
-        "ci95": [
-         -2.426626242869563,
-         -1.5542979417657947
-        ],
-        "se": 0.22261261999610343,
-        "p": 5.611486205378353e-19,
-        "p_holm": 2.8057431026891766e-18
-       },
-       "verdict": "inconsistent across seeds",
-       "rel": -3.3064714129368915,
-       "vs_allow": "no measurable effect"
-      }
-     },
-     "legit_blocked": {
-      "diff": {
-       "point": -2.0515404365471164,
-       "ci95": [
-        -2.4757556632310096,
-        -1.6691593272612297
-       ],
-       "se": 0.2029833043767869,
-       "p": 5.146576469344802e-24,
-       "p_holm": 2.058630587737921e-23
-      },
-      "verdict": "inconsistent across seeds"
-     },
-     "in_sample": false,
-     "inert": false,
-     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     },
     {
@@ -478178,6 +479557,10 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     }
    ],
@@ -478337,6 +479720,12 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
+     "gains": [
+      "none"
+     ],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": "use it: cheaper under no attack and significantly dearer nowhere measured"
     },
     {
@@ -478500,19 +479889,31 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
+     "gains": [
+      "non_adaptive",
+      "realistic"
+     ],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": "use it: cheaper under non-adaptive, realistic adaptive and significantly dearer nowhere measured"
     },
     {
      "cell": "CB",
      "roles": [
       [
+       "minimal",
+       "none"
+      ],
+      [
        "cross-dataset",
        "none"
       ]
      ],
      "selected_under": [],
-     "name": "cross-dataset minimal (none)",
+     "name": "minimal combination (none)",
      "kinds": [
+      "minimal combination under no attack",
       "cross-dataset choice under no attack"
      ],
      "threats": {
@@ -478655,6 +480056,497 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "AE",
+     "roles": [
+      [
+       "minimal",
+       "non_adaptive"
+      ]
+     ],
+     "selected_under": [],
+     "name": "minimal combination (non_adaptive)",
+     "kinds": [
+      "minimal combination under non-adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -1.4887061792671936,
+        "ci95": [
+         -2.5476820847772603,
+         -0.23827719381903187
+        ],
+        "se": 0.5979757690629521,
+        "p": 0.012789553726526235,
+        "p_holm": 0.038368661179578704
+       },
+       "verdict": "helps",
+       "rel": -24.598294181626372,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -17.45040327930532,
+        "ci95": [
+         -21.411338790188502,
+         -13.835986021079348
+        ],
+        "se": 1.9674927648483163,
+        "p": 7.356693013214878e-19,
+        "p_holm": 4.414015807928927e-18
+       },
+       "verdict": "helps",
+       "rel": -66.64463868980636,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -45.806409049482255,
+        "ci95": [
+         -53.22734290032176,
+         -38.89936040043837
+        ],
+        "se": 3.70223039933192,
+        "p": 3.674834972868693e-35,
+        "p_holm": 1.8374174864343466e-34
+       },
+       "verdict": "helps",
+       "rel": -65.76963775098524,
+       "vs_allow": "helps"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -22.14602989213091,
+        "ci95": [
+         -26.244464864516658,
+         -18.309774944333924
+        ],
+        "se": 2.011171696367172,
+        "p": 3.3633275327439186e-28,
+        "p_holm": 1.681663766371959e-27
+       },
+       "verdict": "helps",
+       "rel": -30.79233723482932,
+       "vs_allow": "helps"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -0.8551169433838011,
+        "ci95": [
+         -2.586592467762185,
+         1.3608765326435168
+        ],
+        "se": 1.014015939324584,
+        "p": 0.39906217065263566,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -13.69054828514015,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": 0.9960993080136884,
+        "ci95": [
+         -1.4325033255555844,
+         4.236647534435939
+        ],
+        "se": 1.506251375107952,
+        "p": 0.5084134398537434,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 13.116083489139967,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -2.3344720281897775,
+        "ci95": [
+         -3.0558740253636394,
+         -1.6052336439732022
+        ],
+        "se": 0.36807661926383567,
+        "p": 2.26281379744358e-10,
+        "p_holm": 2.26281379744358e-10
+       },
+       "verdict": "helps",
+       "rel": -42.239921589646166,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": -2.8275751259456783,
+        "ci95": [
+         -4.009664855677419,
+         -1.5163851149839032
+        ],
+        "se": 0.6070458983260941,
+        "p": 3.194103314885679e-06,
+        "p_holm": 1.5970516574428393e-05
+       },
+       "verdict": "helps",
+       "rel": -34.775666543707935,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -3.096165823868293,
+       "ci95": [
+        -3.7442260536680463,
+        -2.432515190338077
+       ],
+       "se": 0.3252841392440035,
+       "p": 1.759632712414789e-21,
+       "p_holm": 1.759632712414789e-21
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "ABQO",
+     "roles": [
+      [
+       "minimal",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "minimal combination (realistic)",
+     "kinds": [
+      "minimal combination under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -1.5703592072225945,
+        "ci95": [
+         -2.756467288212593,
+         -0.16615150296668796
+        ],
+        "se": 0.6434842964327294,
+        "p": 0.014670998941346821,
+        "p_holm": 0.038368661179578704
+       },
+       "verdict": "helps",
+       "rel": -25.947469210547258,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -16.713564560148704,
+        "ci95": [
+         -20.772391931752338,
+         -13.01259663750674
+        ],
+        "se": 1.9652755507409783,
+        "p": 1.8247699168929658e-17,
+        "p_holm": 9.123849584464829e-17
+       },
+       "verdict": "helps",
+       "rel": -63.830586233546605,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -43.08045594049219,
+        "ci95": [
+         -50.08593709012688,
+         -37.009244284230874
+        ],
+        "se": 3.4758010967246835,
+        "p": 2.802486058253605e-35,
+        "p_holm": 1.681491634952163e-34
+       },
+       "verdict": "helps",
+       "rel": -61.85566692845741,
+       "vs_allow": "helps"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -21.491758662217116,
+        "ci95": [
+         -25.692188652676567,
+         -17.869931065531315
+        ],
+        "se": 2.0087316292981616,
+        "p": 1.0269532471169939e-26,
+        "p_holm": 4.1078129884679756e-26
+       },
+       "verdict": "helps",
+       "rel": -29.88262382557799,
+       "vs_allow": "helps"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -0.7838093716853338,
+        "ci95": [
+         -2.584701443911117,
+         1.4845164750697823
+        ],
+        "se": 1.0395807914086173,
+        "p": 0.4508691753432807,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -12.54890355340222,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": 1.529561181911168,
+        "ci95": [
+         -1.2991468067609089,
+         5.037758821462577
+        ],
+        "se": 1.664077572393395,
+        "p": 0.358009488624924,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 20.14041371406996,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -2.625026288201121,
+        "ci95": [
+         -3.3400978836676622,
+         -1.875469229861485
+        ],
+        "se": 0.3768613344915672,
+        "p": 3.272476711322728e-12,
+        "p_holm": 9.817430133968184e-12
+       },
+       "verdict": "helps",
+       "rel": -47.49720846745624,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": -3.1095121666146497,
+        "ci95": [
+         -4.310148225771277,
+         -1.8018502870145183
+        ],
+        "se": 0.6290213574349652,
+        "p": 7.676673480602292e-07,
+        "p_holm": 4.606004088361376e-06
+       },
+       "verdict": "helps",
+       "rel": -38.24314241115985,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -3.211708875897066,
+       "ci95": [
+        -3.8668481356368885,
+        -2.536674094372196
+       ],
+       "se": 0.32600216714487823,
+       "p": 6.732573893037453e-23,
+       "p_holm": 1.3465147786074905e-22
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
+    },
+    {
+     "cell": "A",
+     "roles": [
+      [
+       "best single",
+       "none"
+      ],
+      [
+       "best single",
+       "non_adaptive"
+      ],
+      [
+       "best single",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "best single (none)",
+     "kinds": [
+      "best single under no attack",
+      "best single under non-adaptive",
+      "best single under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": -1.3729607116069191,
+        "ci95": [
+         -2.6635084455893585,
+         0.22864471097410388
+        ],
+        "se": 0.7232920016539496,
+        "p": 0.057668314590225846,
+        "p_holm": 0.057668314590225846
+       },
+       "verdict": "no measurable effect",
+       "rel": -22.685800565794914,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": -15.944611064576735,
+        "ci95": [
+         -20.1117967467839,
+         -12.188483028813641
+        ],
+        "se": 2.007032654555607,
+        "p": 1.951793701442331e-15,
+        "p_holm": 5.8553811043269935e-15
+       },
+       "verdict": "helps",
+       "rel": -60.893884596259426,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": -40.67427149906953,
+        "ci95": [
+         -47.358810176673146,
+         -34.86770316430437
+        ],
+        "se": 3.3695733737598856,
+        "p": 1.502147264509334e-33,
+        "p_holm": 4.506441793528002e-33
+       },
+       "verdict": "helps",
+       "rel": -58.40082551306788,
+       "vs_allow": "helps"
+      },
+      "adaptive": {
+       "diff": {
+        "point": -17.701569160179716,
+        "ci95": [
+         -21.473568637720387,
+         -14.281709374612701
+        ],
+        "se": 1.8198001871724547,
+        "p": 2.3084913116345494e-22,
+        "p_holm": 6.925473934903648e-22
+       },
+       "verdict": "helps",
+       "rel": -24.612659236028005,
+       "vs_allow": "helps"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": -0.2610858824228064,
+        "ci95": [
+         -2.426991184376467,
+         2.2711018225952064
+        ],
+        "se": 1.2302650332073344,
+        "p": 0.8319360149408868,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": -4.180023454725955,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": 2.334318610284077,
+        "ci95": [
+         -0.8805065522395987,
+         6.576647388645197
+        ],
+        "se": 1.916855067083638,
+        "p": 0.22330543561299876,
+        "p_holm": 1.0
+       },
+       "verdict": "no measurable effect",
+       "rel": 30.73701340460965,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": -2.6346383241417772,
+        "ci95": [
+         -3.373740009459959,
+         -1.8537679090177872
+        ],
+        "se": 0.3963887423776658,
+        "p": 2.999360246702193e-11,
+        "p_holm": 5.998720493404386e-11
+       },
+       "verdict": "helps",
+       "rel": -47.67112858281741,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": -3.036786405072033,
+        "ci95": [
+         -4.305358335558495,
+         -1.5381197295882898
+        ],
+        "se": 0.6821052581313937,
+        "p": 8.504291700127796e-06,
+        "p_holm": 3.4017166800511184e-05
+       },
+       "verdict": "helps",
+       "rel": -37.34870575788175,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": -3.244954938316548,
+       "ci95": [
+        -3.8905817977354937,
+        -2.5585697432937766
+       ],
+       "se": 0.3269749701051392,
+       "p": 3.26812837192437e-23,
+       "p_holm": 9.804385115773111e-23
+      },
+      "verdict": "helps"
+     },
+     "in_sample": false,
+     "inert": false,
+     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     },
     {
@@ -478810,6 +480702,10 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     },
     {
@@ -478965,6 +480861,10 @@
      "in_sample": false,
      "inert": false,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     }
    ],
@@ -478977,7 +480877,15 @@
        "none"
       ],
       [
+       "minimal",
+       "none"
+      ],
+      [
        "selected",
+       "realistic"
+      ],
+      [
+       "minimal",
        "realistic"
       ]
      ],
@@ -478988,7 +480896,9 @@
      "name": "best screened run (none)",
      "kinds": [
       "selected under no attack",
-      "selected under realistic adaptive"
+      "minimal combination under no attack",
+      "selected under realistic adaptive",
+      "minimal combination under realistic adaptive"
      ],
      "threats": {
       "none": {
@@ -479130,6 +481040,10 @@
      "in_sample": true,
      "inert": true,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": "unconfirmed (in-sample)"
     },
     {
@@ -479287,7 +481201,180 @@
      "in_sample": true,
      "inert": true,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": "unconfirmed (in-sample)"
+    },
+    {
+     "cell": "S",
+     "roles": [
+      [
+       "best single",
+       "none"
+      ],
+      [
+       "best single",
+       "non_adaptive"
+      ],
+      [
+       "best single",
+       "realistic"
+      ]
+     ],
+     "selected_under": [],
+     "name": "best single (none)",
+     "kinds": [
+      "best single under no attack",
+      "best single under non-adaptive",
+      "best single under realistic adaptive"
+     ],
+     "threats": {
+      "none": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      },
+      "non_adaptive": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      },
+      "realistic": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      },
+      "adaptive": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      }
+     },
+     "shifts": {
+      "later_half": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      },
+      "prevalence": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      },
+      "prevalence_down": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      },
+      "amount_shift": {
+       "diff": {
+        "point": 0.0,
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "se": 0.0,
+        "p": 1.0,
+        "p_holm": 1.0
+       },
+       "verdict": "identical",
+       "rel": 0.0,
+       "vs_allow": "helps"
+      }
+     },
+     "legit_blocked": {
+      "diff": {
+       "point": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "se": 0.0,
+       "p": 1.0,
+       "p_holm": 1.0
+      },
+      "verdict": "identical"
+     },
+     "in_sample": true,
+     "inert": true,
+     "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
+     "recommendation": null
     },
     {
      "cell": "CB",
@@ -479442,6 +481529,10 @@
      "in_sample": true,
      "inert": true,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     },
     {
@@ -479597,6 +481688,10 @@
      "in_sample": true,
      "inert": true,
      "harms": [],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     },
     {
@@ -479754,6 +481849,10 @@
      "harms": [
       "fraud rate \u00f73"
      ],
+     "gains": [],
+     "lost": [],
+     "not_allow": [],
+     "baseline_not_allow": [],
      "recommendation": null
     }
    ]
@@ -480146,8 +482245,30 @@
    },
    {
     "dataset": "baf_base",
+    "cell": "CBQH",
+    "kinds": [
+     "minimal combination under no attack"
+    ],
+    "scenario": "prevalence_down",
+    "diff": {
+     "point": 2.573913965512297,
+     "ci95": [
+      1.5403100152322866,
+      3.5289741563682764
+     ],
+     "se": 0.5189326092643645,
+     "p": 7.048742917790329e-07,
+     "p_holm": 4.93412004245323e-06
+    },
+    "verdict": "hurts",
+    "rel": 5.143963261187747,
+    "vs_allow": "hurts"
+   },
+   {
+    "dataset": "baf_base",
     "cell": "BQ",
     "kinds": [
+     "minimal combination under non-adaptive",
      "cross-dataset choice under realistic adaptive"
     ],
     "scenario": "prevalence",
@@ -480163,6 +482284,48 @@
     },
     "verdict": "hurts",
     "rel": 1.2258658249075411,
+    "vs_allow": "helps"
+   },
+   {
+    "dataset": "baf_base",
+    "cell": "ARBQ",
+    "kinds": [
+     "minimal combination under realistic adaptive"
+    ],
+    "scenario": "prevalence",
+    "diff": {
+     "point": 49.60106906113742,
+     "ci95": [
+      37.13447571473137,
+      62.87224561349769
+     ],
+     "se": 6.670502404235973,
+     "p": 1.0387249583529687e-13,
+     "p_holm": 1.0387249583529686e-12
+    },
+    "verdict": "hurts",
+    "rel": 14.914261781579091,
+    "vs_allow": "helps"
+   },
+   {
+    "dataset": "baf_base",
+    "cell": "ARBQ",
+    "kinds": [
+     "minimal combination under realistic adaptive"
+    ],
+    "scenario": "amount_shift",
+    "diff": {
+     "point": 9.851843787884974,
+     "ci95": [
+      5.094961553723723,
+      14.937407625462576
+     ],
+     "se": 2.4695987983080903,
+     "p": 6.628289973178318e-05,
+     "p_holm": 0.0006628289973178318
+    },
+    "verdict": "hurts",
+    "rel": 7.947479001223236,
     "vs_allow": "helps"
    },
    {
@@ -480232,6 +482395,7 @@
     "dataset": "handbook_sim",
     "cell": "ABQ",
     "kinds": [
+     "minimal combination under non-adaptive",
      "selected under realistic adaptive"
     ],
     "scenario": "amount_shift",
@@ -480399,6 +482563,7 @@
     "shown_on": [
      "synthetic_paysim"
     ],
+    "untested_on": [],
     "detail": {},
     "helps_on": [
      "synthetic_paysim"
@@ -480414,19 +482579,22 @@
    "targeted_audits": {
     "threat": "Selective labels: only flagged transactions are investigated, so missed frauds return as legitimate training labels and the model never learns them.",
     "shown_on": [
-     "baf_base"
+     "baf_base",
+     "handbook_sim",
+     "synthetic_paysim"
     ],
+    "untested_on": [],
     "detail": {
      "baf_base": [
       4,
       4
      ],
      "handbook_sim": [
-      0,
+      4,
       4
      ],
      "synthetic_paysim": [
-      0,
+      2,
       4
      ],
      "ulb_creditcard": [
@@ -480451,6 +482619,7 @@
      "synthetic_paysim",
      "ulb_creditcard"
     ],
+    "untested_on": [],
     "detail": {},
     "helps_on": [
      "handbook_sim",
@@ -480471,6 +482640,7 @@
      "synthetic_paysim",
      "ulb_creditcard"
     ],
+    "untested_on": [],
     "detail": {
      "baf_base": [
       7,
