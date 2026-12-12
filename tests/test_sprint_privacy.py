@@ -345,3 +345,103 @@ def test_request_log_is_readable_by_its_owner_only(logged_client, txn):
     client, log = logged_client
     assert client.post("/predict", json=txn).status_code == 200
     assert stat.S_IMODE(log.stat().st_mode) & 0o077 == 0
+
+
+# ------------------------------------------- the statements of docs/privacy_deep_audit.md against the result files
+RESULTS = ROOT / "experiments" / "results" / "a08-privacy"
+
+
+def _results(name: str) -> dict:
+    return json.loads((RESULTS / name).read_text())
+
+
+def _fraud(block: dict, attack: str) -> dict:
+    return block["fraud"]["attacks"][attack]
+
+
+def test_results_the_served_recipe_leaks_frauds_and_the_placebo_does_not():
+    """Section 5: the booster's interval is above 0.5 for the repository's own attack over 40 worlds, the forest
+    leaks more, and validation against test rows (both unseen) gives 0.5."""
+    v = _results("worlds_main.json")["variants"]
+    weak, strong = _fraud(v["hgb"], "loss_global"), _fraud(v["hgb"], "lira_offline")
+    assert weak["ci95"]["auc"][0] > 0.55 and weak["per_world_auc"]["n_worlds"] == 40
+    assert strong["ci95"]["auc"][0] > weak["ci95"]["auc"][1]  # the per-example attack is stronger, not just different
+    assert strong["point"]["tpr@0.01"] > 4 * weak["point"]["tpr@0.01"]
+    assert _fraud(v["rf"], "lira_offline")["ci95"]["auc"][0] > strong["ci95"]["auc"][1]
+    for model in ("lr", "rf", "hgb"):
+        for attack in ("loss_global", "lira_offline"):
+            lo, hi = v[model]["fraud"]["placebo_validation_vs_test"][attack]["ci95"]["auc"]
+            assert lo < 0.5 < hi
+
+
+def test_results_legitimate_rows_show_no_leak_under_any_attack():
+    v = _results("worlds_main.json")["variants"]
+    points = [e["point"]["auc"] for m in ("lr", "rf", "hgb") for e in v[m]["legit"]["attacks"].values()]
+    online = _results("lira_online.json")["kinds"]
+    points += [e["point"]["auc"] for m in ("lr", "rf", "hgb") for e in online[m]["legit"]["attacks"].values()]
+    assert len(points) == 33 and 0.494 < min(points) and max(points) < 0.506
+
+
+def test_results_early_stopping_holdout_rows_are_not_members():
+    es = _results("worlds_main.json")["variants"]["hgb"]["fraud"]["early_stopping_holdout"]["lira_offline"]
+    lo, hi = es["held_vs_non"]["ci95"]["auc"]
+    assert lo < 0.5 < hi and es["fitted_vs_non"]["ci95"]["auc"][0] > hi
+
+
+def test_results_adversarial_training_raises_the_leak():
+    d = _results("worlds_hard.json")["paired_vs_baseline"]["hgb_hardened"]
+    assert d["attack_delta_fraud"]["lira_offline"]["auc"]["ci95"][0] > 0.1
+    assert d["attack_delta_fraud"]["lira_offline"]["tpr@0.01"]["ci95"][0] > 0
+    assert d["pr_auc_delta"]["ci95"][1] < 0  # and it costs PR-AUC as well
+    longer = _results("extra_checks.json")["hardened_vs_400_trees"]["hardened_minus_400_trees_lira_auc"]
+    assert longer["ci95_bootstrap_over_worlds"][0] > 0 and longer["worlds_higher"] < longer["n_worlds"]
+
+
+def test_results_mitigations_have_the_stated_sign():
+    m = _results("worlds_mitig.json")["paired_vs_baseline"]
+    leaf = m["rf_leaf100"]
+    assert leaf["attack_delta_fraud"]["lira_offline"]["auc"]["ci95"][1] < -0.05  # larger leaves cut the forest's leak
+    assert leaf["pr_auc_delta"]["ci95"][0] < 0 < leaf["pr_auc_delta"]["ci95"][1]  # at no measurable PR-AUC cost
+    longer = m["hgb_noES_iter400"]  # no early stopping: more accurate and leakier
+    assert longer["attack_delta_fraud"]["lira_offline"]["auc"]["ci95"][0] > 0 and longer["pr_auc_delta"]["ci95"][0] > 0
+    lo, hi = m["hgb_l2_10"]["attack_delta_fraud"]["lira_offline"]["auc"]["ci95"]
+    assert lo < 0 < hi  # L2 on the booster: no demonstrated effect
+    c = _results("worlds_main.json")["coarsening"]
+    assert abs(c["rf"]["round_2dp"]["fraud"]["lira_offline"]["point"]["auc"]
+               - c["rf"]["full_precision"]["fraud"]["lira_offline"]["point"]["auc"]) < 0.005  # rounding: no protection
+    assert c["hgb"]["decision_only_0.5"]["fraud"]["lira_offline"]["point"]["tpr@0.01"] > 0.03  # the tail survives
+
+
+def test_results_agree_with_an_independent_recomputation():
+    d = _results("verify_headlines.json")
+    assert d["disagreements"] == [] and {"main", "hard", "lira_online"} <= set(d)
+    for suite in ("main", "hard"):
+        for e in d[suite].values():  # membership shuffled inside each world: nothing to find
+            assert abs(e["recomputed"]["lira_offline.auc_membership_shuffled_within_world"] - 0.5) < 0.02
+
+
+def test_independent_likelihood_ratio_code_matches_the_library(lib):
+    spec = importlib.util.spec_from_file_location("a08_verify", ROOT / "scripts/sprint/a08-privacy/verify_headlines.py")
+    verify = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verify)
+    rng = np.random.default_rng(13)
+    S = rng.normal(0, 2, (9, 40))
+    own_row = rng.integers(1, 9, 40)  # row 0 plays the shipped world: never a target, never a shadow
+    usable = np.arange(9) != 0
+    own, z = verify.z_out(S, own_row, usable)
+    out = S.copy()
+    out[own_row, np.arange(40)] = np.nan
+    out[0] = np.nan
+    assert np.allclose(own, S[own_row, np.arange(40)]) and np.allclose(z, lib.lira_offline(own, out), atol=1e-12)
+    member = np.r_[np.ones(5), np.zeros(5)]
+    assert verify.tpr_at(member, np.r_[9.0, 8, 7, 3, 1, 6, 5, 4, 2, 0], 0.0) == 0.6
+
+
+def test_results_request_log_rows_link_back_to_the_ledger():
+    d = _results("api_log_review.json")
+    assert d["account_ids_in_feature_payload"] == 0  # the docstring's claim holds for the payload
+    assert d["linkage"]["step+amount"]["logged_rows_matching_exactly_one_ledger_row"] > 0.95
+    assert d["accounts_recovered_from_log_via_step_and_amount"] > 0.95
+    assert d["rows_whose_request_id_is_an_account_id"] == 50 and d["readable_by_group_or_others"] is True
+    coarse = d["ledger_uniqueness_under_coarsening"]["day, type, amount to 2 significant digits"]
+    assert coarse["share_unique"] < 0.05 and coarse["median_k"] >= 10

@@ -13,8 +13,9 @@ roc_curve and its own few lines for the likelihood-ratio statistic:
   - the hardened booster (hard suite), against worlds_hard.json;
   - online LiRA from the committed matrices, against lira_online.json.
 
-Writes experiments/results/a08-privacy/verify_headlines.json and exits non-zero if any recomputed number is further
-than the tolerance from the stored one. Synthetic PaySim-shaped data.
+Writes experiments/results/a08-privacy/verify_headlines.json (only when the multi-world matrices are present, so a
+partial check never replaces the full one) and exits non-zero if any recomputed number is further than the tolerance
+from the stored one. Synthetic PaySim-shaped data.
 """
 
 from __future__ import annotations
@@ -138,7 +139,10 @@ def main():
     bad = [f"{suite}.{v}" for suite in ("main", "hard", "lira_online") for v, e in res.get(suite, {}).items()
            if e["max_abs_diff_auc"] > TOL_AUC or e["max_abs_diff_tpr"] > TOL_TPR]
     res["disagreements"] = bad
-    (RES / "verify_headlines.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
+    if "skipped" in res:  # a partial check must not replace the stored full one
+        print(res["skipped"])
+    else:
+        (RES / "verify_headlines.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
     for suite in ("main", "hard", "lira_online"):
         for v, e in res.get(suite, {}).items():
             print(suite, v, {k: round(float(x), 4) for k, x in e["recomputed"].items()},

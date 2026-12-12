@@ -122,6 +122,41 @@ def main():
             artifacts=[R / "lira_online.json", *[R / f"lira_online_{p}.npz" for p in d["pools"]]],
             notes="Intervals: bootstrap over rows (all instances of a row stay together). Synthetic data.")
         print("recorded", path.name)
+    d = load("extra_checks.json")
+    if d:
+        m, c = {}, {}
+        for view, e in d["calibration_train_vs_test_only"].items():
+            for a in ("loss_global", "lira_offline"):
+                m[f"hgb.{view}.{a}.auc"] = e[a]["point"]["auc"]
+                c[f"hgb.{view}.{a}.auc"] = e[a]["ci95"]["auc"]
+            m[f"hgb.{view}.lira_offline.tpr@0.01"] = e["lira_offline"]["point"]["tpr@0.01"]
+            c[f"hgb.{view}.lira_offline.tpr@0.01"] = e["lira_offline"]["ci95"]["tpr@0.01"]
+        h = d["hardened_vs_400_trees"]
+        for v, e in h["mean"].items():
+            m |= {f"{v}.per_world_mean.{k}": x for k, x in e.items()}
+        m["hardened_minus_400_trees.lira_auc"] = h["hardened_minus_400_trees_lira_auc"]["mean"]
+        c["hardened_minus_400_trees.lira_auc"] = h["hardened_minus_400_trees_lira_auc"]["ci95_bootstrap_over_worlds"]
+        path = tracking.record(
+            "mi_extra_checks", study=L.SLUG, dataset="synthetic_paysim", split=SPLIT,
+            seeds=list(L.ATTACKER_SEEDS), config={"command": f"$PY {S}/extra_checks.py"}, model="hgb,hgb_hardened",
+            attack="loss threshold; offline LiRA", metrics=m, ci=c, artifacts=[R / "extra_checks.json"],
+            notes="Calibrated against raw score on the same rows (train vs test, 40 worlds); hardened booster "
+                  "against 400 trees without early stopping (10 worlds). " + note)
+        print("recorded", path.name)
+    d = load("verify_headlines.json")
+    if d:
+        m = {f"{suite}.{v}.{k}": x for suite in ("main", "hard", "lira_online") for v, e in d.get(suite, {}).items()
+             for k, x in e["recomputed"].items()}
+        m["n_disagreements_with_stored_results"] = len(d["disagreements"])
+        path = tracking.record(
+            "mi_headline_recomputation", study=L.SLUG, dataset="synthetic_paysim", split=SPLIT,
+            seeds=list(L.ATTACKER_SEEDS),
+            config={"command": f"$PY {S}/verify_headlines.py", "tolerance": d["tolerance"]},
+            model="lr,rf,hgb,hgb_hardened,hgb_bootstrap", attack="loss threshold; offline and online LiRA",
+            metrics=m, artifacts=[R / "verify_headlines.json"],
+            notes="Recomputed with scikit-learn's ROC functions, not mi_lib; includes membership shuffled within "
+                  "each world as a null. " + note)
+        print("recorded", path.name)
     d = load("api_log_review.json")
     if d:
         m = {"rows_scored": d["rows_scored"], "bytes_per_row": d["bytes_per_row"],
