@@ -24,6 +24,10 @@ RES = config.ROOT / "experiments" / "results" / "a06-operations"
 OUT = RES / "summary"
 B = 2000
 DYNAMIC_KEYS = ("d1_", "d2_", "d3_", "d4_", "d5_", "d6_")  # headline keys that belong to the dynamic records
+FIRST_SET = ("These runs were made on branch sprint/a06-operations-r2 (commit f5f212e and earlier), before the merge "
+             "with worktree-sprint; the commit recorded here is where the tables were regenerated. At the merged head "
+             "85 of 186 reruns are identical; the second set is recorded as dynamic_second_set_merged_head "
+             "(docs/operational_realism_audit.md, 6.11)")
 
 
 def md(t: pd.DataFrame) -> str:
@@ -703,7 +707,9 @@ def record(head: dict, boots: list) -> None:
                                static / "novel.csv", static / "latency.csv", OUT / "T3_paired.csv",
                                OUT / "headline.json"],
                     notes=f"{len(boots)} paired day-block bootstrap cost ratios are in summary/T3_paired.csv; "
-                          "expected costs over analyst verdicts; synthetic data only")
+                          "expected costs over analyst verdicts; synthetic data only. Run on branch "
+                          "sprint/a06-operations-r2 (before the merge with worktree-sprint); a rerun at the merged "
+                          "head gave files with identical content (docs/operational_realism_audit.md, 6.11)")
     dyn = RES / "dynamic"
     if (dyn / "d1_runs.csv").exists():
         meta_path = dyn / "d1_meta.json" if (dyn / "d1_meta.json").exists() else dyn / "meta.json"
@@ -720,7 +726,7 @@ def record(head: dict, boots: list) -> None:
                                                dyn / "d3_retrains.csv", OUT / "D1_per_seed.csv",
                                                OUT / "D1_paired.csv", OUT / "D3_two_by_two.csv") if f.exists()],
                         notes="parts d1 (label regimes) and d3 (2 x 2 on the label process, deterministic reruns); "
-                              "three seeds, so every interval is a range; synthetic data only")
+                              "three seeds, so every interval is a range; synthetic data only. " + FIRST_SET)
     for part, name, attack, note in (
             ("d2", "dynamic_adaptive_fraudsters", "fraud mix re-weighted every 14 days towards the archetypes that "
              "got through (exponential weights, eta 4, 5% exploration)", "adaptive fraudsters; four policies under "
@@ -742,7 +748,41 @@ def record(head: dict, boots: list) -> None:
                             ci={k: [head[k][1], head[k][2]] for k in keys},
                             artifacts=[f for f in (dyn / f"{part}_runs.csv", dyn / f"{part}_retrains.csv",
                                                    dyn / f"{part}_mix.csv") if f.exists()],
-                            notes=note + "; three seeds, so every interval is a range; synthetic data only")
+                            notes=note + "; three seeds, so every interval is a range; synthetic data only. "
+                                  + FIRST_SET)
+
+
+def record_variant(head: dict, variant: str, tables: dict) -> None:
+    """One registry record for a second set of dynamic runs (every part, rerun at the commit recorded)."""
+    from fraud_detection import tracking
+
+    dyn, out = RES / f"dynamic_{variant}", RES / f"summary_{variant}"
+    metrics = {k: v[0] for k, v in head.items() if isinstance(v, tuple | list) and len(v) == 3}
+    ci = {k: [v[1], v[2]] for k, v in head.items() if isinstance(v, tuple | list) and len(v) == 3}
+    runs = out / "REPLICATION_runs.csv"
+    if runs.exists():
+        r = pd.read_csv(runs)
+        metrics["runs_in_both_sets"] = int(r.runs_in_both.sum())
+        metrics["runs_identical_to_first_set"] = int(r.identical.sum())
+    d6 = tables.get("D6_confirm_declines")
+    if d6 is not None:
+        for cfg, x in d6.groupby("config"):
+            metrics[f"d6_{cfg}_auto_declines_worst_window"] = float(x.auto_declines_worst_window.mean())
+            ci[f"d6_{cfg}_auto_declines_worst_window"] = [float(x.auto_declines_worst_window.min()),
+                                                           float(x.auto_declines_worst_window.max())]
+    dm = json.loads((dyn / "d4_meta.json").read_text())
+    tracking.record(f"dynamic_second_set_{variant}_head", study="a06-operations", dataset="synthetic_paysim",
+                    dataset_fingerprint="ops_sim.base_stream: 240 days x 2,000 rows/day, synth.generate months with "
+                                        "seeds 10000*(seed+1)+m",
+                    split="time-ordered stream; retrain every 14 days on labels known that day",
+                    seeds=dm.get("seeds", []), config=dm, model="hist_gradient_boosting (refitted)",
+                    attack="merchant_collusion from day 90 (d1, d3, d4, d6); adaptive fraudsters (d2, d5)",
+                    metrics=metrics, ci=ci,
+                    artifacts=sorted(dyn.glob("d*_runs.csv")) + [out / "REPLICATION.csv", runs],
+                    notes="every dynamic part (d1-d6) run again after the merge with worktree-sprint, which changed "
+                          "sequence.add_history and calibration.selective_table; the d6 intervals are the range over "
+                          "three seeds; other intervals are t-intervals over three seeds (a range); synthetic data "
+                          "only")
 
 
 def main():
@@ -762,6 +802,9 @@ def main():
         (out / "headline.json").write_text(json.dumps({k: list(v) if isinstance(v, tuple) else v
                                                        for k, v in head.items()}, indent=2))
         print(f"{len(tables)} tables written to {out}")
+        if a.record:
+            record_variant(head, a.variant, tables)
+            print("recorded")
         return
     OUT.mkdir(parents=True, exist_ok=True)
     tables, boots = static_tables(head)
