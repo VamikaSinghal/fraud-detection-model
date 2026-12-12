@@ -7,6 +7,15 @@ Owned files:
 - bench.run left FRAUD_LOG_REQUESTS=0 in the process environment, switching the request log off for whatever ran
   next (PERF-12, fixed); it now records the machine, times batches more than once and breaks one decision into steps.
 
+Corrections after independent verification (docs/performance_audit.md, "Independent verification"):
+- the part of a call the timed steps do not account for is reported as a remainder, not as "response objects", and
+  is never listed among the largest steps;
+- the benchmark report no longer concludes that reasons belong outside the request path from a cost that is mostly
+  a per-call explainer (PERF-07);
+- the benchmark report prints the load average at the end of the run and at the start of each thread setting's
+  child process as well as at the start, and `--no-stages` reaches the thread sweep's children;
+- predict.score cannot truncate "review" when the decision array it overrides is narrower than six characters.
+
 Prototypes for files this agent does not own (scripts/sprint/a14-performance/fast_paths.py, binning_patch.py) are
 held to exact equality with the shipped functions here on small data; the full-data checks are in
 compare_fast_paths.py and compare_binning.py.
@@ -14,8 +23,8 @@ compare_fast_paths.py and compare_binning.py.
 Pinned with strict expected failures (SPRINT-a14-performance), all in files this agent may not edit:
 - api._score engineers every request twice (PERF-04);
 - explain.attributions builds a new SHAP TreeExplainer on every call (PERF-07);
-- scikit-learn's weighted bin thresholds call `_weighted_percentile` once per percentile, 254 times per feature,
-  on every HistGradientBoosting fit this repository runs (PERF-01).
+- scikit-learn's weighted bin thresholds call `_weighted_percentile` once per percentile, 254 times for each
+  feature with more than 255 distinct values, on every HistGradientBoosting fit this repository runs (PERF-01).
 """
 
 import importlib.util
@@ -126,6 +135,24 @@ def test_score_with_matrix_returns_the_matrix_the_scores_came_from(full_bundle, 
     assert np.array_equal(scored["fraud_probability"].to_numpy(), full_bundle["model"].predict_proba(X)[:, 1])
 
 
+def test_ood_override_is_not_truncated_when_the_decision_labels_are_short(full_bundle, raw_rows, monkeypatch):
+    """The override used to be written into the array `calibration.decide` returned. numpy sizes a string array by
+    its longest label and cuts longer assignments to fit, without a warning: with only "legit" and "fraud" in it
+    (five characters) an out-of-distribution row came back as "revie". Today's `decide` always includes "review",
+    so this was latent; the test supplies a `decide` that does not."""
+    from fraud_detection import calibration
+
+    def narrow(p_cal, t, band):
+        return np.where(np.asarray(p_cal, dtype=float) >= t, "fraud", "legit")
+
+    assert narrow([0.0, 1.0], 0.5, None).dtype == np.dtype("<U5")
+    monkeypatch.setattr(calibration, "decide", narrow)
+    scored = predict.score(raw_rows.iloc[:1500], full_bundle)
+    assert scored["is_ood"].any() and not scored["is_ood"].all()
+    assert set(scored.loc[scored["is_ood"], "decision"]) == {"review"}
+    assert set(scored.loc[~scored["is_ood"], "decision"]) <= {"legit", "fraud"}
+
+
 # --------------------------------------------------------------------------- bench.py (owned)
 @pytest.fixture
 def bench_api(trained_workspace, monkeypatch, tmp_path):
@@ -162,16 +189,94 @@ def test_bench_records_the_machine_repeats_batches_and_splits_a_decision_into_st
     one, many = res["stages"]
     assert one["rows"] == 1 and many["rows"] == 20
     steps = one["steps"]
-    assert {"request validation", "request frame", "feature matrix", "model score", "response objects"} <= set(steps)
+    assert {"request validation", "request frame", "feature matrix", "model score", bench.REMAINDER} <= set(steps)
+    # what the timed steps leave over is not the response loop (0.06 ms for one row when timed on its own), so it
+    # must not carry that name
+    assert "response objects" not in steps and "remainder" in bench.REMAINDER
     assert steps["feature matrix"]["calls_per_request"] == 2
     shares = [v["share_of_score_call"] for v in steps.values() if v["share_of_score_call"] is not None]
-    # the steps are timed separately from the whole call; `response objects` is the remainder, never negative
+    # the steps are timed separately from the whole call; the remainder is what is left, never negative
     assert all(s >= 0 for s in shares) and sum(shares) >= 0.99 and steps["request validation"]["ms"] >= 0
     assert [c["threads"] for c in res["concurrency"]] == [1, 2] and all(c["decisions_per_s"] > 0
                                                                         for c in res["concurrency"])
     bench.write_report(res)
     text = bench.BENCH_PATH.read_text()
     assert "Machine:" in text and "Where the time goes" in text and "Decisions / s" in text
+
+
+def _bench_result(remainder_ms: float) -> dict:
+    """A hand-built benchmark result: a 30 ms call with three timed steps and whatever is left over."""
+    def step(ms, calls=1, total=30.0):
+        return {"ms": ms, "calls_per_request": calls, "ms_per_request": ms * calls,
+                "share_of_score_call": ms * calls / total}
+
+    steps = {"request validation": {**step(0.1), "share_of_score_call": None}, "feature matrix": step(3.0, 2),
+             "model score": step(1.0), "ensemble disagreement": step(5.0), bench.REMAINDER: step(remainder_ms)}
+    row = {"n": 5, "p50_ms": 30.0, "p95_ms": 33.0, "p99_ms": 34.0, "max_ms": 35.0, "per_s": 33.0}
+    return {"attachments": {"calibrated": True, "ensemble": True, "ood_detector": True}, "model": "m",
+            "settings": {"repeats": 5, "warmup": 1, "batch_repeats": 3},
+            "single": {"predict": row, "predict + reasons": {**row, "p50_ms": 50.0}},
+            "batch": [{"n": 10, "repeats": 3, "total_ms": 40.0, "p95_ms": 41.0, "per_row_ms": 4.0,
+                       "rows_per_s": 250.0}],
+            "stages": [{"rows": 1, "score_call_ms": 30.0, "steps": steps, "request_log_ms": 0.5}]}
+
+
+def test_bench_report_does_not_rank_the_remainder_as_a_step(tmp_path):
+    """The remainder is a difference of medians. On a loaded machine it can be the largest number in the table
+    (79 ms in the verifier's eight-thread run), and the report then named it, as "response objects", among the
+    largest steps of a decision."""
+    bench.write_report(_bench_result(remainder_ms=18.0), tmp_path / "bench.md")
+    text = (tmp_path / "bench.md").read_text()
+    largest = next(s for s in text.split(". ") if "largest timed steps" in s)
+    assert "feature matrix (20%)" in largest and "ensemble disagreement (17%)" in largest and "model score" in largest
+    assert "remainder" not in largest and "response objects" not in text
+    assert "60% of that call is not accounted for by the timed steps" in text
+    assert f"| {bench.REMAINDER} | 18.000 |" in text  # still in the table, under its own name
+
+
+def test_bench_report_does_not_draw_a_product_conclusion_from_the_cost_of_reasons(tmp_path):
+    """PERF-07: the 20 ms reasons add is mostly a SHAP explainer rebuilt on every call. The report used to conclude
+    from it that "reasons belong on the analyst's click, not in the hot path"."""
+    bench.write_report(_bench_result(remainder_ms=2.0), tmp_path / "bench.md")
+    text = (tmp_path / "bench.md").read_text()
+    assert "SHAP reasons add 20 ms as currently implemented" in text and "PERF-07" in text
+    assert "analyst" not in text and "hot path" not in text and "belong" not in text
+
+
+def test_bench_report_shows_the_load_at_both_ends_of_the_run_and_for_each_thread_setting(tmp_path):
+    """In the verification rerun a two-thread parent run measured 74 ms and its two-thread child 32 ms: the load
+    changed in between, and the report printed only the load average at the start of the parent run."""
+    res = _bench_result(remainder_ms=2.0)
+    res["machine"] = {"cpu": "test", "logical_cpus": 8, "memory_gb": 8, "platform": "p", "python": "3.11",
+                      "versions": {}, "thread_env": {}, "sklearn_openmp_threads": 2,
+                      "load_average_1_5_15": [5.25, 6.0, 7.0], "load_average_after": [11.75, 8.0, 7.5]}
+    child = {key: res[key] for key in ("single", "batch", "stages")}
+    res["threads"] = [{"omp_num_threads": 1, "load_average": [9.5, 8.0, 7.0], **child},
+                      {"omp_num_threads": 8, "load_average": None, **child}]
+    bench.write_report(res, tmp_path / "bench.md")
+    text = (tmp_path / "bench.md").read_text()
+    assert "load average 5.25 when the run started, 11.75 when it ended." in text
+    sweep = text.split("## OpenMP threads")[1].splitlines()
+    assert "Load average at start" in sweep[2]
+    assert sweep[4].startswith("| 1 | 9.5 | 30.0 |") and sweep[5].startswith("| 8 | n/a | 30.0 |")
+    assert all(line.count("|") == sweep[2].count("|") for line in sweep[3:6])
+
+
+def test_bench_thread_sweep_passes_no_stages_on_to_its_children(monkeypatch):
+    """`--threads 1 8 --no-stages` used to run the step breakdown in every child process anyway."""
+    commands = []
+
+    def fake_run(cmd, **kwargs):
+        commands.append((cmd, kwargs["env"]["OMP_NUM_THREADS"]))
+        return type("Done", (), {"returncode": 1, "stderr": "not run"})()
+
+    monkeypatch.setattr(bench.subprocess, "run", fake_run)
+    out = bench.thread_sweep([1, 8], repeats=3, batch_sizes=(5,), warmup=1, stages=False)
+    assert [c[1] for c in commands] == ["1", "8"] and all("--no-stages" in c[0] for c in commands)
+    assert [o["omp_num_threads"] for o in out] == [1, 8] and all(o["error"] == "not run" for o in out)
+    commands.clear()
+    bench.thread_sweep([2], repeats=3, batch_sizes=(5,), warmup=1)
+    assert len(commands) == 1 and "--no-stages" not in commands[0][0]
 
 
 def test_bench_summary_statistics():
@@ -369,8 +474,9 @@ def test_shap_explainer_is_built_once_per_model(full_bundle, raw_rows, monkeypat
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="SPRINT-a14-performance: with sample weights and at most 200,000 rows scikit-learn 1.9 "
-                          "computes each feature's 254 bin edges with 254 separate _weighted_percentile calls, each "
-                          "re-sorting the column (PERF-01); every HistGradientBoosting fit here takes that path")
+                          "computes the 254 bin edges of a feature with more than 255 distinct values with 254 "
+                          "separate _weighted_percentile calls, each re-sorting the column (PERF-01); every "
+                          "HistGradientBoosting fit here takes that path")
 def test_weighted_binning_sorts_each_feature_once():
     from sklearn.ensemble._hist_gradient_boosting import binning
 
