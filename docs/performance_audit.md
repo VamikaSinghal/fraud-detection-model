@@ -61,11 +61,12 @@ benchmark (not "cold"), and the strength labels that depended on them._
    scikit-learn opens a parallel region once per tree: 1,068 times per decision across the served model and the
    five ensemble members. **What this says about the published 63 ms is an inference.** The published run's command
    (`make bench`) sets no thread variable, so it ran at the all-core default unless the shell set one; it recorded
-   neither its threads nor its load. Eight threads give 74 to 115 ms on this machine, all above the published figure. But an
-   earlier version of this document said only the all-core setting reproduces a number in that range, and that is
-   wrong: in independent verification a two-thread run under contention measured a 74.0 ms median (minimum 34.6,
-   95th percentile 103.5) while a two-thread child process in the same run measured 31.7 ms. Load alone can reach
-   the published range, so the thread setting is the likely cause of the 63 ms, not the demonstrated one. The
+   neither its threads nor its load. Eight threads give 74 to 115 ms on this machine: above the published figure,
+   not at it. An earlier version of this document said only the all-core setting reproduces a number in that
+   range. That is wrong: in independent verification a two-thread run under contention measured a 74.0 ms median
+   (minimum 34.6, 95th percentile 103.5) while a two-thread child process in the same run measured 31.7 ms. Load
+   alone can reach the published range, so the thread setting is the likely cause of the 63 ms, not the
+   demonstrated one. The
    Dockerfile sets no thread variable either, so a container uses every core it can see. A run-time limit set in
    the main thread does not fix it on this platform (macOS, LLVM's OpenMP runtime): the API runs its handlers in
    worker threads, which kept the environment's thread count (an in-process sweep of limits 1 to 8 gave 77, 82,
@@ -107,9 +108,11 @@ repeats, reports median / p95 / p99 / throughput, records the machine and thread
 steps, and no longer leaves the request log switched off behind it (PERF-12). Everything else is a prototype plus a
 patch description, because the hot spots are in files this agent may not edit. Changed again after verification:
 `bench.py` reports what its timed steps do not account for as a remainder and no longer as "response objects",
-never ranks it among the largest steps, and no longer prints a recommendation about where reasons belong;
-`predict.score` applies the out-of-distribution override with `np.where`, so a decision array too narrow to hold
-"review" cannot be truncated silently (latent, never triggered by the shipped code). Each has a regression test.
+never ranks it among the largest steps, no longer prints a recommendation about where reasons belong, prints the
+load average at the end of the run and for each thread setting as well as at the start, and passes `--no-stages`
+on to the thread sweep's child processes; `predict.score` applies the out-of-distribution override with
+`np.where`, so a decision array too narrow to hold "review" cannot be truncated silently (latent, never triggered
+by the shipped code). Each has a regression test.
 
 ## 2. Method
 
@@ -514,8 +517,10 @@ shipped version for five bundle shapes, three frame shapes and two thresholds, i
 the shipped function (features, history including a property-based test on random small ledgers, the compiled OOD
 detector, the patched request scoring with and without reasons, the log lines, the bin thresholds and a model fitted
 with them). Added with the corrections: the benchmark report keeps the remainder out of its list of largest steps
-and under its own name; the report draws no conclusion about where reasons belong; and the out-of-distribution
-override is not truncated when the decision array is too narrow for "review". Three strict expected failures pin the open items in files this agent may not edit: `api._score`
+and under its own name; the report draws no conclusion about where reasons belong; the report shows the load
+average at both ends of the run and for each thread setting; `--no-stages` reaches the thread sweep's child
+processes; and the out-of-distribution override is not truncated when the decision array is too narrow for
+"review". Three strict expected failures pin the open items in files this agent may not edit: `api._score`
 engineers a request once (PERF-04), one SHAP explainer per model (PERF-07), and one sort per feature in weighted
 binning (PERF-01; it will start passing, and so fail as an unexpected pass, on a scikit-learn release that contains
 the upstream fix, which is the signal to delete the shim).
@@ -523,10 +528,11 @@ the upstream fix, which is the signal to delete the shim).
 Not regenerated: `reports/bench.md`, `models/bench.json` and the benchmark section of `REPORT.md` still hold the
 old numbers and the old sentence about reasons. Specialists do not commit regenerated reports; `make bench && make
 report` with the new `bench.py` replaces them, and the new report states the machine and thread settings it ran
-under. One limit of that record, from the verification rerun: the report prints one load average, taken when the
-run started, and under changing load a parent run and its child at the same thread setting disagreed (74 against
-32 ms). The JSON also holds the load average at the end of the run and at the start of each child process; read
-those before comparing two runs.
+under. One limit of that record showed in the verification rerun: the report printed one load average, taken when
+the run started, and under changing load a parent run and its child at the same thread setting disagreed (74
+against 32 ms). The report now also prints the load average at the end of the run and at the start of each thread
+setting's child process (they were already in the JSON). That makes a shift in load visible; it does not correct
+for it, so compare rows taken under similar load.
 
 ## 5. Claims invalidated, claims that survived
 
@@ -691,19 +697,21 @@ Code review in the same verification, and what was done about it:
 | File | Verifier's note | Action |
 |---|---|---|
 | `src/fraud_detection/predict.py` | Output-identical refactor (64 comparisons). Latent fragility: the out-of-distribution override was written into the string array `calibration.decide` returns, which is safe only while that array is wide enough for "review"; a narrower one is truncated silently to "revie" | Override applied with `np.where`; regression test with a `decide` that returns only "legit" and "fraud" |
-| `src/fraud_detection/bench.py` | The PERF-12 fix is correct and mutation-tested. The remainder of the call was labelled "response objects" and could be listed among the largest steps; the report still printed "reasons belong on the analyst's click"; the module docstring stated the per-thread behaviour of a run-time limit as general fact; child processes of the thread sweep ignore `--no-stages`; one load average per report is not enough under changing load | Remainder renamed and kept out of the ranking; the recommendation removed; docstrings scoped to macOS and a main-thread limit; each with a regression test where it is behaviour. The last two are listed under "left open" below |
+| `src/fraud_detection/bench.py` | The PERF-12 fix is correct and mutation-tested. The remainder of the call was labelled "response objects" and could be listed among the largest steps; the report still printed "reasons belong on the analyst's click"; the module docstring stated the per-thread behaviour of a run-time limit as general fact; child processes of the thread sweep ignore `--no-stages`; one load average per report is not enough under changing load | Remainder renamed and kept out of the ranking; the recommendation removed; docstrings scoped to macOS and a main-thread limit; `--no-stages` passed on to the children; the report prints the load average at the end of the run and at the start of each child. Each change of behaviour has a regression test |
 | `tests/test_sprint_perf.py` | Tests behave as described and catch mutations of both owned files. The file imports the prototypes from `scripts/sprint/a14-performance/` by path, so the suite depends on that directory staying in place | No change; noted here |
 | `scripts/sprint/a14-performance/binning_patch.py` | Faithful copy of scikit-learn 1.9.1's function with the single change claimed; its docstring repeated the 7,112 count | Docstring corrected to the measured 3,302 |
 
-Left open by this correction pass: the thread sweep's child processes still run the step breakdown when the parent
-is given `--no-stages` (extra run time, no wrong number); and `reports/bench.md` prints the load average at the
-start of the run only, although the JSON has it at the end and per child process.
+Left open by this correction pass: `reports/bench.md`, `models/bench.json` and the benchmark sentences in
+`REPORT.md` are generated files that this agent does not own, so they still show 63 ms without a thread setting and
+the sentence about reasons until `fraud-bench` and the report are re-run; and the committed result files under
+`experiments/results/a14-performance/` keep the key "response objects" for what is now called the remainder.
 
 The verifier's suite and lint results at `e509181`: 362 passed, 2 skipped, 33 expected failures; `ruff` clean; no
 file outside this agent's owned set was touched.
 
 **Overall recommendation of the verifier: merge with fixes.** In its words, the two headline findings hold in
-substance, and no source change blocks the merge; the fixes it required were to wording and labels, and they are
-the corrections listed at the top of this document. Not re-run by anyone but this agent: the twelve-step profile,
+substance, and no source change blocks the merge; the fixes it required were to wording and labels, plus the
+remainder row and the reasons sentence in the benchmark's report, and they are the corrections listed at the top of
+this document. Not re-run by anyone but this agent: the twelve-step profile,
 the paired pipeline steps, concurrency, history at scale, `/monitor`, cold start, and the feature and OOD
 prototypes. Everything is synthetic data on one loaded macOS laptop.

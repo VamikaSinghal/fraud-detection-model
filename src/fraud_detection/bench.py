@@ -178,8 +178,9 @@ def stage_breakdown(rows: list[dict], repeats: int = 30, warmup: int = 3) -> dic
     and attaching the new columns), the per-row loop that builds the response models, and the noise of subtracting
     medians taken at different moments. It used to be labelled "response objects", which was wrong for a single
     row: timed on its own the loop takes about 0.06 ms for one row (and about 11 ms for 500, where it is most of
-    the remainder), while the remainder for one row has measured anything from 0 to 79 ms on a loaded machine
-    (docs/performance_audit.md, PERF-09 and "Independent verification")."""
+    the remainder), while the remainder for one row has measured 2 to 3 ms at one or two OpenMP threads and
+    anything from 0 to 79 ms at eight on a loaded machine (docs/performance_audit.md, PERF-09 and "Independent
+    verification")."""
     from fraud_detection import api
     from fraud_detection.features import matrix
 
@@ -267,14 +268,18 @@ class _log_to:
 
 
 # --------------------------------------------------------------------------- optional sections
-def thread_sweep(limits, repeats: int, batch_sizes, warmup: int, concurrency=()) -> list[dict]:
+def thread_sweep(limits, repeats: int, batch_sizes, warmup: int, concurrency=(), stages: bool = True) -> list[dict]:
     """The benchmark again under each value of OMP_NUM_THREADS, one child process per value.
 
     A child process, not an in-process limit set here: an in-process sweep with `threadpool_limits` in the main
     thread showed no effect, because the server's worker threads (which run the handlers) kept the environment's
     thread count. That was measured on macOS with LLVM's OpenMP runtime only. A limit set inside the worker thread
     does take effect there, and Linux with GNU OpenMP was not measured; the environment variable is what this sweep
-    varies because it covers every thread on either."""
+    varies because it covers every thread on either.
+
+    `stages=False` is passed on, so a run that skips the step breakdown does not pay for it once per child. Each
+    entry carries the load average its child started under: under changing load two runs at the same thread setting
+    have differed by more than a factor of two, so a number is only comparable with rows taken under similar load."""
     out = []
     for k in limits:
         with tempfile.TemporaryDirectory(prefix="fraud-bench-") as tmp:
@@ -283,6 +288,8 @@ def thread_sweep(limits, repeats: int, batch_sizes, warmup: int, concurrency=())
                    "--batch-sizes", *[str(n) for n in batch_sizes], "--no-report", "--json", str(target)]
             if concurrency:
                 cmd += ["--concurrency", *[str(c) for c in concurrency]]
+            if not stages:
+                cmd.append("--no-stages")
             env = {**os.environ, "OMP_NUM_THREADS": str(int(k))}
             r = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
             if r.returncode != 0 or not target.exists():
@@ -401,7 +408,7 @@ def run(repeats: int = 50, batch_sizes=(10, 100, 500), warmup: int = 5, batch_re
     if with_offline:
         out["offline"] = offline()
     if threads:
-        out["threads"] = thread_sweep(threads, repeats, batch_sizes, warmup, concurrency)
+        out["threads"] = thread_sweep(threads, repeats, batch_sizes, warmup, concurrency, stages)
     out["machine"]["load_average_after"] = machine_info()["load_average_1_5_15"]
     return out
 
@@ -409,12 +416,14 @@ def run(repeats: int = 50, batch_sizes=(10, 100, 500), warmup: int = 5, batch_re
 # --------------------------------------------------------------------------- report
 def _machine_line(m: dict) -> str:
     threads = ", ".join(f"{k}={v}" for k, v in (m.get("thread_env") or {}).items() if v) or "no thread variables set"
-    load = m.get("load_average_1_5_15")
+    load, after = m.get("load_average_1_5_15"), m.get("load_average_after")
+    # both ends of the run: a number taken while the load was changing is not comparable with one that was not
     return (f"Machine: {m.get('cpu') or m.get('machine')}, {m.get('logical_cpus')} logical CPUs, "
             f"{m.get('memory_gb')} GB, {m.get('platform')}; Python {m.get('python')}, scikit-learn "
             f"{(m.get('versions') or {}).get('scikit-learn')}, pandas {(m.get('versions') or {}).get('pandas')}; "
             f"{threads}; scikit-learn uses {m.get('sklearn_openmp_threads')} OpenMP thread(s); load average "
-            f"{load[0] if load else 'n/a'} when the run started.")
+            f"{load[0] if load else 'n/a'} when the run started" + (f", {after[0]} when it ended" if after else "")
+            + ".")
 
 
 def write_report(res: dict, path=None):
@@ -445,13 +454,15 @@ def write_report(res: dict, path=None):
     sweep = [t for t in res.get("threads") or [] if "error" not in t]
     if sweep:
         L += ["", "## OpenMP threads (one child process per value of OMP_NUM_THREADS)", "",
-              "| OMP_NUM_THREADS | Single p50 ms | Single p95 ms | Model score, 1 row ms | Ensemble, 1 row ms | "
-              f"{sweep[0]['batch'][-1]['n']}-row batch ms | Best concurrent decisions / s |",
-              "|---|---|---|---|---|---|---|"]
+              "| OMP_NUM_THREADS | Load average at start | Single p50 ms | Single p95 ms | Model score, 1 row ms | "
+              f"Ensemble, 1 row ms | {sweep[0]['batch'][-1]['n']}-row batch ms | Best concurrent decisions / s |",
+              "|---|---|---|---|---|---|---|---|"]
         for t in sweep:
             steps = (t.get("stages") or [{}])[0].get("steps", {})
             best = max((c["decisions_per_s"] for c in t.get("concurrency") or []), default=None)
-            L.append(f"| {t['omp_num_threads']} | {t['single']['predict']['p50_ms']:.1f} | "
+            load = t.get("load_average")
+            L.append(f"| {t['omp_num_threads']} | {load[0] if load else 'n/a'} | "
+                     f"{t['single']['predict']['p50_ms']:.1f} | "
                      f"{t['single']['predict']['p95_ms']:.1f} | "
                      + " | ".join(f"{steps[k]['ms']:.2f}" if k in steps else "-"
                                   for k in ("model score", "ensemble disagreement"))

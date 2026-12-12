@@ -12,6 +12,8 @@ Corrections after independent verification (docs/performance_audit.md, "Independ
   is never listed among the largest steps;
 - the benchmark report no longer concludes that reasons belong outside the request path from a cost that is mostly
   a per-call explainer (PERF-07);
+- the benchmark report prints the load average at the end of the run and at the start of each thread setting's
+  child process as well as at the start, and `--no-stages` reaches the thread sweep's children;
 - predict.score cannot truncate "review" when the decision array it overrides is narrower than six characters.
 
 Prototypes for files this agent does not own (scripts/sprint/a14-performance/fast_paths.py, binning_patch.py) are
@@ -220,9 +222,9 @@ def _bench_result(remainder_ms: float) -> dict:
 
 
 def test_bench_report_does_not_rank_the_remainder_as_a_step(tmp_path):
-    """The remainder is a difference of medians. On a loaded machine it was the largest number in the table (79 ms
-    of a 100 ms call in the verifier's eight-thread run), and the report then named it, as "response objects",
-    among the largest steps of a decision."""
+    """The remainder is a difference of medians. On a loaded machine it can be the largest number in the table
+    (79 ms in the verifier's eight-thread run), and the report then named it, as "response objects", among the
+    largest steps of a decision."""
     bench.write_report(_bench_result(remainder_ms=18.0), tmp_path / "bench.md")
     text = (tmp_path / "bench.md").read_text()
     largest = next(s for s in text.split(". ") if "largest timed steps" in s)
@@ -239,6 +241,42 @@ def test_bench_report_does_not_draw_a_product_conclusion_from_the_cost_of_reason
     text = (tmp_path / "bench.md").read_text()
     assert "SHAP reasons add 20 ms as currently implemented" in text and "PERF-07" in text
     assert "analyst" not in text and "hot path" not in text and "belong" not in text
+
+
+def test_bench_report_shows_the_load_at_both_ends_of_the_run_and_for_each_thread_setting(tmp_path):
+    """In the verification rerun a two-thread parent run measured 74 ms and its two-thread child 32 ms: the load
+    changed in between, and the report printed only the load average at the start of the parent run."""
+    res = _bench_result(remainder_ms=2.0)
+    res["machine"] = {"cpu": "test", "logical_cpus": 8, "memory_gb": 8, "platform": "p", "python": "3.11",
+                      "versions": {}, "thread_env": {}, "sklearn_openmp_threads": 2,
+                      "load_average_1_5_15": [5.25, 6.0, 7.0], "load_average_after": [11.75, 8.0, 7.5]}
+    child = {key: res[key] for key in ("single", "batch", "stages")}
+    res["threads"] = [{"omp_num_threads": 1, "load_average": [9.5, 8.0, 7.0], **child},
+                      {"omp_num_threads": 8, "load_average": None, **child}]
+    bench.write_report(res, tmp_path / "bench.md")
+    text = (tmp_path / "bench.md").read_text()
+    assert "load average 5.25 when the run started, 11.75 when it ended." in text
+    sweep = text.split("## OpenMP threads")[1].splitlines()
+    assert "Load average at start" in sweep[2]
+    assert sweep[4].startswith("| 1 | 9.5 | 30.0 |") and sweep[5].startswith("| 8 | n/a | 30.0 |")
+    assert all(line.count("|") == sweep[2].count("|") for line in sweep[3:6])
+
+
+def test_bench_thread_sweep_passes_no_stages_on_to_its_children(monkeypatch):
+    """`--threads 1 8 --no-stages` used to run the step breakdown in every child process anyway."""
+    commands = []
+
+    def fake_run(cmd, **kwargs):
+        commands.append((cmd, kwargs["env"]["OMP_NUM_THREADS"]))
+        return type("Done", (), {"returncode": 1, "stderr": "not run"})()
+
+    monkeypatch.setattr(bench.subprocess, "run", fake_run)
+    out = bench.thread_sweep([1, 8], repeats=3, batch_sizes=(5,), warmup=1, stages=False)
+    assert [c[1] for c in commands] == ["1", "8"] and all("--no-stages" in c[0] for c in commands)
+    assert [o["omp_num_threads"] for o in out] == [1, 8] and all(o["error"] == "not run" for o in out)
+    commands.clear()
+    bench.thread_sweep([2], repeats=3, batch_sizes=(5,), warmup=1)
+    assert len(commands) == 1 and "--no-stages" not in commands[0][0]
 
 
 def test_bench_summary_statistics():
