@@ -1,6 +1,7 @@
 """Sprint A08 (privacy audit, docs/privacy_deep_audit.md): regression tests for the fixes in privacy.py, tests of the
 membership-inference library the study runs on (scripts/sprint/a08-privacy/mi_lib.py), and strict expected-failure
-tests for what the API request log keeps (api.py belongs to the security audit)."""
+tests for the bootstrap ensemble's early stopping (uncertainty.py) and for what the API request log keeps (api.py
+belongs to the security audit)."""
 
 import importlib.util
 import json
@@ -268,6 +269,32 @@ def test_model_recipes_are_the_repositorys(lib):
     tuned = ROOT / "models" / "tuned_params.json"
     if tuned.exists():  # the shipped run's artifact, when present, is what the study copies
         assert json.loads(tuned.read_text())["hist_gradient_boosting"] == lib.TUNED_HGB
+
+
+# ------------------------------------------------------------- ensemble members (uncertainty.py is not ours to edit)
+@open_issue("uncertainty.train_ensemble fits each member on a bootstrap resample and HistGradientBoosting then holds "
+            "out a tenth of that resample for early stopping: a row drawn more than once can sit on both sides, so "
+            "about 59% of the hold-out (1 - exp(-0.9)) are rows the trees were fitted to and the stopping rule is "
+            "partly scored on training rows (uncertainty.py:36-40)")
+def test_ensemble_members_early_stop_on_rows_they_were_not_fitted_to(lib):
+    from sklearn.base import clone
+
+    from fraud_detection import uncertainty
+
+    rng = np.random.default_rng(12)
+    n = 2000
+    X = pd.DataFrame(rng.normal(size=(n, 4)), columns=list("abcd"))
+    y = pd.Series((X["a"] + rng.normal(0, 1, n) > 1.0).astype(int))
+    base = HistGradientBoostingClassifier(max_iter=30, early_stopping=True, validation_fraction=0.1,
+                                          n_iter_no_change=3, random_state=0)
+    (member,) = uncertainty.train_ensemble({"name": "hist_gradient_boosting", "model": base}, X, y, X, y, k=1, seed=5)
+    idx = np.random.default_rng(5).integers(0, n, n)  # the resample train_ensemble draws for its first member
+    same = clone(base).set_params(random_state=5).fit(X.iloc[idx], y.iloc[idx])
+    if not np.array_equal(same.predict_proba(X), member.predict_proba(X)):
+        raise RuntimeError("train_ensemble no longer resamples this way: rewrite this test")
+    held = lib.es_holdout_mask(member, y.to_numpy()[idx])
+    overlap = 0.0 if held is None else float(np.isin(idx[held], idx[~held]).mean())
+    assert overlap < 0.05, f"{overlap:.0%} of the early-stopping hold-out are rows the member's trees were fitted to"
 
 
 # ----------------------------------------------------------------------- the request log (api.py is not ours to edit)
