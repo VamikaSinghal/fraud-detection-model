@@ -1,4 +1,7 @@
 factor,level,vs,seeds,diff_money_cost,diff_money_cost_per_seed,diff_count_cost,diff_count_cost_per_seed,diff_loss_share,diff_loss_share_per_seed,diff_false_declines,diff_false_declines_per_seed,diff_novel_stopped,diff_novel_stopped_per_seed
-capacity,inf,0.005,1,"-21,777 [nan, nan]","-21,777","-2,029 [nan, nan]","-2,029","-48.27 [nan, nan]",-48.27,"-509 [nan, nan]",-509,"46.2 [nan, nan]",46.2
-accuracy,1.0,0.75,1,"-21,777 [nan, nan]","-21,777","-2,029 [nan, nan]","-2,029","-48.27 [nan, nan]",-48.27,"-509 [nan, nan]",-509,"46.2 [nan, nan]",46.2
-label_delay,60.0,30.0,1,"21,777 [nan, nan]","21,777","2,029 [nan, nan]","2,029","48.27 [nan, nan]",48.27,"509 [nan, nan]",509,"-46.2 [nan, nan]",-46.2
+capacity,0.01,0.005,2,"nan [nan, nan]","1,484 / nan","nan [nan, nan]",613 / nan,"nan [nan, nan]",2.07 / nan,"nan [nan, nan]",691 / nan,"nan [nan, nan]",9.0 / nan
+capacity,inf,0.005,2,"nan [nan, nan]","nan / -21,777","nan [nan, nan]","nan / -2,029","nan [nan, nan]",nan / -48.27,"nan [nan, nan]",nan / -509,"nan [nan, nan]",nan / 46.2
+accuracy,0.9,0.75,2,"nan [nan, nan]","-8,695 / nan","nan [nan, nan]","-1,112 / nan","nan [nan, nan]",-19.84 / nan,"nan [nan, nan]",-683 / nan,"nan [nan, nan]",8.1 / nan
+accuracy,1.0,0.75,2,"-15,924 [-90,285, 58,436]","-10,072 / -21,777","-1,822 [-4,448, 804]","-1,616 / -2,029","-35.45 [-198.33, 127.43]",-22.63 / -48.27,"-727 [-3,502, 2,047]",-946 / -509,"29.6 [-181.3, 240.6]",13.0 / 46.2
+label_delay,30.0,0.0,2,"nan [nan, nan]",-314 / nan,"nan [nan, nan]",425 / nan,"nan [nan, nan]",-1.05 / nan,"nan [nan, nan]",261 / nan,"nan [nan, nan]",-5.8 / nan
+label_delay,60.0,0.0,2,"nan [nan, nan]","1,099 / nan","nan [nan, nan]",423 / nan,"nan [nan, nan]",2.55 / nan,"nan [nan, nan]",53 / nan,"nan [nan, nan]",-14.7 / nan

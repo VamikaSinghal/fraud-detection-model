@@ -153,7 +153,37 @@ def claims(summary) -> list[tuple[str, str, str]]:
     return out
 
 
+CORE = ["n", "frauds", "reviews", "false_declines", "frauds_executed", "fraud_loss", "money_cost"]
+
+
+def identical_runs() -> pd.DataFrame:
+    """Per part and seed: how many (configuration, seed) runs exist in both sets, and how many of them agree
+    window by window on the core outcome columns."""
+    rows = []
+    for f in sorted((RES / "dynamic_merged").glob("d*_runs.csv")):
+        old_path = RES / "dynamic" / f.name
+        if not old_path.exists():
+            continue
+        new, old = pd.read_csv(f), pd.read_csv(old_path)
+        for seed, xs in new.groupby("seed"):
+            both = same = 0
+            for cfg, x in xs.groupby("config"):
+                y = old[(old.config == cfg) & (old.seed == seed)].sort_values("window_start")
+                if y.empty:
+                    continue
+                x = x.sort_values("window_start")
+                both += 1
+                same += int(len(x) == len(y) and np.array_equal(x[CORE].to_numpy(float), y[CORE].to_numpy(float)))
+            rows.append({"part": f.name.split("_")[0], "seed": int(seed), "runs_in_both": both, "identical": same})
+    return pd.DataFrame(rows)
+
+
 def main():
+    runs = identical_runs()
+    if len(runs):
+        runs.to_csv(RES / "summary_merged" / "REPLICATION_runs.csv", index=False)
+        print(runs.pivot_table(index="part", columns="seed", values=["runs_in_both", "identical"]).to_string())
+        print(f"identical runs: {int(runs.identical.sum())} of {int(runs.runs_in_both.sum())}\n")
     orig = pd.DataFrame(claims(RES / "summary"), columns=["claim", "quantity", "original"])
     merged = pd.DataFrame(claims(RES / "summary_merged"), columns=["claim", "quantity", "merged"])
     both = orig.merge(merged, on=["claim", "quantity"], how="outer", sort=False)
