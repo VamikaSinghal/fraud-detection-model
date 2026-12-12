@@ -1,0 +1,421 @@
+{
+ "dataset": "baf_base",
+ "seed": 7,
+ "phase": "screen",
+ "rows": 120000,
+ "fraud_rate": 0.0112,
+ "frauds": {
+  "defender": 481,
+  "val": 194,
+  "cal": 167,
+  "test": 342,
+  "atk_train": 112,
+  "atk_val": 24,
+  "atk_cal": 24
+ },
+ "sizes": {
+  "defender": 24752,
+  "val": 15367,
+  "cal": 14344,
+  "test": 24514,
+  "atk_train": 5753,
+  "atk_val": 2466,
+  "atk_cal": 2467
+ },
+ "split": {
+  "name": "temporal",
+  "method": "temporal",
+  "fractions": [
+   0.6,
+   0.1,
+   0.1,
+   0.2
+  ],
+  "group": "",
+  "group_fractions": [
+   0.6,
+   0.2,
+   0.2
+  ],
+  "gap": 0.0,
+  "time_boundaries": [
+   10368000.0,
+   12960000.0,
+   15552000.0
+  ],
+  "seed": 0
+ },
+ "frozen": "frozen now",
+ "test_hash": "5879d6c6b4dc0e28",
+ "experiment": "rounds",
+ "prepare_seconds": 0.9163412499910919,
+ "redteam_frauds": 300,
+ "n_legit": 24172,
+ "n_fraud_total": 342,
+ "n_fraud_sub": 342,
+ "grid": {
+  "plans": 64,
+  "within_budget": 58,
+  "rows": 21888
+ },
+ "rounds": 3,
+ "per_round": [
+  {
+   "round": 0,
+   "examples": 0,
+   "n_iter": 34,
+   "threshold": 0.8136316739071916,
+   "cost_per_1000": 117.40230072611568,
+   "legit_blocked_per_1000": 10.116668026433874,
+   "recall": 0.2309941520467836,
+   "value_moved_clean": 0.7690058479532164,
+   "value_moved": 1.0,
+   "cost_per_1000_attacked": 149.62878355225587,
+   "frauds_stopped": 0.0,
+   "levers": {
+    "device=1": 0.0935672514619883,
+    "profile=1": 0.049707602339181284,
+    "request=1": 0.04678362573099415,
+    "identity=1": 0.04093567251461988,
+    "session=1": 0.011695906432748537,
+    "phones=1": 0.0029239766081871343
+   },
+   "redteam": {
+    "frauds": 300,
+    "missed_clean": 140,
+    "evasions": 157,
+    "examples": 157
+   },
+   "new_examples": 157,
+   "seconds": {
+    "fit": 1.9215651669946965,
+    "evaluate": 0.07922566701017786,
+    "redteam": 0.22499991599761415
+   }
+  },
+  {
+   "round": 1,
+   "examples": 157,
+   "n_iter": 47,
+   "threshold": 0.7943859079658626,
+   "cost_per_1000": 119.48274455413234,
+   "legit_blocked_per_1000": 12.197111854450517,
+   "recall": 0.2309941520467836,
+   "value_moved_clean": 0.7690058479532164,
+   "value_moved": 1.0,
+   "cost_per_1000_attacked": 151.70922738027252,
+   "frauds_stopped": 0.0,
+   "levers": {
+    "request=1": 0.06725146198830409,
+    "profile=1": 0.05555555555555555,
+    "identity=1": 0.04678362573099415,
+    "device=1": 0.03508771929824561,
+    "session=1": 0.02631578947368421,
+    "phones=1": 0.02046783625730994
+   },
+   "redteam": {
+    "frauds": 300,
+    "missed_clean": 99,
+    "evasions": 194,
+    "examples": 194
+   },
+   "new_examples": 178,
+   "seconds": {
+    "fit": 2.1053667920059524,
+    "evaluate": 0.11436774999310728,
+    "redteam": 0.22629129199776798
+   }
+  },
+  {
+   "round": 2,
+   "examples": 335,
+   "n_iter": 65,
+   "threshold": 0.7434196719335644,
+   "cost_per_1000": 122.37904870686138,
+   "legit_blocked_per_1000": 16.72513665660439,
+   "recall": 0.24269005847953215,
+   "value_moved_clean": 0.7573099415204678,
+   "value_moved": 0.9941520467836257,
+   "cost_per_1000_attacked": 155.42139185771396,
+   "frauds_stopped": 0.005847953216374269,
+   "levers": {
+    "profile=1": 0.07017543859649122,
+    "request=1": 0.06140350877192982,
+    "device=1": 0.05847953216374269,
+    "identity=1": 0.05847953216374269,
+    "session=1": 0.03216374269005848,
+    "phones=1": 0.008771929824561403
+   },
+   "redteam": {
+    "frauds": 300,
+    "missed_clean": 65,
+    "evasions": 202,
+    "examples": 202
+   },
+   "new_examples": 176,
+   "seconds": {
+    "fit": 2.3090761249914067,
+    "evaluate": 0.13755483299610205,
+    "redteam": 0.23241829201288056
+   }
+  },
+  {
+   "round": 3,
+   "examples": 511,
+   "n_iter": 78,
+   "threshold": 0.7427791524353372,
+   "cost_per_1000": 124.0107693562862,
+   "legit_blocked_per_1000": 13.053765195398547,
+   "recall": 0.2046783625730994,
+   "value_moved_clean": 0.7953216374269005,
+   "value_moved": 0.9853801169590644,
+   "cost_per_1000_attacked": 150.5262299094395,
+   "frauds_stopped": 0.014619883040935672,
+   "levers": {
+    "profile=1": 0.05847953216374269,
+    "request=1": 0.05555555555555555,
+    "device=1": 0.04093567251461988,
+    "identity=1": 0.038011695906432746,
+    "session=1": 0.02631578947368421,
+    "phones=1": 0.011695906432748537
+   },
+   "redteam": {
+    "frauds": 300,
+    "missed_clean": 54,
+    "evasions": 171,
+    "examples": 171
+   },
+   "new_examples": 143,
+   "seconds": {
+    "fit": 2.536678959004348,
+    "evaluate": 0.1719532910065027,
+    "redteam": 0.3377676249947399
+   }
+  }
+ ],
+ "seconds": 10.720973040995887,
+ "config_hash": "9b1de2e8aeeb6998",
+ "code_hash": "99a5c9b0551cb395",
+ "config": {
+  "name": "defense-v2",
+  "seeds": [
+   5,
+   6,
+   7
+  ],
+  "confirm_seeds": [
+   3,
+   4,
+   8,
+   9,
+   10
+  ],
+  "bootstrap": 1000,
+  "threads": 1,
+  "budget": 0.01,
+  "cost": {
+   "fraud": 10.0,
+   "false_block": 1.0
+  },
+  "review": {
+   "fraud_catch": 0.9,
+   "legit_clear": 0.98,
+   "cost": 0.3,
+   "friction": 0.2
+  },
+  "stepup": {
+   "fraud_stop": 0.5,
+   "legit_pass": 0.95,
+   "cost": 0.02,
+   "friction": 0.1
+  },
+  "budgets": {
+   "small": 0.2,
+   "realistic": 0.5
+  },
+  "probes": {
+   "limited_budget": 1,
+   "unaware": 5,
+   "realistic": 5,
+   "adaptive": 20
+  },
+  "attacker": {
+   "pool_fraction": 0.25,
+   "max_frauds": 400,
+   "redteam_frauds": 300
+  },
+  "ensemble": {
+   "members": 5,
+   "subsample": 0.5,
+   "max_iter": 80
+  },
+  "ood": {
+   "n_estimators": 100
+  },
+  "shift": {
+   "amount_factor": 1.5,
+   "prevalence_factor": 3.0
+  },
+  "process": {
+   "enabled": true
+  },
+  "model": {
+   "learning_rate": 0.1,
+   "max_leaf_nodes": 31,
+   "max_iter": 200,
+   "min_samples_leaf": 20,
+   "l2_regularization": 0.0,
+   "class_weight": "balanced",
+   "early_stopping": true
+  },
+  "datasets": {
+   "synthetic_paysim": {
+    "params": {
+     "rows": 120000,
+     "fraud_rate": 0.008
+    },
+    "fresh_per_seed": true
+   },
+   "handbook_sim": {
+    "params": {
+     "n_customers": 1000,
+     "n_terminals": 2000,
+     "n_days": 120,
+     "compromise_scale": 0.2
+    },
+    "fresh_per_seed": true,
+    "gap_days": 7,
+    "legit_train_fraction": 0.5
+   },
+   "ulb_creditcard": {
+    "legit_train_fraction": 0.3
+   },
+   "baf_base": {
+    "block_rows": 120000,
+    "time_boundaries_months": [
+     4,
+     5,
+     6
+    ],
+    "legit_train_fraction": 0.5
+   }
+  }
+ },
+ "effective_config": {
+  "seeds": [
+   5,
+   6,
+   7
+  ],
+  "confirm_seeds": [
+   3,
+   4,
+   8,
+   9,
+   10
+  ],
+  "bootstrap": 1000,
+  "budget": 0.01,
+  "cost": {
+   "fraud": 10.0,
+   "false_block": 1.0
+  },
+  "review": {
+   "fraud_catch": 0.9,
+   "legit_clear": 0.98,
+   "cost": 0.3,
+   "friction": 0.2
+  },
+  "stepup": {
+   "fraud_stop": 0.5,
+   "legit_pass": 0.95,
+   "cost": 0.02,
+   "friction": 0.1
+  },
+  "budgets": {
+   "small": 0.2,
+   "realistic": 0.5
+  },
+  "probes": {
+   "limited_budget": 1,
+   "unaware": 5,
+   "realistic": 5,
+   "adaptive": 20
+  },
+  "attacker": {
+   "pool_fraction": 0.25,
+   "max_frauds": 400,
+   "redteam_frauds": 300
+  },
+  "ensemble": {
+   "members": 5,
+   "subsample": 0.5,
+   "max_iter": 80
+  },
+  "ood": {
+   "n_estimators": 100
+  },
+  "shift": {
+   "amount_factor": 1.5,
+   "prevalence_factor": 3.0
+  },
+  "process": {
+   "enabled": true
+  },
+  "threads": 1,
+  "model": {
+   "learning_rate": 0.1,
+   "max_leaf_nodes": 31,
+   "max_iter": 200,
+   "min_samples_leaf": 20,
+   "l2_regularization": 0.0,
+   "class_weight": "balanced",
+   "early_stopping": true
+  },
+  "name": "defense-v2",
+  "datasets": {
+   "synthetic_paysim": {
+    "params": {
+     "rows": 120000,
+     "fraud_rate": 0.008
+    },
+    "fresh_per_seed": true
+   },
+   "handbook_sim": {
+    "params": {
+     "n_customers": 1000,
+     "n_terminals": 2000,
+     "n_days": 120,
+     "compromise_scale": 0.2
+    },
+    "fresh_per_seed": true,
+    "gap_days": 7,
+    "legit_train_fraction": 0.5
+   },
+   "ulb_creditcard": {
+    "legit_train_fraction": 0.3
+   },
+   "baf_base": {
+    "block_rows": 120000,
+    "time_boundaries_months": [
+     4,
+     5,
+     6
+    ],
+    "legit_train_fraction": 0.5
+   }
+  }
+ },
+ "environment": {
+  "git": {
+   "commit": "226b46f43fd242e855fbaf5f3dbc68ce6619b060",
+   "dirty": true
+  },
+  "python": "3.11.16",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "sklearn": "1.9.1",
+  "platform": "macOS-26.6.1-arm64-arm-64bit"
+ },
+ "rounds_hash": "2e4b34d4c8f72a45"
+}

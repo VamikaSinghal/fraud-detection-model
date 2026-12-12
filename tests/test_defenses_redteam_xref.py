@@ -102,7 +102,7 @@ def test_the_section_prints_what_the_summary_holds(summary_at):
             "steals 50,000 to 100,000 a day more than with none (range over the rows above).") in text
     assert "(the red-team study assumes 0.80 everywhere else; analysts in this run stop 90% of deferred frauds)" in text
     assert "| recorded | S2 deployed | 70% | 50% |" in text
-    assert "From a catch rate of 1.00 to 0.50 the share stolen changes by +20 points" in text
+    assert "From a catch rate of 1.00 to 0.50 the share stolen changes by +20.0 points" in text
     assert "(runs of 50 victims across a month, 2 seeds)" in text
     assert "| recorded | S2 deployed | 40% → 50% → 60% → 70% | 55% |" in text
     assert "| recorded | S5 proposed | 30% → 20% → 20% → 10% | 25% |" in text
@@ -131,9 +131,10 @@ def test_the_not_tested_bullet_drops_what_the_section_covers(summary_at):
     summary_at(_summary())
     text = report._not_tested(A)
     assert text.startswith("- **Not tested.** Collusion across accounts, retraining in several rounds with an attacker")
-    assert "(flooding the queue)" not in text and "attackers who adapt over time" not in text
+    assert "(flooding the queue)" not in text and "attackers who learn from their own outcomes over time" not in text
     assert "(only the audits experiment has a second period)" in text and "multi-round" not in text
-    assert ("Flooding the review queue and an attacker who adapts over time are tested only by the red-team study, on "
+    assert ("Flooding the review queue and an attacker who learns from its own outcomes during a month (the systems "
+            "not retrained) are tested only by the red-team study, on "
             f"its own systems (see [Attacks on review and over time]({report.REDTEAM_ANCHOR})).") in text
     text = report._not_tested({**A, "rounds": ROUNDS})
     assert "; retraining in several rounds: see the multi-round section." in text
@@ -149,12 +150,13 @@ def test_a_partial_summary_moves_only_what_it_shows(summary_at, monkeypatch, tmp
     assert "**Flooding the review queue**" in text and "**An attacker who adapts" not in text
     assert "**How much depends on the analyst**" not in text
     bullet = report._not_tested(A)
-    assert "attackers who adapt over time" in bullet and "(flooding the queue)" not in bullet
+    assert "attackers who learn from their own outcomes over time" in bullet and "(flooding the queue)" not in bullet
     assert "Flooding the review queue is tested only by the red-team study" in bullet
     monkeypatch.setattr(report, "REDTEAM_SUMMARY", tmp_path / "none.json")  # absent, with a multi-round block
     bullet = report._not_tested({**A, "rounds": ROUNDS})
     assert bullet.startswith("- **Not tested.** Attacks on the review process itself (flooding the queue), collusion")
-    assert "attackers who adapt over time" in bullet and bullet.endswith("see the multi-round section.")
+    assert ("attackers who learn from their own outcomes over time" in bullet
+            and bullet.endswith("see the multi-round section."))
 
 
 def test_the_link_in_the_bullet_is_the_sections_anchor():

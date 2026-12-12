@@ -1,0 +1,55 @@
+{
+  "synthetic_paysim@seed7/temporal": {
+    "data_fingerprint": "d34091c50e24c3e7",
+    "partitions": {
+      "cal": {
+        "frauds": 104,
+        "row_hash": "aecdae5f406215e7",
+        "rows": 11996
+      },
+      "test": {
+        "frauds": 213,
+        "row_hash": "4da90418bb1094bd",
+        "rows": 24100
+      },
+      "train": {
+        "frauds": 560,
+        "row_hash": "fd01105bded437b1",
+        "rows": 71938
+      },
+      "val": {
+        "frauds": 83,
+        "row_hash": "9829614fad7e8e53",
+        "rows": 11966
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 213,
+      "row_hash": "4da90418bb1094bd",
+      "rows": 24100,
+      "time_range": [
+        2142000.0,
+        2674800.0
+      ]
+    }
+  }
+}

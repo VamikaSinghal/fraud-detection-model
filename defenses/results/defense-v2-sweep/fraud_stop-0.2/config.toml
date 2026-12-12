@@ -1,0 +1,88 @@
+# fraud-defense sweep: defense-v2 with stepup.fraud_stop = 0.2 and the process layer off
+name = "defense-v2-sweep-fraud_stop-0.2"
+seeds = [5, 6, 7]
+confirm_seeds = [3, 4, 8, 9, 10]
+bootstrap = 1000
+threads = 1
+budget = 0.01
+
+[cost]
+fraud = 10.0
+false_block = 1.0
+
+[review]
+fraud_catch = 0.9
+legit_clear = 0.98
+cost = 0.3
+friction = 0.2
+
+[stepup]
+fraud_stop = 0.2
+legit_pass = 0.95
+cost = 0.02
+friction = 0.1
+
+[budgets]
+small = 0.2
+realistic = 0.5
+
+[probes]
+limited_budget = 1
+unaware = 5
+realistic = 5
+adaptive = 20
+
+[attacker]
+pool_fraction = 0.25
+max_frauds = 400
+redteam_frauds = 300
+
+[ensemble]
+members = 5
+subsample = 0.5
+max_iter = 80
+
+[ood]
+n_estimators = 100
+
+[shift]
+amount_factor = 1.5
+prevalence_factor = 3.0
+
+[process]
+enabled = false
+
+[model]
+learning_rate = 0.1
+max_leaf_nodes = 31
+max_iter = 200
+min_samples_leaf = 20
+l2_regularization = 0.0
+class_weight = "balanced"
+early_stopping = true
+
+[datasets.synthetic_paysim]
+fresh_per_seed = true
+
+[datasets.synthetic_paysim.params]
+rows = 120000
+fraud_rate = 0.008
+
+[datasets.handbook_sim]
+fresh_per_seed = true
+gap_days = 7
+legit_train_fraction = 0.5
+
+[datasets.handbook_sim.params]
+n_customers = 1000
+n_terminals = 2000
+n_days = 120
+compromise_scale = 0.2
+
+[datasets.ulb_creditcard]
+legit_train_fraction = 0.3
+
+[datasets.baf_base]
+block_rows = 120000
+time_boundaries_months = [4, 5, 6]
+legit_train_fraction = 0.5

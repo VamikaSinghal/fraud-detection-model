@@ -1,0 +1,426 @@
+{
+  "ulb_creditcard@seed10/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "ulb_creditcard@seed3/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "ulb_creditcard@seed4/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "ulb_creditcard@seed5/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "ulb_creditcard@seed6/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "ulb_creditcard@seed7/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "ulb_creditcard@seed8/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "ulb_creditcard@seed9/temporal": {
+    "data_fingerprint": "73f926460b4c5691",
+    "partitions": {
+      "cal": {
+        "frauds": 33,
+        "row_hash": "4bd8f23994b3ce3f",
+        "rows": 28481
+      },
+      "test": {
+        "frauds": 75,
+        "row_hash": "56e396613f17dc63",
+        "rows": 56962
+      },
+      "train": {
+        "frauds": 360,
+        "row_hash": "b3695f33c2587353",
+        "rows": 170882
+      },
+      "val": {
+        "frauds": 24,
+        "row_hash": "b8b0b6cfebcc5ee3",
+        "rows": 28482
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 75,
+      "row_hash": "56e396613f17dc63",
+      "rows": 56962,
+      "time_range": [
+        145248.0,
+        172792.0
+      ]
+    }
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "baf_base@seed3/temporal": {
+    "data_fingerprint": "17f4c5b0996405b2",
+    "partitions": {
+      "cal": {
+        "frauds": 202,
+        "row_hash": "59f9ada6d54a9aea",
+        "rows": 14252
+      },
+      "test": {
+        "frauds": 355,
+        "row_hash": "172b5922fe2d6a32",
+        "rows": 24379
+      },
+      "train": {
+        "frauds": 628,
+        "row_hash": "f07853da6bda1d1e",
+        "rows": 66001
+      },
+      "val": {
+        "frauds": 170,
+        "row_hash": "efddecb4e1424945",
+        "rows": 15368
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": [
+        10368000.0,
+        12960000.0,
+        15552000.0
+      ]
+    },
+    "test": {
+      "frauds": 355,
+      "row_hash": "172b5922fe2d6a32",
+      "rows": 24379,
+      "time_range": [
+        15552000.0,
+        18144000.0
+      ]
+    }
+  },
+  "baf_base@seed4/temporal": {
+    "data_fingerprint": "650c28d5f61f6565",
+    "partitions": {
+      "cal": {
+        "frauds": 165,
+        "row_hash": "e36e71607612d2f0",
+        "rows": 14299
+      },
+      "test": {
+        "frauds": 321,
+        "row_hash": "051366f521ea06a3",
+        "rows": 24733
+      },
+      "train": {
+        "frauds": 646,
+        "row_hash": "cd7c257307758e2f",
+        "rows": 65734
+      },
+      "val": {
+        "frauds": 171,
+        "row_hash": "017ece7dcf686d62",
+        "rows": 15234
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": [
+        10368000.0,
+        12960000.0,
+        15552000.0
+      ]
+    },
+    "test": {
+      "frauds": 321,
+      "row_hash": "051366f521ea06a3",
+      "rows": 24733,
+      "time_range": [
+        15552000.0,
+        18144000.0
+      ]
+    }
+  },
+  "baf_base@seed5/temporal": {
+    "data_fingerprint": "2a33592fa50f8636",
+    "partitions": {
+      "cal": {
+        "frauds": 158,
+        "row_hash": "f54723c75fb00c09",
+        "rows": 14128
+      },
+      "test": {
+        "frauds": 374,
+        "row_hash": "446f2ac8d45ab724",
+        "rows": 24716
+      },
+      "train": {
+        "frauds": 586,
+        "row_hash": "2d54b4d571e88bae",
+        "rows": 65821
+      },
+      "val": {
+        "frauds": 166,
+        "row_hash": "2e314a256b510dcf",
+        "rows": 15335
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": [
+        10368000.0,
+        12960000.0,
+        15552000.0
+      ]
+    },
+    "test": {
+      "frauds": 374,
+      "row_hash": "446f2ac8d45ab724",
+      "rows": 24716,
+      "time_range": [
+        15552000.0,
+        18144000.0
+      ]
+    }
+  },
+  "baf_base@seed6/temporal": {
+    "data_fingerprint": "c26cd9c56f76f49a",
+    "partitions": {
+      "cal": {
+        "frauds": 168,
+        "row_hash": "828198d27ff1be1a",
+        "rows": 14408
+      },
+      "test": {
+        "frauds": 327,
+        "row_hash": "315896fc2cf89dfb",
+        "rows": 24601
+      },
+      "train": {
+        "frauds": 629,
+        "row_hash": "567a485fd4ebb84d",
+        "rows": 65702
+      },
+      "val": {
+        "frauds": 176,
+        "row_hash": "73b1f607659ea130",
+        "rows": 15289
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": [
+        10368000.0,
+        12960000.0,
+        15552000.0
+      ]
+    },
+    "test": {
+      "frauds": 327,
+      "row_hash": "315896fc2cf89dfb",
+      "rows": 24601,
+      "time_range": [
+        15552000.0,
+        18144000.0
+      ]
+    }
+  },
+  "baf_base@seed7/temporal": {
+    "data_fingerprint": "bf8880f3e48ff717",
+    "partitions": {
+      "cal": {
+        "frauds": 167,
+        "row_hash": "cd70cada5b532b6e",
+        "rows": 14344
+      },
+      "test": {
+        "frauds": 342,
+        "row_hash": "da95249b1f8809d5",
+        "rows": 24514
+      },
+      "train": {
+        "frauds": 641,
+        "row_hash": "1b9c5c7ed8b38036",
+        "rows": 65775
+      },
+      "val": {
+        "frauds": 194,
+        "row_hash": "a719d7dd025fb443",
+        "rows": 15367
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": [
+        10368000.0,
+        12960000.0,
+        15552000.0
+      ]
+    },
+    "test": {
+      "frauds": 342,
+      "row_hash": "da95249b1f8809d5",
+      "rows": 24514,
+      "time_range": [
+        15552000.0,
+        18144000.0
+      ]
+    }
+  }
+}

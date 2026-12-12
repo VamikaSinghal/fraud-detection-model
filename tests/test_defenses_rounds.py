@@ -149,7 +149,7 @@ def test_rounds_summary_classifies_the_take_after_round_one(tmp_path):
                             "the last round")
     assert trend["rise_fall"] == "is measurably higher than after round 1 by round 2, then lower after the last round"
     assert trend["fall_rise"] == "is measurably lower than after round 1 by round 2, then higher after the last round"
-    assert trend["flat"].startswith("flattens")
+    assert trend["flat"].startswith("shows no measurable change")
     assert trend["inert"].startswith("says nothing about robustness")
     rec = r["datasets"]["falls"]
     assert rec["seeds"] == list(range(len(NOISE))) and rec["rounds"] == 3 and rec["redteam_frauds"] == 50
@@ -238,6 +238,6 @@ def test_question_nine_reports_the_attacker_that_re_adapts_once_the_experiment_h
              "dip": [0.9, 0.5, 0.3, 0.5], "rise_fall": [0.9, 0.5, 0.7, 0.3]}
     text = report._rounds_q9({"rounds": _summary(tmp_path, paths)})
     assert "No attacker" not in text and "(#adversarial-training-in-several-rounds)" in text
-    assert text.endswith("against after the first: keeps falling on falls, also_falls; flattens on flat; falls, then "
-                         "is not measurably different from round 1 by the last round on dip; rises, then falls below "
-                         "its round-1 level on rise_fall.")
+    assert text.endswith("against after the first: keeps falling on falls, also_falls; no measurable change on flat; "
+                         "falls, then is not measurably different from round 1 by the last round on dip; rises, then "
+                         "falls below its round-1 level on rise_fall.")

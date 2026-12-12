@@ -154,9 +154,16 @@ benchmark-smoke:
 	uv run fraud-benchmark run benchmarks/configs/smoke.toml
 
 # ---- unified defense evaluation (docs/defense_comparison.md) ------------------------------
+# baf_base has seeds 0-7 only (disjoint blocks), so its confirmation stops at seeds 3 and 4; the sweep leaves out
+# ulb_creditcard, where no deferral defense ever acts, and the rounds experiment skips attack-inert data.
 defense: benchmark-data
-	uv run fraud-defense run defenses/configs/defense.toml
-	uv run fraud-defense report defense-v1
+	uv run fraud-defense run defenses/configs/defense.toml --phase screen
+	uv run fraud-defense run defenses/configs/defense.toml --phase confirm --only handbook_sim synthetic_paysim ulb_creditcard
+	uv run fraud-defense run defenses/configs/defense.toml --phase confirm --only baf_base --seeds 3 4
+	uv run fraud-defense sweep defenses/configs/defense.toml --only baf_base handbook_sim synthetic_paysim
+	uv run fraud-defense rounds defenses/configs/defense.toml --only baf_base --seeds 3 4 5 6 7
+	uv run fraud-defense rounds defenses/configs/defense.toml --only handbook_sim synthetic_paysim
+	uv run fraud-defense report defense-v2
 
 defense-smoke:
 	uv run fraud-defense run defenses/configs/smoke.toml

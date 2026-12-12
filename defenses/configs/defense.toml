@@ -1,10 +1,14 @@
 # Unified defense experiment: `uv run fraud-defense run defenses/configs/defense.toml`, then
-# `uv run fraud-defense report defense-v1`. Every field is recorded verbatim in defenses/results/<name>/manifest.json.
+# `uv run fraud-defense report defense-v2`. Every field is recorded verbatim in defenses/results/<name>/manifest.json.
 # Sizes are chosen for a shared laptop (one thread per process, one process per dataset); see docs/defense_comparison.md.
-name = "defense-v1"
+# defense-v1 was the same configuration with confirmation seeds [3, 4]; v2 adds seeds 8, 9 and 10 so that a confirmed
+# verdict needs five seeds to agree (two agree by chance half the time). baf_base cannot take them: each seed is a
+# disjoint block of 120,000 of its 1,000,000 rows, so it has seeds 0 to 7 only (0-2 used in development), and keeps
+# two confirmation seeds; its seeds 8-10 fail with "no disjoint block" and the reports say so.
+name = "defense-v2"
 seeds = [5, 6, 7]            # screening: stages 1 and 2 (seeds 0-2 were used while developing the method)
-confirm_seeds = [3, 4]       # confirmation: stage 3, systems selected from screening seeds only
-                             # (the process-layer experiments run on all five seeds)
+confirm_seeds = [3, 4, 8, 9, 10]  # confirmation: stage 3, systems selected from screening seeds only
+                             # (the process-layer experiments run on all eight seeds)
 bootstrap = 1000
 threads = 1
 budget = 0.01                # capacity: all deferral sources together may defer at most 1% of traffic

@@ -1,0 +1,59 @@
+{
+  "baf_base@seed7/temporal": {
+    "data_fingerprint": "bf8880f3e48ff717",
+    "partitions": {
+      "cal": {
+        "frauds": 167,
+        "row_hash": "cd70cada5b532b6e",
+        "rows": 14344
+      },
+      "test": {
+        "frauds": 342,
+        "row_hash": "da95249b1f8809d5",
+        "rows": 24514
+      },
+      "train": {
+        "frauds": 641,
+        "row_hash": "1b9c5c7ed8b38036",
+        "rows": 65775
+      },
+      "val": {
+        "frauds": 194,
+        "row_hash": "a719d7dd025fb443",
+        "rows": 15367
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 0.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": [
+        10368000.0,
+        12960000.0,
+        15552000.0
+      ]
+    },
+    "test": {
+      "frauds": 342,
+      "row_hash": "da95249b1f8809d5",
+      "rows": 24514,
+      "time_range": [
+        15552000.0,
+        18144000.0
+      ]
+    }
+  }
+}

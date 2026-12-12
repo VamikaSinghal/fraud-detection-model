@@ -177,34 +177,41 @@ The design is staged rather than exhaustive: each defense alone, then a 128-run 
 combinations for main effects and two-factor interactions, then confirmation and leave-one-out ablations on seeds the
 selection never saw. Every comparison is a paired cluster bootstrap interval (a compromised terminal, customer or
 mule account resamples as one unit) with Holm correction and the same sign required on every seed where the system
-changed anything. Results: `docs/defense_comparison.md` and `docs/defense_ablation_report.md`; every number in them
-is in `defenses/results/defense-v1/analysis.json`.
+changed anything. Two further experiments test the assumptions behind it: `fraud-defense sweep` varies the review
+numbers the main run fixes (the analysts' catch rate, the step-up challenge's stop rate, the review capacity), and
+`fraud-defense rounds` retrains adversarial training over several rounds against an attacker who re-adapts each time.
+Results: `docs/defense_comparison.md` and `docs/defense_ablation_report.md`; every number in them is in
+`defenses/results/defense-v2/analysis.json`.
 
-Findings of the `defense-v1` run (four datasets; 3 screening and 2 confirmation seeds each). The reports derive
-every label from a rule printed next to it:
+Findings of the `defense-v2` run (four datasets; 3 screening seeds and 5 confirmation seeds each, 2 on BAF, whose
+data holds only eight disjoint blocks). Its 20 seeds shared with the earlier `defense-v1` run reproduce bit for bit.
+The reports derive every label from a rule printed next to it:
 
-- Against the plain model, the realistic adaptive attacker moves 99% of attacked fraud value on the BAF suite and
-  the handbook simulation and 85% on the PaySim-shaped data, and on BAF and the handbook simulation the plain model
+- Against the plain model, the realistic adaptive attacker moves 99% of attacked fraud value on the BAF suite, 98% on
+  the handbook simulation and 84% on the PaySim-shaped data, and on BAF and the handbook simulation the plain model
   then costs more than allowing every transaction. ULB, the only real dataset, is attack-inert, so no attack result
   rests on real data.
-- The best single defenses are human review on clean traffic, adversarial training against the playbook,
-  defense-aware, unaware and limited-budget attackers, and conformal prediction against the realistic and
-  unconstrained adaptive attackers. The largest effect is adversarial training on the PaySim-shaped data (−62% under
-  the realistic attacker); the same defense costs 69% more on the handbook simulation when amounts inflate by half,
-  and knowing the defenses weakens it.
-- Targeted audits and release gates show no measurable benefit. Calibration (BAF, ULB), and abstention and ensemble
-  disagreement on BAF, raise cost under the realistic attacker, the last two by 0.1% and 0.7%.
-- The price sheet of the confirmed systems recommends a combination over the plain model on the PaySim-shaped data
-  and on the handbook simulation's clean traffic. On BAF the realistic-attack pick is a priced trade-off (dearer on
-  clean traffic and when fraud triples), and the clean-traffic pick is no better than the plain model. The full stack
-  beats the plain model in 7 of 9 confirmation cells but raises BAF's clean-traffic cost by 9%.
+- The best single defenses are human review on clean traffic and under three of four distribution shifts,
+  adversarial training against the playbook and the limited-budget attacker, conformal prediction against the
+  defense-aware, unaware and realistic adaptive attackers, and robust features against the unconstrained one. The
+  largest effect is adversarial training on the PaySim-shaped data (−59% under the realistic attacker); it costs 65%
+  more on the handbook simulation when amounts inflate by half, and knowing the defenses defeats it there.
+- Segment thresholds and targeted audits show no measurable benefit. Calibration, abstention and ensemble
+  disagreement raise cost on BAF under the realistic attacker, and release gates make their own decisions worse on
+  the handbook simulation and ULB. Calibration adds nothing over re-tuning the threshold on the same recent data.
+- With five confirmation seeds the full stack beats the plain model in 4 of 9 cells (7 of 9 with two seeds). The
+  price sheet recommends a combination over the plain model on the PaySim-shaped data and on the handbook
+  simulation's clean traffic; on BAF the realistic-attack pick is a priced trade-off and the others are no better
+  than the plain model. Several selected systems carry an ensemble or isolation forest that never defers anything.
+- The deferral defenses work only under favourable review numbers: with a step-up challenge that stops 80% of
+  deferred frauds instead of 50%, abstention and conformal prediction help on all three attackable datasets, while at
+  20% abstention stops deferring and neither helps; human review helps only with analysts who stop 90% of what they
+  review, not 50% or 70%.
+- Retraining in rounds keeps paying on the PaySim-shaped data (the attacker's take falls from 54% after one round to
+  25% after three, at no clean-traffic cost) but shows no measurable change on BAF and the handbook simulation.
 
 ```bash
-uv run fraud-defense run defenses/configs/defense.toml
-```
-
-```bash
-uv run fraud-defense report defense-v1
+make defense
 ```
 
 ## Operations simulation

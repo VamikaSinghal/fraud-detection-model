@@ -61,7 +61,7 @@ def test_system_metrics_show_frauds_stopped_and_value_moved_under_the_realistic_
     got = {r[0].strip(): (r[i].strip(), r[j].strip()) for r in rows if len(r) == len(head)}
     assert got["baseline (baseline)"] == ("40%", "60%")
     assert got["allow everything (allow everything)"] == ("0%", "100%")
-    pick = f"best screened run (realistic) ({report._cell_label('AB')})"
+    pick = f"selected under realistic adaptive ({report._cell_label('AB')})"  # its role, worded as in the price sheet
     assert got[pick] == ("40%", "30%")  # the realistic attacker's rows, not the clean ones
 
 

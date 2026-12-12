@@ -1,0 +1,55 @@
+{
+  "handbook_sim@seed5/temporal": {
+    "data_fingerprint": "505bf82f0d12e5e2",
+    "partitions": {
+      "cal": {
+        "frauds": 49,
+        "row_hash": "974fb696ac660150",
+        "rows": 9593
+      },
+      "test": {
+        "frauds": 331,
+        "row_hash": "5b39bed64e667380",
+        "rows": 46968
+      },
+      "train": {
+        "frauds": 1094,
+        "row_hash": "b47f887360597e17",
+        "rows": 140901
+      },
+      "val": {
+        "frauds": 199,
+        "row_hash": "9fea3dbf7a2b4483",
+        "rows": 23484
+      }
+    },
+    "split": {
+      "fractions": [
+        0.6,
+        0.1,
+        0.1,
+        0.2
+      ],
+      "gap": 604800.0,
+      "group": "",
+      "group_fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "method": "temporal",
+      "name": "temporal",
+      "seed": 0,
+      "time_boundaries": []
+    },
+    "test": {
+      "frauds": 331,
+      "row_hash": "5b39bed64e667380",
+      "rows": 46968,
+      "time_range": [
+        8305503.0,
+        10367853.0
+      ]
+    }
+  }
+}
