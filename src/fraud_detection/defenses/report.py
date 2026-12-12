@@ -911,6 +911,7 @@ def analyse(run_dir: Path, config_path: Path | None = None, allow_other_code: bo
     out = {"run": run_dir.name, "config": cfg.get("_raw", {}),
            "effective_config": {k: v for k, v in cfg.items() if not k.startswith("_")}, "selection": sel,
            "stamp": stamp, "datasets": {}}
+    out["redteam_study"] = _redteam_xref()  # the red-team study's numbers the comparison cites (None: no summary)
     for ds, seeds in by.items():
         screen = [s for s in seeds if s.phase == "screen"]
         confirm = [s for s in seeds if s.phase == "confirm"]
@@ -926,14 +927,21 @@ def analyse(run_dir: Path, config_path: Path | None = None, allow_other_code: bo
             in_sample = bool({s.meta.get("test_hash") for s in screen} & {s.meta.get("test_hash") for s in confirm}
                              - {None})
             rec["stage3"] = stage3(confirm, cfg, B, sel, ds, in_sample)
+            rec["stage3"]["shares"] = _target_shares(confirm, rec["stage3"]["targets"])
             tg = {k: v for k, v in rec["stage3"]["targets"].items() if not k.startswith("full stack without")}
             rec["sensitivity"] = {th: sensitivity(confirm, cfg, min(B, 400), tg, th) for th in ("none", "realistic")}
             rec["usage_full"] = {th: threat_usage(confirm, th, FULL) for th in ("adaptive", "realistic")}
+            rec["usage_selected"] = _usage_selected(confirm, sel, ds)
+            rec["stage2_confirm"] = stage2(confirm, cfg, B, THREATS) if _ran_factorial(confirm) else {}
         out["datasets"][ds] = rec
     _holm_process(out)
     for ds, rec in out["datasets"].items():  # measured answers, from the final (Holm-adjusted) verdicts
         if rec.get("process", {}).get("seeds"):
             rec["process"]["questions"] = _process_questions(rec["process"], ds)
+    out.update(_review_sweep(run_dir, by, cfg, out))  # the review assumptions varied, when <run>-sweep exists
+    rounds = rounds_summary(run_dir, out, by, cfg)
+    if rounds is not None:
+        out["rounds"] = rounds
     out["cards"] = cards(out)
     out["conclusions"] = conclusions(out)
     return out
@@ -1033,10 +1041,13 @@ def _counted(rec: dict, th: str) -> bool:
 def conclusions(out: dict) -> dict:
     """Fixed rules, applied over datasets (attack threats skip datasets where no attack moves value; the white-box
     bound is never one of the threats a rule counts):
-    - best defense for a threat: the single that helps (Holm-significant cost reduction against the baseline, same
-      sign on every seed; human review ranked on its band against the baseline) on the most datasets, ties broken
-      by the mean relative cost change; none if no single helps anywhere. Reported with whether it significantly
-      beats the runner-up head to head, per dataset;
+    - best defense for a threat, and for each distribution shift (clean traffic): the single with the most datasets
+      where it helps minus datasets where it hurts (Holm-significant cost change against the baseline, same sign on
+      every seed where it changed anything; human review ranked on its band against the baseline), then the most
+      datasets helped, then the lowest mean relative cost change; named only if it helps on more datasets than it
+      hurts. A dataset where its ranked row is identical (it decides exactly like the baseline) is no test of it: left
+      out of its counts and its mean. Reported with whether it significantly beats the runner-up head to head, per
+      dataset where the two differ (under the threats only: the shifts have no pairwise family);
     - no measurable benefit: no comparison of the defense against its reference, under any threat or shift on any
       dataset, survives Holm across that defense's own comparisons (and the seed-sign rule);
     - unacceptable trade-off, per dataset: raises cost under the realistic attacker (worse under the threat it is
@@ -1049,6 +1060,10 @@ def conclusions(out: dict) -> dict:
     - simplest model is better, per dataset and selection threat: the selected best combination does not
       significantly beat the baseline on confirmation seeds (in-sample on a fixed-data dataset);
     - redundant, harmful and synergistic pairs: the stage-2 labels (see the ablation report), per dataset and threat;
+    - replication: a label replicates when the confirmation seeds, which ran the same screened runs, give the same
+      pair under the same threat the same kind (so the same interaction sign) by the same rules; a significant main
+      effect when its verdict there is the same; labels and significant main effects found there only are counted
+      apart; datasets whose confirmation seeds reuse the screening rows are not counted;
     - no better than doing nothing: the baseline's cost interval against allowing everything includes zero or is
       worse (under a saturating attack, blocking nothing costs about as much);
     - knowledge defeats it: helps against the unaware adaptive attacker but not against the same attacker that knows
@@ -1056,43 +1071,50 @@ def conclusions(out: dict) -> dict:
     - attack-blind: on a dataset, no realistic attack moves value against it at all (it ignores every field the
       attacker controls): its robustness is by construction and comes with its clean-traffic cost;
     - unresolved vulnerabilities: per dataset, the share of fraud value the unconstrained adaptive attacker and the
-      white-box bound of the grid still move against the selected best combination (or the baseline).
+      white-box bound of the grid still move against the selected best combination (or the baseline), next to the
+      share the frauds move against it with no attack (what the attacks add is the difference).
     """
     dsets = out["datasets"]
     best = {}
-    for th in MAIN:
+    for th in (*MAIN, *SCENARIOS):  # the threats, then the distribution shifts (clean traffic, same rule)
+        rank_row = _rank_row_shift if th in SCENARIOS else _rank_row
         scores = []
         for f in system.FACTORS:
             helps, hurts, rels = 0, 0, []
             for rec in dsets.values():
                 if not _counted(rec, th):
                     continue
-                r = _rank_row(rec, th, f)
+                r = rank_row(rec, th, f)
                 if r:
                     helps += r["verdict"]["cost"] == "helps"
                     hurts += r["verdict"]["cost"] == "hurts"
-                    rels.append(r["cost_rel"]["point"])
+                    if not r.get("identical"):  # an inactive system is not a test: its 0% stays out of the mean
+                        rels.append(r["cost_rel"]["point"])
             scores.append((helps - hurts, helps, -(_mean(rels) or 0), hurts, f))
         scores.sort(reverse=True)
         top, runner = scores[0][4], scores[1][4]
-        h2h = {ds: _beats(rec, th, top, runner) for ds, rec in dsets.items() if _counted(rec, th)}
+        h2h = {} if th in SCENARIOS else {  # the shifts have no pairwise family; identical (or missing): no test
+            ds: v for ds, rec in dsets.items()
+            if _counted(rec, th) and (v := _beats(rec, th, top, runner)) not in (None, "identical")}
         not_allow = []
         for ds, rec in dsets.items():
-            r = _rank_row(rec, th, top) if _counted(rec, th) else None
+            r = rank_row(rec, th, top) if _counted(rec, th) else None
             if r and r["verdict"]["cost"] == "helps" and (r.get("vs_allow") or {}).get("verdict") != "helps":
                 not_allow.append(ds)
         support = {}  # active seeds behind each dataset the top defense helps on
         for ds, rec in dsets.items():
-            r = _rank_row(rec, th, top) if _counted(rec, th) else None
+            r = rank_row(rec, th, top) if _counted(rec, th) else None
             if r and r["verdict"]["cost"] == "helps":
                 n = len(r["seed_diff"]["cost"])
                 support[ds] = [n - r.get("inactive_seeds", 0), n]
+        tested = [ds for ds, rec in dsets.items()  # where the top defense is a test (not identical to the baseline)
+                  if _counted(rec, th) and (r := rank_row(rec, th, top)) and not r.get("identical")]
         shift_hurts = [{"dataset": ds, "scenario": sc, "rel": r["cost_rel"]["point"]}
                        for ds, rec in dsets.items() for sc in SCENARIOS
                        if (r := _rank_row_shift(rec, sc, top)) and r["verdict"]["cost"] == "hurts"]
         named = top if scores[0][1] > 0 and scores[0][0] > 0 else None
         best[th] = {"defense": named,
-                    "datasets_helped": scores[0][1], "datasets_hurt": scores[0][3],
+                    "datasets_helped": scores[0][1], "datasets_hurt": scores[0][3], "datasets_tested": len(tested),
                     "active_seeds": support if named else {}, "shift_hurts": shift_hurts if named else [],
                     "runner_up": runner if scores[1][1] > 0 and scores[1][0] > 0 else None, "beats_runner_up": h2h,
                     "not_cheaper_than_allowing_everything_on": not_allow if named else [],
@@ -1242,16 +1264,19 @@ def conclusions(out: dict) -> dict:
                                   f for f in system.FACTORS if f in pick and ds in unacceptable_on.get(f, set())),
                               "in_sample": in_sample, "inert": inert}
             if th == "realistic":
-                ra, a, wb = (s3["threats"][k] for k in ("realistic", "adaptive", "whitebox"))
+                n0, ra, a, wb = (s3["threats"][k] for k in ("none", "realistic", "adaptive", "whitebox"))
+                nr = next((r for r in n0["rows"].values() if r["cell"] == pick), None)
                 rr = next((r for r in ra["rows"].values() if r["cell"] == pick), None)
                 ar = next((r for r in a["rows"].values() if r["cell"] == pick), None)
                 wr = next((r for r in wb["rows"].values() if r["cell"] == pick), None)
                 vuln[ds] = {"cell": pick,
+                            "clean_loss": nr["abs"]["loss"] if nr else n0["baseline"]["loss"]["point"],
                             "realistic_loss": rr["abs"]["loss"] if rr else ra["baseline"]["loss"]["point"],
                             "realistic_catch": rr["abs"]["catch"] if rr else ra["baseline"]["catch"]["point"],
                             "adaptive_loss": ar["abs"]["loss"] if ar else a["baseline"]["loss"]["point"],
                             "adaptive_catch": ar["abs"]["catch"] if ar else a["baseline"]["catch"]["point"],
                             "whitebox_loss": wr["abs"]["loss"] if wr else wb["baseline"]["loss"]["point"],
+                            "baseline_clean_loss": n0["baseline"]["loss"]["point"],
                             "baseline_realistic_loss": ra["baseline"]["loss"]["point"],
                             "baseline_adaptive_loss": a["baseline"]["loss"]["point"],
                             "baseline_whitebox_loss": wb["baseline"]["loss"]["point"],
@@ -1352,9 +1377,12 @@ def conclusions(out: dict) -> dict:
                     inside.setdefault(f, []).append({"dataset": ds, "threat": th, "where": "full stack", "idle": idle,
                                                      "effect": {k: ab["diff"]["cost"][k] for k in ("point", "ci95")}})
     process_threats = _process_threats(dsets, process_findings)
+    _mark_idle(dsets, combos, price)  # deferral-only sources that defer nothing in a confirmed system (‡)
+    recency = _recency_redundancy(dsets, tradeoff)  # calibration against re-tuning on its own partition
     return {"best_defense_per_threat": best, "no_measurable_benefit": never, "unacceptable_tradeoffs": tradeoff,
             "priced_tradeoffs": priced, "defeated_by_knowledge": knowledge, "attack_blind": blind,
             "best_combination": combos, "simplest_is_best": simplest, "pairs": pairs,
+            "replication": _replication(dsets), "redundant_with_control": recency,
             "no_better_than_nothing": doing_nothing, "allow_confirmed": allow_confirmed, "unresolved": vuln,
             "process": process, "process_findings": process_findings, "inconclusive": inconclusive,
             "cross_dataset": cross, "full_stack": full, "price": price, "shift_fragile": fragile,
@@ -1489,6 +1517,8 @@ def _process_threats(dsets: dict, findings: dict) -> dict:
         out[d.key] = {"threat": d.threat, "shown_on": shown, "untested_on": untested, "detail": detail,
                       "helps_on": pf.get("helps_on", []), "hurts_on": pf.get("hurts_on", []),
                       "decided_on": pf.get("decided_on", [])}
+        if d.key == "drift_detection":  # detecting a shift and detecting an attack campaign are separate results
+            out[d.key]["split"] = _drift_split(dsets)
     return out
 
 
@@ -1532,7 +1562,10 @@ def _in_brief(a: dict) -> list[str]:
         exp.append(f"on {ds} the realistic adaptive attacker moves {_pct(t['realistic']['baseline']['loss']['point'])} "
                    "of attacked fraud value against the baseline (all seeds)"
                    + (f"; on confirmation seeds the unconstrained one moves {_pct(u['baseline_adaptive_loss'])} "
-                      f"against the baseline and {_pct(u['adaptive_loss'])} against {what}" if u else ""))
+                      f"against the baseline and {_pct(u['adaptive_loss'])} against {what}" if u else "")
+                   + (f", compared with {_pct(u['baseline_clean_loss'])}"
+                      + ("" if u["cell"] == "-" else f" and {_pct(u['clean_loss'])}") + " with no attack"
+                      if u and u.get("clean_loss") is not None else ""))
     text = "; ".join(exp)
     out.append("**Exposure.** " + text[:1].upper() + text[1:] + ".")
     from fraud_detection.benchmark import registry as dreg
@@ -1560,13 +1593,18 @@ def _in_brief(a: dict) -> list[str]:
                "significantly more than allowing every transaction on " + ("; ".join(dearer) or "no dataset") + "."
                + tail)
     helps: dict = {}
+    shifted: dict = {}
     for th, b in C["best_defense_per_threat"].items():
-        if b["defense"]:
+        if b["defense"] and th in SCENARIOS:
+            shifted.setdefault(b["defense"], []).append(SCENARIO_TITLE[th].lower())
+        elif b["defense"]:
             helps.setdefault(b["defense"], []).append(SHORT[th])
     combos = [f"{_cell_label(r['cell'])} on {ds} ({SHORT[th]})" for ds, per in C["best_combination"].items()
               for th, r in per.items() if r["verdict"] == "helps" and not r["in_sample"]]
     out.append("**What helps.** Best single defense on balance: " + ("; ".join(
         f"{TITLE[f]} (under {', '.join(ths)})" for f, ths in helps.items()) or "none, under any threat")
+        + ". Under a distribution shift, on clean traffic: " + ("; ".join(
+            f"{TITLE[f]} ({', '.join(ths)})" for f, ths in shifted.items()) or "none, under any shift")
         + ". Confirmed combinations that beat the baseline on seeds the selection never saw: "
         + ("; ".join(combos) or "none") + ".")
     gains = sorted((r["cost_rel"]["point"], f, ds) for f in system.FACTORS for ds in att
@@ -1600,12 +1638,15 @@ def _in_brief(a: dict) -> list[str]:
                + (", ".join(never) or "none") + " (some of these sit inside combinations that help; the leave-one-out "
                "ablation shows whether they contribute there). Unacceptable trade-offs: " + (", ".join(bad) or "none")
                + ".")
+    out[-1] += _recency_brief(C)
     kinds = {}
     for p in C.get("pairs", []):
         kinds.setdefault(p["kind"], set()).add(p["pair"])
     labelled = "; ".join(f"{len(v)} pairs labelled {k}" for k, v in sorted(kinds.items()))
     out.append(f"**Redundant and harmful.** {labelled} (each under some threat on some dataset; the pairs table lists "
                "where)." if kinds else "**Redundant and harmful.** No two-factor interaction is labelled.")
+    out[-1] += _redundant_brief(C)
+    out[-1] += _replication_brief(a)
     unreal = [f"{TITLE[f]} is untouched by the realistic attacker on {', '.join(d)} only because it drops what the "
               "attacker controls" for f, d in C.get("attack_blind", {}).items()]
     unreal += [f"{TITLE[t['defense']]} loses part or all of its benefit once the attacker knows the defenses ("
@@ -1662,11 +1703,13 @@ def _in_brief(a: dict) -> list[str]:
             if r.get("baseline_not_allow"):
                 notes.append("the baseline itself is not cheaper than allowing every transaction under "
                              + ", ".join(r["baseline_not_allow"]))
+            notes += _idle_notes(r)
             groups.setdefault(key, []).append(f"{_cell_label(r['cell'])} on {ds} ({'; '.join(notes)})")
     if groups:
         out.append("**What to deploy** (computed from the price sheet of the confirmed systems). " + " ".join(
             f"*{k[:1].upper() + k[1:]}*: {'; '.join(groups[k])}." for k in
             ("use it", "priced", "keep the baseline", "unconfirmed") if k in groups))
+        out[-1] += _idle_legend_brief(C)
     cfg = _cfg(a)
     confirmed = {(ds, r["cell"]) for ds, per in C["best_combination"].items() for r in per.values()
                  if not r["in_sample"] and r["cell"] != "-"}
@@ -1830,29 +1873,33 @@ def write_comparison(a: dict, path: Path):
     w("Rules are fixed in `report.conclusions` and stated with each item. Attack counts leave out datasets where no "
       "attack can move value (" + (", ".join(ds for ds, r in a["datasets"].items() if r["attack_inert"]) or "none")
       + ").\n")
-    w("**Best single defense per threat** (ranked by datasets where it helps minus datasets where it hurts, then by "
-      "datasets helped and mean relative change; helps and hurts are Holm-significant cost changes against "
-      "the baseline that every seed where it changed anything agrees on; human review is ranked on abstention "
-      "re-tuned for analysts against the baseline). *Beats the runner-up* is the head-to-head paired comparison of "
-      "the two, per dataset (Holm across the 36 pairs of singles): winning the count is not the same as being "
-      "better.\n")
-    w("| Threat | Best defense | Helps on | Active seeds where it helps | Hurts on | Raises cost under a shift on | "
-      "Runner-up | Beats the runner-up on | Not cheaper than allowing everything on |\n"
+    w("**Best single defense per threat and per shift** (ranked by datasets where it helps minus datasets where it "
+      "hurts, then by datasets helped and mean relative change; helps and hurts are Holm-significant cost changes "
+      "against the baseline that every seed where it changed anything agrees on; human review is ranked on abstention "
+      "re-tuned for analysts against the baseline; a dataset where a defense decides exactly like the baseline on "
+      "every seed (=) is no test of it and is left out of its counts and its mean). The shift rows apply the same "
+      "rule to clean traffic under each distribution shift (the process layer's drift detection is not ranked: it "
+      "raises alarms but changes no decision). *Beats the runner-up* is the head-to-head paired comparison of the "
+      "two, per dataset (Holm across the pairs of singles; a pair that decides identically is no test and is left out "
+      "of the family and of the count; – where none is left, and on the shift rows, which have no such family): "
+      "winning the count is not the same as being better.\n")
+    w("| Threat or shift | Best defense | Helps on | Active seeds where it helps | Hurts on | Raises cost under a "
+      "shift on | Runner-up | Beats the runner-up on | Not cheaper than allowing everything on |\n"
       "|---|---|---|---|---|---|---|---|---|")
-    for th in MAIN:
+    for th in (*MAIN, *SCENARIOS):
         b = C["best_defense_per_threat"][th]
         name = TITLE[b["defense"]] if b["defense"] else "none helps on balance anywhere"
-        counted = sum(1 for r in a["datasets"].values() if _counted(r, th))
         h2h = b.get("beats_runner_up", {})
         beats = (f"{sum(v == 'helps' for v in h2h.values())} of {len(h2h)} (loses on "
-                 f"{sum(v == 'hurts' for v in h2h.values())})") if b["defense"] and b.get("runner_up") else "–"
+                 f"{sum(v == 'hurts' for v in h2h.values())})") if b["defense"] and b.get("runner_up") and h2h else "–"
         runner = TITLE[b["runner_up"]] if b.get("runner_up") else "–"
-        helped = f"{b['datasets_helped']} of {counted}" if b["defense"] else "–"
+        helped = f"{b['datasets_helped']} of {b['datasets_tested']}" if b["defense"] else "–"
         hurt = f"{b.get('datasets_hurt', 0)}" if b["defense"] else "–"
         na = ", ".join(b.get("not_cheaper_than_allowing_everything_on", [])) or ("none" if b["defense"] else "–")
         act = ", ".join(f"{ds} {k}/{n}" for ds, (k, n) in (b.get("active_seeds") or {}).items()) or "–"
         shift = (_shift_list(b.get("shift_hurts", [])) or "none") if b["defense"] else "–"
-        w(f"| {SHORT[th]} | {name} | {helped} | {act} | {hurt} | {shift} | {runner} | {beats} | {na} |")
+        label = SCENARIO_TITLE[th] if th in SCENARIOS else SHORT[th]
+        w(f"| {label} | {name} | {helped} | {act} | {hurt} | {shift} | {runner} | {beats} | {na} |")
     w("")
     pt = C.get("process_threats") or {}
     if pt and any((r.get("process") or {}).get("seeds") for r in a["datasets"].values()):
@@ -1864,7 +1911,11 @@ def write_comparison(a: dict, path: Path):
           "cells; "
           "a bad release, challengers truly worse on test, of the decisions over the challengers every seed has; "
           "drift, injected by construction. *Helps on* and *hurts on* are the defense's primary comparisons, Holm "
-          "across all of them):\n")
+          "across all of them; drift detection's *helps on* keeps detecting a shift apart from detecting an attack "
+          "campaign: the datasets where some injected shift alarms measurably above the clean background (each "
+          "shift with its own datasets), the datasets where some campaign share does (the smallest share of traffic "
+          "from which every larger share tested alarms too, or else the shares that alarm), and the datasets where "
+          "none of its comparisons could be decided):\n")
         w("| Threat | Defense | Threat occurred on | Helps on | Hurts on |\n|---|---|---|---|---|")
         for key, v in pt.items():
             det = v.get("detail") or {}
@@ -1876,7 +1927,8 @@ def write_comparison(a: dict, path: Path):
                 occ = "not testable" if set(untested) == set(a["datasets"]) else "none"
             if untested and occ != "not testable":
                 occ += f"; not testable on {', '.join(untested)}"
-            w(f"| {v['threat']} | {_any_title(key)} | {occ} | {', '.join(v['helps_on']) or 'none'} | "
+            helps = _drift_helps(v) if v.get("split") else ", ".join(v["helps_on"]) or "none"
+            w(f"| {v['threat']} | {_any_title(key)} | {occ} | {helps} | "
               f"{', '.join(v['hurts_on']) or 'none'} |")
         w("")
     w("**Best combination** (for each selection threat, the screened run that screening seeds selected, measured on "
@@ -1898,13 +1950,14 @@ def write_comparison(a: dict, path: Path):
             va = r.get("vs_allow")
             allow = "–" if not va else f"{_ci(va, 2)} {MARK.get(va.get('verdict'), '')}".rstrip()
             bad = ", ".join(TITLE[f] for f in r.get("unacceptable_factors", [])) or "no"
-            w(f"| {ds}{tag} | {SHORT[th]} | {_cell_label(r['cell'])} | {_f(r['cost'], 2)} | "
+            w(f"| {ds}{tag} | {SHORT[th]} | {_cell_label(r['cell'])}{_idle_cell(r)} | {_f(r['cost'], 2)} | "
               f"{_f(r['baseline_cost'], 2)} | {_ci(r['vs_baseline'], 2)} | {seeds} | {r['verdict']} | "
               f"{_cell_label(r['best_single'])}"
               f"{' (itself identical to the baseline)' if r.get('best_single_identical') else ''}: "
               f"{_ci(r['vs_best_single'], 2)} | {r['verdict_vs_single'] or '–'} | "
               f"{allow} | {_ci(r['shift_vs_baseline'], 2)} | {r['shift_verdict'] or '–'} | {bad} |")
     w("")
+    _idle_legend(w, [r for per in C["best_combination"].values() for r in per.values()])
     if any(r["in_sample"] for per in C["best_combination"].values() for r in per.values()):
         w("*In-sample*: that dataset is one fixed file, so its confirmation seeds score the rows the selection was "
           "made on; its best combination is optimistic and is not a confirmed result.\n")
@@ -1945,9 +1998,10 @@ def write_comparison(a: dict, path: Path):
                 lb = r.get("legit_blocked")
                 lbt = "–" if not lb else f"{_f(lb['diff']['point'], 2, True)} {MARK[lb['verdict']]}"
                 tag = (" (in-sample)" if r["in_sample"] else "") + (" (attack inert)" if r["inert"] else "")
-                w(f"| {ds}{tag} | {_cell_label(r['cell'])} | {'; '.join(r['kinds'])} | " + " | ".join(cells)
-                  + f" | {lbt} | {r['recommendation'] or '–'} |")
+                w(f"| {ds}{tag} | {_cell_label(r['cell'])}{_idle_cell(r)} | {'; '.join(r['kinds'])} | "
+                  + " | ".join(cells) + f" | {lbt} | {r['recommendation'] or '–'} |")
         w("")
+        _idle_legend(w, [r for rows in C["price"].values() for r in rows])
     cr = {th: v for th, v in (C.get("cross_dataset") or {}).items()}
     if cr:
         w("**Across datasets** (the factors whose main effect lowers cost on at least three quarters of the datasets "
@@ -2003,6 +2057,7 @@ def write_comparison(a: dict, path: Path):
             rel = f", {_f(100 * e['relative'], 1)}%" if e.get("relative") is not None else ""
             k, n = e.get("active") or (None, None)
             act = f", {k} of {n} seeds active" if k is not None and k < n else ""
+            act += _recency_note(t, key, ds)
             return f"{ds} ({_ci(e, 2)}{unit}{rel}{act})"
 
         for t in C["unacceptable_tradeoffs"]:
@@ -2057,11 +2112,11 @@ def write_comparison(a: dict, path: Path):
         w("**Raises cost inside combinations** (the factor's screening main effect, averaged over the 128 screened "
           "runs, or its leave-one-out row in the full stack on confirmation seeds, is a significant increase on clean "
           "traffic or under the realistic adaptive attacker; ‡: a deferral-only source that defers nothing in the "
-          "full stack, so its row measures the re-tuning of the others):\n")
+          "full stack, so its row measures the re-tuning of the others" + _inside_note(a) + "):\n")
         for f, xs in C["inside_combinations"].items():
             w(f"- {TITLE[f]}: " + "; ".join(
                 f"{x['dataset']}, {SHORT[x['threat']]}, {x['where']}{' ‡' if x.get('idle') else ''} "
-                f"{_ci(x['effect'], 2)}" for x in xs) + ".")
+                f"{_ci(x['effect'], 2)}{_inside_confirm(a, f, x)}" for x in xs) + ".")
         w("")
     if C["defeated_by_knowledge"]:
         w("**Defeated or weakened by knowledge** (helps against the adaptive attacker that does not know the "
@@ -2091,16 +2146,20 @@ def write_comparison(a: dict, path: Path):
         w("**Redundant, harmful and synergistic pairs** (stage-2 interactions that survive Holm across the 36 pairs "
           "with every screening seed where the interaction is not zero agreeing; under which threats, per dataset; "
           "details in `docs/defense_ablation_report.md`):\n")
-        w("| Kind | Pair | Where |\n|---|---|---|")
+        rep = C.get("replication") or {}
+        w("| Kind | Pair | Where |" + (" Confirmation seeds |" if rep else "") + "\n|---|---|---|" + "---|" * bool(rep))
         order = {"harmful combination": 0, "redundant": 1, "synergistic": 2}
         for (kind, pair), where in sorted(grouped.items(), key=lambda kv: (order[kv[0][0].split(" (")[0]], -sum(
                 len(v) for v in kv[1].values()), kv[0][1])):
             w(f"| {kind} | {TITLE[pair[0]]} × {TITLE[pair[1]]} | " + "; ".join(
-                f"{ds}: {', '.join(SHORT[t] for t in ths)}" for ds, ths in where.items()) + " |")
+                f"{ds}: {', '.join(SHORT[t] for t in ths)}" for ds, ths in where.items()) + " |"
+              + _pair_replicated(rep, pair, where))
         w("")
     else:
         w("**Redundant, harmful and synergistic pairs:** no two-factor interaction survives Holm across the 36 pairs "
           "with every screening seed agreeing, on any dataset or threat.\n")
+    _replication_md(a, w)
+    _redundancy_md(a, w)
     pw = _process_weaknesses(a)
     if pw:
         w("**Process-layer weaknesses** (what each process defense leaves open, from its own experiment; means over "
@@ -2109,28 +2168,36 @@ def write_comparison(a: dict, path: Path):
             w(f"- {line}")
         w("")
     w("**Unresolved vulnerabilities** (confirmation seeds: value moved against the combination selected under the "
-      "realistic attacker, or the baseline where screening selected it, by the realistic attacker it was chosen "
+      "realistic attacker, or the baseline where screening selected it, with no attack, by the realistic attacker it "
+      "was chosen "
       "against, by the unconstrained attacker with bank-side levers, and by the white-box bound, which is the best "
       "plan of the grid against the true system, so the true exposure can only be larger; value moved is the "
-      "average share of each attacked fraud's value that gets through):\n")
-    w("| Dataset | Best combination | Realistic adaptive: value moved | Realistic adaptive: frauds stopped | "
+      "average share of each attacked fraud's value that gets through, so what an attack adds is its value moved "
+      "minus the no-attack one):\n")
+    w("| Dataset | Best combination | No attack: value moved | Realistic adaptive: value moved | "
+      "Realistic adaptive: frauds stopped | "
       "Unconstrained adaptive: value moved | Unconstrained adaptive: frauds stopped | White-box: value moved | "
-      "Baseline: realistic / unconstrained / white-box |")
-    w("|---|---|---|---|---|---|---|---|")
+      "Baseline: no attack / realistic / unconstrained / white-box |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for ds, v in C["unresolved"].items():
         tag = (" (attack inert)" if v["inert"] else "") + (" (in-sample)" if v.get("in_sample") else "")
-        w(f"| {ds}{tag} | {_cell_label(v['cell'])} | {_pct(v.get('realistic_loss'))} | "
+        w(f"| {ds}{tag} | {_cell_label(v['cell'])} | {_pct(v.get('clean_loss'))} | {_pct(v.get('realistic_loss'))} | "
           f"{_pct(v.get('realistic_catch'))} | {_pct(v['adaptive_loss'])} | {_pct(v['adaptive_catch'])} | "
-          f"{_pct(v['whitebox_loss'])} | {_pct(v.get('baseline_realistic_loss'))} / "
+          f"{_pct(v['whitebox_loss'])} | {_pct(v.get('baseline_clean_loss'))} / "
+          f"{_pct(v.get('baseline_realistic_loss'))} / "
           f"{_pct(v['baseline_adaptive_loss'])} / {_pct(v['baseline_whitebox_loss'])} |")
     w("")
+    _open_levers_md(a, w)
     _controls_md(a, w)
     _setup(a, w)
     _effectiveness(a, w, n_ds)
     _cards_md(a, w, n_ds)
     _system_metrics(a, w)
     _sensitivity_md(a, w)
+    _review_sweep_md(a, w)
     _process_md(a, w)
+    _rounds_md(a, w)
+    _redteam_md(a, w)
     _limitations(a, w)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L) + "\n")
@@ -2276,11 +2343,15 @@ def _unified_md(a, w):
     dsets = a["datasets"]
     w("### All thirteen defenses\n")
     w("One row per defense, on the scale its experiment measures. Decision-time defenses: cost per 1,000 against the "
-      "baseline (human review as deployed, abstention re-tuned for analysts), all seeds, percent change and mark on "
+      "baseline (human review as deployed, abstention re-tuned for analysts), all seeds, percent change (95% CI), "
+      "mark and *k/n* (as in the tables below) on "
       "clean traffic and under the realistic adaptive attacker (Holm across the singles of each column). Process-layer "
       "defenses: their primary comparisons on each dataset, as helped / hurt / decided (Holm across all of the "
-      "defense's primary comparisons on every dataset), on the outcomes named. The two kinds are not on one scale: "
-      "the process-layer experiments change the training data or the release, not the decision.\n")
+      "defense's primary comparisons on every dataset), on the outcomes named, then the most significant of them: "
+      "of those marked ✓ or ✗ (else of every decided one) the one with the lowest Holm-adjusted p (ties: the lower "
+      "unadjusted p, then the first listed), as its difference (unadjusted 95% CI, as in the process-layer tables; "
+      "shares in percentage points) and its Holm mark. The two kinds are not on one scale: the process-layer "
+      "experiments change the training data or the release, not the decision.\n")
     w("| Defense | Layer | Outcome | " + " | ".join(dsets) + " |")
     w("|---|---|---|" + "---|" * len(dsets))
     for f in system.FACTORS:
@@ -2292,7 +2363,8 @@ def _unified_md(a, w):
                 if th != "none" and rec["attack_inert"]:
                     parts.append(f"{lab}: attack inert")
                 elif r:
-                    parts.append(f"{lab} {_f(r['cost_rel']['point'], 0, True)}% {MARK[r['verdict']['cost']]}")
+                    parts.append(f"{lab} {_ci(r['cost_rel'], 0, unit='%')} {MARK[r['verdict']['cost']]}"
+                                 f"{_active_tag(r)}")
             cells.append("; ".join(parts) or "–")
         w(f"| {TITLE[f]} | decision | cost per 1,000 | " + " | ".join(cells) + " |")
     for d in registry.PROCESS:
@@ -2303,7 +2375,7 @@ def _unified_md(a, w):
             metrics |= {v.get("metric") for v in prim if v.get("metric")}
             dec = [v for v in prim if v["verdict"] != "inconclusive"]
             cells.append(f"{sum(v['verdict'] == 'helps' for v in dec)} ✓ / {sum(v['verdict'] == 'hurts' for v in dec)} "
-                         f"✗ of {len(dec)}" if dec else ("inconclusive" if prim else "–"))
+                         f"✗ of {len(dec)}; {_top_comparison(comps)}" if dec else ("inconclusive" if prim else "–"))
         outcome = ", ".join(PROCESS_METRIC_TITLE.get(m, m) for m in sorted(metrics)) or "–"
         w(f"| {d.title} | process | {outcome} | " + " | ".join(cells) + " |")
     w("")
@@ -2400,7 +2472,11 @@ def _cards_md(a, w, n_ds):
     w("## The twelve questions, per defense\n")
     w("Questions 1 to 4 come from the defense's design (`defenses/registry.py`); 5 to 12 are measured. Counts are "
       "datasets where the effect is significant, out of datasets counted (attack questions skip attack-inert "
-      "datasets).\n")
+      "datasets). Decision-time defenses: a change on one dataset is followed by its 95% interval (unadjusted) and the "
+      "mark of its verdict (Holm-adjusted within its family, as in the tables: ✓ significantly better, ✗ "
+      "significantly worse, ~ significant but the seeds where it changed anything are fewer than two or disagree, · no "
+      "measurable effect, = identical to its reference and left out of every count; *k/n* after a cost mark: it "
+      "changed decisions on only k of the n seeds).\n")
     lat = {ds: rec["diagnostics"]["latency"] for ds, rec in a["datasets"].items()}
     fit = {ds: rec["diagnostics"]["fit_seconds"] for ds, rec in a["datasets"].items()}
     for f in system.FACTORS:
@@ -2411,7 +2487,7 @@ def _cards_md(a, w, n_ds):
         w(f"### {d['title']}\n")
         w(f"*Mechanism.* {d['mechanism']}\n")
         w(f"1. **Threat.** {d['threat']}")
-        w(f"2. **Assumptions.** {d['assumptions']}")
+        w(f"2. **Assumptions.** {d['assumptions']}" + _q2_controls(a, f))
         w(f"3. **Information.** {d['information']}")
         w(f"4. **Available at inference?** {d['at_inference']}")
         w(f"5. **Latency.** {_latency_text(f, lat)}")
@@ -2490,8 +2566,9 @@ def _cards_md(a, w, n_ds):
 
 
 def _defeat_text(a, f) -> str:
-    """Q9's answer: on which attackable datasets the realistic adaptive attacker leaves the defense with no
-    significant cost reduction against its reference (defeated), and what nothing here tests."""
+    """Q9's answer: an attackable dataset without a significant cost reduction under the realistic adaptive attacker
+    is 'defeated' if the defense has one there under another threat model (clean traffic included, the white-box
+    bound not), else there is no benefit to defeat; and what nothing here tests."""
     att = [ds for ds, rec in a["datasets"].items() if not rec["attack_inert"]]
     if not att:
         return "**Not testable here**: no attack moves value on any dataset."
@@ -2499,16 +2576,26 @@ def _defeat_text(a, f) -> str:
          for ds in att}
     held = [ds for ds, x in v.items() if x == "helps"]
     idle = [ds for ds, x in v.items() if x == "identical"]
-    beaten = [ds for ds, x in v.items() if x not in ("helps", "identical")]
-    text = (f"**Defeated on {len(beaten)} of {len(att)}**" + (f" ({', '.join(beaten)}: no significant cost reduction "
-            "against its reference under the realistic adaptive attacker)" if beaten else "")
+    other = [th for th in MAIN if th != "realistic"]
+    gains = {ds: _helps_under(a["datasets"][ds], f, other) for ds, x in v.items()
+             if x not in ("helps", "identical", None)}
+    beaten = {ds: ths for ds, ths in gains.items() if ths}
+    never = [ds for ds, ths in gains.items() if not ths]
+    where = "; ".join(f"{ds} under {', '.join(SHORT[th] for th in ths)}" for ds, ths in beaten.items())
+    text = (f"**Defeated on {len(beaten)} of {len(att)}**"
+            + (" (it significantly lowers cost against its reference there under another threat model, but not "
+               f"under the realistic adaptive attacker: {where})" if beaten else "")
+            + (f"; no benefit to defeat on {', '.join(never)} (no significant cost reduction against its reference "
+               "there under any threat model, clean traffic included)" if never else "")
             + (f"; it still lowers cost on {', '.join(held)}" if held else "")
-            + (f"; inactive (identical to its reference) on {', '.join(idle)}" if idle else "") + ".")
+            + (f"; inactive (identical to its reference) on {', '.join(idle)}" if idle else "")
+            + (f"; not run on {', '.join(ds for ds, x in v.items() if x is None)}" if None in v.values() else "")
+            + ".")
     if f in ("B", "Q", "E", "O", "H"):
         text += (" Nothing here attacks the deferral path itself: the queue is never flooded, and analysts and the "
                  "step-up challenge keep their fixed stop rates however a fraud is shaped.")
     if f == "A":
-        text += " No attacker here adapts over time to the retrained model."
+        text += _rounds_q9(a)
     return text
 
 
@@ -2612,19 +2699,25 @@ def _loss_text(a, f) -> str:
 
 
 def _range_text(c, th, metric, nd, pct=False):
+    """Per dataset: the change against the reference, its 95% interval and the mark of its verdict."""
     vals = []
     for ds, row in c["per_dataset"].items():
         if th in row:
             s = row[th]["diff"][metric]
             scale = 100 if pct else 1
-            vals.append(f"{ds} {_f(s['point'] * scale, nd, True)}{' pp' if pct else ''}")
-    return ("Change by dataset: " + ", ".join(vals) + ".") if vals else ""
+            ci = _ci({"point": s["point"] * scale, "ci95": [x * scale for x in s["ci95"]]}, nd,
+                     unit=" pp" if pct else "")
+            vals.append(f"{ds} {ci} {MARK.get(row[th]['verdict'].get(metric), '')}".rstrip())
+    return ("Change by dataset: " + "; ".join(vals) + ".") if vals else ""
 
 
 def _system_metrics(a, w):
     w("## System metrics\n")
     w("Confirmation seeds. Per 1,000 transactions unless marked; *stopped* and *value moved* are shares of "
-      "attacked frauds. Columns without an attack named are clean traffic. *Latency, one transaction*: the "
+      "attacked frauds. Columns without an attack named are clean traffic; an attack changes only the frauds, so "
+      "legit blocked is the same under every attack. Under an attack, a fraud split into pieces counts as stopped "
+      "once any piece is stopped, while the pieces before it have already moved their value, so stopped and value "
+      "moved can add up to more than 100%. *Latency, one transaction*: the "
       "single-call medians of the system's model variant, ensemble and isolation forest (where it uses them) plus "
       "its decision-layer time, as measured below.\n")
     cfg = _cfg(a)
@@ -2634,9 +2727,10 @@ def _system_metrics(a, w):
             continue
         w(f"### {_dataset_title(ds)}" + (" (in-sample)" if s3.get("in_sample") else "") + "\n")
         w("| System | Frauds stopped (clean) | Value moved (clean) | Legit blocked | Deferred | Friction | "
-          "Review cost | Cost (clean) | Cost (realistic) | Legit blocked (realistic) | Deferred (realistic) | "
-          "Cost (adaptive) | Frauds stopped (adaptive) | Cost (amounts +50%) | Latency, one transaction (ms) |")
-        w("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+          "Review cost | Cost (clean) | Cost (realistic) | Frauds stopped (realistic) | Value moved (realistic) | "
+          "Deferred (realistic) | Cost (adaptive) | Frauds stopped (adaptive) | Cost (amounts +50%) | "
+          "Latency, one transaction (ms) |")
+        w("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         la = rec["diagnostics"]["latency"]
         t0, tr, ta = (s3["threats"][k] for k in ("none", "realistic", "adaptive"))
         sh = s3.get("scenarios", {}).get("amount_shift")
@@ -2660,7 +2754,7 @@ def _system_metrics(a, w):
             w(f"| {name} ({_cell_label(cell)}) | {_pct(r0['catch'])} | {_pct(r0['loss'])} | "
               f"{_f(r0['legit_blocked'], 2)} | {_f(r0['deferred'], 2)} | {_f(r0['friction'], 2)} | "
               f"{_f(r0['deferred'] * res.unit_cost, 2)} | {_f(r0['cost'], 2)} | {_f(rr['cost'], 2)} | "
-              f"{_f(rr['legit_blocked'], 2)} | {_f(rr['deferred'], 2)} | {_f(c_adapt, 2)} | "
+              f"{_pct(rr['catch'])} | {_pct(rr['loss'])} | {_f(rr['deferred'], 2)} | {_f(c_adapt, 2)} | "
               f"{_pct(catch_adapt)} | {_f(c_shift, 2)} | {_f(_system_latency(cell, la), 2)} |")
         w("")
     w("Latency and training compute, measured on every seed with one thread while the machine ran other work (its "
@@ -3001,6 +3095,7 @@ def _limitations(a, w):
       "was shaped to look legitimate, independently across the pieces of a split, and the step-up challenge stops "
       f"{s['fraud_stop']:.0%}; neither is varied, and the review capacity is one value ({cfg['budget']:.0%} of "
       "traffic). A defense whose value comes from review inherits all three numbers.")
+    _review_sweep_note(a, w)
     p = cfg.get("datasets", {}).get("synthetic_paysim", {}).get("params", {})
     if "fraud_rate" in p:
         w(f"- **Enriched prevalence.** The PaySim-shaped data has {p['fraud_rate']:.1%} fraud against PaySim's 0.13%; "
@@ -3045,9 +3140,525 @@ def _limitations(a, w):
       "each tested with the baseline's decision rule and never combined with a decision-time combination; the drift "
       "monitor's alarm triggers no action, so its verdicts measure detection, not cost; distribution shift is not "
       "measured for cleaning, audits and gates (their question 11).")
-    w("- **Not tested.** Attacks on the review process itself (flooding the queue), collusion across accounts, "
-      "attacks that adapt over time to retraining (only the audits experiment has a second period), and defenses not "
-      "listed (rules, graph features, velocity limits).\n")
+    w(_not_tested(a) + "\n")
+
+
+# ------------------------------------------------------------------------------------------------ red-team study
+REDTEAM_SUMMARY = Path("redteam/results/redteam-v2/summary.json")  # from the repository root; `fraud-redteam run`
+REDTEAM_TITLE = "Attacks on review and over time (from the red-team study)"
+REDTEAM_ANCHOR = "#attacks-on-review-and-over-time-from-the-red-team-study"
+REDTEAM_WORLDS = {"recorded": "destination balances as the training data records them",
+                  "ledger": "a correct ledger, where destination balances always update"}
+
+
+def _rt_means(rows: list[dict], keys: tuple, col: str) -> dict:
+    """{values of `keys`: mean of `col` over the rows that have them (the study's seeds)}, in the rows' order."""
+    g = {}
+    for r in rows:
+        g.setdefault(tuple(r[k] for k in keys), []).append(float(r[col]))
+    return {k: float(np.mean(v)) for k, v in g.items()}
+
+
+def redteam_xref(s: dict) -> dict:
+    """The numbers the red-team section prints, from the study's summary.json: means over its seeds, per world and
+    system, for queue flooding (per decoy volume), the analysts' catch rate and the month-long attacker (runs without
+    a mule blocklist), and the plan that attacker ends the most runs on. A block the summary lacks is None."""
+    tm = s.get("threat_models") or {}
+    out = {"run": s.get("name"), "data_source": str(s.get("data_source") or "simulated data").split(";")[0],
+           "catch_rate": None if s.get("catch_rate") is None else float(s["catch_rate"]),
+           "flood_threat": dict(tm.get("review_flood") or {}), "online_threat": dict(tm.get("online") or {}),
+           "flood": None, "catch": None, "online": None}
+    if f := s.get("review_flood"):
+        key = ("world", "system", "decoys_reviewed_per_day")
+        levels = sorted({float(r[key[2]]) for r in f})
+        catch, stolen = _rt_means(f, key, "catch_effective"), _rt_means(f, key, "money_share")
+        top = [r for r in f if float(r[key[2]]) == levels[-1]]
+        at_top = {c: list(_rt_means(top, key[:2], c).values())
+                  for c in ("decoys_sent_per_day", "decoy_cost_per_day", "extra_theft_per_day")}
+        head = [r["capacity"] / r["normal_load"] - 1 for r in f if r.get("normal_load")]
+        out["flood"] = {"seeds": len({r.get("seed") for r in f}), "levels": levels,
+                        "headroom": [min(head), max(head)] if head else None,
+                        "rows": [{"world": wd, "system": sy, "catch": [catch.get((wd, sy, d)) for d in levels],
+                                  "stolen": [stolen.get((wd, sy, d)) for d in levels]}
+                                 for wd, sy in dict.fromkeys((r["world"], r["system"]) for r in f)],
+                        "top": {c: [min(v), max(v)] for c, v in at_top.items()}}
+    if c := s.get("catch_sensitivity"):
+        key = ("world", "system", "catch")
+        rates = sorted({float(r["catch"]) for r in c})
+        stolen = _rt_means(c, key, "money_share")
+        rows = [{"world": wd, "system": sy, "stolen": [stolen.get((wd, sy, x)) for x in rates]}
+                for wd, sy in dict.fromkeys((r["world"], r["system"]) for r in c)]
+        out["catch"] = {"seeds": len({r.get("seed") for r in c}), "rates": rates, "rows": rows,
+                        "rise": [r["stolen"][0] - r["stolen"][-1] for r in rows
+                                 if r["stolen"][0] is not None and r["stolen"][-1] is not None]}
+    if on := [r for r in s.get("online") or [] if not r.get("blocklist")]:
+        learn = {(r["world"], r["system"]): [float(q) for q in r["money_share_by_quarter"]]
+                 for r in s.get("online_learning") or [] if not r.get("blocklist")}
+        plans = {}
+        for r in on:
+            plans[str(r["final_plan"])] = plans.get(str(r["final_plan"]), 0) + 1
+        most = max(plans.values())
+        out["online"] = {"seeds": len({r.get("seed") for r in on}), "runs": len(on),
+                         "victims": sorted({float(r["n"]) for r in on if "n" in r}),
+                         "rows": [{"world": wd, "system": sy, "quarters": learn.get((wd, sy)), "month": m}
+                                  for (wd, sy), m in _rt_means(on, ("world", "system"), "money_share").items()],
+                         "plans": sorted(p for p, k in plans.items() if k == most), "plan_share": most / len(on)}
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ review assumptions
+SWEEP_THREATS = ("none", "realistic")
+SWEEP_DEFENSES = (*system.DEFERRAL, "H")  # each deferral defense alone against the baseline (human review: BH)
+SWEEP_TITLE = {"review.fraud_catch": ("analysts catch", "the analysts' catch rate"),  # (table head, sentence)
+               "stepup.fraud_stop": ("step-up stops", "the step-up challenge's stop rate"),
+               "budget": ("capacity", "the review capacity")}
+SWEEP_FREE = ("name", "confirm_seeds", "process")  # what a sweep variant may change besides its one key
+SWEEP_REPRO = 1e-9  # a variant's baseline cost per 1,000 may differ from the run's by this much (rounding)
+
+
+def _sweep_flat(d: dict, pre: str = "") -> dict:
+    """A configuration as {dotted key: value}, without private keys."""
+    out = {}
+    for k, v in d.items():
+        if str(k).startswith("_"):
+            continue
+        if isinstance(v, dict) and v:
+            out.update(_sweep_flat(v, f"{pre}{k}."))
+        else:
+            out[f"{pre}{k}"] = v
+    return out
+
+
+def _sweep_num(v) -> float:
+    return float(v) if isinstance(v, int | float) and not isinstance(v, bool) else float("inf")
+
+
+def _sweep_val(v) -> str:
+    """A review assumption's value as printed (they are shares: in percent)."""
+    return f"{100 * v:g}%" if _sweep_num(v) < float("inf") else str(v)
+
+
+def _sweep_and(xs: list[str]) -> str:
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def _sweep_cells(so, keep: list[str]):
+    """A seed's outcomes restricted to the cells in `keep`. Their numbers do not change: the resampling weights are
+    drawn over all of the seed's units, and a row no kept cell touches costs nothing in every kept cell."""
+    idx = [so.cells.index(c) for c in keep if c in so.cells]
+    n = len(so.cells)
+    arrays = {k: v[idx] if k == "cells" or (v.ndim == 2 and v.shape[0] == n) else v for k, v in so.arrays.items()}
+    return stats.SeedOutcome(so.dataset, so.seed, so.phase, [so.cells[i] for i in idx], so.meta, arrays)
+
+
+def _sweep_rows(seeds, cfg: dict, B: int) -> dict:
+    """Per sweep threat, each deferral defense against the baseline: the cost per 1,000 difference (Holm across those
+    of the five defenses that differ from the baseline), its per-seed values and verdict, and the defense's review
+    volume per 1,000."""
+    targets = {f: (DEPLOY[f], "-") for f in SWEEP_DEFENSES}
+    seeds = [_sweep_cells(s, ["-", *(c for c, _ in targets.values())]) for s in seeds]
+    out = {}
+    for th in SWEEP_THREATS:
+        cells, rep, pts = stats.pooled(seeds, cfg, B, th, metrics=("cost", "deferred"))
+        rows = _compare(cells, rep, pts, targets, metrics=("cost", "deferred"))
+        out[th] = {f: {"cell": r["cell"], "cost": r["abs"]["cost"], "baseline_cost": r["ref_abs"]["cost"],
+                       "deferred": r["abs"]["deferred"], "diff": r["diff"]["cost"],
+                       "seed_diff": r["seed_diff"]["cost"], "verdict": r["verdict"]["cost"]} for f, r in rows.items()}
+    return out
+
+
+def _review_sweep(run_dir: Path, by: dict, cfg: dict, out: dict) -> dict:
+    """{'sweep': ...} when `fraud-defense sweep` saved outcomes next to this run (<run>-sweep/<variant>/), else {}.
+    *As configured* is this run's own screening seeds. A variant counts when its seeds were produced by this run's
+    code and by one configuration that differs from this run's in exactly one review assumption (besides its name, the
+    process layer and the confirmation seeds), and on a dataset when it has this run's screening seeds there, on the
+    same test rows; a second folder with the same setting is left out. Every setting is costed with its own recorded
+    configuration."""
+    run_dir = Path(run_dir).absolute()
+    sdir = run_dir.parent / f"{run_dir.name}-sweep"
+    if not sdir.is_dir():
+        return {}
+    base = {k: v for k, v in _sweep_flat(cfg).items() if k.split(".")[0] not in SWEEP_FREE}
+    screen = {ds: [s for s in by.get(ds, []) if s.phase == "screen"] for ds in out["datasets"]}
+    screen = {ds: ss for ds, ss in screen.items() if ss}
+    sw = {"dir": sdir.name, "threats": list(SWEEP_THREATS), "defenses": list(SWEEP_DEFENSES),
+          "resolution": {f: system.resolution(system.parse(DEPLOY[f]), cfg).name for f in SWEEP_DEFENSES},
+          "configured": {k: base.get(k) for k in SWEEP_TITLE}, "variants": {}, "excluded": {},
+          "base": {ds: {"seeds": sorted(s.seed for s in ss), "threats": _sweep_rows(ss, cfg, int(cfg["bootstrap"]))}
+                   for ds, ss in screen.items()}}
+    for vdir in sorted(p for p in sdir.iterdir() if p.is_dir() and p.name != "frozen"):
+        try:  # a sweep still running may hold a half-written file: the variant is left out, and the reason printed
+            vby = stats.load_run(vdir)
+            if vby:
+                vcfg = recorded_config(vby, {})
+                vby, stamp = consistent_seeds(vby, vcfg)
+        except Exception as e:
+            known = isinstance(e, ValueError) and not isinstance(e, json.JSONDecodeError)  # mixed or unrecorded runs
+            sw["excluded"][vdir.name] = str(e) if known else f"unreadable ({type(e).__name__})"
+            continue
+        if not any(vby.values()):
+            sw["excluded"][vdir.name] = "no saved screening seeds yet"
+            continue
+        if stamp["code_hash"] != out["stamp"].get("code_hash"):
+            sw["excluded"][vdir.name] = (f"produced by code {stamp['code_hash']}, this run by "
+                                         f"{out['stamp'].get('code_hash')}")
+            continue
+        vflat = {k: v for k, v in _sweep_flat(vcfg).items() if k.split(".")[0] not in SWEEP_FREE}
+        keys = sorted(k for k in set(base) | set(vflat) if base.get(k) != vflat.get(k))
+        if len(keys) != 1 or keys[0] not in SWEEP_TITLE:
+            sw["excluded"][vdir.name] = ("its configuration differs from this run's in "
+                                         + (", ".join(keys) or "nothing") + ", not in exactly one review assumption")
+            continue
+        setting = (keys[0], vflat.get(keys[0]))
+        twin = next((n for n, v in sw["variants"].items() if (v["parameter"], v["value"]) == setting), None)
+        if twin:  # one column per setting: the first folder (by name) that has it
+            sw["excluded"][vdir.name] = f"the same setting as `{twin}`"
+            continue
+        rec = {"parameter": keys[0], "value": vflat.get(keys[0]), "configured": base.get(keys[0]),
+               "config_hash": stamp["config_hash"], "datasets": {}, "incomplete": {}}
+        for ds, ss in screen.items():
+            want = {s.seed: s.meta.get("test_hash") for s in ss}
+            vs = [s for s in vby.get(ds, []) if s.phase == "screen" and s.seed in want]
+            have = {s.seed: s.meta.get("test_hash") for s in vs}
+            if set(have) != set(want):
+                rec["incomplete"][ds] = f"{len(have)} of its {len(want)} screening seeds saved"
+            elif have != want:
+                rec["incomplete"][ds] = "other test rows than this run's"
+            else:
+                rec["datasets"][ds] = {"seeds": sorted(have),
+                                       "threats": _sweep_rows(vs, vcfg, int(vcfg["bootstrap"]))}
+        sw["variants"][vdir.name] = rec
+    order = list(SWEEP_TITLE)
+    sw["variants"] = dict(sorted(sw["variants"].items(), key=lambda kv: (
+        order.index(kv[1]["parameter"]), _sweep_num(kv[1]["value"]), kv[0])))
+    sw["changes"] = _sweep_changes(sw, out)
+    return {"sweep": sw}
+
+
+def _sweep_same(r0: dict, r: dict) -> bool:
+    """Two sweep rows with the same difference (point, interval, unadjusted p and per-seed values, to rounding)."""
+    a = [r0["diff"]["point"], *r0["diff"]["ci95"], r0["diff"]["p"], *r0["seed_diff"]]
+    b = [r["diff"]["point"], *r["diff"]["ci95"], r["diff"]["p"], *r["seed_diff"]]
+    return len(a) == len(b) and bool(np.allclose(a, b, rtol=1e-9, atol=1e-12))
+
+
+def _sweep_changes(sw: dict, out: dict) -> dict:
+    """Which verdicts change with which swept key. On every dataset where some variant of the key has results, with
+    no attack and, where some attack moves value, under the realistic attacker, a defense's verdict against the
+    baseline changes when it helps (✓) or hurts (✗) at one of the values, the configured one included, and not at
+    another; moves among ·, ~ and =, none of which shows an effect, do not count. 'holm_only': the defense's own
+    difference is the same at every value, so only Holm's correction across the defenses moved its verdict."""
+    res: dict = {}
+    for v in sw["variants"].values():
+        res.setdefault(v["parameter"], {"configured": v["configured"], "values": [], "compared": 0, "changed": []})
+        res[v["parameter"]]["values"].append(v["value"])
+    for key, rec in res.items():
+        vs = [v for v in sw["variants"].values() if v["parameter"] == key]
+        for ds, b in sw["base"].items():
+            for th in sw["threats"]:
+                if not _counted(out["datasets"][ds], th):
+                    continue
+                for f in sw["defenses"]:
+                    marks = [(v["value"], v["datasets"][ds]["threats"][th][f]["verdict"]) for v in vs
+                             if f in v["datasets"].get(ds, {}).get("threats", {}).get(th, {})]
+                    if not marks or f not in b["threats"][th]:
+                        continue
+                    marks = sorted([(rec["configured"], b["threats"][th][f]["verdict"]), *marks],
+                                   key=lambda m: _sweep_num(m[0]))
+                    rec["compared"] += 1
+                    if len({m if m in ("helps", "hurts") else "neither" for _, m in marks}) > 1:
+                        same = all(_sweep_same(b["threats"][th][f], v["datasets"][ds]["threats"][th][f]) for v in vs
+                                   if f in v["datasets"].get(ds, {}).get("threats", {}).get(th, {}))
+                        rec["changed"].append({"dataset": ds, "threat": th, "defense": f, "verdicts": marks,
+                                               "holm_only": same})
+    return res
+
+
+def _sweep_n(n: int) -> str:
+    return f"{n} verdict{'' if n == 1 else 's'}"
+
+
+def _sweep_cell(r: dict | None, th: str) -> str:
+    """Difference (95% CI), mark, k/n active seeds after a ✓ or ✗, and with no attack the review volume."""
+    if not r:
+        return "–"
+    n, idle = len(r["seed_diff"]), sum(abs(d) <= ZERO for d in r["seed_diff"])
+    tag = f" {n - idle}/{n}" if idle and r["verdict"] in ("helps", "hurts") else ""
+    return f"{_ci(r['diff'], 2)} {MARK[r['verdict']]}{tag}" + (f" [{_f(r['deferred'], 1)}]" if th == "none" else "")
+
+
+def _review_sweep_md(a, w):
+    """Section 'Sensitivity to the review assumptions', when the run has a sweep (`_review_sweep`)."""
+    sw = a.get("sweep")
+    if not sw:
+        return
+    dsets, conf, variants = a["datasets"], sw["configured"], sw["variants"]
+    human = [_lc(TITLE[f]) for f in sw["defenses"] if sw["resolution"].get(f) == "human"]
+    other = [_lc(TITLE[f]) for f in sw["defenses"] if sw["resolution"].get(f) != "human"]
+    seeds = sorted({s for b in sw["base"].values() for s in b["seeds"]})
+    label = {f: TITLE[f] + (" (abstention re-tuned for analysts)" if f == "H" else "") for f in sw["defenses"]}
+    w("## Sensitivity to the review assumptions\n")
+    w("The rest of this report holds three review assumptions fixed: analysts stop "
+      f"{_sweep_val(conf.get('review.fraud_catch'))} of the frauds deferred to them, the step-up challenge stops "
+      f"{_sweep_val(conf.get('stepup.fraud_stop'))} of those deferred to it, and all deferral sources together may "
+      f"defer at most {_sweep_val(conf.get('budget'))} of traffic (the capacity). The sweep (`fraud-defense sweep`, "
+      f"outcomes in `defenses/results/{sw['dir']}/`) changes one of them at a time and reruns the baseline and each "
+      f"deferral defense alone on the screening seeds ({', '.join(map(str, seeds))}), with each defense's deferral "
+      "shares, cut-offs and conformal level re-tuned for the new value (the block threshold depends on none of the "
+      "three). *As configured* is this run's own screening seeds (so its verdicts can differ from the effectiveness "
+      "tables, which pool every seed and correct across all the singles). "
+      f"{_sweep_and(other)[:1].upper()}{_sweep_and(other)[1:]} send what they defer to the step-up challenge and "
+      f"{_sweep_and(human)} to analysts (`system.resolution`), so the catch rate can change the outcomes of "
+      f"{_sweep_and(human)} only and the stop rate those of the others only; the capacity bounds them all. Each cell "
+      "is the defense's cost per 1,000 minus the baseline's (95% CI) with its verdict, Holm across the deferral "
+      "defenses that differ from the baseline in each setting, dataset and threat, every seed where the defense "
+      "changed anything agreeing (k/n as in the effectiveness tables); human review is abstention re-tuned for "
+      "analysts, against the baseline. With no attack, the defense's review volume per 1,000 follows in brackets: the "
+      "capacity is a cap, which a defense uses only while more deferral lowers validation cost.\n")
+    heads = ["as configured"] + [f"{SWEEP_TITLE[v['parameter']][0]} {_sweep_val(v['value'])}"
+                                 for v in variants.values()]
+    for th in sw["threats"]:
+        w(f"**Under {SHORT[th]}{'' if th == 'none' else ' attacker'}:**\n")
+        w("| Dataset | Defense | " + " | ".join(heads) + " |")
+        w("|---|---|" + "---|" * len(heads))
+        for ds, b in sw["base"].items():
+            tag = "" if _counted(dsets[ds], th) else " (attack inert)"
+            for f in sw["defenses"]:
+                cells = [_sweep_cell(b["threats"][th].get(f), th)] + [
+                    _sweep_cell(v["datasets"][ds]["threats"][th].get(f), th) if ds in v["datasets"] else "–"
+                    for v in variants.values()]
+                w(f"| {ds}{tag} | {label[f]} | " + " | ".join(cells) + " |")
+        w("")
+    common = [ds for ds in sw["base"] if all(ds in v["datasets"] for v in variants.values())]
+    if common:
+        w("**Where each defense helps (✓) or hurts (✗)**, counted over the datasets with results in every setting "
+          f"({_sweep_and(common)}): with no attack on each, and under the realistic adaptive attacker on those where "
+          "some attack moves value; a defense identical to the baseline is not counted:\n")
+        w("| Defense | " + " | ".join(heads) + " |")
+        w("|---|" + "---|" * len(heads))
+        for f in sw["defenses"]:
+            cells = []
+            for per in [sw["base"], *(v["datasets"] for v in variants.values())]:
+                vs = [per[ds]["threats"][th][f]["verdict"] for ds in common for th in sw["threats"]
+                      if _counted(dsets[ds], th) and f in per[ds]["threats"][th]]
+                vs = [x for x in vs if x != "identical"]
+                cells.append(f"{vs.count('helps')}✓ {vs.count('hurts')}✗ / {len(vs)}")
+            w(f"| {label[f]} | " + " | ".join(cells) + " |")
+        w("")
+    parts = []
+    for key, c in sw.get("changes", {}).items():
+        head = (f"{SWEEP_TITLE[key][1]} ({', '.join(_sweep_val(x) for x in c['values'])}; "
+                f"configured {_sweep_val(c['configured'])})")
+        if not c["compared"]:
+            parts.append(f"{head}: no dataset has results for it yet")
+        elif not c["changed"]:
+            parts.append(f"{head} changes none of the {_sweep_n(c['compared'])} compared")
+        else:
+            parts.append(f"{head} changes {len(c['changed'])} of the {_sweep_n(c['compared'])} compared: " + "; ".join(
+                f"{_lc(TITLE[x['defense']])} on {x['dataset']}, {SHORT[x['threat']]} (" + ", ".join(
+                    f"{_sweep_val(v)}{' (configured)' if v == c['configured'] else ''} {MARK[m]}"
+                    for v, m in x["verdicts"])
+                + ("; the same difference at every value, so only Holm's correction across the defenses moved it"
+                   if x.get("holm_only") else "") + ")" for x in c["changed"]))
+    w("**Which verdicts change with which assumption** (a defense's verdict against the baseline changes with an "
+      "assumption when it helps (✓) or hurts (✗) at one of the values tried, the configured one included, and not at "
+      "another; moves among ·, ~ and =, none of which shows an effect, do not count, and a change of verdict is not "
+      "itself a test that the difference changed (the tables give the differences); compared on every dataset where "
+      "a variant of the assumption has results, with no attack and, where some attack moves value, under the "
+      "realistic adaptive attacker): " + ("; ".join(parts) if parts else "no variant has results yet") + ".\n")
+    if variants:
+        w(f"Outcomes of the variants: code `{a.get('stamp', {}).get('code_hash')}` (this run's), configurations "
+          + ", ".join(f"`{name}` `{v['config_hash']}`" for name, v in variants.items()) + ".\n")
+        gaps = [(abs(r["baseline_cost"] - sw["base"][ds]["threats"][th][f]["baseline_cost"]), name, ds, th)
+                for name, v in variants.items() for ds, d in v["datasets"].items() for th in sw["threats"]
+                for f, r in d["threats"][th].items() if f in sw["base"].get(ds, {}).get("threats", {}).get(th, {})]
+        off = sorted({(name, ds, th) for g, name, ds, th in gaps if g > SWEEP_REPRO})
+        if gaps:
+            w("**Reproduction check** (the baseline depends on none of the three assumptions, so a variant that reruns "
+              f"this run's seeds on the same test rows must reproduce its cost per 1,000 to {SWEEP_REPRO:g}): "
+              + (f"every variant reproduces it on every dataset and threat compared (largest difference "
+                 f"{max(g for g, *_ in gaps):.1g})." if not off else "not reproduced by " + "; ".join(
+                     f"`{name}` on {ds}, {SHORT[th]}" for name, ds, th in off)
+                 + ", so those columns mix rerun differences into the effect of the assumption.") + "\n")
+    notes = [f"`{name}` ({why})" for name, why in sw.get("excluded", {}).items()]
+    notes += [f"`{name}` on {ds} ({why})" for name, v in variants.items() for ds, why in v["incomplete"].items()]
+    if notes:
+        w("Not compared: " + "; ".join(notes) + ". A variant counts when its outcomes come from this run's code and "
+          "from one configuration that differs from this run's in exactly one review assumption (besides its name, the "
+          "process layer and the confirmation seeds), and on a dataset when it has every screening seed of this run "
+          "there, on the same test rows; of two folders with the same setting, the first by name.\n")
+
+
+def _review_sweep_note(a, w):
+    """Under the fixed-review-assumptions limitation: where the sweep varies them."""
+    k = len((a.get("sweep") or {}).get("variants") or {})
+    if k:
+        who = "one variant changes" if k == 1 else f"{k} variants each change"
+        w(f"  - Except in *Sensitivity to the review assumptions*, where {who} one of them, for the deferral defenses "
+          "alone on the screening seeds.")
+
+
+def _redteam_xref() -> dict | None:
+    """redteam_xref of the red-team study's summary, with the file it was read from; None when the file is absent, is
+    not such a summary, or holds none of the three blocks."""
+    from fraud_detection import config
+
+    try:
+        x = redteam_xref(json.loads((config.ROOT / REDTEAM_SUMMARY).read_text()))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {**x, "source": REDTEAM_SUMMARY.as_posix()} if x["flood"] or x["catch"] or x["online"] else None
+
+
+def _redteam(a: dict) -> tuple[dict | None, bool]:
+    """(the red-team numbers, whether the analysis holds them): as analyse() stored them (None: no summary then), or,
+    for an analysis written before analyse() stored them, read from the summary now."""
+    return (a["redteam_study"], True) if "redteam_study" in a else (_redteam_xref(), False)
+
+
+def _rt_range(xs: list[float], fmt) -> str:
+    lo, hi = fmt(min(xs)), fmt(max(xs))
+    return lo if lo == hi else f"{lo} to {hi}"
+
+
+def _rt_words():
+    """(system label, plan in words) as docs/red_team_report.md writes them; plain fallbacks without that module."""
+    try:
+        from fraud_detection.redteam.report import SYS_LABEL as labels
+        from fraud_detection.redteam.report import describe_plan as describe
+    except ImportError:
+        labels, describe = {}, None
+
+    def label(s) -> str:
+        return labels.get(s, str(s).replace("_", " "))
+
+    def plan(key: str) -> str:
+        try:
+            return f"`{key}` ({describe(key)})" if describe else f"`{key}`"
+        except (ValueError, KeyError, IndexError):  # a key that does not parse is printed as it is
+            return f"`{key}`"
+
+    return label, plan
+
+
+def _redteam_md(a, w):
+    """The red-team study's results on attacks this run does not make: flooding the review queue, the analysts' catch
+    rate, and an attacker who adapts over a month. From its summary.json (`_redteam`); nothing is written without it."""
+    x, stored = _redteam(a)
+    if not x:
+        return
+    name, plan = _rt_words()
+
+    def seeds(k: int) -> str:
+        return f"{k} seed{'' if k == 1 else 's'}"
+
+    def who(t: dict, keys: tuple) -> str:
+        parts = ([f"{t['tier']} tier"] if t.get("tier") else []) + [f"{k}: {t[k]}" for k in keys if t.get(k)]
+        return "The attacker" + (f" ({'; '.join(parts)})" if parts else "")
+
+    n = len(system.FACTORS)
+    n_txt = "one two three four five six seven eight nine ten eleven twelve".split()[n - 1] if 0 < n <= 12 else str(n)
+    worlds = [wd for wd in dict.fromkeys(r["world"] for b in ("flood", "catch", "online") for r in (x[b] or {})
+                                         .get("rows", [])) if wd in REDTEAM_WORLDS]
+    src = f"`{x.get('source') or REDTEAM_SUMMARY.as_posix()}`" + (f" (red-team run `{x['run']}`)" if x["run"] else "")
+    how = (f"come from {src}, copied into this run's analysis.json (under `redteam_study`) when the run was analysed"
+           if stored else f"are read from {src} when this report is written and are not in this run's analysis.json")
+    w(f"## {REDTEAM_TITLE}\n")
+    w(f"The red-team numbers in this section {how}; they are not outcomes of this run, and "
+      "[docs/red_team_report.md](red_team_report.md) has the detail under the same headings. These are the "
+      f"red-team study's own decision systems (named as in that report) on its simulated data ({x['data_source']}), "
+      f"not the {n_txt} decision-time defenses compared here, so they say nothing directly about how any defense "
+      "above would fare against these attacks."
+      + (" Worlds: " + "; ".join(f"*{wd}*, {REDTEAM_WORLDS[wd]}" for wd in worlds) + "." if worlds else "") + "\n")
+    if f := x["flood"]:
+        t = x["flood_threat"]
+        w(f"**Flooding the review queue** (means over {seeds(f['seeds'])}). " + who(t, ("knowledge",))
+          + " sends decoy transactions that land in review" + (f": {t['realism']}" if t.get("realism") else "") + ". "
+          + (f"Review capacity is each system's normal review load plus {_rt_range(f['headroom'], '{:.0%}'.format)}; "
+             "past" if f["headroom"] else "Past") + " capacity, analysts check a random share of the queue and release "
+          "the rest, and the attacker's white-box plans re-optimise against the lower catch rate. Each cell: effective "
+          "catch rate / share of the victims' money stolen, by decoys reviewed a day:\n")
+        w("| World | System | " + " | ".join(f"{d:g} a day" for d in f["levels"]) + " |")
+        w("|---|---|" + "---|" * len(f["levels"]))
+        for r in f["rows"]:
+            w(f"| {r['world']} | {name(r['system'])} | "
+              + " | ".join(f"{_f(c, 2)} / {_pct(m)}" for c, m in zip(r["catch"], r["stolen"], strict=True)) + " |")
+        w("")
+        if len(f["levels"]) > 1:
+            t, money = f["top"], "{:,.0f}".format
+            w(f"At {f['levels'][-1]:g} decoys reviewed a day the attacker sends "
+              f"{_rt_range(t['decoys_sent_per_day'], money)} decoys a day, at a cost of "
+              f"{_rt_range(t['decoy_cost_per_day'], money)} a day, and steals "
+              f"{_rt_range(t['extra_theft_per_day'], money)} a day more than with "
+              f"{'none' if f['levels'][0] == 0 else format(f['levels'][0], 'g')} (range over the rows above).\n")
+    if c := x["catch"]:
+        own = (_cfg(a).get("review") or {}).get("fraud_catch")
+        notes = ([f"the red-team study assumes {x['catch_rate']:.2f} everywhere else"] if x["catch_rate"] is not None
+                 else []) + ([f"analysts in this run stop {own:.0%} of deferred frauds"] if own is not None else [])
+        w(f"**How much depends on the analyst** (means over {seeds(c['seeds'])}). Share of the victims' money the "
+          "white-box attacker steals when analysts catch a reviewed fraud with the probability in each column"
+          + (f" ({'; '.join(notes)})" if notes else "") + ":\n")
+        w("| World | System | " + " | ".join(f"{r:.2f}" for r in c["rates"]) + " |")
+        w("|---|---|" + "---|" * len(c["rates"]))
+        for r in c["rows"]:
+            w(f"| {r['world']} | {name(r['system'])} | " + " | ".join(_pct(v) for v in r["stolen"]) + " |")
+        w("")
+        if len(c["rates"]) > 1 and c["rise"]:
+            w(f"From a catch rate of {c['rates'][-1]:.2f} to {c['rates'][0]:.2f} the share stolen changes by "
+              f"{_rt_range([100 * d for d in c['rise']], lambda v: _f(v, 0, signed=True))} points (range over the rows "
+              "above).\n")
+    if o := x["online"]:
+        t = x["online_threat"]
+        vic = f"runs of {_rt_range(o['victims'], '{:g}'.format)} victims across a month, " if o["victims"] else ""
+        w(f"**An attacker who adapts over time** ({vic}{seeds(o['seeds'])}). " + who(t, ("knowledge", "access"))
+          + f" adapts {t.get('adaptivity') or 'over time'}. The systems are not retrained during the month, and in "
+          "these runs the defender keeps no mule blocklist. Share of the victims' money stolen:\n")
+        w("| World | System | By quarter of the month, first to last (pooled over seeds) | Whole month (mean over "
+          "seeds) |")
+        w("|---|---|---|---|")
+        for r in o["rows"]:
+            q = " → ".join(_pct(v) for v in r["quarters"]) if r["quarters"] else "–"
+            w(f"| {r['world']} | {name(r['system'])} | {q} | {_pct(r['month'])} |")
+        w("")
+        qs = [r["quarters"] for r in o["rows"] if r["quarters"] and len(r["quarters"]) > 1]
+        one = len(o["plans"]) == 1
+        w((f"The last quarter takes a larger share than the first for {sum(q[-1] > q[0] for q in qs)} of the "
+           f"{len(qs)} system and world pairs. " if qs else "")
+          + f"The plan{'' if one else 's'} the attacker ends the most runs on (each run's most used plan in the second "
+          f"half of the month; {o['runs']} runs) {'is' if one else 'are'} "
+          + " and ".join(plan(p) for p in o["plans"]) + f", in {_pct(o['plan_share'])} of them"
+          + ("" if one else " each") + ".\n")
+
+
+def _not_tested(a: dict) -> str:
+    """The Limitations bullet on what is not tested. Flooding the review queue and an attacker who adapts over time
+    leave the list when the red-team section shows them; retraining in several rounds points to the multi-round
+    section when the analysis has a `rounds` block with results (one whose `datasets` is empty has none). With
+    neither, the bullet is the one written before both existed."""
+    x = _redteam(a)[0] or {}
+    flood, over_time = bool(x.get("flood")), bool(x.get("online"))
+    r = a.get("rounds")
+    rounds = bool(r.get("datasets")) if isinstance(r, dict) and "datasets" in r else bool(r)
+    if not (flood or over_time or rounds):
+        return ("- **Not tested.** Attacks on the review process itself (flooding the queue), collusion across "
+                "accounts, attacks that adapt over time to retraining (only the audits experiment has a second "
+                "period), and defenses not listed (rules, graph features, velocity limits).")
+    items = ([] if flood else ["attacks on the review process itself (flooding the queue)"]) + [
+        "collusion across accounts"] + ([] if over_time else ["attackers who adapt over time"]) + (
+        [] if rounds else ["retraining in several rounds with an attacker who adapts to each retrained model (only the "
+                           "audits experiment has a second period)"]) + [
+        "defenses not listed (rules, graph features, velocity limits)"]
+    text = ", ".join(items[:-1]) + ("," if len(items) > 2 else "") + " and " + items[-1]
+    text = "- **Not tested.** " + text[0].upper() + text[1:]
+    if rounds:
+        text += "; retraining in several rounds: see the multi-round section"
+    covered = [t for t, on in (("flooding the review queue", flood), ("an attacker who adapts over time", over_time))
+               if on]
+    if covered:
+        both = " and ".join(covered)
+        text += (f". {both[0].upper() + both[1:]} {'are' if len(covered) > 1 else 'is'} tested only by the red-team "
+                 f"study, on its own systems (see [{REDTEAM_TITLE.split(' (')[0]}]({REDTEAM_ANCHOR}))")
+    return text + "."
 
 
 # ------------------------------------------------------------------------------------------------ ablation report
@@ -3074,6 +3685,7 @@ def write_ablation(a: dict, path: Path):
       "when each factor helps alone, adding at least one of them to the other gains nothing significant (named: 'X "
       "adds nothing to Y'; the other addition may still gain), and neither addition loses anything significant; "
       "*synergistic* when both together beat each alone.\n")
+    _confirm_design_md(a, w)
     for ds, rec in a["datasets"].items():
         s2 = rec["stage2"]
         w(f"## {_dataset_title(ds)}\n")
@@ -3081,16 +3693,17 @@ def write_ablation(a: dict, path: Path):
             w("No attack moves more value than the clean fraud on this dataset (the white-box bound of its grid moves "
               "no more than the clean frauds), so its attack columns say nothing about robustness.\n")
         w("### Main effects\n")
-        w("| Factor | " + " | ".join(SHORT[t] for t in THREATS) + " |")
-        w("|---|" + "---|" * len(THREATS))
+        cc = _confirm_head(rec)  # the confirmation-seeds column ('' when they have no stage 2)
+        w("| Factor | " + " | ".join(SHORT[t] for t in THREATS) + " |" + cc)
+        w("|---|" + "---|" * (len(THREATS) + bool(cc)))
         for f in system.FACTORS:
             cells = [f"{_ci(s2[t]['effects'][f], 2)} {MARK[s2[t]['effects'][f]['verdict']]}" for t in THREATS]
-            w(f"| {TITLE[f]} | " + " | ".join(cells) + " |")
+            w(f"| {TITLE[f]} | " + " | ".join(cells) + " |" + _main_confirm(rec, f))
         w("")
         w("### Interactions that matter\n")
         w("| Threat | Pair | Kind | First alone | Second alone | Both | Both minus first | Both minus second | "
-          "Interaction |")
-        w("|---|---|---|---|---|---|---|---|---|")
+          "Interaction |" + cc)
+        w("|---|---|---|---|---|---|---|---|---|" + "---|" * bool(cc))
         found = False
         for t in THREATS:
             for k, pr in s2[t]["pairs"].items():
@@ -3100,10 +3713,12 @@ def write_ablation(a: dict, path: Path):
                 w(f"| {SHORT[t]} | {TITLE[k[0]]} × {TITLE[k[1]]} | {pr['kind']}"
                   + (f" ({pr['redundant_detail']})" if pr.get("redundant_detail") else "") + " | "
                   f"{_ci(pr['f_alone'], 2)} | {_ci(pr['g_alone'], 2)} | {_ci(pr['both'], 2)} | "
-                  f"{_ci(pr['both_minus_f'], 2)} | {_ci(pr['both_minus_g'], 2)} | {_ci(pr['interaction'], 2)} |")
+                  f"{_ci(pr['both_minus_f'], 2)} | {_ci(pr['both_minus_g'], 2)} | {_ci(pr['interaction'], 2)} |"
+                  + _pair_confirm(rec, t, k))
         if not found:
-            w("| – | none | | | | | | | |")
+            w("| – | none | | | | | | | |" + " |" * bool(cc))
         w("")
+        _confirm_only_md(rec, w)
         s3 = rec.get("stage3")
         if s3:
             if s3.get("in_sample"):
@@ -3127,6 +3742,7 @@ def write_ablation(a: dict, path: Path):
                     cells.append("–" if not ab else f"{_ci(ab['diff']['cost'], 2)} {MARK[ab['verdict']['cost']]}")
                 w(f"| {TITLE[f]}{' ‡' if f in idle else ''} | " + " | ".join(cells) + " |")
             w("")
+            _no_examples_note(rec, w)
             w("### Confirmation of selected systems\n")
             w("Cost per 1,000 minus the baseline's, confirmation seeds (Holm across the systems in each column), then "
               "the confirmatory head-to-head comparisons.\n")
@@ -3156,11 +3772,1083 @@ def write_ablation(a: dict, path: Path):
             w("Share of attacked frauds whose chosen plan used each action.\n")
             w("| Threat | Actions |\n|---|---|")
             for t, acts in u.items():
-                w(f"| {SHORT[t]} | " + ", ".join(f"{k} {v:.0%}" for k, v in list(acts.items())[:8])
-                  + " |")
+                w(f"| {SHORT[t]} | {_usage_text(acts)} |")
             w("")
+        _usage_full_md(rec, w)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(L) + "\n")
+
+
+# ------------------------------------------------------------------------------------------------ out-of-sample checks
+OPPOSITE = {"helps": "hurts", "hurts": "helps"}
+
+
+def _ran_factorial(seeds) -> bool:
+    """Every seed ran every screened run (confirmation seeds run the whole pre-specified design)."""
+    runs, _ = design.factorial()
+    return bool(seeds) and all(system.code(r) in s.cells for s in seeds for r in runs)
+
+
+def _usage_selected(confirm, sel: dict, ds: str) -> dict:
+    """What the attackers did on confirmation seeds against the combination selected under the realistic attacker:
+    the system the unresolved-vulnerabilities table scores (the baseline where screening selected it)."""
+    cell = (((sel.get("per_dataset") or {}).get(ds) or {}).get("realistic") or {}).get("best_run")
+    if cell is None or not all(cell in s.cells for s in confirm):
+        return {}
+    return {"cell": cell, "threats": {th: threat_usage(confirm, th, cell) for th in ("realistic", "adaptive")}}
+
+
+def _in_sample(rec: dict) -> bool:
+    """The dataset's confirmation seeds score the rows its screening seeds scored (one fixed file)."""
+    return bool((rec.get("stage3") or {}).get("in_sample"))
+
+
+def _same_label(pr: dict, pc: dict | None) -> bool:
+    """A screening label replicates when the confirmation seeds give the pair the same kind and interaction sign."""
+    return bool(pr["kind"] and pc and pc["kind"] == pr["kind"]
+                and np.sign(pc["interaction"]["point"]) == np.sign(pr["interaction"]["point"]))
+
+
+def _reversed_label(pr: dict, pc: dict | None) -> bool:
+    """The confirmation seeds give the pair a label (so a significant interaction) of the opposite sign."""
+    if not (pr["kind"] and pc and pc["kind"]):
+        return False
+    sp, sc = np.sign(pr["interaction"]["point"]), np.sign(pc["interaction"]["point"])
+    return bool(sp != 0 and sc == -sp)
+
+
+def _replication(dsets: dict) -> dict:
+    """Stage 2 on the confirmation seeds against stage 2 on the screening seeds, over what the pairs list counts
+    (main threats; attack threats skip attack-inert datasets): every screening label and whether it replicates, the
+    labels found on the confirmation seeds only, every significant screening main effect and whether its verdict
+    replicates, and the main effects significant on the confirmation seeds only. A label reverses when the
+    confirmation seeds label the pair with the opposite interaction sign, a verdict when they give the opposite one.
+    Entries of in-sample datasets are kept, tagged, and left out of the counts."""
+    if not any(rec.get("stage2_confirm") for rec in dsets.values()):
+        return {}
+    labels, only, mains, mains_only = [], [], [], []
+    for ds, rec in dsets.items():
+        s2, s2c, ins = rec.get("stage2") or {}, rec.get("stage2_confirm") or {}, _in_sample(rec)
+        for th in MAIN:
+            if th not in s2 or th not in s2c or not _counted(rec, th):
+                continue
+            for k, pr in s2[th]["pairs"].items():
+                pc = s2c[th]["pairs"].get(k)
+                if pr["kind"]:
+                    sign = bool(pc) and bool(np.sign(pc["interaction"]["point"]) == np.sign(pr["interaction"]["point"]))
+                    labels.append({"dataset": ds, "threat": th, "pair": k, "kind": pr["kind"],
+                                   "confirm_kind": (pc or {}).get("kind", ""), "replicated": _same_label(pr, pc),
+                                   "reversed": _reversed_label(pr, pc), "same_sign": sign, "in_sample": ins,
+                                   "confirm_interaction": {x: pc["interaction"][x] for x in ("point", "ci95")}
+                                   if pc else None})
+                elif pc and pc["kind"]:
+                    only.append({"dataset": ds, "threat": th, "pair": k, "kind": pc["kind"], "in_sample": ins})
+            for f, e in s2[th]["effects"].items():
+                v = (s2c[th]["effects"].get(f) or {}).get("verdict")
+                if len(f) == 1 and e["verdict"] in OPPOSITE:
+                    mains.append({"dataset": ds, "threat": th, "factor": f, "verdict": e["verdict"],
+                                  "confirm_verdict": v, "replicated": v == e["verdict"],
+                                  "reversed": v == OPPOSITE[e["verdict"]], "in_sample": ins})
+                elif len(f) == 1 and v in OPPOSITE:
+                    mains_only.append({"dataset": ds, "threat": th, "factor": f, "verdict": v, "in_sample": ins})
+
+    def count(xs, key="replicated"):
+        xs = [x for x in xs if not x["in_sample"]]
+        return [sum(bool(x[key]) for x in xs), len(xs)]
+
+    return {"labels": labels, "confirm_only": only, "main_effects": mains, "main_confirm_only": mains_only,
+            "in_sample": sorted(ds for ds, rec in dsets.items() if rec.get("stage2_confirm") and _in_sample(rec)),
+            "counts": {"labels": count(labels), "same_sign": count(labels, "same_sign"),
+                       "reversed": count(labels, "reversed"), "main_reversed": count(mains, "reversed"),
+                       "confirm_only": sum(not x["in_sample"] for x in only), "main_effects": count(mains),
+                       "main_confirm_only": sum(not x["in_sample"] for x in mains_only),
+                       "by_kind": {kd: count([x for x in labels if x["kind"] == kd])
+                                   for kd in sorted({x["kind"] for x in labels})}}}
+
+
+def _replication_brief(a: dict) -> str:
+    """The In-brief sentence on replication ('' without stage 2 on the confirmation seeds)."""
+    r = a["conclusions"].get("replication") or {}
+    if not r:
+        return ""
+    c = r["counts"]
+    (k, n), (km, nm), m = c["labels"], c["main_effects"], c["confirm_only"]
+    rv, rm, mo = c["reversed"][0], c["main_reversed"][0], c.get("main_confirm_only", 0)
+    parts = ([f"{k} of the {n} labels behind these (one per pair, dataset and threat) replicate and {rv} reverse, "
+              f"and {m} labels appear there that screening did not find"] if n else
+             [f"{m} labels appear that screening did not find"] if m else [])
+    parts += ([f"{km} of the {nm} significant screening main effects replicate and {rm} reverse, and {mo} are "
+               "significant there only"] if nm else [f"{mo} main effects are significant there only"] if mo else [])
+    if not parts:
+        return ""
+    return (f" On the confirmation seeds, which ran the same {len(design.factorial()[0])} runs on new data, "
+            + "; ".join(parts) + (f" (in-sample, not counted: {', '.join(r['in_sample'])})" if r["in_sample"] else "")
+            + ".")
+
+
+def _replication_md(a: dict, w) -> None:
+    """Under the pairs table: how many stage-2 findings the confirmation seeds replicate, by the rule stated."""
+    r = a["conclusions"].get("replication") or {}
+    if not r:
+        return
+    cfg, c = _cfg(a), r["counts"]
+    (k, n), (s, _), (km, nm) = c["labels"], c["same_sign"], c["main_effects"]
+    kinds = "; ".join(f"{kd} {x[0]} of {x[1]}" for kd, x in c["by_kind"].items() if x[1])
+    labels = (f"{k} of {n} labels replicate" + (f" ({kinds})" if kinds else "") + f" and {c['reversed'][0]} reverse "
+              f"(a label of the opposite interaction sign there); {s} of {n} keep the sign of their interaction there, "
+              "significant or not (noise alone would keep it half the time)" if n else
+              "no screening label to replicate")
+    mains = (f"{km} of {nm} significant main effects replicate and {c['main_reversed'][0]} reverse (the opposite "
+             "mark)" if nm else "no significant main effect to replicate") + (
+        f"; {c.get('main_confirm_only', 0)} main effects are significant on the confirmation seeds only")
+    w(f"**Replication on the confirmation seeds** (seeds: {len(cfg['confirm_seeds'])} confirmation, "
+      f"{len(cfg['seeds'])} screening; they ran the same {len(design.factorial()[0])} runs, so stage 2 is "
+      "estimated again there by the same rules: a label replicates when the same pair under the same threat gets the "
+      "same kind, and so the same interaction sign; a significant main effect when its verdict is the same; counted "
+      "like the pairs table" + (f", leaving out the in-sample {', '.join(r['in_sample'])} (confirmation seeds that "
+                                "reuse the screening rows)" if r["in_sample"] else "")
+      + f"): {labels}; {c['confirm_only']} labels appear on the confirmation seeds only; {mains}. A finding that "
+      "neither replicates nor reverses is unconfirmed, not refuted; a reversal is a change between sets of seeds that "
+      "the intervals, which condition on the seeds run, do not cover."
+      + (" In the table, *Confirmation seeds* counts the cells of *Where* whose label replicates (naming them when "
+         "only some do) and those that reverse" + (", in-sample cells apart" if any(x["in_sample"] for x in r["labels"])
+                                                    else "") + "." if a["conclusions"].get("pairs") else "") + "\n")
+
+
+def _pair_replicated(rep: dict, pair: str, where: dict) -> str:
+    """The pairs table's confirmation cell: of the dataset and threat cells where the pair has this label, how many
+    the confirmation seeds replicate (and which, when only some do) and how many they reverse; in-sample apart."""
+    if not rep:
+        return ""
+    idx = {(x["dataset"], x["threat"], x["pair"]): x for x in rep["labels"]}
+    n, r, hits, ins = 0, 0, {}, []
+    for ds, ths in where.items():
+        xs = [idx[(ds, t, pair)] for t in ths if (ds, t, pair) in idx]
+        if xs and xs[0]["in_sample"]:
+            ins.append(f"{ds} {sum(x['replicated'] for x in xs)} of {len(xs)}")
+            continue
+        n += len(xs)
+        r += sum(x["reversed"] for x in xs)
+        if any(x["replicated"] for x in xs):
+            hits[ds] = [SHORT[x["threat"]] for x in xs if x["replicated"]]
+    k = sum(len(v) for v in hits.values())
+    text = "–" if not n else (f"{k} of {n}" + (": " + "; ".join(f"{ds}: {', '.join(v)}" for ds, v in hits.items())
+                                                if 0 < k < n else "") + (f" ({r} reversed)" if r else ""))
+    return f" {text}" + (f" (in-sample: {'; '.join(ins)})" if ins else "") + " |"
+
+
+def _inside_note(a: dict) -> str:
+    """Intro clause for the confirmation estimates in the raises-cost-inside-combinations list."""
+    if not any(rec.get("stage2_confirm") for rec in a["datasets"].values()):
+        return ""
+    return ("; a main effect is followed by its estimate and mark on the confirmation seeds, which ran the same runs "
+            "(in-sample where they reuse the screening rows)")
+
+
+def _inside_confirm(a: dict, f: str, x: dict) -> str:
+    """A screening main effect's estimate on the confirmation seeds, for the raises-cost-inside-combinations list."""
+    rec = a["datasets"].get(x["dataset"]) or {}
+    e = (((rec.get("stage2_confirm") or {}).get(x["threat"]) or {}).get("effects") or {}).get(f)
+    if x["where"] != "main effect" or not e:
+        return ""
+    return f", on the confirmation seeds {_ci(e, 2)} {MARK[e['verdict']]}" + (" (in-sample)" if _in_sample(rec) else "")
+
+
+def _confirm_design_md(a: dict, w) -> None:
+    """How the stage-2 tables' confirmation column is read (nothing without stage 2 on the confirmation seeds)."""
+    if not any(rec.get("stage2_confirm") for rec in a["datasets"].values()):
+        return
+    cfg = _cfg(a)
+    w(f"*Confirmation seeds* (last column of the main-effect and interaction tables): the confirmation seeds "
+      f"({len(cfg['confirm_seeds'])}, against {len(cfg['seeds'])} for screening) ran the same runs, so every effect "
+      "is estimated again there by the same rules (Holm within each group, every confirmation seed where it is not "
+      "zero agreeing). For a factor: its marks there, in the order of the threat columns, and how many of its "
+      "screening ✓ and ✗ marks replicate (the same mark) or reverse (the opposite mark). For a labelled pair: its "
+      "kind and interaction there, *replicated* when the kind, and so the sign of the interaction, is the same, "
+      "*reversed* when it is labelled there with the opposite interaction sign. A mark or label that neither "
+      "replicates nor reverses is unconfirmed, not refuted. Where the confirmation seeds reuse the screening rows (one "
+      "fixed file) the column is tagged *in-sample*: it re-scores the same rows, so agreement there is no independent "
+      "check.\n")
+
+
+def _confirm_head(rec: dict) -> str:
+    """Header cell of the stage-2 tables' confirmation column ('' without stage 2 on the confirmation seeds)."""
+    if not rec.get("stage2_confirm"):
+        return ""
+    return " Confirmation seeds" + (" (in-sample)" if _in_sample(rec) else "") + " |"
+
+
+def _main_confirm(rec: dict, f: str) -> str:
+    """A factor's marks on the confirmation seeds in threat-column order, and how many screening ✓/✗ replicate (and
+    how many reverse to the opposite mark)."""
+    s2c = rec.get("stage2_confirm")
+    if not s2c:
+        return ""
+    v = [(rec["stage2"][t]["effects"][f]["verdict"], s2c[t]["effects"][f]["verdict"]) for t in THREATS]
+    n = sum(s in OPPOSITE for s, _ in v)
+    k = sum(s in OPPOSITE and s == c for s, c in v)
+    r = sum(s in OPPOSITE and OPPOSITE[s] == c for s, c in v)
+    count = f" ({k} of {n} replicated" + (f", {r} reversed" if r else "") + ")" if n else ""
+    return " " + " ".join(MARK[c] for _, c in v) + count + " |"
+
+
+def _pair_confirm(rec: dict, t: str, k: str) -> str:
+    """A labelled pair's kind and interaction on the confirmation seeds, and whether the label replicates, reverses
+    or neither."""
+    s2c = rec.get("stage2_confirm")
+    if not s2c:
+        return ""
+    pc = ((s2c.get(t) or {}).get("pairs") or {}).get(k)
+    if not pc:
+        return " – |"
+    pr = rec["stage2"][t]["pairs"][k]
+    rep = "replicated" if _same_label(pr, pc) else "reversed" if _reversed_label(pr, pc) else "not replicated"
+    return f" {rep}: {pc['kind'] or 'no label'}, interaction {_ci(pc['interaction'], 2)} |"
+
+
+def _confirm_only_md(rec: dict, w) -> None:
+    """Pairs labelled on the confirmation seeds but not, under the same threat, on the screening seeds."""
+    s2c = rec.get("stage2_confirm")
+    if not s2c:
+        return
+    by: dict = {}
+    for t in THREATS:
+        for k, pc in ((s2c.get(t) or {}).get("pairs") or {}).items():
+            if pc["kind"] and not rec["stage2"][t]["pairs"][k]["kind"]:
+                by.setdefault((k, pc["kind"]), []).append(SHORT[t])
+    w("Labelled on the confirmation seeds only" + (" (in-sample)" if _in_sample(rec) else "") + ": " + ("; ".join(
+        f"{TITLE[k[0]]} × {TITLE[k[1]]}, {kind} ({', '.join(ts)})" for (k, kind), ts in by.items()) or "none") + ".\n")
+
+
+def _no_examples_note(rec: dict, w) -> None:
+    """Why adversarial training's leave-one-out row can equal the full stack: with robust features on, the red team
+    finds no evasion on any seed, so adversarial training adds no examples and refits the same model."""
+    n = (((rec.get("diagnostics") or {}).get("models") or {}).get("A1R1") or {}).get("n_adversarial")
+    rows = {t: (((rec.get("stage3") or {}).get("threats") or {}).get(t, {}).get("ablation") or {}).get("A")
+            for t in THREATS}
+    same = [t for t, r in rows.items() if r and r.get("identical")]
+    if n is None or n > 0 or "none" not in same:
+        return
+    every = len(same) == len(THREATS)
+    w(f"{TITLE['A']}'s row is identical to the full stack (=) under "
+      + ("every threat" if every else ", ".join(SHORT[t] for t in same))
+      + ": with robust features on, the red team finds no evasion on any seed (no realistic plan within its budget "
+      "beats the unmodified fraud against the model), so adversarial training adds no examples (0 on every seed), "
+      "refits the same model on the same rows, and the full stack decides exactly as the stack without it"
+      + ("" if every else "; under the other threats only the attacker's choices differ") + ".\n")
+
+
+def _usage_text(acts: dict) -> str:
+    """A threat_usage record as table text: the eight most used actions, or the clean fraud when none is used."""
+    return (", ".join(f"{k} {v:.0%}" for k, v in list(acts.items())[:8])
+            or "no lever: every chosen plan is the clean fraud")
+
+
+def _usage_full_md(rec: dict, w) -> None:
+    """What the attackers did on confirmation seeds against the full stack, and against the combination selected
+    under the realistic attacker: the levers that stay open."""
+    u, s = rec.get("usage_full") or {}, rec.get("usage_selected") or {}
+    if not u:
+        return
+    sel = s.get("threats", {}) if s.get("cell") != FULL else {}  # the selected system's rows, unless it is the stack
+    note = " (the combination selected under the realistic attacker is the full stack itself)" if s else ""
+    if sel:
+        what = ("the baseline (screening selected it under the realistic attacker)" if s["cell"] == "-" else
+                f"{_cell_label(s['cell'])}, the combination selected under the realistic attacker")
+        note = (f" and, in the rows marked *against*, against {what}, which the unresolved-vulnerabilities table of "
+                "`docs/defense_comparison.md` scores")
+    w("### What the attackers did against the full stack (confirmation seeds)\n")
+    w("Share of attacked frauds whose chosen plan used each action against the full stack (every decision-time "
+      f"defense on){note}: the levers that stay open.\n")
+    w("| Threat | Actions |\n|---|---|")
+    for t in [t for t in THREATS if t in u]:
+        w(f"| {SHORT[t]} | {_usage_text(u[t])} |")
+    for t in [t for t in THREATS if t in sel]:
+        w(f"| {SHORT[t]}, against {_cell_label(s['cell'])} | {_usage_text(sel[t])} |")
+    w("")
+
+
+def _open_levers_md(a: dict, w) -> None:
+    """Under the unresolved-vulnerabilities table: the actions the realistic attacker still uses against the system
+    in it, and where the full tables are."""
+    if not any(rec.get("usage_full") for rec in a["datasets"].values()):
+        return
+    parts = []
+    for ds, rec in a["datasets"].items():
+        acts = ((rec.get("usage_selected") or {}).get("threats") or {}).get("realistic")
+        if not rec["attack_inert"] and acts is not None:
+            parts.append(f"{ds}{' (in-sample)' if _in_sample(rec) else ''} "
+                         + (", ".join(f"{k} {v:.0%}" for k, v in list(acts.items())[:3])
+                            or "none (every chosen plan is the clean fraud, so the value moved is what the unmodified "
+                               "frauds move)"))
+    ref = "`docs/defense_ablation_report.md`, *What the attackers did against the full stack*"
+    if parts:
+        w("*Levers that stay open* (confirmation seeds: the actions in the realistic adaptive attacker's chosen plans "
+          "against the system in this table, as shares of attacked frauds, the three most used): " + "; ".join(parts)
+          + f". Every action of both adaptive attackers, against this system and against the full stack: {ref}.\n")
+    else:
+        w(f"The actions of both adaptive attackers' chosen plans against the full stack, per dataset: {ref}.\n")
+
+
+# ------------------------------------------------------------------------------------------------ redundancy
+# the model a deferral-only source runs: its latency key, its name in a sentence, plural (abstention runs none)
+IDLE_MODEL = {"E": ("ensemble", "the ensemble members", True), "O": ("ood", "the isolation forest", False)}
+
+
+def _target_shares(confirm, targets: dict) -> dict:
+    """Each stage-3 target's deferral split (share of traffic per deferral source, as fitted) on every confirmation
+    seed; None for a seed that did not record the system."""
+    return {n: [(((s.meta.get("policies") or {}).get(c) or {}).get("def") or {}).get("shares") for s in confirm]
+            for n, c in targets.items()}
+
+
+def _target_idle(rec: dict, name: str | None) -> list[str]:
+    """The deferral-only sources of a stage-3 target that get no review share on any confirmation seed, so defer
+    nothing there (conformal prediction is never one: its sets override the block rule even with no share)."""
+    s3 = rec.get("stage3") or {}
+    cell, shares = (s3.get("targets") or {}).get(name), (s3.get("shares") or {}).get(name)
+    if not cell or not shares or any(sh is None for sh in shares):
+        return []
+    return [f for f in DEFER_ONLY if f in system.parse(cell) and all(sh.get(f, 0.0) <= ZERO for sh in shares)]
+
+
+def _mark_idle(dsets: dict, combos: dict, price: dict) -> None:
+    """On each confirmed system (best combinations, price sheet): its deferral-only sources that defer nothing, the
+    median time each one's model adds to one transaction, and the system's own time (as in the system metrics)."""
+    for ds, rec in dsets.items():
+        la = (rec.get("diagnostics") or {}).get("latency") or {}
+        rows = [(r, f"best screened run ({th})") for th, r in (combos.get(ds) or {}).items()]
+        for r, name in rows + [(r, r.get("name")) for r in price.get(ds) or []]:
+            r["idle"] = _target_idle(rec, name)
+            r["idle_ms"] = {f: (la.get("A0R0") or {}).get(IDLE_MODEL[f][0], {}).get("single_ms_p50")
+                            for f in r["idle"] if f in IDLE_MODEL}
+            r["system_ms"] = _system_latency(r["cell"], la) if r["idle_ms"] else None
+
+
+def _recency_redundancy(dsets: dict, tradeoff: list) -> dict:
+    """Calibration against the recency control (the baseline's threshold tuned on the calibration partition, with no
+    calibration map): redundant with it when calibration minus the recency control is ✓ or ✗ on cost in no cell of
+    any dataset, threat or shift (attack threats skip attack-inert datasets; the white-box bound is not counted).
+    Stored with it: the largest difference, the widest interval bound (per 1,000, and relative to the recency control's
+    cost), the cells where the seeds disagree, and the cells where calibration and the recency control, each against
+    the baseline, get different verdicts. Also puts the recency control's own result, on the same comparison against
+    the baseline, next to each of calibration's unacceptable trade-offs."""
+    recency = next((k for k, v in CONTROLS.items() if v == ("c", "-")), None)
+    beyond = next((k for k, v in CONTROLS.items() if v == ("C", "c")), None)
+    cells = []
+    for ds, rec in dsets.items():
+        s1 = rec["stage1"]
+        blocks = [(th, s1["threats"].get(th)) for th in MAIN if _counted(rec, th)]
+        for where, blk in blocks + [(sc, (s1.get("scenarios") or {}).get(sc)) for sc in SCENARIOS]:
+            rows = (blk or {}).get("rows") or {}
+            b, cal, rc = rows.get(beyond), rows.get("C"), rows.get(recency)
+            if b:
+                cells.append({"dataset": ds, "where": where, "diff": b["diff"]["cost"], "verdict": b["verdict"]["cost"],
+                              "rel_ci": (b.get("cost_rel") or {}).get("ci95"),
+                              "vs_base": [cal["verdict"]["cost"], rc["verdict"]["cost"]] if cal and rc else None})
+    counts = {v: sum(x["verdict"] == v for x in cells) for v in MARK}
+    top = max(cells, key=lambda x: abs(x["diff"]["point"]), default=None)
+    rel = [abs(e) for x in cells for e in x["rel_ci"] or []]
+    both = [x for x in cells if x["vs_base"]]
+    for t in tradeoff:
+        if t["defense"] != "C" or t.get("process") or recency is None:
+            continue
+        for key, th, metric, dss in (("realistic", "realistic", "cost", t.get("realistic_hurts_on") or []),
+                                     ("clean", "none", "cost", t.get("clean_hurts_no_gain_on") or []),
+                                     ("false_blocks", "none", "legit_blocked", t.get("more_false_blocks_on") or [])):
+            for ds in dss:
+                r = dsets[ds]["stage1"]["threats"][th]["rows"].get(recency)
+                if r:
+                    d, ref, sd = r["diff"][metric], r["ref_abs"][metric], (r.get("seed_diff") or {}).get(metric) or []
+                    t.setdefault("recency_control", {}).setdefault(key, {})[ds] = {
+                        **d, "relative": d["point"] / ref if ref else None, "verdict": r["verdict"][metric],
+                        "active": [len(_active(sd)), len(sd)]}
+    models = {ds: ((rec.get("diagnostics") or {}).get("models") or {}).get("A0R0") or {} for ds, rec in dsets.items()}
+    return {"defense": "C", "control": "c", "cells": len(cells), "verdicts": counts,
+            "redundant": bool(cells) and counts["helps"] == 0 and counts["hurts"] == 0,
+            "largest": {k: top[k] for k in ("dataset", "where", "diff", "verdict")} if top else None,
+            "bound": max((abs(e) for x in cells for e in x["diff"]["ci95"]), default=None),
+            "bound_rel": max(rel) if rel and len(rel) == 2 * len(cells) else None,
+            "seeds_disagree": [[x["dataset"], x["where"]] for x in cells
+                               if x["verdict"] == "inconsistent across seeds"],
+            "same_verdict_against_baseline": [sum(x["vs_base"][0] == x["vs_base"][1] for x in both), len(both)],
+            "different_against_baseline": [[x["dataset"], x["where"], *x["vs_base"]] for x in both
+                                           if x["vs_base"][0] != x["vs_base"][1]],
+            "brier": {ds: [m.get("brier_raw"), m.get("brier_cal")] for ds, m in models.items()
+                      if m.get("brier_raw") is not None and m.get("brier_cal") is not None}}
+
+
+def _and_join(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _threat_or_shift(key: str) -> str:
+    """A threat or shift key as a name inside a sentence."""
+    return SHORT.get(key) or SCENARIO_TITLE.get(key, key).lower()
+
+
+def _idle_cell(r: dict) -> str:
+    """After a confirmed system's name in a table: its deferral-only sources that defer nothing, with the time each
+    one's model adds to one transaction (' (‡ OOD detection: 8.14 ms)')."""
+    ms = r.get("idle_ms") or {}
+    parts = [_lc(TITLE[f]) + (f": {_f(ms[f], 2)} ms" if ms.get(f) is not None else "") for f in r.get("idle") or []]
+    return f" (‡ {', '.join(parts)})" if parts else ""
+
+
+def _idle_legend(w, rows: list[dict]) -> None:
+    """The ‡ legend under a table of confirmed systems, when a row is marked."""
+    if any(r.get("idle") for r in rows):
+        w("‡ A deferral-only source (abstention, ensemble disagreement, OOD detection) that gets no review share in "
+          "that system on any confirmation seed, so it defers nothing there; after the colon, the median time its own "
+          "model adds to one transaction (abstention runs none). Without conformal prediction in the system, dropping "
+          "it changes no decision (the deferral split never gave it a share and nothing else uses it); with conformal "
+          "prediction it still enters the first choice of the conformal levels, made with the budget split evenly "
+          "over the sources, so dropping it can change the decisions. Conformal prediction is never marked: its sets "
+          "override the block rule even with no review share.\n")
+
+
+def _idle_notes(r: dict) -> list[str]:
+    """What to deploy: the system's deferral-only sources that defer nothing, and the time their models take."""
+    idle = r.get("idle") or []
+    if not idle:
+        return []
+    timed = [f for f in idle if (r.get("idle_ms") or {}).get(f) is not None]
+    names = _and_join([f"{_lc(TITLE[f])} ‡" for f in idle])
+    if not timed:
+        return [names]
+    of = f" of the system's {_f(r['system_ms'], 2)}" if r.get("system_ms") else ""
+    plural = len(timed) > 1 or IDLE_MODEL[timed[0]][2]
+    return [f"{names}: {_and_join([IDLE_MODEL[f][1] for f in timed])} take{'' if plural else 's'} "
+            f"{_and_join([_f(r['idle_ms'][f], 2) for f in timed])}{of} ms per transaction"]
+
+
+def _idle_legend_brief(C: dict) -> str:
+    """The ‡ legend at the end of the in-brief 'What to deploy' bullet, when a recommended system is marked."""
+    if not any(r.get("idle") and r.get("recommendation") for rows in (C.get("price") or {}).values() for r in rows):
+        return ""
+    return (" ‡: a deferral-only source that gets no review share in that system on any confirmation seed, so it "
+            "defers nothing there (without conformal prediction in the system, dropping it changes no decision); the "
+            "time given is what its own model still takes.")
+
+
+def _redundant_brief(C: dict) -> str:
+    """Sentences for the in-brief 'Redundant and harmful' bullet: the deferral-only sources the full stack gives no
+    review share, the selected systems that hold one, and calibration against the recency control."""
+    out = ""
+    fs = C.get("full_stack") or {}
+    groups: dict = {}
+    for f in DEFER_ONLY:
+        dss = tuple(ds for ds, v in fs.items() if f in (v.get("idle") or []))
+        if dss:
+            groups.setdefault(dss, []).append(_lc(TITLE[f]))
+    sel = {(ds, r["cell"]): bool(r.get("idle")) for ds, rows in (C.get("price") or {}).items() for r in rows
+           if r.get("selected_under") and r["cell"] != "-"}
+    n = sum(sel.values())
+    held = f"{n} of the {len(sel)} systems screening selected" if len(sel) > 1 else "the one system screening selected"
+    hold = "holds" if n == 1 else "hold"
+    if groups:
+        one = sum(len(names) for names in groups.values()) == 1
+        out += (" The full stack defers nothing " + ", and nothing ".join(
+            f"through {_and_join(names)} on {'any dataset' if len(dss) == len(fs) else _and_join(list(dss))}"
+            for dss, names in groups.items()) + f": no confirmation seed gives {'it' if one else 'them'} a review share"
+                + (f"; {held} {hold} such a source too (‡ under What to deploy)." if any(sel.values()) else "."))
+    elif any(sel.values()):
+        out += (f" {held[:1].upper() + held[1:]} {hold} a deferral-only source that no confirmation seed gives a "
+                "review share (‡ under What to deploy).")
+    rr = C.get("redundant_with_control") or {}
+    if rr.get("cells"):
+        v, top = rr["verdicts"], rr["largest"]
+        out += (" Calibration is " + ("" if rr["redundant"] else "not ") + "redundant with the recency control: "
+                "calibration minus re-tuning the threshold on its calibration partition is "
+                + (f"✓ or ✗ in none of the {rr['cells']}" if rr["redundant"] else
+                   f"✓ in {v['helps']} and ✗ in {v['hurts']} of the {rr['cells']}")
+                + f" dataset and threat-or-shift cells (largest difference {_f(top['diff']['point'], 2, True)} per "
+                f"1,000, {top['dataset']}, {_threat_or_shift(top['where'])}; every 95% interval within "
+                f"±{_f(rr['bound'], 2)} per 1,000).")
+    return out
+
+
+def _recency_brief(C: dict) -> str:
+    """Sentence for the in-brief 'What fails' bullet: per dataset, on how many of the comparisons behind
+    calibration's unacceptable trade-offs the recency control against the baseline is ✗ as well."""
+    t = next((t for t in C.get("unacceptable_tradeoffs") or [] if t["defense"] == "C" and t.get("recency_control")),
+             None)
+    if not t:
+        return ""
+    per: dict = {}
+    for byds in t["recency_control"].values():
+        for ds, e in byds.items():
+            per.setdefault(ds, []).append(e["verdict"] == "hurts")
+    every = [ds for ds, v in per.items() if all(v)]
+    parts = ([f"every one on {_and_join(every)}"] if every else []) + [
+        f"{sum(v)} of {len(v)} on {ds}" for ds, v in per.items() if not all(v)]
+    return (" Against the baseline, the recency control (the threshold re-tuned on the calibration partition, without "
+            "calibrating) is ✗ as well on the comparisons that make calibration an unacceptable trade-off: "
+            + "; ".join(parts) + ".")
+
+
+def _recency_note(t: dict, key: str, ds: str) -> str:
+    """Next to one of calibration's unacceptable trade-offs: the recency control against the baseline on the same
+    comparison (same threat and metric), with its verdict mark."""
+    e = ((t.get("recency_control") or {}).get(key) or {}).get(ds)
+    if not e:
+        return ""
+    rel = f", {_f(100 * e['relative'], 1)}%" if e.get("relative") is not None else ""
+    k, n = e.get("active") or (None, None)
+    act = f", {k} of {n} seeds active" if k is not None and k < n else ""
+    return (f"; the recency control against the baseline: {_ci(e, 2)} per 1,000{rel}{act} "
+            f"{MARK.get(e['verdict'], '')}").rstrip()
+
+
+def _redundancy_md(a: dict, w) -> None:
+    """Conclusions: calibration against the recency control, with the rule."""
+    rr = a["conclusions"].get("redundant_with_control") or {}
+    if not rr.get("cells"):
+        return
+    v, top = rr["verdicts"], rr["largest"]
+    same, both = rr["same_verdict_against_baseline"]
+    brier = "; ".join(f"{ds} {x:#.2g} → {y:#.2g}" for ds, (x, y) in rr["brier"].items())
+    by: dict = {}
+    for ds, where in rr.get("seeds_disagree") or []:
+        by.setdefault(ds, []).append(_threat_or_shift(where))
+    mixed = f" ({'; '.join(f'{ds}: {_and_join(x)}' for ds, x in by.items())})" if by else ""
+    rel = (f" and within ±{_f(rr['bound_rel'], 1)}% of the recency control's own cost in its cell"
+           if rr.get("bound_rel") is not None else "")
+    differ = "; ".join(f"{ds}, {_threat_or_shift(where)}: calibration {MARK[c]}, the recency control {MARK[r]}"
+                       for ds, where, c, r in rr.get("different_against_baseline") or [])
+    w("**Redundant with a simpler control** (calibration against the recency control, the baseline with its threshold "
+      "tuned on the calibration partition and no calibration map: calibration is redundant with it when calibration "
+      "minus the recency control, the controls' *calibration beyond recency* row (all seeds, Holm across the controls "
+      "within each dataset and threat or shift, as in the Controls table), is ✓ or ✗ on cost in no dataset and "
+      "threat-or-shift cell; attack threats skip attack-inert datasets and the white-box bound is not counted): "
+      f"calibration is {'' if rr['redundant'] else 'not '}redundant with the recency control. Of the {rr['cells']} "
+      f"cells, calibration minus the recency control is ✓ in {v['helps']}, ✗ in {v['hurts']}, ~ in "
+      f"{v['inconsistent across seeds']}{mixed}, · in {v['no measurable effect']} and = in {v['identical']}; the "
+      f"largest difference is {_ci(top['diff'], 2)} per 1,000 ({top['dataset']}, {_threat_or_shift(top['where'])}, "
+      f"{MARK[top['verdict']]}); every interval lies within ±{_f(rr['bound'], 2)} per 1,000{rel}."
+      + (f" Against the baseline, the two get the same cost verdict in {same} of {both} cells"
+         + (f" (not in {differ})" if differ else "") + "." if both else "")
+      + (f" Brier score of the model's probabilities on clean test traffic (mean over seeds), raw → calibrated: "
+         f"{brier}." if brier else "") + "\n")
+
+
+def _helps_under(rec: dict, f: str, threats) -> list[str]:
+    """The threats under which the defense's stage-1 row significantly lowers cost against its reference."""
+    t = rec["stage1"]["threats"]
+    return [th for th in threats
+            if (((t.get(th) or {}).get("rows") or {}).get(f) or {}).get("verdict", {}).get("cost") == "helps"]
+
+
+def _q2_columns(rec: dict) -> list[tuple[str, dict]]:
+    """A dataset's stage-1 columns that the card rules count: every threat model (attacks only where one moves value;
+    the white-box bound is not a threat model) and every shift."""
+    s1 = rec["stage1"]
+    return ([(th, s1["threats"].get(th) or {}) for th in MAIN if _counted(rec, th)]
+            + [(sc, (s1.get("scenarios") or {}).get(sc) or {}) for sc in SCENARIOS])
+
+
+def _q2_title(col: str) -> str:
+    return SHORT.get(col) or SCENARIO_TITLE[col].lower()
+
+
+def _q2_by_dataset(items: list[tuple[str, str]]) -> str:
+    """'d1 x, y; d2 z' from (dataset, text) pairs, in order."""
+    by: dict = {}
+    for ds, x in items:
+        by.setdefault(ds, []).append(x)
+    return "; ".join(f"{ds} {', '.join(xs)}" for ds, xs in by.items())
+
+
+def _q2_sig(x, n: int = 2) -> str:
+    """x to n significant figures without an exponent (Brier scores span orders of magnitude)."""
+    if not x or not np.isfinite(x):
+        return _f(x, n)
+    return _f(x, max(0, n - 1 - int(np.floor(np.log10(abs(x))))))
+
+
+def _q2_controls(a, f) -> str:
+    """What the controls measure about a defense's assumptions, appended to question 2 of its card."""
+    fn = {"A": _q2_lever, "C": _q2_recency, "H": _q2_band}.get(f)
+    return fn(a) if fn else ""
+
+
+def _q2_lever(a) -> str:
+    """Adversarial training's coverage assumption: the red team lacking one lever, against the baseline (still
+    cheaper?) and against the full red team (dearer?), under the realistic, unconstrained and white-box columns,
+    counted per column over the datasets where an attack moves value and the row differs from its reference."""
+    cols = ("realistic", "adaptive", "whitebox")
+    text, named = "", set()
+    for pair, want, what in ((("a", "-"), "helps", "Against the baseline the control significantly lowers cost"),
+                             (("a", "A"), "hurts", "Against adversarial training with the full red team the control "
+                                                   "is significantly dearer")):
+        key = next((k for k, v in CONTROLS.items() if v == pair), None)
+        vals, k, n = [], [0] * len(cols), [0] * len(cols)
+        for ds, rec in a["datasets"].items():
+            t = rec["stage1"]["threats"]
+            rs = [((t.get(th) or {}).get("rows") or {}).get(key) for th in cols]
+            if rec["attack_inert"] or not any(rs):
+                continue
+            for i, r in enumerate(rs):
+                if r is not None and r["verdict"]["cost"] != "identical":
+                    n[i] += 1
+                    k[i] += r["verdict"]["cost"] == want
+            lever = rec["diagnostics"].get("holdout_lever")
+            name = ds + (f" ({lever} held out)" if lever and ds not in named else "")
+            named.add(ds)
+            vals.append(name + " " + ", ".join(
+                "–" if r is None else f"{_ci(r['diff']['cost'], 2)} {MARK[r['verdict']['cost']]}{_active_tag(r)}"
+                for r in rs))
+        if vals:
+            each = [f"{x} of {y}" for x, y in zip(k, n, strict=True)]
+            counts = (f"{each[0]} under each" if len(set(each)) == 1 else
+                      ", ".join(each[:-1]) + f" and {each[-1]} respectively")
+            text += f" {what} on {counts}: {'; '.join(vals)}."
+    if not text:
+        return ""
+    return (" Coverage is tested by a control whose red team lacks one lever the attacker keeps (cost per 1,000 under "
+            "the realistic adaptive attacker, the unconstrained adaptive attacker and the white-box bound, in that "
+            "order, on the datasets where an attack moves value)." + text)
+
+
+def _q2_recency(a) -> str:
+    """Calibration minus the recency control in every counted column of every dataset: its ✓/✗ (or none), ~ and
+    largest absolute difference, then the undefended model's Brier score raw and calibrated. No ✓ or ✗: calibrating
+    adds nothing measurable to cost beyond re-tuning the threshold, and where the Brier score improves on every
+    dataset the reason is given (a monotone map only moves the raw-score cut-off)."""
+    key = next((k for k, v in CONTROLS.items() if v == ("C", "c")), None)
+    run = [(ds, col, r) for ds, rec in a["datasets"].items() for col, b in _q2_columns(rec)
+           if (r := (b.get("rows") or {}).get(key)) is not None]
+    cells = [(ds, col, r) for ds, col, r in run if r["verdict"]["cost"] != "identical"]
+    if not cells:
+        return (" Calibration decides exactly like the recency control (the baseline's threshold tuned on the same "
+                "calibration partition) in every comparison counted." if run else "")
+    sig = [(ds, f"{_q2_title(col)} {_ci(r['diff']['cost'], 2)} {MARK[r['verdict']['cost']]}{_active_tag(r)}")
+           for ds, col, r in cells if r["verdict"]["cost"] in ("helps", "hurts")]
+    mixed = [(ds, _q2_title(col)) for ds, col, r in cells if r["verdict"]["cost"] == "inconsistent across seeds"]
+    top = max(cells, key=lambda x: abs(x[2]["diff"]["cost"]["point"]))
+    text = (" Calibration minus the recency control (the baseline's threshold tuned on the same calibration partition; "
+            "cost per 1,000 on every dataset under every threat model and shift, attacks skipping attack-inert "
+            "datasets) has a verdict (✓ or ✗) in "
+            + (f"{len(sig)} of its {len(cells)} comparisons ({_q2_by_dataset(sig)})" if sig else
+               f"none of its {len(cells)} comparisons")
+            + ("; it is significant but the seeds where it changed anything are fewer than two or disagree (~) in "
+               f"{len(mixed)} ({_q2_by_dataset(mixed)})" if mixed else "")
+            + f"; the largest absolute difference is {_f(abs(top[2]['diff']['cost']['point']), 2)} ({top[0]}, "
+            f"{_q2_title(top[1])}).")
+    brier = [(ds, m) for ds, rec in a["datasets"].items()
+             if (m := ((rec.get("diagnostics") or {}).get("models") or {}).get("A0R0") or {})
+             and m.get("brier_raw") is not None and m.get("brier_cal") is not None]
+    better = bool(brier) and all(m["brier_cal"] < m["brier_raw"] for _, m in brier)
+    if brier:
+        text += (" Brier score of the undefended model on clean test traffic (mean over seeds), raw → calibrated: "
+                 + "; ".join(f"{ds} {_q2_sig(m['brier_raw'])} → {_q2_sig(m['brier_cal'])}" for ds, m in brier) + ".")
+    if not sig:
+        where = "every dataset" if len(brier) == len(a["datasets"]) else "every dataset where it was measured"
+        text += (" So calibrating " + (f"improves the Brier score on {where} but " if better else "")
+                 + "adds nothing measurable to cost beyond re-tuning the threshold on the calibration partition"
+                 + (": the isotonic map is monotone, so on its own calibration only moves the cut-off on the raw "
+                    "score, as re-tuning the threshold does" if better else "") + ".")
+    return text
+
+
+def _q2_band(a) -> str:
+    """Analysts on abstention's own step-up band (the control) in every counted column: where they lower cost and how
+    often they raise it. Where human review lowers cost against abstention and the control does not, the benefit
+    shows only with the re-tuned band: both bands' clean-traffic review volumes ('wider' if larger on every one)."""
+    seen, n, n_hc, higher, lower, shared, gains = False, 0, 0, 0, [], [], {}
+    for ds, rec in a["datasets"].items():
+        for col, b in _q2_columns(rec):
+            rows = b.get("rows") or {}
+            r, h = rows.get(H_SAME), rows.get("H")
+            if r is None:
+                continue
+            seen, v = True, r["verdict"]["cost"]
+            if v != "identical":
+                n += 1
+                higher += v == "hurts"
+                if v == "helps":
+                    lower.append((ds, f"{_q2_title(col)} {_ci(r['diff']['cost'], 2)} {MARK[v]}{_active_tag(r)}"))
+            n_hc += h is not None and h["verdict"]["cost"] != "identical"
+            if h is not None and h["verdict"]["cost"] == "helps":
+                if v == "helps":
+                    shared.append((ds, _q2_title(col)))
+                else:
+                    gains[ds] = gains.get(ds, 0) + 1
+    if not seen:
+        return ""
+    if not n:
+        text = (" Analysts on exactly the band abstention chose for the step-up challenge (the control) decide exactly "
+                "like abstention in every comparison counted (the band is empty), so the control tests nothing here.")
+    else:
+        text = (" Analysts on exactly the band abstention chose for the step-up challenge (the control: cost per 1,000 "
+                "against abstention on every dataset under every threat model and shift, attacks skipping "
+                "attack-inert datasets, an empty band not counted) significantly lower cost in "
+                + (f"{len(lower)} of {n} comparisons ({_q2_by_dataset(lower)})" if lower else
+                   f"none of {n} comparisons") + f" and significantly raise it in {higher}.")
+    per = {ds: gains.get(ds, 0) + sum(x == ds for x, _ in shared) for ds in a["datasets"]}
+    n_h = sum(per.values())
+    if not n_h:
+        return text + (f" Human review itself significantly lowers cost against abstention in none of its {n_hc} "
+                       "comparisons." if n_hc else "")
+    text += (f" Human review significantly lowers cost against abstention in {n_h} of its {n_hc} comparisons ("
+             + ", ".join(f"{ds} {k}" for ds, k in per.items() if k) + "); the control "
+             + (f"also significantly lowers it in {len(shared)} of them ({_q2_by_dataset(shared)})" if shared else
+                "significantly lowers it in none of them"))
+    if gains:
+        vols, wider = [], []
+        for ds in gains:
+            r = a["datasets"][ds]["stage1"]["threats"]["none"]["rows"].get("H") or {}
+            b, bh = (r.get("ref_abs") or {}).get("deferred"), (r.get("abs") or {}).get("deferred")
+            if b is not None and bh is not None:
+                vols.append(f"{ds} {_f(b, 1)} → {_f(bh, 1)}")
+                wider.append(bh > b)
+        text += ((f", and in the other {n_h - len(shared)}" if shared else ", so there") + " the benefit shows only "
+                 "with " + ("the wider" if wider and all(wider) else "the") + " band re-tuned for analysts, not with "
+                 "analysts on the step-up band"
+                 + (" (review volume per 1,000 on clean traffic, abstention's band for the step-up challenge → "
+                    f"re-tuned for analysts: {'; '.join(vols)})" if vols else ""))
+    return text + "."
+
+
+DRIFT_PRE = "alarm-rate excess over clean later: "  # drift detection's comparison names: this, then the scenario
+DRIFT_SHIFT_TITLE = {"amount_shift": SCENARIO_TITLE["amount_shift"].lower(),
+                     "prevalence_x3": SCENARIO_TITLE["prevalence"].lower()}
+PROCESS_SHARES = ("recall", "plan_success", "whitebox_success", "scripted_success", "replay_success", "alarm_excess")
+
+
+def _traffic_share(s: float) -> str:
+    """A share of traffic in percent: '0.5%', '2%'."""
+    return f"{100 * s:g}%"
+
+
+def _drift_title(sc: str) -> str:
+    """A drift scenario as text: an injected shift by its title, an attack campaign by its share of traffic."""
+    if sc.startswith("campaign_"):
+        return f"campaign at {_traffic_share(float(sc.split('_', 1)[1]))} of traffic"
+    return DRIFT_SHIFT_TITLE.get(sc, sc.replace("_", " "))
+
+
+def _drift_split(dsets: dict) -> dict:
+    """Drift detection's primary comparisons (their Holm verdicts), injected shifts and attack campaigns apart: per
+    shift decided on some dataset, the datasets where it alarms measurably above the clean background; per dataset
+    where some campaign share does, the shares that do and the smallest share from which every larger share tested
+    does too (None if there is no such share; an undecided larger share counts as not alarming)."""
+    shifts, campaigns = {}, {}
+    for ds, rec in dsets.items():
+        comps = (((rec.get("process") or {}).get("verdicts") or {}).get("drift_detection") or {}).get(ds) or {}
+        shares = []
+        for k, v in comps.items():
+            if v.get("role", "primary") != "primary" or not k.startswith(DRIFT_PRE):
+                continue
+            sc = k[len(DRIFT_PRE):]
+            if sc.startswith("campaign_"):
+                shares.append((float(sc.split("_", 1)[1]), v["verdict"]))
+            elif v["verdict"] != "inconclusive":
+                shifts.setdefault(sc, []).extend([ds] if v["verdict"] == "helps" else [])
+        shares.sort()
+        if hits := [s for s, x in shares if x == "helps"]:
+            campaigns[ds] = {"alarm_at": hits, "from": next(
+                (s for i, (s, _) in enumerate(shares) if all(x == "helps" for _, x in shares[i:])), None)}
+    return {"shift": shifts, "campaign": campaigns}
+
+
+def _drift_helps(v: dict) -> str:
+    """The drift row's *helps on* from `_drift_split`: the datasets where some injected shift alarms (with each
+    shift's own datasets), the datasets where some campaign does (from which share of traffic), and the datasets where
+    the experiment ran but none of its primary comparisons could be decided."""
+    if not v["shown_on"]:  # the experiment ran nowhere
+        return "none"
+    shifts, camps = v["split"]["shift"], v["split"]["campaign"]
+    on = [ds for ds in v["shown_on"] if any(ds in dss for dss in shifts.values())]
+
+    def note(k, dss):
+        if set(dss) == set(on):
+            return _drift_title(k) + (" on each" if len(on) > 1 else "")
+        return _drift_title(k) + (f" on {', '.join(dss)}" if dss else " nowhere")
+
+    text = f"shift: {', '.join(on)} ({'; '.join(note(k, dss) for k, dss in shifts.items())})" if on else "shift: none"
+    where = {ds: f"from {_traffic_share(c['from'])}" if c["from"] is not None else
+             "at " + ", ".join(map(_traffic_share, c["alarm_at"])) for ds, c in camps.items()}
+    if len(set(where.values())) == 1:
+        text += f"; campaign: {', '.join(where)} ({next(iter(where.values()))} of traffic)"
+    else:
+        text += "; campaign: " + (", ".join(f"{ds} ({x} of traffic)" for ds, x in where.items()) or "none")
+    undecided = [ds for ds in v["shown_on"] if ds not in v.get("decided_on", [])]
+    return text + (f"; inconclusive on {', '.join(undecided)}" if undecided else "")
+
+
+def _top_comparison(comps: dict) -> str:
+    """A process defense's most significant primary comparison on one dataset: of those marked ✓ or ✗ (else of every
+    decided one) the one with the lowest Holm-adjusted p (ties, to 12 significant digits: the lower unadjusted p, then
+    the first listed), as 'name: difference (95% CI) mark'; the interval unadjusted, the mark the Holm verdict that
+    the counts use, shares in percentage points."""
+    dec = [(k, v) for k, v in comps.items() if v.get("role", "primary") == "primary" and v["verdict"] != "inconclusive"]
+    if not dec:
+        return "–"
+
+    def rank(kv):  # rounded, so that floating-point noise in equal p values cannot decide the order
+        v = kv[1]
+        return (v["verdict"] not in ("helps", "hurts"),
+                *(float(f"{1.0 if x is None else x:.12g}") for x in (v.get("p_holm"), v.get("p"))))
+
+    k, v = min(dec, key=rank)
+    m = v["metric"]
+    head, sep, rest = k.partition(" ")  # a leading attacker key ('audit_aware') reads as in the audits tables
+    name = (_drift_title(k[len(DRIFT_PRE):]) if k.startswith(DRIFT_PRE) else
+            (VARIANT_TITLE.get(head, head) + sep + rest).replace(f" [{m}]", f" [{PROCESS_METRIC_TITLE.get(m, m)}]")
+            .replace("_", " "))
+    # _pd marks by the p it is given: the Holm-adjusted one here, so its mark is the stored (Holm) verdict
+    agg = {**v, "p": v.get("p_holm", v.get("p"))}
+    return f"{name}: {_pd(agg, m, 1 if m == 'gate_errors' else 2, m in PROCESS_SHARES)}"
+
+
+# ------------------------------------------------------------------------------------------------ several rounds
+ROUND_CHANGES = {"cost_per_1000": True, "value_moved": True}  # changes against round 1: metric -> lower is better
+
+
+def _round_value(r: dict, metric: str):
+    return r["redteam"]["evasions"] if metric == "evasions" else r[metric]
+
+
+def _rounds_match(ms: list[dict], seeds: list, cfg: dict) -> dict:
+    """Of the rounds seeds the main study also ran on the same test rows, how many have round 0's and round 1's clean
+    cost per 1,000 equal to the main study's baseline's and adversarial training's (stored outcomes, no attack)."""
+    main = {s.seed: s for s in seeds}
+    n = base = adv = 0
+    for m in ms:
+        so = main.get(m["seed"])
+        if (so is None or not m.get("test_hash") or so.meta.get("test_hash") != m["test_hash"]
+                or not {"-", "A"} <= set(so.cells)):
+            continue
+        cost = stats.replicates(so, cfg, 0, "none", metrics=("cost",))["cost"][0]
+        n += 1
+        base += bool(np.isclose(m["per_round"][0]["cost_per_1000"], cost[so.cells.index("-")], rtol=1e-5))
+        adv += bool(len(m["per_round"]) > 1 and np.isclose(m["per_round"][1]["cost_per_1000"],
+                                                            cost[so.cells.index("A")], rtol=1e-5))
+    return {"seeds": n, "baseline": base, "adversarial": adv}
+
+
+def rounds_summary(run_dir: Path, out: dict, by: dict, cfg: dict) -> dict | None:
+    """Adversarial training in several rounds (`rounds.py`), when its folder `<run>-rounds` sits next to the run: per
+    dataset, the rounds every seed has, each with means over seeds and its paired change against round 1 (the main
+    study's adversarial training) with a t-interval across seeds (`_across_seeds`); verdicts (`_process_verdict`) use
+    Holm across the dataset's comparisons with round 1 of one metric, as stage 1 uses Holm per dataset and metric; an
+    attack-inert dataset gets none. Seeds saved under another configuration or experiment code than the run's, or by
+    another `rounds.py` than the one on disk (which `fraud-defense rounds` would recompute), are left out and listed."""
+    d = Path(run_dir).parent / f"{Path(run_dir).name}-rounds"
+    if not d.is_dir():
+        return None
+    from fraud_detection.defenses import rounds as _rounds
+
+    st = out.get("stamp", {})
+    res, per = {"dir": d.name, "rounds_hash": _rounds.ROUNDS_HASH, "datasets": {}, "excluded": []}, {}
+    for p in sorted(d.glob("*/seed*.json")):
+        m = json.loads(p.read_text())
+        if m.get("skipped") or not m.get("per_round"):
+            continue
+        if (m.get("config_hash"), m.get("code_hash"), m.get("rounds_hash")) != (
+                st.get("config_hash"), st.get("code_hash"), _rounds.ROUNDS_HASH):
+            res["excluded"].append(f"{m.get('dataset')} seed {m.get('seed')}")
+            continue
+        per.setdefault(m["dataset"], []).append(m)
+    order = list(out["datasets"])  # the run's dataset order, then any other
+    for ds, ms in sorted(per.items(), key=lambda kv: (order.index(kv[0]) if kv[0] in order else len(order), kv[0])):
+        ms.sort(key=lambda m: m["seed"])
+        K = min(len(m["per_round"]) for m in ms) - 1
+        info = out["datasets"].get(ds, {})
+        rows = []
+        for k in range(K + 1):
+            pr = [m["per_round"][k] for m in ms]
+            row = {"round": k, "mean": {x: _mean([_round_value(r, x) for r in pr])
+                                        for x in ("cost_per_1000", "recall", "value_moved", "examples", "evasions")},
+                   "vs_round1": {}}
+            if k != 1 and K >= 1:
+                for x in ROUND_CHANGES:
+                    d1 = [r[x] - m["per_round"][1][x] for r, m in zip(pr, ms, strict=True)]
+                    row["vs_round1"][x] = _across_seeds(d1, [None] * len(d1), bool(info.get("fixed_data")))
+            rows.append(row)
+        for x, lower in ROUND_CHANGES.items():
+            aggs = [r["vs_round1"][x] for r in rows if r["vs_round1"].get(x) and not info.get("attack_inert")]
+            idx = [i for i, g in enumerate(aggs) if g.get("p") is not None]
+            for i, ph in zip(idx, stats.holm([aggs[i]["p"] for i in idx]) if idx else [], strict=True):
+                aggs[i]["p_holm"] = ph
+            for g in aggs:
+                g["family_size"] = len(idx)
+                g["verdict"] = _round_verdict(g, lower) if g.get("p_holm") is not None else "inconclusive"
+        res["datasets"][ds] = {"seeds": [m["seed"] for m in ms], "rounds": K, "per_round": rows,
+                               "fixed_data": bool(info.get("fixed_data")),
+                               "attack_inert": bool(info.get("attack_inert")),
+                               "redteam_frauds": _mean([m.get("redteam_frauds") for m in ms]),
+                               "seconds": _mean([m.get("seconds") for m in ms]),
+                               "main_study": _rounds_match(ms, by.get(ds, []), cfg)}
+    return res
+
+
+def _round_verdict(g: dict, lower: bool) -> str:
+    """`_process_verdict` on the Holm-adjusted p, except that a significant change the seeds disagree on in sign is
+    marked as such (~), as in the decision-layer tables, instead of as no measurable effect."""
+    v = _process_verdict(g, lower, "p_holm")
+    lo, hi = g.get("ci95") or (0.0, 0.0)
+    return "inconsistent across seeds" if v == "no measurable effect" and g["p_holm"] < 0.05 and (
+        hi < 0 or lo > 0) else v
+
+
+ROUND_TRENDS = {  # what the take does after round 1: (the section's sentence, question 9's short form)
+    "inert": ("says nothing about robustness: no attack moves value on this dataset", "nothing to move (attack inert)"),
+    "single": ("is not measured after round 1: only one round was run", "not measured (one round)"),
+    "inconclusive": ("is inconclusive: fewer than three seeds", "inconclusive (fewer than three seeds)"),
+    "unsettled": ("is unsettled: its change by the last round is significant, but the seeds disagree in sign",
+                  "unsettled (the seeds disagree)"),
+    "falls": ("keeps falling after round 1", "keeps falling"),
+    "back": ("comes back: it is higher after the last round than after one", "comes back"),
+    "flat": ("flattens after round 1: the last round does not differ measurably from round 1", "flattens"),
+}
+UPDOWN = {"helps": ("lower", "falls"), "hurts": ("higher", "rises")}  # a round's mark against round 1, in words
+
+
+def _rounds_kind(rec: dict) -> tuple[str, int | None, str | None]:
+    """What the white-box realistic attacker's take does after round 1, by the rule stated in `_rounds_md`: a key of
+    ROUND_TRENDS from the last round's mark against round 1, and the first round between them whose ✓ or ✗ the last
+    round does not share, with that mark (else None, None)."""
+    K = rec["rounds"]
+    if rec["attack_inert"]:
+        return "inert", None, None
+    if K < 2:
+        return "single", None, None
+    v = {x["round"]: (x["vs_round1"].get("value_moved") or {}).get("verdict", "inconclusive")
+         for x in rec["per_round"] if x["round"] >= 2}
+    kind = {"inconclusive": "inconclusive", "inconsistent across seeds": "unsettled", "helps": "falls",
+            "hurts": "back"}.get(v[K], "flat")
+    early = [k for k in range(2, K) if v[k] in UPDOWN and v[k] != v[K]]
+    return (kind, early[0], v[early[0]]) if early and kind in ("falls", "back", "flat") else (kind, None, None)
+
+
+def _rounds_trend(rec: dict, short: bool = False) -> str:
+    """The section's sentence about the take after round 1 (`short`: question 9's form)."""
+    kind, k, mark = _rounds_kind(rec)
+    if k is None:
+        return ROUND_TRENDS[kind][1 if short else 0]
+    if short:
+        return f"{UPDOWN[mark][1]}, then " + {"falls": "falls below its round-1 level",
+                                               "back": "rises above its round-1 level"}.get(
+            kind, "is not measurably different from round 1 by the last round")
+    return (f"is measurably {UPDOWN[mark][0]} than after round 1 by round {k}, "
+            + {"falls": "then lower", "back": "then higher"}.get(kind, "but not measurably different") + " after the "
+            "last round")
+
+
+def _rounds_q9(a: dict) -> str:
+    """Question 9's last sentence for adversarial training: that no attacker here adapts over time to the retrained
+    model, unless the several-rounds experiment has results; then what its re-adapting attacker's take does after the
+    last round, per dataset, by the section's rule."""
+    dsets = (a.get("rounds") or {}).get("datasets") or {}
+    if not dsets:
+        return " No attacker here adapts over time to the retrained model."
+    kinds: dict = {}
+    for ds, rec in dsets.items():
+        kinds.setdefault(_rounds_trend(rec, short=True), []).append(ds)
+    return (" Against an attacker who re-adapts to the model after every round of retraining (white-box within the "
+            "realistic budget; see [Adversarial training in several rounds](#adversarial-training-in-several-rounds)),"
+            " the value it moves after the last round, against after the first: "
+            + "; ".join(f"{k} on {', '.join(v)}" for k, v in kinds.items()) + ".")
+
+
+def _round_change(agg, nd=2, scale=1.0) -> str:
+    """A change against round 1 with its 95% t-interval across seeds and its mark."""
+    if not agg:
+        return "–"
+    mark = PROCESS_MARK.get(agg.get("verdict"), "")
+    pt = _f(scale * agg["point"], nd, True)
+    if agg.get("ci95") is None:
+        return f"{pt} {mark}".rstrip()
+    if agg.get("all_equal"):
+        return f"{pt} (all seeds equal) {mark}".rstrip()
+    lo, hi = (_f(scale * v, nd, True) for v in agg["ci95"])
+    return f"{pt} ({lo}, {hi}) {mark}".rstrip()
+
+
+def _rounds_md(a, w):
+    r = a.get("rounds")
+    if not r:
+        return
+    w("## Adversarial training in several rounds\n")
+    w("Adversarial training in the tables above is one round: the defender's red team attacks the plain model, the "
+      "model is refitted once with the evasions it found and its threshold re-tuned. This experiment "
+      f"(`fraud-defense rounds`, results in `defenses/results/{r['dir']}/`"
+      + (f" from `rounds.py` `{r['rounds_hash']}`" if r.get("rounds_hash") else "") + ") keeps going while the "
+      "attacker re-adapts: in each round the red team (the same white-box search within the realistic budget, on the "
+      "same sampled training frauds) attacks the previous round's model, and the model is refitted with every evasion "
+      "found so far and its threshold re-tuned on validation. Round 0 is the plain model (the baseline), round 1 the "
+      "adversarial training of the tables above. Every round is decided like the baseline (block at the threshold, "
+      "nothing deferred) on the test window: *clean cost per 1,000* as the effectiveness tables cost systems; "
+      "*recall*, the share of test frauds blocked; *value moved*, the average share of each attacked test fraud's "
+      "value that gets through when the attacker takes, per fraud, the best realistic plan within the realistic effort "
+      "budget against that round's model (white-box within the realistic budget, on the attacker's own grid); "
+      "*red-team evasions*, the training frauds the red team still turns into evasions against that round's model. "
+      "Levels are means over seeds. A change is against round 1: the mean over seeds with a 95% t-interval across "
+      "seeds (†: the seeds share one test set, so it reflects refit and attacker randomness only). Its mark needs the "
+      "change to survive Holm across the dataset's comparisons with round 1 of that metric (every other round), with "
+      "every seed that moved (at least two) agreeing in sign: ✓ better for the defender than round 1 (cheaper, or "
+      "less value moved), ✗ worse, ~ significant but the seeds disagree, · no measurable change, ? fewer than three "
+      "seeds; an attack-inert dataset gets no marks.\n")
+    dsets = r["datasets"]
+    if not dsets:
+        w("No saved seed of this experiment matches the run's configuration and experiment code and the `rounds.py` "
+          "on disk.\n")
+    else:
+        n, b, ad = (sum(rec["main_study"][k] for rec in dsets.values()) for k in ("seeds", "baseline", "adversarial"))
+        if n:
+            w(f"Check: of the {n} dataset seeds this experiment shares with the main study (same seed, same test "
+              f"rows), round 0's clean cost per 1,000 equals the main study's baseline's on {b} and round 1's equals "
+              f"its adversarial training's on {ad}.\n")
+        else:
+            w("No seed of this experiment shares its test rows with the main study, so rounds 0 and 1 are not checked "
+              "against its baseline and adversarial training.\n")
+        w("**Does the white-box realistic attacker's take keep falling after round 1?** Per dataset, from the value "
+          "moved after the last round against round 1: it *keeps falling* when that change is ✓, *comes back* when it "
+          "is ✗ and *flattens* when it is · (the last round does not differ measurably from round 1); it is "
+          "*unsettled* when it is ~ and *inconclusive* when it is ?. When a round between them has a ✓ or ✗ that the "
+          "last round does not share, the sentence names that round and both directions instead (a · after an earlier "
+          "✓ may be a fall that reversed or one that only grew noisier: these tests cannot tell them apart). The "
+          "clean-traffic price is the last round's clean cost per 1,000 against round 1's.\n")
+    for ds, rec in dsets.items():
+        K, by_k = rec["rounds"], {x["round"]: x for x in rec["per_round"]}
+        tag = (" †" if rec["fixed_data"] else "") + (" (attack inert)" if rec["attack_inert"] else "")
+        n_s = len(rec["seeds"])
+        line = (f"- {ds}{tag} ({n_s} seed{'s' * (n_s != 1)}, {K} round{'s' * (K != 1)}): the take "
+                f"{_rounds_trend(rec)}.")
+        if K >= 2 and not rec["attack_inert"]:
+            take = {k: f"{100 * by_k[k]['mean']['value_moved']:.1f}%" for k in (0, 1, K)}
+            vt, vc = (by_k[K]["vs_round1"][x] for x in ("value_moved", "cost_per_1000"))
+            word = {"helps": "cheaper", "hurts": "dearer", "no measurable effect": "no measurable change",
+                    "inconsistent across seeds": "significant, but the seeds disagree"}.get(
+                vc.get("verdict"), "fewer than three seeds")
+            line += (f" The attacker moves {take[K]} of attacked value after {K} rounds, {take[1]} after one and "
+                     f"{take[0]} against the plain model (round {K} against round 1, in points: "
+                     f"{_round_change(vt, 1, 100)}). Clean cost per 1,000 after {K} rounds is "
+                     f"{_f(by_k[K]['mean']['cost_per_1000'], 2)} against {_f(by_k[1]['mean']['cost_per_1000'], 2)} "
+                     f"after one (a change of {_round_change(vc)}, {word}). The red team still turns "
+                     f"{_f(by_k[K]['mean']['evasions'], 0)} of {_f(rec['redteam_frauds'], 0)} training frauds into "
+                     "evasions against the last model.")
+        w(line)
+    if dsets:
+        w("")
+        w("| Dataset | Round | Adversarial examples | Clean cost per 1,000 | Against round 1 | Recall | Value moved | "
+          "Against round 1 (points) | Red-team evasions |\n|---|---|---|---|---|---|---|---|---|")
+        names = {0: "0 (plain model)", 1: "1 (main study)"}
+        for ds, rec in dsets.items():
+            tag = (" †" if rec["fixed_data"] else "") + (" (attack inert)" if rec["attack_inert"] else "")
+            for x in rec["per_round"]:
+                k, mu, vs = x["round"], x["mean"], x["vs_round1"]
+                w(f"| {ds + tag if k == 0 else ''} | {names.get(k, k)} | {_f(mu['examples'], 0)} | "
+                  f"{_f(mu['cost_per_1000'], 2)} | {_round_change(vs.get('cost_per_1000'))} | "
+                  f"{100 * mu['recall']:.1f}% | {100 * mu['value_moved']:.1f}% | "
+                  f"{_round_change(vs.get('value_moved'), 1, 100)} | {_f(mu['evasions'], 0)} of "
+                  f"{_f(rec['redteam_frauds'], 0)} |")
+        w("")
+    if r["excluded"]:
+        w(f"Left out (saved under another configuration or experiment code than this run's, or by another "
+          f"`rounds.py`): {', '.join(r['excluded'])}.\n")
 
 
 def write_all(run_dir: Path, docs_dir: Path, config_path: Path | None = None, allow_other_code: bool = False) -> dict:

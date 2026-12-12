@@ -16,6 +16,8 @@ unrealistic assumptions.
 - `process.py`    training-, monitoring- and release-time defenses (cleaning, targeted audits, drift detection,
                   release gates)
 - `runner.py`     the experiment runner, configuration and result storage
+- `sweep.py`      the review assumptions varied one at a time (analysts' catch rate, step-up stop rate, capacity)
+- `rounds.py`     adversarial training in several rounds against an attacker who re-adapts to each retrained model
 - `report.py`     docs/defense_comparison.md, docs/defense_ablation_report.md and analysis.json
-- `cli.py`        `fraud-defense list | schema | run | compare | report`
+- `cli.py`        `fraud-defense list | schema | run | sweep | rounds | compare | show | report`
 """

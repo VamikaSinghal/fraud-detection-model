@@ -3,10 +3,13 @@
     fraud-defense list
     fraud-defense schema
     fraud-defense run defenses/configs/defense.toml [--only DATASET ...] [--phase screen|confirm|all] [--force]
+    fraud-defense rounds defenses/configs/defense.toml [--only DATASET ...] [--seeds K ...] [--rounds N] [--force]
     fraud-defense compare RUN --dataset synthetic_paysim --a BH --b - [--threat realistic] [--phase confirm]
     fraud-defense compare RUN --run-b OTHER_RUN --dataset synthetic_paysim --a BH --b BH   (across runs)
     fraud-defense report RUN [--docs docs] [--allow-other-code]
     fraud-defense show RUN --dataset synthetic_paysim --section stage2|stage3|process [--threat realistic]
+    fraud-defense sweep defenses/configs/defense.toml [--only DATASET ...] [--seeds SEED ...] [--variants NAME ...]
+    fraud-defense sweep list   (the variants; `sweep CONFIG --list` also shows which of their seeds are saved)
 
 RUN is a results directory or a run name under defenses/results. Systems are written as factor letters in the order
 ARCSBQEOH ("-" is the baseline): A adversarial training, R robust features, C calibration, S segment thresholds,
@@ -62,6 +65,13 @@ def cmd_run(args):
     phases = ("screen", "confirm") if args.phase == "all" else (args.phase,)
     out = runner.run(args.config, only=args.only, refreeze=args.refreeze, force=args.force, phases=phases,
                      seeds=args.seeds)
+    print(f"results in {out}")
+
+
+def cmd_rounds(args):
+    from fraud_detection.defenses import rounds
+
+    out = rounds.run(args.config, only=args.only, seeds=args.seeds, n_rounds=args.rounds, force=args.force)
     print(f"results in {out}")
 
 
@@ -131,8 +141,12 @@ def cmd_show(args):
         raise SystemExit(f"{args.dataset}: not in this run ({', '.join(a['datasets'])})")
     rec = a["datasets"][args.dataset]
     if args.section == "stage2":
-        e = rec["stage2"][args.threat]["effects"]
-        print(f"{args.dataset}, {args.threat}: screening main effects and two-factor interactions on cost per 1,000")
+        s2 = rec.get("stage2" if args.phase == "screen" else "stage2_confirm")
+        if not s2:
+            raise SystemExit(f"{args.dataset}: no stage 2 on the {args.phase} seeds in this analysis")
+        e = s2[args.threat]["effects"]
+        print(f"{args.dataset}, {args.threat}: {'screening' if args.phase == 'screen' else 'confirmation-seed'} main "
+              "effects and two-factor interactions on cost per 1,000")
         for k, v in sorted(e.items(), key=lambda kv: (len(kv[0]), kv[1]["point"])):
             print(f"  {k:3} {v['point']:+9.3f} [{v['ci95'][0]:+9.3f}, {v['ci95'][1]:+9.3f}] p_holm={v['p_holm']:.3f} "
                   f"seeds {[round(x, 3) for x in v.get('seeds', [])]} {v['verdict']}")
@@ -167,6 +181,16 @@ def cmd_report(args):
           f"{_run_dir(args.run)}/analysis.json ({len(a['datasets'])} datasets)")
 
 
+def cmd_sweep(args):
+    from fraud_detection.defenses import sweep
+
+    if args.config == "list" or args.list:
+        print("\n".join(sweep.describe(None if args.config == "list" else args.config)))
+        return
+    out = sweep.run(args.config, only=args.only, seeds=args.seeds, variants=args.variants)
+    print(f"results in {out}; `fraud-defense report` on the run reads them from there")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="fraud-defense", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -182,6 +206,14 @@ def main(argv=None):
     r.add_argument("--force", action="store_true", help="recompute seeds whose results already exist")
     r.add_argument("--refreeze", action="store_true", help="accept changed test sets (records the new hashes)")
     r.set_defaults(fn=cmd_run)
+    rd = sub.add_parser("rounds", help="adversarial training in several rounds against an attacker that re-adapts")
+    rd.add_argument("config")
+    rd.add_argument("--only", nargs="*", help="datasets (default: every configured dataset the run's report does not "
+                                              "mark attack-inert)")
+    rd.add_argument("--seeds", nargs="*", type=int, help="seeds (default: every screening and confirmation seed)")
+    rd.add_argument("--rounds", type=int, default=3, help="retraining rounds after the plain model (default 3)")
+    rd.add_argument("--force", action="store_true", help="recompute seeds whose results already exist")
+    rd.set_defaults(fn=cmd_rounds)
     c = sub.add_parser("compare")
     c.add_argument("run")
     c.add_argument("--run-b", help="a second run whose system --b is compared with --a of the first (same test rows)")
@@ -198,6 +230,8 @@ def main(argv=None):
     sh.add_argument("--dataset", required=True)
     sh.add_argument("--section", choices=("stage2", "stage3", "process"), default="stage2")
     sh.add_argument("--threat", default="realistic", choices=list(attacks.THREATS))
+    sh.add_argument("--phase", default="screen", choices=("screen", "confirm"),
+                    help="stage 2 on the screening seeds, or re-estimated on the confirmation seeds")
     sh.set_defaults(fn=cmd_show)
     p = sub.add_parser("report")
     p.add_argument("run")
@@ -206,6 +240,14 @@ def main(argv=None):
     p.add_argument("--allow-other-code", action="store_true",
                    help="report outcomes produced by other code (both hashes are printed in the reports)")
     p.set_defaults(fn=cmd_report)
+    sw = sub.add_parser("sweep", help="vary the review assumptions one at a time (the baseline and the deferral "
+                                      "defenses, screening seeds) into defenses/results/<name>-sweep/")
+    sw.add_argument("config", help="the run's configuration, or 'list' to print the variants")
+    sw.add_argument("--only", nargs="*", help="datasets to run (default: every configured dataset)")
+    sw.add_argument("--seeds", nargs="*", type=int, help="screening seeds to run in this process (default: all)")
+    sw.add_argument("--variants", nargs="*", help="variants to run (default: all; `fraud-defense sweep list`)")
+    sw.add_argument("--list", action="store_true", help="print the variants and which of their seeds are saved")
+    sw.set_defaults(fn=cmd_sweep)
     args = ap.parse_args(argv)
     args.fn(args)
 
