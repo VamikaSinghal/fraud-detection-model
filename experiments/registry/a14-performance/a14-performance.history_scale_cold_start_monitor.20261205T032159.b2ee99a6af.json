@@ -1,0 +1,155 @@
+{
+  "experiment_id": "a14-performance.history_scale_cold_start_monitor.20261205T032159.b2ee99a6af",
+  "study": "a14-performance",
+  "name": "history_scale_cold_start_monitor",
+  "timestamp": "2026-12-05T03:21:59+00:00",
+  "git": {
+    "commit": "77c1d1fc5996a6a03b178a101cecd8544287f48f",
+    "branch": "sprint/a14-performance",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": null,
+  "seeds": [],
+  "config": {
+    "bundle_anatomy": {
+      "file_bytes": 9770213,
+      "load_whole_file": {
+        "median_ms": 31.034,
+        "p95_ms": 32.062,
+        "n": 5
+      },
+      "parts": {
+        "model": {
+          "bytes": 323808,
+          "share_of_file": 0.033,
+          "load": {
+            "median_ms": 6.808,
+            "p95_ms": 6.86,
+            "n": 5
+          },
+          "pickle_bytes": 308624
+        },
+        "ood": {
+          "bytes": 9429172,
+          "share_of_file": 0.965,
+          "load": {
+            "median_ms": 22.597,
+            "p95_ms": 112.647,
+            "n": 5
+          },
+          "pickle_bytes": 9393266
+        }
+      },
+      "ood_detector": {
+        "trees": 200,
+        "max_samples": 4096,
+        "nodes_total": 105484,
+        "n_jobs": -1
+      },
+      "ensemble_file": {
+        "bytes": 1792325,
+        "load": {
+          "median_ms": 44.371,
+          "p95_ms": 49.445,
+          "n": 5
+        }
+      }
+    },
+    "tree_dispatch": {
+      "served model": {
+        "boosting_iterations": 161,
+        "one_row_ms": 0.963,
+        "thousand_rows_ms": 2.585,
+        "one_row_us_per_tree": 5.98
+      },
+      "ensemble member 0": {
+        "boosting_iterations": 149,
+        "one_row_ms": 0.912,
+        "thousand_rows_ms": 2.172,
+        "one_row_us_per_tree": 6.12
+      },
+      "ensemble member 1": {
+        "boosting_iterations": 133,
+        "one_row_ms": 0.81,
+        "thousand_rows_ms": 6.089,
+        "one_row_us_per_tree": 6.09
+      },
+      "ensemble member 2": {
+        "boosting_iterations": 237,
+        "one_row_ms": 1.513,
+        "thousand_rows_ms": 4.434,
+        "one_row_us_per_tree": 6.38
+      },
+      "ensemble member 3": {
+        "boosting_iterations": 180,
+        "one_row_ms": 1.032,
+        "thousand_rows_ms": 2.758,
+        "one_row_us_per_tree": 5.73
+      },
+      "ensemble member 4": {
+        "boosting_iterations": 208,
+        "one_row_ms": 1.075,
+        "thousand_rows_ms": 3.735,
+        "one_row_us_per_tree": 5.17
+      },
+      "openmp_threads": 2
+    },
+    "thread_env": {
+      "OMP_NUM_THREADS": "2",
+      "LOKY_MAX_CPU_COUNT": "2"
+    }
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "add_history.300000_rows.seconds": 0.314,
+    "add_history.300000_rows.peak_rss_mb": 241.6,
+    "add_history.1000000_rows.seconds": 1.055,
+    "add_history.1000000_rows.peak_rss_mb": 391.3,
+    "add_history.3000000_rows.seconds": 4.295,
+    "add_history.3000000_rows.peak_rss_mb": 730.3,
+    "add_history.6000000_rows.seconds": 9.391,
+    "add_history.6000000_rows.peak_rss_mb": 1186.5,
+    "cold_start.import numpy": 0.049,
+    "cold_start.import pandas": 0.211,
+    "cold_start.import sklearn.ensemble": 0.939,
+    "cold_start.import fastapi": 0.136,
+    "cold_start.import matplotlib.pyplot": 0.241,
+    "cold_start.import shap": 0.324,
+    "cold_start.import fraud_detection.api (rest)": 0.028,
+    "cold_start.import_total_s": 1.912,
+    "cold_start.rss_after_import_mb": 264.6,
+    "cold_start.load_bundle_s": 0.08,
+    "cold_start.load_ensemble_s": 0.039,
+    "cold_start.rss_after_load_mb": 294.6,
+    "cold_start.first_request_s": 0.0375,
+    "cold_start.second_request_s": 0.0195,
+    "cold_start.first_request_with_reasons_s": 0.0374,
+    "cold_start.second_request_with_reasons_s": 0.0393,
+    "cold_start.rss_after_requests_mb": 301.2,
+    "cold_start.ready_total_s": 2.155,
+    "monitor_endpoint.1000.median_ms": 16.313,
+    "monitor_endpoint.5000.median_ms": 72.069,
+    "monitor_endpoint.20000.median_ms": 300.539
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/extras.json",
+      "sha256": "9871550e10931588ffcba9e635156e269c44d727cf81e2c62f781beaca9bd71b"
+    }
+  ],
+  "notes": "scripts/sprint/a14-performance/extras.py"
+}

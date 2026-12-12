@@ -1,0 +1,11 @@
+Machine: Apple M2, 8 logical CPUs, 8.0 GB, macOS-26.6.1-arm64-arm-64bit; Python 3.11.16, scikit-learn 1.9.1, pandas 3.1.1; OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=2, MKL_NUM_THREADS=2, LOKY_MAX_CPU_COUNT=2; scikit-learn uses 1 OpenMP thread(s); load average 7.59 when the run started.
+predict: median 22.0 ms, p95 28.1 ms, 44 decisions/s (n=30)
+predict + reasons: median 46.2 ms, p95 51.9 ms, 21 decisions/s (n=30)
+predict, request log on: median 23.3 ms, p95 25.2 ms, 43 decisions/s (n=30)
+batch 10: median 23 ms, p95 24 ms, 2.33 ms/row, 429 rows/s (n=6)
+batch 100: median 34 ms, p95 36 ms, 0.34 ms/row, 2951 rows/s (n=6)
+batch 500: median 54 ms, p95 57 ms, 0.11 ms/row, 9250 rows/s (n=6)
+1 thread(s): 52 decisions/s, p50 18.9 ms, p95 21.6 ms
+2 thread(s): 44 decisions/s, p50 43.8 ms, p95 56.9 ms
+4 thread(s): 38 decisions/s, p50 102.3 ms, p95 144.3 ms
+8 thread(s): 33 decisions/s, p50 232.6 ms, p95 346.1 ms

@@ -1,0 +1,283 @@
+=== poison 17:23:05 load { 5.92 6.32 5.81 }
+dose 0.00% (0 rows), none: target recall 0.844, other recall 1.000, PR-AUC 0.8887
+dose 0.05% (105 rows), none: target recall 0.750, other recall 1.000, PR-AUC 0.8243
+dose 0.05% (105 rows), sanitised: target recall 0.781, other recall 1.000, PR-AUC 0.8515
+dose 0.10% (210 rows), none: target recall 0.750, other recall 0.962, PR-AUC 0.8708
+dose 0.10% (210 rows), sanitised: target recall 0.812, other recall 1.000, PR-AUC 0.5257
+dose 0.50% (1050 rows), none: target recall 0.719, other recall 0.962, PR-AUC 0.8590
+dose 0.50% (1050 rows), sanitised: target recall 0.781, other recall 1.000, PR-AUC 0.8577
+dose 1.00% (2100 rows), none: target recall 0.656, other recall 0.962, PR-AUC 0.7462
+dose 1.00% (2100 rows), sanitised: target recall 0.750, other recall 0.962, PR-AUC 0.7117
+wrote reports/poison.md
+[profile_step] poison: wall 157.0s cpu 271.1s peak 459 MB import 1.8s exit 0
+      156.99s 100.0%  x1      fraud_detection/poison.py:164(main)
+      156.43s  99.6%  x1      fraud_detection/poison.py:66(run)
+      153.21s  97.6%  x21     fraud_detection/train.py:87(fit)
+       74.39s  47.4%  x4      fraud_detection/poison.py:54(sanitise)
+  library:
+      151.32s  96.4%  x21     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+      112.40s  71.6%  x21     sklearn/base.py:913(fit_transform)
+      110.90s  70.6%  x21     sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        3.96s   2.5%  x51     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        3.38s   2.1%  x7169   sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== feedback 17:25:44 load { 9.07 7.22 6.24 }
+round 0: test recall 0.845, novel-pattern recall 0.379
+oracle round 1: pool 99,750 rows / 138 frauds, test recall 0.759, novel-pattern recall 0.414
+oracle round 2: pool 136,500 rows / 183 frauds, test recall 0.845, novel-pattern recall 0.552
+oracle round 3: pool 173,250 rows / 226 frauds, test recall 0.879, novel-pattern recall 0.690
+oracle round 4: pool 210,000 rows / 273 frauds, test recall 0.862, novel-pattern recall 0.724
+flagged_only round 1: pool 63,047 rows / 117 frauds, test recall 0.828, novel-pattern recall 0.517
+flagged_only round 2: pool 63,111 rows / 147 frauds, test recall 0.810, novel-pattern recall 0.552
+flagged_only round 3: pool 63,174 rows / 174 frauds, test recall 0.810, novel-pattern recall 0.500
+flagged_only round 4: pool 63,223 rows / 206 frauds, test recall 0.862, novel-pattern recall 0.621
+implicit_negative round 1: pool 99,750 rows / 117 frauds, test recall 0.862, novel-pattern recall 0.483
+implicit_negative round 2: pool 136,500 rows / 148 frauds, test recall 0.862, novel-pattern recall 0.603
+implicit_negative round 3: pool 173,250 rows / 178 frauds, test recall 0.879, novel-pattern recall 0.655
+implicit_negative round 4: pool 210,000 rows / 216 frauds, test recall 0.862, novel-pattern recall 0.569
+flagged_plus_audit round 1: pool 63,743 rows / 118 frauds, test recall 0.810, novel-pattern recall 0.724
+flagged_plus_audit round 2: pool 64,503 rows / 152 frauds, test recall 0.897, novel-pattern recall 0.690
+flagged_plus_audit round 3: pool 65,328 rows / 183 frauds, test recall 0.862, novel-pattern recall 0.655
+flagged_plus_audit round 4: pool 66,090 rows / 223 frauds, test recall 0.828, novel-pattern recall 0.586
+flagged_plus_targeted_audit round 1: pool 63,781 rows / 135 frauds, test recall 0.828, novel-pattern recall 0.603
+flagged_plus_targeted_audit round 2: pool 64,558 rows / 177 frauds, test recall 0.862, novel-pattern recall 0.638
+flagged_plus_targeted_audit round 3: pool 65,371 rows / 216 frauds, test recall 0.879, novel-pattern recall 0.707
+flagged_plus_targeted_audit round 4: pool 66,183 rows / 263 frauds, test recall 0.879, novel-pattern recall 0.707
+wrote reports/feedback.md
+[profile_step] feedback: wall 105.1s cpu 185.2s peak 381 MB import 1.2s exit 0
+      105.13s 100.0%  x1      fraud_detection/feedback.py:213(main)
+      104.58s  99.5%  x1      fraud_detection/feedback.py:87(simulate)
+      100.46s  95.5%  x21     fraud_detection/feedback.py:104(train_on)
+       98.41s  93.6%  x21     fraud_detection/train.py:87(fit)
+        2.32s   2.2%  x25     fraud_detection/feedback.py:131(_eval)
+  library:
+       96.16s  91.5%  x21     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+       62.45s  59.4%  x21     sklearn/base.py:913(fit_transform)
+       61.85s  58.8%  x21     sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        7.75s   7.4%  x114    sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        7.21s   6.9%  x20208  sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== tune 17:27:31 load { 8.39 7.53 6.48 }
+searching hist_gradient_boosting (12 trials)
+  default: 0.8126
+  trial  1: 0.8405  {'learning_rate': 0.03, 'max_leaf_nodes': 127, 'min_samples_leaf': 50, 'l2_regularization': 0.1, 'max_iter': 600}
+  trial  2: 0.8557  {'learning_rate': 0.2, 'max_leaf_nodes': 15, 'min_samples_leaf': 50, 'l2_regularization': 0.0, 'max_iter': 300}
+  trial  3: 0.8339  {'learning_rate': 0.1, 'max_leaf_nodes': 127, 'min_samples_leaf': 50, 'l2_regularization': 1.0, 'max_iter': 1000}
+  trial  4: 0.8227  {'learning_rate': 0.2, 'max_leaf_nodes': 63, 'min_samples_leaf': 10, 'l2_regularization': 1.0, 'max_iter': 600}
+  trial  5: 0.8478  {'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 10, 'l2_regularization': 1.0, 'max_iter': 1000}
+  trial  6: 0.8673  {'learning_rate': 0.1, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 0.1, 'max_iter': 600}
+  trial  7: 0.8859  {'learning_rate': 0.05, 'max_leaf_nodes': 15, 'min_samples_leaf': 10, 'l2_regularization': 0.1, 'max_iter': 1000}
+  trial  8: 0.8378  {'learning_rate': 0.03, 'max_leaf_nodes': 127, 'min_samples_leaf': 100, 'l2_regularization': 0.0, 'max_iter': 600}
+  trial  9: 0.8405  {'learning_rate': 0.03, 'max_leaf_nodes': 127, 'min_samples_leaf': 50, 'l2_regularization': 0.1, 'max_iter': 300}
+  trial 10: 0.8649  {'learning_rate': 0.2, 'max_leaf_nodes': 31, 'min_samples_leaf': 100, 'l2_regularization': 1.0, 'max_iter': 1000}
+  trial 11: 0.8653  {'learning_rate': 0.2, 'max_leaf_nodes': 15, 'min_samples_leaf': 20, 'l2_regularization': 0.1, 'max_iter': 600}
+  trial 12: 0.7500  {'learning_rate': 0.03, 'max_leaf_nodes': 63, 'min_samples_leaf': 10, 'l2_regularization': 1.0, 'max_iter': 1000}
+wrote reports/tuning.md; tuned params for ['hist_gradient_boosting'] saved to models/tuned_params.json (fraud-train applies them)
+[profile_step] tune: wall 107.5s cpu 196.9s peak 451 MB import 0.9s exit 0
+      107.55s 100.0%  x1      fraud_detection/tune.py:89(main)
+      107.40s  99.9%  x1      fraud_detection/tune.py:50(search)
+      107.37s  99.8%  x13     fraud_detection/train.py:87(fit)
+  library:
+      106.19s  98.7%  x13     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+       81.22s  75.5%  x13     sklearn/base.py:913(fit_transform)
+       80.22s  74.6%  x13     sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+=== ablation 17:29:19 load { 6.10 6.91 6.35 }
+  full                         28 features  val 0.8859  test 0.8887
+  drop balance_errors          23 features  val 0.4361  test 0.4806
+  only balance_errors           5 features  val 0.5990  test 0.5458
+  drop amount                  25 features  val 0.8924  test 0.8842
+  only amount                   3 features  val 0.1124  test 0.1429
+  drop raw_balances            24 features  val 0.8156  test 0.8158
+  only raw_balances             4 features  val 0.1273  test 0.0977
+  drop type                    23 features  val 0.8424  test 0.8708
+  only type                     5 features  val 0.0050  test 0.0049
+  drop time                    25 features  val 0.8783  test 0.8864
+  only time                     3 features  val 0.0014  test 0.0013
+  drop destination             26 features  val 0.8816  test 0.8890
+  only destination              2 features  val 0.0029  test 0.0040
+  drop history                 22 features  val 0.8468  test 0.8399
+  only history                  6 features  val 0.1128  test 0.2101
+wrote reports/ablation.md
+[profile_step] ablation: wall 83.2s cpu 152.7s peak 442 MB import 1.9s exit 0
+       83.19s 100.0%  x1      fraud_detection/ablation.py:99(main)
+       82.51s  99.2%  x1      fraud_detection/ablation.py:41(run)
+       82.49s  99.2%  x15     fraud_detection/ablation.py:44(one)
+       80.97s  97.3%  x15     fraud_detection/train.py:87(fit)
+  library:
+       79.31s  95.3%  x15     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+       51.96s  62.5%  x15     sklearn/base.py:913(fit_transform)
+       51.48s  61.9%  x15     sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        2.84s   3.4%  x30     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        2.63s   3.2%  x5288   sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== uncertainty 17:30:45 load { 6.13 6.65 6.30 }
+training 5-member bootstrap ensemble of hist_gradient_boosting
+  member 1/5 trained
+  member 2/5 trained
+  member 3/5 trained
+  member 4/5 trained
+  member 5/5 trained
+PR-AUC single 0.8887 vs ensemble 0.8891
+            group     n  mean_score  mean_std  share_std_over_0.1
+            legit 20000      0.0017    0.0012              0.0028
+      clean fraud    58      0.8714    0.0376              0.1379
+    partial_drain    58      0.8568    0.0538              0.1724
+  consistent_dest    58      0.7361    0.0720              0.2241
+    small_amounts    58      0.1919    0.0302              0.1207
+split_transaction   191      0.2833    0.0707              0.2094
+         combined    58      0.5158    0.0988              0.3276
+wrote reports/uncertainty.md
+[profile_step] uncertainty: wall 53.9s cpu 97.1s peak 469 MB import 2.0s exit 0
+       53.92s 100.0%  x1      fraud_detection/uncertainty.py:125(main)
+       51.16s  94.9%  x1      fraud_detection/uncertainty.py:32(train_ensemble)
+       51.00s  94.6%  x5      fraud_detection/train.py:87(fit)
+        1.23s   2.3%  x9      fraud_detection/uncertainty.py:46(predict)
+        1.22s   2.3%  x9      fraud_detection/uncertainty.py:47(<listcomp>)
+        0.63s   1.2%  x1      fraud_detection/uncertainty.py:80(plot)
+  library:
+       50.42s  93.5%  x5      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+       36.08s  66.9%  x5      sklearn/base.py:913(fit_transform)
+       35.63s  66.1%  x5      sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        1.79s   3.3%  x51     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        1.57s   2.9%  x9231   sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== confidence 17:31:41 load { 5.94 6.52 6.27 }
+       metric  point  ci_lo  ci_hi  width  boot_std
+       pr_auc 0.8887 0.8079 0.9525 0.1446    0.0361
+       recall 0.9138 0.8315 0.9806 0.1491    0.0375
+    precision 0.5761 0.4747 0.6684 0.1936    0.0526
+          fpr 0.0009 0.0006 0.0012 0.0006    0.0001
+attack_recall 0.5345 0.4138 0.6552 0.2414    0.0651
+seed 0: test PR-AUC 0.8723
+seed 1: test PR-AUC 0.8785
+seed 2: test PR-AUC 0.8514
+seed 3: test PR-AUC 0.8607
+seed 4: test PR-AUC 0.8738
+wrote reports/confidence.md
+[profile_step] confidence: wall 44.2s cpu 78.9s peak 400 MB import 1.2s exit 0
+       44.16s 100.0%  x1      fraud_detection/confidence.py:147(main)
+       42.20s  95.5%  x1      fraud_detection/confidence.py:88(seed_variance)
+       41.86s  94.8%  x5      fraud_detection/train.py:87(fit)
+        1.30s   2.9%  x1      fraud_detection/confidence.py:50(bootstrap)
+        1.25s   2.8%  x301    fraud_detection/confidence.py:39(_metrics)
+  library:
+       41.43s  93.8%  x5      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+       31.48s  71.3%  x5      sklearn/base.py:913(fit_transform)
+       31.08s  70.4%  x5      sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        0.74s   1.7%  x12     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        0.63s   1.4%  x1706   sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== experiments 17:32:27 load { 5.39 6.27 6.19 }
+weighting study
+  none      thr 0.5   (0.5000)  cost    132  PR-AUC 0.8519  P 0.957 R 0.776
+  none      thr tuned (0.0110)  cost    131  PR-AUC 0.8519  P 0.608 R 0.828
+  balanced  thr 0.5   (0.5000)  cost    100  PR-AUC 0.8887  P 0.515 R 0.914
+  balanced  thr tuned (0.6053)  cost     89  PR-AUC 0.8887  P 0.576 R 0.914
+  cost      thr 0.5   (0.5000)  cost    102  PR-AUC 0.8824  P 0.803 R 0.845
+  cost      thr tuned (0.1277)  cost    112  PR-AUC 0.8824  P 0.610 R 0.862
+learning curve
+    5% of train (10,500 rows, 14 frauds): val 0.2293 test 0.2839
+   10% of train (21,000 rows, 27 frauds): val 0.5702 test 0.5969
+   25% of train (52,500 rows, 68 frauds): val 0.7539 test 0.8254
+   50% of train (105,000 rows, 136 frauds): val 0.8000 test 0.7786
+  100% of train (210,000 rows, 273 frauds): val 0.8859 test 0.8887
+wrote reports/experiments.md
+[profile_step] experiments: wall 41.1s cpu 74.2s peak 391 MB import 1.5s exit 0
+       41.10s 100.0%  x1      fraud_detection/experiments.py:117(main)
+       38.63s  94.0%  x8      fraud_detection/experiments.py:28(_fit)
+       23.05s  56.1%  x1      fraud_detection/experiments.py:44(weighting_study)
+       17.11s  41.6%  x1      fraud_detection/experiments.py:60(learning_curve)
+        0.65s   1.6%  x1      fraud_detection/experiments.py:78(plot)
+  library:
+       38.63s  94.0%  x8      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+       25.85s  62.9%  x8      sklearn/base.py:913(fit_transform)
+       25.49s  62.0%  x8      sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        1.19s   2.9%  x16     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        1.07s   2.6%  x2538   sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== adversarial 17:33:10 load { 5.13 6.05 6.11 }
+baseline  clean              recall 0.914  (n=58)
+baseline  partial_drain      recall 0.914  (n=58)
+baseline  consistent_dest    recall 0.776  (n=58)
+baseline  small_amounts      recall 0.224  (n=58)
+baseline  split_transaction  recall 0.741  (n=58)
+baseline  combined           recall 0.552  (n=58)
+hardened  clean              recall 0.862
+hardened  partial_drain      recall 0.862
+hardened  consistent_dest    recall 0.793
+hardened  small_amounts      recall 0.776
+hardened  split_transaction  recall 1.000
+hardened  combined           recall 0.724
+saved models/hardened.joblib (trained on 212,065 rows, thr 0.8613)
+wrote reports/robustness.md
+[profile_step] adversarial: wall 19.2s cpu 34.5s peak 493 MB import 1.2s exit 0
+       19.16s 100.0%  x1      fraud_detection/adversarial.py:207(main)
+       17.70s  92.4%  x1      fraud_detection/adversarial.py:141(harden)
+       16.72s  87.3%  x1      fraud_detection/train.py:87(fit)
+        0.72s   3.8%  x3      fraud_detection/adversarial.py:68(split_transaction)
+        0.60s   3.1%  x14     fraud_detection/features.py:42(proba)
+        0.52s   2.7%  x1      fraud_detection/adversarial.py:145(<listcomp>)
+        0.37s   1.9%  x2      fraud_detection/adversarial.py:126(recall_under_attack)
+  library:
+       16.34s  85.3%  x1      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+        7.64s  39.9%  x1      sklearn/base.py:913(fit_transform)
+        7.55s  39.4%  x1      sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        1.21s   6.3%  x16     sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        1.12s   5.8%  x5825   sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== privacy 17:33:31 load { 6.42 6.28 6.19 }
+logistic_regression: attack AUC all 0.501, fraud 0.482, legit 0.508
+random_forest: attack AUC all 0.500, fraud 0.751, legit 0.502
+hist_gradient_boosting: attack AUC all 0.497, fraud 0.538, legit 0.501
+leaf 1: PR-AUC 0.7134, attack AUC fraud 0.737
+leaf 5: PR-AUC 0.7439, attack AUC fraud 0.747
+leaf 20: PR-AUC 0.7610, attack AUC fraud 0.693
+leaf 100: PR-AUC 0.7273, attack AUC fraud 0.627
+wrote reports/privacy.md
+[profile_step] privacy: wall 26.8s cpu 51.2s peak 550 MB import 1.4s exit 0
+       26.81s 100.0%  x1      fraud_detection/privacy.py:159(main)
+       25.33s  94.5%  x1      fraud_detection/privacy.py:81(leaf_sweep)
+       23.78s  88.7%  x4      fraud_detection/train.py:87(fit)
+        2.28s   8.5%  x7      fraud_detection/privacy.py:45(attack)
+        2.19s   8.2%  x14     fraud_detection/privacy.py:34(per_example_loss)
+        1.08s   4.0%  x1      fraud_detection/privacy.py:66(audit_models)
+  library:
+       23.46s  87.5%  x4      sklearn/ensemble/_forest.py:302(fit)
+        2.15s   8.0%  x18     sklearn/ensemble/_forest.py:921(predict_proba)
+        0.38s   1.4%  x2      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        0.36s   1.4%  x322    sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+=== train 17:33:59 load { 6.35 6.27 6.19 }
+train 210,000 rows, val 45,000 rows, 28 features, pos_weight 768.2, xgboost unavailable
+applied tuned params to hist_gradient_boosting: {'l2_regularization': 0.1, 'learning_rate': 0.05, 'max_iter': 1000, 'max_leaf_nodes': 15, 'min_samples_leaf': 10}
+training logistic_regression ...
+  logistic_regression: val PR-AUC 0.3177, ROC-AUC 0.9916, 1.0s
+training random_forest ...
+  random_forest: val PR-AUC 0.7263, ROC-AUC 0.9977, 9.4s
+training hist_gradient_boosting ...
+  hist_gradient_boosting: val PR-AUC 0.8859, ROC-AUC 0.9995, 9.3s
+best model by val PR-AUC: hist_gradient_boosting
+[profile_step] train: wall 20.1s cpu 36.1s peak 436 MB import 1.2s exit 0
+       20.12s 100.0%  x1      fraud_detection/train.py:113(main)
+       19.66s  97.7%  x3      fraud_detection/train.py:87(fit)
+  library:
+        9.33s  46.4%  x1      sklearn/ensemble/_forest.py:302(fit)
+        9.16s  45.5%  x1      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+        6.88s  34.2%  x2      sklearn/base.py:913(fit_transform)
+        6.61s  32.8%  x1      sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        0.91s   4.5%  x1      sklearn/pipeline.py:578(fit)
+        0.74s   3.7%  x1      sklearn/linear_model/_logistic.py:1332(fit)
+=== drift 17:34:21 load { 6.02 6.21 6.17 }
+temporal split: train 210,276 (steps ≤ 520), val 45,014, test 44,710 (steps > 632)
+top PSI: destIsNew=0.022, hourOfDay=0.015, deltaOrig=0.000, amountToOrigBalance=0.000, logAmount=0.000
+PR-AUC random 0.8887 vs temporal 0.9381; recall 0.9138 vs 0.9623
+wrote reports/drift.md
+[profile_step] drift: wall 10.0s cpu 17.6s peak 469 MB import 1.6s exit 0
+       10.04s 100.0%  x1      fraud_detection/drift.py:141(main)
+        8.94s  89.1%  x1      fraud_detection/train.py:87(fit)
+        0.33s   3.3%  x1      fraud_detection/drift.py:88(plot)
+        0.17s   1.6%  x1      fraud_detection/drift.py:67(<dictcomp>)
+        0.17s   1.7%  x1      fraud_detection/drift.py:65(feature_psi)
+        0.16s   1.6%  x22     fraud_detection/drift.py:45(psi)
+        0.13s   1.3%  x1      fraud_detection/drift.py:148(<listcomp>)
+  library:
+        8.85s  88.1%  x1      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)
+        6.46s  64.3%  x1      sklearn/base.py:913(fit_transform)
+        6.38s  63.6%  x1      sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)
+        0.30s   2.9%  x4      sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)
+        0.27s   2.7%  x635    sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)
+        0.14s   1.4%  x1      matplotlib/figure.py:3360(savefig)
+        0.13s   1.3%  x3      pandas/io/parquet.py:573(read_parquet)
+=== done 17:34:33

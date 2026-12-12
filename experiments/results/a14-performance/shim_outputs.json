@@ -1,0 +1,625 @@
+{
+ "tune": {
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 123.45,
+  "shim_wall_s": 32.51,
+  "speedup": 3.8,
+  "artifacts_rewritten_by_the_step": [],
+  "all_json_artifacts_equal": true,
+  "files": {
+   "ablation.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "calibration.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "confidence.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "conformal.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "counterfactual.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "datasheet.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "drift.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "experiments.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "fairness.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "feedback.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "lineage.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 1,
+    "bytes_identical": true
+   },
+   "metrics_val.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 3,
+    "bytes_identical": true
+   },
+   "ood.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "poison.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "policy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "privacy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "replay.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "robustness.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "safety_evals.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "scorecard.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "stability.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "test_metrics.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "threshold_policy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "thresholds.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "tuned_params.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "uncertainty.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   }
+  }
+ },
+ "ablation": {
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 84.4,
+  "shim_wall_s": 33.91,
+  "speedup": 2.49,
+  "artifacts_rewritten_by_the_step": [],
+  "all_json_artifacts_equal": true,
+  "files": {
+   "ablation.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "calibration.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "confidence.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "conformal.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "counterfactual.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "datasheet.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "drift.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "experiments.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "fairness.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "feedback.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "lineage.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 1,
+    "bytes_identical": true
+   },
+   "metrics_val.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 3,
+    "bytes_identical": true
+   },
+   "ood.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "poison.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "policy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "privacy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "replay.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "robustness.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "safety_evals.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "scorecard.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "stability.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "test_metrics.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "threshold_policy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "thresholds.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "tuned_params.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "uncertainty.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   }
+  }
+ },
+ "confidence": {
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 50.81,
+  "shim_wall_s": 16.05,
+  "speedup": 3.17,
+  "artifacts_rewritten_by_the_step": [],
+  "all_json_artifacts_equal": true,
+  "files": {
+   "ablation.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "calibration.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "confidence.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "conformal.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "counterfactual.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "datasheet.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "drift.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "experiments.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "fairness.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "feedback.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "lineage.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 1,
+    "bytes_identical": true
+   },
+   "metrics_val.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 3,
+    "bytes_identical": true
+   },
+   "ood.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "poison.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "policy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "privacy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "replay.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "robustness.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "safety_evals.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "scorecard.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "stability.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "test_metrics.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "threshold_policy.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "thresholds.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "tuned_params.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   },
+   "uncertainty.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   }
+  }
+ },
+ "uncertainty": {
+  "design": "paired, both runs unprofiled, same starting artifacts",
+  "stock_wall_s": 70.58,
+  "shim_wall_s": 20.87,
+  "speedup": 3.38,
+  "artifacts_rewritten_by_the_step": [
+   "uncertainty.json"
+  ],
+  "all_json_artifacts_equal": true,
+  "files": {
+   "uncertainty.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   }
+  }
+ },
+ "poison": {
+  "design": "shim run compared with the JSON a stock run of the same code left earlier",
+  "shim_wall_s": 48.39,
+  "all_json_artifacts_equal": true,
+  "files": {
+   "poison.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   }
+  }
+ },
+ "feedback": {
+  "design": "shim run compared with the JSON a stock run of the same code left earlier",
+  "shim_wall_s": 42.57,
+  "all_json_artifacts_equal": true,
+  "files": {
+   "feedback.json": {
+    "equal": true,
+    "leaves_differing": 0,
+    "differences": [],
+    "timing_keys_skipped": 0,
+    "bytes_identical": true
+   }
+  }
+ }
+}
