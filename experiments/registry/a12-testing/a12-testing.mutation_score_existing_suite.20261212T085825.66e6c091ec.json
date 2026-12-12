@@ -1,0 +1,64 @@
+{
+  "experiment_id": "a12-testing.mutation_score_existing_suite.20261212T085825.66e6c091ec",
+  "study": "a12-testing",
+  "name": "mutation_score_existing_suite",
+  "timestamp": "2026-12-12T08:58:25+00:00",
+  "git": {
+    "commit": "8b0ae448e2a3c170b3ce2dee1318d8e994c6846c",
+    "branch": "sprint/a12-testing-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (tests' workspace: synth.generate(6000, 0.02, seed=1))",
+  "dataset_fingerprint": "67500a4e7951eba864a1c8a50514c5f781b6f4471c97d6b573c1177de98d11ca",
+  "split": "random 70/15/15",
+  "seeds": [
+    1
+  ],
+  "config": {
+    "mutants": 24,
+    "suite_commit": "26d24b8aa08803c3966e561f417489ebb9f5a775",
+    "test_files": 32,
+    "harness": "scripts/sprint/a12-testing/mutate.py (scratch copy of the worktree)"
+  },
+  "model": "logistic_regression + hist_gradient_boosting (tests/conftest.py)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "mutants": 24,
+    "killed": 17,
+    "survived": 7,
+    "mutation_score": 0.7083333333333334,
+    "killed_by_pre_sprint_test_files": 10,
+    "tests_in_unmutated_run": 491,
+    "killed_at_969af5f_with_26_test_files": 13,
+    "newly_killed_since_969af5f": [
+      "M15",
+      "M19",
+      "M22",
+      "M23"
+    ],
+    "kills_lost_since_969af5f": []
+  },
+  "ci": {
+    "mutation_score": [
+      0.5083,
+      0.8509
+    ]
+  },
+  "runtime_s": 3434.7000000000003,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-11/experiments/results/a12-testing/mutation_before.json",
+      "sha256": "9ca17a803e3393783a9248c976ccefe39937997854728523761423c0861aa65d"
+    }
+  ],
+  "notes": "hand-picked mutants, so the interval describes sampling noise only; survivors: M01, M08, M09, M12, M16, M20, M21"
+}

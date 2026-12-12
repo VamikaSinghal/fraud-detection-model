@@ -1,0 +1,91 @@
+{
+  "experiment_id": "a12-testing.order_dependence_and_runtime.20261212T085826.bcea18f553",
+  "study": "a12-testing",
+  "name": "order_dependence_and_runtime",
+  "timestamp": "2026-12-12T08:58:26+00:00",
+  "git": {
+    "commit": "8b0ae448e2a3c170b3ce2dee1318d8e994c6846c",
+    "branch": "sprint/a12-testing-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (tests' workspace: synth.generate(6000, 0.02, seed=1))",
+  "dataset_fingerprint": "67500a4e7951eba864a1c8a50514c5f781b6f4471c97d6b573c1177de98d11ca",
+  "split": "random 70/15/15",
+  "seeds": [
+    1,
+    2
+  ],
+  "config": {
+    "runs": [
+      "all_1",
+      "all_2",
+      "file_test_api",
+      "file_test_audit_regressions",
+      "file_test_benchmark",
+      "file_test_dashboard",
+      "file_test_data",
+      "file_test_features",
+      "file_test_llm_path",
+      "file_test_pipeline",
+      "file_test_properties",
+      "file_test_research_dashboard",
+      "file_test_schema",
+      "file_test_sequence",
+      "file_test_sprint_architecture",
+      "file_test_sprint_calibration",
+      "file_test_sprint_data_realism",
+      "file_test_sprint_datasets",
+      "file_test_sprint_defenses",
+      "file_test_sprint_fairness",
+      "file_test_sprint_integration",
+      "file_test_sprint_llm_safety",
+      "file_test_sprint_methodology",
+      "file_test_sprint_novelty",
+      "file_test_sprint_observability",
+      "file_test_sprint_perf",
+      "file_test_sprint_privacy",
+      "file_test_sprint_redteam",
+      "file_test_sprint_repro",
+      "file_test_sprint_security",
+      "file_test_sprint_stats",
+      "file_test_sprint_stats_regressions",
+      "file_test_sprint_testing",
+      "file_test_tracking",
+      "file_test_trust",
+      "reference",
+      "reversed",
+      "within_1",
+      "within_2"
+    ],
+    "suite_commit": "8575bb3ec759f98ef8b1a176bc5bd575d313c422",
+    "harness": "scripts/sprint/a12-testing/isolation.py"
+  },
+  "model": "logistic_regression + hist_gradient_boosting (tests/conftest.py)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "tests": 521,
+    "runs": 39,
+    "tests_with_order_or_isolation_differences": 3,
+    "files_written_into_repo": 0,
+    "suite_seconds": 133.1,
+    "share_of_time_in_top10": 0.43269990206299463
+  },
+  "ci": {},
+  "runtime_s": 1127.9,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-11/experiments/results/a12-testing/isolation.json",
+      "sha256": "0b37195cb99689da0deada471690b0787667ab32159ed8c282dc6667dc3f8537"
+    }
+  ],
+  "notes": "differing tests: tests.test_audit_regressions::test_aud09_reported_recall_is_the_deployed_auto_block_recall, tests.test_sprint_calibration::test_results_files_carry_the_numbers_the_document_quotes, tests.test_trust::test_runlog_records_training"
+}

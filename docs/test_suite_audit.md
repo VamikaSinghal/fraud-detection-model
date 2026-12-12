@@ -2,9 +2,9 @@
 
 _Sprint agent a12-testing, 2026-12-12. Audited: every file in `tests/` at the sprint head `653e707` (32 test files
 and `conftest.py`: 491 collected tests, 410 test functions), plus the tests this audit adds in
-`tests/test_sprint_testing.py` (25 test functions, 31 collected; the mutation and isolation runs were made
-before the last of them, a pin, was added, so they count 30 of these and 521 tests in all). Data: synthetic throughout (the session workspace
-the suite builds, `tests/conftest.py`: `synth.generate(6000, 0.02, seed=1)`, a random 70/15/15 split with 18 test
+`tests/test_sprint_testing.py` (25 test functions, 31 collected; the mutation and isolation runs were made before
+the last of them, a pin, was added, so they count 30 of these and 521 tests in all). Data: synthetic throughout
+(the session workspace the suite builds, `tests/conftest.py`: `synth.generate(6000, 0.02, seed=1)`, a random 70/15/15 split with 18 test
 frauds; and, for one check, the 300,000-row synthetic PaySim-shaped baseline), with one exception that is labelled
 where it appears: finding TST-03 was checked on twelve cells of the committed benchmark for `ulb_creditcard`, which is
 real data. Nothing here was run on real PaySim, and no number here is a model benchmark. Every number comes from a
@@ -33,8 +33,8 @@ session's `mutation_before_9e70ce6.json`); section 5.1 compares them with the cu
    study that ignores its seeds (M21), PSI binned on the wrong sample (M09) and the ensemble scored at the single
    model's threshold (M08, the AUD-30 bug put back). One more (M14, an unstratified split) is killed only by
    accident, and four are killed by a single test function each. The same mutants were run at `969af5f`, six test
-   files earlier: 13 killed then, and the four gained since (M15, M19, M22, M23) each by one test in a file merged
-   in between. The new tests kill all seven survivors, which is by construction; on eight held-out mechanical
+   files earlier: 13 killed then, and the four gained since (M15, M19, M22, M23) are each killed only by tests in
+   one file merged in between, three of them by a single test function. The new tests kill all seven survivors, which is by construction; on eight held-out mechanical
    mutants the whole suite kills five, the existing tests alone kill the same five, and the three that survive
    everything are an unspecified constant and an untested edge case (section 5.3).
 2. **The cost-threshold tuner is wrong on weak models, and a committed result shows it (TST-03, new).**
@@ -443,7 +443,7 @@ test files that existed then (kept in `mutation_before_969af5f.json`): 13 killed
 | M24 | the label-free monitor always says 'alert' | killed (1) | killed (5) | sprint_observability::test_alert_rate_z_counts_the_reference_sampling_error, sprint_observability::test_monitor_reference_covers_binary_and_near_constant_inputs (+2) |
 <!-- END:THEN_NOW -->
 
-Four of the eleven survivors are now killed, each by one test function in a file merged since: M15 by a07's
+Four of the eleven survivors are now killed, each only by tests of one file merged since: M15 by a07's
 comparison of the observability study's own window statistics with `monitor.check_features` (0.411 against 0.360),
 M19 by a19's CAL-B1 test, which checks the chosen band's review rate against the budget directly (1.0 against
 0.005), M22 by a08's check that `train.build_models(seed=7)` gives the booster `random_state == 7`, and M23 by
@@ -628,7 +628,8 @@ the JSON artifacts every choice is unchanged: both models' thresholds and valida
 the review band, the cost threshold, the chosen conformal alpha and quantiles, the novelty cutoff, the policy sweep's
 bands and thresholds, all three segment-threshold policies, and the weighting experiment's thresholds. Every leaf
 that differs is a measurement on the test split (metrics, costs, coverage, recalls under attack, flag rates of
-groups that are defined by the test labels) or the temporary directory's name (`challenger_path`). Two things this check does not clear:
+groups that are defined by the test labels) or the temporary directory's name
+(`challenger_path`). Two things this check does not clear:
 
 - `release.json`: `checks.*.passed` and `reasons.*` differ. The gate's verdict is computed from test-split metrics;
   that is AUD-33 (known, open), seen here from a different angle. The verdict itself was "hold" in both builds.
@@ -686,8 +687,8 @@ difference in the table:
 - **(c) Assertions that run only in some orders** (by reading, not visible in outcomes): the two `test_trust` tests
   of section 4 that check the review override and the full-stack counterfactual only if an earlier test attached a
   calibrator.
-- **(d) A guard that runs only alone (new).** `test_sprint_calibration.py::test_results_files_carry_the_numbers_the_document_quotes`
-  was skipped in the default-order run and in all five other full runs, and passed when its file ran alone: the
+- **(d) A guard that runs only alone (new).**
+  `test_sprint_calibration.py::test_results_files_carry_the_numbers_the_document_quotes` was skipped in the default-order run and in all five other full runs, and passed when its file ran alone: the
   result file it guards exists, but the test looks for it under `config.ROOT` after the session fixture has moved
   that to the scratch workspace (section 4). In the full suite this guard never runs.
 

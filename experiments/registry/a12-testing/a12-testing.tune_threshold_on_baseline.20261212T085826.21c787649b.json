@@ -1,0 +1,51 @@
+{
+  "experiment_id": "a12-testing.tune_threshold_on_baseline.20261212T085826.21c787649b",
+  "study": "a12-testing",
+  "name": "tune_threshold_on_baseline",
+  "timestamp": "2026-12-12T08:58:26+00:00",
+  "git": {
+    "commit": "8b0ae448e2a3c170b3ce2dee1318d8e994c6846c",
+    "branch": "sprint/a12-testing-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "f5481eeecfed8b2388e39e471d885dfab9fee0174f830fae68605d5f7598d978",
+  "split": "random 70/15/15",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "cost": {
+      "fn": 10.0,
+      "fp": 1.0
+    },
+    "harness": "threshold_on_baseline.py",
+    "measured_at_commit": "969af5f"
+  },
+  "model": "logistic_regression, random_forest, hist_gradient_boosting (models/*.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "models": 3,
+    "miscosted": 0,
+    "saved_threshold_is_brute_force_optimum": 3,
+    "matches_saved": 3
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-11/experiments/results/a12-testing/threshold_on_baseline.json",
+      "sha256": "0dcecac0473bb2d845930b2ae0ebeef771b455793a73c8f030975b64c2d02903"
+    }
+  ],
+  "notes": "TST-03 does not touch the headline artifacts. Measured at 969af5f and not run again"
+}

@@ -1,0 +1,50 @@
+{
+  "experiment_id": "a12-testing.replay_test_alerts_before_the_shift.20261212T085826.68985a242c",
+  "study": "a12-testing",
+  "name": "replay_test_alerts_before_the_shift",
+  "timestamp": "2026-12-12T08:58:26+00:00",
+  "git": {
+    "commit": "8b0ae448e2a3c170b3ce2dee1318d8e994c6846c",
+    "branch": "sprint/a12-testing-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (tests' workspace: synth.generate(6000, 0.02, seed=1))",
+  "dataset_fingerprint": "67500a4e7951eba864a1c8a50514c5f781b6f4471c97d6b573c1177de98d11ca",
+  "split": "random 70/15/15",
+  "seeds": [
+    1
+  ],
+  "config": {
+    "scenario": "population",
+    "label_lag": 2,
+    "real_reference_sha256": "7f3095b38e531c2b9a94f64a3c7a522840ad744274a16a146951e88d1950d62f"
+  },
+  "model": "the tests' workspace model",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "pre_shift_days": 15,
+    "pre_shift_alert_days_own_reference": 15,
+    "pre_shift_alert_days_real_reference": 15,
+    "pre_shift_days_feature_psi_over_alert_own_reference": 15,
+    "median_rows_per_pre_shift_day": 29.0,
+    "monitor_alert_lag_own_reference": 0
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-11/experiments/results/a12-testing/replay_reference.json",
+      "sha256": "0b101602577ae9689eb092175fa2df40091f5604778ce832e6f90af5f2942544"
+    }
+  ],
+  "notes": "the suite's replay test asserts lag 0; with every pre-shift day alerting that is not detection. The verdicts are the same with the workspace's own reference and with the 300,000-row model's reference"
+}
