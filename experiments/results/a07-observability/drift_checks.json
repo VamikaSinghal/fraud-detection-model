@@ -1,0 +1,94 @@
+{
+ "split_steps": {
+  "q70": 520.0,
+  "q85": 632.0,
+  "late_first_step": 633,
+  "late_first_day_rows": 5938,
+  "late_rows_per_full_day": 9693.0
+ },
+ "features_reported_as_zero_before_fix": [
+  {
+   "feature": "destIsNew",
+   "psi_fixed": 0.02169184063729634,
+   "share_early": 0.5750775171679127,
+   "share_late": 0.5017222097964661
+  },
+  {
+   "feature": "type_DEBIT",
+   "psi_fixed": 4.013513585711722e-05,
+   "share_early": 0.010153322300214956,
+   "share_late": 0.009528069783046298
+  },
+  {
+   "feature": "type_TRANSFER",
+   "psi_fixed": 3.258736078973882e-05,
+   "share_early": 0.0806130989746809,
+   "share_late": 0.08217401028852606
+  },
+  {
+   "feature": "type_CASH_IN",
+   "psi_fixed": 2.7645838686177094e-05,
+   "share_early": 0.21925944948543818,
+   "share_late": 0.21708789979870274
+  },
+  {
+   "feature": "orig_prior_txns_24h",
+   "psi_fixed": 1.3242247973748245e-05,
+   "share_early": 2.377827236584299e-05,
+   "share_late": 4.473272198613286e-05
+  },
+  {
+   "feature": "type_CASH_OUT",
+   "psi_fixed": 9.559297601550851e-06,
+   "share_early": 0.3501683501683502,
+   "share_late": 0.3516439275329904
+  },
+  {
+   "feature": "origEmptiedOut",
+   "psi_fixed": 4.62615314926248e-06,
+   "share_early": 0.09032414540889117,
+   "share_late": 0.0909416237978081
+  },
+  {
+   "feature": "destIsMerchant",
+   "psi_fixed": 3.2904956851217817e-06,
+   "share_early": 0.34995910137153075,
+   "share_late": 0.3490941623797808
+  },
+  {
+   "feature": "type_PAYMENT",
+   "psi_fixed": 2.561291188147622e-07,
+   "share_early": 0.3398057790713158,
+   "share_late": 0.33956609259673454
+  }
+ ],
+ "largest_psi_after_fix": [
+  {
+   "feature": "destIsNew",
+   "psi_fixed": 0.02169184063729634
+  },
+  {
+   "feature": "hourOfDay",
+   "psi_fixed": 0.014779299796264222
+  },
+  {
+   "feature": "deltaOrig",
+   "psi_fixed": 0.00028825188785080156
+  },
+  {
+   "feature": "amountToOrigBalance",
+   "psi_fixed": 0.00025033757020288247
+  },
+  {
+   "feature": "logAmount",
+   "psi_fixed": 0.00021499133829171201
+  }
+ ],
+ "hourOfDay_psi": {
+  "shipped_quantile_split": 0.014779299796264222,
+  "day_aligned_split": 0.0003241906447697977,
+  "late_hour_share_min": 0.034153433236412435,
+  "late_hour_share_max": 0.0469022590024603
+ },
+ "any_feature_over_0.10_after_fix": false
+}

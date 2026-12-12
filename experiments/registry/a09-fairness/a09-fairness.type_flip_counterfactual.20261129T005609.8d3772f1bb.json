@@ -1,0 +1,84 @@
+{
+  "experiment_id": "a09-fairness.type_flip_counterfactual.20261129T005609.8d3772f1bb",
+  "study": "a09-fairness",
+  "name": "type_flip_counterfactual",
+  "timestamp": "2026-11-29T00:56:09+00:00",
+  "git": {
+    "commit": "c4df1cf79b54f0aa3f9e42004652c9b9ce94f70b",
+    "branch": "sprint/a09-fairness-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "pool TRANSFER and CASH_OUT rows scored with their type flipped",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201,
+    202,
+    203,
+    204,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting (models/best.joblib = m0; replicates m1-m4)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "TRANSFER_legit_flag_rate": 0.005183128525959921,
+    "TRANSFER_legit_flag_rate_type_flipped": 0.002120133979965515,
+    "TRANSFER_legit_median_logit_shift": -0.06458865608859199,
+    "TRANSFER_fraud_flag_rate": 0.9644171779141104,
+    "TRANSFER_fraud_flag_rate_type_flipped": 0.938036809815951,
+    "TRANSFER_fraud_median_logit_shift": -0.405132840424522,
+    "CASH_OUT_legit_flag_rate": 0.0019959056511314305,
+    "CASH_OUT_legit_flag_rate_type_flipped": 0.005242531151747252,
+    "CASH_OUT_legit_median_logit_shift": 0.0609016221751979,
+    "CASH_OUT_fraud_flag_rate": 0.9187919463087248,
+    "CASH_OUT_fraud_flag_rate_type_flipped": 0.9523489932885906,
+    "CASH_OUT_fraud_median_logit_shift": 0.4092472500215507
+  },
+  "ci": {
+    "TRANSFER_legit_flag_rate": [
+      0.004871662498915811,
+      0.0055143975482726095
+    ],
+    "TRANSFER_fraud_flag_rate": [
+      0.9542766527751324,
+      0.972373844325611
+    ],
+    "CASH_OUT_legit_flag_rate": [
+      0.001902643478361018,
+      0.0020937296807829737
+    ],
+    "CASH_OUT_fraud_flag_rate": [
+      0.9038214798979765,
+      0.9316085402229188
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/policies/type_flip.csv",
+      "sha256": "b4246f696f2f7fc8a974291e4a17d60e319677c9c650ac25c90317d03992826a"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh 300k-row files processed as fraud-data does (common.processed); pool = seeds 101-108 (2.4M rows), validation draws = seeds 201-204, replicates m1-m4 = data seeds 1-4 with the shipped recipe and tuned parameters; segment bins fitted on the shipped training split"
+}

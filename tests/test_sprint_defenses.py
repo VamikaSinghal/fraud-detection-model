@@ -247,8 +247,6 @@ def ood_only_models(tmp_path, monkeypatch):
     return tmp_path
 
 
-@open_issue("SPRINT-a05-defenses: report.executive_summary repeats ood.py's old 'caught' rule and tells README/REPORT "
-            "that the OOD detector catches combined_attack; it should call ood.shift_verdicts")
 def test_report_summary_does_not_say_ood_catches_combined_attack(ood_only_models):
     from fraud_detection import report
 
@@ -256,17 +254,15 @@ def test_report_summary_does_not_say_ood_catches_combined_attack(ood_only_models
     assert "combined_attack" not in line.split(" and misses ")[0]
 
 
-@open_issue("SPRINT-a05-defenses: threat_model._novelty repeats ood.py's old 'caught' rule; it should call "
-            "ood.shift_verdicts")
 def test_threat_model_does_not_say_ood_catches_combined_attack():
     from fraud_detection import threat_model
 
     measured = threat_model._novelty(_ood_json(_rates()), None)["measured"][0]
-    assert "combined_attack" not in measured
+    caught = measured.split("catches ")[1].split(";")[0].split(".")[0]  # the list of shifts it claims to catch
+    assert "combined_attack" not in caught
+    assert "does not catch that evasion" in measured
 
 
-@open_issue("SPRINT-a05-defenses: model_card.build repeats ood.py's old 'caught' rule ('Shifts it catches: "
-            "currency_x100, combined_attack'); it should call ood.shift_verdicts")
 def test_model_card_does_not_say_ood_catches_combined_attack(ood_only_models):
     from fraud_detection import model_card
 

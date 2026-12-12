@@ -1,0 +1,56 @@
+{
+  "experiment_id": "a15-reproducibility.forest_scoring_is_not_bit_reproducible.20261205T032438.db454da623",
+  "study": "a15-reproducibility",
+  "name": "forest_scoring_is_not_bit_reproducible",
+  "timestamp": "2026-12-05T03:24:38+00:00",
+  "git": {
+    "commit": "241a1e7d33642692710d1096ed48708525c87b76",
+    "branch": "sprint/a15-reproducibility",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random 70/15/15 (stratified), seed 42",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "model_file": "models/random_forest.joblib (baseline)",
+    "test_rows": 45000
+  },
+  "model": "random_forest",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "distinct_outputs_saved_n_jobs": 6,
+    "repeats": 8,
+    "max_abs_difference": 2.220446049250313e-16,
+    "rows_that_differ": 18,
+    "distinct_outputs_n_jobs_1": 1,
+    "distinct_decision_vectors": 1,
+    "joblib_hash_distinct_in_4_processes": 4,
+    "pickle_fingerprint_distinct_in_4_processes": 4,
+    "estimator_fingerprint_distinct_in_4_processes": 1
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/rf_determinism.json",
+      "sha256": "76eda03b7b70397ecb1e1bb4fcb153866d19f23be451e2de3d94546dc892227b"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/rf_hash_mechanism.json",
+      "sha256": "8c49f3ab047a0d4c00fe64601cc34fdd8fa7aa8e0b773c7b59027f600b491b2e"
+    }
+  ],
+  "notes": "One unchanged file. Differences are one unit in the last place; no decision at the validation threshold and no 4-decimal metric changed."
+}

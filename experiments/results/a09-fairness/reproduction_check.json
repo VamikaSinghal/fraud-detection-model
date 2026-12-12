@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "rows": [
+    45000,
+    45000
+  ],
+  "same_labels": true,
+  "differing_columns": {
+    "dest_prior_amount": [
+      19578,
+      1.550689922773816e-08
+    ],
+    "orig_prior_amount": [
+      6,
+      6.744513853745574e-10
+    ]
+  },
+  "max_abs_score_gap": 0.0,
+  "flags_changed": 0
+}

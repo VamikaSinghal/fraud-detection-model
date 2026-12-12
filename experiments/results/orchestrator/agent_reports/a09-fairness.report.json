@@ -1,0 +1,298 @@
+{
+ "agent": "A09 (Fairness researcher), resumed run r2",
+ "branch": "sprint/a09-fairness-r2",
+ "commits": [
+  "75bdf09 Fairness deep audit document: verified test counts (37 of 42 fail on the pre-fix code; 40 pass and 2 expected failures after), the OOD holds on DEBIT come from the isolation forest alone, cause of the two unexpected passes in test_sprint_defenses",
+  "192d49d Fairness deep audit: registry records of the nine headline experiments (recorded at c4df1cf, clean tree)",
+  "c4df1cf Fairness deep audit: the deployed decision holds legitimate DEBIT rows 10x as often as legitimate traffic (OOD override), 4 of 5 segment flags hold in the population and 2 of those are arithmetic, the bootstrap flag rule is anti-conservative, segment thresholds do not pay out of sample; fixes in thresholds.py and fairness.py with regression tests",
+  "eace6dc WIP fairness audit: gate commits every path this task owns and skips paths that do not exist yet",
+  "1b1940f WIP fairness audit: document draft (docs/fairness_deep_audit.md), deployed-decision registry record, two new tests",
+  "886858b WIP fairness audit: deployed-decision disparity table, interval coverage after the Wilson fix, gate logs",
+  "801e351 WIP fairness audit: Wilson bounds exact at 0 and n, gate checks the pre-fix base commit, deployed-decision disparity section",
+  "45666ea WIP fairness audit: result files of the segment and policy analyses (2.4M-row fresh pool, 24 validation draws, 4 replicates)",
+  "0fff28d WIP fairness audit: seed-42 reproduction check passes (scores identical, prior-amount sums differ in the last bits), four replicates trained",
+  "821bc37 WIP fairness audit: fixes carried over from the interrupted runs, regression tests and experiment scripts (not yet run)"
+ ],
+ "investigated": "Fairness audit of fairness.py, thresholds.py, reports/fairness.md and reports/threshold_policy.md, all on SYNTHETIC PaySim-shaped data. State on resume: the two interrupted agents had left code fixes, 39 regression tests and a full set of experiment scripts, but NO experiment had ever produced a result (the first step aborted on an over-strict reproduction tolerance, then the job starved waiting for a compute slot) and there was no document draft. This run did not stop any background work; it relaxed the tolerance to what was measured (scores identical on all 45,000 rows), ran everything, and wrote the document. I stopped two of my own queued display/probe jobs only to fold them into one job, because every wrapper call queued 5-15 minutes for a slot. What was done: (1) segment anatomy and reframing as operational disparity (segments are generator settings; destination is a deterministic copy of type; hour is independent noise); (2) per-group counts and Wilson intervals for validation, test and a 2.4M-row fresh pool (seeds 101-108) that nothing was chosen on; (3) robustness of '5/5 segments exceed 1.25x' on the shipped model, 4 full-pipeline replicates, 48 fresh test-sized sets, 10 alternative binnings, and three flag rules calibrated against a known truth; (4) the same disparity statistic for the deployed three-way decision; (5) threshold policies chosen on 25 validation-sized sets (7 per replicate) and scored on the pool with paired intervals, a global-threshold frontier, caps at 1x/1.5x/2x/3x, and an oracle bound; (6) who pays for the cap, type and amount-band gaming, type-flip counterfactual, per-group calibration. Five bugs in the two owned files fixed with tests that fail on the pre-fix code.",
+ "discoveries": [
+  {
+   "id": "FAIR-08",
+   "title": "The fairness audit examines a rule that is not deployed; in the deployed decision legitimate DEBIT transactions are held for review 10.4x as often as legitimate traffic, entirely through the OOD isolation forest",
+   "severity": "HIGH",
+   "evidence": "Pool (2,396,880 legit rows): held 1.173% overall, 79% of holds OOD-forced; DEBIT 2,945 of 24,177 = 12.18% [11.77, 12.60]; shipped test 50 of 423 = 11.8% [9.1, 15.3], binomial-Holm p = 4e-30, all 50 from the isolation forest (range envelope 0). 50.4% of held legit rows are CASH_IN/DEBIT/PAYMENT, types that never carry fraud. Only 18 legit rows are auto-blocked. reports/fairness.md shows these groups at FPR 0.00%. A detector refitted on a fresh 100k file: DEBIT 55 of 209 (26%) vs 0.97% overall. ood.py:48-52, 90-95; fairness.py main audits proba >= threshold. experiments/results/a09-fairness/segments/deployed_disparity.csv",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_segments.py (after run_all.py builds the cache); strict xfail tests/test_sprint_fairness.py::test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "FAIR-06",
+   "title": "The remedy AUD-18 recommends (bootstrap with the worst group re-selected, flag when the lower bound exceeds 1.25) is anti-conservative; a valid conditional binomial test with Holm has little power on a 39-false-positive test split",
+   "severity": "MEDIUM",
+   "evidence": "Random partitions of the test's legit rows (no disparity by construction, 1,000 reps): bootstrap rule false-flags 0.1% / 0.7% / 6.8% / 29.6% / 100% / 100% at 2 / 3 / 4 / 5 / 10 / 24 groups; point rule 10% / 37% / 59% / 89% / 100% / 100%; binomial-Holm <= 0.5%. On 48 fresh test-sized sets the bootstrap interval covers the population ratio 0% (24 hourly groups), 8% (6), 67% (hour_band). Binomial-Holm detects a population ratio of 1.67 in 33% of sets, 2.0 in 50%, 1.40 in 17%. segments/null_rules.csv, chunk_rules.csv",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_segments.py",
+   "status": "proposal",
+   "new": true
+  },
+  {
+   "id": "FAIR-07",
+   "title": "'5/5 segments exceed 1.25x' is 4/5 in the population for the shipped model; the hour disparity is noise the model learned, and it differs by trained model",
+   "severity": "MEDIUM",
+   "evidence": "Population worst/overall FPR ratios (shipped model, 2,669 false positives): type 4.66, amount_band 4.17, origin_balance 1.67, destination 1.54, hour_band 1.16. Replicates' hour_band: 1.25, 1.04, 1.04, 1.43, with a different worst band (afternoon, morning x3, evening); the generator draws step independently (synth.py:137,160). The point rule flags hour_band in 31 of 48 fresh test-sized sets. Under the deployed decision 3/5 exceed, worst type DEBIT. Non-arithmetic comparisons in the population: TRANSFER vs CASH_OUT 2.60 [2.40, 2.81]; origin high vs low 1.41 [1.30, 1.52] (the statistics audit quoted the test value 1.18). segments/disparity.csv, pairwise.csv",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_segments.py",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "FAIR-09",
+   "title": "Per-segment cost thresholds do not lower cost out of sample; the README's 89 -> 80 is a favourable validation draw and the possible gain is bounded at 1-4%",
+   "severity": "MEDIUM",
+   "evidence": "Shipped model, 25 validation-sized sets, scored on the pool, per 45,000 rows: per_segment_cost[type] vs global +4.1 [1.5, 6.8], cheaper in 4 of 25 draws (the shipped split is one: 83.6 -> 79.8 in the population); amount_band +3.8 [0.4, 7.1]. Replicates (7 draws each): +10.1 [0.4, 19.7], +3.4 [-4.8, 11.6], +0.9 [-3.2, 4.9], -2.7 [-8.7, 3.4]. Oracle (thresholds chosen on the pool itself, an upper bound): gain 0.8 of 77.5 by type, 3.0 by amount band, 0.7 by origin balance; choosing one global threshold on 59 frauds already costs 82.1 vs 77.5. policies/paired_vs_global.csv, oracle.json",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "FAIR-10",
+   "title": "The FPR cap costs +40 and 10.5 recall points, the cost is paid in missed TRANSFER frauds, and its target is mis-specified: a cap at 2x the global rate lowers type disparity more for under a third of the cost",
+   "severity": "MEDIUM",
+   "evidence": "capped_fpr[type] vs global over 25 draws: cost +40.3 [23.2, 57.4], recall -0.105 [-0.132, -0.078], type disparity -1.77 [-2.18, -1.36] (4.76 -> 2.99). capped 2x: cost +12.4 [8.6, 16.2], recall -0.034, disparity -1.99 [-2.20, -1.79] in 25 of 25 draws. Missed frauds 4.7 -> 10.8 per 45,000; TRANSFER recall 0.946 -> 0.798, CASH_OUT 0.892 -> 0.834. Replicates: cost +27 to +70 (all intervals exclude 0); no disparity reduction where it starts near 3; every model ends at 2.7-3.1 (floor 2.33). Shipped policy in the population: 4.66 -> 2.47 at cost 83.6 -> 107.0 (README: 4.19 -> 2.84 at 89 -> 124). thresholds.py:60,64 caps at the global FPR, which is diluted by the 57% of legit rows that are never flagged. Extends A05-12.",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "status": "proposal",
+   "new": true
+  },
+  {
+   "id": "FAIR-05",
+   "title": "The disparity ratio divides by an overall rate that includes groups that can never be flagged: the 1.25 line is unreachable for three segments and no global threshold moves the ratio",
+   "severity": "MEDIUM",
+   "evidence": "Floors 1/(1 - never-flagged share): type 2.33, destination 1.54, origin_balance 1.43. A global threshold swept from 0.047 to 0.9975 keeps the type ratio in 3.96-5.22, amount 3.75-4.87, origin 1.44-2.19. Clearing the type line on the test split would need 92 added false positives on fraud-free types (39 today). fairness.py:89,99. Extends STAT-10 of the statistics audit (mechanical flags), which is not in docs/audit_findings.json.",
+   "reproduction": "segments/floor.csv, policies/frontier_global_threshold.csv; strict xfail test_a_segment_whose_fraud_bearing_groups_have_the_same_fpr_is_not_flagged",
+   "status": "proposal",
+   "new": true
+  },
+  {
+   "id": "FAIR-01",
+   "title": "thresholds.threshold_for_fpr flagged one legitimate row more than its target allowed, and every row tied with the cut score",
+   "severity": "LOW",
+   "evidence": "Shipped validation: TRANSFER 3 flagged where 2 allowed, CASH_OUT 13 where 12, DEBIT 1 where 0, CASH_IN 42 where 7 (ties). 11 of 101 at a 10% target. Pre-fix thresholds.py:34-38; now :34-49. The published policy table is unchanged (thresholds move by one float step). shipped/fixed_module_outputs.json",
+   "reproduction": "$PY -m pytest -q tests/test_sprint_fairness.py -k threshold_for_fpr; $PY scripts/sprint/a09-fairness/shipped_fixed_outputs.py",
+   "status": "fixed",
+   "new": true
+  },
+  {
+   "id": "FAIR-02",
+   "title": "A group with no threshold in a policy (or no legit validation rows) got threshold 1.0 and could never be flagged",
+   "severity": "LOW",
+   "evidence": "Pre-fix thresholds.py:37,58; now a missing group gets the global threshold or raises when no default is given. Not triggered on the shipped split. Second half of AUD-37.",
+   "reproduction": "$PY -m pytest -q tests/test_sprint_fairness.py -k 'missing_from_validation or unseen_group or without_legit_rows'",
+   "status": "fixed",
+   "new": false
+  },
+  {
+   "id": "FAIR-03",
+   "title": "AUD-37 fixed and quantified: segment bins are fitted once on training data instead of on every frame",
+   "severity": "LOW",
+   "evidence": "301 of 45,000 test rows change amount band between test-fitted and train-fitted edges (234 against validation edges), 60 change origin group; amount ratio 3.99 -> 4.04, origin 1.541 -> 1.547. fairness.fit_edges (fairness.py:33-56) threaded through audit, calibration_parity, policies, evaluate. release.py and scorecard.py still call audit without edges (not owned).",
+   "reproduction": "segments/aud37_bins.csv; $PY -m pytest -q tests/test_sprint_fairness.py -k 'bins or group_does_not_depend'",
+   "status": "fixed",
+   "new": false
+  },
+  {
+   "id": "FAIR-04",
+   "title": "AUD-18 (parity half) fixed: calibration parity gave over/understates verdicts to groups with 0-4 frauds",
+   "severity": "LOW",
+   "evidence": "Committed report: 5 'overstates' and 1 'understates', all in groups with 0-4 frauds; now 9 'too few frauds', 10 'about right'. In the population the 'understated' amount q4 is 0.94 [0.82, 1.07]. fairness.py:106-135",
+   "reproduction": "$PY -m pytest -q tests/test_sprint_fairness.py -k parity",
+   "status": "fixed",
+   "new": false
+  },
+  {
+   "id": "FAIR-13",
+   "title": "The segment report printed 'FNR 0.00%, precision 0.000, recall 0.000' for groups with no fraud or no alert (8 of 19 test groups); only 5 test groups have 20+ frauds",
+   "severity": "LOW",
+   "evidence": "Test split: 39 false positives and 58 frauds in total; 8 groups hold no fraud. write_report now prints n/a (fairness.py:171-179). Test Wilson intervals are honest (cover the population value in 105 of 110 group-rate pairs) but FNR intervals span 13-65 points. Population only: 24 of 34 frauds in the two lowest amount quintiles are missed (4.3% missed in the top quintile).",
+   "reproduction": "$PY -m pytest -q tests/test_sprint_fairness.py -k report_shows_no_rate; segments/group_rates.csv",
+   "status": "fixed",
+   "new": true
+  },
+  {
+   "id": "FAIR-11",
+   "title": "The TRANSFER vs CASH_OUT false-positive gap is produced by the type feature itself and mirrors the base rates; it is not a calibration error",
+   "severity": "INFO",
+   "evidence": "Pool rows re-scored with only the type flipped: legit TRANSFER flag rate 0.518% -> 0.212%; legit CASH_OUT 0.200% -> 0.524%. Fraud rate 0.84% in TRANSFER vs 0.18% in CASH_OUT; observed/expected within type 0.96 and 0.87. policies/type_flip.csv",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "FAIR-12",
+   "title": "Gaming: choosing the type costs 1.4-2.9 recall points; capping the amount defeats the model identically under every threshold policy, so segment thresholds are not the weakness",
+   "severity": "LOW",
+   "evidence": "3,120 pool frauds, full-knowledge attacker. Fraud picks type: global 0.943 -> 0.929; capped_fpr 0.849 -> 0.820; per_segment_cost 0.932 -> 0.904. Amount capped at the q4 edge (29% of the money kept): recall 0.158 under global, 0.158 under capped_fpr[amount_band], 0.154 under per_segment_cost; at q3 0.053; at q2 0.003. The caps themselves make the most fraud-dense group the most lenient (clean recall 0.943 -> 0.85). The amount weakness is the known small_amounts result. policies/side_effects.json",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "FAIR-14",
+   "title": "Per-group calibration is within about 17% in every group with enough frauds to tell; the test split cannot tell",
+   "severity": "LOW",
+   "evidence": "Pool observed/expected: overall 0.914 [0.883, 0.947]; TRANSFER 0.961 [0.915, 1.008]; CASH_OUT 0.869 [0.825, 0.914]; all 12 groups with 50+ frauds in 0.83-1.01. Test: 0.95-0.99 with intervals as wide as [0.64, 1.44]. Inside the review band both types are off alike (says 0.25, fraud rate 15% and 21%). policies/calibration_by_group_pool.csv",
+   "reproduction": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "FAIR-15",
+   "title": "Two strict expected-failure tests in tests/test_sprint_defenses.py pass unexpectedly at this branch's base (31ce390), so the full suite has 2 failures that this branch neither causes nor may fix",
+   "severity": "INFO",
+   "evidence": "test_report_summary_does_not_say_ood_catches_combined_attack and test_model_card_does_not_say_ood_catches_combined_attack report XPASS(strict). Commit 9e70ce6 (an ancestor of the base) fixed report.py and model_card.py but left the @open_issue markers; the test file is identical on worktree-sprint (7dc185f). They fail identically with the pre-fix fairness.py / thresholds.py: experiments/results/a09-fairness/gate/failures_on_head.txt",
+   "reproduction": "$PY -m pytest -q tests/test_sprint_defenses.py -k 'does_not_say_ood_catches'",
+   "status": "open",
+   "new": true
+  }
+ ],
+ "experiments": [
+  {
+   "name": "segment_disparity_flags",
+   "result": "Shipped model, raw rule: test ratios type 4.19, amount 4.04, origin 1.55, destination 1.53, hour 1.44; population 4.66, 4.17, 1.67, 1.54, 1.16. Flags of five on own test split for m0..m4: point 5,5,5,5,5; bootstrap lower bound 4,5,4,4,5; binomial-Holm 3,2,3,3,4.",
+   "uncertainty": "Test: 39 false positives; bootstrap B=4000 with worst group re-selected: type [2.43, 6.15], amount [3.33, 4.64], origin [1.44, 2.02], destination [1.52, 1.54], hour [1.14, 2.06]. Population: 2,669 false positives (m0), 1,247-2,423 for replicates. 5 models only.",
+   "command": "$PY scripts/sprint/a09-fairness/run_all.py",
+   "results_path": "experiments/results/a09-fairness/segments/disparity.csv"
+  },
+  {
+   "name": "flag_rule_null_calibration",
+   "result": "False-flag rate on random groupings at 2/3/4/5/10/24 groups: point rule 10/37/59/89/100/100%; bootstrap rule 0.1/0.7/6.8/29.6/100/100%; binomial-Holm 0/0/0.1/0.5/0.4/0.2%.",
+   "uncertainty": "1,000 random partitions per group count (Wilson half-width <= 0.03); bootstrap B=400 inside each; one test split's 39 false positives.",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_segments.py",
+   "results_path": "experiments/results/a09-fairness/segments/null_rules.csv"
+  },
+  {
+   "name": "flag_rules_on_fresh_test_sets",
+   "result": "48 fresh 45,000-row sets: type, amount, destination flagged 48/48 by every rule; hour_band (population 1.16) flagged 65% by the point rule, 13% bootstrap, 0% binomial; origin_balance (1.67) 100% / 100% / 33%. Point rule gives 5/5 in 31 sets and 4/5 in 17.",
+   "uncertainty": "48 sets cut from 8 files (36-72 false positives each, median 51); one model and threshold; the hour_24 'population' ratio 1.28 is itself upper-biased.",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_segments.py",
+   "results_path": "experiments/results/a09-fairness/segments/chunk_rules.csv"
+  },
+  {
+   "name": "deployed_decision_disparity",
+   "result": "Legit rows held (review or block), population: 1.173% overall; DEBIT 12.18% (ratio 10.38), TRANSFER 2.41%, CASH_OUT 1.11%, PAYMENT 0.89%, CASH_IN 0.75%; amount q5 4.42% (3.77); origin 1.41; destination 1.04; hour 1.11. 79% of holds are OOD-forced.",
+   "uncertainty": "DEBIT Wilson [11.77, 12.60] on 24,177 rows; test 50 of 423 [9.1, 15.3], bootstrap ratio [8.3, 13.8]. One bundle; size depends on the 1% OOD flag budget and the category share (27x in a refit on 100k rows).",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_segments.py",
+   "results_path": "experiments/results/a09-fairness/segments/deployed_disparity.csv"
+  },
+  {
+   "name": "threshold_policies_out_of_sample",
+   "result": "Per 45,000 rows vs the global threshold chosen on the same validation set: per_segment_cost[type] +4.1, capped_fpr[type] +40.3 (recall -0.105, type disparity -1.77), capped 2x +12.4 (disparity -1.99), capped_fpr[amount_band] +42.2.",
+   "uncertainty": "95% t intervals over 25 validation draws: [1.5, 6.8], [23.2, 57.4], [8.6, 16.2], [31.1, 53.2]; pool SE of each mean 0.3-2.6; capped cost is right-skewed (p95 +144). Replicates: 7 draws each, 4 models.",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "results_path": "experiments/results/a09-fairness/policies/paired_vs_global.csv"
+  },
+  {
+   "name": "threshold_policy_oracle_bound",
+   "result": "Best global threshold on the pool costs 77.5 (at 0.78; shipped 0.605 costs 83.5); best per-group thresholds 76.7 (type), 74.6 (amount band), 76.8 (origin balance): largest possible gain 0.8 / 3.0 / 0.7.",
+   "uncertainty": "In-sample on 2.4M rows and 3,120 frauds, so an upper bound on the gain; one model.",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "results_path": "experiments/results/a09-fairness/policies/oracle.json"
+  },
+  {
+   "name": "segment_policy_gaming",
+   "result": "Type choice lowers recall by 1.4 points (global), 2.9 (capped_fpr), 2.8 (per_segment_cost). Amount capped at the q4 edge: recall 0.158 under every policy including global.",
+   "uncertainty": "3,120 pool frauds, policies from the shipped validation split (averages over 24 fresh draws agree in direction); full-knowledge attacker, single transactions, type-flip validity rests on the generator.",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "results_path": "experiments/results/a09-fairness/policies/side_effects.json"
+  },
+  {
+   "name": "type_flip_counterfactual",
+   "result": "Legit TRANSFER flag rate 0.518% -> 0.212% when relabelled CASH_OUT; legit CASH_OUT 0.200% -> 0.524% when relabelled TRANSFER.",
+   "uncertainty": "Wilson: [0.487, 0.551] -> [0.192, 0.234]; [0.190, 0.209] -> [0.509, 0.540]; 191,969 and 838,717 rows.",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "results_path": "experiments/results/a09-fairness/policies/type_flip.csv"
+  },
+  {
+   "name": "calibration_by_segment",
+   "result": "Observed/expected fraud count, pool: overall 0.914, TRANSFER 0.961, CASH_OUT 0.869, amount q5 0.906, origin high 0.924, low 0.890.",
+   "uncertainty": "Exact Poisson intervals, e.g. overall [0.883, 0.947], CASH_OUT [0.825, 0.914]; groups with >= 50 frauds only; calibrator fitted on 59 validation frauds.",
+   "command": "$PY scripts/sprint/a09-fairness/analysis_policies.py",
+   "results_path": "experiments/results/a09-fairness/policies/calibration_by_group_pool.csv"
+  },
+  {
+   "name": "reproduction_check",
+   "result": "The in-memory seed-42 pipeline reproduces data/processed/test.parquet: same labels, shipped-model score identical on all 45,000 rows, 0 flags changed; only dest_prior_amount (19,578 rows) and orig_prior_amount (6 rows) differ, largest relative gap 1.6e-8.",
+   "uncertainty": "none (deterministic)",
+   "command": "$PY scripts/sprint/a09-fairness/build_models.py",
+   "results_path": "experiments/results/a09-fairness/reproduction_check.json"
+  }
+ ],
+ "claims_invalidated": [
+  "'5/5 segments exceed 1.25x FPR disparity': 4 of 5 in the population for the shipped model (hour_band 1.16); destination and the empty-origin part of origin_balance are arithmetic; 3 of 5 under the deployed decision (statistically convincing, synthetic)",
+  "The segment report shows 'who bears the errors': it audits a rule that is not deployed; in the deployed decision the worst-treated legitimate group is DEBIT (12.2% held), which the report shows at FPR 0.00% (statistically convincing)",
+  "per_segment_cost is cheaper than the global threshold (80 vs 89 on test): on average +4.1 [1.5, 6.8] more expensive out of sample; possible gain bounded at 1% for type (statistically convincing for the shipped model, suggestive across 4 replicates)",
+  "'Capped thresholds move disparity 4.19 -> 2.84 at cost 89 -> 124' as a property of the policy: population 4.66 -> 2.47 at 83.6 -> 107.0 for the shipped policy; -1.77 [-2.18, -1.36] at +40.3 [23.2, 57.4] across validation draws; no reduction for models that start near 3; a 2x cap dominates it (statistically convincing)",
+  "'6 group(s) have their risk over- or understated by more than 1.5x': all six had 0-4 frauds; every group with 50+ population frauds is within 17%",
+  "AUD-18's recommended action 'flag only when the bootstrap lower bound (with max-selection) exceeds 1.25' and the task brief's version of it: anti-conservative beyond 3-4 groups (30% false flags at 5 groups, 100% at 10+)",
+  "Statistics audit STAT-10 detail 'origin balance low vs high is 1.18x': that is the test point estimate; the population value is 1.41 [1.30, 1.52], so a real gap sits behind the arithmetic one"
+ ],
+ "claims_survived": [
+  "TRANSFER has the highest raw-rule FPR and the type ratio is about 4 (population 4.66; replicates 4.57, 3.27, 4.28, 2.98; flagged by every rule on 48 of 48 fresh sets)",
+  "The top amount quintile carries the false positives, ratio about 4 (population 4.17; replicates 4.0-4.6)",
+  "Thresholds are chosen on validation and scored on test in thresholds.py; no test leakage found",
+  "The report header's 'operational audit, not a protected-class fairness audit' is correct",
+  "The FPR cap raises precision and lowers recall (every draw, every model)",
+  "The statistics audit's verdicts for type and amount (convincing) and hour_band (highly uncertain) agree with the population values and the valid test",
+  "A05-12: segment caps are seed-specific and end near 2.84 (every model ends at 2.7-3.1 in the population; floor 2.33)",
+  "AUD-37 is real but small on i.i.d. splits (301 of 45,000 rows change band; ratio 3.99 -> 4.04)"
+ ],
+ "bugs_fixed": [
+  "FAIR-01 thresholds.threshold_for_fpr: off by one and tied scores (flagged more legit rows than the target allows)",
+  "FAIR-02 thresholds.apply / threshold_for_fpr: a group absent from the policy or with no legit validation rows got threshold 1.0 and could never be flagged (now the global threshold, or an error without a default)",
+  "FAIR-03 (AUD-37) fairness.fit_edges: amount and origin-balance bins fitted once on the training split and passed through audit, calibration_parity, policies and evaluate",
+  "FAIR-04 (AUD-18) fairness.calibration_parity: no over/under verdict below 5 observed and 5 expected frauds",
+  "FAIR-13 fairness.write_report: n/a instead of 0.00% / 0.000 for rates with a zero denominator"
+ ],
+ "files_modified": [
+  "src/fraud_detection/fairness.py",
+  "src/fraud_detection/thresholds.py",
+  "tests/test_sprint_fairness.py",
+  "docs/fairness_deep_audit.md",
+  "scripts/sprint/a09-fairness/common.py",
+  "scripts/sprint/a09-fairness/build_models.py",
+  "scripts/sprint/a09-fairness/score_fresh.py",
+  "scripts/sprint/a09-fairness/analysis_segments.py",
+  "scripts/sprint/a09-fairness/analysis_policies.py",
+  "scripts/sprint/a09-fairness/shipped_fixed_outputs.py",
+  "scripts/sprint/a09-fairness/record_results.py",
+  "scripts/sprint/a09-fairness/run_all.py",
+  "scripts/sprint/a09-fairness/gate_and_run.py",
+  "scripts/sprint/a09-fairness/probe_contracts.py",
+  "scripts/sprint/a09-fairness/.gitignore",
+  "experiments/results/a09-fairness/ (segments/, policies/, shipped/, gate/, logs/, summary.json, reproduction_check.json)",
+  "experiments/registry/a09-fairness/ (9 records, written at c4df1cf from a clean tree)"
+ ],
+ "tests_run": "$PY -m pytest -q -p no:cacheprovider -rf (full suite, at the code committed as c4df1cf; later commits change only the document and registry); $PY -m pytest -q tests/test_sprint_fairness.py; the same test file against the pre-fix fairness.py / thresholds.py from 31ce390 (scripts/sprint/a09-fairness/gate_and_run.py). Logs in /Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/gate/",
+ "tests_status": "Full suite NOT fully green: 304 passed, 34 xfailed, 2 failed. The 2 failures are strict-XPASS tests in tests/test_sprint_defenses.py (a file I may not edit) that fail identically at the base commit 31ce390 with the pre-fix modules (FAIR-15; cause: 9e70ce6 fixed report.py / model_card.py but left the @open_issue markers). Own file: 40 passed, 2 strict xfails (FAIR-05, FAIR-08). On the pre-fix code 37 of the 42 fail, 3 pass, 2 xfail.",
+ "lint_status": "ruff check src tests scripts/sprint/a09-fairness: All checks passed",
+ "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/docs/fairness_deep_audit.md",
+ "remaining_uncertainties": [
+  "Everything is synthetic and the segments are generator settings (type mix, amount distributions, independent hour); nothing transfers to real customers or to real PaySim, which was not used",
+  "Most population results are conditional on one trained model (the shipped bundle); cross-model statements rest on 4 replicates trained with the shipped tuned parameters (not re-tuned)",
+  "Validation draws are fresh i.i.d. sets rather than resamples of the shipped split; t intervals over 25 (or 7) draws assume rough normality and the capped policy's cost is right-skewed, so its interval is approximate (the sign is not in doubt: 0 of 25 draws cheaper)",
+  "Threshold policies were evaluated on the raw-score rule as thresholds.py defines them, not combined with the calibrated review band and OOD override",
+  "The hour-noise mechanism (the hourOfDay feature) is inferred from the generator and the per-model pattern, not shown by retraining without the feature",
+  "FAIR-08's factor (10x; 27x in a refit) depends on the detector's 1% flag budget and on DEBIT being 1% of traffic; the severity rating HIGH is a judgement about the audit's validity on synthetic data, not a measured harm",
+  "The binomial-Holm test treats legitimate rows as independent; destination ids repeat, so mild dependence is possible",
+  "Gaming assumes a full-knowledge attacker and single transactions; splitting a theft is not modelled",
+  "Per-segment recalibration was not attempted (about 30 validation frauds per type; measured per-group calibration is reported instead); the temporal split and the hardened model were not examined",
+  "The scored cache (scripts/sprint/a09-fairness/_cache/, gitignored) is not committed; rebuilding it takes about 3 minutes of compute and reproduced the tables exactly on the one re-run that was made (segment analysis only)",
+  "The full suite has 2 pre-existing failures outside my ownership, so the 'final commit passes the full suite' rule is met only for everything this branch touches"
+ ],
+ "next_tasks": [
+  "Orchestrator: remove the two stale @open_issue markers in tests/test_sprint_defenses.py (test_report_summary_does_not_say_ood_catches_combined_attack, test_model_card_does_not_say_ood_catches_combined_attack) so the suite is green",
+  "ood.py owner: stop the isolation forest from treating a rare category as novelty (fit without the one-hot type columns or choose the cutoff per type); the strict xfail test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often becomes the regression test",
+  "fairness.py / report text: audit the deployed decision (legit held rate per group with the OOD-forced share) next to the raw-rule FPR",
+  "Replace the disparity flag: compare only groups that can be flagged (or pairwise ratios with exact conditional intervals), flag with the conditional binomial test plus Holm, print the false-positive count and the smallest detectable ratio, drop destination (a copy of type) and say hour is noise",
+  "thresholds report: drop or relabel per_segment_cost (no out-of-sample gain), define the cap against the FPR among flaggable rows, show caps at several multiples and recall by group",
+  "release.py and scorecard.py: pass fitted edges to fairness.audit and give the release gate's disparity check an interval (it compares two point ratios built on about 40 false positives)",
+  "README: replace '5/5 segments exceed 1.25x; capped thresholds move disparity 4.19 -> 2.84 at cost 89 -> 124' with the population statements and say the segments are transaction categories",
+  "Verifier: re-run $PY scripts/sprint/a09-fairness/run_all.py (about 5 minutes of compute plus slot waiting) and compare experiments/results/a09-fairness/summary.json; ablate hourOfDay to test the hour-noise mechanism"
+ ]
+}

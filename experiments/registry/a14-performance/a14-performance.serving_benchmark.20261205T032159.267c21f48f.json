@@ -1,0 +1,106 @@
+{
+  "experiment_id": "a14-performance.serving_benchmark.20261205T032159.267c21f48f",
+  "study": "a14-performance",
+  "name": "serving_benchmark",
+  "timestamp": "2026-12-05T03:21:59+00:00",
+  "git": {
+    "commit": "77c1d1fc5996a6a03b178a101cecd8544287f48f",
+    "branch": "sprint/a14-performance",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "random 70/15/15",
+  "seeds": [],
+  "config": {
+    "machine": {
+      "time_utc": "2026-12-05T02:14:14+00:00",
+      "platform": "macOS-26.6.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "cpu": "Apple M2",
+      "logical_cpus": 8,
+      "memory_gb": 8.0,
+      "load_average_1_5_15": [
+        5.13,
+        8.11,
+        8.65
+      ],
+      "python": "3.11.16",
+      "versions": {
+        "numpy": "2.4.6",
+        "pandas": "3.1.1",
+        "scikit-learn": "1.9.1",
+        "fastapi": "0.165.0",
+        "pydantic": "2.14.4",
+        "shap": "0.51.0",
+        "threadpoolctl": "3.8.0"
+      },
+      "thread_env": {
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "LOKY_MAX_CPU_COUNT": "2"
+      },
+      "thread_pools": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 2
+        }
+      ],
+      "sklearn_openmp_threads": 2,
+      "load_average_after": [
+        7.26,
+        7.97,
+        8.54
+      ]
+    },
+    "settings": {
+      "repeats": 60,
+      "warmup": 5,
+      "batch_repeats": 12,
+      "request_logging": "off, except in the row that says otherwise",
+      "client": "FastAPI TestClient, in process, one call at a time"
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "single.predict.p50_ms": 21.48360398132354,
+    "single.predict + reasons.p50_ms": 41.36137501336634,
+    "single.predict, request log on.p50_ms": 24.33560401550494,
+    "single.predict.p95_ms": 24.899958641617555,
+    "single.predict + reasons.p95_ms": 46.464127401122816,
+    "single.predict, request log on.p95_ms": 27.82878397265449,
+    "batch.10.rows_per_s": 444.5897554252892,
+    "batch.100.rows_per_s": 3384.2545754170133,
+    "batch.500.rows_per_s": 10262.822260479012,
+    "omp1.single_p50_ms": 20.572999492287636,
+    "omp1.single_p95_ms": 21.80268780211918,
+    "omp1.batch_500_ms": 48.9415000192821,
+    "omp2.single_p50_ms": 21.75970800453797,
+    "omp2.single_p95_ms": 23.960902090766467,
+    "omp2.batch_500_ms": 46.91225048736669,
+    "omp8.single_p50_ms": 73.68218750343658,
+    "omp8.single_p95_ms": 90.6440809747437,
+    "omp8.batch_500_ms": 102.7823754993733
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/bench.json",
+      "sha256": "82d0ed137d005fe00539ab7f25f36a8ba6528357f1b6add01d42b3b098dfcc80"
+    }
+  ],
+  "notes": "fraud-bench --repeats 60 --threads 1 2 8 --concurrency 1 4 8 --offline (shared, loaded machine)"
+}

@@ -1,0 +1,187 @@
+{
+  "experiment_id": "a07-observability.reference_alert_rate_bias.20261128T103936.5b8e37d272",
+  "study": "a07-observability",
+  "name": "reference_alert_rate_bias",
+  "timestamp": "2026-11-28T10:39:36+00:00",
+  "git": {
+    "commit": "ac2ae434b9a19ac73e4be0a4c0f240017c353ada",
+    "branch": "sprint/a07-observability",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "4f1d1856a2826dabba9d203b8577cf28ebb108cf6fd4e0fda5f4515c4b895fdb",
+  "split": "fresh synthetic worlds (300k rows, 31 days) by role: calibration / held-out null / scenario",
+  "seeds": [
+    0,
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007,
+    5008,
+    5009,
+    5010,
+    5011,
+    5012,
+    5013,
+    5014,
+    5015,
+    5016,
+    5017,
+    5018,
+    5019,
+    5020,
+    5021,
+    5022,
+    5023,
+    5024,
+    6001,
+    6001,
+    6002,
+    6002,
+    6003,
+    6003,
+    6004,
+    6004,
+    6005,
+    6005,
+    6006,
+    6006,
+    7001,
+    7002,
+    7003,
+    7004,
+    7005,
+    7006,
+    7007,
+    7008,
+    7009,
+    7010,
+    7011,
+    7012
+  ],
+  "config": {
+    "seeds_by_role": {
+      "calib": [
+        5001,
+        5002,
+        5003,
+        5004,
+        5005,
+        5006,
+        5007,
+        5008,
+        5009,
+        5010,
+        5011,
+        5012,
+        5013,
+        5014,
+        5015,
+        5016,
+        5017,
+        5018,
+        5019,
+        5020,
+        5021,
+        5022,
+        5023,
+        5024
+      ],
+      "sameworld": [
+        0
+      ],
+      "scen": [
+        6001,
+        6002,
+        6003,
+        6004,
+        6005,
+        6006
+      ],
+      "scenx": [
+        6001,
+        6002,
+        6003,
+        6004,
+        6005,
+        6006
+      ],
+      "verify": [
+        7001,
+        7002,
+        7003,
+        7004,
+        7005,
+        7006,
+        7007,
+        7008,
+        7009,
+        7010,
+        7011,
+        7012
+      ]
+    },
+    "alpha_family_wise": 0.01,
+    "signals": [
+      "alert_rate",
+      "review_rate",
+      "block_rate",
+      "ood_rate",
+      "disagreement_rate",
+      "mean_score",
+      "calibrated_mean",
+      "score_psi",
+      "score_ks",
+      "feature_psi_max",
+      "feature_ks_max",
+      "hour_of_day_ks",
+      "categorical_chi2"
+    ]
+  },
+  "model": "hist_gradient_boosting (shipped models/best.joblib, models/ensemble.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "fresh_worlds": 42,
+    "fresh_rows": 12209673,
+    "fresh_alert_rate": 0.0023127564513808025,
+    "reference_alert_rate": 0.0020444444444444447,
+    "fresh_fpr": 0.0010992432820399606,
+    "same_world_fpr_validation_plus_test": 0.0008344180768332165,
+    "poisson_p_same_world_fpr_this_low": 0.007560397038573858,
+    "z_with_between_world_variance": -2.394700401807603,
+    "fresh_recall": 0.9370814908401769,
+    "alert_precision_fresh": 0.5396946564885496,
+    "block_precision_fresh": 0.9662731871838112,
+    "block_recall_fresh": 0.2542147293700089
+  },
+  "ci": {
+    "fresh_fpr": [
+      0.0010810666746338005,
+      0.0011176636205721061
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a07-observability/analysis.json",
+      "sha256": "0a6fb3fd6d651fc6ac4fb8862e82d2b0a87e2258b564148e021fe575c65bc7c2"
+    },
+    {
+      "path": "experiments/results/a07-observability/facts.json",
+      "sha256": "b8f44c6a84f330ef3a6db5055142ac2e135498186f54907575a30c5a14f5e41d"
+    }
+  ],
+  "notes": "Fresh worlds exclude day 0. Same-world = the shipped validation (the monitor's reference) and test splits, which share accounts with the training split."
+}

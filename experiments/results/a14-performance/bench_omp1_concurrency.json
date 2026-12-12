@@ -1,0 +1,145 @@
+{
+  "machine": {
+    "time_utc": "2026-12-05T02:26:44+00:00",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M2",
+    "logical_cpus": 8,
+    "memory_gb": 8.0,
+    "load_average_1_5_15": [
+      7.59,
+      7.85,
+      8.11
+    ],
+    "python": "3.11.16",
+    "versions": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "fastapi": "0.165.0",
+      "pydantic": "2.14.4",
+      "shap": "0.51.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "thread_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "2",
+      "MKL_NUM_THREADS": "2",
+      "LOKY_MAX_CPU_COUNT": "2"
+    },
+    "thread_pools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1
+      }
+    ],
+    "sklearn_openmp_threads": 1,
+    "load_average_after": [
+      8.28,
+      8.01,
+      8.16
+    ]
+  },
+  "settings": {
+    "repeats": 30,
+    "warmup": 5,
+    "batch_repeats": 6,
+    "request_logging": "off, except in the row that says otherwise",
+    "client": "FastAPI TestClient, in process, one call at a time"
+  },
+  "attachments": {
+    "calibrated": true,
+    "ensemble": true,
+    "ood_detector": true
+  },
+  "model": "hist_gradient_boosting",
+  "single": {
+    "predict": {
+      "n": 30,
+      "p50_ms": 22.02229149406776,
+      "p95_ms": 28.107735599041913,
+      "p99_ms": 33.9369898790028,
+      "mean_ms": 22.980697132879868,
+      "min_ms": 19.985917024314404,
+      "max_ms": 36.08970803907141,
+      "per_s": 43.51478087099628
+    },
+    "predict + reasons": {
+      "n": 30,
+      "p50_ms": 46.177187497960404,
+      "p95_ms": 51.90337864041794,
+      "p99_ms": 64.68852793739644,
+      "mean_ms": 46.74989866131606,
+      "min_ms": 40.69620801601559,
+      "max_ms": 69.88166697556153,
+      "per_s": 21.390420698975028
+    },
+    "predict, request log on": {
+      "n": 30,
+      "p50_ms": 23.346083471551538,
+      "p95_ms": 25.210735885775648,
+      "p99_ms": 28.035647327196788,
+      "mean_ms": 23.50206386569577,
+      "min_ms": 20.532541966531426,
+      "max_ms": 29.16633296990767,
+      "per_s": 42.549454622988506
+    }
+  },
+  "batch": [
+    {
+      "n": 10,
+      "repeats": 6,
+      "total_ms": 23.31754149054177,
+      "p95_ms": 23.788385762600228,
+      "per_row_ms": 2.331754149054177,
+      "rows_per_s": 428.86167926649864
+    },
+    {
+      "n": 100,
+      "repeats": 6,
+      "total_ms": 33.88216649182141,
+      "p95_ms": 35.80563525611069,
+      "per_row_ms": 0.3388216649182141,
+      "rows_per_s": 2951.405130015471
+    },
+    {
+      "n": 500,
+      "repeats": 6,
+      "total_ms": 54.05270852497779,
+      "p95_ms": 57.29378176329192,
+      "per_row_ms": 0.10810541704995558,
+      "rows_per_s": 9250.230259394859
+    }
+  ],
+  "concurrency": [
+    {
+      "threads": 1,
+      "calls": 200,
+      "decisions_per_s": 52.236728840745556,
+      "p50_ms": 18.93879150156863,
+      "p95_ms": 21.573481295490634
+    },
+    {
+      "threads": 2,
+      "calls": 200,
+      "decisions_per_s": 43.687990128422165,
+      "p50_ms": 43.809896014863625,
+      "p95_ms": 56.87373958644457
+    },
+    {
+      "threads": 4,
+      "calls": 200,
+      "decisions_per_s": 37.51989551068944,
+      "p50_ms": 102.34485450200737,
+      "p95_ms": 144.26054132927663
+    },
+    {
+      "threads": 8,
+      "calls": 200,
+      "decisions_per_s": 33.26883499880834,
+      "p50_ms": 232.64581250259653,
+      "p95_ms": 346.10216903674865
+    }
+  ]
+}

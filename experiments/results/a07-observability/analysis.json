@@ -1,0 +1,5629 @@
+{
+ "alpha": 0.01,
+ "signals": {
+  "alert_rate": [
+   "k_alert",
+   "count",
+   "two"
+  ],
+  "review_rate": [
+   "k_review",
+   "count",
+   "two"
+  ],
+  "block_rate": [
+   "k_block",
+   "count",
+   "two"
+  ],
+  "ood_rate": [
+   "k_ood",
+   "count",
+   "two"
+  ],
+  "disagreement_rate": [
+   "k_disagree",
+   "count",
+   "two"
+  ],
+  "mean_score": [
+   "mean_score",
+   "log",
+   "two"
+  ],
+  "calibrated_mean": [
+   "cal_mean",
+   "log",
+   "two"
+  ],
+  "score_psi": [
+   "score_psi",
+   "log",
+   "upper"
+  ],
+  "score_ks": [
+   "score_ks",
+   "log",
+   "upper"
+  ],
+  "feature_psi_max": [
+   "feat_psi_max_nohour",
+   "log",
+   "upper"
+  ],
+  "feature_ks_max": [
+   "feat_ks_max_nohour",
+   "log",
+   "upper"
+  ],
+  "hour_of_day_ks": [
+   "ks_hourOfDay",
+   "log",
+   "upper"
+  ],
+  "categorical_chi2": [
+   "cat_chi2",
+   "log",
+   "upper"
+  ]
+ },
+ "sizes": {
+  "1000": {
+   "battery": {
+    "c": 3.3786714035057517,
+    "M": 2304,
+    "alpha": 0.01,
+    "mu": {
+     "alert_rate": 3.144347,
+     "review_rate": 7.106832,
+     "block_rate": 1.550799,
+     "ood_rate": 6.178604,
+     "disagreement_rate": 4.035844,
+     "mean_score": -5.819876,
+     "calibrated_mean": -6.990061,
+     "score_psi": -3.947929,
+     "score_ks": -3.479632,
+     "feature_psi_max": -4.3049,
+     "feature_ks_max": -3.260773,
+     "hour_of_day_ks": -0.444707,
+     "categorical_chi2": 2.498272
+    },
+    "sd": {
+     "alert_rate": 0.988985,
+     "review_rate": 1.274306,
+     "block_rate": 0.563368,
+     "ood_rate": 1.32717,
+     "disagreement_rate": 1.04197,
+     "mean_score": 0.523721,
+     "calibrated_mean": 1.15928,
+     "score_psi": 0.484815,
+     "score_ks": 0.30435,
+     "feature_psi_max": 0.281559,
+     "feature_ks_max": 0.19182,
+     "hour_of_day_ks": 0.203955,
+     "categorical_chi2": 0.738014
+    },
+    "single_signal_1pct": {
+     "alert_rate": 2.3125166269508295,
+     "review_rate": 2.7833236799831846,
+     "block_rate": 2.7183078490599644,
+     "ood_rate": 2.888399850822073,
+     "disagreement_rate": 2.6978704810666736,
+     "mean_score": 2.9897972461415323,
+     "calibrated_mean": 2.8363532798307105,
+     "score_psi": 1.791110570143975,
+     "score_ks": 2.061197903821183,
+     "feature_psi_max": 2.3134651584517556,
+     "feature_ks_max": 2.2189880282460477,
+     "hour_of_day_ks": 1.5275719353828254,
+     "categorical_chi2": 2.1761278198310943
+    }
+   },
+   "n_calibration_windows": 2304,
+   "calibration_worlds": 24,
+   "null": {
+    "calibration": {
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 2304,
+      "worlds": 24,
+      "hits": 2304
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 2304,
+      "worlds": 24,
+      "hits": 2304
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.011284722222222222,
+      "ci95": [
+       0.0078125,
+       0.014756944444444444
+      ],
+      "windows": 2304,
+      "worlds": 24,
+      "hits": 26
+     },
+     "after_fixes_alert": {
+      "rate": 0.011284722222222222,
+      "ci95": [
+       0.0078125,
+       0.014756944444444444
+      ],
+      "windows": 2304,
+      "worlds": 24,
+      "hits": 26
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.011284722222222222,
+      "ci95": [
+       0.0078125,
+       0.014756944444444444
+      ],
+      "windows": 2304,
+      "worlds": 24,
+      "hits": 26
+     },
+     "two_sample_alert_z": {
+      "rate": 0.011284722222222222,
+      "ci95": [
+       0.0078125,
+       0.014756944444444444
+      ],
+      "windows": 2304,
+      "worlds": 24,
+      "hits": 26
+     },
+     "battery_alarm": {
+      "rate": 0.009548611111111112,
+      "ci95": [
+       0.006510416666666667,
+       0.012586805555555556
+      ],
+      "windows": 2304,
+      "worlds": 24,
+      "hits": 22
+     },
+     "mean_alerts": 2.3411458333333335,
+     "reference_expected_alerts": 2.0444444444444447,
+     "mean_alert_z_shipped": 0.20771904747703251,
+     "sd_alert_z_shipped": 1.0862152026297258,
+     "mean_score_psi": 0.0214764045482841,
+     "mean_feat_psi_max": 10.640411717986776,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0013020833333333333,
+      "block_rate": 0.00390625,
+      "ood_rate": 0.002170138888888889,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0026041666666666665,
+      "calibrated_mean": 0.0013020833333333333,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0008680555555555555,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    },
+    "held_out": {
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 1728,
+      "worlds": 18,
+      "hits": 1728
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 1728,
+      "worlds": 18,
+      "hits": 1728
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.009837962962962963,
+      "ci95": [
+       0.005787037037037037,
+       0.013888888888888888
+      ],
+      "windows": 1728,
+      "worlds": 18,
+      "hits": 17
+     },
+     "after_fixes_alert": {
+      "rate": 0.009837962962962963,
+      "ci95": [
+       0.005787037037037037,
+       0.013888888888888888
+      ],
+      "windows": 1728,
+      "worlds": 18,
+      "hits": 17
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.009837962962962963,
+      "ci95": [
+       0.005787037037037037,
+       0.013888888888888888
+      ],
+      "windows": 1728,
+      "worlds": 18,
+      "hits": 17
+     },
+     "two_sample_alert_z": {
+      "rate": 0.009837962962962963,
+      "ci95": [
+       0.005787037037037037,
+       0.013888888888888888
+      ],
+      "windows": 1728,
+      "worlds": 18,
+      "hits": 17
+     },
+     "battery_alarm": {
+      "rate": 0.009837962962962963,
+      "ci95": [
+       0.005787037037037037,
+       0.014467592592592593
+      ],
+      "windows": 1728,
+      "worlds": 18,
+      "hits": 17
+     },
+     "mean_alerts": 2.2256944444444446,
+     "reference_expected_alerts": 2.0444444444444447,
+     "mean_alert_z_shipped": 0.12689215071154,
+     "sd_alert_z_shipped": 1.0401257149993384,
+     "mean_score_psi": 0.021502417445865347,
+     "mean_feat_psi_max": 10.641253068969114,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.001736111111111111,
+      "block_rate": 0.004629629629629629,
+      "ood_rate": 0.0028935185185185184,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0011574074074074073,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0011574074074074073,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    },
+    "same_world_test_split": {
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 100,
+      "worlds": 1,
+      "hits": 100
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 100,
+      "worlds": 1,
+      "hits": 100
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.04,
+      "ci95": [
+       0.04,
+       0.04
+      ],
+      "windows": 100,
+      "worlds": 1,
+      "hits": 4
+     },
+     "after_fixes_alert": {
+      "rate": 0.03,
+      "ci95": [
+       0.03,
+       0.03
+      ],
+      "windows": 100,
+      "worlds": 1,
+      "hits": 3
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.02,
+      "ci95": [
+       0.02,
+       0.02
+      ],
+      "windows": 100,
+      "worlds": 1,
+      "hits": 2
+     },
+     "two_sample_alert_z": {
+      "rate": 0.02,
+      "ci95": [
+       0.02,
+       0.02
+      ],
+      "windows": 100,
+      "worlds": 1,
+      "hits": 2
+     },
+     "battery_alarm": {
+      "rate": 0.02,
+      "ci95": [
+       0.02,
+       0.02
+      ],
+      "windows": 100,
+      "worlds": 1,
+      "hits": 2
+     },
+     "mean_alerts": 2.0,
+     "reference_expected_alerts": 2.0444444444444447,
+     "mean_alert_z_shipped": -0.031115316649573156,
+     "sd_alert_z_shipped": 1.194085403877713,
+     "mean_score_psi": 0.02167920578738629,
+     "mean_feat_psi_max": 2.6939956040702135,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.01,
+      "feature_psi_max": 0.02,
+      "feature_ks_max": 0.02,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.01
+     }
+    }
+   },
+   "power": {
+    "adv_change_day15": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.005208333333333333,
+      "ci95": [
+       0.001736111111111111,
+       0.008680555555555556
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 3
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.001736111111111111,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.005208333333333333,
+      "calibrated_mean": 0.001736111111111111,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 0.001736111111111111,
+      "block_rate": 0.001736111111111111,
+      "ood_rate": 0.005208333333333333,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.010416666666666666,
+      "calibrated_mean": 0.013888888888888888,
+      "score_psi": 0.008680555555555556,
+      "score_ks": 0.010416666666666666,
+      "feature_psi_max": 0.020833333333333332,
+      "feature_ks_max": 0.015625,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.3862905313681235,
+      "review_rate": -0.10869996839014726,
+      "block_rate": -0.20093716641050538,
+      "ood_rate": -0.07937157859662212,
+      "disagreement_rate": -0.025320218593554846,
+      "mean_score": -0.33586380766911367,
+      "calibrated_mean": -0.4294811645045178,
+      "score_psi": 0.1568010575328956,
+      "score_ks": -0.05640223698536019,
+      "feature_psi_max": -0.03860893470887463,
+      "feature_ks_max": -0.06214436937232843,
+      "hour_of_day_ks": 0.000167900835551618,
+      "categorical_chi2": 0.01430895494092202
+     },
+     "window_recall_hindsight": 0.564993564993565,
+     "mean_alerts": 1.7708333333333333,
+     "mean_frauds_per_window": 1.3489583333333333
+    },
+    "adv_combined": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.001736111111111111,
+      "ci95": [
+       0.0,
+       0.005208333333333333
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 1
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.001736111111111111,
+      "ci95": [
+       0.0,
+       0.005208333333333333
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 1
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.001736111111111111,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 0.003472222222222222,
+      "block_rate": 0.0,
+      "ood_rate": 0.006944444444444444,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.003472222222222222,
+      "calibrated_mean": 0.005208333333333333,
+      "score_psi": 0.006944444444444444,
+      "score_ks": 0.010416666666666666,
+      "feature_psi_max": 0.020833333333333332,
+      "feature_ks_max": 0.015625,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.3815455303145903,
+      "review_rate": -0.03944168850702041,
+      "block_rate": -0.5580402608199875,
+      "ood_rate": -0.05945216479258872,
+      "disagreement_rate": 0.25552979008276355,
+      "mean_score": -0.2955730436563895,
+      "calibrated_mean": -0.5728283011063329,
+      "score_psi": 0.11352278451125307,
+      "score_ks": -0.05505281254222409,
+      "feature_psi_max": -0.03136391715220257,
+      "feature_ks_max": -0.05330455651452204,
+      "hour_of_day_ks": 0.000167900835551618,
+      "categorical_chi2": 0.014532402495047163
+     },
+     "window_recall_hindsight": 0.5507060333761232,
+     "mean_alerts": 1.7534722222222223,
+     "mean_frauds_per_window": 1.3524305555555556
+    },
+    "adv_slow_drift": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.005208333333333333,
+      "ci95": [
+       0.001736111111111111,
+       0.008680555555555556
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 3
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.006944444444444444,
+      "calibrated_mean": 0.001736111111111111,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 0.001736111111111111,
+      "block_rate": 0.0,
+      "ood_rate": 0.005208333333333333,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.010416666666666666,
+      "calibrated_mean": 0.012152777777777778,
+      "score_psi": 0.006944444444444444,
+      "score_ks": 0.010416666666666666,
+      "feature_psi_max": 0.020833333333333332,
+      "feature_ks_max": 0.015625,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.379510407636831,
+      "review_rate": -0.10337081437369698,
+      "block_rate": -0.22920300288377382,
+      "ood_rate": -0.08456419831148598,
+      "disagreement_rate": -0.018693865733289034,
+      "mean_score": -0.3316955414125082,
+      "calibrated_mean": -0.4148302447965501,
+      "score_psi": 0.1385153677697844,
+      "score_ks": -0.05516339053459779,
+      "feature_psi_max": -0.03920769774731994,
+      "feature_ks_max": -0.060871561418070805,
+      "hour_of_day_ks": 0.000167900835551618,
+      "categorical_chi2": 0.014187295272146338
+     },
+     "window_recall_hindsight": 0.5579345088161209,
+     "mean_alerts": 1.7777777777777777,
+     "mean_frauds_per_window": 1.3784722222222223
+    },
+    "adv_small_amounts": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.001736111111111111,
+       0.015625
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.001736111111111111,
+      "ci95": [
+       0.0,
+       0.005208333333333333
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 1
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.008680555555555556,
+      "calibrated_mean": 0.003472222222222222,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 0.001736111111111111,
+      "block_rate": 0.0,
+      "ood_rate": 0.005208333333333333,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.017361111111111112,
+      "calibrated_mean": 0.020833333333333332,
+      "score_psi": 0.008680555555555556,
+      "score_ks": 0.010416666666666666,
+      "feature_psi_max": 0.020833333333333332,
+      "feature_ks_max": 0.015625,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.6786673814120967,
+      "review_rate": -0.17154796139516745,
+      "block_rate": -0.48671129454736406,
+      "ood_rate": -0.11881448506168778,
+      "disagreement_rate": -0.03602879803922357,
+      "mean_score": -0.6395393379854379,
+      "calibrated_mean": -0.8256267415989716,
+      "score_psi": 0.27073723940978967,
+      "score_ks": -0.05460591657101862,
+      "feature_psi_max": -0.034393562414286497,
+      "feature_ks_max": -0.060101330524058846,
+      "hour_of_day_ks": 0.000167900835551618,
+      "categorical_chi2": 0.01469160747675521
+     },
+     "window_recall_hindsight": 0.26187419768934533,
+     "mean_alerts": 1.3628472222222223,
+     "mean_frauds_per_window": 1.3524305555555556
+    },
+    "adv_small_amounts_decoys": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.010416666666666666,
+      "ci95": [
+       0.001736111111111111,
+       0.024305555555555556
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 6
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.013888888888888888,
+      "ci95": [
+       0.005208333333333333,
+       0.022569444444444444
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 8
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.006944444444444444,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.003472222222222222,
+      "calibrated_mean": 0.001736111111111111,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 0.005208333333333333,
+      "block_rate": 0.006944444444444444,
+      "ood_rate": 0.005208333333333333,
+      "disagreement_rate": 0.003472222222222222,
+      "mean_score": 0.005208333333333333,
+      "calibrated_mean": 0.008680555555555556,
+      "score_psi": 0.006944444444444444,
+      "score_ks": 0.008680555555555556,
+      "feature_psi_max": 0.020833333333333332,
+      "feature_ks_max": 0.015625,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.010416666666666666
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.039064076733555574,
+      "review_rate": -0.008498092816547743,
+      "block_rate": -0.014011378189374701,
+      "ood_rate": -0.03728247230198415,
+      "disagreement_rate": 0.06550534802608811,
+      "mean_score": -0.0003045836118028725,
+      "calibrated_mean": -0.012975162581628417,
+      "score_psi": -0.027034785373750578,
+      "score_ks": -0.04766455531453026,
+      "feature_psi_max": -0.03455170039814008,
+      "feature_ks_max": -0.05762107856411536,
+      "hour_of_day_ks": 0.0011640234793740952,
+      "categorical_chi2": 0.012665171595656463
+     },
+     "window_recall_hindsight": 0.5459259259259259,
+     "mean_alerts": 2.28125,
+     "mean_frauds_per_window": 2.34375
+    },
+    "adv_split": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.003472222222222222,
+       0.010416666666666666
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.024305555555555556,
+      "ci95": [
+       0.017361111111111112,
+       0.029513888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 14
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.001736111111111111,
+      "review_rate": 0.003472222222222222,
+      "block_rate": 0.0,
+      "ood_rate": 0.003472222222222222,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.010416666666666666,
+      "review_rate": 0.013888888888888888,
+      "block_rate": 0.0,
+      "ood_rate": 0.019097222222222224,
+      "disagreement_rate": 0.005208333333333333,
+      "mean_score": 0.003472222222222222,
+      "calibrated_mean": 0.006944444444444444,
+      "score_psi": 0.010416666666666666,
+      "score_ks": 0.008680555555555556,
+      "feature_psi_max": 0.022569444444444444,
+      "feature_ks_max": 0.013888888888888888,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.008680555555555556
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.03270528115409607,
+      "review_rate": 0.38708859108866933,
+      "block_rate": -0.5545873716452705,
+      "ood_rate": 0.49698518970531147,
+      "disagreement_rate": 0.4205934865392167,
+      "mean_score": -0.006397904829967808,
+      "calibrated_mean": -0.3216858463162848,
+      "score_psi": 0.11250590125674141,
+      "score_ks": -0.04875544364365948,
+      "feature_psi_max": -0.015584290768601183,
+      "feature_ks_max": -0.01980287872121271,
+      "hour_of_day_ks": 0.002753113005642094,
+      "categorical_chi2": 0.030550651364086103
+     },
+     "window_recall_hindsight": 0.2964366944655042,
+     "mean_alerts": 2.3541666666666665,
+     "mean_frauds_per_window": 4.579861111111111
+    },
+    "calendar_next_month": {
+     "class": "calendar",
+     "battery": {
+      "rate": 0.027777777777777776,
+      "ci95": [
+       0.019097222222222224,
+       0.034722222222222224
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 16
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.005208333333333333,
+      "ci95": [
+       0.001736111111111111,
+       0.008680555555555556
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 3
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.005208333333333333,
+      "block_rate": 0.003472222222222222,
+      "ood_rate": 0.005208333333333333,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.017361111111111112,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 0.024305555555555556,
+      "block_rate": 0.003472222222222222,
+      "ood_rate": 0.026041666666666668,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.001736111111111111,
+      "calibrated_mean": 0.003472222222222222,
+      "score_psi": 0.019097222222222224,
+      "score_ks": 0.1736111111111111,
+      "feature_psi_max": 0.022569444444444444,
+      "feature_ks_max": 0.015625,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.21778195369054826,
+      "review_rate": 1.1151395959704782,
+      "block_rate": -0.07608266305974468,
+      "ood_rate": 1.2390328254109761,
+      "disagreement_rate": 0.24380669874244265,
+      "mean_score": -0.1245958459830502,
+      "calibrated_mean": -0.07653268099199945,
+      "score_psi": -0.0667265468408853,
+      "score_ks": 0.999204654032344,
+      "feature_psi_max": -0.0419223153629759,
+      "feature_ks_max": -0.05740055795345486,
+      "hour_of_day_ks": 0.000167900835551618,
+      "categorical_chi2": 0.014363600682553037
+     },
+     "window_recall_hindsight": 0.9260700389105059,
+     "mean_alerts": 1.9826388888888888,
+     "mean_frauds_per_window": 1.3385416666666667
+    },
+    "fraud_volume_x2": {
+     "class": "fraud",
+     "battery": {
+      "rate": 0.027777777777777776,
+      "ci95": [
+       0.015625,
+       0.03993055555555555
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 16
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.06770833333333333,
+      "ci95": [
+       0.04513888888888889,
+       0.09027777777777778
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 39
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.027777777777777776,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.027777777777777776,
+      "review_rate": 0.006944444444444444,
+      "block_rate": 0.027777777777777776,
+      "ood_rate": 0.006944444444444444,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.001736111111111111,
+      "score_ks": 0.006944444444444444,
+      "feature_psi_max": 0.017361111111111112,
+      "feature_ks_max": 0.013888888888888888,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.6768388691075141,
+      "review_rate": 0.1684170726723068,
+      "block_rate": 0.5833056316694492,
+      "ood_rate": 0.09717880297546998,
+      "disagreement_rate": 0.09465035212344314,
+      "mean_score": 0.6430132088622459,
+      "calibrated_mean": 0.6629102504890694,
+      "score_psi": -0.07069387182449266,
+      "score_ks": -0.05196527833486393,
+      "feature_psi_max": -0.05167535921546549,
+      "feature_ks_max": -0.046325339388947534,
+      "hour_of_day_ks": 0.001713408597903295,
+      "categorical_chi2": 0.011281645568601298
+     },
+     "window_recall_hindsight": 0.9478547854785478,
+     "mean_alerts": 3.498263888888889,
+     "mean_frauds_per_window": 2.6302083333333335
+    },
+    "fraud_volume_x3": {
+     "class": "fraud",
+     "battery": {
+      "rate": 0.06770833333333333,
+      "ci95": [
+       0.043402777777777776,
+       0.08506944444444445
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 39
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.20833333333333334,
+      "ci95": [
+       0.19270833333333334,
+       0.22569444444444445
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 120
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.010416666666666666,
+      "review_rate": 0.0,
+      "block_rate": 0.0642361111111111,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.001736111111111111,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.13020833333333334,
+      "review_rate": 0.010416666666666666,
+      "block_rate": 0.0642361111111111,
+      "ood_rate": 0.010416666666666666,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.012152777777777778,
+      "score_ks": 0.008680555555555556,
+      "feature_psi_max": 0.022569444444444444,
+      "feature_ks_max": 0.013888888888888888,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": 1.2978095081665724,
+      "review_rate": 0.40513460678134167,
+      "block_rate": 0.8859013013710801,
+      "ood_rate": 0.27169377320575144,
+      "disagreement_rate": 0.20373423438064114,
+      "mean_score": 1.1300381378981341,
+      "calibrated_mean": 1.0356947440473117,
+      "score_psi": 0.03397036621013391,
+      "score_ks": -0.05141064157163616,
+      "feature_psi_max": -0.03480740250652502,
+      "feature_ks_max": -0.04063382746517405,
+      "hour_of_day_ks": 0.0016452076386097249,
+      "categorical_chi2": 0.018591955615655967
+     },
+     "window_recall_hindsight": 0.9468641114982579,
+     "mean_alerts": 4.784722222222222,
+     "mean_frauds_per_window": 3.986111111111111
+    },
+    "fraud_volume_x5": {
+     "class": "fraud",
+     "battery": {
+      "rate": 0.19618055555555555,
+      "ci95": [
+       0.17708333333333334,
+       0.21180555555555555
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 113
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.5590277777777778,
+      "ci95": [
+       0.5347222222222222,
+       0.5850694444444444
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 322
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.1267361111111111,
+      "review_rate": 0.005208333333333333,
+      "block_rate": 0.08333333333333333,
+      "ood_rate": 0.003472222222222222,
+      "disagreement_rate": 0.003472222222222222,
+      "mean_score": 0.003472222222222222,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.001736111111111111,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.4288194444444444,
+      "review_rate": 0.022569444444444444,
+      "block_rate": 0.08333333333333333,
+      "ood_rate": 0.020833333333333332,
+      "disagreement_rate": 0.010416666666666666,
+      "mean_score": 0.029513888888888888,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.024305555555555556,
+      "score_ks": 0.008680555555555556,
+      "feature_psi_max": 0.019097222222222224,
+      "feature_ks_max": 0.015625,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": 2.309921397510485,
+      "review_rate": 0.8977232974646365,
+      "block_rate": 1.0054387799541087,
+      "ood_rate": 0.6786880457537812,
+      "disagreement_rate": 0.40616489539338896,
+      "mean_score": 1.8420788212849284,
+      "calibrated_mean": 1.4935231957999295,
+      "score_psi": 0.4083824801055615,
+      "score_ks": -0.03256474788864243,
+      "feature_psi_max": -0.02882721619392937,
+      "feature_ks_max": -0.005320221521245246,
+      "hour_of_day_ks": 0.0035721831767787163,
+      "categorical_chi2": 0.03581314274587618
+     },
+     "window_recall_hindsight": 0.952230139878596,
+     "mean_alerts": 7.269097222222222,
+     "mean_frauds_per_window": 6.578125
+    },
+    "legit_daytime_profile": {
+     "class": "legit",
+     "battery": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.001736111111111111,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.005208333333333333,
+      "ci95": [
+       0.0,
+       0.012152777777777778
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 3
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.001736111111111111,
+      "block_rate": 0.005208333333333333,
+      "ood_rate": 0.001736111111111111,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.001736111111111111,
+      "review_rate": 0.005208333333333333,
+      "block_rate": 0.005208333333333333,
+      "ood_rate": 0.008680555555555556,
+      "disagreement_rate": 0.001736111111111111,
+      "mean_score": 0.001736111111111111,
+      "calibrated_mean": 0.003472222222222222,
+      "score_psi": 0.003472222222222222,
+      "score_ks": 0.019097222222222224,
+      "feature_psi_max": 0.006944444444444444,
+      "feature_ks_max": 0.017361111111111112,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.010416666666666666
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.001501798905935532,
+      "review_rate": -0.05718187007677286,
+      "block_rate": 0.07266537447028401,
+      "ood_rate": -0.056648452070077036,
+      "disagreement_rate": 0.04345276172860957,
+      "mean_score": 0.02827347390406523,
+      "calibrated_mean": 0.02218484444252718,
+      "score_psi": 0.027641768046188623,
+      "score_ks": 0.016326225231109062,
+      "feature_psi_max": -0.02664815964628621,
+      "feature_ks_max": -0.009977652463686426,
+      "hour_of_day_ks": -0.30672134232890336,
+      "categorical_chi2": 0.007205659838661742
+     },
+     "window_recall_hindsight": 0.9345156889495225,
+     "mean_alerts": 2.3211805555555554,
+     "mean_frauds_per_window": 1.2725694444444444
+    },
+    "legit_inflation_20": {
+     "class": "legit",
+     "battery": {
+      "rate": 0.8194444444444444,
+      "ci95": [
+       0.7916666666666666,
+       0.84375
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 472
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.012152777777777778,
+      "ci95": [
+       0.010416666666666666,
+       0.015625
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 7
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.012152777777777778,
+      "block_rate": 0.005208333333333333,
+      "ood_rate": 0.012152777777777778,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.017361111111111112,
+      "feature_psi_max": 0.7482638888888888,
+      "feature_ks_max": 0.3211805555555556,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.001736111111111111,
+      "review_rate": 0.024305555555555556,
+      "block_rate": 0.005208333333333333,
+      "ood_rate": 0.036458333333333336,
+      "disagreement_rate": 0.003472222222222222,
+      "mean_score": 0.003472222222222222,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.005208333333333333,
+      "score_ks": 0.5052083333333334,
+      "feature_psi_max": 0.9565972222222222,
+      "feature_ks_max": 0.9097222222222222,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.006944444444444444
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.0181010504034421,
+      "review_rate": 0.7896298337239224,
+      "block_rate": 0.006063233783394832,
+      "ood_rate": 0.8280232695003675,
+      "disagreement_rate": 0.11774569596276346,
+      "mean_score": 0.08602830098068022,
+      "calibrated_mean": 0.06357167439033332,
+      "score_psi": -0.011396430675505961,
+      "score_ks": 1.9542821687218352,
+      "feature_psi_max": 4.010329861371923,
+      "feature_ks_max": 3.1214264299510135,
+      "hour_of_day_ks": 0.000167900835551618,
+      "categorical_chi2": 0.014363600682553037
+     },
+     "window_recall_hindsight": 0.9377431906614786,
+     "mean_alerts": 2.3402777777777777,
+     "mean_frauds_per_window": 1.3385416666666667
+    },
+    "legit_new_merchants": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.010416666666666666,
+      "ci95": [
+       0.010416666666666666,
+       0.010416666666666666
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 6
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 1.0,
+      "block_rate": 0.005208333333333333,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.001736111111111111,
+      "feature_psi_max": 0.6041666666666666,
+      "feature_ks_max": 0.9965277777777778,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.010416666666666666
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 1.0,
+      "block_rate": 0.005208333333333333,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.001736111111111111,
+      "calibrated_mean": 0.001736111111111111,
+      "score_psi": 0.003472222222222222,
+      "score_ks": 0.1371527777777778,
+      "feature_psi_max": 0.890625,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.5416666666666666
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.08607078387359272,
+      "review_rate": 10.943550359670516,
+      "block_rate": 0.06575959612085004,
+      "ood_rate": 11.006196943059972,
+      "disagreement_rate": -0.20151431085713034,
+      "mean_score": -0.1015715250602275,
+      "calibrated_mean": 0.004116214807701625,
+      "score_psi": 0.08454586472596089,
+      "score_ks": 1.0921282197292241,
+      "feature_psi_max": 3.621140628864945,
+      "feature_ks_max": 4.978583539505404,
+      "hour_of_day_ks": 0.000167900835551618,
+      "categorical_chi2": 2.1835784771618716
+     },
+     "window_recall_hindsight": 0.9351491569390402,
+     "mean_alerts": 2.1805555555555554,
+     "mean_frauds_per_window": 1.3385416666666667
+    },
+    "legit_scale_x2": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 576
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.4305555555555556,
+      "block_rate": 0.003472222222222222,
+      "ood_rate": 0.4513888888888889,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.005208333333333333,
+      "review_rate": 0.5538194444444444,
+      "block_rate": 0.003472222222222222,
+      "ood_rate": 0.5815972222222222,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.003472222222222222,
+      "calibrated_mean": 0.001736111111111111,
+      "score_psi": 0.003472222222222222,
+      "score_ks": 0.005208333333333333,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.08333333333333333,
+      "categorical_chi2": 0.0
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.002780357356103494,
+      "review_rate": 3.3315881602904978,
+      "block_rate": -0.022294832704457247,
+      "ood_rate": 3.477999797416553,
+      "disagreement_rate": 0.1421418840744414,
+      "mean_score": 0.04764167466354968,
+      "calibrated_mean": 0.0009696861463765965,
+      "score_psi": -0.01840053939527944,
+      "score_ks": 0.046714640860921475,
+      "feature_psi_max": 13.389622324931546,
+      "feature_ks_max": 9.105111090235784,
+      "hour_of_day_ks": 0.2752863666482919,
+      "categorical_chi2": 0.365614191806342
+     },
+     "window_recall_hindsight": 0.9465020576131687,
+     "mean_alerts": 2.3368055555555554,
+     "mean_frauds_per_window": 1.265625
+    }
+   },
+   "confusion": {
+    "rows_true": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "cols_predicted": [
+     "no alarm",
+     "legit drift",
+     "fraud shift",
+     "adversarial"
+    ],
+    "counts": [
+     [
+      1711,
+      2,
+      10,
+      5
+     ],
+     [
+      676,
+      1619,
+      7,
+      2
+     ],
+     [
+      560,
+      0,
+      6,
+      10
+     ],
+     [
+      1560,
+      2,
+      166,
+      0
+     ],
+     [
+      2860,
+      0,
+      8,
+      12
+     ]
+    ]
+   },
+   "confusion_by_scenario": {
+    "adv_change_day15": {
+     "no alarm": 572,
+     "legit drift": 0,
+     "fraud shift": 1,
+     "adversarial": 3
+    },
+    "adv_combined": {
+     "no alarm": 575,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 1
+    },
+    "adv_small_amounts": {
+     "no alarm": 571,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 5
+    },
+    "adv_small_amounts_decoys": {
+     "no alarm": 570,
+     "legit drift": 0,
+     "fraud shift": 4,
+     "adversarial": 2
+    },
+    "adv_split": {
+     "no alarm": 572,
+     "legit drift": 0,
+     "fraud shift": 3,
+     "adversarial": 1
+    },
+    "calendar_next_month": {
+     "no alarm": 560,
+     "legit drift": 0,
+     "fraud shift": 6,
+     "adversarial": 10
+    },
+    "fraud_volume_x2": {
+     "no alarm": 560,
+     "legit drift": 0,
+     "fraud shift": 16,
+     "adversarial": 0
+    },
+    "fraud_volume_x3": {
+     "no alarm": 537,
+     "legit drift": 1,
+     "fraud shift": 38,
+     "adversarial": 0
+    },
+    "fraud_volume_x5": {
+     "no alarm": 463,
+     "legit drift": 1,
+     "fraud shift": 112,
+     "adversarial": 0
+    },
+    "legit_daytime_profile": {
+     "no alarm": 572,
+     "legit drift": 0,
+     "fraud shift": 4,
+     "adversarial": 0
+    },
+    "legit_inflation_20": {
+     "no alarm": 104,
+     "legit drift": 469,
+     "fraud shift": 1,
+     "adversarial": 2
+    },
+    "legit_new_merchants": {
+     "no alarm": 0,
+     "legit drift": 574,
+     "fraud shift": 2,
+     "adversarial": 0
+    },
+    "legit_scale_x2": {
+     "no alarm": 0,
+     "legit drift": 576,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "null": {
+     "no alarm": 1711,
+     "legit drift": 2,
+     "fraud shift": 10,
+     "adversarial": 5
+    }
+   },
+   "learned_confusion": {
+    "rows_true": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "cols_predicted": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "counts": [
+     [
+      264,
+      76,
+      50,
+      313,
+      1025
+     ],
+     [
+      103,
+      1756,
+      19,
+      106,
+      320
+     ],
+     [
+      42,
+      66,
+      179,
+      61,
+      228
+     ],
+     [
+      154,
+      28,
+      30,
+      1253,
+      263
+     ],
+     [
+      290,
+      70,
+      91,
+      225,
+      2204
+     ]
+    ],
+    "accuracy": 0.6137152777777778,
+    "validation": "leave one world out"
+   }
+  },
+  "10000": {
+   "battery": {
+    "c": 3.5768638845134855,
+    "M": 696,
+    "alpha": 0.01,
+    "mu": {
+     "alert_rate": 9.687423,
+     "review_rate": 22.353846,
+     "block_rate": 3.617221,
+     "ood_rate": 19.405093,
+     "disagreement_rate": 12.637573,
+     "mean_score": -5.709843,
+     "calibrated_mean": -6.586487,
+     "score_psi": -6.424519,
+     "score_ks": -3.942283,
+     "feature_psi_max": -6.331017,
+     "feature_ks_max": -4.264123,
+     "hour_of_day_ks": -3.820603,
+     "categorical_chi2": 4.015603
+    },
+    "sd": {
+     "alert_rate": 1.014335,
+     "review_rate": 2.387223,
+     "block_rate": 0.981365,
+     "ood_rate": 2.630175,
+     "disagreement_rate": 1.077601,
+     "mean_score": 0.14707,
+     "calibrated_mean": 0.242754,
+     "score_psi": 0.619857,
+     "score_ks": 0.347929,
+     "feature_psi_max": 0.300953,
+     "feature_ks_max": 0.199699,
+     "hour_of_day_ks": 0.375491,
+     "categorical_chi2": 1.131811
+    },
+    "single_signal_1pct": {
+     "alert_rate": 2.6143235320848874,
+     "review_rate": 3.1013043684879364,
+     "block_rate": 2.5541006568293447,
+     "ood_rate": 3.086343456874546,
+     "disagreement_rate": 2.7542980833029156,
+     "mean_score": 2.7652593656794684,
+     "calibrated_mean": 2.95983075193862,
+     "score_psi": 2.197140434235616,
+     "score_ks": 1.7451425751207224,
+     "feature_psi_max": 2.5117076742483,
+     "feature_ks_max": 2.575436571569285,
+     "hour_of_day_ks": 2.0426736370320064,
+     "categorical_chi2": 1.8410188207840281
+    }
+   },
+   "n_calibration_windows": 696,
+   "calibration_worlds": 24,
+   "null": {
+    "calibration": {
+     "shipped_warn_or_alert": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.011494252873563218,
+       0.034518678160919344
+      ],
+      "windows": 696,
+      "worlds": 24,
+      "hits": 16
+     },
+     "shipped_alert": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.011494252873563218,
+       0.034518678160919344
+      ],
+      "windows": 696,
+      "worlds": 24,
+      "hits": 16
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0028735632183908046,
+      "ci95": [
+       0.0,
+       0.007183908045977011
+      ],
+      "windows": 696,
+      "worlds": 24,
+      "hits": 2
+     },
+     "after_fixes_alert": {
+      "rate": 0.0028735632183908046,
+      "ci95": [
+       0.0,
+       0.007183908045977011
+      ],
+      "windows": 696,
+      "worlds": 24,
+      "hits": 2
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.011494252873563218,
+       0.034518678160919344
+      ],
+      "windows": 696,
+      "worlds": 24,
+      "hits": 16
+     },
+     "two_sample_alert_z": {
+      "rate": 0.0028735632183908046,
+      "ci95": [
+       0.0,
+       0.007183908045977011
+      ],
+      "windows": 696,
+      "worlds": 24,
+      "hits": 2
+     },
+     "battery_alarm": {
+      "rate": 0.007183908045977011,
+      "ci95": [
+       0.0028735632183908046,
+       0.01293103448275862
+      ],
+      "windows": 696,
+      "worlds": 24,
+      "hits": 5
+     },
+     "mean_alerts": 23.3433908045977,
+     "reference_expected_alerts": 20.444444444444446,
+     "mean_alert_z_shipped": 0.6417958768628778,
+     "sd_alert_z_shipped": 1.0827900299540554,
+     "mean_score_psi": 0.0019566754319698793,
+     "mean_feat_psi_max": 0.008169909408479633,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0014367816091954023,
+      "block_rate": 0.0,
+      "ood_rate": 0.0014367816091954023,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0014367816091954023,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.004310344827586207,
+      "feature_ks_max": 0.0028735632183908046,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    },
+    "held_out": {
+     "shipped_warn_or_alert": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.007662835249042145,
+       0.02681992337164751
+      ],
+      "windows": 522,
+      "worlds": 18,
+      "hits": 9
+     },
+     "shipped_alert": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.007662835249042145,
+       0.02681992337164751
+      ],
+      "windows": 522,
+      "worlds": 18,
+      "hits": 9
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 522,
+      "worlds": 18,
+      "hits": 0
+     },
+     "after_fixes_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 522,
+      "worlds": 18,
+      "hits": 0
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.007662835249042145,
+       0.02681992337164751
+      ],
+      "windows": 522,
+      "worlds": 18,
+      "hits": 9
+     },
+     "two_sample_alert_z": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 522,
+      "worlds": 18,
+      "hits": 0
+     },
+     "battery_alarm": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 522,
+      "worlds": 18,
+      "hits": 0
+     },
+     "mean_alerts": 22.839080459770116,
+     "reference_expected_alerts": 20.444444444444446,
+     "mean_alert_z_shipped": 0.5301469328125539,
+     "sd_alert_z_shipped": 1.0497827694501425,
+     "mean_score_psi": 0.0018584655646007532,
+     "mean_feat_psi_max": 0.00836760961067606,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    },
+    "same_world_test_split": {
+     "shipped_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 30,
+      "worlds": 1,
+      "hits": 0
+     },
+     "shipped_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 30,
+      "worlds": 1,
+      "hits": 0
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 30,
+      "worlds": 1,
+      "hits": 0
+     },
+     "after_fixes_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 30,
+      "worlds": 1,
+      "hits": 0
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 30,
+      "worlds": 1,
+      "hits": 0
+     },
+     "two_sample_alert_z": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 30,
+      "worlds": 1,
+      "hits": 0
+     },
+     "battery_alarm": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 30,
+      "worlds": 1,
+      "hits": 0
+     },
+     "mean_alerts": 21.3,
+     "reference_expected_alerts": 20.444444444444446,
+     "mean_alert_z_shipped": 0.18941089615526893,
+     "sd_alert_z_shipped": 1.0848156496845067,
+     "mean_score_psi": 0.0011820998155128103,
+     "mean_feat_psi_max": 0.002782651057770387,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    }
+   },
+   "power": {
+    "adv_change_day15": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.21264367816091953,
+      "ci95": [
+       0.16091954022988506,
+       0.26436781609195403
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 37
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.011494252873563218,
+       0.034482758620689655
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 4
+     },
+     "shipped_alert": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.011494252873563218,
+       0.034482758620689655
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 4
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.028735632183908046,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.06321839080459771,
+      "calibrated_mean": 0.21264367816091953,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.16666666666666666,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.011494252873563218,
+      "mean_score": 0.15517241379310345,
+      "calibrated_mean": 0.3448275862068966,
+      "score_psi": 0.011494252873563218,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.017241379310344827,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": -1.2592663427838922,
+      "review_rate": -0.17015173772418396,
+      "block_rate": -0.8028859823945689,
+      "ood_rate": -0.0961652902605096,
+      "disagreement_rate": -0.1890456762843728,
+      "mean_score": -1.2595936009589523,
+      "calibrated_mean": -1.8614242113049886,
+      "score_psi": 0.2771944778907233,
+      "score_ks": 0.02630918839028534,
+      "feature_psi_max": 0.013348468477540041,
+      "feature_ks_max": -0.06447815929252357,
+      "hour_of_day_ks": 0.034519884411071636,
+      "categorical_chi2": 0.04404056932596583
+     },
+     "window_recall_hindsight": 0.5798132503334815,
+     "mean_alerts": 17.879310344827587,
+     "mean_frauds_per_window": 12.925287356321839
+    },
+    "adv_combined": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.23563218390804597,
+      "ci95": [
+       0.1724137931034483,
+       0.2988505747126437
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 41
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.005747126436781609,
+      "ci95": [
+       0.0,
+       0.017241379310344827
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 1
+     },
+     "shipped_alert": {
+      "rate": 0.005747126436781609,
+      "ci95": [
+       0.0,
+       0.017241379310344827
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 1
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.005747126436781609,
+      "ci95": [
+       0.0,
+       0.017241379310344827
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 1
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.011494252873563218,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.022988505747126436,
+      "calibrated_mean": 0.23563218390804597,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.08620689655172414,
+      "review_rate": 0.005747126436781609,
+      "block_rate": 0.0,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.022988505747126436,
+      "mean_score": 0.08045977011494253,
+      "calibrated_mean": 0.3793103448275862,
+      "score_psi": 0.005747126436781609,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.005747126436781609,
+      "hour_of_day_ks": 0.017241379310344827,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": -1.2714051493471514,
+      "review_rate": -0.06416560351749571,
+      "block_rate": -2.31116403628706,
+      "ood_rate": -0.06449628801128263,
+      "disagreement_rate": 0.5927685529888594,
+      "mean_score": -1.1954393554841647,
+      "calibrated_mean": -2.831564046461131,
+      "score_psi": 0.27543436400214916,
+      "score_ks": 0.025641434206539016,
+      "feature_psi_max": 0.07265220568246221,
+      "feature_ks_max": -0.02976202741408422,
+      "hour_of_day_ks": 0.034519884411071636,
+      "categorical_chi2": 0.04685782813088283
+     },
+     "window_recall_hindsight": 0.5523978685612788,
+     "mean_alerts": 17.53448275862069,
+     "mean_frauds_per_window": 12.942528735632184
+    },
+    "adv_slow_drift": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.14942528735632185,
+      "ci95": [
+       0.09195402298850575,
+       0.19540229885057472
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 26
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "shipped_alert": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.005747126436781609,
+      "ci95": [
+       0.0,
+       0.017241379310344827
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 1
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.028735632183908046,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.05172413793103448,
+      "calibrated_mean": 0.13218390804597702,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.10344827586206896,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.011494252873563218,
+      "mean_score": 0.11494252873563218,
+      "calibrated_mean": 0.21264367816091953,
+      "score_psi": 0.005747126436781609,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.017241379310344827,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": -1.2860307191301334,
+      "review_rate": -0.17481602521737102,
+      "block_rate": -0.8882704570815424,
+      "ood_rate": -0.10457738665298737,
+      "disagreement_rate": -0.185599300094276,
+      "mean_score": -1.2818892377882285,
+      "calibrated_mean": -1.792163722238656,
+      "score_psi": 0.16739726861469234,
+      "score_ks": 0.027608369048466613,
+      "feature_psi_max": 0.012158918475763081,
+      "feature_ks_max": -0.06882294731710646,
+      "hour_of_day_ks": 0.034519884411071636,
+      "categorical_chi2": 0.04414361312379767
+     },
+     "window_recall_hindsight": 0.5580257892396621,
+     "mean_alerts": 17.597701149425287,
+     "mean_frauds_per_window": 12.925287356321839
+    },
+    "adv_small_amounts": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.5,
+      "ci95": [
+       0.4367816091954023,
+       0.5632183908045977
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 87
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.005747126436781609,
+       0.05172413793103448
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "shipped_alert": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.005747126436781609,
+       0.05172413793103448
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.005747126436781609,
+       0.05172413793103448
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.06321839080459771,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.12643678160919541,
+      "calibrated_mean": 0.5,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.3275862068965517,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.022988505747126436,
+      "mean_score": 0.3103448275862069,
+      "calibrated_mean": 0.6781609195402298,
+      "score_psi": 0.005747126436781609,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.017241379310344827,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": -2.257283109185498,
+      "review_rate": -0.2813904041754149,
+      "block_rate": -1.9745373166853322,
+      "ood_rate": -0.16250561519018378,
+      "disagreement_rate": -0.23128860518470362,
+      "mean_score": -2.312972365063333,
+      "calibrated_mean": -3.6224073784136466,
+      "score_psi": 0.49240745407682457,
+      "score_ks": 0.029489186524696367,
+      "feature_psi_max": 0.033937897058008835,
+      "feature_ks_max": -0.06541986842646447,
+      "hour_of_day_ks": 0.034519884411071636,
+      "categorical_chi2": 0.046138986798332345
+     },
+     "window_recall_hindsight": 0.2468916518650089,
+     "mean_alerts": 13.580459770114942,
+     "mean_frauds_per_window": 12.942528735632184
+    },
+    "adv_small_amounts_decoys": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.0,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 4
+     },
+     "shipped_alert": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.0,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 4
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.005747126436781609,
+      "review_rate": 0.005747126436781609,
+      "block_rate": 0.0,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.005747126436781609,
+      "mean_score": 0.005747126436781609,
+      "calibrated_mean": 0.005747126436781609,
+      "score_psi": 0.005747126436781609,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.011494252873563218,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.09092412796758856,
+      "review_rate": 0.002006677152311149,
+      "block_rate": -0.13619434278066442,
+      "ood_rate": -0.03653904555529965,
+      "disagreement_rate": 0.08080777637999302,
+      "mean_score": -0.05554524076300221,
+      "calibrated_mean": -0.12368131285858791,
+      "score_psi": -0.11826280673894078,
+      "score_ks": 0.014407999433508168,
+      "feature_psi_max": 0.0035475381714545322,
+      "feature_ks_max": -0.06540040792314178,
+      "hour_of_day_ks": -0.0370751316690095,
+      "categorical_chi2": 0.04179552510740745
+     },
+     "window_recall_hindsight": 0.5536393608927213,
+     "mean_alerts": 22.908045977011493,
+     "mean_frauds_per_window": 22.660919540229884
+    },
+    "adv_split": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.05747126436781609,
+      "ci95": [
+       0.028735632183908046,
+       0.08620689655172414
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 10
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.08045977011494253,
+      "ci95": [
+       0.05747126436781609,
+       0.09770114942528736
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 14
+     },
+     "shipped_alert": {
+      "rate": 0.08045977011494253,
+      "ci95": [
+       0.05747126436781609,
+       0.09770114942528736
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 14
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.005747126436781609,
+      "review_rate": 0.011494252873563218,
+      "block_rate": 0.0,
+      "ood_rate": 0.017241379310344827,
+      "disagreement_rate": 0.022988505747126436,
+      "mean_score": 0.005747126436781609,
+      "calibrated_mean": 0.028735632183908046,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.022988505747126436,
+      "review_rate": 0.028735632183908046,
+      "block_rate": 0.0,
+      "ood_rate": 0.034482758620689655,
+      "disagreement_rate": 0.07471264367816093,
+      "mean_score": 0.011494252873563218,
+      "calibrated_mean": 0.07471264367816093,
+      "score_psi": 0.011494252873563218,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.005747126436781609,
+      "categorical_chi2": 0.011494252873563218
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.13425413565730282,
+      "review_rate": 0.6862518449361417,
+      "block_rate": -2.2914788664286982,
+      "ood_rate": 0.8425053337119972,
+      "disagreement_rate": 1.234925942184097,
+      "mean_score": 0.13027598003031057,
+      "calibrated_mean": -1.235986590729691,
+      "score_psi": 0.5251567659683444,
+      "score_ks": 0.014883944942718318,
+      "feature_psi_max": 0.10452476417971043,
+      "feature_ks_max": 0.027742512306280477,
+      "hour_of_day_ks": -0.2129270152734429,
+      "categorical_chi2": 0.049399051945697256
+     },
+     "window_recall_hindsight": 0.3067586559345854,
+     "mean_alerts": 24.097701149425287,
+     "mean_frauds_per_window": 44.98275862068966
+    },
+    "calendar_next_month": {
+     "class": "calendar",
+     "battery": {
+      "rate": 0.07471264367816093,
+      "ci95": [
+       0.06896551724137931,
+       0.08620689655172414
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 13
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     },
+     "shipped_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.005747126436781609,
+      "block_rate": 0.0,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.005747126436781609,
+      "calibrated_mean": 0.011494252873563218,
+      "score_psi": 0.034482758620689655,
+      "score_ks": 0.06321839080459771,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.028735632183908046,
+      "review_rate": 0.028735632183908046,
+      "block_rate": 0.0,
+      "ood_rate": 0.028735632183908046,
+      "disagreement_rate": 0.017241379310344827,
+      "mean_score": 0.022988505747126436,
+      "calibrated_mean": 0.017241379310344827,
+      "score_psi": 0.10919540229885058,
+      "score_ks": 0.27586206896551724,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.017241379310344827,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.7333459398923312,
+      "review_rate": 1.8554668994931611,
+      "block_rate": -0.2987669698006269,
+      "ood_rate": 1.980920263531471,
+      "disagreement_rate": 0.669510150367416,
+      "mean_score": -0.6198865954849806,
+      "calibrated_mean": -0.44619325088062434,
+      "score_psi": 1.4608722776047198,
+      "score_ks": 1.7056097812143305,
+      "feature_psi_max": -0.006738987010935356,
+      "feature_ks_max": -0.06998471485269576,
+      "hour_of_day_ks": 0.034519884411071636,
+      "categorical_chi2": 0.04350449537915236
+     },
+     "window_recall_hindsight": 0.9284126278345931,
+     "mean_alerts": 19.879310344827587,
+     "mean_frauds_per_window": 12.925287356321839
+    },
+    "fraud_volume_x2": {
+     "class": "fraud",
+     "battery": {
+      "rate": 0.13218390804597702,
+      "ci95": [
+       0.11494252873563218,
+       0.14942528735632185
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 23
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.5517241379310345,
+      "ci95": [
+       0.5,
+       0.5977011494252874
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 96
+     },
+     "shipped_alert": {
+      "rate": 0.5517241379310345,
+      "ci95": [
+       0.5,
+       0.5977011494252874
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 96
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.40804597701149425,
+      "ci95": [
+       0.3793103448275862,
+       0.4367816091954023
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 71
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.12643678160919541,
+      "review_rate": 0.0,
+      "block_rate": 0.011494252873563218,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.034482758620689655,
+      "calibrated_mean": 0.05172413793103448,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.3620689655172414,
+      "review_rate": 0.005747126436781609,
+      "block_rate": 0.10344827586206896,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.011494252873563218,
+      "mean_score": 0.2471264367816092,
+      "calibrated_mean": 0.25862068965517243,
+      "score_psi": 0.017241379310344827,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.011494252873563218,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": 2.116331344153553,
+      "review_rate": 0.3039668561988701,
+      "block_rate": 1.3718655760000553,
+      "ood_rate": 0.18773018321604729,
+      "disagreement_rate": 0.20490588433360338,
+      "mean_score": 2.0395099489703656,
+      "calibrated_mean": 2.335167572158525,
+      "score_psi": 0.46589714302679625,
+      "score_ks": 0.011564268288464578,
+      "feature_psi_max": -0.02640354769650947,
+      "feature_ks_max": -0.05540256904672215,
+      "hour_of_day_ks": -0.06342990422469223,
+      "categorical_chi2": 0.04050479102938002
+     },
+     "window_recall_hindsight": 0.948069241011984,
+     "mean_alerts": 34.91954022988506,
+     "mean_frauds_per_window": 25.896551724137932
+    },
+    "fraud_volume_x3": {
+     "class": "fraud",
+     "battery": {
+      "rate": 0.764367816091954,
+      "ci95": [
+       0.735632183908046,
+       0.7931034482758621
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 133
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.9597701149425287,
+      "ci95": [
+       0.9425287356321839,
+       0.9770114942528736
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 167
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.6954022988505747,
+      "review_rate": 0.011494252873563218,
+      "block_rate": 0.08620689655172414,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.5977011494252874,
+      "calibrated_mean": 0.6896551724137931,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.9367816091954023,
+      "review_rate": 0.040229885057471264,
+      "block_rate": 0.26436781609195403,
+      "ood_rate": 0.022988505747126436,
+      "disagreement_rate": 0.017241379310344827,
+      "mean_score": 0.8735632183908046,
+      "calibrated_mean": 0.9137931034482759,
+      "score_psi": 0.05172413793103448,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 0.005747126436781609,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.005747126436781609,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": 4.030759043504181,
+      "review_rate": 0.6943778085446388,
+      "block_rate": 2.0254187247643842,
+      "ood_rate": 0.46255211277575087,
+      "disagreement_rate": 0.5162927781101797,
+      "mean_score": 3.705678129144109,
+      "calibrated_mean": 3.860935960927671,
+      "score_psi": 1.353379323723895,
+      "score_ks": 0.007426603146672598,
+      "feature_psi_max": -0.02863837354654287,
+      "feature_ks_max": -0.011755080770805018,
+      "hour_of_day_ks": -0.1594405022530905,
+      "categorical_chi2": 0.04405270014778659
+     },
+     "window_recall_hindsight": 0.9462840323767476,
+     "mean_alerts": 47.304597701149426,
+     "mean_frauds_per_window": 39.05172413793103
+    },
+    "fraud_volume_x5": {
+     "class": "fraud",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 1.0,
+      "review_rate": 0.040229885057471264,
+      "block_rate": 0.22988505747126436,
+      "ood_rate": 0.034482758620689655,
+      "disagreement_rate": 0.011494252873563218,
+      "mean_score": 1.0,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 1.0,
+      "review_rate": 0.06896551724137931,
+      "block_rate": 0.4425287356321839,
+      "ood_rate": 0.06321839080459771,
+      "disagreement_rate": 0.08620689655172414,
+      "mean_score": 1.0,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.8390804597701149,
+      "score_ks": 0.011494252873563218,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.011494252873563218
+     },
+     "mean_signed_z": {
+      "alert_rate": 7.168458141540912,
+      "review_rate": 1.489279593526017,
+      "block_rate": 2.4357991451894887,
+      "ood_rate": 1.0906570438587717,
+      "disagreement_rate": 1.141597357990798,
+      "mean_score": 6.117662437697717,
+      "calibrated_mean": 5.800136118255463,
+      "score_psi": 2.596889775594087,
+      "score_ks": 0.027089601597097224,
+      "feature_psi_max": 0.09101207751586202,
+      "feature_ks_max": 0.15941630909671042,
+      "hour_of_day_ks": -0.3624377161639224,
+      "categorical_chi2": 0.06908416512846609
+     },
+     "window_recall_hindsight": 0.9524487978628673,
+     "mean_alerts": 71.75862068965517,
+     "mean_frauds_per_window": 64.54022988505747
+    },
+    "legit_daytime_profile": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_alert": {
+      "rate": 0.022988505747126436,
+      "ci95": [
+       0.0,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 4
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 1.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.005747126436781609,
+      "review_rate": 0.005747126436781609,
+      "block_rate": 0.005747126436781609,
+      "ood_rate": 0.005747126436781609,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.011494252873563218,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 1.0,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.05607966157163034,
+      "review_rate": -0.13462692363141152,
+      "block_rate": 0.1078079195565295,
+      "ood_rate": -0.12232669554104343,
+      "disagreement_rate": -0.06913940381382096,
+      "mean_score": -0.04780177519945505,
+      "calibrated_mean": 0.0299681410719728,
+      "score_psi": 0.04249664034084985,
+      "score_ks": 0.07010251158957918,
+      "feature_psi_max": -0.07275666072770036,
+      "feature_ks_max": -0.14545023897545256,
+      "hour_of_day_ks": 4.85271829215642,
+      "categorical_chi2": 0.024881674574643527
+     },
+     "window_recall_hindsight": 0.9416740872662511,
+     "mean_alerts": 23.057471264367816,
+     "mean_frauds_per_window": 12.908045977011493
+    },
+    "legit_inflation_20": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.040229885057471264,
+      "ci95": [
+       0.022988505747126436,
+       0.05747126436781609
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 7
+     },
+     "shipped_alert": {
+      "rate": 0.040229885057471264,
+      "ci95": [
+       0.022988505747126436,
+       0.05747126436781609
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 7
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.06896551724137931,
+      "block_rate": 0.0,
+      "ood_rate": 0.06896551724137931,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.005747126436781609,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 0.10344827586206896,
+      "block_rate": 0.0,
+      "ood_rate": 0.10919540229885058,
+      "disagreement_rate": 0.017241379310344827,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.028735632183908046,
+      "score_ks": 0.896551724137931,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.017241379310344827,
+      "categorical_chi2": 0.017241379310344827
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.012278523304868517,
+      "review_rate": 1.3283583952402802,
+      "block_rate": -0.08937167574344651,
+      "ood_rate": 1.3362279744423335,
+      "disagreement_rate": 0.30084454366480884,
+      "mean_score": 0.13487735600047637,
+      "calibrated_mean": 0.0024118575664885972,
+      "score_psi": 0.12994612148996482,
+      "score_ks": 2.75159667162922,
+      "feature_psi_max": 10.081118321489074,
+      "feature_ks_max": 7.08970113196877,
+      "hour_of_day_ks": 0.034519884411071636,
+      "categorical_chi2": 0.04350449537915236
+     },
+     "window_recall_hindsight": 0.9337483325922632,
+     "mean_alerts": 23.419540229885058,
+     "mean_frauds_per_window": 12.925287356321839
+    },
+    "legit_new_merchants": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.005747126436781609,
+      "ci95": [
+       0.0,
+       0.017241379310344827
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 1
+     },
+     "shipped_alert": {
+      "rate": 0.005747126436781609,
+      "ci95": [
+       0.0,
+       0.017241379310344827
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 1
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 1.0,
+      "block_rate": 0.0,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.011494252873563218,
+      "mean_score": 0.011494252873563218,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.011494252873563218,
+      "review_rate": 1.0,
+      "block_rate": 0.005747126436781609,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.04597701149425287,
+      "mean_score": 0.028735632183908046,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.005747126436781609,
+      "score_ks": 0.7126436781609196,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.017241379310344827,
+      "categorical_chi2": 0.7873563218390804
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.38037630065066,
+      "review_rate": 18.51448947629293,
+      "block_rate": 0.1102906286255612,
+      "ood_rate": 17.6135434856702,
+      "disagreement_rate": -0.7122436753988572,
+      "mean_score": -0.5264922412108676,
+      "calibrated_mean": -0.1429103813017887,
+      "score_psi": 0.2576985448881473,
+      "score_ks": 1.969491006879333,
+      "feature_psi_max": 9.846994123634289,
+      "feature_ks_max": 9.816846057630267,
+      "hour_of_day_ks": 0.034519884411071636,
+      "categorical_chi2": 2.0860148396849985
+     },
+     "window_recall_hindsight": 0.9413072476656291,
+     "mean_alerts": 21.517241379310345,
+     "mean_frauds_per_window": 12.925287356321839
+    },
+    "legit_scale_x2": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.005747126436781609,
+      "review_rate": 0.7701149425287356,
+      "block_rate": 0.0,
+      "ood_rate": 0.7701149425287356,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.005747126436781609,
+      "calibrated_mean": 0.005747126436781609,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 1.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.011494252873563218,
+      "review_rate": 0.8793103448275862,
+      "block_rate": 0.0,
+      "ood_rate": 0.896551724137931,
+      "disagreement_rate": 0.034482758620689655,
+      "mean_score": 0.017241379310344827,
+      "calibrated_mean": 0.011494252873563218,
+      "score_psi": 0.028735632183908046,
+      "score_ks": 0.0,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 1.0,
+      "categorical_chi2": 0.0
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.08112815003473346,
+      "review_rate": 5.591419450231112,
+      "block_rate": 0.006376552682833577,
+      "ood_rate": 5.485869513090643,
+      "disagreement_rate": 0.6045286520375165,
+      "mean_score": 0.26999397291957417,
+      "calibrated_mean": 0.09470281931443203,
+      "score_psi": 0.27146462251841547,
+      "score_ks": 0.347745285586212,
+      "feature_psi_max": 19.149328433128467,
+      "feature_ks_max": 13.736313609479351,
+      "hour_of_day_ks": 7.356588763560364,
+      "categorical_chi2": 0.5087800482683484
+     },
+     "window_recall_hindsight": 0.945859872611465,
+     "mean_alerts": 23.78735632183908,
+     "mean_frauds_per_window": 12.632183908045977
+    }
+   },
+   "confusion": {
+    "rows_true": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "cols_predicted": [
+     "no alarm",
+     "legit drift",
+     "fraud shift",
+     "adversarial"
+    ],
+    "counts": [
+     [
+      522,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      696,
+      0,
+      0
+     ],
+     [
+      161,
+      0,
+      3,
+      10
+     ],
+     [
+      192,
+      0,
+      330,
+      0
+     ],
+     [
+      695,
+      0,
+      3,
+      172
+     ]
+    ]
+   },
+   "confusion_by_scenario": {
+    "adv_change_day15": {
+     "no alarm": 137,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 37
+    },
+    "adv_combined": {
+     "no alarm": 133,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 41
+    },
+    "adv_small_amounts": {
+     "no alarm": 87,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 87
+    },
+    "adv_small_amounts_decoys": {
+     "no alarm": 174,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "adv_split": {
+     "no alarm": 164,
+     "legit drift": 0,
+     "fraud shift": 3,
+     "adversarial": 7
+    },
+    "calendar_next_month": {
+     "no alarm": 161,
+     "legit drift": 0,
+     "fraud shift": 3,
+     "adversarial": 10
+    },
+    "fraud_volume_x2": {
+     "no alarm": 151,
+     "legit drift": 0,
+     "fraud shift": 23,
+     "adversarial": 0
+    },
+    "fraud_volume_x3": {
+     "no alarm": 41,
+     "legit drift": 0,
+     "fraud shift": 133,
+     "adversarial": 0
+    },
+    "fraud_volume_x5": {
+     "no alarm": 0,
+     "legit drift": 0,
+     "fraud shift": 174,
+     "adversarial": 0
+    },
+    "legit_daytime_profile": {
+     "no alarm": 0,
+     "legit drift": 174,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "legit_inflation_20": {
+     "no alarm": 0,
+     "legit drift": 174,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "legit_new_merchants": {
+     "no alarm": 0,
+     "legit drift": 174,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "legit_scale_x2": {
+     "no alarm": 0,
+     "legit drift": 174,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "null": {
+     "no alarm": 522,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 0
+    }
+   },
+   "learned_confusion": {
+    "rows_true": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "cols_predicted": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "counts": [
+     [
+      340,
+      0,
+      19,
+      17,
+      146
+     ],
+     [
+      1,
+      693,
+      0,
+      2,
+      0
+     ],
+     [
+      18,
+      1,
+      143,
+      2,
+      10
+     ],
+     [
+      36,
+      0,
+      3,
+      481,
+      2
+     ],
+     [
+      176,
+      0,
+      4,
+      11,
+      679
+     ]
+    ],
+    "accuracy": 0.8390804597701149,
+    "validation": "leave one world out"
+   }
+  },
+  "45000": {
+   "battery": {
+    "c": 3.336025808745516,
+    "M": 408,
+    "alpha": 0.01,
+    "mu": {
+     "alert_rate": 20.497386,
+     "review_rate": 46.684493,
+     "block_rate": 7.637063,
+     "ood_rate": 40.322481,
+     "disagreement_rate": 26.713393,
+     "mean_score": -5.701271,
+     "calibrated_mean": -6.563252,
+     "score_psi": -7.194301,
+     "score_ks": -4.098077,
+     "feature_psi_max": -7.271737,
+     "feature_ks_max": -4.678387,
+     "hour_of_day_ks": -3.382729,
+     "categorical_chi2": 5.109707
+    },
+    "sd": {
+     "alert_rate": 1.003334,
+     "review_rate": 3.66795,
+     "block_rate": 1.085432,
+     "ood_rate": 4.091037,
+     "disagreement_rate": 1.186551,
+     "mean_score": 0.071326,
+     "calibrated_mean": 0.110134,
+     "score_psi": 0.515389,
+     "score_ks": 0.361957,
+     "feature_psi_max": 0.266208,
+     "feature_ks_max": 0.180806,
+     "hour_of_day_ks": 0.228618,
+     "categorical_chi2": 1.301791
+    },
+    "single_signal_1pct": {
+     "alert_rate": 2.4183382655069487,
+     "review_rate": 3.088492317082582,
+     "block_rate": 2.383669414542811,
+     "ood_rate": 3.146039359058079,
+     "disagreement_rate": 2.621964077598162,
+     "mean_score": 2.3798486716443277,
+     "calibrated_mean": 2.5132738810035073,
+     "score_psi": 1.8416889602750168,
+     "score_ks": 1.688933131003778,
+     "feature_psi_max": 2.4209406322339984,
+     "feature_ks_max": 2.1595421644944057,
+     "hour_of_day_ks": 1.9015467926838145,
+     "categorical_chi2": 1.3824546155863582
+    }
+   },
+   "n_calibration_windows": 408,
+   "calibration_worlds": 24,
+   "null": {
+    "calibration": {
+     "shipped_warn_or_alert": {
+      "rate": 0.07107843137254902,
+      "ci95": [
+       0.041666666666666664,
+       0.10294117647058823
+      ],
+      "windows": 408,
+      "worlds": 24,
+      "hits": 29
+     },
+     "shipped_alert": {
+      "rate": 0.07107843137254902,
+      "ci95": [
+       0.041666666666666664,
+       0.10294117647058823
+      ],
+      "windows": 408,
+      "worlds": 24,
+      "hits": 29
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 408,
+      "worlds": 24,
+      "hits": 0
+     },
+     "after_fixes_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 408,
+      "worlds": 24,
+      "hits": 0
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.07107843137254902,
+      "ci95": [
+       0.041666666666666664,
+       0.10294117647058823
+      ],
+      "windows": 408,
+      "worlds": 24,
+      "hits": 29
+     },
+     "two_sample_alert_z": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 408,
+      "worlds": 24,
+      "hits": 0
+     },
+     "battery_alarm": {
+      "rate": 0.007352941176470588,
+      "ci95": [
+       0.0,
+       0.014705882352941176
+      ],
+      "windows": 408,
+      "worlds": 24,
+      "hits": 3
+     },
+     "mean_alerts": 104.91176470588235,
+     "reference_expected_alerts": 92.00000000000001,
+     "mean_alert_z_shipped": 1.3475226984518687,
+     "sd_alert_z_shipped": 1.0750008294724902,
+     "mean_score_psi": 0.0008481802065099289,
+     "mean_feat_psi_max": 0.00970542459790648,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0024509803921568627,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0024509803921568627,
+      "calibrated_mean": 0.0024509803921568627,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0024509803921568627,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    },
+    "held_out": {
+     "shipped_warn_or_alert": {
+      "rate": 0.042483660130718956,
+      "ci95": [
+       0.016339869281045753,
+       0.0718954248366013
+      ],
+      "windows": 306,
+      "worlds": 18,
+      "hits": 13
+     },
+     "shipped_alert": {
+      "rate": 0.042483660130718956,
+      "ci95": [
+       0.016339869281045753,
+       0.0718954248366013
+      ],
+      "windows": 306,
+      "worlds": 18,
+      "hits": 13
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 306,
+      "worlds": 18,
+      "hits": 0
+     },
+     "after_fixes_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 306,
+      "worlds": 18,
+      "hits": 0
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.042483660130718956,
+      "ci95": [
+       0.016339869281045753,
+       0.0718954248366013
+      ],
+      "windows": 306,
+      "worlds": 18,
+      "hits": 13
+     },
+     "two_sample_alert_z": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 306,
+      "worlds": 18,
+      "hits": 0
+     },
+     "battery_alarm": {
+      "rate": 0.00980392156862745,
+      "ci95": [
+       0.0,
+       0.026143790849673203
+      ],
+      "windows": 306,
+      "worlds": 18,
+      "hits": 3
+     },
+     "mean_alerts": 102.52941176470588,
+     "reference_expected_alerts": 92.00000000000001,
+     "mean_alert_z_shipped": 1.0988909477124578,
+     "sd_alert_z_shipped": 1.0762896808182805,
+     "mean_score_psi": 0.0007776521876512332,
+     "mean_feat_psi_max": 0.009787284151900734,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.006535947712418301,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0032679738562091504,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    },
+    "same_world_test_split": {
+     "shipped_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 1,
+      "worlds": 1,
+      "hits": 0
+     },
+     "shipped_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 1,
+      "worlds": 1,
+      "hits": 0
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 1,
+      "worlds": 1,
+      "hits": 0
+     },
+     "after_fixes_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 1,
+      "worlds": 1,
+      "hits": 0
+     },
+     "shipped_alert_z_only": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 1,
+      "worlds": 1,
+      "hits": 0
+     },
+     "two_sample_alert_z": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 1,
+      "worlds": 1,
+      "hits": 0
+     },
+     "battery_alarm": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 1,
+      "worlds": 1,
+      "hits": 0
+     },
+     "mean_alerts": 92.0,
+     "reference_expected_alerts": 92.00000000000001,
+     "mean_alert_z_shipped": 0.0,
+     "sd_alert_z_shipped": NaN,
+     "mean_score_psi": 0.00016886023149614252,
+     "mean_feat_psi_max": 0.0006854218353218847,
+     "battery_per_signal_alarm_share": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     }
+    }
+   },
+   "power": {
+    "adv_change_day15": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.5392156862745098,
+      "ci95": [
+       0.5294117647058824,
+       0.5588235294117647
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 55
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.3333333333333333,
+      "ci95": [
+       0.2549019607843137,
+       0.4215686274509804
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 34
+     },
+     "shipped_alert": {
+      "rate": 0.3333333333333333,
+      "ci95": [
+       0.2549019607843137,
+       0.4215686274509804
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 34
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.1568627450980392,
+      "ci95": [
+       0.0784313725490196,
+       0.22549019607843138
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 16
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.49019607843137253,
+      "review_rate": 0.0,
+      "block_rate": 0.18627450980392157,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.47058823529411764,
+      "calibrated_mean": 0.5392156862745098,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.5784313725490197,
+      "review_rate": 0.0,
+      "block_rate": 0.37254901960784315,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.5392156862745098,
+      "calibrated_mean": 0.5980392156862745,
+      "score_psi": 0.058823529411764705,
+      "score_ks": 0.00980392156862745,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 0.0196078431372549
+     },
+     "mean_signed_z": {
+      "alert_rate": -2.817799093390313,
+      "review_rate": -0.24971035452336077,
+      "block_rate": -1.7286729002792771,
+      "ood_rate": -0.13623091471659005,
+      "disagreement_rate": -0.3434090086346949,
+      "mean_score": -2.7003710662149865,
+      "calibrated_mean": -4.165161311858593,
+      "score_psi": 0.603140111430002,
+      "score_ks": -0.00911051455943005,
+      "feature_psi_max": 0.03896071851103927,
+      "feature_ks_max": -0.12864959675776505,
+      "hour_of_day_ks": 0.05376158747823899,
+      "categorical_chi2": 0.03677456605353444
+     },
+     "window_recall_hindsight": 0.5683404255319149,
+     "mean_alerts": 79.13725490196079,
+     "mean_frauds_per_window": 57.59803921568628
+    },
+    "adv_combined": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.10784313725490197,
+      "ci95": [
+       0.0392156862745098,
+       0.17647058823529413
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 11
+     },
+     "shipped_alert": {
+      "rate": 0.10784313725490197,
+      "ci95": [
+       0.0392156862745098,
+       0.17647058823529413
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 11
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.3333333333333333,
+      "review_rate": 0.0,
+      "block_rate": 1.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0196078431372549,
+      "mean_score": 0.27450980392156865,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.6078431372549019,
+      "review_rate": 0.0,
+      "block_rate": 1.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0784313725490196,
+      "mean_score": 0.47058823529411764,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.029411764705882353,
+      "score_ks": 0.00980392156862745,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 0.0196078431372549
+     },
+     "mean_signed_z": {
+      "alert_rate": -2.7775286610395233,
+      "review_rate": -0.09282303080389478,
+      "block_rate": -5.438857797241841,
+      "ood_rate": -0.09142055601725776,
+      "disagreement_rate": 1.1255943696080715,
+      "mean_score": -2.520430964254479,
+      "calibrated_mean": -6.260625617184055,
+      "score_psi": 0.6891021423385738,
+      "score_ks": -0.009520952905171126,
+      "feature_psi_max": 0.152061388559044,
+      "feature_ks_max": -0.02438958165445607,
+      "hour_of_day_ks": 0.05376158747823899,
+      "categorical_chi2": 0.03388505183847892
+     },
+     "window_recall_hindsight": 0.5550076517599047,
+     "mean_alerts": 78.40196078431373,
+     "mean_frauds_per_window": 57.65686274509804
+    },
+    "adv_slow_drift": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.5980392156862745,
+      "ci95": [
+       0.5294117647058824,
+       0.6764705882352942
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 61
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.18627450980392157,
+      "ci95": [
+       0.0784313725490196,
+       0.29411764705882354
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 19
+     },
+     "shipped_alert": {
+      "rate": 0.18627450980392157,
+      "ci95": [
+       0.0784313725490196,
+       0.29411764705882354
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 19
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.09803921568627451,
+      "ci95": [
+       0.0392156862745098,
+       0.1568627450980392
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 10
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.35294117647058826,
+      "review_rate": 0.0,
+      "block_rate": 0.11764705882352941,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.29411764705882354,
+      "calibrated_mean": 0.5882352941176471,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.6078431372549019,
+      "review_rate": 0.0,
+      "block_rate": 0.2647058823529412,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.5882352941176471,
+      "calibrated_mean": 0.7352941176470589,
+      "score_psi": 0.058823529411764705,
+      "score_ks": 0.00980392156862745,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 0.0196078431372549
+     },
+     "mean_signed_z": {
+      "alert_rate": -2.861039129169097,
+      "review_rate": -0.2555428276412309,
+      "block_rate": -1.8272452513743302,
+      "ood_rate": -0.14883219383973637,
+      "disagreement_rate": -0.33128652041030987,
+      "mean_score": -2.732725706116103,
+      "calibrated_mean": -3.989250198886306,
+      "score_psi": 0.384190742535498,
+      "score_ks": -0.006851493472349318,
+      "feature_psi_max": 0.03232294193306352,
+      "feature_ks_max": -0.1311040573941778,
+      "hour_of_day_ks": 0.05376158747823899,
+      "categorical_chi2": 0.034262341121355976
+     },
+     "window_recall_hindsight": 0.5496170212765957,
+     "mean_alerts": 78.05882352941177,
+     "mean_frauds_per_window": 57.59803921568628
+    },
+    "adv_small_amounts": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.6764705882352942,
+      "ci95": [
+       0.6176470588235294,
+       0.7453431372549006
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 69
+     },
+     "shipped_alert": {
+      "rate": 0.6764705882352942,
+      "ci95": [
+       0.6176470588235294,
+       0.7453431372549006
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 69
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.20588235294117646,
+      "ci95": [
+       0.13725490196078433,
+       0.28431372549019607
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 21
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.9607843137254902,
+      "review_rate": 0.0,
+      "block_rate": 0.9117647058823529,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.9117647058823529,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 1.0,
+      "review_rate": 0.0,
+      "block_rate": 0.9705882352941176,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.9901960784313726,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.08823529411764706,
+      "score_ks": 0.00980392156862745,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 0.0196078431372549
+     },
+     "mean_signed_z": {
+      "alert_rate": -4.867719107049957,
+      "review_rate": -0.3930796179374771,
+      "block_rate": -4.382899131697238,
+      "ood_rate": -0.22494036137442056,
+      "disagreement_rate": -0.40819424488666617,
+      "mean_score": -4.773024267228087,
+      "calibrated_mean": -7.932120645958137,
+      "score_psi": 1.0496218661259968,
+      "score_ks": -0.005499433433935297,
+      "feature_psi_max": 0.05664365434996797,
+      "feature_ks_max": -0.1262011439623767,
+      "hour_of_day_ks": 0.05376158747823899,
+      "categorical_chi2": 0.03341226567554176
+     },
+     "window_recall_hindsight": 0.24995749022275124,
+     "mean_alerts": 60.81372549019608,
+     "mean_frauds_per_window": 57.65686274509804
+    },
+    "adv_small_amounts_decoys": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "shipped_alert": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0196078431372549,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.00980392156862745,
+      "review_rate": 0.0,
+      "block_rate": 0.058823529411764705,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0196078431372549,
+      "mean_score": 0.00980392156862745,
+      "calibrated_mean": 0.00980392156862745,
+      "score_psi": 0.0,
+      "score_ks": 0.00980392156862745,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 0.0196078431372549
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.20405182118667864,
+      "review_rate": -0.006894943273261817,
+      "block_rate": -0.2705347074637204,
+      "ood_rate": -0.05606443499764858,
+      "disagreement_rate": 0.16330465644751016,
+      "mean_score": -0.13464577585553714,
+      "calibrated_mean": -0.29938628971436215,
+      "score_psi": -0.2341454473230283,
+      "score_ks": -0.02539179861034371,
+      "feature_psi_max": 0.01303314866156816,
+      "feature_ks_max": -0.11728771259081448,
+      "hour_of_day_ks": 0.08124347725801005,
+      "categorical_chi2": 0.030331805853495757
+     },
+     "window_recall_hindsight": 0.5571691354438958,
+     "mean_alerts": 102.76470588235294,
+     "mean_frauds_per_window": 101.26470588235294
+    },
+    "adv_split": {
+     "class": "adversarial",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.17647058823529413,
+      "ci95": [
+       0.11764705882352941,
+       0.23529411764705882
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 18
+     },
+     "shipped_alert": {
+      "rate": 0.17647058823529413,
+      "ci95": [
+       0.11764705882352941,
+       0.23529411764705882
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 18
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0392156862745098,
+      "block_rate": 1.0,
+      "ood_rate": 0.049019607843137254,
+      "disagreement_rate": 0.20588235294117646,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.28431372549019607,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.08823529411764706,
+      "review_rate": 0.049019607843137254,
+      "block_rate": 1.0,
+      "ood_rate": 0.06862745098039216,
+      "disagreement_rate": 0.38235294117647056,
+      "mean_score": 0.10784313725490197,
+      "calibrated_mean": 0.5686274509803921,
+      "score_psi": 0.12745098039215685,
+      "score_ks": 0.00980392156862745,
+      "feature_psi_max": 0.00980392156862745,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.029411764705882353,
+      "categorical_chi2": 0.0
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.2421233145625035,
+      "review_rate": 0.9408885007410384,
+      "block_rate": -5.341388326361867,
+      "ood_rate": 1.14822950725588,
+      "disagreement_rate": 2.3655606850942883,
+      "mean_score": 0.20384900035623954,
+      "calibrated_mean": -2.7527386290543503,
+      "score_psi": 1.2999780532839826,
+      "score_ks": -0.030156034696899002,
+      "feature_psi_max": 0.3272035048245678,
+      "feature_ks_max": 0.0274927646403895,
+      "hour_of_day_ks": 0.1465220207661516,
+      "categorical_chi2": 0.042269114498968224
+     },
+     "window_recall_hindsight": 0.3070657507360157,
+     "mean_alerts": 107.62745098039215,
+     "mean_frauds_per_window": 199.80392156862746
+    },
+    "calendar_next_month": {
+     "class": "calendar",
+     "battery": {
+      "rate": 0.4019607843137255,
+      "ci95": [
+       0.3333333333333333,
+       0.47058823529411764
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 41
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "shipped_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0784313725490196,
+      "review_rate": 0.1568627450980392,
+      "block_rate": 0.0,
+      "ood_rate": 0.22549019607843138,
+      "disagreement_rate": 0.029411764705882353,
+      "mean_score": 0.0392156862745098,
+      "calibrated_mean": 0.029411764705882353,
+      "score_psi": 0.08823529411764706,
+      "score_ks": 0.0784313725490196,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.24509803921568626,
+      "review_rate": 0.2647058823529412,
+      "block_rate": 0.0196078431372549,
+      "ood_rate": 0.28431372549019607,
+      "disagreement_rate": 0.08823529411764706,
+      "mean_score": 0.18627450980392157,
+      "calibrated_mean": 0.12745098039215685,
+      "score_psi": 0.9901960784313726,
+      "score_ks": 0.4411764705882353,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 0.0196078431372549
+     },
+     "mean_signed_z": {
+      "alert_rate": -1.6569049363443962,
+      "review_rate": 2.7217507413589446,
+      "block_rate": -0.6215967482350118,
+      "ood_rate": 2.876944388062799,
+      "disagreement_rate": 1.3489760133738231,
+      "mean_score": -1.357101010066236,
+      "calibrated_mean": -1.0268050168518748,
+      "score_psi": 2.7484499554048356,
+      "score_ks": 1.9223772813634228,
+      "feature_psi_max": -0.017944303906312627,
+      "feature_ks_max": -0.13651687620853054,
+      "hour_of_day_ks": 0.05376158747823899,
+      "categorical_chi2": 0.03655958668951933
+     },
+     "window_recall_hindsight": 0.9310872894333844,
+     "mean_alerts": 88.62745098039215,
+     "mean_frauds_per_window": 57.61764705882353
+    },
+    "fraud_volume_x2": {
+     "class": "fraud",
+     "battery": {
+      "rate": 0.9705882352941176,
+      "ci95": [
+       0.9313725490196079,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 99
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.9117647058823529,
+      "ci95": [
+       0.8235294117647058,
+       0.9803921568627451
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 93
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.8725490196078431,
+      "review_rate": 0.0,
+      "block_rate": 0.3137254901960784,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.8235294117647058,
+      "calibrated_mean": 0.9705882352941176,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.9607843137254902,
+      "review_rate": 0.0196078431372549,
+      "block_rate": 0.6470588235294118,
+      "ood_rate": 0.00980392156862745,
+      "disagreement_rate": 0.00980392156862745,
+      "mean_score": 0.9705882352941176,
+      "calibrated_mean": 0.9901960784313726,
+      "score_psi": 0.20588235294117646,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.029411764705882353,
+      "categorical_chi2": 0.00980392156862745
+     },
+     "mean_signed_z": {
+      "alert_rate": 4.5036664072009644,
+      "review_rate": 0.40719940795043486,
+      "block_rate": 2.7835978886212867,
+      "ood_rate": 0.2563771133850983,
+      "disagreement_rate": 0.3739317167813988,
+      "mean_score": 4.144025127029794,
+      "calibrated_mean": 5.071238101490044,
+      "score_psi": 1.1431876835916814,
+      "score_ks": -0.03022799548955341,
+      "feature_psi_max": -0.03190774397520558,
+      "feature_ks_max": -0.11700480644110903,
+      "hour_of_day_ks": 0.09388249127909454,
+      "categorical_chi2": 0.04060025297728788
+     },
+     "window_recall_hindsight": 0.9493360399221855,
+     "mean_alerts": 156.36274509803923,
+     "mean_frauds_per_window": 115.91176470588235
+    },
+    "fraud_volume_x3": {
+     "class": "fraud",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 1.0,
+      "review_rate": 0.0392156862745098,
+      "block_rate": 0.7450980392156863,
+      "ood_rate": 0.0392156862745098,
+      "disagreement_rate": 0.0196078431372549,
+      "mean_score": 1.0,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.00980392156862745,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 1.0,
+      "review_rate": 0.049019607843137254,
+      "block_rate": 0.9215686274509803,
+      "ood_rate": 0.0392156862745098,
+      "disagreement_rate": 0.049019607843137254,
+      "mean_score": 1.0,
+      "calibrated_mean": 1.0,
+      "score_psi": 0.9803921568627451,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.029411764705882353,
+      "categorical_chi2": 0.0
+     },
+     "mean_signed_z": {
+      "alert_rate": 8.613100526674506,
+      "review_rate": 0.9552376956224086,
+      "block_rate": 4.060410265850712,
+      "ood_rate": 0.641849093186785,
+      "disagreement_rate": 0.9761971746255189,
+      "mean_score": 7.557356422403612,
+      "calibrated_mean": 8.384984452604428,
+      "score_psi": 2.630459899697732,
+      "score_ks": -0.029316260315316544,
+      "feature_psi_max": 0.037254800230184675,
+      "feature_ks_max": 0.007089337913883578,
+      "hour_of_day_ks": 0.13235987677613595,
+      "categorical_chi2": 0.053923996242277734
+     },
+     "window_recall_hindsight": 0.9476838626561362,
+     "mean_alerts": 212.12745098039215,
+     "mean_frauds_per_window": 175.02941176470588
+    },
+    "fraud_volume_x5": {
+     "class": "fraud",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 1.0,
+      "review_rate": 0.10784313725490197,
+      "block_rate": 0.7450980392156863,
+      "ood_rate": 0.08823529411764706,
+      "disagreement_rate": 0.17647058823529413,
+      "mean_score": 1.0,
+      "calibrated_mean": 1.0,
+      "score_psi": 1.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 1.0,
+      "review_rate": 0.11764705882352941,
+      "block_rate": 0.8823529411764706,
+      "ood_rate": 0.11764705882352941,
+      "disagreement_rate": 0.35294117647058826,
+      "mean_score": 1.0,
+      "calibrated_mean": 1.0,
+      "score_psi": 1.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0196078431372549,
+      "hour_of_day_ks": 0.049019607843137254,
+      "categorical_chi2": 0.0
+     },
+     "mean_signed_z": {
+      "alert_rate": 15.439133319289578,
+      "review_rate": 2.086421048089651,
+      "block_rate": 4.71634697404755,
+      "ood_rate": 1.537098029785024,
+      "disagreement_rate": 2.193441457253491,
+      "mean_score": 12.579922648574396,
+      "calibrated_mean": 12.687457850986046,
+      "score_psi": 4.429111749180223,
+      "score_ks": -0.006617351539166573,
+      "feature_psi_max": 0.3867851749141077,
+      "feature_ks_max": 0.4196807804213837,
+      "hour_of_day_ks": 0.20207817528028302,
+      "categorical_chi2": 0.10471728320259632
+     },
+     "window_recall_hindsight": 0.9530271398747391,
+     "mean_alerts": 323.62745098039215,
+     "mean_frauds_per_window": 291.15686274509807
+    },
+    "legit_daytime_profile": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_alert": {
+      "rate": 0.049019607843137254,
+      "ci95": [
+       0.0196078431372549,
+       0.0784313725490196
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 5
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 0.0,
+      "block_rate": 0.0,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.0,
+      "feature_ks_max": 0.0,
+      "hour_of_day_ks": 1.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.029411764705882353,
+      "review_rate": 0.0,
+      "block_rate": 0.0196078431372549,
+      "ood_rate": 0.0,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0196078431372549,
+      "calibrated_mean": 0.0196078431372549,
+      "score_psi": 0.00980392156862745,
+      "score_ks": 0.0,
+      "feature_psi_max": 0.00980392156862745,
+      "feature_ks_max": 0.00980392156862745,
+      "hour_of_day_ks": 1.0,
+      "categorical_chi2": 0.0
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.15405765096077068,
+      "review_rate": -0.18861202505567967,
+      "block_rate": 0.21232296484133514,
+      "ood_rate": -0.16531810361459115,
+      "disagreement_rate": -0.1290913373244235,
+      "mean_score": -0.15778041439273693,
+      "calibrated_mean": -0.03825016842245497,
+      "score_psi": 0.038503006593430006,
+      "score_ks": 0.04404218342658162,
+      "feature_psi_max": -0.04079759376829854,
+      "feature_ks_max": -0.13251389135023645,
+      "hour_of_day_ks": 6.017932592732655,
+      "categorical_chi2": 0.036743859087355064
+     },
+     "window_recall_hindsight": 0.9427890345649583,
+     "mean_alerts": 103.3921568627451,
+     "mean_frauds_per_window": 57.57843137254902
+    },
+    "legit_inflation_20": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.0784313725490196,
+      "ci95": [
+       0.00980392156862745,
+       0.1568627450980392
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 8
+     },
+     "shipped_alert": {
+      "rate": 0.0784313725490196,
+      "ci95": [
+       0.00980392156862745,
+       0.1568627450980392
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 8
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0196078431372549,
+      "review_rate": 0.11764705882352941,
+      "block_rate": 0.0,
+      "ood_rate": 0.11764705882352941,
+      "disagreement_rate": 0.0,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0196078431372549,
+      "score_psi": 0.0,
+      "score_ks": 0.4117647058823529,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0392156862745098,
+      "review_rate": 0.11764705882352941,
+      "block_rate": 0.029411764705882353,
+      "ood_rate": 0.12745098039215685,
+      "disagreement_rate": 0.00980392156862745,
+      "mean_score": 0.0196078431372549,
+      "calibrated_mean": 0.029411764705882353,
+      "score_psi": 0.0784313725490196,
+      "score_ks": 0.9901960784313726,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 0.0196078431372549
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.023556026426764298,
+      "review_rate": 1.7958432638796031,
+      "block_rate": -0.19831127070590676,
+      "ood_rate": 1.7953904433448278,
+      "disagreement_rate": 0.6012027063036021,
+      "mean_score": 0.2130875183368779,
+      "calibrated_mean": -0.09414515631413224,
+      "score_psi": 0.26795119092805897,
+      "score_ks": 3.0567022008763316,
+      "feature_psi_max": 14.906058603031715,
+      "feature_ks_max": 9.932608994063157,
+      "hour_of_day_ks": 0.05376158747823899,
+      "categorical_chi2": 0.03655958668951933
+     },
+     "window_recall_hindsight": 0.9329589926833418,
+     "mean_alerts": 104.81372549019608,
+     "mean_frauds_per_window": 57.61764705882353
+    },
+    "legit_new_merchants": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "shipped_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.00980392156862745,
+      "review_rate": 1.0,
+      "block_rate": 0.0,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.0196078431372549,
+      "mean_score": 0.0196078431372549,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.10784313725490197,
+      "review_rate": 1.0,
+      "block_rate": 0.0196078431372549,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.10784313725490197,
+      "mean_score": 0.12745098039215685,
+      "calibrated_mean": 0.049019607843137254,
+      "score_psi": 0.0196078431372549,
+      "score_ks": 0.9411764705882353,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.0392156862745098,
+      "categorical_chi2": 1.0
+     },
+     "mean_signed_z": {
+      "alert_rate": -0.8994236350818022,
+      "review_rate": 25.694550379713203,
+      "block_rate": 0.2008121780233952,
+      "ood_rate": 24.167929686635834,
+      "disagreement_rate": -1.3675505151552956,
+      "mean_score": -1.1607240356036255,
+      "calibrated_mean": -0.41790575348286824,
+      "score_psi": 0.6664476199785703,
+      "score_ks": 2.2951904502544713,
+      "feature_psi_max": 14.661310808112097,
+      "feature_ks_max": 13.130988773526006,
+      "hour_of_day_ks": 0.05376158747823899,
+      "categorical_chi2": 2.1256608911403903
+     },
+     "window_recall_hindsight": 0.9424876637740344,
+     "mean_alerts": 95.91176470588235,
+     "mean_frauds_per_window": 57.61764705882353
+    },
+    "legit_scale_x2": {
+     "class": "legit",
+     "battery": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "shipped_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "after_fixes_warn_or_alert": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "signals_over_c_share_of_windows": {
+      "alert_rate": 0.0,
+      "review_rate": 1.0,
+      "block_rate": 0.0,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.06862745098039216,
+      "mean_score": 0.0,
+      "calibrated_mean": 0.0,
+      "score_psi": 0.0,
+      "score_ks": 0.0,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.4019607843137255,
+      "categorical_chi2": 0.0
+     },
+     "single_signal_power_at_1pct": {
+      "alert_rate": 0.0,
+      "review_rate": 1.0,
+      "block_rate": 0.00980392156862745,
+      "ood_rate": 1.0,
+      "disagreement_rate": 0.12745098039215685,
+      "mean_score": 0.0196078431372549,
+      "calibrated_mean": 0.00980392156862745,
+      "score_psi": 0.058823529411764705,
+      "score_ks": 0.0,
+      "feature_psi_max": 1.0,
+      "feature_ks_max": 1.0,
+      "hour_of_day_ks": 0.8627450980392157,
+      "categorical_chi2": 0.0
+     },
+     "mean_signed_z": {
+      "alert_rate": 0.057881632335986734,
+      "review_rate": 8.04843839529517,
+      "block_rate": -0.09955534839674307,
+      "ood_rate": 7.821300193229799,
+      "disagreement_rate": 1.0554224142686925,
+      "mean_score": 0.4115446256551779,
+      "calibrated_mean": 0.15226085265323488,
+      "score_psi": 0.35813549992247246,
+      "score_ks": 0.5065156647664943,
+      "feature_psi_max": 25.173709596293456,
+      "feature_ks_max": 17.466392370916015,
+      "hour_of_day_ks": 3.027489768001376,
+      "categorical_chi2": 0.6301633231098335
+     },
+     "window_recall_hindsight": 0.9437553101104503,
+     "mean_alerts": 105.5,
+     "mean_frauds_per_window": 57.69607843137255
+    }
+   },
+   "confusion": {
+    "rows_true": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "cols_predicted": [
+     "no alarm",
+     "legit drift",
+     "fraud shift",
+     "adversarial"
+    ],
+    "counts": [
+     [
+      303,
+      1,
+      0,
+      2
+     ],
+     [
+      0,
+      408,
+      0,
+      0
+     ],
+     [
+      61,
+      0,
+      5,
+      36
+     ],
+     [
+      3,
+      0,
+      303,
+      0
+     ],
+     [
+      147,
+      0,
+      3,
+      360
+     ]
+    ]
+   },
+   "confusion_by_scenario": {
+    "adv_change_day15": {
+     "no alarm": 47,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 55
+    },
+    "adv_combined": {
+     "no alarm": 0,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 102
+    },
+    "adv_small_amounts": {
+     "no alarm": 0,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 102
+    },
+    "adv_small_amounts_decoys": {
+     "no alarm": 100,
+     "legit drift": 0,
+     "fraud shift": 0,
+     "adversarial": 2
+    },
+    "adv_split": {
+     "no alarm": 0,
+     "legit drift": 0,
+     "fraud shift": 3,
+     "adversarial": 99
+    },
+    "calendar_next_month": {
+     "no alarm": 61,
+     "legit drift": 0,
+     "fraud shift": 5,
+     "adversarial": 36
+    },
+    "fraud_volume_x2": {
+     "no alarm": 3,
+     "legit drift": 0,
+     "fraud shift": 99,
+     "adversarial": 0
+    },
+    "fraud_volume_x3": {
+     "no alarm": 0,
+     "legit drift": 0,
+     "fraud shift": 102,
+     "adversarial": 0
+    },
+    "fraud_volume_x5": {
+     "no alarm": 0,
+     "legit drift": 0,
+     "fraud shift": 102,
+     "adversarial": 0
+    },
+    "legit_daytime_profile": {
+     "no alarm": 0,
+     "legit drift": 102,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "legit_inflation_20": {
+     "no alarm": 0,
+     "legit drift": 102,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "legit_new_merchants": {
+     "no alarm": 0,
+     "legit drift": 102,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "legit_scale_x2": {
+     "no alarm": 0,
+     "legit drift": 102,
+     "fraud shift": 0,
+     "adversarial": 0
+    },
+    "null": {
+     "no alarm": 303,
+     "legit drift": 1,
+     "fraud shift": 0,
+     "adversarial": 2
+    }
+   },
+   "learned_confusion": {
+    "rows_true": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "cols_predicted": [
+     "null",
+     "legit",
+     "calendar",
+     "fraud",
+     "adversarial"
+    ],
+    "counts": [
+     [
+      260,
+      0,
+      0,
+      1,
+      45
+     ],
+     [
+      0,
+      408,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      102,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0,
+      302,
+      0
+     ],
+     [
+      119,
+      0,
+      0,
+      0,
+      391
+     ]
+    ],
+    "accuracy": 0.8964460784313726,
+    "validation": "leave one world out"
+   }
+  }
+ },
+ "trailing": {
+  "10000": {
+   "adv_change_day15": {
+    "first_alarm_day_by_world": {
+     "6001": 15,
+     "6002": 15,
+     "6003": 17,
+     "6004": 15,
+     "6005": 16,
+     "6006": 18
+    },
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "median_first_alarm_day": 15.5,
+    "daily_alarm_share": 0.27380952380952384
+   },
+   "adv_slow_drift": {
+    "first_alarm_day_by_world": {
+     "6001": 20,
+     "6002": 17,
+     "6003": 10,
+     "6004": 10,
+     "6005": 21,
+     "6006": 11
+    },
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "median_first_alarm_day": 14.0,
+    "daily_alarm_share": 0.18452380952380953
+   },
+   "null": {
+    "first_alarm_day_by_world": {
+     "6001": null,
+     "6002": null,
+     "6003": null,
+     "6004": null,
+     "6005": null,
+     "6006": null,
+     "7001": null,
+     "7002": null,
+     "7003": null,
+     "7004": null,
+     "7005": null,
+     "7006": null,
+     "7007": null,
+     "7008": null,
+     "7009": null,
+     "7010": null,
+     "7011": null,
+     "7012": null
+    },
+    "worlds": 18,
+    "worlds_alarmed": 0,
+    "median_first_alarm_day": null,
+    "daily_alarm_share": 0.0
+   }
+  },
+  "45000": {
+   "adv_change_day15": {
+    "first_alarm_day_by_world": {
+     "6001": 17,
+     "6002": 17,
+     "6003": 18,
+     "6004": 17,
+     "6005": 17,
+     "6006": 17
+    },
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "median_first_alarm_day": 17.0,
+    "daily_alarm_share": 0.532051282051282
+   },
+   "adv_slow_drift": {
+    "first_alarm_day_by_world": {
+     "6001": 16,
+     "6002": 7,
+     "6003": 19,
+     "6004": 10,
+     "6005": 18,
+     "6006": 11
+    },
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "median_first_alarm_day": 13.5,
+    "daily_alarm_share": 0.5897435897435898
+   },
+   "null": {
+    "first_alarm_day_by_world": {
+     "6001": null,
+     "6002": null,
+     "6003": null,
+     "6004": null,
+     "6005": null,
+     "6006": null,
+     "7001": 10,
+     "7002": null,
+     "7003": 16,
+     "7004": null,
+     "7005": null,
+     "7006": null,
+     "7007": null,
+     "7008": null,
+     "7009": null,
+     "7010": null,
+     "7011": null,
+     "7012": null
+    },
+    "worlds": 18,
+    "worlds_alarmed": 2,
+    "median_first_alarm_day": 13.0,
+    "daily_alarm_share": 0.00641025641025641
+   }
+  }
+ },
+ "reference_bias": {
+  "fresh_worlds": 42,
+  "fresh_rows": 12209673,
+  "fresh_alert_rate": 0.0023127564513808025,
+  "fresh_fpr": 0.0010992432820399606,
+  "fresh_fpr_ci95": [
+   0.0010810666746338005,
+   0.0011176636205721061
+  ],
+  "fresh_recall": 0.9370814908401769,
+  "fresh_rates_per_row": {
+   "block": 0.00031802653519058207,
+   "review": 0.01251540479421521,
+   "ood": 0.009493374638288839
+  },
+  "fresh_fpr_by_world_sd": 6.077358712389507e-05,
+  "between_world_fpr_var": 0.0,
+  "same_world": {
+   "validation": {
+    "rows": 45000,
+    "legit": 44941,
+    "frauds": 59,
+    "alerts": 92,
+    "fp": 36,
+    "tp": 56,
+    "block": 12,
+    "review": 587,
+    "ood": 450
+   },
+   "test": {
+    "rows": 45000,
+    "legit": 44942,
+    "frauds": 58,
+    "alerts": 92,
+    "fp": 39,
+    "tp": 53,
+    "block": 12,
+    "review": 526,
+    "ood": 398
+   }
+  },
+  "same_world_fpr": 0.0008344180768332165,
+  "poisson_p_same_world_fp_this_low": 0.007560397038573858,
+  "z_same_vs_fresh_with_between_world_var": -2.394700401807603,
+  "reference_alert_rate": 0.0020444444444444447
+ }
+}

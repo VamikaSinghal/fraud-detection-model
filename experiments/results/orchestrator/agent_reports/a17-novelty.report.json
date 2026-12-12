@@ -1,0 +1,172 @@
+{
+ "agent": "A17 research novelty analyst",
+ "branch": "sprint/a17-novelty",
+ "commits": [
+  "8cbd19a A17 research novelty audit: prior work verified per topic (100 sources, 99 verified), every novelty claim with a verdict, and re-analyses showing benchmark C3/C5/C6 hold largely by construction of class-weighted training, the real-data C7 verdict is inconclusive, and the privacy audit needs low-FPR metrics; results, tables and 17 provenance records",
+  "4e12787 A17 novelty audit: C3 re-analysis v2 adds an L2-regularized unweighted diagnostic model, validation PR-AUC and Brier for every variant, and the calibrated-probability Bayes threshold for C5; summarize.py builds the result tables",
+  "0f47709 A17 novelty audit: re-analysis scripts for benchmark conclusions C3, C5, C6 (class-weighted training vs label-free prior correction, unweighted refit, Bayes threshold), C7 seed-stability intervals, membership inference at low false-positive rates, and tests including a strict expected failure for the C7 verdict rule"
+ ],
+ "investigated": "I checked whether the project makes a genuine research contribution. I ran about 75 web searches and a dozen page fetches across the 11 topics in the brief plus the methods the modules use, and recorded 100 works: 99 verified (title, authors, year, venue, URL) and 1 unverified and not cited (experiments/results/a17-novelty/verified_citations.json). For each topic I wrote down what is established, what the project replicates and what is new. I read README, SPEC, REPORT, independent_audit, dataset_provenance, the benchmark reports, audit_findings.json and the benchmark code (runner, metrics, splits, features, report verdict logic). I gave every explicit or implicit novelty claim (34 rows) a claim verdict and a novelty verdict. I wrote the strongest honest research narrative, named the 3 experiments that would most strengthen it, and judged the likely venue level (workshop at best today). I then tested four claims with re-analyses. N1: benchmark conclusions C3, C5 and C6 on the benchmark's own frozen temporal test partitions, comparing the class-weighted model with a label-free prior correction, unweighted variants (B, B2, and B3 with L2 regularization) and Bayes thresholds. This reproduces the benchmark's recorded Brier and PR-AUC to within 5e-11 and the frozen hashes match. Datasets: ULB (real) and synthetic_paysim with 3 seeds each, BAF and handbook_sim with 1 seed each. N1b: the same question on the main pipeline's served model. N2: chi-square intervals for the C7 seed-stability verdict. N3: membership inference at low false-positive rates on the saved models. All results are on synthetic PaySim-shaped data except where the dataset is named; ULB is the only real dataset (PCA-anonymized).",
+ "discoveries": [
+  {
+   "id": "A17-01",
+   "title": "Benchmark C3 ('isotonic calibration improves Brier', 'robust everywhere, including on real data') and the audit's claim 18 ('calibration genuinely helps') are largely consequences of class-weighted training",
+   "severity": "MEDIUM",
+   "evidence": "Every benchmark model uses class_weight='balanced' (benchmarks/configs/benchmark.toml:15); so does the served HGB (src/fraud_detection/train.py:54). The C3 verdict compares calibrated with raw scores only (src/fraud_detection/benchmark/report.py:111-114). A label-free prior correction p=q/(q+r(1-q)), r=n0/n1, recovers this share of the isotonic gain (Brier / log loss): ULB (real, 75 test frauds, 3 seeds) 0.53/0.97, BAF 1.00/0.99, Handbook 1.00/1.00, synthetic_paysim 0.49/0.87. For an unweighted model with l2=1.0 (B3), isotonic regression does not improve Brier on ULB (+0.000024 [-0.000015,+0.000069]) or Handbook (+0.000001), worsens it on synthetic_paysim (+0.000052 [+0.000022,+0.000089]) and helps slightly on BAF (-0.000082). Re-scored this way, C3 holds on 1 dataset, is inconclusive on 2 and contradicted on 1. On ULB, B3's raw Brier is 0.000459 against 0.000516 for the benchmark model after isotonic regression, at equal PR-AUC (0.771 vs 0.768). Main pipeline (N1b, synthetic, 58 test frauds): an unweighted refit has raw Brier 0.000343 against 0.000338 for the served model after isotonic regression (difference CI [-0.00011,+0.00012]); the label-free correction recovers 77% of the Brier gain. Caveats: B3 is one untuned setting added after B and B2 failed (validation numbers are recorded), and the benchmark's l2=0 configuration collapses without the weights (B2 PR-AUC 0.34 on ULB, 0.016 on synthetic).",
+   "status": "open",
+   "new": true,
+   "reproduction": "PY=/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py; for s in 0 1 2; do $PY scripts/sprint/a17-novelty/calibration_by_construction.py --dataset ulb_creditcard --seeds $s --record; done; same for synthetic_paysim; --dataset baf_base --seeds 0; --dataset handbook_sim --seeds 0; $PY scripts/sprint/a17-novelty/main_pipeline_calibration.py --record; $PY scripts/sprint/a17-novelty/summarize.py"
+  },
+  {
+   "id": "A17-02",
+   "title": "Benchmark C5 ('a cost-tuned threshold beats 0.5') tests against a weak baseline, and threshold tuning adds nothing over calibration plus the Bayes rule",
+   "severity": "LOW",
+   "evidence": "Under class weighting, 0.5 on the raw score flags whenever p > 1/(1+r), about the training prevalence (0.21% on ULB). The tuned thresholds (0.79-0.98) sit near the Bayes threshold on the reweighted scale (0.979 ULB, 0.911 BAF, 0.924 Handbook, 0.987 synthetic). Tuned minus 0.5 is inconclusive on ULB (+18 [-31,+77]) and synthetic (+10 [-32,+59]). The calibrated rule p_cal >= 1/11 (the deployed decision without its review band, calibration.py:75-77) is never significantly worse than the tuned threshold: ULB 215 vs 228, BAF 22,574 vs 23,219 (-645 [-897,-398]), Handbook 8,851 vs 8,780 (+71 [-14,+149]), synthetic 125 vs 134. The Bayes threshold applied to the raw score is unreliable: on synthetic_paysim seeds 1-2 it flags nothing (cost 710 vs 137-145). Code: report.py:118-121, runner.py:82-83.",
+   "status": "open",
+   "new": true,
+   "reproduction": "Same N1 commands; C5 table in experiments/results/a17-novelty/summary.md"
+  },
+  {
+   "id": "A17-03",
+   "title": "Benchmark C6 ('abstaining on the 5% least certain lowers the error rate') is predictable without labels from the calibrated probabilities",
+   "severity": "LOW",
+   "evidence": "With e = p if p < t else 1-p, the label-free prediction under the same ordering as metrics.selective (src/fraud_detection/benchmark/metrics.py:46-55) has the observed sign in 8 of 8 dataset-seed runs. Its magnitude is 0.19 to 1.06 times the observed change: BAF 0.96, Handbook 1.00, smaller on ULB and synthetic, where calibrated probabilities understate test error under the temporal split. So 'holds' follows from calibration and is not independent evidence.",
+   "status": "open",
+   "new": true,
+   "reproduction": "Same N1 commands; C6 table in summary.md; unit test tests/test_sprint_novelty.py::test_expected_selective_risk_matches_observed_risk_on_calibrated_scores"
+  },
+  {
+   "id": "A17-04",
+   "title": "'Contradicted: PR-AUC is not stable across seeds on the real data' (README.md:147-148) is not supported: the C7 verdict compares a 3-seed point sd with 0.02 and ignores its uncertainty",
+   "severity": "MEDIUM",
+   "evidence": "src/fraud_detection/benchmark/report.py:126-129 decides holds/contradicted from the point sd, while the docstring at report.py:80-82 says verdicts come from 95% intervals. ULB temporal native: sd 0.0213 over 3 seeds, chi-square 95% CI [0.0111, 0.1337], which contains 0.02, so the verdict is inconclusive; about 480 seeds would be needed at that sd. synthetic_paysim's 'contradicted' survives (CI [0.027, 0.323]). Across 16 rows in within.json, 5 verdicts change under an interval rule. On ULB the seed sd is 0.23x the test-sampling half-width, so the 75-fraud test set dominates the noise.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a17-novelty/seed_stability_uncertainty.py --record; strict xfail tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty"
+  },
+  {
+   "id": "A17-05",
+   "title": "The membership-inference audit reports AUC on 58 vs 58 frauds, which cannot resolve the low-FPR regime that Carlini et al. 2022 recommend",
+   "severity": "LOW",
+   "evidence": "src/fraud_detection/privacy.py:45-63 (balanced samples, AUC and max(TPR-FPR)); with 58 non-members the FPR resolution is 1.7%. Re-scored with all 273 training frauds against 117 validation+test frauds (synthetic): random forest TPR 0.201 [0.102, 0.322] at 5% FPR (chance 0.05) and 0.304 at 10%, a real leak that confirms AUD-21/E12. TPR at zero false positives swings from 0.158 (58 non-members) to 0.033 (117). Served HGB: TPR 0.051 [0.007, 0.121] at 5% FPR (chance); AUC 0.583 [0.515, 0.647] with 117 non-members vs 0.548 [0.456, 0.637] with 58, borderline and highly uncertain (two non-member sets examined). LR TPR=0 at low FPR because scores tie at the clip.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a17-novelty/mi_low_fpr.py --record"
+  },
+  {
+   "id": "A17-06",
+   "title": "No component of the project is novel relative to verified prior work; the candidate contribution is the integration plus the claim audit, a claim-validity case study",
+   "severity": "INFO",
+   "evidence": "Closest precedents (section 4 of the doc): Singh et al. 2026 preprint (Mondrian conformal sets, cost-controlled abstention and break-even deferral thresholds); Carcillo et al. 2018 and Revelas et al. 2025 preprint (audit and selection strategies in fraud); Explingo 2024, SHAPstories (DSS 2025), Ichmoukhamedov et al. 2024 (LLM narratives of SHAP with hallucination metrics); Kireev et al. NDSS 2023 (cost-aware tabular attacks); Dyrmishi et al. S&P 2023 (unrealistic hardening); Lebichot et al. IEEE Access 2021 (fraud transfer); Model Card Toolkit; Yurdakul & Naranjo 2020 (PSI). 34 claims rated in section 7.",
+   "status": "confirmed_prior",
+   "new": true,
+   "reproduction": "experiments/results/a17-novelty/verified_citations.json; docs/research_novelty_audit.md sections 4 and 7"
+  },
+  {
+   "id": "A17-07",
+   "title": "The README still states claims the audit invalidated",
+   "severity": "LOW",
+   "evidence": "README.md:34 'moves the boundary ten times further away' (AUD-13); README.md:54 'privacy-safe request log' (AUD-21) and 'evasion-risk flag from ensemble disagreement' (AUD-11); README.md:228 'bootstrap-ensemble uncertainty that doubles as an evasion detector' (AUD-11); README.md:232 'targeted-audit remedy' (AUD-17); REPORT.md:303 'a usable attack signal' (AUD-11)",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "read the cited lines"
+  },
+  {
+   "id": "A17-08",
+   "title": "The PSI literature explains AUD-32's false alarms: fixed 0.10/0.25 thresholds give false-alarm rates that depend on window size",
+   "severity": "LOW",
+   "evidence": "Yurdakul & Naranjo 2020 (J. Risk Model Validation 14(4)): PSI's null distribution depends on the number of bins and both sample sizes; the 0.10/0.25 traffic lights have no statistical basis. monitor.py:25 hard-codes PSI_WARN=0.10, PSI_ALERT=0.25; AUD-32 measured warnings on 78.5% of clean 100-row windows.",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "literature; AUD-32 evidence"
+  },
+  {
+   "id": "A17-09",
+   "title": "'A per-class coverage guarantee' (README.md:48) holds only under exchangeability, which deployment on future traffic breaks",
+   "severity": "LOW",
+   "evidence": "Split and Mondrian conformal validity assumes exchangeability (Vovk 2012). conformal.py is evaluated on the random split; neither the main pipeline nor the benchmark tests conformal coverage on a temporal split.",
+   "status": "open",
+   "new": true,
+   "reproduction": "reading of README.md:48 and conformal.py"
+  }
+ ],
+ "files_modified": [
+  "docs/research_novelty_audit.md (new)",
+  "tests/test_sprint_novelty.py (new)",
+  "scripts/sprint/a17-novelty/calibration_by_construction.py (new)",
+  "scripts/sprint/a17-novelty/main_pipeline_calibration.py (new)",
+  "scripts/sprint/a17-novelty/seed_stability_uncertainty.py (new)",
+  "scripts/sprint/a17-novelty/mi_low_fpr.py (new)",
+  "scripts/sprint/a17-novelty/summarize.py (new)",
+  "experiments/results/a17-novelty/ (new: calibration_by_construction/ v1, calibration_by_construction_v2/, main_pipeline_calibration.json, seed_stability_uncertainty.json, mi_low_fpr.json, summary.md, verified_citations.json)",
+  "experiments/registry/a17-novelty/ (new: 17 provenance records, all from clean commits 0f47709 and 4e12787)"
+ ],
+ "tests_run": "Full suite `$PY -m pytest -q` twice, under heavy machine load: (1) 111 passed, 7 xfailed in 54 min, before commit 0f47709; (2) 111 passed, 7 xfailed in 25.7 min, before commit 4e12787. No code changed after run 2; the final commit adds only docs and experiment outputs, which no test reads. `$PY -m pytest -q tests/test_sprint_novelty.py`: 7 passed, 1 xfailed (strict xfail for A17-04), run after every change. `/Users/vamikasinghal/new_project/.venv/bin/ruff check src tests scripts/sprint/a17-novelty`: all checks passed. `$PY -m fraud_detection.tracking validate`: 17/17 records have complete provenance.",
+ "tests_status": "111 passed, 7 xfailed (full suite); tests/test_sprint_novelty.py 7 passed, 1 xfailed (strict)",
+ "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-5/docs/research_novelty_audit.md",
+ "bugs_fixed": [],
+ "claims_invalidated": [
+  "'Robust everywhere, including on real data' (README.md:142-144): C3 holds largely by construction of class-weighted training, and C6 restates calibration; they are not evidence of cross-dataset robustness",
+  "'Contradicted: PR-AUC is not stable across seeds on the real data' (README.md:147-148): inconclusive, sd 0.0213 with 95% CI [0.011, 0.134] over 3 seeds",
+  "'Calibration genuinely helps' (independent_audit.md:168, claim 18, class A) read as a property of calibration: an unweighted refit is already as well calibrated (synthetic, main pipeline)",
+  "C5 as evidence that threshold tuning matters: weak 0.5 baseline; the label-free calibrated Bayes rule is never significantly worse",
+  "No component is novel relative to verified prior work: attacks, hardening, selective labels/targeted audit, conformal/abstention/break-even, shift monitoring, membership inference, LLM faithfulness gate, benchmark suite, model cards and scorecard, release gate"
+ ],
+ "claims_survived": [
+  "The benchmark reproduces exactly: Brier and PR-AUC to within 5e-11 on every dataset and seed run; frozen test hashes match",
+  "C3's direction: isotonic regression lowers Brier relative to the raw weighted score on every dataset and seed (paired CIs exclude zero)",
+  "C7 'contradicted' on synthetic_paysim (sd 0.051, CI [0.027, 0.32])",
+  "Random forest leaks training frauds under the low-FPR metric too: TPR 0.20 [0.10, 0.32] at 5% FPR, synthetic",
+  "The documentation's honesty mechanisms (nature labels, frozen hashes, 'not run' sections, strict expected-failure tests) are real strengths, though not novel",
+  "The independent audit as a contribution: control experiments per claim at unusual scale; supported, modest novelty"
+ ],
+ "experiments": [
+  {
+   "name": "N1 calibration_by_construction (benchmark C3/C5/C6, v2)",
+   "command": "for s in 0 1 2; do $PY scripts/sprint/a17-novelty/calibration_by_construction.py --dataset ulb_creditcard --seeds $s --record; done; the same for synthetic_paysim; --dataset baf_base --seeds 0 --record; --dataset handbook_sim --seeds 0 --record",
+   "result": "Share of the isotonic gain recovered by the label-free correction (Brier / log loss): ULB 0.53/0.97, BAF 1.00/0.99, Handbook 1.00/1.00, synthetic 0.49/0.87. Isotonic regression on an L2-regularized unweighted model: no gain on ULB or Handbook, worse on synthetic, small gain on BAF. ULB B3 raw Brier 0.000459 vs benchmark calibrated 0.000516 at equal PR-AUC. The calibrated p >= 1/11 rule is never significantly worse than the tuned threshold. C6's sign is predicted without labels in 8 of 8 runs.",
+   "results_path": "experiments/results/a17-novelty/calibration_by_construction_v2/ and summary.md",
+   "uncertainty": "Paired bootstrap, 1,000 resamples (seed-0 intervals); 3 seeds on ULB (75 test frauds) and synthetic (71), 1 seed on BAF (2,878) and Handbook (3,073). B3 is one untuned setting added after B and B2 failed. Only ULB is real data. Decomposition: statistically convincing; B3 result: directionally suggestive."
+  },
+  {
+   "name": "N1b main_pipeline_calibration",
+   "command": "$PY scripts/sprint/a17-novelty/main_pipeline_calibration.py --record",
+   "result": "Served model Brier: raw 0.000974, isotonic 0.000338, label-free 0.000485 (77% of the gain). Unweighted refit: raw 0.000343, which equals isotonic within CI [-0.00011, +0.00012]; isotonic regression on the refit +0.000032 [-0.000004, +0.000067]. PR-AUC 0.889 served vs 0.852 unweighted (difference not tested).",
+   "results_path": "experiments/results/a17-novelty/main_pipeline_calibration.json",
+   "uncertainty": "One split, one seed, 58 test frauds, 2,000 paired bootstrap resamples; synthetic data; directionally suggestive"
+  },
+  {
+   "name": "N2 seed_stability_uncertainty (C7)",
+   "command": "$PY scripts/sprint/a17-novelty/seed_stability_uncertainty.py --record",
+   "result": "ULB sd 0.0213, CI [0.0111, 0.1337]: published 'contradicted', interval rule 'inconclusive', about 480 seeds needed at that sd. synthetic_paysim stays contradicted. 5 of 16 within.json rows change verdict under the interval rule.",
+   "results_path": "experiments/results/a17-novelty/seed_stability_uncertainty.json",
+   "uncertainty": "Chi-square interval assumes normally distributed PR-AUC across seeds; the threshold 0.02 itself is arbitrary"
+  },
+  {
+   "name": "N3 mi_low_fpr",
+   "command": "$PY scripts/sprint/a17-novelty/mi_low_fpr.py --record",
+   "result": "RF: AUC 0.766 [0.707, 0.820], TPR 0.201 [0.102, 0.322] at 5% FPR, 0.304 at 10%. HGB: TPR 0.051 [0.007, 0.121] at 5% FPR, AUC 0.583 [0.515, 0.647] with 117 non-members vs 0.548 [0.456, 0.637] with 58. LR: AUC about 0.5, TPR 0 at low FPR (ties). FPR resolution 1.7% with 58 non-members, 0.85% with 117.",
+   "results_path": "experiments/results/a17-novelty/mi_low_fpr.json",
+   "uncertainty": "273 members vs 58 or 117 non-member frauds; 1,000 bootstraps; ties make TPR-at-FPR intervals approximate; two non-member sets examined (mild multiplicity); loss-threshold attack only; synthetic data. RF leak statistically convincing; HGB highly uncertain."
+  }
+ ],
+ "lint_status": "ruff check src tests scripts/sprint/a17-novelty: All checks passed",
+ "next_tasks": [
+  "Fix the C7 verdict rule in src/fraud_detection/benchmark/report.py:126-129 to use an interval (or more seeds); test_c7_verdict_reflects_seed_uncertainty will then XPASS, so remove its marker",
+  "Add by-construction controls to the benchmark runner: an unweighted model (with L2), the label-free prior-corrected score, the Bayes and calibrated thresholds, and the label-free C6 expectation; then rewrite README.md:142-149 and audit claim 18",
+  "Report membership inference as TPR at fixed low FPR, stating how many non-members bound the resolution; add a shadow-model or LiRA attack before claiming any model 'leaks far less'",
+  "Remove the five audit-invalidated claims still in README.md (lines 34, 54, 228, 232) and REPORT.md:303 (generated from uncertainty.md)",
+  "Qualify README.md:48's conformal guarantee: it needs exchangeability; test coverage on a temporal split",
+  "Before any write-up, run the frozen, pre-registered re-run on fresh or real data (doc section 6.2, experiment 1), framed as an evaluation-methodology case study that cites the closest prior work from section 4"
+ ],
+ "remaining_uncertainties": [
+  "The literature search (about 75 searches) could miss closer prior work: industry reports, theses, very recent preprints. Five of the closest works are preprints, assessed from abstracts only.",
+  "N1 uses the benchmark's single model configuration; the label-free share and B3 results may differ for other learners or hyperparameters.",
+  "B3 (l2=1.0) was chosen after seeing B and B2 fail on test. Validation numbers agree on synthetic_paysim, BAF and Handbook but slightly favour the weighted model on ULB (0.646 vs 0.633).",
+  "BAF and Handbook were run with one seed; B2 is deterministic, so its 3 seeds are one run.",
+  "The label-free correction and the raw Bayes threshold assume the model's raw score is the reweighted posterior; early-stopped boosting only approximates it.",
+  "The served HGB's membership-inference AUC with 117 non-members narrowly excludes 0.5; this is fragile and possibly a multiplicity artifact.",
+  "Everything except ULB is synthetic or synthetic-from-real; ULB has 75 test frauds and no entity ids.",
+  "Wall-clock runtimes (BAF 13 min, Handbook 22 min) exceeded the ~10-minute guideline because of machine load (load average 30-120); CPU time was 4-6 min and peak RSS at most 0.77 GB."
+ ]
+}

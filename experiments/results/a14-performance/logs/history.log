@@ -1,0 +1,68 @@
+history_scale_prototype ...
+   {'rows': 300000, 'checked_against_shipped': True, 'dest_s': 0.099, 'dest_shipped_s': 0.168, 'dest_equal': True, 'orig_s': 0.085, 'orig_shipped_s': 0.117, 'orig_equal': True, 'both_s': 0.184, 'peak_rss_mb': 243.6}
+   {'rows': 1000000, 'checked_against_shipped': True, 'dest_s': 0.369, 'dest_shipped_s': 0.629, 'dest_equal': True, 'orig_s': 0.292, 'orig_shipped_s': 0.542, 'orig_equal': True, 'both_s': 0.661, 'peak_rss_mb': 451.2}
+   {'rows': 3000000, 'checked_against_shipped': True, 'dest_s': 1.394, 'dest_shipped_s': 2.635, 'dest_equal': True, 'orig_s': 1.249, 'orig_shipped_s': 1.741, 'orig_equal': True, 'both_s': 2.643, 'peak_rss_mb': 826.2}
+   {'rows': 6000000, 'checked_against_shipped': False, 'dest_s': 2.979, 'orig_s': 2.962, 'both_s': 5.941, 'peak_rss_mb': 1135.6}
+  done in 17.6s
+feature_memory ...
+  done in 5.4s
+{
+ "history_scale_prototype": [
+  {
+   "rows": 300000,
+   "checked_against_shipped": true,
+   "dest_s": 0.099,
+   "dest_shipped_s": 0.168,
+   "dest_equal": true,
+   "orig_s": 0.085,
+   "orig_shipped_s": 0.117,
+   "orig_equal": true,
+   "both_s": 0.184,
+   "peak_rss_mb": 243.6
+  },
+  {
+   "rows": 1000000,
+   "checked_against_shipped": true,
+   "dest_s": 0.369,
+   "dest_shipped_s": 0.629,
+   "dest_equal": true,
+   "orig_s": 0.292,
+   "orig_shipped_s": 0.542,
+   "orig_equal": true,
+   "both_s": 0.661,
+   "peak_rss_mb": 451.2
+  },
+  {
+   "rows": 3000000,
+   "checked_against_shipped": true,
+   "dest_s": 1.394,
+   "dest_shipped_s": 2.635,
+   "dest_equal": true,
+   "orig_s": 1.249,
+   "orig_shipped_s": 1.741,
+   "orig_equal": true,
+   "both_s": 2.643,
+   "peak_rss_mb": 826.2
+  },
+  {
+   "rows": 6000000,
+   "checked_against_shipped": false,
+   "dest_s": 2.979,
+   "orig_s": 2.962,
+   "both_s": 5.941,
+   "peak_rss_mb": 1135.6
+  }
+ ],
+ "feature_memory": {
+  "rows": 300000,
+  "input_frame_mb": 31.3,
+  "output_matrix_mb": 64.1,
+  "peak_mb": {
+   "features.engineer": 96.5,
+   "features.matrix": 89.6,
+   "prototype matrix_fast": 115.7,
+   "predict.score, test split (45,000 rows)": 49.6
+  },
+  "process_peak_rss_mb": 632.1
+ }
+}
