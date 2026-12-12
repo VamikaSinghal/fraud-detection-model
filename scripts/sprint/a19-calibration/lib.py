@@ -49,7 +49,10 @@ ROWS, FRAUD_RATE = 300_000, 0.0013
 TEST_ROWS = 45_000  # costs are reported per 45,000 transactions, the size of the shipped test split
 C_FN, C_FP = config.COST_FALSE_NEGATIVE, config.COST_FALSE_POSITIVE
 T_BAYES = calibration.cost_threshold()
-EPS_LOGLOSS = 1e-6  # clip for log loss; isotonic emits exact 0 and 1, so its log loss depends on this choice
+# Clip for log loss. Isotonic emits exact 0 and 1, so its log loss depends on this choice: at 59 calibration frauds
+# the frauds it maps to exactly 0, priced at this clip, are 89% of the isotonic-minus-Platt log-loss gap (see
+# zero_fraud_logloss below; `summarise.py e2` prints the decomposition). The clip was not varied in any experiment.
+EPS_LOGLOSS = 1e-6
 EVAL_SEEDS = tuple(range(2000, 2030))  # evaluation population: 30 files, 9M rows, 11,700 frauds
 POOL_SEEDS = tuple(range(3000, 3030))  # calibration-set pool: disjoint files
 METHODS = ("raw", "prior", "bias", "temperature", "platt", "beta", "isotonic")
@@ -98,6 +101,10 @@ class Calibrator:
 
 
 def _smoothed_targets(y):
+    """Platt's smoothed targets. An analysis choice that was not sensitivity-tested here: on the shipped validation
+    split an unsmoothed maximum-likelihood fit has a steeper slope (independent verification: 0.846 against 0.803),
+    which changes the cost Platt's probabilities predict for themselves and its share above 0.9 (see the document,
+    CAL-12 and P1)."""
     n1 = float(y.sum())
     n0 = float(len(y) - n1)
     return np.where(y == 1, (n1 + 1) / (n1 + 2), 1 / (n0 + 2))
@@ -304,6 +311,13 @@ def summarise(sums: dict[str, np.ndarray], wts=None) -> dict[str, float]:
         "share_frauds_p0": div(a["fraud_p0"], n1), "legit_p1_per_45k": div(a["legit_p1"], n) * TEST_ROWS,
         "autoblock_recall": div(a["fraud_ge09"], n1), "autoblock_fp_per_45k": div(a["legit_ge09"], n) * TEST_ROWS,
     }
+
+
+def zero_fraud_logloss(share_frauds_p0, fraud_rate: float = FRAUD_RATE, eps: float = EPS_LOGLOSS):
+    """The part of a clipped log loss (mean over all rows) contributed by frauds whose probability is exactly 0:
+    each such fraud costs log(1 / eps), so the part is share * fraud rate * log(1 / eps). It exists only because of
+    the clip (unclipped it is infinite) and scales with the choice of eps."""
+    return np.asarray(share_frauds_p0, dtype=float) * fraud_rate * np.log(1.0 / eps)
 
 
 def boot_weights(n_draws: int, n_boot: int = 2000, seed: int = 0) -> np.ndarray:

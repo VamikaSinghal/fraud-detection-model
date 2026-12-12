@@ -83,6 +83,18 @@ def e2():
                 print(f"  {size:>5} {k:34s} {v['mean'] * s:+.2f} {ci(v['ci95'], 2, s)}  worse in "
                       f"{v['share_sets_isotonic_worse']:.0%} of {v['n_sets']}")
     fits = pd.read_csv(R / "e2_small_sets_fits.csv")
+    print("\nlog loss x1e3, isotonic minus Platt on the same calibration sets: the gap, the part that is isotonic's "
+          "exact-zero frauds priced at the clip, and what is left (mean; share of sets where what is left is > 0; "
+          "the gap if a zero were priced at the square root of the clip):")
+    for size, g in fits.groupby("size"):
+        key = ["file", "set"]
+        iso = g[g.method == "isotonic"].set_index(key)
+        platt = g[g.method == "platt"].set_index(key).reindex(iso.index)
+        gap = iso.logloss - platt.logloss
+        zero = lib.zero_fraud_logloss(iso.share_frauds_p0)
+        print(f"  {size:>5} gap {gap.mean() * 1e3:+.3f}  zero-fraud part {zero.mean() * 1e3:.3f}  left "
+              f"{(gap - zero).mean() * 1e3:+.3f} (> 0 in {((gap - zero) > 0).mean():.0%} of {len(gap)})  "
+              f"at clip {lib.EPS_LOGLOSS ** 0.5:.0e}: {(gap - zero / 2).mean() * 1e3:+.3f}")
     s59 = fits[fits["size"] == 59]
     print("\nwhere the shipped fit sits among the 180 calibration sets of 59 frauds (share of sets at or below):")
     for m in ("isotonic", "platt"):
@@ -103,6 +115,9 @@ def e2():
                   f"{np.percentile(v, 95):.4g}] {v.min():.4g}-{v.max():.4g}")
         print(f"  {m:9s} bands chosen: "
               f"{g.groupby(['band_lo', 'band_hi']).size().sort_values(ascending=False).head(6).to_dict()}")
+    rr = s59[s59.method == "isotonic"].shippedband_review_rate
+    print(f"\n59 frauds, isotonic, share of rows reviewed under the served band: 5%-95% "
+          f"{rr.quantile(0.05):.2%} to {rr.quantile(0.95):.2%}; range {rr.min():.2%} to {rr.max():.2%}")
     iso = fits[fits.method == "isotonic"]
     print("\nisotonic levels by size:", iso.groupby("size").iso_levels.agg(["mean", "min", "max"]).round(1).to_dict())
     # precision of the auto-block region across sets
@@ -228,6 +243,9 @@ def e7():
     for n, v in r["paired_per_replicate"].items():
         print(f"  {n}: Brier e-6 {np.round(np.array(v['brier']) * 1e6, 1).tolist()}, log loss e-3 "
               f"{np.round(np.array(v['logloss']) * 1e3, 3).tolist()}, cost {np.round(v['cost_per_45k'], 1).tolist()}")
+    zero = [float(lib.zero_fraud_logloss(x["fits"]["val.isotonic"]["share_frauds_p0"])) for x in r["replicates"]]
+    print(f"  val.isotonic: part of its log loss that is exact-zero frauds at the clip, e-3 "
+          f"{np.round(np.array(zero) * 1e3, 3).tolist()}")
 
 
 def e8():
@@ -251,6 +269,77 @@ def e8():
                               for k, v in o["optimism_in_sample"].items()})
         print("  tuned == isotonic in-sample:", o["tuned_vs_isotonic_in_sample_cost_equal_share"],
               "|cut difference|:", {k: round(x, 4) for k, x in o["abs_cut_difference_tuned_vs_isotonic"].items()})
+
+
+def verification():
+    """The figures the document quotes as "independent verification", recomputed from the verifier's raw output.
+
+    `independent_verification/verify_a19.py` is the verifier's own script (it does not import lib.py; fresh seeds;
+    an unsmoothed Platt fit) and `verify_a19.json` what it wrote. Means are exact. The verifier's report does not say
+    how its intervals were computed; the ones printed here are a percentile bootstrap over its 10 pool files and
+    come out a little narrower than the ones it reported."""
+    r = load("independent_verification/verify_a19.json")
+    if not r:
+        return
+    sets = r["sets"]
+    files = np.array([x["file"] for x in sets])
+    uniq = np.unique(files)
+    W = lib.boot_weights(len(uniq), 2000, seed=0)
+
+    def col(fn):
+        return np.array([fn(x) for x in sets], dtype=float)
+
+    def line(label, x, scale=1.0, d=2):
+        per_file = np.array([x[files == u].mean() for u in uniq])
+        b = W @ per_file / len(uniq)
+        print(f"  {label:58s} {x.mean() * scale:+.{d}f} [{np.percentile(b, 2.5) * scale:.{d}f}, "
+              f"{np.percentile(b, 97.5) * scale:.{d}f}]  > 0 in {(x > 0).sum()} of {len(x)}")
+
+    ev = r["eval"]
+    print(f"\n## Independent verification: {ev['rows']:,} fresh rows, {ev['frauds']} frauds; {len(sets)} calibration "
+          f"sets of 59 frauds from {len(uniq)} other files; Platt unsmoothed (shipped validation split: slope "
+          f"{r['platt_shipped_params'][0]:.3f}, offset {r['platt_shipped_params'][1]:.2f})")
+    print("isotonic minus Platt over the sets (mean [95% over pool files]):")
+    line("cost of p >= 1/11", col(lambda x: x["iso"]["cost45k"] - x["platt"]["cost45k"]))
+    line("Brier x1e6", col(lambda x: x["iso"]["brier"] - x["platt"]["brier"]), 1e6)
+    gap = col(lambda x: x["iso"]["logloss"] - x["platt"]["logloss"])
+    zero = lib.zero_fraud_logloss(col(lambda x: x["iso"]["p0_frauds"]), fraud_rate=ev["frauds"] / ev["rows"])
+    line("log loss x1e3", gap, 1e3, 3)
+    line("log loss x1e3 without the exact-zero frauds", gap - zero, 1e3, 3)
+    line(f"log loss x1e3 with a zero priced at {lib.EPS_LOGLOSS ** 0.5:.0e}", gap - zero / 2, 1e3, 3)
+    print("threshold selection:")
+    same = np.isclose(col(lambda x: x["tuned_in_cost45k"]), col(lambda x: x["iso_in_cost45k"])).sum()
+    cut = col(lambda x: x["tuned_cut"])
+    print(f"  tuned threshold and isotonic rule, identical in-sample cost in {same} of {len(sets)}; tuned raw cut "
+          f"5%-95% [{np.percentile(cut, 5):.2f}, {np.percentile(cut, 95):.2f}]")
+    line("tuned minus Platt, population cost", col(lambda x: x["tuned_pop_cost45k"] - x["platt"]["cost45k"]))
+    line("tuned: population minus validation cost", col(lambda x: x["tuned_pop_cost45k"] - x["tuned_in_cost45k"]))
+    line("Platt rule: population minus validation cost", col(lambda x: x["platt"]["cost45k"] - x["platt_in_cost45k"]))
+    print("served band [0.0091, 0.9) on each refit (mean [5%, 95%] min-max):")
+    for m in ("iso", "platt"):
+        for k, d in (("fraud_blocked", 2), ("review_rows_45k", 0)):
+            v = col(lambda x, m=m, k=k: x[m][k])
+            print(f"  {m:5s} {k:16s} {v.mean():.{d}f} [{np.percentile(v, 5):.{d}f}, {np.percentile(v, 95):.{d}f}] "
+                  f"{v.min():.{d}f}-{v.max():.{d}f}")
+    p0 = col(lambda x: x["iso"]["p0_frauds"])
+    shipped = sum(1 for x in sets if np.allclose(x["band"], r["served_band"]))
+    print(f"  isotonic frauds at p = 0 over refits: mean {p0.mean():.1%}, max {p0.max():.1%}; own band selection "
+          f"returns the served band in {shipped} of {len(sets)}")
+    print("calibrators fitted on the shipped validation split, on the fresh population:")
+    for m in ("isotonic", "platt", "prior"):
+        v = r["e1"][m]
+        print(f"  {m:9s} cost {v['cost45k']:.1f}, cost its own p predicts {v['self_pred_cost45k']:.1f} (ratio "
+              f"{v['cost45k'] / v['self_pred_cost45k']:.2f}), E/O {v['eo']:.3f}, frauds at p = 0 {v['p0_frauds']:.2%}, "
+              f"frauds blocked under the served band {v['fraud_blocked']:.3f}")
+    nm = list(r["next_month"].values())
+    print("next month (step + 744), served isotonic, per file: E/O change",
+          [round(x["eo_next"] - x["eo_now"], 3) for x in nm], "cost change",
+          [round(x["cost_next"] - x["cost_now"], 2) for x in nm], "recall change",
+          [round(x["recall_next"] - x["recall_now"], 3) for x in nm], "share of rows / frauds whose score changes",
+          [(round(x["share_rows_changed"], 3), round(x["share_frauds_changed"], 2)) for x in nm])
+    print(f"served isotonic: {len(r['served_iso_levels'])} levels {np.round(r['served_iso_levels'], 4).tolist()}; "
+          f"first non-zero knot at raw {r['served_iso_first_positive_knot_x']:.4f}; test frauds at p = 0: "
+          f"{r['test_frauds_p0'][0]} of {r['test_frauds_p0'][1]}")
 
 
 if __name__ == "__main__":
