@@ -1,11 +1,15 @@
 """Audit of the published membership-inference numbers on the SHIPPED artifacts (models/*.joblib, seed 42).
 
-Run: $PY scripts/sprint/a08-privacy/shipped_audit.py
+Run: $PY scripts/sprint/a08-privacy/shipped_audit.py                    (everything, about 9 minutes)
+     $PY scripts/sprint/a08-privacy/shipped_audit.py --only-published   (reproduce, subsample, full and advantage
+                                                                         only; the other sections of the existing
+                                                                         result file are kept; under a minute)
 Writes experiments/results/a08-privacy/shipped_audit.json. Synthetic PaySim-shaped data.
 
 Sections
   fidelity      world 42 rebuilt by mi_lib equals the shipped split, and refits equal the shipped models
-  reproduce     privacy.attack on the artifacts (the README numbers)
+  reproduce     the attack as published (58 members drawn to match 58 non-members; `as_found_attack`) on the
+                artifacts, next to models/privacy.json and to privacy.attack as it is now (every member)
   subsample     how much the published fraud AUC depends on which 58 of the 273 training frauds `_balanced` drew
   full          all 273 member frauds against the 58 test (and 116 validation+test) frauds, row-bootstrap intervals
   advantage     the null distribution of max(TPR - FPR) at 58 vs 58 (the published "advantage")
@@ -17,6 +21,8 @@ Sections
 
 from __future__ import annotations
 
+import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -25,6 +31,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
+from sklearn.metrics import roc_auc_score, roc_curve
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mi_lib as L  # noqa: E402
@@ -37,11 +44,31 @@ RNG = np.random.default_rng(8)
 NAMES = {"lr": "logistic_regression", "rf": "random_forest", "hgb": "hist_gradient_boosting"}
 
 
+def as_found_attack(model, X_in, y_in, X_out, y_out, seed: int = config.SEED, n_max: int = 5000) -> dict:
+    """`privacy.attack` as this study found it (commit c94feb0), copied so the published numbers stay reproducible
+    now that the module uses every member: as many members as non-members are drawn without replacement with one
+    seed, and the advantage is the best TPR - FPR on those same rows."""
+    rng = np.random.default_rng(seed)
+    l_in, l_out = privacy.per_example_loss(model, X_in, y_in), privacy.per_example_loss(model, X_out, y_out)
+    y_in, y_out = np.asarray(y_in), np.asarray(y_out)
+    out = {"train_loss": float(l_in.mean()), "test_loss": float(l_out.mean())}
+    for name, m_in, m_out in (("all", np.ones(len(l_in), bool), np.ones(len(l_out), bool)),
+                              ("fraud", y_in == 1, y_out == 1), ("legit", y_in == 0, y_out == 0)):
+        n = min(int(m_in.sum()), int(m_out.sum()), n_max)
+        a = rng.choice(l_in[m_in], n, replace=False); b = rng.choice(l_out[m_out], n, replace=False)
+        member, score = np.r_[np.ones(n), np.zeros(n)], -np.r_[a, b]
+        fpr, tpr, _ = roc_curve(member, score)
+        out[f"auc_{name}"] = float(roc_auc_score(member, score))
+        out[f"advantage_{name}"] = float(np.max(tpr - fpr))
+        out[f"n_{name}"] = n
+    return out
+
+
 def frauds(phi_tr, y_tr, phi_va, y_va, phi_te, y_te):
     return phi_tr[y_tr == 1], phi_va[y_va == 1], phi_te[y_te == 1]
 
 
-def main():
+def main(only_published: bool = False):
     t0 = time.time()
     out = {"data": "synthetic PaySim-shaped (shipped run, seed 42)"}
     X_tr, y_tr = load_split("train"); X_va, y_va = load_split("val"); X_te, y_te = load_split("test")
@@ -50,30 +77,43 @@ def main():
                         for x in (X_tr, X_va, X_te))
     out["counts"] = {"train_frauds": int(y_tr.sum()), "val_frauds": int(y_va.sum()), "test_frauds": int(y_te.sum())}
 
-    # ---- fidelity
-    w = L.make_world(L.SHIPPED_SEED)
-    diff = np.abs(w["train"][0].to_numpy() - X_tr.to_numpy()).max(0)
-    # the shipped parquet predates the running-sum fix in sequence.add_history: two history-amount columns differ in
-    # their last bits and nothing else does
-    fid = {"labels_identical": bool(np.array_equal(w["train"][1], y_tr) and np.array_equal(w["test"][1], y_te)),
-           "columns_not_bit_identical_max_abs_diff": {c: float(d) for c, d in zip(L.COLUMNS, diff, strict=True)
-                                                      if d > 0}}
     bundles = {k: joblib.load(config.MODELS_DIR / f"{n}.joblib") for k, n in NAMES.items()}
     for k, b in bundles.items():
         assert list(b["columns"]) == L.COLUMNS, k
-        m = L.build(k, L.SHIPPED_SEED).fit(X_tr, y_tr)
-        fid[f"{k}_refit_max_abs_diff"] = float(np.abs(m.predict_proba(X_te)[:, 1]
-                                                      - b["model"].predict_proba(X_te)[:, 1]).max())
-    del w
-    out["fidelity"] = fid
-    print("fidelity", fid, flush=True)
+
+    # ---- fidelity
+    if not only_published:
+        w = L.make_world(L.SHIPPED_SEED)
+        diff = np.abs(w["train"][0].to_numpy() - X_tr.to_numpy()).max(0)
+        # the shipped parquet predates the running-sum fix in sequence.add_history: two history-amount columns differ in
+        # their last bits and nothing else does
+        fid = {"labels_identical": bool(np.array_equal(w["train"][1], y_tr) and np.array_equal(w["test"][1], y_te)),
+               "columns_not_bit_identical_max_abs_diff": {c: float(d) for c, d in zip(L.COLUMNS, diff, strict=True)
+                                                          if d > 0}}
+        for k, b in bundles.items():
+            m = L.build(k, L.SHIPPED_SEED).fit(X_tr, y_tr)
+            fid[f"{k}_refit_max_abs_diff"] = float(np.abs(m.predict_proba(X_te)[:, 1]
+                                                          - b["model"].predict_proba(X_te)[:, 1]).max())
+        del w
+        out["fidelity"] = fid
+        print("fidelity", fid, flush=True)
 
     # ---- reproduce the published numbers
     rep = {}
+    pub_path = config.MODELS_DIR / "privacy.json"
+    pub = {r["model"]: r for r in json.loads(pub_path.read_text())["models"]} if pub_path.exists() else {}
     for k, b in bundles.items():
-        r = privacy.attack(b["model"], X_tr, pd.Series(y_tr), X_te, pd.Series(y_te))
+        r = as_found_attack(b["model"], X_tr, pd.Series(y_tr), X_te, pd.Series(y_te))
         rep[NAMES[k]] = {x: r[x] for x in ("auc_fraud", "advantage_fraud", "auc_legit", "auc_all", "train_loss",
-                                           "test_loss")}
+                                           "test_loss", "n_fraud")}
+        # models/privacy.json of the shipped run (written by the module before the fix), when it is that file
+        p = pub.get(NAMES[k])
+        if p is not None and "n_in_fraud" not in p:
+            rep[NAMES[k]]["models_privacy_json"] = {x: p[x] for x in ("auc_fraud", "advantage_fraud", "n_fraud")}
+        now = privacy.attack(b["model"], X_tr, pd.Series(y_tr), X_te, pd.Series(y_te))
+        rep[NAMES[k]]["privacy_attack_now"] = {x: now[x] for x in (
+            "auc_fraud", "auc_lo_fraud", "auc_hi_fraud", "advantage_fraud", "advantage_null95_fraud", "n_in_fraud",
+            "n_out_fraud", "auc_legit", "auc_lo_legit", "auc_hi_legit", "auc_all")}
     out["reproduce"] = rep
     print("reproduce", {k: round(v["auc_fraud"], 4) for k, v in rep.items()}, flush=True)
 
@@ -116,6 +156,20 @@ def main():
                              "p_value": {k: float((null >= v["advantage_fraud"] - 1e-12).mean())
                                          for k, v in rep.items()}}
     print("advantage null", out["advantage_null"], flush=True)
+    if only_published:
+        # same random stream as a full run up to here, so these sections equal what a full run writes; the stored
+        # subsample draws must come out again or the replay is not faithful
+        path = L.RESULTS / "shipped_audit.json"
+        kept = json.loads(path.read_text())
+        for k in sub:
+            for stat in ("mean", "sd", "min", "max"):
+                assert abs(kept["subsample"][k][stat] - sub[k][stat]) < 1e-6, (k, stat)
+        for k in ("reproduce", "subsample", "full", "advantage_null"):
+            kept[k] = out[k]
+        kept["sections_recomputed_separately"] = {"sections": ["reproduce", "subsample", "full", "advantage_null"],
+                                                  "seconds": round(time.time() - t0, 1)}
+        print("wrote", L.write_json("shipped_audit.json", kept))
+        return
 
     # ---- early-stopping hold-out of the booster
     hgb = bundles["hgb"]["model"]
@@ -268,4 +322,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only-published", action="store_true")
+    main(ap.parse_args().only_published)
