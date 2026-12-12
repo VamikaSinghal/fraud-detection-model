@@ -74,7 +74,7 @@
    "logged_rows_with_no_match": 0.0
   }
  },
- "accounts_recovered_from_log_via_step_and_amount": null,
+ "accounts_recovered_from_log_via_step_and_amount": 0.976667,
  "ledger_uniqueness_under_coarsening": {
   "exact: step, amount": {
    "share_unique": 0.987643,

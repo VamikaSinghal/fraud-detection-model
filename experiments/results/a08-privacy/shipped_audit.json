@@ -17,33 +17,90 @@
  },
  "reproduce": {
   "logistic_regression": {
-   "auc_fraud": 0.481306,
-   "advantage_fraud": 0.091386,
-   "auc_legit": 0.502887,
+   "auc_fraud": 0.482164,
+   "advantage_fraud": 0.12069,
+   "auc_legit": 0.508487,
    "auc_all": 0.501123,
    "train_loss": 0.124897,
-   "test_loss": 0.123219
+   "test_loss": 0.123219,
+   "n_fraud": 58,
+   "models_privacy_json": {
+    "auc_fraud": 0.482164,
+    "advantage_fraud": 0.12069,
+    "n_fraud": 58
+   },
+   "privacy_attack_now": {
+    "auc_fraud": 0.481306,
+    "auc_lo_fraud": 0.39215,
+    "auc_hi_fraud": 0.580879,
+    "advantage_fraud": 0.091386,
+    "advantage_null95_fraud": 0.157667,
+    "n_in_fraud": 273,
+    "n_out_fraud": 58,
+    "auc_legit": 0.502887,
+    "auc_lo_legit": 0.492313,
+    "auc_hi_legit": 0.512423,
+    "auc_all": 0.501123
+   }
   },
   "random_forest": {
-   "auc_fraud": 0.751421,
-   "advantage_fraud": 0.397436,
-   "auc_legit": 0.499687,
+   "auc_fraud": 0.750892,
+   "advantage_fraud": 0.413793,
+   "auc_legit": 0.502496,
    "auc_all": 0.500242,
    "train_loss": 0.008124,
-   "test_loss": 0.008814
+   "test_loss": 0.008814,
+   "n_fraud": 58,
+   "models_privacy_json": {
+    "auc_fraud": 0.750892,
+    "advantage_fraud": 0.413793,
+    "n_fraud": 58
+   },
+   "privacy_attack_now": {
+    "auc_fraud": 0.751421,
+    "auc_lo_fraud": 0.678077,
+    "auc_hi_fraud": 0.819948,
+    "advantage_fraud": 0.397436,
+    "advantage_null95_fraud": 0.169183,
+    "n_in_fraud": 273,
+    "n_out_fraud": 58,
+    "auc_legit": 0.499687,
+    "auc_lo_legit": 0.494857,
+    "auc_hi_legit": 0.504324,
+    "auc_all": 0.500242
+   }
   },
   "hist_gradient_boosting": {
-   "auc_fraud": 0.547651,
-   "advantage_fraud": 0.188582,
-   "auc_legit": 0.502473,
+   "auc_fraud": 0.537753,
+   "advantage_fraud": 0.155172,
+   "auc_legit": 0.501436,
    "auc_all": 0.496803,
    "train_loss": 0.003668,
-   "test_loss": 0.00434
+   "test_loss": 0.00434,
+   "n_fraud": 58,
+   "models_privacy_json": {
+    "auc_fraud": 0.537753,
+    "advantage_fraud": 0.155172,
+    "n_fraud": 58
+   },
+   "privacy_attack_now": {
+    "auc_fraud": 0.547651,
+    "auc_lo_fraud": 0.459037,
+    "auc_hi_fraud": 0.643656,
+    "advantage_fraud": 0.188582,
+    "advantage_null95_fraud": 0.187394,
+    "n_in_fraud": 273,
+    "n_out_fraud": 58,
+    "auc_legit": 0.502473,
+    "auc_lo_legit": 0.489913,
+    "auc_hi_legit": 0.513377,
+    "auc_all": 0.496803
+   }
   }
  },
  "subsample": {
   "logistic_regression": {
-   "published": 0.481306,
+   "published": 0.482164,
    "mean": 0.48068,
    "sd": 0.03109,
    "min": 0.377527,
@@ -53,7 +110,7 @@
    "n_draws": 1000
   },
   "random_forest": {
-   "published": 0.751421,
+   "published": 0.750892,
    "mean": 0.751023,
    "sd": 0.024197,
    "min": 0.66736,
@@ -63,7 +120,7 @@
    "n_draws": 1000
   },
   "hist_gradient_boosting": {
-   "published": 0.547651,
+   "published": 0.537753,
    "mean": 0.546865,
    "sd": 0.028213,
    "min": 0.457788,
@@ -392,14 +449,14 @@
   "mean": 0.107224,
   "p95": 0.224138,
   "published": {
-   "logistic_regression": 0.091386,
-   "random_forest": 0.397436,
-   "hist_gradient_boosting": 0.188582
+   "logistic_regression": 0.12069,
+   "random_forest": 0.413793,
+   "hist_gradient_boosting": 0.155172
   },
   "p_value": {
-   "logistic_regression": 0.5348,
+   "logistic_regression": 0.4264,
    "random_forest": 0.0002,
-   "hist_gradient_boosting": 0.1186
+   "hist_gradient_boosting": 0.243
   }
  },
  "es_holdout": {
@@ -1019,5 +1076,14 @@
   },
   "calibrated_distinct_values": 39
  },
- "runtime_s": 560.4
+ "runtime_s": 560.4,
+ "sections_recomputed_separately": {
+  "sections": [
+   "reproduce",
+   "subsample",
+   "full",
+   "advantage_null"
+  ],
+  "seconds": 10.5
+ }
 }
