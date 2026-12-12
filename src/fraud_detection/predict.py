@@ -6,6 +6,7 @@ Usage: fraud-predict input.csv output.csv [--model models/best.joblib] [--thresh
 import argparse
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from fraud_detection import config
@@ -17,9 +18,9 @@ def score_with_matrix(df: pd.DataFrame, bundle: dict,
     """`score(df, bundle, threshold)` together with the feature matrix it was computed from.
 
     A caller that also needs the model's input (the API logs it and feeds it to the ensemble) has to call
-    `features.matrix` a second time otherwise, which engineers the request again: about 3 ms of a 21 ms single
-    decision (docs/performance_audit.md, PERF-04). The matrix returned here is the one the scores were computed
-    from, so nothing has to be recomputed.
+    `features.matrix` a second time otherwise, which engineers the request again: about 3 ms per pass for one row
+    on the machine it was measured on (docs/performance_audit.md, PERF-04). The matrix returned here is the one the
+    scores were computed from, so nothing has to be recomputed.
 
     The new columns are computed as arrays and attached at the end. The frame is identical to the one the earlier
     column-by-column version built (values, dtypes, column order and index; tests/test_sprint_perf.py and
@@ -41,7 +42,9 @@ def score_with_matrix(df: pd.DataFrame, bundle: dict,
         new["ood_score"], is_ood = flag(bundle, X)
         new["is_ood"] = is_ood
         if "decision" in new:  # novelty overrides either automatic decision
-            new["decision"][is_ood] = "review"
+            # np.where, not an assignment into decide()'s array: that array's string width is whatever its labels
+            # needed, and numpy silently cuts "review" down to fit a narrower one ("revie" in a <U5 array)
+            new["decision"] = np.where(is_ood, "review", new["decision"])
     out = df.copy()
     for name, values in new.items():
         out[name] = values

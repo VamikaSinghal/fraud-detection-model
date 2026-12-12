@@ -7,10 +7,15 @@ training rows (above that the bin mapper draws a weighted subsample and uses the
     np.array([_weighted_percentile(col_data, sample_weight, percentile, average=True) for percentile in percentiles])
 
 `_weighted_percentile` accepts an array of ranks and loops over them *after* sorting; called one rank at a time it
-re-sorts the 189,000-row column, re-gathers the weights and re-accumulates their CDF 254 times per feature, 7,112
-times per fit for the 28 features here. Every model in this repository is fitted with `class_weight="balanced"`
-(which is passed on as sample weights) on 210,000 training rows, of which early stopping holds out 10%: 189,000 rows,
-just under the threshold. So every fit takes the slow path.
+re-sorts the 189,000-row column, re-gathers the weights and re-accumulates their CDF 254 times per feature that
+takes this path. A feature with at most 255 distinct values gets its edges from the midpoints between those values
+and never reaches the loop. Independent verification counted 3,302 `_weighted_percentile` calls in a stock fit of
+the shipped configuration: 13 of the 28 features have more than 255 distinct values, times 254. (An earlier version
+of this note said 7,112, which was 28 x 254 arithmetic, not a count.)
+
+Every model in this repository is fitted with `class_weight="balanced"` (which is passed on as sample weights) on
+210,000 training rows, of which early stopping holds out 10%: 189,000 rows, just under the threshold. So every fit
+takes the slow path for its many-valued features.
 
 `find_binning_thresholds_vectorised` is the same function with that one call made once with all ranks. The
 arithmetic per rank is unchanged, so the thresholds, and therefore the fitted model, are bit-identical

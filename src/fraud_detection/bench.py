@@ -5,15 +5,19 @@ request path. `fraud-bench` measures what they cost, through FastAPI's in-proces
 application's own and not the network's:
 
 - latency of a single `/predict` with and without reasons, and of `/predict/batch` at several sizes: median, 95th
-  and 99th percentile and throughput, after warm-up calls, over repeated calls (batches used to be timed once, cold);
+  and 99th percentile and throughput, after warm-up calls, over repeated calls (each batch size used to be timed
+  once);
 - a stage breakdown of one decision (request validation, feature matrix, model, calibration, OOD check, ensemble,
-  response objects, request log), so the report says which attachment the milliseconds belong to;
+  request log), so the report says which attachment the milliseconds belong to. What the separately timed steps do
+  not account for is reported as a remainder, not as a step: it holds `predict.score`'s frame handling, the per-row
+  response loop and timing noise, and for a single row it is mostly the first and the last of those;
 - the same single call with request logging on, which is the API's default (the headline rows turn it off);
 - with `--threads 1 2 8`, the whole benchmark again in a child process per value of OMP_NUM_THREADS: one row gives
   a thread pool nothing to share, and waking it once per tree is most of the latency when many threads are
-  configured. It has to be the environment variable: a limit set at run time (`threadpoolctl`, `omp_set_num_threads`)
-  applies to the thread that sets it, and the API runs its handlers in worker threads, which start from the
-  environment's value;
+  configured. A child process per value, because the environment variable is the one setting that reaches every
+  thread: on the machine this was written on (macOS, LLVM's OpenMP runtime) a limit set at run time in the main
+  thread (`threadpoolctl`) did not reach the worker threads the API runs its handlers in. A limit set inside the
+  worker thread does work there, and Linux with GNU OpenMP was not measured (docs/performance_audit.md, PERF-02);
 - with `--concurrency 1 2 4 8`, throughput when several requests are scored at once from threads, as the API's
   worker threads do;
 - with `--offline`, the batch-side hot paths: loading the bundle, account history on the raw file, the feature
@@ -21,7 +25,9 @@ application's own and not the network's:
 
 The machine, the library versions and the thread settings are recorded with the numbers (`models/bench.json`,
 `reports/bench.md`), because latency without them cannot be compared across runs. All timings are wall-clock on
-whatever else the machine is doing: read the load average next to them.
+whatever else the machine is doing: read the load average next to them, and trust ratios between rows of one run
+more than any absolute number (the same call at the same thread setting has measured 21 ms and 32 ms on the same
+machine under different load).
 """
 
 import argparse
@@ -46,6 +52,9 @@ BENCH_PATH = config.ROOT / "reports" / "bench.md"
 RAW_COLS = ["step", "type", "amount", "nameOrig", "oldbalanceOrg", "newbalanceOrig", "nameDest", "oldbalanceDest",
             "newbalanceDest"]
 THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "LOKY_MAX_CPU_COUNT")
+# The part of a scoring call that the separately timed steps do not account for. It is a difference of medians, not
+# a measurement of anything: `predict.score`'s frame handling, the per-row response loop and timing noise.
+REMAINDER = "remainder (not timed)"
 
 
 # --------------------------------------------------------------------------- what was measured on
@@ -162,8 +171,15 @@ def stage_breakdown(rows: list[dict], repeats: int = 30, warmup: int = 3) -> dic
 
     The steps call the same functions the API calls. `feature matrix` is listed once but the API computes it twice
     per request (once inside `predict.score`, once for the ensemble and the log) and a third time when reasons are
-    asked for; `calls_per_request` says so and `ms_per_request` multiplies it in. `response objects` is what is left
-    of the whole call: the per-row loop that builds the response models."""
+    asked for; `calls_per_request` says so and `ms_per_request` multiplies it in.
+
+    The last entry, `REMAINDER`, is the whole call's median minus the steps' medians (never below zero). Nothing
+    times it directly, so it is not a step: it holds `predict.score`'s frame handling (copying the request frame
+    and attaching the new columns), the per-row loop that builds the response models, and the noise of subtracting
+    medians taken at different moments. It used to be labelled "response objects", which was wrong for a single
+    row: timed on its own the loop takes about 0.06 ms for one row (and about 11 ms for 500, where it is most of
+    the remainder), while the remainder for one row has measured anything from 0 to 79 ms on a loaded machine
+    (docs/performance_audit.md, PERF-09 and "Independent verification")."""
     from fraud_detection import api
     from fraud_detection.features import matrix
 
@@ -205,8 +221,8 @@ def stage_breakdown(rows: list[dict], repeats: int = 30, warmup: int = 3) -> dic
     for v in out.values():
         v["ms_per_request"] = v["ms"] * v["calls_per_request"]
     accounted = sum(v["ms_per_request"] for k, v in out.items() if k != "request validation")
-    out["response objects"] = {"ms": max(total - accounted, 0.0), "calls_per_request": 1,
-                               "ms_per_request": max(total - accounted, 0.0)}
+    out[REMAINDER] = {"ms": max(total - accounted, 0.0), "calls_per_request": 1,
+                      "ms_per_request": max(total - accounted, 0.0)}
     for v in out.values():
         v["share_of_score_call"] = v["ms_per_request"] / total if total else None
     out["request validation"]["share_of_score_call"] = None  # happens before the call, in FastAPI
@@ -254,9 +270,11 @@ class _log_to:
 def thread_sweep(limits, repeats: int, batch_sizes, warmup: int, concurrency=()) -> list[dict]:
     """The benchmark again under each value of OMP_NUM_THREADS, one child process per value.
 
-    A child process, not an in-process limit: OpenMP's thread count is a per-thread setting initialised from the
-    environment, so `threadpool_limits` in the main thread leaves the server's worker threads (which run the
-    handlers) at the environment's value. An in-process sweep showed no effect for exactly that reason."""
+    A child process, not an in-process limit set here: an in-process sweep with `threadpool_limits` in the main
+    thread showed no effect, because the server's worker threads (which run the handlers) kept the environment's
+    thread count. That was measured on macOS with LLVM's OpenMP runtime only. A limit set inside the worker thread
+    does take effect there, and Linux with GNU OpenMP was not measured; the environment variable is what this sweep
+    varies because it covers every thread on either."""
     out = []
     for k in limits:
         with tempfile.TemporaryDirectory(prefix="fraud-bench-") as tmp:
@@ -450,14 +468,24 @@ def write_report(res: dict, path=None):
             rate = f"{v['per_s']:,.0f}" if v.get("rows") else "-"
             L.append(f"| {name} | {rows} | {v['p50_ms']:.1f} | {rate} |")
     s, e = res["single"]["predict"], res["single"].get("predict + reasons")
+    # The reasons figure is reported as a cost of the current implementation and nothing more. It used to end "so
+    # reasons belong on the analyst's click, not in the hot path", which does not follow: most of the cost is a SHAP
+    # explainer rebuilt on every call (docs/performance_audit.md, PERF-07).
     tail = [f"A single decision with {att if att != 'none' else 'no attachments'} takes {s['p50_ms']:.0f} ms at the "
-            "median" + (f"; SHAP reasons add {e['p50_ms'] - s['p50_ms']:.0f} ms, so reasons belong on the analyst's "
-                        "click, not in the hot path" if e else "") + "."]
+            "median" + (f"; SHAP reasons add {e['p50_ms'] - s['p50_ms']:.0f} ms as currently implemented (read "
+                        "docs/performance_audit.md, PERF-07, before taking that as what reasons have to cost)"
+                        if e else "") + "."]
     if res.get("stages"):
-        steps = {k: v for k, v in res["stages"][0]["steps"].items() if v.get("share_of_score_call") is not None}
+        steps = {k: v for k, v in res["stages"][0]["steps"].items()
+                 if v.get("share_of_score_call") is not None and k != REMAINDER}
         top = sorted(steps.items(), key=lambda kv: -kv[1]["ms_per_request"])[:3]
-        tail.append("For one row the largest steps are " + ", ".join(
+        tail.append("For one row the largest timed steps are " + ", ".join(
             f"{k} ({v['share_of_score_call']:.0%})" for k, v in top) + ".")
+        rest = res["stages"][0]["steps"].get(REMAINDER)
+        if rest is not None and rest.get("share_of_score_call") is not None:
+            tail.append(f"{rest['share_of_score_call']:.0%} of that call is not accounted for by the timed steps "
+                        "(frame handling, the response loop and timing noise; a difference of medians, not a "
+                        "measurement).")
     tail.append(f"A batch spreads the fixed per-call work over its rows: {res['batch'][-1]['per_row_ms']:.2f} ms per "
                 f"row at {res['batch'][-1]['n']} rows. These are application numbers on a shared machine; add "
                 "network, auth and the process model of the deployment on top.")
