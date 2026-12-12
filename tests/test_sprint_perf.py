@@ -214,7 +214,8 @@ def _bench_result(remainder_ms: float) -> dict:
     return {"attachments": {"calibrated": True, "ensemble": True, "ood_detector": True}, "model": "m",
             "settings": {"repeats": 5, "warmup": 1, "batch_repeats": 3},
             "single": {"predict": row, "predict + reasons": {**row, "p50_ms": 50.0}},
-            "batch": [{"n": 10, "repeats": 3, "total_ms": 40.0, "p95_ms": 41.0, "per_row_ms": 4.0, "rows_per_s": 250.0}],
+            "batch": [{"n": 10, "repeats": 3, "total_ms": 40.0, "p95_ms": 41.0, "per_row_ms": 4.0,
+                       "rows_per_s": 250.0}],
             "stages": [{"rows": 1, "score_call_ms": 30.0, "steps": steps, "request_log_ms": 0.5}]}
 
 
