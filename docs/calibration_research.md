@@ -74,7 +74,7 @@ supported.
    attacked frauds restores the level but not the cost: the damage is in the ranking. What is specific to isotonic
    is that it emits exact zeros: for 70% of `small_amounts` frauds and 59% of `split_transaction` rows (0.95% of
    clean frauds), where Platt gives a tiny positive value. That changes no served decision: the share of frauds
-   allowed unseen below the band is the same for both (within 0.1 point under every attack), and the realised cost
+   allowed unseen below the band is the same for both (within 0.11 point under every attack), and the realised cost
    of the 1/11 rule is equal or lower for isotonic under four of the five attacks (119/119, 157/157, 1,398/1,460,
    315/340; 479 against 472 under `small_amounts`). An earlier version of this item said "isotonic fails hardest";
    the result file does not support that on any decision metric. (E4 was not re-run by the verifier.)
@@ -434,7 +434,7 @@ per row.
   correction and every cost ratio, and an unclipped log loss on it is infinite. Platt gives the same rows small
   positive values (they fall below the band either way: 71%).
 - **Isotonic does not fail harder than Platt on any decision.** The share of frauds allowed unseen below the band
-  is the same for both to within 0.1 point under every attack (the table), the auto-blocked shares differ by at
+  is the same for both to within 0.11 point under every attack (the table), the auto-blocked shares differ by at
   most 1.4 points, and the realised cost of the 1/11 rule is equal under `partial_drain` and `consistent_dest`,
   lower for isotonic under `split_transaction` (1,398 against 1,460) and `combined` (315 against 340), and higher
   only under `small_amounts` (479 against 472). A likely reason for the lower costs is this validation draw's low
