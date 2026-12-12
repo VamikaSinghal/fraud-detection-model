@@ -65,8 +65,10 @@ def load(path: Path):
 def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
     report = load(REPORTS / f"{slug}.report.json")
     verdict = load(REPORTS / f"{slug}.verdict.json")
-    candidates = (f"sprint/{slug}-r2", f"sprint/{slug}-resume", f"sprint/{slug}")
+    fix = load(REPORTS / f"{slug}.fix.json")
+    candidates = (f"sprint/{slug}-r3", f"sprint/{slug}-r2", f"sprint/{slug}-resume", f"sprint/{slug}")
     branch = next((b for b in candidates if git("rev-parse", "--verify", "--quiet", b)), None)
+    fix_branch = f"sprint/{slug}-fix" if git("rev-parse", "--verify", "--quiet", f"sprint/{slug}-fix") else None
     by_id = {f["id"]: f for f in (verdict or {}).get("findings", [])}
     findings = []
     for d in (report or {}).get("discoveries", []):
@@ -96,6 +98,11 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
         "verified_confirmed": verdicts.get("confirmed", 0) + verdicts.get("partially_confirmed", 0),
         "verified_refuted": verdicts.get("refuted", 0),
         "verified_not_reproducible": verdicts.get("not_reproducible", 0),
+        "corrected": fix is not None, "fix_branch": fix_branch,
+        "fix_merged": merged(fix_branch) if fix_branch else None,
+        "corrections_applied": (fix or {}).get("fixes_applied", []),
+        "corrections_not_applied": (fix or {}).get("fixes_not_applied", []),
+        "statements_changed": (fix or {}).get("statements_changed", []),
     }
 
 
@@ -121,6 +128,9 @@ def main():
             "agents_planned": len(agents), "agents_completed": sum(ag["completed"] for ag in agents),
             "agents_verified": sum(ag["verified"] for ag in agents),
             "agents_merged": sum(bool(ag["merged"]) for ag in agents),
+            "agents_corrected": sum(ag["corrected"] for ag in agents),
+            "corrections_applied": sum(len(ag["corrections_applied"]) for ag in agents),
+            "corrections_not_applied": sum(len(ag["corrections_not_applied"]) for ag in agents),
             "new_findings_by_severity": dict(severity),
             "findings_total": len(all_findings),
             "findings_checked_by_verifier": sum(v not in (None, "not_checked") for v in verdicts),

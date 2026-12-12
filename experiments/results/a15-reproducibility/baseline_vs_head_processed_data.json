@@ -1,0 +1,50 @@
+{
+ "train": {
+  "rows": 210000,
+  "dest_prior_amount": {
+   "rows_differ": 91990,
+   "max_abs": 3.361492417752743e-07,
+   "max_rel": 1.4522958935699322e-08,
+   "rows_differ_by_more_than_1_cent": 0
+  },
+  "orig_prior_amount": {
+   "rows_differ": 33,
+   "max_abs": 3.814693627646193e-08,
+   "max_rel": 2.4835268964808046e-09,
+   "rows_differ_by_more_than_1_cent": 0
+  },
+  "other_columns_identical": true
+ },
+ "val": {
+  "rows": 45000,
+  "dest_prior_amount": {
+   "rows_differ": 19591,
+   "max_abs": 3.361492417752743e-07,
+   "max_rel": 6.0614892524147e-09,
+   "rows_differ_by_more_than_1_cent": 0
+  },
+  "orig_prior_amount": {
+   "rows_differ": 5,
+   "max_abs": 2.6226018690067576e-08,
+   "max_rel": 6.402992917734034e-11,
+   "rows_differ_by_more_than_1_cent": 0
+  },
+  "other_columns_identical": true
+ },
+ "test": {
+  "rows": 45000,
+  "dest_prior_amount": {
+   "rows_differ": 19578,
+   "max_abs": 3.361492417752743e-07,
+   "max_rel": 1.550689922773816e-08,
+   "rows_differ_by_more_than_1_cent": 0
+  },
+  "orig_prior_amount": {
+   "rows_differ": 6,
+   "max_abs": 4.768371297814156e-08,
+   "max_rel": 6.744513853745574e-10,
+   "rows_differ_by_more_than_1_cent": 0
+  },
+  "other_columns_identical": true
+ }
+}

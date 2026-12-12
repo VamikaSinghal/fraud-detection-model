@@ -1,0 +1,11 @@
+{
+ "module": "uncertainty",
+ "args": [],
+ "exit_code": 0,
+ "profiled": false,
+ "shim": false,
+ "wall_s": 70.58,
+ "cpu_s": 119.43,
+ "import_s": 1.53,
+ "peak_rss_mb": 414.8
+}

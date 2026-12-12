@@ -1,0 +1,238 @@
+{
+ "a": "reproduce_final",
+ "b": "reproduce_xgb_present",
+ "only_in_a": [],
+ "only_in_b": [],
+ "identical": [
+  "DATASHEET.md",
+  "models/ablation.json",
+  "models/calibration.json",
+  "models/confidence.json",
+  "models/conformal.json",
+  "models/counterfactual.json",
+  "models/datasheet.json",
+  "models/drift.json",
+  "models/experiments.json",
+  "models/fairness.json",
+  "models/feedback.json",
+  "models/ood.json",
+  "models/poison.json",
+  "models/policy.json",
+  "models/release.json",
+  "models/replay.json",
+  "models/robustness.json",
+  "models/safety_evals.json",
+  "models/scorecard.json",
+  "models/stability.json",
+  "models/test_metrics.json",
+  "models/threshold_policy.json",
+  "models/thresholds.json",
+  "models/tuned_params.json",
+  "models/uncertainty.json",
+  "reports/ablation.md",
+  "reports/benchmark_datasets.md",
+  "reports/benchmark_transfer.md",
+  "reports/calibration.md",
+  "reports/confidence.md",
+  "reports/conformal.md",
+  "reports/counterfactual.md",
+  "reports/drift.md",
+  "reports/experiments.md",
+  "reports/fairness.md",
+  "reports/feedback.md",
+  "reports/ood.md",
+  "reports/poison.md",
+  "reports/policy.md",
+  "reports/privacy.md",
+  "reports/release.md",
+  "reports/replay.md",
+  "reports/results.md",
+  "reports/robustness.md",
+  "reports/safety_evals.md",
+  "reports/scorecard.md",
+  "reports/stability.md",
+  "reports/threshold_policy.md",
+  "reports/uncertainty.md"
+ ],
+ "timing_only": [
+  "models/bench.json",
+  "models/lineage.json",
+  "models/metrics_val.json",
+  "reports/bench.md",
+  "reports/lineage.md",
+  "reports/tuning.md",
+  "runs/runs.jsonl"
+ ],
+ "substantive": {
+  "MODEL_CARD.md": {
+   "differing_lines": 3,
+   "substantive_lines": 3,
+   "examples": [
+    "+",
+    "+_Missing artifacts; the parts of this card that need them are left out: `lineage.json` (`make lineage`)._",
+    "-- Artifact lineage: model fingerprint `52def63ff3941bbf`, data fingerprint `f898d7356c993eb5`; every artifact postdates the model and data. `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`)."
+   ]
+  },
+  "README.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-- **Lineage.** Model fingerprint `52def63ff3941bbf`; every artifact postdates the current model and data.",
+    "+- _Not run: `make lineage`._"
+   ]
+  },
+  "REPORT.md": {
+   "differing_lines": 84,
+   "substantive_lines": 12,
+   "examples": [
+    "-- **Lineage.** Model fingerprint `52def63ff3941bbf`; every artifact postdates the current model and data.",
+    "+- _Not run: `make lineage`._",
+    "-",
+    "+",
+    "-",
+    "-",
+    "-Content identifiers, the same wherever and whenever they are computed: estimator `8ede32ddfdeafc99` (learned parameters and columns), decision `7a18504a78e7ae0e` (estimator plus threshold, review band, calibrator, conformal and OOD attachments), file SHA-256 ",
+    "+",
+    "-",
+    "-**Stale:** model card, report, threat model, readme summary. These were written before the current model or data; re-run them before quoting their numbers.",
+    "+",
+    "+**Stale:** model card, report, threat model. These were written before the current model or data; re-run them before quoting their numbers."
+   ]
+  },
+  "THREAT_MODEL.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-- **Measured.** Last gate run: `models/hardened.joblib` -> hold (test PR-AUC: 0.8501 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 6.2803 vs champion 4.1869). Lineage: model fingerprint `52def63ff3941bbf`; every ",
+    "+- **Measured.** Last gate run: `models/hardened.joblib` -> hold (test PR-AUC: 0.8501 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 6.2803 vs champion 4.1869). _Not run: `make lineage`._"
+   ]
+  },
+  "models/privacy.json": {
+   "differing_values": 1,
+   "substantive_values": 1,
+   "examples": [
+    {
+     "path": "/sweep[3]/train_loss",
+     "a": "0.0210045948428151",
+     "b": "0.021004594842815104"
+    }
+   ]
+  }
+ },
+ "binary_files_identical": {
+  "data/processed/test.parquet": true,
+  "data/processed/train.parquet": true,
+  "data/processed/val.parquet": true,
+  "data/raw/synthetic.csv": true,
+  "models/best.joblib": true,
+  "models/ensemble.joblib": true,
+  "models/hardened.joblib": true,
+  "models/hist_gradient_boosting.joblib": true,
+  "models/logistic_regression.joblib": true,
+  "models/random_forest.joblib": true,
+  "models/temporal.joblib": true
+ },
+ "figures": {
+  "compared": 27,
+  "identical": 26,
+  "different": [
+   "reports/figures/shap_summary.png"
+  ]
+ },
+ "models": {
+  "best.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": true,
+   "estimator_fingerprint_equal": true,
+   "decision_fingerprint_equal": true,
+   "threshold": [
+    0.6053428547829771,
+    0.6053428547829771
+   ]
+  },
+  "hardened.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": true,
+   "estimator_fingerprint_equal": true,
+   "decision_fingerprint_equal": true,
+   "threshold": [
+    0.8613318802883357,
+    0.8613318802883357
+   ]
+  },
+  "hist_gradient_boosting.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": true,
+   "estimator_fingerprint_equal": true,
+   "decision_fingerprint_equal": true,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "logistic_regression.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": true,
+   "estimator_fingerprint_equal": true,
+   "decision_fingerprint_equal": true,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "random_forest.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": false,
+   "estimator_fingerprint_equal": true,
+   "decision_fingerprint_equal": true,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "temporal.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": true,
+   "estimator_fingerprint_equal": true,
+   "decision_fingerprint_equal": true,
+   "threshold": [
+    0.7975790314163363,
+    0.7975790314163363
+   ]
+  }
+ },
+ "env": {
+  "a": {
+   "PYTHONHASHSEED": "123",
+   "OMP_NUM_THREADS": "4",
+   "LOKY_MAX_CPU_COUNT": "4",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "b": {
+   "PYTHONHASHSEED": "123",
+   "OMP_NUM_THREADS": "4",
+   "LOKY_MAX_CPU_COUNT": "4",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "xgboost": [
+   true,
+   true
+  ]
+ },
+ "failed_steps": {
+  "a": [],
+  "b": []
+ },
+ "summary": {
+  "files_compared": 61,
+  "identical": 49,
+  "timing_only": 7,
+  "substantive": 5
+ }
+}

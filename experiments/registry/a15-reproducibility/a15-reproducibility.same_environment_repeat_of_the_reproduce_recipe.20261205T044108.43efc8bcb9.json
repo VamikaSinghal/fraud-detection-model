@@ -1,0 +1,105 @@
+{
+  "experiment_id": "a15-reproducibility.same_environment_repeat_of_the_reproduce_recipe.20261205T044108.43efc8bcb9",
+  "study": "a15-reproducibility",
+  "name": "same_environment_repeat_of_the_reproduce_recipe",
+  "timestamp": "2026-12-05T04:41:08+00:00",
+  "git": {
+    "commit": "0af38006058c172d00e1cf41bad30dec248812f9",
+    "branch": "sprint/a15-reproducibility",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random 70/15/15 (stratified), seed 42",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "rows": 300000,
+    "a": {
+      "PYTHONHASHSEED": "123",
+      "OMP_NUM_THREADS": "4",
+      "LOKY_MAX_CPU_COUNT": "4",
+      "OPENBLAS_NUM_THREADS": "2"
+    },
+    "b": {
+      "PYTHONHASHSEED": "123",
+      "OMP_NUM_THREADS": "4",
+      "LOKY_MAX_CPU_COUNT": "4",
+      "OPENBLAS_NUM_THREADS": "2"
+    },
+    "xgboost_loadable": [
+      true,
+      true
+    ],
+    "a_plan": "reproduce, final order (lineage before the documents)",
+    "b_plan": "reproduce, first version (no lineage pass before the documents)"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "files_compared": 61,
+    "identical": 49,
+    "timing_only": 7,
+    "substantive": 5,
+    "substantive_files": [
+      "MODEL_CARD.md",
+      "README.md",
+      "REPORT.md",
+      "THREAT_MODEL.md",
+      "models/privacy.json"
+    ],
+    "data_and_model_files_byte_identical": 11,
+    "data_and_model_files_compared": 11,
+    "stored_numbers_that_differ": [
+      {
+        "path": "/sweep[3]/train_loss",
+        "a": "0.0210045948428151",
+        "b": "0.021004594842815104"
+      }
+    ],
+    "figures_identical": 26,
+    "figures_compared": 27,
+    "figures_different": [
+      "reports/figures/shap_summary.png"
+    ],
+    "headline": {
+      "best": "hist_gradient_boosting",
+      "pr_auc": 0.8887,
+      "precision": 0.5761,
+      "recall": 0.9138,
+      "threshold": 0.6053,
+      "tp": 53,
+      "fp": 39,
+      "fn": 5
+    },
+    "failed_steps": [],
+    "steps": 35
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/compare_reproduce_final_vs_reproduce_xgb_present.json",
+      "sha256": "32ea0f5ac31a3ffe84473752a7e232d0174b7ba711b9938aa2e888c78cbeb9bf"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/runs/reproduce_final/snapshot.json",
+      "sha256": "495d893a53f1df520ebc41b92bbe43469f476621706a67923ece7933f41ec224"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/runs/reproduce_xgb_present/snapshot.json",
+      "sha256": "8f525110b2fedfd782155c76d9e8d8d544d07be8c9437d110d8c607d1744eafa"
+    }
+  ],
+  "notes": "One pair of runs in the same environment. Four documents differ because the second run has a lineage pass before them; one stored training loss of a retrained random forest differs in its last digit (thread-order summation); shap_summary.png differs because shap draws it with numpy's unseeded global generator."
+}

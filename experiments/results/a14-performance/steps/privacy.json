@@ -1,0 +1,192 @@
+{
+ "module": "privacy",
+ "args": [],
+ "exit_code": 0,
+ "profiled": true,
+ "wall_s": 26.81,
+ "cpu_s": 51.21,
+ "import_s": 1.39,
+ "peak_rss_mb": 550.4,
+ "project_functions": [
+  {
+   "function": "fraud_detection/privacy.py:159(main)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 26.811,
+   "share_of_wall": 1.0
+  },
+  {
+   "function": "fraud_detection/privacy.py:81(leaf_sweep)",
+   "calls": 1,
+   "own_s": 0.001,
+   "cum_s": 25.334,
+   "share_of_wall": 0.9449
+  },
+  {
+   "function": "fraud_detection/train.py:87(fit)",
+   "calls": 4,
+   "own_s": 0.001,
+   "cum_s": 23.777,
+   "share_of_wall": 0.8868
+  },
+  {
+   "function": "fraud_detection/privacy.py:45(attack)",
+   "calls": 7,
+   "own_s": 0.004,
+   "cum_s": 2.28,
+   "share_of_wall": 0.085
+  },
+  {
+   "function": "fraud_detection/privacy.py:34(per_example_loss)",
+   "calls": 14,
+   "own_s": 0.013,
+   "cum_s": 2.192,
+   "share_of_wall": 0.0817
+  },
+  {
+   "function": "fraud_detection/privacy.py:66(audit_models)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 1.076,
+   "share_of_wall": 0.0401
+  }
+ ],
+ "library_calls": [
+  {
+   "function": "sklearn/ensemble/_forest.py:302(fit)",
+   "calls": 4,
+   "own_s": 0.001,
+   "cum_s": 23.458,
+   "share_of_wall": 0.8749
+  },
+  {
+   "function": "sklearn/ensemble/_forest.py:921(predict_proba)",
+   "calls": 18,
+   "own_s": 0.002,
+   "cum_s": 2.147,
+   "share_of_wall": 0.0801
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)",
+   "calls": 2,
+   "own_s": 0.0,
+   "cum_s": 0.384,
+   "share_of_wall": 0.0143
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)",
+   "calls": 322,
+   "own_s": 0.363,
+   "cum_s": 0.363,
+   "share_of_wall": 0.0135
+  }
+ ],
+ "top_own_time": [
+  {
+   "function": "~:0(<built-in method time.sleep>)",
+   "calls": 2068,
+   "own_s": 25.137,
+   "cum_s": 25.137,
+   "share_of_wall": 0.9375
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)",
+   "calls": 322,
+   "own_s": 0.363,
+   "cum_s": 0.363,
+   "share_of_wall": 0.0135
+  },
+  {
+   "function": "~:0(<method 'astype' of 'numpy.ndarray' objects>)",
+   "calls": 1411,
+   "own_s": 0.14,
+   "cum_s": 0.14,
+   "share_of_wall": 0.0052
+  },
+  {
+   "function": "~:0(<built-in method _imp.create_dynamic>)",
+   "calls": 16,
+   "own_s": 0.071,
+   "cum_s": 0.071,
+   "share_of_wall": 0.0026
+  },
+  {
+   "function": "pandas/core/internals/managers.py:1924(_interleave)",
+   "calls": 28,
+   "own_s": 0.058,
+   "cum_s": 0.119,
+   "share_of_wall": 0.0044
+  },
+  {
+   "function": "joblib/parallel.py:1798(_retrieve)",
+   "calls": 2094,
+   "own_s": 0.038,
+   "cum_s": 25.186,
+   "share_of_wall": 0.9394
+  },
+  {
+   "function": "sklearn/utils/validation.py:733(check_array)",
+   "calls": 588,
+   "own_s": 0.031,
+   "cum_s": 0.352,
+   "share_of_wall": 0.0131
+  },
+  {
+   "function": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)",
+   "calls": 4469,
+   "own_s": 0.024,
+   "cum_s": 0.024,
+   "share_of_wall": 0.0009
+  },
+  {
+   "function": "/Users/vamikasinghal/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/inspect.py:2669(__init__)",
+   "calls": 30080,
+   "own_s": 0.024,
+   "cum_s": 0.04,
+   "share_of_wall": 0.0015
+  },
+  {
+   "function": "/Users/vamikasinghal/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/inspect.py:2331(_signature_from_function)",
+   "calls": 2281,
+   "own_s": 0.024,
+   "cum_s": 0.086,
+   "share_of_wall": 0.0032
+  },
+  {
+   "function": "pyarrow/parquet/core.py:1540(read)",
+   "calls": 3,
+   "own_s": 0.023,
+   "cum_s": 0.023,
+   "share_of_wall": 0.0009
+  },
+  {
+   "function": "~:0(<built-in method matplotlib.ft2font.set_text>)",
+   "calls": 60,
+   "own_s": 0.022,
+   "cum_s": 0.022,
+   "share_of_wall": 0.0008
+  },
+  {
+   "function": "~:0(<method 'argsort' of 'numpy.ndarray' objects>)",
+   "calls": 58,
+   "own_s": 0.02,
+   "cum_s": 0.02,
+   "share_of_wall": 0.0008
+  },
+  {
+   "function": "/Users/vamikasinghal/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/pickle.py:1187(load)",
+   "calls": 6,
+   "own_s": 0.017,
+   "cum_s": 0.075,
+   "share_of_wall": 0.0028
+  },
+  {
+   "function": "/Users/vamikasinghal/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/pickle.py:287(read)",
+   "calls": 67289,
+   "own_s": 0.016,
+   "cum_s": 0.021,
+   "share_of_wall": 0.0008
+  }
+ ],
+ "function_calls": 1923958
+}

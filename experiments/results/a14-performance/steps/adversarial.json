@@ -1,0 +1,208 @@
+{
+ "module": "adversarial",
+ "args": [
+  "--harden"
+ ],
+ "exit_code": 0,
+ "profiled": true,
+ "wall_s": 19.16,
+ "cpu_s": 34.52,
+ "import_s": 1.23,
+ "peak_rss_mb": 493.3,
+ "project_functions": [
+  {
+   "function": "fraud_detection/adversarial.py:207(main)",
+   "calls": 1,
+   "own_s": 0.001,
+   "cum_s": 19.163,
+   "share_of_wall": 0.9999
+  },
+  {
+   "function": "fraud_detection/adversarial.py:141(harden)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 17.7,
+   "share_of_wall": 0.9236
+  },
+  {
+   "function": "fraud_detection/train.py:87(fit)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 16.723,
+   "share_of_wall": 0.8726
+  },
+  {
+   "function": "fraud_detection/adversarial.py:68(split_transaction)",
+   "calls": 3,
+   "own_s": 0.011,
+   "cum_s": 0.721,
+   "share_of_wall": 0.0376
+  },
+  {
+   "function": "fraud_detection/features.py:42(proba)",
+   "calls": 14,
+   "own_s": 0.0,
+   "cum_s": 0.604,
+   "share_of_wall": 0.0315
+  },
+  {
+   "function": "fraud_detection/adversarial.py:145(<listcomp>)",
+   "calls": 1,
+   "own_s": 0.002,
+   "cum_s": 0.524,
+   "share_of_wall": 0.0273
+  },
+  {
+   "function": "fraud_detection/adversarial.py:126(recall_under_attack)",
+   "calls": 2,
+   "own_s": 0.001,
+   "cum_s": 0.368,
+   "share_of_wall": 0.0192
+  }
+ ],
+ "library_calls": [
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)",
+   "calls": 1,
+   "own_s": 0.113,
+   "cum_s": 16.34,
+   "share_of_wall": 0.8526
+  },
+  {
+   "function": "sklearn/base.py:913(fit_transform)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 7.638,
+   "share_of_wall": 0.3986
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 7.548,
+   "share_of_wall": 0.3938
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)",
+   "calls": 16,
+   "own_s": 0.0,
+   "cum_s": 1.211,
+   "share_of_wall": 0.0632
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)",
+   "calls": 5825,
+   "own_s": 1.115,
+   "cum_s": 1.116,
+   "share_of_wall": 0.0583
+  }
+ ],
+ "top_own_time": [
+  {
+   "function": "~:0(<built-in method time.sleep>)",
+   "calls": 609,
+   "own_s": 7.509,
+   "cum_s": 7.509,
+   "share_of_wall": 0.3918
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/grower.py:486(split_next)",
+   "calls": 7308,
+   "own_s": 3.549,
+   "cum_s": 3.767,
+   "share_of_wall": 0.1966
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/grower.py:402(_initialize_root)",
+   "calls": 522,
+   "own_s": 3.498,
+   "cum_s": 3.558,
+   "share_of_wall": 0.1857
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)",
+   "calls": 5825,
+   "own_s": 1.115,
+   "cum_s": 1.116,
+   "share_of_wall": 0.0583
+  },
+  {
+   "function": "sklearn/_loss/loss.py:179(loss)",
+   "calls": 1046,
+   "own_s": 0.562,
+   "cum_s": 0.563,
+   "share_of_wall": 0.0294
+  },
+  {
+   "function": "sklearn/_loss/loss.py:336(gradient_hessian)",
+   "calls": 522,
+   "own_s": 0.221,
+   "cum_s": 0.222,
+   "share_of_wall": 0.0116
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/grower.py:461(_compute_best_split_and_push)",
+   "calls": 14011,
+   "own_s": 0.178,
+   "cum_s": 0.187,
+   "share_of_wall": 0.0098
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:85(predict_binned)",
+   "calls": 522,
+   "own_s": 0.136,
+   "cum_s": 0.136,
+   "share_of_wall": 0.0071
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)",
+   "calls": 1,
+   "own_s": 0.113,
+   "cum_s": 16.34,
+   "share_of_wall": 0.8526
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/binning.py:312(transform)",
+   "calls": 2,
+   "own_s": 0.092,
+   "cum_s": 0.098,
+   "share_of_wall": 0.0051
+  },
+  {
+   "function": "~:0(<built-in method _imp.create_dynamic>)",
+   "calls": 17,
+   "own_s": 0.079,
+   "cum_s": 0.079,
+   "share_of_wall": 0.0041
+  },
+  {
+   "function": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)",
+   "calls": 11475,
+   "own_s": 0.066,
+   "cum_s": 0.066,
+   "share_of_wall": 0.0034
+  },
+  {
+   "function": "~:0(<built-in method builtins.isinstance>)",
+   "calls": 857577,
+   "own_s": 0.056,
+   "cum_s": 0.076,
+   "share_of_wall": 0.004
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/grower.py:244(__init__)",
+   "calls": 522,
+   "own_s": 0.049,
+   "cum_s": 3.621,
+   "share_of_wall": 0.1889
+  },
+  {
+   "function": "pandas/core/arrays/arrow/array.py:2568(<listcomp>)",
+   "calls": 1562,
+   "own_s": 0.047,
+   "cum_s": 0.047,
+   "share_of_wall": 0.0025
+  }
+ ],
+ "function_calls": 4392650
+}

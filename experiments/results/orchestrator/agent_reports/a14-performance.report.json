@@ -1,0 +1,257 @@
+{
+ "agent": "a14-performance (Performance engineer)",
+ "branch": "sprint/a14-performance",
+ "commits": [
+  "e509181 Performance audit (a14): the summary says which thread setting the pipeline timings used",
+  "6a7c872 Performance audit (a14): six registry records; the bin-threshold fix with eight threads (12.2 s -> 5.3 s, bit-identical); a run-time OpenMP limit is not seen by worker threads (checked directly); final suite 362 passed, 2 skipped, 33 xfailed",
+  "77c1d1f Performance audit (a14): binning comparison can write to another file and records its thread count, for an all-core run",
+  "436822c Performance audit (a14): state that every pipeline timing used two threads and that the bin mapper's share with more cores was not measured",
+  "7e24d6b Performance audit (a14): the per-thread OpenMP explanation is stated as unverified until thread_limit_scope has run",
+  "38e45ec Performance audit (a14): wording of the document (two-run factors, the concurrency explanation is a likely cause, not an isolated one)",
+  "420ad49 Performance audit (a14): weighted bin thresholds are 62% of the heavy pipeline steps and an output-identical one-call replacement makes a fit 3.1-3.3x faster; all-core OpenMP makes one decision 3.6x slower and a run-time limit does not reach the API's workers; predict.score_with_matrix; fraud-bench with warm-up, repeats, machine record, step breakdown and an OMP_NUM_THREADS sweep, and it no longer leaves the request log switched off; exact-equality prototypes for features, history, the OOD detector, request scoring, logging and the SHAP explainer; full suite 362 passed, 2 skipped, 33 xfailed",
+  "6762ce9 WIP a14-performance: document with measured API, concurrency, history and shim-pipeline numbers; uncertainty step paired (71 s -> 21 s, byte-identical); one-hot from integer codes in the feature prototype; binning pin survives a scikit-learn without the loop",
+  "9c0ae23 WIP a14-performance: full document draft; bench thread sweep in child processes (own tests pass: 25 passed, 3 xfailed); concurrency with one OpenMP thread; history prototype at scale; single-pass binning proxy",
+  "01b6d36 WIP a14-performance: whole pipeline steps with the bin-threshold shim (tune 123 s -> 33 s, ablation 84 -> 34, confidence 51 -> 16; JSON artifacts byte-identical), API timings now build the response models on both sides",
+  "1d40534 WIP a14-performance: serving benchmark with the OMP_NUM_THREADS sweep (1: 20.6 ms, 2: 21.8 ms, 8: 73.7 ms), history at scale (6M rows in 9.4 s), cold start, /monitor, bundle anatomy; history prototype without random-access binary searches; single-pass binning comparison",
+  "5d1bba2 WIP a14-performance: draft document, step summary table, registry recorder, measurement queue driver",
+  "91ccaf5 WIP a14-performance: fast-path equality and timing results on the full data, the first all-core benchmark (an in-process OpenMP limit does not reach the API's worker threads), sectioned comparison script, extras (history at scale, cold start, /monitor, bundle anatomy), paired shim pipeline driver",
+  "58d3765 WIP a14-performance: step profiles (62-75% of every heavy step is scikit-learn's weighted bin mapper), an output-identical vectorised bin-threshold shim (fit 9.7 s -> 2.9 s), predict.score_with_matrix, bench with warm-up, repeats, machine info and a per-step breakdown, fast-path prototypes and their equality tests",
+  "17cdc60 WIP a14-performance: step profiler (cProfile summary per pipeline step) and a first serving-path timing script"
+ ],
+ "investigated": "Where the pipeline and the serving path spend their time, and why. All numbers are on synthetic PaySim-shaped data, on a shared Apple M2 (8 cores, 8 GB) at load average 5 to 13.\n\n- **Pipeline:** I profiled the 12 slowest steps with cProfile (671.6 s, 91% of the 893 s baseline) and traced the dominant cost to scikit-learn 1.9.1's weighted bin mapper.\n- **Serving:** I broke one `/predict` decision into stages, swept `OMP_NUM_THREADS` in child processes, and measured concurrency, batch sizes, the reasons path, the request log, `/monitor`, cold start and bundle load.\n- **Scale:** account history was timed up to 6M rows, with peak memory.\n- **Prototypes for files I do not own:** bin thresholds, feature matrix, history, OOD detector, request scoring, log lines and a cached SHAP explainer were each checked for exact output equality on the full data before timing.\n- **Owned files:** `predict.py` gained `score_with_matrix` (output-identical, not a speed-up), and `bench.py` was rewritten into a reproducible benchmark with warm-up, repetitions, median/p95/p99/throughput and a machine record.\n\nNot done: two extra registry records (the eight-thread fit and the thread-limit scope) were never written. The job waited about 29 minutes for a compute slot and I stopped it; both results are committed as JSON and described in the document. Report, model card, threat model and site generation times are baseline figures, not re-measured.",
+ "discoveries": [
+  {
+   "id": "PERF-01",
+   "title": "scikit-learn's weighted bin mapper re-sorts each feature 254 times per fit; this is 62% of the heavy pipeline steps",
+   "severity": "HIGH",
+   "evidence": "91 HistGradientBoosting fits spend 417.2 s of 671.6 s profiled in binning.py:212(fit) (experiments/results/a14-performance/steps_summary.json). Cause: sklearn binning.py:96-100 calls _weighted_percentile once per percentile when sample weights are present and rows <= 200,000; train.py:54-56 uses class_weight=balanced with a 10% holdout, so 189,000 rows take that path on every fit. A one-call-per-feature shim takes the fit from 9.73 s to 2.94 s (second run 8.83 s to 2.83 s; 12.2 s to 5.3 s with 8 threads at load 12.7), with thresholds, n_iter (161) and test scores bit-identical on 4 configurations. Paired unprofiled steps: tune 123.45 to 32.51 s, ablation 84.4 to 33.91, confidence 50.81 to 16.05, uncertainty 70.58 to 20.87, JSON artifacts byte-identical. Six steps go from about 590 s to 195 s. Pipeline timings used 2 threads; the factor on 8 idle cores is unmeasured. Does not apply above 200,000 rows (real PaySim).",
+   "reproduction": "$PY scripts/sprint/a14-performance/compare_binning.py --reps 3 ; $PY scripts/sprint/a14-performance/shim_pipeline.py <scratch dir> ; pytest tests/test_sprint_perf.py -k binning",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "PERF-02",
+   "title": "All-core OpenMP makes a single decision about 3.6x slower, and a run-time thread limit does not reach the API's worker threads",
+   "severity": "HIGH",
+   "evidence": "OMP_NUM_THREADS 1 / 2 / 8: single /predict median 20.6 / 21.8 / 73.7 ms, p95 21.8 / 24.0 / 90.6 ms (60 calls each); 500-row batch 48.9 / 46.9 / 102.8 ms (bench.json). In-process threadpool_limits 1/2/4/8 gave 77 / 82 / 82 / 69 ms (bench_all_cores_inprocess_limit.json). Direct check with OMP_NUM_THREADS=2: under threadpool_limits(1) the main thread reports 1, a new thread 2, pool workers [2,2,2,2] (extras.json, thread_limit_scope). The Dockerfile sets no thread variable. Measured on a loaded shared machine; an idle machine is untested.",
+   "reproduction": "$PY -m fraud_detection.bench --repeats 60 --threads 1 2 8 --no-report --json out.json ; $PY scripts/sprint/a14-performance/extras.py thread_limit_scope",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "PERF-03",
+   "title": "The 5-member ensemble is the largest or second-largest stage of every decision",
+   "severity": "MEDIUM",
+   "evidence": "4.8 to 6.2 ms of an 18.8 to 21.9 ms call at 1 to 2 threads (26 to 28%); 57 of 78 ms at 8 threads. 907 trees in 5 members against 161 in the served model, about 6 microseconds per tree per call (extras.json, tree_dispatch); api.py:283. Whether the ensemble is worth its cost is a design decision I did not evaluate.",
+   "reproduction": "$PY -m fraud_detection.bench ; $PY scripts/sprint/a14-performance/extras.py tree_dispatch",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "PERF-04",
+   "title": "api._score engineers each request twice, three times when reasons are requested",
+   "severity": "MEDIUM",
+   "evidence": "api.py:278 calls predict.score, api.py:279 calls features.matrix again, explain.py:86 a third time; 2.8 to 3.1 ms per pass for one row, 29 to 31% of the call. predict.score_with_matrix (owned file) now returns the matrix so the caller can reuse it; the api.py change is described in section 6 of the document and pinned by the strict xfail test_api_engineers_a_request_once.",
+   "reproduction": "$PY scripts/sprint/a14-performance/compare_fast_paths.py --sections api ; pytest tests/test_sprint_perf.py -k engineers",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "PERF-05",
+   "title": "The OOD isolation forest costs about 5x the model for one row and about three quarters of batch scoring",
+   "severity": "MEDIUM",
+   "evidence": "One row: 4.6 to 5.3 ms against 0.7 to 1.0 ms for the model. 45,000 rows: 336 to 356 ms of a 454 to 485 ms predict.score. The forest is 96.5% of the bundle's bytes (ood.py:49,56). Compiled prototype: 0.36 against 4.97 ms for one row (x13.7), x1.58 for 1,000 rows, x1.08 for 45,000; scores and flags exactly equal on 300,000 rows and 1,056 single rows.",
+   "reproduction": "$PY scripts/sprint/a14-performance/compare_fast_paths.py --sections ood",
+   "status": "proposal",
+   "new": true
+  },
+  {
+   "id": "PERF-06",
+   "title": "Feature engineering for a small request is mostly pandas bookkeeping",
+   "severity": "LOW",
+   "evidence": "matrix for one row 3.12 ms against 0.63 ms prototype (x5.0) in a quiet run; final committed run under heavier load 5.76 against 1.18 ms (x4.9), 1,000 rows x3.5, 45,000 rows x1.8, raw 300,000-row file with history 865 against 488 ms (x1.8). Frames exactly equal on train, val, test, the raw file, 45 batches and 1,056 single rows (fast_paths.json).",
+   "reproduction": "$PY scripts/sprint/a14-performance/compare_fast_paths.py --sections features",
+   "status": "proposal",
+   "new": true
+  },
+  {
+   "id": "PERF-07",
+   "title": "A new SHAP explainer is built on every call, so reasons look an order of magnitude more expensive than they are",
+   "severity": "MEDIUM",
+   "evidence": "explain.py:67 builds shap.TreeExplainer per call and explain.py:86-87 re-engineers and re-scores. Reasons add 19.9 ms (bench.json) to 23.7 ms; with a cached explainer 0.4 to 1.6 ms. One row with reasons: 43.8 ms shipped against 9.2 ms with all prototypes. Pinned by the strict xfail test_shap_explainer_is_built_once_per_model.",
+   "reproduction": "$PY scripts/sprint/a14-performance/compare_fast_paths.py --sections api ; pytest tests/test_sprint_perf.py -k explainer",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "PERF-08",
+   "title": "Concurrent clients do not add throughput",
+   "severity": "MEDIUM",
+   "evidence": "All-core: 10.4 / 10.6 / 11.6 / 9.3 decisions/s with 1 / 2 / 4 / 8 client threads. One OpenMP thread: 52.2 / 43.7 / 37.5 / 33.3 decisions/s, median latency 18.9 to 232.6 ms (bench_omp1_concurrency.json). Measured through TestClient without a real HTTP server; the cause (GIL plus per-tree dispatch) is likely, not isolated. Directionally suggestive.",
+   "reproduction": "OMP_NUM_THREADS=1 $PY -m fraud_detection.bench --concurrency 1 2 4 8 --no-stages --no-report --json out.json",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "PERF-09",
+   "title": "The response loop and the request log are each about a quarter of a large batch",
+   "severity": "LOW",
+   "evidence": "Response objects (api.py:288, DataFrame.iterrows) take 11.5 to 15.0 ms of a 43 to 45 ms 500-row call. The request log (api.py:269-272) adds 10.5 ms for 500 rows, 16.1 ms for 1,000, 0.5 ms for one row; 848 bytes per row. Prototypes score_request and log_lines produce equal responses and identical log lines.",
+   "reproduction": "$PY -m fraud_detection.bench ; $PY scripts/sprint/a14-performance/compare_fast_paths.py --sections api log",
+   "status": "proposal",
+   "new": true
+  },
+  {
+   "id": "PERF-10",
+   "title": "GET /monitor is dominated by parsing its own log",
+   "severity": "LOW",
+   "evidence": "16 / 72 / 301 ms for the last 1,000 / 5,000 / 20,000 rows; 39 to 50% is json.loads per line, 14 to 22% the monitoring check. Linear, so about 1.5 s at the 100,000-row maximum (extrapolated, not measured). Fine at the default of 1,000.",
+   "reproduction": "$PY scripts/sprint/a14-performance/extras.py monitor_endpoint",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "PERF-11",
+   "title": "The shipped benchmark could not support the numbers it printed",
+   "severity": "MEDIUM",
+   "evidence": "At c94feb0, bench.py:60 timed each batch once, cold, with no record of threads, machine or load, and with the request log switched off although it is on by default. reports/bench.md's 63.2 ms single-decision figure is reproduced only by the all-core setting. bench.py now has warm-up, repetitions, median/p95/p99/throughput, machine info, a stage breakdown and a child-process thread sweep. reports/bench.md itself is stale and was not regenerated (not mine to commit).",
+   "reproduction": "git show c94feb0:src/fraud_detection/bench.py ; $PY -m fraud_detection.bench --repeats 60 --threads 1 2 8",
+   "status": "fixed",
+   "new": true
+  },
+  {
+   "id": "PERF-12",
+   "title": "bench.run left FRAUD_LOG_REQUESTS=0 in the process environment",
+   "severity": "LOW",
+   "evidence": "bench.py:48 at c94feb0 set the variable and never restored it, so anything scored later in the same process was not logged. Now a context manager restores it; regression test in tests/test_sprint_perf.py.",
+   "reproduction": "pytest tests/test_sprint_perf.py -k leaves_request_logging",
+   "status": "fixed",
+   "new": true
+  },
+  {
+   "id": "PERF-13",
+   "title": "Account history at scale holds up",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "add_history on both account columns: 0.31 / 1.06 / 4.30 / 9.39 s for 0.3M / 1M / 3M / 6M rows, peak RSS 242 / 391 / 730 / 1,187 MB. 71% of the function is three binary searches with unsorted queries (108 of 153 ms at 300,000 rows). Prototype history_arrays: 0.18 / 0.66 / 2.64 / 5.94 s, exactly equal up to 3M rows (6M equality not checked).",
+   "reproduction": "$PY scripts/sprint/a14-performance/extras.py history_scale history_breakdown history_scale_prototype",
+   "status": "refuted",
+   "new": true
+  },
+  {
+   "id": "PERF-14",
+   "title": "Memory, cold start, bundle load, document generation and predict.py itself are not bottlenecks",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "Peak 607 MB over 35 baseline steps. Serving process 265 MB after imports, 301 MB after first requests. Ready in 2.2 s (1.9 s imports). Bundle load 31 to 38 ms. Report, model card, threat model and site take 0 to 2 s each (baseline, not re-measured). predict.score new against shipped: x1.02 / x1.01 / x0.98 at 1 / 1,000 / 45,000 rows, i.e. no speed-up.",
+   "reproduction": "$PY scripts/sprint/a14-performance/extras.py cold_start bundle_anatomy feature_memory ; $PY scripts/sprint/a14-performance/compare_fast_paths.py --sections predict",
+   "status": "refuted",
+   "new": true
+  }
+ ],
+ "bugs_fixed": [
+  "PERF-12: bench.run no longer leaves FRAUD_LOG_REQUESTS=0 set in the process environment (src/fraud_detection/bench.py; regression test in tests/test_sprint_perf.py)",
+  "PERF-11: fraud-bench now warms up, repeats every measurement, reports median/p95/p99/throughput, records machine and thread settings, and sweeps OMP_NUM_THREADS in child processes (src/fraud_detection/bench.py)",
+  "predict.score_with_matrix added so a caller can reuse the engineered matrix; predict.score output is exactly unchanged across five bundle shapes (src/fraud_detection/predict.py)"
+ ],
+ "claims_invalidated": [
+  "The published 63 ms single-decision latency (reports/bench.md) is a property of the all-core thread setting, not of the model: with OMP_NUM_THREADS 1 or 2 the median is 20.6 to 21.8 ms; with 8 it is 73.7 to 78.5 ms.",
+  "The premise that SHAP reasons are too expensive for the request path (about 20 to 25 ms extra) is an artefact of rebuilding the explainer per call; with a cached explainer they add 0.4 to 1.6 ms.",
+  "Batching does not amortise feature engineering the way the single-shot batch table implied: the old table timed each batch once, cold; for large batches the OOD forest, the response loop and the request log dominate.",
+  "A run-time thread limit set at start-up does not fix the latency: threadpool_limits in the main thread is not seen by the API's worker threads (checked directly)."
+ ],
+ "claims_survived": [
+  "Account history on 6M rows takes seconds: 9.39 s for both account columns, peak 1,187 MB.",
+  "Pipeline peak memory stays under about 610 MB (607 MB over 35 baseline steps).",
+  "The safety features (calibration, OOD flag, ensemble) do run in the request path, and their cost is now itemised per stage.",
+  "predict.score output is unchanged by the refactor: exact equality against the shipped implementation on five bundle shapes."
+ ],
+ "experiments": [
+  {
+   "name": "Pipeline step profile (12 slowest steps, cProfile)",
+   "command": "scripts/sprint/a14-performance/profile_pipeline.sh ; $PY scripts/sprint/a14-performance/summarise_steps.py",
+   "result": "671.6 s profiled (91% of the 893 s baseline); 91 HGB fits take 597.8 s; the bin mapper takes 417.2 s (62%).",
+   "uncertainty": "One profiled run per step, 2 threads, cProfile overhead included. Statistically convincing for the ranking; the exact share is directionally suggestive.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/steps_summary.json"
+  },
+  {
+   "name": "Bin-threshold shim, fit level",
+   "command": "$PY scripts/sprint/a14-performance/compare_binning.py --reps 3",
+   "result": "9.73 s to 2.94 s, and 8.83 s to 2.83 s in a second run; thresholds, n_iter and test scores bit-identical on 4 configurations; stock refit equals the shipped model.",
+   "uncertainty": "Two runs of 3 alternating repetitions, ranges do not overlap. Statistically convincing on this machine at 2 threads.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/binning.json"
+  },
+  {
+   "name": "Bin-threshold shim with eight threads",
+   "command": "OMP_NUM_THREADS=8 LOKY_MAX_CPU_COUNT=8 $PY scripts/sprint/a14-performance/compare_binning.py --reps 2 --out experiments/results/a14-performance/binning_8_threads.json",
+   "result": "12.2 s to 5.3 s (x2.3), bit-identical.",
+   "uncertainty": "2 alternating repetitions at load average 12.7; eight idle cores were not available. Directionally suggestive.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/binning_8_threads.json"
+  },
+  {
+   "name": "Whole pipeline steps with and without the shim",
+   "command": "$PY scripts/sprint/a14-performance/shim_pipeline.py <scratch dir>",
+   "result": "Paired, unprofiled: tune 123.45 to 32.51 s, ablation 84.4 to 33.91, confidence 50.81 to 16.05, uncertainty 70.58 to 20.87; JSON artifacts byte-identical. Shim-only: poison 48.39 s, feedback 42.57 s (stock figures for these two are profiled runs, 157.0 and 105.1 s, so not a like-for-like pair).",
+   "uncertainty": "One pair per step. Whole-pipeline estimate of about 13 to 6 minutes is an extrapolation, not a measured end-to-end run.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/shim_outputs.json"
+  },
+  {
+   "name": "Serving benchmark with OMP_NUM_THREADS sweep",
+   "command": "$PY -m fraud_detection.bench --repeats 60 --threads 1 2 8 --offline --no-report --json experiments/results/a14-performance/bench.json",
+   "result": "Single /predict median 20.6 / 21.8 / 73.7 ms at 1 / 2 / 8 threads. Stage breakdown at 2 threads: feature matrix twice 31%, ensemble 27%, OOD 26%, response objects 10%, model 5%.",
+   "uncertainty": "60 calls per setting, TestClient (no network), loaded shared machine. Statistically convincing here; untested on an idle machine.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/bench.json"
+  },
+  {
+   "name": "Concurrency with one OpenMP thread",
+   "command": "OMP_NUM_THREADS=1 $PY -m fraud_detection.bench --repeats 30 --concurrency 1 2 4 8 --no-stages --no-report --json experiments/results/a14-performance/bench_omp1_concurrency.json",
+   "result": "52.2 / 43.7 / 37.5 / 33.3 decisions/s with 1 / 2 / 4 / 8 client threads; median latency 18.9 to 232.6 ms.",
+   "uncertainty": "In-process clients, no HTTP server. Directionally suggestive.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/bench_omp1_concurrency.json"
+  },
+  {
+   "name": "Fast-path prototypes: exact equality and paired timings",
+   "command": "$PY scripts/sprint/a14-performance/compare_fast_paths.py",
+   "result": "32 equality checks all true (45,000 rows in 45 batches, 1,056 single rows). API one row: 23.3 ms shipped, 8.8 ms with features + OOD + single engineering pass; 1,000 rows 72.2 to 35.4 ms; one row with reasons 43.8 to 9.2 ms.",
+   "uncertainty": "Paired alternating timings under varying load; factors moved between runs (for example matrix one row x5.0 and x4.9). Statistically convincing for small requests, directionally suggestive for large batches.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/fast_paths.json"
+  },
+  {
+   "name": "History at scale, cold start, /monitor, bundle anatomy, thread-limit scope",
+   "command": "$PY scripts/sprint/a14-performance/extras.py",
+   "result": "History 0.31 / 1.06 / 4.30 / 9.39 s at 0.3M / 1M / 3M / 6M rows; cold start 2.2 s; /monitor 16 / 72 / 301 ms for 1k / 5k / 20k rows; OOD forest is 96.5% of bundle bytes; a thread started under threadpool_limits(1) still reports the environment's thread count.",
+   "uncertainty": "Single runs for the scale points; 6M rows built by replicating the synthetic file.",
+   "results_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/extras.json"
+  }
+ ],
+ "files_modified": [
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/src/fraud_detection/bench.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/src/fraud_detection/predict.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/docs/performance_audit.md",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/tests/test_sprint_perf.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/scripts/sprint/a14-performance/ (profile_step.py, profile_pipeline.sh, summarise_steps.py, binning_patch.py, compare_binning.py, legacy.py, fast_paths.py, compare_fast_paths.py, compare_artifacts.py, shim_pipeline.py, extras.py, run_queue.py, record_results.py)",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/ (steps/*.json, steps_summary.json, binning.json, binning_8_threads.json, fast_paths.json, bench.json, bench_all_cores_inprocess_limit.json, bench_omp1_concurrency.json, extras.json, shim_outputs.json, logs/*.log)",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/registry/a14-performance/ (6 records)"
+ ],
+ "tests_run": "Full suite through the sprint wrapper ($PY -m pytest -q) on the final source at commit 6a7c872; the only later commit (e509181) changes wording in docs/performance_audit.md. tests/test_sprint_perf.py holds 18 passing tests and 3 strict xfails (PERF-01, PERF-04, PERF-07), including a hypothesis property test for the history prototype.",
+ "tests_status": "362 passed, 2 skipped, 33 xfailed",
+ "lint_status": "ruff check src tests: All checks passed (scripts/sprint/a14-performance also clean)",
+ "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/docs/performance_audit.md",
+ "next_tasks": [
+  "Apply the bin-threshold fix where training happens (train.py owner): either install the checked shim from scripts/sprint/a14-performance/binning_patch.py around fits, or move to a scikit-learn release that carries the upstream single-sort fix once one exists. Expected: six heaviest steps about 590 s to 195 s with byte-identical artifacts.",
+  "Set OMP_NUM_THREADS (1 or 2) in the Dockerfile and Makefile serve target (owner of those files); a start-up call to threadpool_limits will not work.",
+  "Apply the api.py patch in section 6 of the document: use predict.score_with_matrix so a request is engineered once, and cache the SHAP explainer per model in explain.py. This flips two strict xfails in tests/test_sprint_perf.py.",
+  "Decide whether the 5-member ensemble (26 to 28% of a decision) and the 200-tree isolation forest (26%, and 96.5% of the bundle) earn their place in the request path; the compiled OOD prototype is exactly equal and x13.7 faster for one row.",
+  "Regenerate reports/bench.md with the new fraud-bench; the committed file still shows the old 63.2 ms figure.",
+  "Run $PY scripts/sprint/a14-performance/record_results.py --extra on a clean tree when a compute slot is free, to add the two registry records that were not written.",
+  "Re-measure the bin-mapper share and the thread sweep on an idle 8-core machine and behind a real HTTP server."
+ ],
+ "remaining_uncertainties": [
+  "Every result is on synthetic PaySim-shaped data on one shared, loaded laptop (load average 5 to 13); absolute timings will differ elsewhere.",
+  "All pipeline timings used 2 threads (the sprint wrapper's setting). The bin-threshold factor is 2.3 to 3.3 on everything measured; the factor on 8 idle cores is unmeasured.",
+  "The slow weighted-binning path only applies at or below 200,000 binned rows; on full-size PaySim (6.3M rows) scikit-learn subsamples and the finding may shrink or vanish. Not measured.",
+  "The whole-pipeline estimate (about 13 to 6 minutes) is extrapolated from six steps, not an end-to-end run. For poison and feedback the stock timings are profiled runs, so those two speed-ups are not like-for-like.",
+  "Serving numbers come from FastAPI's TestClient in one process: no network, no uvicorn workers. The concurrency explanation (GIL plus per-tree dispatch) is a likely cause, not an isolated one.",
+  "The binning shim is pinned to the exact source hash of scikit-learn 1.9.1 and refuses to install on anything else; it has to be re-verified on every upgrade.",
+  "History prototype equality was checked up to 3M rows, not at 6M.",
+  "Two extra registry records (eight-thread fit, thread-limit scope) were not written because no compute slot came free in about 29 minutes; the underlying result files are committed."
+ ]
+}
