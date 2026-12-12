@@ -692,8 +692,8 @@ caveats that do apply:
 - **The sample.** The 300 scored rows are 58 frauds and 242 legitimate rows (19% fraud; traffic is 0.13%), not
   traffic-shaped. All 58 fraud rows link; 97.1% of the legitimate rows do. Over the whole ledger 98.8% of rows are
   unique on (step, amount), so the sample rate is close to the ledger-wide one.
-- **Amount distribution.** The generator draws amounts from a lognormal; real amounts cluster on round values and
-  repeat more. That would lower the rate by an amount this study cannot measure.
+- **Amount distribution.** The generator draws amounts from a lognormal. Real amounts tend to cluster on round
+  values, which these do not; if so the rate would be lower on real data, by an amount this study cannot measure.
 
 The monitor (`/monitor`) reads the log's feature columns, so coarsening them has a cost for drift detection that
 was not measured here.
@@ -727,7 +727,7 @@ of the independent verification where it changed a finding; section 15 has the v
 | P-13 | LOW | A caller-supplied request id is logged verbatim; an account id used as correlation id lands on every row, contradicting "account identifiers are never logged" | `api.py:14`, `:222-225`, `:261-272` | strict xfail `test_an_account_id_sent_as_request_id_does_not_reach_the_log` | open (not my file). New (extends SEC-08) |
 | P-14 | LOW | The log file is created 0644 | `api.py:264-268` | strict xfail `test_request_log_is_readable_by_its_owner_only` | open (not my file). Known (SEC-05); test added |
 | P-15 | NOT AN ISSUE | `ensemble_std` as a membership signal: 0.469 [0.408, 0.532] | `shipped_audit.json` | `shipped_audit.py` | refuted |
-| P-16 | LOW (was NOT AN ISSUE) | Legitimate customers' rows. A randomly sampled legitimate row: no attack exceeds AUC 0.505, including online LiRA (bound about 0.508). Atypical legitimate rows (about 0.1% of rows): not measured by this study; a small signal in independent verification (booster LiRA 0.561 [0.518, 0.607], TPR at 1% FPR 2.8%, six worlds, five shadows) | Sections 5, 10; `post_verification.json` | as P-01, `lira_online.py` | open. "NOT AN ISSUE" refuted by verification as a blanket statement; it holds for the average row only |
+| P-16 | LOW (was NOT AN ISSUE) | Legitimate customers' rows. A randomly sampled legitimate row: no attack exceeds AUC 0.505, including online LiRA (bound about 0.508). Atypical legitimate rows (about 0.1% of rows): not measured by this study; a small signal in independent verification (booster LiRA 0.561 [0.518, 0.607], TPR at 1% FPR 2.8%, six worlds, five shadows) | Sections 5, 10; `post_verification.json` | as P-01, `lira_online.py` | open. Verification judged "NOT AN ISSUE" too strong as a blanket statement; it holds for the average row only |
 | P-17 | INFO | Forest: larger leaves cut the leak at no measurable PR-AUC cost (survives ten worlds) but LiRA stays at 0.787; the shipped depth cap costs 0.061 PR-AUC and the class weights 0.040, in all ten worlds | Sections 8, 9 | `analyze_worlds.py --suite mitig`, `--suite weights` | reported to the methodology owner. Not independently checked |
 | P-18 | INFO | Training-set size: a large leak at 10% of the data; no detectable change between 50% and 100% | Section 7; `worlds_size.json` | `analyze_worlds.py --suite size` | documented. Not independently checked |
 | P-19 | INFO | The strong attack needs the training recipe: with shadow models of another recipe most of the gain disappears (convincing for the forest, suggestive for the booster) | Section 5; `worlds_mitig.json` `shadow_mismatch` | `analyze_worlds.py --suite mitig` | documented. Not independently checked |
@@ -886,7 +886,7 @@ the changed interface rather than on a behavioural assertion; the two report tes
 | P-06 booster leaks under the weak attack | confirmed | Worlds 1001 to 1006 retrained: tree counts and per-world loss-threshold AUC equal the stored rows to six decimals; pooled over six worlds 0.602. Shipped booster, 273 against 117 frauds: 0.5835. The 40-world 0.583 [0.567, 0.598] and 37 of 40 match the file; the other 34 worlds were not retrained |
 | P-01 per-example attack is much stronger | confirmed | Own offline LiRA, five fresh-draw shadows, six worlds: forest 0.884 and 18.6% at 1% FPR (loss threshold 0.742, 6.3%); booster 0.627 and 3.7% (0.602, 1.6%). The booster's 3.7% is below this document's 5.3% (39 shadows) and 6.2% (four shadows) and rests on seven allowed false positives. The 40-world headline numbers match the file but could not be recomputed (score matrices not committed) |
 | P-07 who is exposed | partially confirmed | Average legitimate row: confirmed on all legitimate rows of six worlds (0.4999, 0.4999, 0.5016). Hard legitimate rows: booster LiRA 0.561 [0.518, 0.607], loss threshold 0.559 [0.511, 0.611], 6 of 6 worlds; forest 0.555 [0.497, 0.596], 5 of 6. TPR at 1% FPR in the group 2.8%. Hard-fraud figures match the file, not recomputed |
-| P-16 legitimate rows "not an issue" | refuted as a blanket statement | Same evidence as P-07: holds for the average row, not shown for atypical rows |
+| P-16 legitimate rows "not an issue" | too strong (on the verifier's list of overstatements; no separate verdict) | Same evidence as P-07: holds for the average row, not shown for atypical rows |
 | P-08 hardening raises the leak | confirmed (direction, small sample) | `adversarial.harden` on worlds 1001 to 1004: loss threshold higher in 4 of 4 (mean +0.123), LiRA with three hardened shadows higher in 3 of 4 (mean +0.148), PR-AUC lower in 4 of 4 (mean -0.088). The 400-tree comparison and the two-thirds split were not rerun |
 | P-10 leak tracks early stopping | partially confirmed | Tree counts reproduce on six worlds and rank-correlate 0.94 with the verifier's per-world LiRA AUC; 0.80 over 40 worlds read from the file. The 400-tree intervention was not rerun. PR-AUC against LiRA AUC is 0.21 (p = 0.19) in the same file |
 | P-05 early-stopping hold-out | confirmed | Hold-out rebuilt independently: 27 held frauds on the shipped model, mean loss 0.0020 fitted and 0.1230 held. Six worlds: held-out frauds LiRA 0.495 (162 instances), fitted 0.641 |
@@ -904,6 +904,10 @@ the changed interface rather than on a behavioural assertion; the two report tes
 | P-09 ensemble early stopping | not checked | `uncertainty.py:31-41` read and the strict expected-failure test seen to fail as expected; the 59% and the tree counts were not recomputed |
 | P-15 `ensemble_std` | not checked | `shipped_audit.py` not rerun |
 | A01-10 leaf chosen on test PR-AUC | not checked | Known and deliberately unfixed here |
+
+No finding was refuted outright. Two were partially confirmed (P-07, P-10) and one label (P-16) was judged too
+strong. The measurements added in the correction pass (`post_verification.json`, the new fields of
+`api_log_review.json`) were made after the verification and have not themselves been independently checked.
 
 **What was changed in this document because of the verification.**
 
@@ -928,9 +932,11 @@ the changed interface rather than on a behavioural assertion; the two report tes
   (`test_report_keeps_an_interval_wholly_below_one_half_apart_from_one_that_includes_it`).
 - `scorecard.py:63` calls `attack()` with the new default of 500 bootstrap replicates and discards them (about a
   second per call). Not my file; left for the orchestrator (`n_boot=0`).
-- `tests/test_sprint_privacy.py`: the eight `test_results_*` tests assert on committed JSON files, so they guard
-  this document against the files, not the code, and will fail if the results are regenerated under another
-  library version. Unchanged; that is what they are for.
+- `tests/test_sprint_privacy.py`: the `test_results_*` tests (eight at the time; the correction pass added more of
+  the same kind) assert on committed JSON files, so they guard this document against the files, not the code, and
+  will fail if the results are regenerated under another library version. That is what they are for; it is a
+  limit of them, not a defect that was fixed. Six of the ten `privacy.py` regression tests fail on revert through
+  the changed interface rather than on a behavioural assertion; they were left as they are.
 - `analyze_worlds.py`: `lira_offline_4sh` uses a pooled standard deviation. The code and its docstring said so;
   this document and `tables.md` now do too.
 - `run_worlds.py`: legitimate targets are 2,000 random rows per world, which gives no power for atypical
