@@ -319,7 +319,7 @@ L = {
         "integration", "", "conditional: runs the attack itself if hardened.joblib is missing; shared"),
     "test_trust.py::test_prompt_injection_is_isolated_and_contained": ("security", "", "shared"),
     "test_trust.py::test_replay_detects_population_shift": (
-        "scientific", "", "reads monitor.REFERENCE_PATH, bound to the repository's models/ (AUD-39)"),
+        "scientific", "", "shared; its lag-0 assertion holds for a monitor that alerts every day (TST-07)"),
     "test_trust.py::test_feedback_loop_policies": ("code_path", "numerical", "shared"),
     "test_trust.py::test_poisoning_lowers_target_recall_and_sanitiser_removes_poison": (
         "scientific", "numerical", "direction allows no effect (<=); shared"),
@@ -456,7 +456,7 @@ L = {
     "test_sprint_calibration.py::test_slope_and_intercept_detect_overconfidence_and_a_wrong_level": (
         "statistical", "", "known-truth simulation; study library"),
     "test_sprint_calibration.py::test_equal_mass_ece_sees_what_equal_width_ece_cannot": (
-        "scientific", "statistical", "AUD-10 demonstrated on a simulation"),
+        "scientific", "statistical", "AUD-10 demonstrated on a simulation; study library"),
     "test_sprint_calibration.py::test_three_way_shares_match_calibration_decide": (
         "integration", "", "study library against calibration.decide"),
     "test_sprint_calibration.py::test_stratified_chunks_are_disjoint_with_the_requested_composition": (

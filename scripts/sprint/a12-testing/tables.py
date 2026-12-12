@@ -124,6 +124,28 @@ def scores(before: dict, after: dict | None) -> list[str]:
             f"{len(before['baseline']['outcomes'])}"]
 
 
+def then_now(old: dict, new: dict) -> list[str]:
+    """The same mutants at two commits: killed or survived at each, and how many tests failed."""
+    def cell(m: dict | None) -> str:
+        if m is None:
+            return "not run"
+        if m.get("inconclusive"):
+            return "inconclusive"
+        return f"killed ({len(m['killed_by'])})" if m["killed_by"] else "**survives**"
+
+    out = [f"| Mutant | Bug | `{old['commit'][:7]}`: {len(old['tests'])} existing test files | "
+           f"`{new['commit'][:7]}`: {len(new['tests'])} existing test files | Killers in files added in between |",
+           "|---|---|---|---|---|"]
+    old_files = {t.split("/")[-1].removesuffix(".py") for t in old["tests"]}
+    for mid in sorted(set(old["mutants"]) | set(new["mutants"])):
+        o, n = old["mutants"].get(mid), new["mutants"].get(mid)
+        added = sorted({short(t) for t in (n or {}).get("killed_by", [])
+                        if t.split("::")[0].split(".")[-1] not in old_files})
+        shown = ", ".join(added[:2]) + (f" (+{len(added) - 2})" if len(added) > 2 else "")
+        out.append(f"| {mid} | {(n or o)['what']} | {cell(o)} | {cell(n)} | {shown or '-'} |")
+    return out
+
+
 def main():
     before = json.loads((RES / "mutation_before.json").read_text())
     after = json.loads((RES / "mutation_after.json").read_text()) if (RES / "mutation_after.json").exists() else None

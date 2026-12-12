@@ -71,6 +71,9 @@ def blocks() -> dict[str, list[str]]:
     if before:
         out["MUT_SCORES"] = tables.scores(before, after)
         out["MUT_TABLE"] = tables.mutation_table(before, after)
+    earlier = _load("mutation_before_969af5f.json")
+    if before and earlier:
+        out["THEN_NOW"] = tables.then_now(earlier, before)
     rnd = _load("mutation_random.json")
     if rnd:
         out["RANDOM_TABLE"] = random_table(rnd)

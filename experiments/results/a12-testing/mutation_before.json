@@ -34,7 +34,59 @@
   "tests/test_tracking.py",
   "tests/test_trust.py"
  ],
- "mutants": {},
+ "mutants": {
+  "M01": {
+   "file": "src/fraud_detection/evaluate.py",
+   "what": "decision threshold tuned on the test labels instead of validation",
+   "category": "leakage",
+   "edits": [
+    [
+     "thr, cost = tune_threshold(y_val, b[\"model\"].predict_proba(Xv)[:, 1])",
+     "thr, cost = tune_threshold(y_te, b[\"model\"].predict_proba(Xt)[:, 1])"
+    ]
+   ],
+   "tests": [
+    "tests/test_api.py",
+    "tests/test_audit_regressions.py",
+    "tests/test_benchmark.py",
+    "tests/test_dashboard.py",
+    "tests/test_data.py",
+    "tests/test_features.py",
+    "tests/test_llm_path.py",
+    "tests/test_pipeline.py",
+    "tests/test_properties.py",
+    "tests/test_research_dashboard.py",
+    "tests/test_schema.py",
+    "tests/test_sequence.py",
+    "tests/test_sprint_architecture.py",
+    "tests/test_sprint_calibration.py",
+    "tests/test_sprint_data_realism.py",
+    "tests/test_sprint_datasets.py",
+    "tests/test_sprint_defenses.py",
+    "tests/test_sprint_fairness.py",
+    "tests/test_sprint_integration.py",
+    "tests/test_sprint_llm_safety.py",
+    "tests/test_sprint_methodology.py",
+    "tests/test_sprint_novelty.py",
+    "tests/test_sprint_observability.py",
+    "tests/test_sprint_perf.py",
+    "tests/test_sprint_privacy.py",
+    "tests/test_sprint_redteam.py",
+    "tests/test_sprint_repro.py",
+    "tests/test_sprint_security.py",
+    "tests/test_sprint_stats.py",
+    "tests/test_sprint_stats_regressions.py",
+    "tests/test_tracking.py",
+    "tests/test_trust.py"
+   ],
+   "killed_by": [],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 121.6,
+   "tail": "es/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\n1 failed, 446 passed, 4 skipped, 40 xfailed, 6 warnings in 118.03s (0:01:58)\n"
+  }
+ },
  "baseline": {
   "returncode": 1,
   "seconds": 151.9,

@@ -125,24 +125,23 @@ Severity is for the test suite and what it lets through, on synthetic data unles
 | TST-10 | NOT AN ISSUE | No saved decision rule depends on the test labels | `label_invariance.json`: 0 of 27 bundle components differ; every differing JSON leaf is a test-split measurement | `$PY scripts/sprint/a12-testing/label_invariance.py` | survived; guarded by a new test for evaluate, calibrate and conformal |
 | TST-09 | NOT AN ISSUE | Hypothesis refuted: the AUD-08 and AUD-09 pins do not flip on data alone | `pin_stability.json`: 0 of 6 generator seeds for either pin | `$PY scripts/sprint/a12-testing/pin_stability.py` | refuted |
 
-### TST-01: the sprint head is red, and one pin can never flip
+### TST-01: stale pins made the sprint head red (fixed since)
 
-The integration commit `9e70ce6` fixed A05-03b (documents credited the OOD detector with catching `combined_attack`)
-in `report.py`, `model_card.py` and `threat_model.py`, but left the three strict expected-failure pins a05 wrote for
-it in `tests/test_sprint_defenses.py:250-275`. Two of them now pass, and strict mode turns an unexpected pass into a
-failure: the head fails `test_report_summary_does_not_say_ood_catches_combined_attack` and
-`test_model_card_does_not_say_ood_catches_combined_attack` with `[XPASS(strict)]`. The third,
-`test_threat_model_does_not_say_ood_catches_combined_attack`, still xfails, for a reason that no longer holds: the
-fixed text is "catches currency_x100; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8%
-for the same frauds unattacked, so it does not catch that evasion", and the pin asserts that the string
-`combined_attack` does not occur at all. That can never be true of the fixed text, so this pin will report the issue
-as open forever. Where the same integration fixed three a13 pins (`e058de3`, `eb8430f`), it removed their markers;
-here it did not. Consequences: the commit rule every specialist was given ("commit only when the full suite passes")
-cannot be met on this base, CI (`uv run pytest -q`) would fail on merge, and any new failure hides among two known
-ones. Fix (a05's file, so proposed, not made): drop the two markers, which turns those tests into regression tests,
-and assert on the verdict in the third, e.g. `catches = measured.split(";")[1]` then
-`assert "combined_attack" not in catches`, and drop its marker. This audit's commits were made with exactly these two
-failures and nothing else failing.
+At `969af5f` the suite failed its own gate. The integration commit `9e70ce6` had fixed A05-03b (documents credited
+the OOD detector with catching `combined_attack`) in `report.py`, `model_card.py` and `threat_model.py`, but left the
+three strict expected-failure pins a05 wrote for it in `tests/test_sprint_defenses.py`. Two of them passed, and
+strict mode turns an unexpected pass into a failure, so `pytest -q` exited 1 with two `XPASS(strict)` failures. The
+third still xfailed for a reason that no longer held: the fixed text names `combined_attack` in order to say that the
+detector does not catch it, and the pin asserted that the string does not occur at all, so it could never report the
+issue as fixed. For as long as that lasted, "commit only when the full suite passes" could not be met on the sprint
+base and any new failure hid among two known ones.
+
+At the merged head this is fixed the way the earlier draft of this audit proposed: the two markers are gone, and the
+third test now asserts on the list of shifts the text claims are caught (`tests/test_sprint_defenses.py:257-263`).
+What remains is the process point. A strict pin is a tripwire for whoever fixes the issue, and the fix and the marker
+live in different files with different owners; the same thing happened again on a smaller scale in this audit, whose
+own AUD-39 pin was overtaken by a07's fix (`monitor.reference_path()`) and has been removed. "Run the pins after
+every fix and drop the ones that pass" belongs on the integration checklist.
 
 ### TST-03: `tune_threshold` miscosts thresholds that flag no fraud (new)
 
@@ -207,20 +206,21 @@ the 300,000-row baseline the replayed days have about 1,450 rows each, where AUD
 this is a property of the test's workspace and I make no claim about the shipped replay report. Pinned: the new
 strict expected failure asserts that at least half of the pre-shift days do not alert.
 
-The same script tests AUD-39's open part. `monitor.REFERENCE_PATH` is bound to the repository's `models/` when
-`monitor` is imported (`monitor.py:23`), and `replay.main` uses that file if it exists (`replay.py:194`). This
-worktree has none, so here the test builds a reference from the workspace's validation split (900 rows, alert rate
-2.7%). The main checkout has one, written for the 300,000-row model (45,000 rows, threshold 0.6053, alert rate
-0.20%; read-only here, SHA-256 `7f3095b3...`), so the owner's local runs of the same test compare the 6,000-row test
-model with the 300,000-row model's reference. Measured: it makes no difference to the test, because the verdicts are
-the same with either reference (15 of 15 pre-shift days alert, all shifted days alert, lag 0). The binding is still
-wrong and is pinned; but the larger problem is that the test would pass with any reference at all.
+AUD-39's open part is closed. At `969af5f` `monitor.REFERENCE_PATH` was bound to the repository's `models/` when
+`monitor` was imported and `replay.main` read that file whenever it existed, so in a checkout where `make monitor`
+had run the replay test compared the suite's 6,000-row model with the 300,000-row model's reference (measured then:
+the verdicts were the same with either reference, 15 of 15 pre-shift days alerting, which is the point of this
+finding). a07 has since added `monitor.reference_path()`, resolved at call time and used by `replay`, `monitor.main`
+and `bench`, with a test (`test_sprint_observability.py::test_reference_path_follows_the_models_directory`); this
+audit's own pin for it was removed. One reader of the import-time constant is left: the API's `/monitor` endpoint
+(`api.py:377`), which matters only to code that moves `config.MODELS_DIR` after import, as test workspaces do; the two
+API tests that use the endpoint set `monitor.REFERENCE_PATH` themselves.
 
 ### TST-14: `thresholds.evaluate` crashes when a policy has no false positive (new)
 
 `fairness.audit` builds its disparity summary only for segments where the overall false-positive rate is positive
 (`fairness.py:76`). With no false positive at all it returns an empty frame with no columns, and
-`thresholds.evaluate` then evaluates `summary.segment` (`thresholds.py:71`) and raises `AttributeError`, although its
+`thresholds.evaluate` then evaluates `summary.segment` (`thresholds.py:95`) and raises `AttributeError`, although its
 next two lines already handle a missing segment (`if len(seg) else float("nan")`). The tests' own workspace reaches
 this under an unstratified split (mutant M14: `test_threshold_policies_equalise_fpr` failed with this traceback); the
 pin reproduces it with every score 0. On the 300,000-row baseline every policy has false positives, so the shipped
@@ -441,7 +441,7 @@ not depend on which tests ran before.
 | `test_chosen_review_band_respects_the_budget` (hypothesis) | budget and minimum cost checked on the table directly, not via `choose_band` | M19 |
 | `test_ensemble_abstention_uses_the_ensembles_own_threshold` | spy on the threshold; recomputed from the saved members; single-model threshold set to a sentinel | M08 |
 | `test_cli_and_api_give_the_same_decisions` | the two serving paths on one 60-row batch | serving skew |
-| four strict expected failures | TST-03, TST-14, TST-07 (two) | pins |
+| three strict expected failures | TST-03, TST-14, TST-07 | pins |
 
 Not written, on purpose: a second pin for the PSI blind spot on binary features (a02 pinned it as DR-08 in
 `test_sprint_data_realism.py`), and history tests by deleting the future or reordering rows (a01 added them in
