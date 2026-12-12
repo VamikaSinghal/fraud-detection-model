@@ -81,7 +81,16 @@ gets a case wrong when the model is already sure. In order of importance:
    declines. A 60-day label delay cost 11 points [9.5, 13.1] of new-type detection in 27 of 27 cells and no
    consistent amount of money. (Convincing inside the simulator for the directions; three seeds, flat analysts,
    one stream design.)
-CUBE_SUMMARY_2
+9. **"Train only on matured labels" is safe only with good analysts** (OPS-15). That regime never ran away with 90%
+   analysts (item 6). With 75% analysts and a 30-day maturity the model's own declines of legitimate customers grew
+   from a handful to 89-798 in the worst 28-day window in nine of nine runs (19-55 with true labels), because an
+   analyst's wrong decline that nobody disputes stays in the training labels as a fraud. (Suggestive: three seeds;
+   a mechanism check points at the analysts' verdicts but is noisy.)
+10. **What reproduces at the head of this branch** (6.12). The static study reproduces exactly. The dynamic runs were
+   made before this branch merged the sprint branch, and the merge changed two functions every refit uses, so 78 of
+   168 reruns are identical and the rest are not; every dynamic part was run a second time at the merged head, and
+   every dynamic claim above has the same direction in the second set, with the per-seed numbers side by side in
+   6.12.
 
 Recommendation, under these assumptions: make novelty escalate-only; define the queue (risk order, unreviewed cases
 decided by the model, never released); stop the band where review stops paying for the analysts you have, not at the
@@ -289,7 +298,7 @@ sprint document; findings that confirm or extend A05 or RT-10 say so.
 | OPS-12 | MEDIUM | The static ranking reverses when fraud adapts: a rule with no input but the model's score (the plain threshold) cost more than the deployed rule in every adaptive run, most with a bank's label maturity | 180 days, 3 seeds, fraudsters chasing approvals / money; threshold minus deployed, money cost: true labels +3.3M / +3.1M / +11.4M and +2.1M / +0.1M / +14.6M; matured labels +15.4M / +11.2M / +13.0M and +18.7M / +10.3M / +11.8M (deployed cost 1.5M-6.1M); label maturity costs the threshold +11.6M / +8.6M / +2.5M and +16.7M / +10.5M / -1.9M, the deployed rule between -0.5M and +0.9M | convincing inside the simulator for matured labels (6 of 6, 10M or more); suggestive for true labels (6 of 6, one by 0.1M); the new pattern is unusual in feature space by construction | `dynamic_labels.py --parts d2 d5`; `D2_whole_per_seed`, `D2_whole_paired`, `D5_*` | open; new; qualifies this audit's own static result (OPS-03) |
 | OPS-13 | LOW | Under adaptation counts and money part ways, and which one moves depends on what the fraudsters want: the project's count-based metrics would report a collapse where little money is lost, and nothing where the fraud has moved to the high-value pattern | deployed rule never retrained: approval-seekers get 58 / 67 / 56% of frauds through (77 / 80 / 73% late, 16% at the start) and 10 / 20 / 16% of the value, attempting 2.4M-4.7M per 96 days instead of about 25M; money-seekers get 35 / 37 / 24% of frauds and 8 / 12 / 12% of value through and keep attempting 18M-19M; final mix: small amounts 72-96% in 14 of 15 runs with a novelty review (approvals), merchant collusion in 20 of 21 runs (money) | suggestive (3 seeds, a menu of four patterns, a fixed learning rule) | `D2_whole_per_seed`, `D2_per_seed`, `D2_final_mix_per_seed`, `D5_*` | informational; new |
 | OPS-14 | MEDIUM | With retraining in the loop, analyst accuracy decides most of the outcome, capacity matters up to the rule's demand, and label delay costs detections rather than money: the factor the project has never measured is the largest | 27 cells x 3 seeds, 180 days, paired within seed: analysts 0.75 to 0.9: money cost -8.4M [-16.6, -0.1] (-9.1M / -4.7M / -11.3M), lower in 27 of 27 cells; 0.9 to 1.0 lower in 27 of 27 (1.6M-6.9M); capacity 0.5% to 1%: -2.3M [-4.6, -0.04], lower in 27 of 27, new-type stop rate +12 points [9, 15]; 1% to unlimited: dearer in 20 of 27 (median +20k), +211 false declines; label delay 60 days against none: new-type stop rate -11.3 points [-13.1, -9.5] (27 of 27), count cost +328 [174, 482] (27 of 27), money +0.3M [-0.7, 1.3] (no consistent sign); analyst time and friction are 0.1-12% of the money cost | convincing inside the simulator for the directions of the accuracy and capacity effects and of the delay effect on detections; unsupported for label delay and money; three seeds, flat analysts | `dynamic_labels.py --parts d4`; `D4_cube`, `D4_main_effects`, `D4_cell_contrasts` | informational; new |
-CUBE_FINDING_ROW_2
+| OPS-15 | LOW | Training only on matured labels (the regime OPS-05 found safe) is safe only with accurate analysts: an analyst's wrong decline that nobody disputes stays in the labels as a fraud, and with 75% analysts the refit starts declining legitimate customers by itself | worst 28-day window of automatic declines of legitimate rows, nine runs per entry: true labels 19-55; 75% analysts with a 30-day maturity 89-798 (9 of 9 above every true-label run; second set of runs 89-593), with 60 days 34-371 (196-371 at unlimited capacity); 90% analysts 13-73; whole-deployment false declines at 75%, 1% capacity: 1,821 [739, 2,902] (30 days) against 876 (true labels); with undisputed automatic declines left unlabelled the worst window still has 196 / 173 / 202 (544 / 216 / 155 with them booked as fraud) | suggestive (three seeds; the mechanism check is one cell and noisy); conditional on the assumed complaint rate of 30% | `dynamic_labels.py --parts d4 d6`; `D4_auto_declines`, `summary_merged/D6_confirm_declines` | open; new; qualifies OPS-05's "safe regime" (a hypothetical loop: the repository has no retraining job) |
 
 ## 6. Experiments
 
@@ -813,7 +822,34 @@ novelty review reaches the large frauds of the new type from the first day whate
 labels lose is mostly small frauds. Between 30 and 60 days there is no consistent difference in cost (13 cells
 cheaper, 14 dearer).
 
-DSIX_PARAGRAPH
+**Training on matured labels is only as safe as the analysts (OPS-15).** In 6.8 the regime that trains only on
+matured rows never ran away, with 90% analysts. The cube shows the condition. Count the legitimate transactions
+that the model itself declines (automatic blocks, not analyst errors) in the worst 28-day window of each run
+(`D4_auto_declines.csv`):
+
+| Analysts | True labels | Matured, 30 days | Matured, 60 days |
+|---|---|---|---|
+| 0.75 | 19 to 55 | 89 to 798 (216 to 798 at 1% and unlimited capacity) | 34 to 371 (196 to 371 at unlimited capacity) |
+| 0.9 | 19 to 55 | 16 to 73 | 13 to 38 |
+| 1.0 | 19 to 55 | 6 to 60 | 3 to 32 |
+
+Each entry is the range over nine runs (three capacities, three seeds); with true labels the model does not depend
+on the analysts, so the first column is the same nine runs three times. With 75% analysts and a 30-day maturity all
+nine runs are above every true-label run, and the false declines of the whole deployment at 1% capacity are 1,821
+[739, 2,902] against 876 with true labels and 884 with a 60-day maturity. A 75% analyst wrongly declines a quarter
+of the legitimate customers in the queue; 70% of them do not complain, the decline stays in the labels as a fraud,
+and the refit learns that customers like these are frauds. More capacity makes it worse, not better (more reviews,
+more wrong verdicts, more wrong labels), and a longer maturity slows it.
+
+A mechanism check (part d6, run at the merged head, three seeds; `summary_merged/D6_confirm_declines.csv`) re-ran
+the cell with 75% analysts, 1% capacity and a 30-day maturity with undisputed automatic declines left unlabelled, so
+that the model cannot learn from its own declines and only the analysts' wrong verdicts remain in the labels. The
+worst window still has 196 / 173 / 202 automatic declines of legitimate transactions (0 to 3 in the first window),
+against 544 / 216 / 155 with the declines booked as fraud. So the analysts' wrong verdicts are enough to start it,
+and booking the model's own declines as fraud made it larger in two seeds of three and not in the third. This is a
+milder relative of the loop in 6.8 (hundreds of false declines a window, not thousands), and it is suggestive, not
+convincing: three seeds, one cell, and run-to-run variation of the same size as the difference between the two
+variants (at 90% analysts the same switch gave 73 / 27 / 107 against 59 / 23 / 14).
 
 **Limits.** Three seeds, one stream design, one new type that the novelty flag can see (6.7), flat analysts only,
 and outcomes from sampled verdicts on heavy-tailed amounts: a single large fraud released by a simulated analyst
