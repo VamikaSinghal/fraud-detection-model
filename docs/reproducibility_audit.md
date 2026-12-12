@@ -454,13 +454,14 @@ Fixed in `src/fraud_detection/lineage.py`:
   pickled state embeds the thread count. In the checks made it gave the same value for every load, process, hash
   seed and training thread count: three estimator types (the histogram booster, the forest, xgboost), two or three
   hash seeds each, a few thread counts (1 and 2 in the tests, 2 and 8 in the pipeline runs, 1, 2 and 4 for
-  xgboost), one machine, one set of library versions. It is different when one
-  leaf value moves by 1e-9, a column is reordered, the seed changes or a hyperparameter changes, with two
-  exceptions: `verbose` and `n_jobs` are constructor parameters and are among the six skipped names, so a change
-  to either does not move the fingerprint (pinned by a test). The six names are skipped in every dictionary at any
-  depth of the walk, not only on the estimator itself. Functions, lambdas and bound methods go in by qualified name
-  only, so two lambdas with different bodies hash equal. And the walk reads the state the installed libraries would
-  pickle, so the value is tied to the library versions. The last four points are from independent verification.
+  xgboost), one machine, one set of library versions. It is different when one leaf value moves by 1e-9, a column
+  is reordered, the seed changes or a hyperparameter changes, with two exceptions: `verbose` and `n_jobs` are
+  constructor parameters and are among the six skipped names, so a change to either does not move the fingerprint
+  (pinned by a test). The six names are skipped in every dictionary at any depth of the walk, not only on the
+  estimator itself. Functions, lambdas and bound methods go in by qualified name only, so two lambdas with
+  different bodies hash equal. And the walk reads the state the installed libraries would pickle, so the value is
+  tied to the library versions. These limits were raised by independent verification; the first version of this
+  section said "a hyperparameter" without the exceptions.
 - `decision_fingerprint(bundle)`: the estimator fingerprint plus threshold, cost threshold, review band, calibrator,
   conformal quantiles and OOD detector. This is the second half of SEC-07 (the fingerprint ignored the decision
   rule).
@@ -487,8 +488,8 @@ parameters were present, and marks dirty commits. Three limits, from independent
 are read when the entry is written, after training, not when the run started (the module docstring said the
 latter); under `fraud-train --no-tuned` the "tuned" column still says "yes" if the file is on disk, since it
 describes the disk and the run's `args` say what was fitted (`fraud-runs` now prints that under the table);
-`git_dirty` ignores untracked files. `record()` now also loads `best.joblib` and hashes three files per call, about
-0.05 s here (the verifier's measurement).
+`git_dirty` ignores untracked files. Since the specialist's change `record()` loads `best.joblib` and hashes three
+files on every call, about 0.05 s here (the verifier's measurement).
 
 Added to the `Makefile`: `reproduce` (section 7). Its recipe was run in its final form, as the same module calls
 in the same order (`ws.py --plan reproduce`, run `reproduce_final`): 35 steps, every exit code 0 including the
@@ -679,12 +680,12 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Threads | `... --name core_h0_t8 --hashseed 0 --threads 8`; `compare_runs.py core_h0 core_h0_t8` | same | predictions identical; legacy fingerprint and model bytes differ | same |
 | Forest determinism | `$PY $S/rf_determinism.py`; `$PY $S/rf_determinism.py --out $R/rf_determinism_rerun_fix_round.json`; `$PY $S/rf_hash_mechanism.py` | 1 file, 8 calls, 4 + 3 processes; 3 runs of the first script | 8, 6 and 4 distinct outputs (89, 18 and 73 rows) in the three runs, 2.2e-16 and 1 decision vector in each; 4 hashes; padding bytes | scheduling-dependent: counts vary run to run, the bound does not; the first run's file exists only at commit `6aad858` |
 | xgboost present | `$PY $S/ws.py --name xgb_tune_train_eval --plan tune_train_eval --xgboost --work $W`; `--name xgb_train_only --plan train_only` | 300,000 rows | xgboost selected in both orders | one seed; macOS stand-in runtime |
-| xgboost present, whole quick start | `$PY $S/ws.py --name xgb_tuned_first --plan tuned_first --xgboost --work $W`; `readme_bullets.py committed xgb_tuned_first` | 300,000 rows, 40 steps | xgboost served; `experiments` exit 1; 20 of 24 bullets differ | one seed; macOS stand-in runtime |
-| README order | `$PY $S/ws.py --name literal --plan literal --work $W`; `compare_runs.py literal ref:4e2fb2f` | 300,000 rows, 40 steps | of 30 regenerated documents: 0 identical, 3 timing, 27 substantive; last step exit 1 | deterministic |
-| Tuned order | `... --name tuned_first --plan tuned_first`; `compare_runs.py tuned_first ref:4e2fb2f`; `compare_runs.py tuned_first <baseline dir>` | same | 12 identical, 3 timing, 15 substantive (sprint fixes); last step exit 1 | deterministic |
-| Bullets | `$PY $S/readme_bullets.py committed tuned_first literal` | 24 bullets | 7 and 20 differ | numbers compared as printed |
+| xgboost present, whole quick start | `$PY $S/ws.py --name xgb_tuned_first --plan tuned_first --xgboost --work $W`; `readme_bullets.py committed xgb_tuned_first` | 300,000 rows, 40 steps | xgboost served; `experiments` exit 1; 20 of 24 bullets differ from committed, 16 from the same order without xgboost | one run, one seed; macOS stand-in runtime; not rerun by the verifier |
+| README order | `$PY $S/ws.py --name literal --plan literal --work $W`; `compare_runs.py literal ref:4e2fb2f` | 300,000 rows, 40 steps | of 30 regenerated documents: 0 identical, 3 timing, 27 substantive; last step exit 1 | one run; the committed documents were written by `4e2fb2f` code, so 15 of the 27 are code drift (next row) and 12 are the order's effect; first four steps rerun by the verifier |
+| Tuned order | `... --name tuned_first --plan tuned_first`; `compare_runs.py tuned_first ref:4e2fb2f`; `compare_runs.py tuned_first <baseline dir>` | same | 12 identical, 3 timing, 15 substantive (sprint fixes); last step exit 1 | one run |
+| Bullets | `$PY $S/readme_bullets.py committed tuned_first literal` | 24 bullets | 7 and 20 differ from committed; 16 differ between the two orders | numbers compared as printed |
 | Recipe | `$PY $S/ws.py --name reproduce_xgb_present --plan reproduce --xgboost --hashseed 123 --threads 4 --work $W`; `compare_runs.py reproduce_xgb_present tuned_first`; `readme_bullets.py committed tuned_first literal reproduce_xgb_present` | 300,000 rows, 34 steps | all study JSON identical to the tuned run; strict lineage exit 0; 5 of 24 bullets differ from committed (sprint fixes) | one run; the three environment changes are confounded by design |
-| Recipe, final order, repeated | `$PY $S/ws.py --name reproduce_final --plan reproduce --xgboost --hashseed 123 --threads 4 --work $W`; `compare_runs.py reproduce_final reproduce_xgb_present`; `compare_runs.py reproduce_final tuned_first`; `compare_runs.py reproduce_final ref:4e2fb2f`; `readme_bullets.py committed literal tuned_first reproduce_xgb_present xgb_tuned_first reproduce_final` | 300,000 rows, 35 steps | all exit 0; no "Not run" line; same environment twice: 11 of 11 data and model files identical, 1 stored number differs in its last digit, 1 figure differs; against the committed documents 14 identical, 3 timing, 15 substantive (sprint fixes), 5 of 24 bullets differ | one pair of runs |
+| Recipe, final order, repeated | `$PY $S/ws.py --name reproduce_final --plan reproduce --xgboost --hashseed 123 --threads 4 --work $W`; `compare_runs.py reproduce_final reproduce_xgb_present`; `compare_runs.py reproduce_final tuned_first`; `compare_runs.py reproduce_final ref:4e2fb2f`; `readme_bullets.py committed literal tuned_first reproduce_xgb_present xgb_tuned_first reproduce_final` | 300,000 rows, 35 steps | all exit 0; no "Not run" line; against the first recipe run (same environment settings and `src/`, another commit, one step fewer): 11 of 11 data and model files identical, 4 documents differ because of the added step, 1 stored number differs in its last digit, 1 figure differs; against the committed documents 12 identical (14 with the two benchmark reports no run regenerates), 3 timing, 15 substantive (sprint fixes), 5 of 24 bullets differ | one pair of runs, not a clean repeat |
 | Data | `$PY $S/data_determinism.py` | 5 seeds x 2 environments, 300,000 rows | 5 of 5 identical; default seed equals the committed file | one platform |
 | Processed data drift | inline comparison, saved as `$R/baseline_vs_head_processed_data.json` | 300,000 rows | 44% of rows differ by <= 3.4e-7 in one column | deterministic |
 | xgboost identifiers | `$PY $S/xgb_fingerprint_probe.py` | toy model, 4 fits | 3 legacy fingerprints, 1 content fingerprint, 1 prediction hash | toy data; identifiers only |
@@ -695,7 +696,7 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
 | Tests | `$PY -m pytest -q tests/test_sprint_repro.py`; `$PY -m pytest -q` | 20 tests; whole suite | 15 passed, 1 skipped, 4 xfailed; 359 passed, 3 skipped, 34 xfailed (at `21acbc4`; the verifier got the same counts) | |
 | Follow-up after verification | `$PY $S/verification_followup.py --before 47a388d` | 2 committed JSON files, 3 Parquet files, 6 model bundles | bullets: 20 of 24 differ from committed in the xgboost run and in the README-order run, 16 from the tuned run at the same head, 5 also in `reproduce_final`; documents: 15 substantive in both orders, 12 in the README order only; Parquet: pyarrow 26.0.1 and pandas 3.1.1 recorded in each split; fingerprints of all 6 bundles unchanged by the correction | derived from committed files; nothing rerun |
 | SHAP figure, seeded | `$PY $S/shap_figure_probe.py` | 4 fresh processes, 300 rows, 1 model | as the code is: 2 different `shap_summary.png`; with a seeded generator: 1; bar figure and attribution table the same in all 4 | small sample; the fix itself is not applied (`explain.py` not owned) |
-| Tests after the correction | `$PY -m pytest -q tests/test_sprint_repro.py`; `$PY -m pytest -q` | 26 tests; whole suite | TESTS_AFTER_PLACEHOLDER | |
+| Tests after the correction | `$PY -m pytest -q tests/test_sprint_repro.py`; `$PY -m pytest -q` | 26 tests; whole suite | 21 passed, 1 skipped, 4 xfailed; 447 passed, 4 skipped, 40 xfailed (the corrected branch, based on `worktree-sprint` at `47a388d`, which holds other specialists' tests too); ruff clean | |
 
 ## 11. Independent verification
 
@@ -739,7 +740,7 @@ Statements the verifier found stronger than the evidence, and what was done abou
 | "not on most other machines" | One Mac, a stand-in OpenMP runtime, Linux not run | Replaced by what was tested |
 | "Three conditions have to hold ... Python 3.11 with the locked library versions" | The third condition is read from the lock; no other version was run | Two measured conditions and one hypothesis; checklist step 1 marked not measured |
 | "20 of the 24 README bullets" attributed to xgboost | 5 of them differ without xgboost too | 16 attributable to xgboost, 4 not, 5 shared with the `reproduce` runs (summary, section 4.2, `verification_followup.json`) |
-| The data fingerprint "must be the same on any machine"; the lineage report's "the same wherever and whenever they are computed" | Untested off this machine; the hashed Parquet bytes embed pyarrow 26.0.1 and pandas 3.1.1; the estimator fingerprint walks library-specific state | Removed from the document, the docstrings and the generated report; a test fails if the phrases return |
+| The data fingerprint "must be the same on any machine"; the lineage report's "the same wherever and whenever they are computed" | Untested off this machine; the hashed Parquet bytes embed pyarrow 26.0.1 and pandas 3.1.1; the estimator fingerprint walks library-specific state | Removed from the document's own claims, the docstrings and the generated report; a test fails if the generated report says so again |
 | "a same-environment repeat of the whole pipeline moved no printed number"; "matched the first run in ... every report" | One pair, at different commits, 34 and 35 steps; four documents differ because of the added step | Stated in the summary, section 4.4 and the "Survived" table |
 | REP-09: "8 distinct outputs ... 89 of 45,000 rows" | Not in the committed result file or registry record (6 and 18) | Three runs listed with their sources (8 / 89, 6 / 18, 4 / 73) |
 | Estimator fingerprint "different when ... a hyperparameter ... changes", "the same for every load, process, hash seed" | Not for `verbose` and `n_jobs`; two or three hash seeds, three estimator types, one machine | Scope and the two exceptions stated in section 5 and the docstring; pinned by a test |
