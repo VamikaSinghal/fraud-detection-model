@@ -1,4 +1,12 @@
 claim,quantity,original,merged
+OPS-05 final 12-day window,"false declines in days 228-239 (12 days), flagged rows only",20 / 20 / 54,20 / 20 / 231
+OPS-05 final 12-day window,"false declines in days 228-239 (12 days), matured labels",59 / 19 / 26,25 / 19 / 31
+OPS-05 final 12-day window,"false declines in days 228-239 (12 days), never retrained",24 / 19 / 37,24 / 19 / 26
+OPS-05 final 12-day window,"false declines in days 228-239 (12 days), true labels",18 / 16 / 33,18 / 16 / 33
+OPS-05 final 12-day window,"worst full 28-day window of false declines, flagged rows only",167 / 133 / 130,167 / 133 / 157
+OPS-05 final 12-day window,"worst full 28-day window of false declines, matured labels",53 / 80 / 72,54 / 58 / 102
+OPS-05 final 12-day window,"worst full 28-day window of false declines, never retrained",63 / 62 / 77,63 / 62 / 60
+OPS-05 final 12-day window,"worst full 28-day window of false declines, true labels",83 / 84 / 65,83 / 84 / 63
 OPS-05 matured labels,"new-type stop rate, matured minus true labels (points)",-16 / -22 / -13,-16 / -24 / -14
 OPS-05 matured labels,"worst window of false declines, matured labels",53 / 80 / 72,54 / 58 / 102
 OPS-05 runaway loop,runs whose worst window is over 5x the true-label run of the seed,9 of 9,9 of 9

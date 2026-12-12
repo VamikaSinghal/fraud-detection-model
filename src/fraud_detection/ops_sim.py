@@ -536,14 +536,30 @@ TIME_FEATURES = ("step", "dayOfMonth")  # absolute time (audit AUD-07): meaningl
 ADAPT_OBJECTIVES = ("success", "value")
 
 
-def merchant_collusion(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+MERCHANT_POOL = 5  # colluding merchant accounts shared by the new type's frauds (every result in 6.7-6.10 uses 5)
+
+
+def merchant_collusion(df: pd.DataFrame, rng: np.random.Generator, n_merchants: int | None = MERCHANT_POOL
+                       ) -> pd.DataFrame:
     """A colluding merchant: the victim's money leaves as a PAYMENT to one of a few merchant accounts. The generator
     never labels a PAYMENT as fraud, so a model trained on it has never seen one. Merchants carry no booked balance
-    in PaySim, so the destination balances are zero, as for every PAYMENT."""
+    in PaySim, so the destination balances are zero, as for every PAYMENT.
+
+    `n_merchants` is the size of the pool the frauds share; None gives every fraud its own merchant. The pool size
+    matters: with five merchants each account collects dozens of large payments in a month, and that destination
+    history is part of what the novelty detector sees. With unshared merchants fewer of these frauds are flagged
+    (the independent verification of this audit measured it on one month; scripts/sprint/a06-operations/
+    novel_pool.py measures it on the three novel months). The default draws exactly what the earlier five-merchant
+    version drew."""
     out = df.copy()
-    pool = np.array([f"M{i}" for i in (1_999_000_000 + np.arange(5))])
     out["type"] = "PAYMENT"
-    out["nameDest"] = rng.choice(pool, len(out))
+    if n_merchants is None:
+        out["nameDest"] = [f"M{i}" for i in (1_999_000_000 + np.arange(len(out)))]
+    else:
+        if n_merchants < 1:
+            raise ValueError("n_merchants must be at least 1, or None for one merchant per fraud")
+        pool = np.array([f"M{i}" for i in (1_999_000_000 + np.arange(n_merchants))])
+        out["nameDest"] = rng.choice(pool, len(out))
     out["oldbalanceDest"] = 0.0
     out["newbalanceDest"] = 0.0
     return out

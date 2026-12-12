@@ -1,16 +1,16 @@
-config,undisputed_decline,allowed_no_news,seed,first_window_false_declines,peak_window_false_declines,late_false_declines,late_reviews,late_novel_stopped
-bank_delay30,fraud after 7 days,unlabelled for 60 days,0,59,3004,7218,1113,0.704
-bank_delay30,fraud after 7 days,unlabelled for 60 days,1,48,873,2048,1147,0.6567164179104478
-bank_delay30,fraud after 7 days,unlabelled for 60 days,2,53,2264,5212,910,0.706766917293233
-bank_delay30_noconfirm,unlabelled,unlabelled for 60 days,0,59,383,702,1182,0.528
-bank_delay30_noconfirm,unlabelled,unlabelled for 60 days,1,48,206,504,1101,0.5373134328358209
-bank_delay30_noconfirm,unlabelled,unlabelled for 60 days,2,53,289,607,1257,0.6090225563909775
-bank_delay30_provisional,fraud after 7 days,"legitimate at once, corrected",0,83,83,166,1884,0.72
-bank_delay30_provisional,fraud after 7 days,"legitimate at once, corrected",1,46,77,212,1854,0.664179104477612
-bank_delay30_provisional,fraud after 7 days,"legitimate at once, corrected",2,49,113,346,1863,0.7218045112781954
-bank_delay30_provisional_noconfirm,unlabelled,"legitimate at once, corrected",0,83,94,263,1879,0.768
-bank_delay30_provisional_noconfirm,unlabelled,"legitimate at once, corrected",1,46,89,257,1861,0.7238805970149254
-bank_delay30_provisional_noconfirm,unlabelled,"legitimate at once, corrected",2,49,142,302,1865,0.7293233082706767
-oracle,true label at once,true label at once,0,65,83,205,1892,0.792
-oracle,true label at once,true label at once,1,46,84,187,1914,0.8283582089552238
-oracle,true label at once,true label at once,2,50,63,205,1893,0.7894736842105263
+config,undisputed_decline,allowed_no_news,seed,first_window_false_declines,peak_window_false_declines,late_false_declines,late_reviews,late_novel_stopped,final_window_days,final_window_false_declines,final_window_false_declines_per_28_days,peak_rate_false_declines_per_window
+bank_delay30,fraud after 7 days,unlabelled for 60 days,0,59,3004,7218,1113,0.704,12,1911,4459.0,4459.0
+bank_delay30,fraud after 7 days,unlabelled for 60 days,1,48,873,2048,1147,0.6567164179104478,12,542,1264.7,1264.7
+bank_delay30,fraud after 7 days,unlabelled for 60 days,2,53,2264,5212,910,0.706766917293233,12,1211,2825.7,2825.7
+bank_delay30_noconfirm,unlabelled,unlabelled for 60 days,0,59,383,702,1182,0.528,12,17,39.7,383.0
+bank_delay30_noconfirm,unlabelled,unlabelled for 60 days,1,48,206,504,1101,0.5373134328358209,12,58,135.3,206.0
+bank_delay30_noconfirm,unlabelled,unlabelled for 60 days,2,53,289,607,1257,0.6090225563909775,12,66,154.0,289.0
+bank_delay30_provisional,fraud after 7 days,"legitimate at once, corrected",0,83,83,166,1884,0.72,12,21,49.0,83.0
+bank_delay30_provisional,fraud after 7 days,"legitimate at once, corrected",1,46,77,212,1854,0.664179104477612,12,39,91.0,91.0
+bank_delay30_provisional,fraud after 7 days,"legitimate at once, corrected",2,49,113,346,1863,0.7218045112781954,12,32,74.7,113.0
+bank_delay30_provisional_noconfirm,unlabelled,"legitimate at once, corrected",0,83,94,263,1879,0.768,12,37,86.3,94.0
+bank_delay30_provisional_noconfirm,unlabelled,"legitimate at once, corrected",1,46,89,257,1861,0.7238805970149254,12,39,91.0,91.0
+bank_delay30_provisional_noconfirm,unlabelled,"legitimate at once, corrected",2,49,142,302,1865,0.7293233082706767,12,28,65.3,142.0
+oracle,true label at once,true label at once,0,65,83,205,1892,0.792,12,18,42.0,83.0
+oracle,true label at once,true label at once,1,46,84,187,1914,0.8283582089552238,12,16,37.3,84.0
+oracle,true label at once,true label at once,2,50,63,205,1893,0.7894736842105263,12,33,77.0,77.0

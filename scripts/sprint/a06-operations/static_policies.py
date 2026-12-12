@@ -68,14 +68,15 @@ def months(scenario: str, k: int):
         yield s, df
 
 
-def _with_collusion(df: pd.DataFrame, seed: int) -> pd.DataFrame:
-    """Half the frauds become colluding-merchant PAYMENTs; account history is recomputed on the changed stream."""
+def _with_collusion(df: pd.DataFrame, seed: int, n_merchants: int | None = ops.MERCHANT_POOL) -> pd.DataFrame:
+    """Half the frauds become colluding-merchant PAYMENTs; account history is recomputed on the changed stream.
+    The same frauds are picked whatever the size of the merchant pool (novel_pool.py varies it)."""
     from fraud_detection.sequence import add_account_history, history_columns
 
     rng = np.random.default_rng(seed)
     raw = df.drop(columns=history_columns("dest") + history_columns("orig"))
     fr = raw.index[(raw[config.TARGET] == 1).to_numpy() & (rng.random(len(raw)) < 0.5)]
-    raw.loc[fr, raw.columns] = ops.merchant_collusion(raw.loc[fr], rng)
+    raw.loc[fr, raw.columns] = ops.merchant_collusion(raw.loc[fr], rng, n_merchants)
     out = add_account_history(raw)
     out["archetype"] = "base"
     out.loc[fr, "archetype"] = "merchant_collusion"

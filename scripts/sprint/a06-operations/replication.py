@@ -65,6 +65,17 @@ def claims(summary) -> list[tuple[str, str, str]]:
                         slash(col("bank_delay30_matured", "peak_window_false_declines"))))
             out.append(("OPS-05 matured labels", "new-type stop rate, matured minus true labels (points)",
                         slash(100 * (m - o), 0)))
+        # the worst window above is over full 28-day windows; the stream's last window has 12 days and is left out
+        # of it, so it is stated here (raw count in 12 days; multiply by 28 / 12 to compare with a full window)
+        if "final_window_false_declines" in d1.columns:
+            for cfg, label in (("bank_delay30_matured", "matured labels"), ("oracle", "true labels"),
+                               ("flagged_only", "flagged rows only"), ("no_retrain", "never retrained")):
+                v, pk = col(cfg, "final_window_false_declines"), col(cfg, "peak_window_false_declines")
+                if v is not None:
+                    out.append(("OPS-05 final 12-day window", f"false declines in days 228-239 (12 days), {label}",
+                                slash(v)))
+                    out.append(("OPS-05 final 12-day window", f"worst full 28-day window of false declines, {label}",
+                                slash(pk)))
         i, f = col("implicit_negative", "late_novel_stopped"), col("flagged_only", "late_novel_stopped")
         if i is not None and o is not None:
             out.append(("OPS-06 labelling policies", "new-type stop rate, implicit negatives minus true labels "

@@ -82,6 +82,60 @@ def ratio_boot(daily: pd.DataFrame, a: str, b: str, cost_model: str, scenario: s
             "share_days_a_cheaper": float((va < vb).mean())}
 
 
+def per_month_ratios(daily: pd.DataFrame, pairs, cost_models=("money", "count"), scenario: str = "base"
+                     ) -> pd.DataFrame:
+    """The cost ratio a / b of each month by itself, next to the pooled ratio that `ratio_boot` reports.
+
+    A pooled ratio of summed costs is dominated by the months in which the denominator is large, so "a costs r times
+    b" can hold on the pool and fail in single months (the independent verification found one base month in which
+    the plain threshold cost more than the deployed rule, and that the expected-loss rule's pooled 0.47 comes from
+    two months). One row per (pair, cost model, month)."""
+    d = daily[daily.scenario == scenario]
+    rows = []
+    for cm in cost_models:
+        for a, b, oa, ob in pairs:
+            sa = d[(d.cost_model == cm) & (d.policy == a) & (d.overflow_rule == oa)].groupby("month").cost.sum()
+            sb = d[(d.cost_model == cm) & (d.policy == b) & (d.overflow_rule == ob)].groupby("month").cost.sum()
+            j = sa.index.intersection(sb.index)
+            for month in j:
+                rows.append({"a": a, "overflow_a": oa, "b": b, "overflow_b": ob, "cost_model": cm, "scenario": scenario,
+                             "month": int(month), "cost_a": float(sa[month]), "cost_b": float(sb[month]),
+                             "ratio": float(sa[month] / sb[month]),
+                             "pooled_ratio": float(sa.loc[j].sum() / sb.loc[j].sum()),
+                             "months_a_cheaper": int((sa.loc[j] < sb.loc[j]).sum()), "months": int(len(j))})
+    return pd.DataFrame(rows)
+
+
+WINDOW, STREAM_DAYS = 28, 240  # the dynamic stream is cut into 28-day windows from day 60; the last has 12 days
+
+
+def window_peaks(x: pd.DataFrame, col: str = "false_declines", window: int = WINDOW,
+                 stream_days: int = STREAM_DAYS) -> dict:
+    """The worst full window of one run and, separately, the final window when it is shorter than a full one.
+
+    `peak_window_<col>` is the maximum over full windows only: a 12-day count is not comparable with 28-day counts.
+    Leaving the short final window out is not neutral, though (the independent verification found a run whose
+    highest daily rate is in it), so it is reported next to the peak: its length in days, its count, and that count
+    scaled to a full window. `peak_rate_<col>_per_window` is the larger of the full-window peak and the scaled
+    final window; the document quotes the peak and names the final window wherever it is the larger one."""
+    x = x.sort_values("window_start")
+    days = np.minimum(window, stream_days - x.window_start.to_numpy())
+    full = days == window
+    peak = float(x[col].to_numpy()[full].max())
+    out = {f"peak_window_{col}": int(peak)}
+    if (~full).any():
+        last_days, last = int(days[~full][-1]), float(x[col].to_numpy()[~full][-1])
+        scaled = last * window / last_days
+        out.update({"final_window_days": last_days, f"final_window_{col}": int(last),
+                    f"final_window_{col}_per_{window}_days": round(scaled, 1),
+                    f"peak_rate_{col}_per_window": round(max(peak, scaled), 1)})
+    else:
+        out.update({"final_window_days": window, f"final_window_{col}": int(x[col].to_numpy()[-1]),
+                    f"final_window_{col}_per_{window}_days": float(x[col].to_numpy()[-1]),
+                    f"peak_rate_{col}_per_window": peak})
+    return out
+
+
 def paired_seed_table(per_seed: pd.DataFrame, pairs, cols) -> pd.DataFrame:
     """Per-seed differences a - b for configurations that saw the same stream and the same random draws: the mean,
     a t-interval over the seeds (three seeds: read it as a range) and the per-seed values themselves."""
@@ -183,6 +237,7 @@ def static_tables(head: dict) -> dict:
                 rec = ratio_boot(daily, a, b, cm, scenario=sc, overflow_a=oa, overflow_b=ob)
                 boots.append({**rec, "overflow_a": oa, "overflow_b": ob, "excluded": ""})
     tables["T3_paired"] = pd.DataFrame(boots)
+    tables["T3_per_month"] = per_month_ratios(daily, pairs, cost_models=("money", "count", "money_cap10k"))
     for rec in boots:
         if not rec["excluded"]:
             key = (f"cost_ratio_{rec['cost_model']}_{rec['scenario']}_{rec['a']}_{rec['overflow_a']}"
@@ -369,10 +424,11 @@ def dynamic_tables(head: dict, dyn=None) -> dict:
                                                            / x.merchant_collusion_frauds.sum())
                 head[f"d1_late_false_declines_{cfg}"] = tci(x.false_declines.sum())
                 head[f"d1_late_money_cost_{cfg}"] = tci(x.money_cost.sum())
-        # three seeds: show each of them. "late" = days 144-239; a "window" is 28 days (the last one, 228, has 12)
+        # three seeds: show each of them. "late" = days 144-239; a "window" is 28 days (the last one, 228, has 12).
+        # The peak is over full windows; the 12-day window is reported beside it (`window_peaks`), last columns
         rows = []
         for (cfg, seed), x in r.groupby(["config", "seed"], sort=False):
-            lt, fw = x[x.window_start >= 144], x[x.window_start < 228]
+            lt, wp = x[x.window_start >= 144], window_peaks(x)
             rows.append({"config": cfg, "seed": seed,
                          "late_novel_frauds": int(lt.merchant_collusion_frauds.sum()),
                          "late_novel_stopped": lt.merchant_collusion_stopped.sum()
@@ -380,10 +436,11 @@ def dynamic_tables(head: dict, dyn=None) -> dict:
                          "late_base_stopped": lt.base_stopped.sum() / max(lt.base_frauds.sum(), 1),
                          "late_value_lost": lt.fraud_loss.sum() / max(lt.fraud_value.sum(), 1),
                          "first_window_false_declines": int(x[x.window_start == 60].false_declines.sum()),
-                         "peak_window_false_declines": int(fw.false_declines.max()),
+                         "peak_window_false_declines": wp.pop("peak_window_false_declines"),
                          "late_false_declines": int(lt.false_declines.sum()),
                          "late_reviews": int(lt.reviews.sum()),
-                         "late_money_cost_k": lt.money_cost.sum() / 1e3, "late_count_cost": lt.count_cost.sum()})
+                         "late_money_cost_k": lt.money_cost.sum() / 1e3, "late_count_cost": lt.count_cost.sum(),
+                         **wp})
         per_seed = pd.DataFrame(rows)
         tables["D1_per_seed"] = per_seed
         # paired contrasts: every configuration of a seed sees the same stream and the same analyst, report and
@@ -460,14 +517,14 @@ def dynamic_tables(head: dict, dyn=None) -> dict:
                 "oracle": ("true label at once", "true label at once")}
         rows = []
         for (cfg, seed), x in both.groupby(["config", "seed"]):
-            lt, fw = x[x.window_start >= 144], x[x.window_start < 228]
+            lt, wp = x[x.window_start >= 144], window_peaks(x)
             rows.append({"config": cfg, "undisputed_decline": cell[cfg][0], "allowed_no_news": cell[cfg][1],
                          "seed": seed, "first_window_false_declines": int(x[x.window_start == 60].false_declines.sum()),
-                         "peak_window_false_declines": int(fw.false_declines.max()),
+                         "peak_window_false_declines": wp.pop("peak_window_false_declines"),
                          "late_false_declines": int(lt.false_declines.sum()),
                          "late_reviews": int(lt.reviews.sum()),
                          "late_novel_stopped": lt.merchant_collusion_stopped.sum()
-                         / max(lt.merchant_collusion_frauds.sum(), 1)})
+                         / max(lt.merchant_collusion_frauds.sum(), 1), **wp})
         tables["D3_two_by_two"] = pd.DataFrame(rows)
     p = dyn / "d4_runs.csv"
     if p.exists():
@@ -544,6 +601,8 @@ def dynamic_tables(head: dict, dyn=None) -> dict:
         # refit that has learned from its own wrong declines (6.8), by analyst accuracy and label delay
         auto = (r.groupby(["accuracy", "label_delay", "capacity", "seed", "window_start"]).legit_auto_declined.sum()
                 .reset_index())
+        # here the maximum is over every window, the final 12-day one included as a raw (unscaled) count, so a run
+        # whose worst days are the last twelve is understated, never overstated
         worst = auto.groupby(["accuracy", "label_delay", "capacity", "seed"]).legit_auto_declined.max().reset_index()
         tables["D4_auto_declines"] = (worst.pivot_table(index=["accuracy", "label_delay", "capacity"],
                                                         columns="seed", values="legit_auto_declined")
