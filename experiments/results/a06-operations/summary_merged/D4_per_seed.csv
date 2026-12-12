@@ -1,0 +1,3 @@
+capacity,accuracy,label_delay,seed,loss_share,fraud_loss,false_declines,decline_cost,review_cost,friction_cost,money_cost,count_cost,reviews,novel_stopped,base_stopped
+0.005,0.75,60,2,0.4992,21996671.67,521.0,556085.0746,17990.0,7645.0,22578391.7446,2781.0,1799.0,0.2261,0.7313
+inf,1.0,30,2,0.0165,724996.5,12.0,7559.9782,47340.0,21945.0,801841.4782,752.0,4734.0,0.6884,0.9552

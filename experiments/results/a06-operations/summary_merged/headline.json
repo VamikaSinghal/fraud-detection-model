@@ -1,0 +1,962 @@
+{
+  "d1_late_novel_stopped_no_retrain": [
+    0.5823579845135226,
+    0.5098702377403191,
+    0.6548457312867261
+  ],
+  "d1_late_false_declines_no_retrain": [
+    171.33333333333334,
+    135.997984253596,
+    206.66868241307068
+  ],
+  "d1_late_money_cost_no_retrain": [
+    1865476.0972,
+    1616007.5428392559,
+    2114944.6515607443
+  ],
+  "d1_late_novel_stopped_bank_delay30_matured": [
+    0.6227229267197845,
+    0.5490888055962827,
+    0.6963570478432862
+  ],
+  "d1_late_false_declines_bank_delay30_matured": [
+    188.66666666666666,
+    65.95093419054531,
+    311.382399142788
+  ],
+  "d1_late_money_cost_bank_delay30_matured": [
+    1933135.4478,
+    1516775.9685656126,
+    2349494.9270343874
+  ],
+  "d1_late_novel_stopped_oracle": [
+    0.8032772977219166,
+    0.7492289087787094,
+    0.8573256866651238
+  ],
+  "d1_late_false_declines_oracle": [
+    199.0,
+    173.18408362150322,
+    224.81591637849678
+  ],
+  "d1_late_money_cost_oracle": [
+    1587943.2255999998,
+    1435786.362585175,
+    1740100.0886148245
+  ],
+  "d1_late_novel_stopped_bank_delay7": [
+    0.7270317585007294,
+    0.46788006519733966,
+    0.9861834518041193
+  ],
+  "d1_late_false_declines_bank_delay7": [
+    6484.666666666667,
+    -4957.924289955426,
+    17927.25762328876
+  ],
+  "d1_late_money_cost_bank_delay7": [
+    3406604.148866667,
+    975488.4227465601,
+    5837719.874986773
+  ],
+  "d1_late_novel_stopped_bank_delay30": [
+    0.6891611117345602,
+    0.6192774312269531,
+    0.7590447922421673
+  ],
+  "d1_late_false_declines_bank_delay30": [
+    4826.0,
+    -1648.966774821528,
+    11300.966774821529
+  ],
+  "d1_late_money_cost_bank_delay30": [
+    3117721.7389333337,
+    1376872.6688163169,
+    4858570.80905035
+  ],
+  "d1_late_novel_stopped_bank_delay60": [
+    0.6840068828788389,
+    0.6080548940233547,
+    0.7599588717343232
+  ],
+  "d1_late_false_declines_bank_delay60": [
+    4932.0,
+    -1771.0583924031107,
+    11635.05839240311
+  ],
+  "d1_late_money_cost_bank_delay60": [
+    3165345.9176666667,
+    1367918.6949724543,
+    4962773.140360879
+  ],
+  "d1_late_novel_stopped_flagged_only": [
+    0.3060802753151535,
+    0.3007705126496738,
+    0.31139003798063325
+  ],
+  "d1_late_false_declines_flagged_only": [
+    362.6666666666667,
+    21.729889477865925,
+    703.6034438554675
+  ],
+  "d1_late_money_cost_flagged_only": [
+    3026139.930533333,
+    2642513.1711642034,
+    3409766.689902463
+  ],
+  "d1_late_novel_stopped_implicit_negative": [
+    0.7801541166348708,
+    0.7321685581148483,
+    0.8281396751548933
+  ],
+  "d1_late_false_declines_implicit_negative": [
+    167.33333333333334,
+    133.97428342440742,
+    200.69238324225927
+  ],
+  "d1_late_money_cost_implicit_negative": [
+    1612370.3610666667,
+    1430333.8047701493,
+    1794406.917363184
+  ],
+  "d1_late_novel_stopped_bank_delay30_noconfirm": [
+    0.5581119964089328,
+    0.44797756546605916,
+    0.6682464273518065
+  ],
+  "d1_late_false_declines_bank_delay30_noconfirm": [
+    604.3333333333334,
+    358.3367961701118,
+    850.3298704965549
+  ],
+  "d1_late_money_cost_bank_delay30_noconfirm": [
+    2024331.8312,
+    1808532.0534439757,
+    2240131.608956024
+  ],
+  "d1_late_novel_stopped_bank_delay30_provisional": [
+    0.7019945385852692,
+    0.6206103291751929,
+    0.7833787479953455
+  ],
+  "d1_late_false_declines_bank_delay30_provisional": [
+    241.33333333333334,
+    9.025501405675897,
+    473.64116526099076
+  ],
+  "d1_late_money_cost_bank_delay30_provisional": [
+    1773707.9641333334,
+    1703698.637545997,
+    1843717.2907206698
+  ],
+  "d1_late_novel_stopped_bank_delay30_provisional_noconfirm": [
+    0.7404013017618674,
+    0.680643878962678,
+    0.8001587245610567
+  ],
+  "d1_late_false_declines_bank_delay30_provisional_noconfirm": [
+    274.0,
+    213.30361392923564,
+    334.6963860707644
+  ],
+  "d1_late_money_cost_bank_delay30_provisional_noconfirm": [
+    1707782.6318000003,
+    1373709.9242912815,
+    2041855.3393087192
+  ],
+  "d1_late_novel_stopped_bank_delay7_rerun": [
+    0.7270317585007294,
+    0.46788006519733966,
+    0.9861834518041193
+  ],
+  "d1_late_false_declines_bank_delay7_rerun": [
+    6484.666666666667,
+    -4957.924289955426,
+    17927.25762328876
+  ],
+  "d1_late_money_cost_bank_delay7_rerun": [
+    3406604.148866667,
+    975488.4227465601,
+    5837719.874986773
+  ],
+  "d1_late_novel_stopped_flagged_only_rerun": [
+    0.3060802753151535,
+    0.3007705126496738,
+    0.31139003798063325
+  ],
+  "d1_late_false_declines_flagged_only_rerun": [
+    362.6666666666667,
+    21.729889477865925,
+    703.6034438554675
+  ],
+  "d1_late_money_cost_flagged_only_rerun": [
+    3026139.930533333,
+    2642513.1711642034,
+    3409766.689902463
+  ],
+  "d1_paired_late_novel_stopped_oracle_minus_no_retrain": [
+    0.221,
+    0.115,
+    0.327
+  ],
+  "d1_paired_late_false_declines_oracle_minus_no_retrain": [
+    28.0,
+    18.0,
+    38.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_matured_minus_no_retrain": [
+    0.04,
+    -0.051,
+    0.132
+  ],
+  "d1_paired_late_false_declines_bank_delay30_matured_minus_no_retrain": [
+    17.0,
+    -87.0,
+    122.0
+  ],
+  "d1_paired_late_novel_stopped_implicit_negative_minus_oracle": [
+    -0.023,
+    -0.057,
+    0.011
+  ],
+  "d1_paired_late_false_declines_implicit_negative_minus_oracle": [
+    -32.0,
+    -40.0,
+    -23.0
+  ],
+  "d1_paired_late_novel_stopped_flagged_only_minus_no_retrain": [
+    -0.276,
+    -0.353,
+    -0.199
+  ],
+  "d1_paired_late_false_declines_flagged_only_minus_no_retrain": [
+    191.0,
+    -132.0,
+    514.0
+  ],
+  "d1_paired_late_novel_stopped_flagged_only_minus_oracle": [
+    -0.497,
+    -0.552,
+    -0.442
+  ],
+  "d1_paired_late_false_declines_flagged_only_minus_oracle": [
+    164.0,
+    -161.0,
+    489.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_minus_oracle": [
+    -0.114,
+    -0.238,
+    0.01
+  ],
+  "d1_paired_late_false_declines_bank_delay30_minus_oracle": [
+    4627.0,
+    -1824.0,
+    11078.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_minus_bank_delay30_matured": [
+    0.066,
+    0.052,
+    0.081
+  ],
+  "d1_paired_late_false_declines_bank_delay30_minus_bank_delay30_matured": [
+    4637.0,
+    -1794.0,
+    11068.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_matured_minus_oracle": [
+    -0.181,
+    -0.308,
+    -0.053
+  ],
+  "d1_paired_late_false_declines_bank_delay30_matured_minus_oracle": [
+    -10.0,
+    -117.0,
+    96.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay7_minus_bank_delay30": [
+    0.038,
+    -0.175,
+    0.251
+  ],
+  "d1_paired_late_false_declines_bank_delay7_minus_bank_delay30": [
+    1659.0,
+    -3606.0,
+    6924.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay60_minus_bank_delay30": [
+    -0.005,
+    -0.016,
+    0.006
+  ],
+  "d1_paired_late_false_declines_bank_delay60_minus_bank_delay30": [
+    106.0,
+    -428.0,
+    640.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_bank_delay30": [
+    -0.131,
+    -0.231,
+    -0.031
+  ],
+  "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_bank_delay30": [
+    -4222.0,
+    -10452.0,
+    2009.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_bank_delay30": [
+    0.013,
+    0.001,
+    0.024
+  ],
+  "d1_paired_late_false_declines_bank_delay30_provisional_minus_bank_delay30": [
+    -4585.0,
+    -11092.0,
+    1922.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_oracle": [
+    -0.245,
+    -0.388,
+    -0.102
+  ],
+  "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_oracle": [
+    405.0,
+    182.0,
+    629.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_oracle": [
+    -0.101,
+    -0.237,
+    0.034
+  ],
+  "d1_paired_late_false_declines_bank_delay30_provisional_minus_oracle": [
+    42.0,
+    -184.0,
+    269.0
+  ],
+  "d1_paired_late_novel_stopped_bank_delay30_provisional_noconfirm_minus_oracle": [
+    -0.063,
+    -0.163,
+    0.037
+  ],
+  "d1_paired_late_false_declines_bank_delay30_provisional_noconfirm_minus_oracle": [
+    75.0,
+    25.0,
+    125.0
+  ],
+  "d1_wrong_labels_day228_bank_delay30": [
+    2421.0,
+    -663.7059481131714,
+    5505.705948113171
+  ],
+  "d1_labelled_frauds_day228_bank_delay30": [
+    2972.6666666666665,
+    -83.16839156764445,
+    6028.501724900978
+  ],
+  "d1_true_frauds_day228_bank_delay30": [
+    575.6666666666666,
+    565.3243766415821,
+    586.0089566917511
+  ],
+  "d1_wrong_labels_day228_bank_delay30_matured": [
+    151.33333333333334,
+    106.8032449106862,
+    195.86342175598048
+  ],
+  "d1_labelled_frauds_day228_bank_delay30_matured": [
+    568.6666666666666,
+    521.1206775338167,
+    616.2126557995166
+  ],
+  "d1_true_frauds_day228_bank_delay30_matured": [
+    434.6666666666667,
+    433.23244909008355,
+    436.1008842432498
+  ],
+  "d1_wrong_labels_day228_bank_delay30_noconfirm": [
+    141.0,
+    94.59247776859749,
+    187.4075222314025
+  ],
+  "d1_labelled_frauds_day228_bank_delay30_noconfirm": [
+    557.0,
+    518.4358121932203,
+    595.5641878067797
+  ],
+  "d1_true_frauds_day228_bank_delay30_noconfirm": [
+    441.3333333333333,
+    413.63399108024794,
+    469.0326755864187
+  ],
+  "d1_wrong_labels_day228_bank_delay30_provisional": [
+    297.0,
+    176.11664165491464,
+    417.88335834508536
+  ],
+  "d1_labelled_frauds_day228_bank_delay30_provisional": [
+    837.0,
+    709.33852189696,
+    964.66147810304
+  ],
+  "d1_true_frauds_day228_bank_delay30_provisional": [
+    587.3333333333334,
+    585.8991157567502,
+    588.7675509099165
+  ],
+  "d1_wrong_labels_day228_bank_delay30_provisional_noconfirm": [
+    232.66666666666666,
+    197.5063905834927,
+    267.8269427498406
+  ],
+  "d1_labelled_frauds_day228_bank_delay30_provisional_noconfirm": [
+    716.3333333333334,
+    679.7116048493992,
+    752.9550618172675
+  ],
+  "d1_true_frauds_day228_bank_delay30_provisional_noconfirm": [
+    525.0,
+    514.171894752642,
+    535.828105247358
+  ],
+  "d1_wrong_labels_day228_bank_delay60": [
+    2459.3333333333335,
+    -689.4876815031362,
+    5608.154348169803
+  ],
+  "d1_labelled_frauds_day228_bank_delay60": [
+    2991.3333333333335,
+    -131.56898302125774,
+    6114.235649687925
+  ],
+  "d1_true_frauds_day228_bank_delay60": [
+    560.0,
+    551.3946945405011,
+    568.6053054594989
+  ],
+  "d1_wrong_labels_day228_bank_delay7": [
+    3309.6666666666665,
+    -2604.6506658723542,
+    9223.983999205688
+  ],
+  "d1_labelled_frauds_day228_bank_delay7": [
+    3866.6666666666665,
+    -2016.5966253306356,
+    9749.929958663968
+  ],
+  "d1_true_frauds_day228_bank_delay7": [
+    577.0,
+    565.6162508992097,
+    588.3837491007903
+  ],
+  "d1_wrong_labels_day228_bank_delay7_rerun": [
+    3309.6666666666665,
+    -2604.6506658723542,
+    9223.983999205688
+  ],
+  "d1_labelled_frauds_day228_bank_delay7_rerun": [
+    3866.6666666666665,
+    -2016.5966253306356,
+    9749.929958663968
+  ],
+  "d1_true_frauds_day228_bank_delay7_rerun": [
+    577.0,
+    565.6162508992097,
+    588.3837491007903
+  ],
+  "d1_wrong_labels_day228_flagged_only": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "d1_labelled_frauds_day228_flagged_only": [
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
+  ],
+  "d1_true_frauds_day228_flagged_only": [
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
+  ],
+  "d1_wrong_labels_day228_flagged_only_rerun": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "d1_labelled_frauds_day228_flagged_only_rerun": [
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
+  ],
+  "d1_true_frauds_day228_flagged_only_rerun": [
+    437.6666666666667,
+    417.74187931530076,
+    457.5914540180326
+  ],
+  "d1_wrong_labels_day228_implicit_negative": [
+    73.66666666666667,
+    41.34104418316501,
+    105.99228915016833
+  ],
+  "d1_labelled_frauds_day228_implicit_negative": [
+    515.6666666666666,
+    478.29435795166404,
+    553.0389753816692
+  ],
+  "d1_true_frauds_day228_implicit_negative": [
+    589.3333333333334,
+    584.1621883207911,
+    594.5044783458757
+  ],
+  "d1_wrong_labels_day228_oracle": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "d1_labelled_frauds_day228_oracle": [
+    589.3333333333334,
+    584.1621883207911,
+    594.5044783458757
+  ],
+  "d1_true_frauds_day228_oracle": [
+    589.3333333333334,
+    584.1621883207911,
+    594.5044783458757
+  ],
+  "d4_cap0.005_acc0.75_L60_money_cost": [
+    22578391.744600005,
+    NaN,
+    NaN
+  ],
+  "d4_cap0.005_acc0.75_L60_loss_share": [
+    0.4992450093975441,
+    NaN,
+    NaN
+  ],
+  "d4_cap0.005_acc0.75_L60_false_declines": [
+    521.0,
+    NaN,
+    NaN
+  ],
+  "d4_capinf_acc1.0_L30_money_cost": [
+    801841.4782,
+    NaN,
+    NaN
+  ],
+  "d4_capinf_acc1.0_L30_loss_share": [
+    0.016454802339452592,
+    NaN,
+    NaN
+  ],
+  "d4_capinf_acc1.0_L30_false_declines": [
+    12.0,
+    NaN,
+    NaN
+  ],
+  "d2_late_loss_share_threshold_oracle": [
+    0.1348002816730578,
+    -0.21152739963914818,
+    0.4811279629852638
+  ],
+  "d2_late_executed_share_threshold_oracle": [
+    0.40807050092764374,
+    -0.73407350550587,
+    1.5502145073611575
+  ],
+  "d2_late_money_cost_threshold_oracle": [
+    2236708.1903,
+    2006466.4251451476,
+    2466949.9554548524
+  ],
+  "d2_late_count_cost_threshold_oracle": [
+    1509.0,
+    1394.6441573744278,
+    1623.3558426255722
+  ],
+  "d2_late_loss_share_deployed_risk_no_retrain": [
+    0.4552448413972234,
+    NaN,
+    NaN
+  ],
+  "d2_late_executed_share_deployed_risk_no_retrain": [
+    0.7714285714285715,
+    NaN,
+    NaN
+  ],
+  "d2_late_money_cost_deployed_risk_no_retrain": [
+    1330790.5802,
+    NaN,
+    NaN
+  ],
+  "d2_late_count_cost_deployed_risk_no_retrain": [
+    2087.0,
+    NaN,
+    NaN
+  ],
+  "d2_late_loss_share_deployed_risk_oracle": [
+    0.11037920953063773,
+    -0.11890923192109518,
+    0.3396676509823706
+  ],
+  "d2_late_executed_share_deployed_risk_oracle": [
+    0.27775200989486704,
+    -0.1396982848542243,
+    0.6952023046439584
+  ],
+  "d2_late_money_cost_deployed_risk_oracle": [
+    1169718.8545,
+    -6634487.832766814,
+    8973925.541766813
+  ],
+  "d2_late_count_cost_deployed_risk_oracle": [
+    886.5,
+    -784.3659228069723,
+    2557.3659228069723
+  ],
+  "d2_late_loss_share_expected_loss_oracle": [
+    0.06391502392678233,
+    -0.1647917710387578,
+    0.29262181889232247
+  ],
+  "d2_late_executed_share_expected_loss_oracle": [
+    0.24424860853432284,
+    0.02854958564749807,
+    0.4599476314211476
+  ],
+  "d2_late_money_cost_expected_loss_oracle": [
+    674108.2925,
+    -152510.810500824,
+    1500727.3955008239
+  ],
+  "d2_late_count_cost_expected_loss_oracle": [
+    1145.5,
+    846.9041886998948,
+    1444.0958113001052
+  ],
+  "d2_late_loss_share_deployed_risk_matured": [
+    0.16683921957834436,
+    -0.6825332775014225,
+    1.0162117166581113
+  ],
+  "d2_late_executed_share_deployed_risk_matured": [
+    0.5374304267161409,
+    -0.43085780990422196,
+    1.5057186633365038
+  ],
+  "d2_late_money_cost_deployed_risk_matured": [
+    1275867.3266,
+    -2347827.5830355557,
+    4899562.236235556
+  ],
+  "d2_late_count_cost_deployed_risk_matured": [
+    1670.5,
+    -648.3823643518813,
+    3989.3823643518813
+  ],
+  "d2_late_loss_share_threshold_matured": [
+    0.5053987251718258,
+    0.3440229314125096,
+    0.666774518931142
+  ],
+  "d2_late_executed_share_threshold_matured": [
+    0.6446969696969698,
+    0.07676812164067615,
+    1.2126258177532634
+  ],
+  "d2_late_money_cost_threshold_matured": [
+    9469608.0709,
+    7054204.581321079,
+    11885011.560478922
+  ],
+  "d2_late_count_cost_threshold_matured": [
+    2436.0,
+    1025.6112742846092,
+    3846.388725715391
+  ],
+  "d2_late_loss_share_expected_loss_matured": [
+    0.07894641425764859,
+    NaN,
+    NaN
+  ],
+  "d2_late_executed_share_expected_loss_matured": [
+    0.2693877551020408,
+    NaN,
+    NaN
+  ],
+  "d2_late_money_cost_expected_loss_matured": [
+    2019922.6822,
+    NaN,
+    NaN
+  ],
+  "d2_late_count_cost_expected_loss_matured": [
+    2838.0,
+    NaN,
+    NaN
+  ],
+  "d2_late_loss_share_escalate_risk_oracle": [
+    0.060831604501076886,
+    NaN,
+    NaN
+  ],
+  "d2_late_executed_share_escalate_risk_oracle": [
+    0.2938775510204082,
+    NaN,
+    NaN
+  ],
+  "d2_late_money_cost_escalate_risk_oracle": [
+    1069551.0699999998,
+    NaN,
+    NaN
+  ],
+  "d2_late_count_cost_escalate_risk_oracle": [
+    1071.0,
+    NaN,
+    NaN
+  ],
+  "d2_late_loss_share_escalate_risk_matured": [
+    0.0911895854175656,
+    NaN,
+    NaN
+  ],
+  "d2_late_executed_share_escalate_risk_matured": [
+    0.40816326530612246,
+    NaN,
+    NaN
+  ],
+  "d2_late_money_cost_escalate_risk_matured": [
+    1411316.3416,
+    NaN,
+    NaN
+  ],
+  "d2_late_count_cost_escalate_risk_matured": [
+    1205.0,
+    NaN,
+    NaN
+  ],
+  "d2_whole_money_cost_k_deployed_risk_oracle_minus_threshold_oracle": [
+    -3224.0,
+    -4470.0,
+    -1978.0
+  ],
+  "d2_whole_count_cost_deployed_risk_oracle_minus_threshold_oracle": [
+    -969.0,
+    -3421.0,
+    1483.0
+  ],
+  "d2_whole_loss_share_deployed_risk_oracle_minus_threshold_oracle": [
+    -0.073,
+    -0.486,
+    0.339
+  ],
+  "d2_whole_money_cost_k_expected_loss_oracle_minus_threshold_oracle": [
+    -4047.0,
+    -14825.0,
+    6731.0
+  ],
+  "d2_whole_count_cost_expected_loss_oracle_minus_threshold_oracle": [
+    -594.0,
+    -1897.0,
+    708.0
+  ],
+  "d2_whole_loss_share_expected_loss_oracle_minus_threshold_oracle": [
+    -0.112,
+    -0.44,
+    0.215
+  ],
+  "d2_whole_money_cost_k_deployed_risk_matured_minus_threshold_matured": [
+    -13323.0,
+    -40490.0,
+    13844.0
+  ],
+  "d2_whole_count_cost_deployed_risk_matured_minus_threshold_matured": [
+    -1161.0,
+    -7972.0,
+    5650.0
+  ],
+  "d2_whole_loss_share_deployed_risk_matured_minus_threshold_matured": [
+    -0.34,
+    -0.751,
+    0.071
+  ],
+  "d2_whole_money_cost_k_deployed_risk_matured_minus_deployed_risk_oracle": [
+    8.0,
+    -7192.0,
+    7208.0
+  ],
+  "d2_whole_count_cost_deployed_risk_matured_minus_deployed_risk_oracle": [
+    853.0,
+    -1561.0,
+    3267.0
+  ],
+  "d2_whole_loss_share_deployed_risk_matured_minus_deployed_risk_oracle": [
+    0.022,
+    -0.361,
+    0.405
+  ],
+  "d2_whole_money_cost_k_threshold_matured_minus_threshold_oracle": [
+    10107.0,
+    -8615.0,
+    28828.0
+  ],
+  "d2_whole_count_cost_threshold_matured_minus_threshold_oracle": [
+    1045.0,
+    -899.0,
+    2989.0
+  ],
+  "d2_whole_loss_share_threshold_matured_minus_threshold_oracle": [
+    0.289,
+    -0.096,
+    0.673
+  ],
+  "d2_whole_money_cost_k_expected_loss_oracle_minus_deployed_risk_oracle": [
+    -823.0,
+    -10355.0,
+    8709.0
+  ],
+  "d2_whole_count_cost_expected_loss_oracle_minus_deployed_risk_oracle": [
+    374.0,
+    -3380.0,
+    4129.0
+  ],
+  "d2_whole_loss_share_expected_loss_oracle_minus_deployed_risk_oracle": [
+    -0.039,
+    -0.123,
+    0.046
+  ],
+  "d2_whole_money_cost_k_deployed_risk_matured": [
+    2466.9785328,
+    -3196.903972230548,
+    8130.8610378305475
+  ],
+  "d2_whole_loss_share_deployed_risk_matured": [
+    0.12014071474292791,
+    -0.5224631246251428,
+    0.7627445541109985
+  ],
+  "d2_whole_executed_share_deployed_risk_matured": [
+    0.4866926996787415,
+    -0.38231064019007965,
+    1.3556960395475626
+  ],
+  "d2_whole_money_cost_k_deployed_risk_no_retrain": [
+    2646.0958486,
+    NaN,
+    NaN
+  ],
+  "d2_whole_loss_share_deployed_risk_no_retrain": [
+    0.09830784664481475,
+    NaN,
+    NaN
+  ],
+  "d2_whole_executed_share_deployed_risk_no_retrain": [
+    0.5816993464052288,
+    NaN,
+    NaN
+  ],
+  "d2_whole_money_cost_k_deployed_risk_oracle": [
+    2459.0749615000004,
+    -10404.856146831553,
+    15323.006069831554
+  ],
+  "d2_whole_loss_share_deployed_risk_oracle": [
+    0.09799708818551228,
+    -0.16127441599805709,
+    0.35726859236908165
+  ],
+  "d2_whole_executed_share_deployed_risk_oracle": [
+    0.3285029171744027,
+    0.16842026777358313,
+    0.48858556657522234
+  ],
+  "d2_whole_money_cost_k_escalate_risk_matured": [
+    2723.3786335999994,
+    NaN,
+    NaN
+  ],
+  "d2_whole_loss_share_escalate_risk_matured": [
+    0.06468018884992,
+    NaN,
+    NaN
+  ],
+  "d2_whole_executed_share_escalate_risk_matured": [
+    0.39651416122004357,
+    NaN,
+    NaN
+  ],
+  "d2_whole_money_cost_k_escalate_risk_oracle": [
+    2698.1418398,
+    NaN,
+    NaN
+  ],
+  "d2_whole_loss_share_escalate_risk_oracle": [
+    0.062198190559454025,
+    NaN,
+    NaN
+  ],
+  "d2_whole_executed_share_escalate_risk_oracle": [
+    0.3485838779956427,
+    NaN,
+    NaN
+  ],
+  "d2_whole_money_cost_k_expected_loss_matured": [
+    4728.198828599999,
+    NaN,
+    NaN
+  ],
+  "d2_whole_loss_share_expected_loss_matured": [
+    0.09819650938043926,
+    NaN,
+    NaN
+  ],
+  "d2_whole_executed_share_expected_loss_matured": [
+    0.33986928104575165,
+    NaN,
+    NaN
+  ],
+  "d2_whole_money_cost_k_expected_loss_oracle": [
+    1635.9102493,
+    -1695.8699252308088,
+    4967.690423830809
+  ],
+  "d2_whole_loss_share_expected_loss_oracle": [
+    0.059201648080196706,
+    -0.11537064497017116,
+    0.23377394113056457
+  ],
+  "d2_whole_executed_share_expected_loss_oracle": [
+    0.26228490454562237,
+    0.07927046693607545,
+    0.4452993421551693
+  ],
+  "d2_whole_money_cost_k_threshold_matured": [
+    15789.8524629,
+    -17041.09741799575,
+    48620.80234379575
+  ],
+  "d2_whole_loss_share_threshold_matured": [
+    0.45999422158105274,
+    0.22843866782388425,
+    0.6915497753382213
+  ],
+  "d2_whole_executed_share_threshold_matured": [
+    0.619629537313984,
+    0.4975514883204662,
+    0.7417075863075018
+  ],
+  "d2_whole_money_cost_k_threshold_oracle": [
+    5683.248976100001,
+    -8426.472709791557,
+    19792.97066199156
+  ],
+  "d2_whole_loss_share_threshold_oracle": [
+    0.17146015065591919,
+    0.018450856480440397,
+    0.32446944483139795
+  ],
+  "d2_whole_executed_share_threshold_oracle": [
+    0.44987722019127807,
+    -0.3669284431922054,
+    1.2666828835747617
+  ]
+}

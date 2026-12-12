@@ -1,0 +1,10 @@
+config,seeds,executed_share_first_window,executed_share_late,loss_share_first_window,loss_share_late,fraud_value_late_k,fraud_loss_late_k,frauds_executed_late,false_declines_late,reviews_late,money_cost_late_k,count_cost_late
+threshold_oracle,2,"17% [10, 24]","41% [-73, 155]","5% [-47, 58]","13% [-21, 48]","16,166 [-20,861, 53,192]","2,100 [1,492, 2,707]",103,479,0,"2,237 [2,006, 2,467]","1,509 [1,395, 1,623]"
+deployed_risk_no_retrain,1,"15% [nan, nan]","77% [nan, nan]","2% [nan, nan]","46% [nan, nan]","2,443 [nan, nan]","1,112 [nan, nan]",189,197,1899,"1,331 [nan, nan]","2,087 [nan, nan]"
+deployed_risk_oracle,2,"17% [-7, 41]","28% [-14, 70]","7% [-61, 75]","11% [-12, 34]","10,102 [-79,247, 99,451]","988 [-6,558, 8,534]",71,176,1876,"1,170 [-6,634, 8,974]","886 [-784, 2,557]"
+expected_loss_oracle,2,"12% [2, 21]","24% [3, 46]","4% [-34, 42]","6% [-16, 29]","7,563 [-6,507, 21,633]","463 [-367, 1,294]",62,526,1584,"674 [-153, 1,501]","1,146 [847, 1,444]"
+deployed_risk_matured,2,"19% [-14, 52]","54% [-43, 151]","7% [-66, 81]","17% [-68, 102]","8,255 [-53,291, 69,801]","1,053 [-2,203, 4,310]",138,296,1859,"1,276 [-2,348, 4,900]","1,670 [-648, 3,989]"
+threshold_matured,2,"22% [-36, 81]","64% [8, 121]","7% [-64, 78]","51% [34, 67]","18,217 [14,577, 21,856]","9,203 [8,103, 10,304]",164,791,0,"9,470 [7,054, 11,885]","2,436 [1,026, 3,846]"
+expected_loss_matured,1,"12% [nan, nan]","27% [nan, nan]","1% [nan, nan]","8% [nan, nan]","17,730 [nan, nan]","1,400 [nan, nan]",66,2178,1920,"2,020 [nan, nan]","2,838 [nan, nan]"
+escalate_risk_oracle,1,"15% [nan, nan]","29% [nan, nan]","1% [nan, nan]","6% [nan, nan]","13,202 [nan, nan]","803 [nan, nan]",72,351,1850,"1,070 [nan, nan]","1,071 [nan, nan]"
+escalate_risk_matured,1,"16% [nan, nan]","41% [nan, nan]","1% [nan, nan]","9% [nan, nan]","13,008 [nan, nan]","1,186 [nan, nan]",100,205,1861,"1,411 [nan, nan]","1,205 [nan, nan]"
