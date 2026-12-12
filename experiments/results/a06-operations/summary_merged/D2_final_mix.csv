@@ -1,0 +1,10 @@
+config,base,partial_drain,small_amounts,merchant_collusion
+deployed_risk_matured,0.013,0.013,0.937,0.038
+deployed_risk_no_retrain,0.013,0.013,0.956,0.019
+deployed_risk_oracle,0.013,0.013,0.823,0.151
+escalate_risk_matured,0.013,0.013,0.921,0.054
+escalate_risk_oracle,0.013,0.013,0.783,0.192
+expected_loss_matured,0.013,0.013,0.513,0.462
+expected_loss_oracle,0.013,0.013,0.462,0.512
+threshold_matured,0.013,0.013,0.015,0.96
+threshold_oracle,0.013,0.013,0.338,0.637

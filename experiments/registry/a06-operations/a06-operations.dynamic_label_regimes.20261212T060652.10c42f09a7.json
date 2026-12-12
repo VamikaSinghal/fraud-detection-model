@@ -1,0 +1,860 @@
+{
+  "experiment_id": "a06-operations.dynamic_label_regimes.20261212T060652.10c42f09a7",
+  "study": "a06-operations",
+  "name": "dynamic_label_regimes",
+  "timestamp": "2026-12-12T06:06:52+00:00",
+  "git": {
+    "commit": "b0c89db3e3e59e59d37772eea5f3c7b6fe551ad6",
+    "branch": "sprint/a06-operations-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ops_sim.base_stream: 240 days x 2,000 rows/day, synth.generate months with seeds 10000*(seed+1)+m",
+  "split": "time-ordered stream; retrain every 14 days on labels known that day",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "scenario": {
+      "days": 240,
+      "warmup": 60,
+      "rows_per_day": 2000,
+      "fraud_rate": 0.0013,
+      "seed": 0,
+      "novel_start": 90,
+      "novel_share": 0.5,
+      "novel_kind": "merchant_collusion",
+      "prevalence_start": null,
+      "prevalence_factor": 1.0,
+      "adaptive": false,
+      "adapt_eta": 4.0,
+      "adapt_explore": 0.05,
+      "adapt_init": -5.0,
+      "adapt_objective": "success"
+    },
+    "operation": {
+      "policy": "deployed_risk",
+      "capacity_share": 0.01,
+      "tpr": 0.9,
+      "tnr": 0.9,
+      "overflow": "fallback",
+      "audit_rate": 0.0,
+      "retrain_every": 14,
+      "train_on": "known",
+      "window": null,
+      "val_frac": 0.25,
+      "neg_sample": 0.1
+    },
+    "labels": {
+      "regime": "realistic",
+      "delay": 30,
+      "report_rate": 0.9,
+      "maturity": 60,
+      "complaint_rate": 0.3,
+      "complaint_delay": 2,
+      "confirm_window": 7,
+      "confirm_declines": true
+    },
+    "window_days": 28,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "part": "d1"
+  },
+  "model": "hist_gradient_boosting (refitted)",
+  "features": null,
+  "attack": "merchant_collusion from day 90 on 50% of frauds",
+  "defense": null,
+  "metrics": {
+    "d1_late_novel_stopped_no_retrain": 0.5823579845135226,
+    "d1_late_false_declines_no_retrain": 190.0,
+    "d1_late_money_cost_no_retrain": 1830125.1368000002,
+    "d1_late_novel_stopped_oracle": 0.7955980997269293,
+    "d1_late_false_declines_oracle": 197.66666666666666,
+    "d1_late_money_cost_oracle": 1607720.5709999998,
+    "d1_late_novel_stopped_bank_delay7": 0.7170066958440878,
+    "d1_late_false_declines_bank_delay7": 5816.333333333333,
+    "d1_late_money_cost_bank_delay7": 3215073.383066667,
+    "d1_late_novel_stopped_bank_delay30": 0.6791360490779187,
+    "d1_late_false_declines_bank_delay30": 4941.333333333333,
+    "d1_late_money_cost_bank_delay30": 3147942.8838,
+    "d1_late_novel_stopped_bank_delay60": 0.6639567575655557,
+    "d1_late_false_declines_bank_delay60": 4037.0,
+    "d1_late_money_cost_bank_delay60": 2901545.690533334,
+    "d1_late_novel_stopped_bank_delay30_matured": 0.627518946620282,
+    "d1_late_false_declines_bank_delay30_matured": 200.66666666666666,
+    "d1_late_money_cost_bank_delay30_matured": 1857241.8785333333,
+    "d1_late_novel_stopped_flagged_only": 0.2910426813301911,
+    "d1_late_false_declines_flagged_only": 298.0,
+    "d1_late_money_cost_flagged_only": 3077774.7527333335,
+    "d1_late_novel_stopped_implicit_negative": 0.7926854449556728,
+    "d1_late_false_declines_implicit_negative": 166.66666666666666,
+    "d1_late_money_cost_implicit_negative": 1602387.2505333333,
+    "d1_late_novel_stopped_oracle_unlimited": 0.7955980997269293,
+    "d1_late_false_declines_oracle_unlimited": 270.6666666666667,
+    "d1_late_money_cost_oracle_unlimited": 1667263.7082666669,
+    "d1_late_novel_stopped_bank_delay30_unlimited": 0.7205394082220477,
+    "d1_late_false_declines_bank_delay30_unlimited": 5718.0,
+    "d1_late_money_cost_bank_delay30_unlimited": 3276429.036466667,
+    "d1_late_novel_stopped_flagged_only_unlimited": 0.2860301500018703,
+    "d1_late_false_declines_flagged_only_unlimited": 297.3333333333333,
+    "d1_late_money_cost_flagged_only_unlimited": 3111226.205866667,
+    "d1_late_novel_stopped_bank_delay30_unlimited_audit1": 0.6620264093068492,
+    "d1_late_false_declines_bank_delay30_unlimited_audit1": 5504.333333333333,
+    "d1_late_money_cost_bank_delay30_unlimited_audit1": 3029088.6872666664,
+    "d1_late_novel_stopped_bank_delay30_matured_unlimited": 0.6578588261699024,
+    "d1_late_false_declines_bank_delay30_matured_unlimited": 297.0,
+    "d1_late_money_cost_bank_delay30_matured_unlimited": 1817617.5375333335,
+    "d1_late_novel_stopped_bank_delay30_matured_unlimited_audit1": 0.6551921595032357,
+    "d1_late_false_declines_bank_delay30_matured_unlimited_audit1": 474.3333333333333,
+    "d1_late_money_cost_bank_delay30_matured_unlimited_audit1": 1916087.4496666666,
+    "d1_late_novel_stopped_bank_delay30_noconfirm": 0.5380618710956496,
+    "d1_late_false_declines_bank_delay30_noconfirm": 656.3333333333334,
+    "d1_late_money_cost_bank_delay30_noconfirm": 2106245.004,
+    "d1_late_novel_stopped_bank_delay30_provisional": 0.719538398234392,
+    "d1_late_false_declines_bank_delay30_provisional": 212.33333333333334,
+    "d1_late_money_cost_bank_delay30_provisional": 1762611.4569333333,
+    "d1_late_novel_stopped_bank_delay30_provisional_noconfirm": 0.7527722290801631,
+    "d1_late_false_declines_bank_delay30_provisional_noconfirm": 213.33333333333334,
+    "d1_late_money_cost_bank_delay30_provisional_noconfirm": 1728767.9461333335,
+    "d1_late_novel_stopped_bank_delay7_rerun": 0.7170066958440878,
+    "d1_late_false_declines_bank_delay7_rerun": 5816.333333333333,
+    "d1_late_money_cost_bank_delay7_rerun": 3215073.383066667,
+    "d1_late_novel_stopped_flagged_only_rerun": 0.2910426813301911,
+    "d1_late_false_declines_flagged_only_rerun": 298.0,
+    "d1_late_money_cost_flagged_only_rerun": 3077774.7527333335,
+    "d1_paired_late_novel_stopped_oracle_minus_no_retrain": 0.213,
+    "d1_paired_late_false_declines_oracle_minus_no_retrain": 8.0,
+    "d1_paired_late_novel_stopped_bank_delay30_matured_minus_no_retrain": 0.045,
+    "d1_paired_late_false_declines_bank_delay30_matured_minus_no_retrain": 11.0,
+    "d1_paired_late_novel_stopped_implicit_negative_minus_oracle": -0.003,
+    "d1_paired_late_false_declines_implicit_negative_minus_oracle": -31.0,
+    "d1_paired_late_novel_stopped_flagged_only_minus_no_retrain": -0.291,
+    "d1_paired_late_false_declines_flagged_only_minus_no_retrain": 108.0,
+    "d1_paired_late_novel_stopped_flagged_only_minus_oracle": -0.505,
+    "d1_paired_late_false_declines_flagged_only_minus_oracle": 100.0,
+    "d1_paired_late_novel_stopped_bank_delay30_minus_oracle": -0.116,
+    "d1_paired_late_false_declines_bank_delay30_minus_oracle": 4744.0,
+    "d1_paired_late_novel_stopped_bank_delay30_minus_bank_delay30_matured": 0.052,
+    "d1_paired_late_false_declines_bank_delay30_minus_bank_delay30_matured": 4741.0,
+    "d1_paired_late_novel_stopped_bank_delay30_matured_minus_oracle": -0.168,
+    "d1_paired_late_false_declines_bank_delay30_matured_minus_oracle": 3.0,
+    "d1_paired_late_novel_stopped_bank_delay7_minus_bank_delay30": 0.038,
+    "d1_paired_late_false_declines_bank_delay7_minus_bank_delay30": 875.0,
+    "d1_paired_late_novel_stopped_bank_delay60_minus_bank_delay30": -0.015,
+    "d1_paired_late_false_declines_bank_delay60_minus_bank_delay30": -904.0,
+    "d1_paired_late_novel_stopped_oracle_unlimited_minus_oracle": 0.0,
+    "d1_paired_late_false_declines_oracle_unlimited_minus_oracle": 73.0,
+    "d1_paired_late_novel_stopped_bank_delay30_unlimited_audit1_minus_bank_delay30_unlimited": -0.059,
+    "d1_paired_late_false_declines_bank_delay30_unlimited_audit1_minus_bank_delay30_unlimited": -214.0,
+    "d1_paired_late_novel_stopped_bank_delay30_matured_unlimited_audit1_minus_bank_delay30_matured_unlimited": -0.003,
+    "d1_paired_late_false_declines_bank_delay30_matured_unlimited_audit1_minus_bank_delay30_matured_unlimited": 177.0,
+    "d1_paired_late_novel_stopped_bank_delay30_matured_unlimited_minus_bank_delay30_matured": 0.03,
+    "d1_paired_late_false_declines_bank_delay30_matured_unlimited_minus_bank_delay30_matured": 96.0,
+    "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_bank_delay30": -0.141,
+    "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_bank_delay30": -4285.0,
+    "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_bank_delay30": 0.04,
+    "d1_paired_late_false_declines_bank_delay30_provisional_minus_bank_delay30": -4729.0,
+    "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_oracle": -0.258,
+    "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_oracle": 459.0,
+    "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_oracle": -0.076,
+    "d1_paired_late_false_declines_bank_delay30_provisional_minus_oracle": 15.0,
+    "d1_paired_late_novel_stopped_bank_delay30_provisional_noconfirm_minus_oracle": -0.043,
+    "d1_paired_late_false_declines_bank_delay30_provisional_noconfirm_minus_oracle": 16.0,
+    "d1_wrong_labels_day228_bank_delay30": 2484.3333333333335,
+    "d1_labelled_frauds_day228_bank_delay30": 3036.6666666666665,
+    "d1_true_frauds_day228_bank_delay30": 575.6666666666666,
+    "d1_wrong_labels_day228_bank_delay30_matured": 154.66666666666666,
+    "d1_labelled_frauds_day228_bank_delay30_matured": 571.3333333333334,
+    "d1_true_frauds_day228_bank_delay30_matured": 434.6666666666667,
+    "d1_wrong_labels_day228_bank_delay30_matured_unlimited": 204.0,
+    "d1_labelled_frauds_day228_bank_delay30_matured_unlimited": 622.6666666666666,
+    "d1_true_frauds_day228_bank_delay30_matured_unlimited": 434.6666666666667,
+    "d1_wrong_labels_day228_bank_delay30_matured_unlimited_audit1": 357.6666666666667,
+    "d1_labelled_frauds_day228_bank_delay30_matured_unlimited_audit1": 775.0,
+    "d1_true_frauds_day228_bank_delay30_matured_unlimited_audit1": 434.6666666666667,
+    "d1_wrong_labels_day228_bank_delay30_noconfirm": 133.0,
+    "d1_labelled_frauds_day228_bank_delay30_noconfirm": 548.6666666666666,
+    "d1_true_frauds_day228_bank_delay30_noconfirm": 441.6666666666667,
+    "d1_wrong_labels_day228_bank_delay30_provisional": 286.6666666666667,
+    "d1_labelled_frauds_day228_bank_delay30_provisional": 828.6666666666666,
+    "d1_true_frauds_day228_bank_delay30_provisional": 586.6666666666666,
+    "d1_wrong_labels_day228_bank_delay30_provisional_noconfirm": 229.66666666666666,
+    "d1_labelled_frauds_day228_bank_delay30_provisional_noconfirm": 713.3333333333334,
+    "d1_true_frauds_day228_bank_delay30_provisional_noconfirm": 525.6666666666666,
+    "d1_wrong_labels_day228_bank_delay30_unlimited": 2990.3333333333335,
+    "d1_labelled_frauds_day228_bank_delay30_unlimited": 3540.0,
+    "d1_true_frauds_day228_bank_delay30_unlimited": 573.6666666666666,
+    "d1_wrong_labels_day228_bank_delay30_unlimited_audit1": 2852.6666666666665,
+    "d1_labelled_frauds_day228_bank_delay30_unlimited_audit1": 3399.0,
+    "d1_true_frauds_day228_bank_delay30_unlimited_audit1": 571.0,
+    "d1_wrong_labels_day228_bank_delay60": 2047.6666666666667,
+    "d1_labelled_frauds_day228_bank_delay60": 2579.3333333333335,
+    "d1_true_frauds_day228_bank_delay60": 559.0,
+    "d1_wrong_labels_day228_bank_delay7": 3036.3333333333335,
+    "d1_labelled_frauds_day228_bank_delay7": 3594.0,
+    "d1_true_frauds_day228_bank_delay7": 577.0,
+    "d1_wrong_labels_day228_bank_delay7_rerun": 3036.3333333333335,
+    "d1_labelled_frauds_day228_bank_delay7_rerun": 3594.0,
+    "d1_true_frauds_day228_bank_delay7_rerun": 577.0,
+    "d1_wrong_labels_day228_flagged_only": 0.0,
+    "d1_labelled_frauds_day228_flagged_only": 437.6666666666667,
+    "d1_true_frauds_day228_flagged_only": 437.6666666666667,
+    "d1_wrong_labels_day228_flagged_only_rerun": 0.0,
+    "d1_labelled_frauds_day228_flagged_only_rerun": 437.6666666666667,
+    "d1_true_frauds_day228_flagged_only_rerun": 437.6666666666667,
+    "d1_wrong_labels_day228_flagged_only_unlimited": 0.0,
+    "d1_labelled_frauds_day228_flagged_only_unlimited": 436.6666666666667,
+    "d1_true_frauds_day228_flagged_only_unlimited": 436.6666666666667,
+    "d1_wrong_labels_day228_implicit_negative": 70.66666666666667,
+    "d1_labelled_frauds_day228_implicit_negative": 518.6666666666666,
+    "d1_true_frauds_day228_implicit_negative": 589.3333333333334,
+    "d1_wrong_labels_day228_oracle": 0.0,
+    "d1_labelled_frauds_day228_oracle": 589.3333333333334,
+    "d1_true_frauds_day228_oracle": 589.3333333333334,
+    "d1_wrong_labels_day228_oracle_unlimited": 0.0,
+    "d1_labelled_frauds_day228_oracle_unlimited": 589.3333333333334,
+    "d1_true_frauds_day228_oracle_unlimited": 589.3333333333334
+  },
+  "ci": {
+    "d1_late_novel_stopped_no_retrain": [
+      0.5098702377403191,
+      0.6548457312867261
+    ],
+    "d1_late_false_declines_no_retrain": [
+      89.9845311109626,
+      290.0154688890374
+    ],
+    "d1_late_money_cost_no_retrain": [
+      1599138.0041032843,
+      2061112.269496716
+    ],
+    "d1_late_novel_stopped_oracle": [
+      0.7241263166065127,
+      0.8670698828473459
+    ],
+    "d1_late_false_declines_oracle": [
+      174.58511917179894,
+      220.74821416153438
+    ],
+    "d1_late_money_cost_oracle": [
+      1394371.0173031457,
+      1821070.1246968538
+    ],
+    "d1_late_novel_stopped_bank_delay7": [
+      0.4472268418862047,
+      0.986786549801971
+    ],
+    "d1_late_false_declines_bank_delay7": [
+      -6187.727558133346,
+      17820.394224800013
+    ],
+    "d1_late_money_cost_bank_delay7": [
+      660376.8703140956,
+      5769769.895819237
+    ],
+    "d1_late_novel_stopped_bank_delay30": [
+      0.6201716347444507,
+      0.7381004634113867
+    ],
+    "d1_late_false_declines_bank_delay30": [
+      -1615.7707717586554,
+      11498.43743842532
+    ],
+    "d1_late_money_cost_bank_delay30": [
+      1387277.9296688314,
+      4908607.837931168
+    ],
+    "d1_late_novel_stopped_bank_delay60": [
+      0.594943507349087,
+      0.7329700077820245
+    ],
+    "d1_late_false_declines_bank_delay60": [
+      -2991.8416463090725,
+      11065.841646309073
+    ],
+    "d1_late_money_cost_bank_delay60": [
+      981558.4115319597,
+      4821532.969534708
+    ],
+    "d1_late_novel_stopped_bank_delay30_matured": [
+      0.5837884066569738,
+      0.6712494865835901
+    ],
+    "d1_late_false_declines_bank_delay30_matured": [
+      159.82292998390432,
+      241.510403349429
+    ],
+    "d1_late_money_cost_bank_delay30_matured": [
+      1680505.6160487374,
+      2033978.1410179292
+    ],
+    "d1_late_novel_stopped_flagged_only": [
+      0.23100351568029975,
+      0.3510818469800825
+    ],
+    "d1_late_false_declines_flagged_only": [
+      217.3898269447336,
+      378.6101730552664
+    ],
+    "d1_late_money_cost_flagged_only": [
+      2485011.0856804857,
+      3670538.4197861813
+    ],
+    "d1_late_novel_stopped_implicit_negative": [
+      0.7176686416638841,
+      0.8677022482474616
+    ],
+    "d1_late_false_declines_implicit_negative": [
+      134.2457350156976,
+      199.08759831763572
+    ],
+    "d1_late_money_cost_implicit_negative": [
+      1456965.3227938446,
+      1747809.178272822
+    ],
+    "d1_late_novel_stopped_oracle_unlimited": [
+      0.7241263166065127,
+      0.8670698828473459
+    ],
+    "d1_late_false_declines_oracle_unlimited": [
+      219.73679476567082,
+      321.59653856766255
+    ],
+    "d1_late_money_cost_oracle_unlimited": [
+      1440911.838777971,
+      1893615.5777553627
+    ],
+    "d1_late_novel_stopped_bank_delay30_unlimited": [
+      0.30269373990002335,
+      1.138385076544072
+    ],
+    "d1_late_false_declines_bank_delay30_unlimited": [
+      -4430.3027413412565,
+      15866.302741341256
+    ],
+    "d1_late_money_cost_bank_delay30_unlimited": [
+      804170.6018862207,
+      5748687.471047113
+    ],
+    "d1_late_novel_stopped_flagged_only_unlimited": [
+      0.20443698865524193,
+      0.3676233113484987
+    ],
+    "d1_late_false_declines_flagged_only_unlimited": [
+      216.36670167809254,
+      378.29996498857406
+    ],
+    "d1_late_money_cost_flagged_only_unlimited": [
+      2371495.3458027868,
+      3850957.065930547
+    ],
+    "d1_late_novel_stopped_bank_delay30_unlimited_audit1": [
+      0.2575677839924452,
+      1.066485034621253
+    ],
+    "d1_late_false_declines_bank_delay30_unlimited_audit1": [
+      -4941.796957687356,
+      15950.463624354023
+    ],
+    "d1_late_money_cost_bank_delay30_unlimited_audit1": [
+      1269192.9686018836,
+      4788984.4059314495
+    ],
+    "d1_late_novel_stopped_bank_delay30_matured_unlimited": [
+      0.5685387147754598,
+      0.7471789375643451
+    ],
+    "d1_late_false_declines_bank_delay30_matured_unlimited": [
+      243.08791582109984,
+      350.91208417890016
+    ],
+    "d1_late_money_cost_bank_delay30_matured_unlimited": [
+      1699364.8947876277,
+      1935870.1802790393
+    ],
+    "d1_late_novel_stopped_bank_delay30_matured_unlimited_audit1": [
+      0.5603692983056118,
+      0.7500150207008597
+    ],
+    "d1_late_false_declines_bank_delay30_matured_unlimited_audit1": [
+      201.01797015503024,
+      747.6486965116364
+    ],
+    "d1_late_money_cost_bank_delay30_matured_unlimited_audit1": [
+      1800584.9947574264,
+      2031589.9045759067
+    ],
+    "d1_late_novel_stopped_bank_delay30_noconfirm": [
+      0.5120872326552395,
+      0.5640365095360598
+    ],
+    "d1_late_false_declines_bank_delay30_noconfirm": [
+      319.97032396090844,
+      992.6963427057583
+    ],
+    "d1_late_money_cost_bank_delay30_noconfirm": [
+      1969415.3846084166,
+      2243074.623391584
+    ],
+    "d1_late_novel_stopped_bank_delay30_provisional": [
+      0.5825880296172837,
+      0.8564887668515003
+    ],
+    "d1_late_false_declines_bank_delay30_provisional": [
+      94.23006595100495,
+      330.4366007156617
+    ],
+    "d1_late_money_cost_bank_delay30_provisional": [
+      1726174.553469768,
+      1799048.3603968986
+    ],
+    "d1_late_novel_stopped_bank_delay30_provisional_noconfirm": [
+      0.6880822601112707,
+      0.8174621980490554
+    ],
+    "d1_late_false_declines_bank_delay30_provisional_noconfirm": [
+      116.47319684836843,
+      310.19346981829824
+    ],
+    "d1_late_money_cost_bank_delay30_provisional_noconfirm": [
+      1543812.7561674267,
+      1913723.1360992403
+    ],
+    "d1_late_novel_stopped_bank_delay7_rerun": [
+      0.4472268418862047,
+      0.986786549801971
+    ],
+    "d1_late_false_declines_bank_delay7_rerun": [
+      -6187.727558133346,
+      17820.394224800013
+    ],
+    "d1_late_money_cost_bank_delay7_rerun": [
+      660376.8703140956,
+      5769769.895819237
+    ],
+    "d1_late_novel_stopped_flagged_only_rerun": [
+      0.23100351568029975,
+      0.3510818469800825
+    ],
+    "d1_late_false_declines_flagged_only_rerun": [
+      217.3898269447336,
+      378.6101730552664
+    ],
+    "d1_late_money_cost_flagged_only_rerun": [
+      2485011.0856804857,
+      3670538.4197861813
+    ],
+    "d1_paired_late_novel_stopped_oracle_minus_no_retrain": [
+      0.097,
+      0.329
+    ],
+    "d1_paired_late_false_declines_oracle_minus_no_retrain": [
+      -75.0,
+      90.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_matured_minus_no_retrain": [
+      -0.048,
+      0.138
+    ],
+    "d1_paired_late_false_declines_bank_delay30_matured_minus_no_retrain": [
+      -57.0,
+      79.0
+    ],
+    "d1_paired_late_novel_stopped_implicit_negative_minus_oracle": [
+      -0.106,
+      0.101
+    ],
+    "d1_paired_late_false_declines_implicit_negative_minus_oracle": [
+      -44.0,
+      -18.0
+    ],
+    "d1_paired_late_novel_stopped_flagged_only_minus_no_retrain": [
+      -0.358,
+      -0.225
+    ],
+    "d1_paired_late_false_declines_flagged_only_minus_no_retrain": [
+      64.0,
+      152.0
+    ],
+    "d1_paired_late_novel_stopped_flagged_only_minus_oracle": [
+      -0.559,
+      -0.45
+    ],
+    "d1_paired_late_false_declines_flagged_only_minus_oracle": [
+      42.0,
+      158.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_minus_oracle": [
+      -0.237,
+      0.004
+    ],
+    "d1_paired_late_false_declines_bank_delay30_minus_oracle": [
+      -1792.0,
+      11280.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_minus_bank_delay30_matured": [
+      -0.012,
+      0.115
+    ],
+    "d1_paired_late_false_declines_bank_delay30_minus_bank_delay30_matured": [
+      -1781.0,
+      11262.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_matured_minus_oracle": [
+      -0.279,
+      -0.057
+    ],
+    "d1_paired_late_false_declines_bank_delay30_matured_minus_oracle": [
+      -15.0,
+      21.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay7_minus_bank_delay30": [
+      -0.175,
+      0.251
+    ],
+    "d1_paired_late_false_declines_bank_delay7_minus_bank_delay30": [
+      -6227.0,
+      7977.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay60_minus_bank_delay30": [
+      -0.047,
+      0.017
+    ],
+    "d1_paired_late_false_declines_bank_delay60_minus_bank_delay30": [
+      -4740.0,
+      2931.0
+    ],
+    "d1_paired_late_novel_stopped_oracle_unlimited_minus_oracle": [
+      0.0,
+      0.0
+    ],
+    "d1_paired_late_false_declines_oracle_unlimited_minus_oracle": [
+      45.0,
+      101.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_unlimited_audit1_minus_bank_delay30_unlimited": [
+      -0.128,
+      0.011
+    ],
+    "d1_paired_late_false_declines_bank_delay30_unlimited_audit1_minus_bank_delay30_unlimited": [
+      -7361.0,
+      6933.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_matured_unlimited_audit1_minus_bank_delay30_matured_unlimited": [
+      -0.014,
+      0.009
+    ],
+    "d1_paired_late_false_declines_bank_delay30_matured_unlimited_audit1_minus_bank_delay30_matured_unlimited": [
+      -54.0,
+      409.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_matured_unlimited_minus_bank_delay30_matured": [
+      -0.018,
+      0.079
+    ],
+    "d1_paired_late_false_declines_bank_delay30_matured_unlimited_minus_bank_delay30_matured": [
+      52.0,
+      141.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_bank_delay30": [
+      -0.217,
+      -0.065
+    ],
+    "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_bank_delay30": [
+      -10557.0,
+      1987.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_bank_delay30": [
+      -0.083,
+      0.164
+    ],
+    "d1_paired_late_false_declines_bank_delay30_provisional_minus_bank_delay30": [
+      -11319.0,
+      1861.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_noconfirm_minus_oracle": [
+      -0.339,
+      -0.176
+    ],
+    "d1_paired_late_false_declines_bank_delay30_noconfirm_minus_oracle": [
+      145.0,
+      772.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_provisional_minus_oracle": [
+      -0.282,
+      0.13
+    ],
+    "d1_paired_late_false_declines_bank_delay30_provisional_minus_oracle": [
+      -102.0,
+      132.0
+    ],
+    "d1_paired_late_novel_stopped_bank_delay30_provisional_noconfirm_minus_oracle": [
+      -0.179,
+      0.093
+    ],
+    "d1_paired_late_false_declines_bank_delay30_provisional_noconfirm_minus_oracle": [
+      -103.0,
+      134.0
+    ],
+    "d1_wrong_labels_day228_bank_delay30": [
+      -658.424218775805,
+      5627.090885442472
+    ],
+    "d1_labelled_frauds_day228_bank_delay30": [
+      -78.7493893809351,
+      6152.082722714268
+    ],
+    "d1_true_frauds_day228_bank_delay30": [
+      565.3243766415821,
+      586.0089566917511
+    ],
+    "d1_wrong_labels_day228_bank_delay30_matured": [
+      93.6997661142935,
+      215.63356721903983
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_matured": [
+      510.2652987873875,
+      632.4013678792793
+    ],
+    "d1_true_frauds_day228_bank_delay30_matured": [
+      433.23244909008355,
+      436.1008842432498
+    ],
+    "d1_wrong_labels_day228_bank_delay30_matured_unlimited": [
+      164.56553635362943,
+      243.43446364637057
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_matured_unlimited": [
+      576.5704585920278,
+      668.7628747413055
+    ],
+    "d1_true_frauds_day228_bank_delay30_matured_unlimited": [
+      433.23244909008355,
+      436.1008842432498
+    ],
+    "d1_wrong_labels_day228_bank_delay30_matured_unlimited_audit1": [
+      293.7353021167107,
+      421.59803121662264
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_matured_unlimited_audit1": [
+      717.1137277688352,
+      832.8862722311648
+    ],
+    "d1_true_frauds_day228_bank_delay30_matured_unlimited_audit1": [
+      433.23244909008355,
+      436.1008842432498
+    ],
+    "d1_wrong_labels_day228_bank_delay30_noconfirm": [
+      113.59826424189448,
+      152.4017357581055
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_noconfirm": [
+      527.2492309493229,
+      570.0841023840104
+    ],
+    "d1_true_frauds_day228_bank_delay30_noconfirm": [
+      414.41653271158674,
+      468.91680062174663
+    ],
+    "d1_wrong_labels_day228_bank_delay30_provisional": [
+      226.20797365024796,
+      347.12535968308543
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_provisional": [
+      749.4334467781431,
+      907.8998865551902
+    ],
+    "d1_true_frauds_day228_bank_delay30_provisional": [
+      585.2324490900835,
+      588.1008842432498
+    ],
+    "d1_wrong_labels_day228_bank_delay30_provisional_noconfirm": [
+      198.60666591451525,
+      260.72666741881807
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_provisional_noconfirm": [
+      705.3479478218892,
+      721.3187188447775
+    ],
+    "d1_true_frauds_day228_bank_delay30_provisional_noconfirm": [
+      495.7193244666766,
+      555.6140088666567
+    ],
+    "d1_wrong_labels_day228_bank_delay30_unlimited": [
+      -2156.3691797166225,
+      8137.035846383289
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_unlimited": [
+      -1604.174182227308,
+      8684.174182227307
+    ],
+    "d1_true_frauds_day228_bank_delay30_unlimited": [
+      560.9190620092644,
+      586.4142713240689
+    ],
+    "d1_wrong_labels_day228_bank_delay30_unlimited_audit1": [
+      -2145.8167774132203,
+      7851.150110746554
+    ],
+    "d1_labelled_frauds_day228_bank_delay30_unlimited_audit1": [
+      -1588.3523746975898,
+      8386.35237469759
+    ],
+    "d1_true_frauds_day228_bank_delay30_unlimited_audit1": [
+      560.171894752642,
+      581.828105247358
+    ],
+    "d1_wrong_labels_day228_bank_delay60": [
+      -1245.4852185386496,
+      5340.818551871983
+    ],
+    "d1_labelled_frauds_day228_bank_delay60": [
+      -687.2145617689471,
+      5845.881228435614
+    ],
+    "d1_true_frauds_day228_bank_delay60": [
+      551.5475868647491,
+      566.4524131352509
+    ],
+    "d1_wrong_labels_day228_bank_delay7": [
+      -3149.3922061763537,
+      9222.058872843021
+    ],
+    "d1_labelled_frauds_day228_bank_delay7": [
+      -2560.7067334162193,
+      9748.70673341622
+    ],
+    "d1_true_frauds_day228_bank_delay7": [
+      565.6162508992097,
+      588.3837491007903
+    ],
+    "d1_wrong_labels_day228_bank_delay7_rerun": [
+      -3149.3922061763537,
+      9222.058872843021
+    ],
+    "d1_labelled_frauds_day228_bank_delay7_rerun": [
+      -2560.7067334162193,
+      9748.70673341622
+    ],
+    "d1_true_frauds_day228_bank_delay7_rerun": [
+      565.6162508992097,
+      588.3837491007903
+    ],
+    "d1_wrong_labels_day228_flagged_only": [
+      0.0,
+      0.0
+    ],
+    "d1_labelled_frauds_day228_flagged_only": [
+      417.74187931530076,
+      457.5914540180326
+    ],
+    "d1_true_frauds_day228_flagged_only": [
+      417.74187931530076,
+      457.5914540180326
+    ],
+    "d1_wrong_labels_day228_flagged_only_rerun": [
+      0.0,
+      0.0
+    ],
+    "d1_labelled_frauds_day228_flagged_only_rerun": [
+      417.74187931530076,
+      457.5914540180326
+    ],
+    "d1_true_frauds_day228_flagged_only_rerun": [
+      417.74187931530076,
+      457.5914540180326
+    ],
+    "d1_wrong_labels_day228_flagged_only_unlimited": [
+      0.0,
+      0.0
+    ],
+    "d1_labelled_frauds_day228_flagged_only_unlimited": [
+      419.21865679639643,
+      454.11467653693694
+    ],
+    "d1_true_frauds_day228_flagged_only_unlimited": [
+      419.21865679639643,
+      454.11467653693694
+    ],
+    "d1_wrong_labels_day228_implicit_negative": [
+      26.905400311036246,
+      114.4279330222971
+    ],
+    "d1_labelled_frauds_day228_implicit_negative": [
+      470.093462887668,
+      567.2398704456652
+    ],
+    "d1_true_frauds_day228_implicit_negative": [
+      584.1621883207911,
+      594.5044783458757
+    ],
+    "d1_wrong_labels_day228_oracle": [
+      0.0,
+      0.0
+    ],
+    "d1_labelled_frauds_day228_oracle": [
+      584.1621883207911,
+      594.5044783458757
+    ],
+    "d1_true_frauds_day228_oracle": [
+      584.1621883207911,
+      594.5044783458757
+    ],
+    "d1_wrong_labels_day228_oracle_unlimited": [
+      0.0,
+      0.0
+    ],
+    "d1_labelled_frauds_day228_oracle_unlimited": [
+      584.1621883207911,
+      594.5044783458757
+    ],
+    "d1_true_frauds_day228_oracle_unlimited": [
+      584.1621883207911,
+      594.5044783458757
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d1_runs.csv",
+      "sha256": "7f2e7d66b079d8a9de39a11b6e4ea146aaff7fbb64ffdb8707e3ecb759c638f5"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d1_retrains.csv",
+      "sha256": "5fe093c7b4f50e5595a66c606732769512019f0756c43f4da513a3edb18ea0c3"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d3_runs.csv",
+      "sha256": "d7fabcd690c49b70345d764a8d5c1295d1a762752d1a25bdd2359ce75dbe497d"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d3_retrains.csv",
+      "sha256": "c10aa20fe12d774f54ce67a7d50d3d53102a2a700b2b398d4aaf8bd5b7314b90"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/summary/D1_per_seed.csv",
+      "sha256": "ba0058927bf2a658a1a38b179ddf37b3d47b7b6c5799ec2b0c59a3e522e70324"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/summary/D1_paired.csv",
+      "sha256": "e93f0d73e271d73a48ebb9a4ee55c75fa372cdaf2143d508d26bb1c45fe1c972"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/summary/D3_two_by_two.csv",
+      "sha256": "e725563ee3bd9ff447a5866cc504ee179a76525177e6f8457f2fe3ee607a3540"
+    }
+  ],
+  "notes": "parts d1 (label regimes) and d3 (2 x 2 on the label process, deterministic reruns); three seeds, so every interval is a range; synthetic data only. These runs were made on branch sprint/a06-operations-r2 (commit f5f212e and earlier), before the merge with worktree-sprint; the commit recorded here is where the tables were regenerated. At the merged head 85 of 186 reruns are identical; the second set is recorded as dynamic_second_set_merged_head (docs/operational_realism_audit.md, 6.11)"
+}

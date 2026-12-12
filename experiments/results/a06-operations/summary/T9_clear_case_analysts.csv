@@ -1,0 +1,11 @@
+policy,overflow_rule,total_cost_k,loss_share
+band_only,fallback,"1,340 [781, 1,899]","4.7% [2.6, 6.7]"
+deployed_fifo,allow,"4,512 [3,681, 5,342]","15.9% [11.8, 20.0]"
+deployed_fifo,fallback,"1,029 [733, 1,326]","3.4% [2.0, 4.8]"
+deployed_risk,allow,"1,046 [812, 1,280]","3.5% [2.4, 4.6]"
+deployed_risk,fallback,"1,046 [812, 1,280]","3.5% [2.4, 4.6]"
+escalate_risk,fallback,"1,050 [816, 1,284]","3.5% [2.4, 4.6]"
+expected_loss,fallback,"255 [197, 312]","0.2% [0.1, 0.4]"
+threshold,allow,"1,047 [151, 1,944]","3.4% [-0.4, 7.1]"
+threshold_cal,allow,"1,047 [151, 1,944]","3.4% [-0.4, 7.1]"
+topk,fallback,"986 [769, 1,203]","3.3% [2.3, 4.3]"
