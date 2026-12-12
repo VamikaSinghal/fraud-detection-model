@@ -15,6 +15,12 @@ Open (strict xfail): the legacy `model_fingerprint`, which `/version` and the ge
 changes with the training machine's thread count (REP-03); nothing records that xgboost was skipped (REP-01); no
 report names the data it was computed from (REP-07); the SHAP summary figure is drawn with an unseeded generator
 (REP-17).
+
+Added after independent verification of the audit (section 11 of the document): the decision fingerprint is tested for
+each of its six parts; an object whose pickled state is a plain number no longer crashes the walk; the documented
+limits of the identifiers are pinned (`verbose` and `n_jobs` are left out, the data fingerprint identifies files and
+not rows, the lineage report no longer says the identifiers are the same on every machine); the SHAP figure test
+compares two fresh processes.
 """
 
 import copy
@@ -83,6 +89,26 @@ def test_data_fingerprint_changes_when_one_byte_changes(trained_workspace, tmp_p
 def test_data_fingerprint_is_none_without_the_splits(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "nothing")
     assert lineage.data_fingerprint() is None
+
+
+def test_data_fingerprint_identifies_the_files_not_the_rows(trained_workspace, tmp_path, monkeypatch):
+    """The audit first said the data fingerprint "must be the same on any machine for the same code". It is a hash
+    of Parquet files, and a Parquet file names the library versions that wrote it, so that was stronger than what
+    the hash can promise: the same rows written another way get another fingerprint."""
+    import pandas as pd
+    import pyarrow
+
+    raw = (config.PROCESSED_DIR / "val.parquet").read_bytes()
+    assert f"parquet-cpp-arrow version {pyarrow.__version__}".encode() in raw
+    assert f'"pandas_version": "{pd.__version__}"'.encode() in raw
+    before = lineage.data_fingerprint()
+    copy_dir = tmp_path / "processed"
+    shutil.copytree(config.PROCESSED_DIR, copy_dir)
+    rows = pd.read_parquet(copy_dir / "val.parquet")
+    rows.to_parquet(copy_dir / "val.parquet", index=False, compression="gzip")  # same rows, other bytes
+    pd.testing.assert_frame_equal(pd.read_parquet(copy_dir / "val.parquet"), rows)
+    monkeypatch.setattr(config, "PROCESSED_DIR", copy_dir)
+    assert lineage.data_fingerprint() != before
 
 
 # ---- estimator and decision fingerprints -------------------------------------------------------------------------
@@ -206,6 +232,99 @@ def test_decision_fingerprint_covers_the_rule_and_the_estimator_fingerprint_does
     assert lineage.decision_fingerprint(bare) != dec and lineage.estimator_fingerprint(bare) == est
 
 
+def test_decision_fingerprint_changes_with_each_of_its_six_parts(trained_workspace):
+    """Independent verification found that dropping calibrator, conformal and ood from `lineage.DECISION_KEYS` left
+    the suite green: only threshold, cost_threshold and review_band were tested. Each part is nudged alone here."""
+    from sklearn.isotonic import IsotonicRegression
+
+    b = joblib.load(config.MODELS_DIR / "best.joblib")
+    calibrator = IsotonicRegression(out_of_bounds="clip").fit([0.1, 0.4, 0.6, 0.9], [0.0, 0.0, 1.0, 1.0])
+    full = dict(b, threshold=0.6, cost_threshold=1 / 11, review_band=[0.009, 0.9], calibrator=calibrator,
+                conformal={"alpha": 0.02, "q_legit": 0.5, "q_fraud": 0.7, "n_legit": 900, "n_fraud": 18},
+                ood={"detector": None, "cutoff": -0.1, "flag_rate": 0.01, "bounds": np.array([[0.0, 1.0]])})
+    assert set(lineage.DECISION_KEYS) == {"threshold", "cost_threshold", "review_band", "calibrator", "conformal",
+                                          "ood"}
+    est, dec = lineage.estimator_fingerprint(full), lineage.decision_fingerprint(full)
+    assert lineage.decision_fingerprint(copy.deepcopy(full)) == dec
+    eps = 1e-9
+    other_calibrator = copy.deepcopy(calibrator)
+    other_calibrator.y_thresholds_[0] += eps
+    other_bounds = full["ood"]["bounds"].copy()
+    other_bounds[0, 1] += eps
+    nudged = {
+        "threshold": full["threshold"] + eps,
+        "cost_threshold": full["cost_threshold"] + eps,
+        "review_band": [full["review_band"][0] + eps, full["review_band"][1]],
+        "calibrator": other_calibrator,
+        "conformal": dict(full["conformal"], q_fraud=full["conformal"]["q_fraud"] + eps),
+        "ood": dict(full["ood"], cutoff=full["ood"]["cutoff"] + eps),
+    }
+    assert set(nudged) == set(lineage.DECISION_KEYS)
+    seen = {dec}
+    for key, value in nudged.items():
+        changed = dict(full, **{key: value})
+        assert lineage.estimator_fingerprint(changed) == est, key
+        assert lineage.decision_fingerprint(changed) not in seen, key  # moved, and not onto another part's value
+        seen.add(lineage.decision_fingerprint(changed))
+        removed = {k: v for k, v in full.items() if k != key}
+        assert lineage.decision_fingerprint(removed) != dec, key
+    assert lineage.decision_fingerprint(dict(full, ood=dict(full["ood"], bounds=other_bounds))) not in seen
+
+
+class _StateIsANumber:
+    """An object whose pickled state is a plain number: `__reduce_ex__` returns (constructor, (class,), 3.5)."""
+
+    def __init__(self, value):
+        self.value = value
+
+    def __getstate__(self):
+        return self.value
+
+    def __setstate__(self, state):
+        self.value = state
+
+
+def test_fingerprints_handle_an_object_whose_pickled_state_is_not_a_container():
+    """`lineage._feed` called `list()` on any state that was not a dict, tuple or list, so a state that is a number
+    raised TypeError ('float' object is not iterable) and `fraud-lineage` would have crashed on such an estimator."""
+    import hashlib
+    import pickle
+
+    assert pickle.loads(pickle.dumps(_StateIsANumber(3.5))).value == 3.5  # a legitimate, picklable object
+
+    def digest(obj):
+        h = hashlib.sha256()
+        lineage._feed(h, obj)
+        return h.hexdigest()
+
+    assert digest(_StateIsANumber(3.5)) == digest(_StateIsANumber(3.5))
+    assert len({digest(_StateIsANumber(v)) for v in (3.5, 4.5, 3, "3.5", b"3.5")}) == 5
+    bundle = {"name": "odd", "model": _StateIsANumber(3.5), "columns": ["a", "b"]}
+    other = dict(bundle, model=_StateIsANumber(7))
+    assert lineage.estimator_fingerprint(bundle) != lineage.estimator_fingerprint(other)
+    with_rule = dict(bundle, threshold=0.5, calibrator=_StateIsANumber(0.25))
+    assert lineage.decision_fingerprint(with_rule) != lineage.decision_fingerprint(
+        dict(with_rule, calibrator=_StateIsANumber(0.75)))
+
+
+def test_estimator_fingerprint_leaves_out_verbose_and_n_jobs_and_nothing_else_among_the_parameters():
+    """The names in `lineage.EXECUTION_ONLY` are skipped wherever they occur, and two of them are constructor
+    parameters. The audit first said the fingerprint changes when "a hyperparameter" changes; it does, except for
+    these two. Pinned so the documented limit and the code cannot drift apart unnoticed."""
+    X, y = _toy()
+    rf = RandomForestClassifier(n_estimators=4, max_depth=4, random_state=0, n_jobs=1).fit(X, y)
+    base = lineage.estimator_fingerprint({"model": rf, "columns": list("abcd")})
+    for name, value in (("n_jobs", 3), ("verbose", 2)):
+        other = copy.deepcopy(rf)
+        setattr(other, name, value)
+        assert other.get_params()[name] != rf.get_params()[name]  # a real constructor parameter was changed
+        assert lineage.estimator_fingerprint({"model": other, "columns": list("abcd")}) == base, name
+    for name, value in (("max_depth", 5), ("min_samples_leaf", 2), ("random_state", 1), ("class_weight", "balanced")):
+        other = copy.deepcopy(rf)
+        setattr(other, name, value)
+        assert lineage.estimator_fingerprint({"model": other, "columns": list("abcd")}) != base, name
+
+
 def test_canonical_walk_ignores_dict_order_and_padding_and_reads_values():
     import hashlib
 
@@ -244,6 +363,21 @@ def test_lineage_audit_and_report_carry_the_content_identifiers(trained_workspac
     lineage.write_report(res, out)
     text = out.read_text()
     assert m["estimator_fingerprint"] in text and m["decision_fingerprint"] in text and m["fingerprint"] in text
+
+
+def test_lineage_report_does_not_promise_more_than_was_checked(trained_workspace, tmp_path):
+    """The report used to print "Content identifiers, the same wherever and whenever they are computed" and "(content
+    of the three splits)". Neither was shown: one machine was used, the data fingerprint hashes Parquet bytes that
+    embed library versions, and the estimator fingerprint walks library-specific state."""
+    out = tmp_path / "lineage_scope.md"
+    lineage.write_report(lineage.audit(), out)
+    text = " ".join(out.read_text().split())
+    for overclaim in ("wherever and whenever", "any machine", "content of the three splits"):
+        assert overclaim not in text
+    assert lineage.CONTENT_ID_SCOPE in text
+    for said in ("one machine", "tied to the library versions", "`verbose` and `n_jobs`"):
+        assert said in lineage.CONTENT_ID_SCOPE
+    assert "split files' bytes" in text and "pyarrow and pandas versions" in text and "not the rows" in text
 
 
 # ---- run log -----------------------------------------------------------------------------------------------------
@@ -310,6 +444,11 @@ def test_fraud_runs_prints_old_and_new_entries(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "767ad51*" in out and "0123456789abcdef" in out and "promotion" in out and "0.8859" in out
     assert "uncommitted changes" in out
+    # the "tuned" column describes the disk when the entry was written, not what a --no-tuned run fitted
+    assert "--no-tuned" in out and "when the entry was written" in out
+    (tmp_path / "runs" / "runs.jsonl").write_text(json.dumps(old) + "\n")
+    runlog.main()
+    assert "--no-tuned" not in capsys.readouterr().out  # no legend for a log without the column
 
 
 # ---- data ----------------------------------------------------------------------------------------------------------
@@ -342,6 +481,34 @@ def test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_
     assert int(df[config.TARGET].sum()) == 390
 
 
+# ---- the reproduce target -------------------------------------------------------------------------------------------
+
+def test_reproduce_target_tunes_first_names_the_candidates_and_cannot_run_in_parallel():
+    """Read from the Makefile's text (make is never run by the tests). Under `make -j` the grouped sub-makes of
+    `reproduce` would run studies that rewrite models/best.joblib at the same time; `.NOTPARALLEL` rules that out."""
+    from pathlib import Path
+
+    lines = (Path(__file__).resolve().parents[1] / "Makefile").read_text().splitlines()
+    assert ".NOTPARALLEL:" in lines
+    start = lines.index("reproduce:")
+    recipe = []
+    for line in lines[start + 1:]:
+        if not line.startswith("\t"):
+            break
+        recipe.append(line.strip())
+    assert recipe and all(line.startswith("$(MAKE) ") for line in recipe)
+    # the words after $(MAKE) that are goals, not variable assignments such as INPUT=... or TRAIN_ARGS="... $(X)"
+    goals = [word for line in recipe for word in line.split()[1:] if "=" not in word and not word.startswith("$")]
+    assert goals.index("tune") < goals.index("train") < goals.index("evaluate")
+    documents = [goals.index(g) for g in ("model-card", "threat-model", "report", "site")]
+    studies = [goals.index(g) for g in ("attack", "calibrate", "conformal", "ood", "privacy", "release", "feedback",
+                                        "poison", "experiments", "ablation")]
+    assert max(studies) < min(documents) and goals[-1] == "lineage" and recipe[-1].endswith("STRICT=1")
+    assert any('TRAIN_ARGS="--models $(REPRODUCE_MODELS)"' in line for line in recipe)
+    models = next(line for line in lines if line.startswith("REPRODUCE_MODELS"))
+    assert models.split("=")[1].split() == ["logistic_regression", "random_forest", "hist_gradient_boosting"]
+
+
 # ---- open, in files this branch does not own ------------------------------------------------------------------------
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
@@ -363,23 +530,33 @@ def test_results_report_names_the_data_it_was_computed_from(trained_workspace):
     assert lineage.data_fingerprint() in text
 
 
+DRAW_SHAP_FIGURES = (
+    "import sys, joblib; from pathlib import Path; from fraud_detection import config, explain; "
+    "config.PROCESSED_DIR = Path(sys.argv[1]); config.FIGURES_DIR = Path(sys.argv[3]); "
+    "explain.global_figures(joblib.load(sys.argv[2]), n=300); print('done')"
+)
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="SPRINT-a15-reproducibility: explain.global_figures calls shap.summary_plot without `rng`, "
                           "so shap orders and jitters the points with numpy's unseeded global generator and "
                           "reports/figures/shap_summary.png is a different file on every run of the same model and "
                           "data (three full-size runs, three files). Passing rng=np.random.default_rng(seed) fixes it")
-def test_shap_summary_figure_is_the_same_file_on_every_run(trained_workspace, tmp_path, monkeypatch):
+def test_shap_summary_figure_is_the_same_file_on_every_run(trained_workspace, tmp_path):
+    """Two fresh processes, as two runs of `fraud-explain --global` are. (The first version of this test drew the
+    figure twice in one process, where the second call would differ even with a seeded global generator, so it did
+    not pin the claim it states.)"""
     from fraud_detection import explain
     if not explain.HAS_SHAP:
         pytest.skip("shap is not installed")
-    bundle = joblib.load(config.MODELS_DIR / "hist_gradient_boosting.joblib")
+    model = str(config.MODELS_DIR / "hist_gradient_boosting.joblib")
     written = []
     for name in ("first", "second"):
-        monkeypatch.setattr(config, "FIGURES_DIR", tmp_path / name)
-        explain.global_figures(bundle, n=300)
+        _in_fresh_process(DRAW_SHAP_FIGURES, str(config.PROCESSED_DIR), model, str(tmp_path / name),
+                          MPLBACKEND="Agg")
         written.append({f: (tmp_path / name / f).read_bytes()
                         for f in ("shap_bar.png", "shap_mean_abs.csv", "shap_summary.png")})
     if written[0]["shap_bar.png"] != written[1]["shap_bar.png"] or (
             written[0]["shap_mean_abs.csv"] != written[1]["shap_mean_abs.csv"]):
-        raise RuntimeError("the attributions themselves changed between two calls; that is a different problem")
+        raise RuntimeError("the attributions themselves changed between two runs; that is a different problem")
     assert written[0]["shap_summary.png"] == written[1]["shap_summary.png"]

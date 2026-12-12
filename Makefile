@@ -165,6 +165,12 @@ real: data splits train tune evaluate trust replay feedback poison
 #   same three models as one where it cannot; without this xgboost wins validation and becomes models/best.joblib;
 # - the documents are written after every study they quote (and after a first lineage pass, which they also
 #   quote), so the closing strict lineage check passes.
+# The steps must run one after another: they read and rewrite the same files (calibrate, conformal and ood each
+# rewrite models/best.joblib), and the grouped lines below hand several goals to one sub-make, which `make -j` would
+# otherwise run at the same time. GNU make before 4.4 has no per-target form of .NOTPARALLEL, so this line makes
+# every target of this Makefile, and the sub-makes that re-read it, serial under -j. Added after independent
+# verification of the audit; like the rest of this target it was checked by reading, not by running make.
+.NOTPARALLEL:
 .PHONY: reproduce
 REPRODUCE_MODELS = logistic_regression random_forest hist_gradient_boosting
 reproduce:
