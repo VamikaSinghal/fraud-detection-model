@@ -9,8 +9,10 @@ generator as the defender and knows the training recipe, which is the best case 
 ## 1. Summary
 
 The README says membership inference reaches AUC 0.751 against the random forest and 0.538 against the served
-booster. Both numbers reproduce. Both understate the leak, for two separate reasons, and the statement the earlier
-audit drew from them ("the leak is real for the forest only", AUD-21) does not hold.
+booster. Both numbers reproduce, and as single draws neither is wrong. But 0.538 is a low-powered estimate (58
+non-member frauds, an interval of about +/- 0.09) that was read as "no leak", both come from the weakest attack
+available, and the statement the earlier audit drew from them ("the leak is real for the forest only", AUD-21)
+does not hold.
 
 1. **The served booster leaks which frauds it was trained on.** With the repository's own weak attack, all 273
    training frauds and 40 independent data draws, the AUC is 0.583 [0.567, 0.598] (37 of 40 draws above 0.5; a
@@ -548,8 +550,8 @@ out for early stopping: 0.508 against 0.704 for fitted rows (1,254 held instance
 - Even here, legitimate rows are not exposed.
 - These models train on 150,000 rows, not 210,000, and within one pool the shadow models share half their rows
   with the target; the numbers are not directly comparable with section 5 beyond the ordering.
-- The two pools agree to within 0.01 (forest) and 0.03 (booster) AUC, and the intervals over 32 models per pool are
-  already tight, so I did not spend compute on further pools. Two pools give no usable estimate of between-pool
+- For online LiRA the two pools agree to within 0.006 (forest) and 0.027 (booster) AUC, and the intervals over 32
+  models per pool are already tight, so I did not spend compute on further pools. Two pools give no usable estimate of between-pool
   variance: an interval that included it would be wider than the ones shown. Statistically convincing for the AUCs
   given that caveat; the 0.1% column is highly uncertain (the forest's interval runs from 1.9% to 25.9%).
 
@@ -570,7 +572,7 @@ New here is how identifying the content is, and one channel for identifiers.
 | Request id | Whatever well-formed `X-Request-ID` the caller sends is written on each row. A client that uses the account id as its correlation id put it on 50 of 50 rows | `api.py:222-225`; `rows_whose_request_id_is_an_account_id`; strict xfail test |
 | File permissions | Created with the process umask, 0644 here: readable by every local user (already SEC-05) | `file_mode`; strict xfail test |
 | Retention | Appended forever; no rotation, expiry or deletion path (already SEC-05) | `api.py` `_log`, `_tail_lines` |
-| Does it help a membership attack | It stores, for every scored row, the full-precision score next to the exact features: precisely the input of sections 5 and 10, for whoever can read the file | `api.py:270-272` |
+| Does it help a membership attack | It stores, for every scored row, the full-precision score next to the exact features: what the attacks of sections 5 and 10 otherwise have to obtain by querying, for whoever can read the file. It reveals membership only for rows that were both trained on and scored through the API | `api.py:270-272` |
 | Would coarser logging help | Ledger rows unique on (`step`, `amount`): 98.8%. On (day, type, amount to two significant digits): 3.0% unique, 14.8% in groups under five, median group 15. On (day, type, amount to one significant digit): 0.3% unique, median group 141 | `ledger_uniqueness_under_coarsening` |
 
 So "pseudonymous" is accurate and understates it: for anyone who also holds the transaction ledger (the bank
@@ -581,8 +583,8 @@ feature columns, so coarsening them has a cost for drift detection that was not 
 
 Proposals for the API owner (not implemented): make logging opt-in or log a coarsened view (day, type, amount to
 two significant digits, the decision, the score to two decimals) and keep exact features only where monitoring
-needs them, with a retention period; create the file with mode 0600; log a server-generated id and never the
-caller's.
+needs them, with a retention period; create the file with mode 0600; log a server-generated id, and the caller's
+id only as a keyed hash so that a dispute can still be looked up.
 
 ## 12. Findings
 

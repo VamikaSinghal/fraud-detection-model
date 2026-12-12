@@ -1,0 +1,846 @@
+{
+  "experiment_id": "a08-privacy.mi_worlds_size.20261212T031028.c2a615dc9f",
+  "study": "a08-privacy",
+  "name": "mi_worlds_size",
+  "timestamp": "2026-12-12T03:10:28+00:00",
+  "git": {
+    "commit": "bb2cc95ed318c1aacb53a4d0b0442751fe076e24",
+    "branch": "sprint/a08-privacy-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": null,
+  "split": "random 70/15/15 per world (data seed = split seed = training seed)",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "config": {
+    "rows_per_world": 300000,
+    "fraud_rate": 0.0013,
+    "variants": [
+      "hgb@10",
+      "hgb@50",
+      "lr@10",
+      "lr@50",
+      "rf@10",
+      "rf@50"
+    ],
+    "bootstrap": {
+      "fraud": 400,
+      "legit": 100
+    },
+    "command": "$PY scripts/sprint/a08-privacy/run_worlds.py train --suite size ...; $PY scripts/sprint/a08-privacy/analyze_worlds.py --suite size"
+  },
+  "model": "hgb@10,hgb@50,lr@10,lr@50,rf@10,rf@50",
+  "features": null,
+  "attack": "loss threshold; offline LiRA with fresh-draw shadow models",
+  "defense": null,
+  "metrics": {
+    "lr@10.fraud.loss_global.auc": 0.522928,
+    "lr@10.fraud.loss_global.tpr@0.001": 0.0,
+    "lr@10.fraud.loss_global.tpr@0.01": 0.003704,
+    "lr@10.fraud.loss_global.tpr@0.05": 0.059259,
+    "lr@10.fraud.lira_offline.auc": 0.57462,
+    "lr@10.fraud.lira_offline.tpr@0.001": 0.0,
+    "lr@10.fraud.lira_offline.tpr@0.01": 0.011111,
+    "lr@10.fraud.lira_offline.tpr@0.05": 0.037037,
+    "lr@10.fraud.shadow_classifier.auc": 0.611828,
+    "lr@10.fraud.shadow_classifier.tpr@0.001": 0.007407,
+    "lr@10.fraud.shadow_classifier.tpr@0.01": 0.048148,
+    "lr@10.fraud.shadow_classifier.tpr@0.05": 0.103704,
+    "lr@10.legit.loss_global.auc": 0.48901,
+    "lr@10.legit.loss_global.tpr@0.001": 0.002083,
+    "lr@10.legit.loss_global.tpr@0.01": 0.008333,
+    "lr@10.legit.loss_global.tpr@0.05": 0.038542,
+    "lr@10.legit.lira_offline.auc": 0.499898,
+    "lr@10.legit.lira_offline.tpr@0.001": 0.001042,
+    "lr@10.legit.lira_offline.tpr@0.01": 0.009375,
+    "lr@10.legit.lira_offline.tpr@0.05": 0.046875,
+    "lr@10.legit.shadow_classifier.auc": 0.49352,
+    "lr@10.legit.shadow_classifier.tpr@0.001": 0.002083,
+    "lr@10.legit.shadow_classifier.tpr@0.01": 0.017708,
+    "lr@10.legit.shadow_classifier.tpr@0.05": 0.05,
+    "rf@10.fraud.loss_global.auc": 0.932627,
+    "rf@10.fraud.loss_global.tpr@0.001": 0.033333,
+    "rf@10.fraud.loss_global.tpr@0.01": 0.188889,
+    "rf@10.fraud.loss_global.tpr@0.05": 0.474074,
+    "rf@10.fraud.lira_offline.auc": 0.949543,
+    "rf@10.fraud.lira_offline.tpr@0.001": 0.044444,
+    "rf@10.fraud.lira_offline.tpr@0.01": 0.233333,
+    "rf@10.fraud.lira_offline.tpr@0.05": 0.666667,
+    "rf@10.fraud.shadow_classifier.auc": 0.975792,
+    "rf@10.fraud.shadow_classifier.tpr@0.001": 0.118519,
+    "rf@10.fraud.shadow_classifier.tpr@0.01": 0.418519,
+    "rf@10.fraud.shadow_classifier.tpr@0.05": 0.866667,
+    "rf@10.legit.loss_global.auc": 0.506992,
+    "rf@10.legit.loss_global.tpr@0.001": 0.0,
+    "rf@10.legit.loss_global.tpr@0.01": 0.0,
+    "rf@10.legit.loss_global.tpr@0.05": 0.0,
+    "rf@10.legit.lira_offline.auc": 0.519628,
+    "rf@10.legit.lira_offline.tpr@0.001": 0.002083,
+    "rf@10.legit.lira_offline.tpr@0.01": 0.014583,
+    "rf@10.legit.lira_offline.tpr@0.05": 0.054167,
+    "rf@10.legit.shadow_classifier.auc": 0.50201,
+    "rf@10.legit.shadow_classifier.tpr@0.001": 0.0,
+    "rf@10.legit.shadow_classifier.tpr@0.01": 0.017708,
+    "rf@10.legit.shadow_classifier.tpr@0.05": 0.051042,
+    "hgb@10.fraud.loss_global.auc": 0.739923,
+    "hgb@10.fraud.loss_global.tpr@0.001": 0.0,
+    "hgb@10.fraud.loss_global.tpr@0.01": 0.0,
+    "hgb@10.fraud.loss_global.tpr@0.05": 0.096296,
+    "hgb@10.fraud.lira_offline.auc": 0.750584,
+    "hgb@10.fraud.lira_offline.tpr@0.001": 0.022222,
+    "hgb@10.fraud.lira_offline.tpr@0.01": 0.055556,
+    "hgb@10.fraud.lira_offline.tpr@0.05": 0.162963,
+    "hgb@10.fraud.shadow_classifier.auc": 0.805482,
+    "hgb@10.fraud.shadow_classifier.tpr@0.001": 0.059259,
+    "hgb@10.fraud.shadow_classifier.tpr@0.01": 0.162963,
+    "hgb@10.fraud.shadow_classifier.tpr@0.05": 0.32963,
+    "hgb@10.legit.loss_global.auc": 0.492041,
+    "hgb@10.legit.loss_global.tpr@0.001": 0.0,
+    "hgb@10.legit.loss_global.tpr@0.01": 0.001042,
+    "hgb@10.legit.loss_global.tpr@0.05": 0.001042,
+    "hgb@10.legit.lira_offline.auc": 0.495097,
+    "hgb@10.legit.lira_offline.tpr@0.001": 0.001042,
+    "hgb@10.legit.lira_offline.tpr@0.01": 0.003125,
+    "hgb@10.legit.lira_offline.tpr@0.05": 0.003125,
+    "hgb@10.legit.shadow_classifier.auc": 0.501572,
+    "hgb@10.legit.shadow_classifier.tpr@0.001": 0.001042,
+    "hgb@10.legit.shadow_classifier.tpr@0.01": 0.013542,
+    "hgb@10.legit.shadow_classifier.tpr@0.05": 0.05625,
+    "lr@50.fraud.loss_global.auc": 0.501449,
+    "lr@50.fraud.loss_global.tpr@0.001": 0.000733,
+    "lr@50.fraud.loss_global.tpr@0.01": 0.008791,
+    "lr@50.fraud.loss_global.tpr@0.05": 0.047619,
+    "lr@50.fraud.lira_offline.auc": 0.514921,
+    "lr@50.fraud.lira_offline.tpr@0.001": 0.001465,
+    "lr@50.fraud.lira_offline.tpr@0.01": 0.008059,
+    "lr@50.fraud.lira_offline.tpr@0.05": 0.057143,
+    "lr@50.fraud.shadow_classifier.auc": 0.520811,
+    "lr@50.fraud.shadow_classifier.tpr@0.001": 0.000733,
+    "lr@50.fraud.shadow_classifier.tpr@0.01": 0.009524,
+    "lr@50.fraud.shadow_classifier.tpr@0.05": 0.040293,
+    "lr@50.legit.loss_global.auc": 0.50308,
+    "lr@50.legit.loss_global.tpr@0.001": 0.001607,
+    "lr@50.legit.loss_global.tpr@0.01": 0.010243,
+    "lr@50.legit.loss_global.tpr@0.05": 0.053023,
+    "lr@50.legit.lira_offline.auc": 0.500517,
+    "lr@50.legit.lira_offline.tpr@0.001": 0.000803,
+    "lr@50.legit.lira_offline.tpr@0.01": 0.01185,
+    "lr@50.legit.lira_offline.tpr@0.05": 0.052018,
+    "lr@50.legit.shadow_classifier.auc": 0.504139,
+    "lr@50.legit.shadow_classifier.tpr@0.001": 0.000803,
+    "lr@50.legit.shadow_classifier.tpr@0.01": 0.009841,
+    "lr@50.legit.shadow_classifier.tpr@0.05": 0.05724,
+    "rf@50.fraud.loss_global.auc": 0.77521,
+    "rf@50.fraud.loss_global.tpr@0.001": 0.020513,
+    "rf@50.fraud.loss_global.tpr@0.01": 0.074725,
+    "rf@50.fraud.loss_global.tpr@0.05": 0.229304,
+    "rf@50.fraud.lira_offline.auc": 0.911193,
+    "rf@50.fraud.lira_offline.tpr@0.001": 0.054212,
+    "rf@50.fraud.lira_offline.tpr@0.01": 0.206593,
+    "rf@50.fraud.lira_offline.tpr@0.05": 0.586081,
+    "rf@50.fraud.shadow_classifier.auc": 0.929364,
+    "rf@50.fraud.shadow_classifier.tpr@0.001": 0.087912,
+    "rf@50.fraud.shadow_classifier.tpr@0.01": 0.304029,
+    "rf@50.fraud.shadow_classifier.tpr@0.05": 0.609524,
+    "rf@50.legit.loss_global.auc": 0.501212,
+    "rf@50.legit.loss_global.tpr@0.001": 0.0,
+    "rf@50.legit.loss_global.tpr@0.01": 0.0,
+    "rf@50.legit.loss_global.tpr@0.05": 0.0,
+    "rf@50.legit.lira_offline.auc": 0.500135,
+    "rf@50.legit.lira_offline.tpr@0.001": 0.001607,
+    "rf@50.legit.lira_offline.tpr@0.01": 0.010846,
+    "rf@50.legit.lira_offline.tpr@0.05": 0.048002,
+    "rf@50.legit.shadow_classifier.auc": 0.506741,
+    "rf@50.legit.shadow_classifier.tpr@0.001": 0.001205,
+    "rf@50.legit.shadow_classifier.tpr@0.01": 0.010042,
+    "rf@50.legit.shadow_classifier.tpr@0.05": 0.055835,
+    "hgb@50.fraud.loss_global.auc": 0.627732,
+    "hgb@50.fraud.loss_global.tpr@0.001": 0.00293,
+    "hgb@50.fraud.loss_global.tpr@0.01": 0.01978,
+    "hgb@50.fraud.loss_global.tpr@0.05": 0.068864,
+    "hgb@50.fraud.lira_offline.auc": 0.634556,
+    "hgb@50.fraud.lira_offline.tpr@0.001": 0.029304,
+    "hgb@50.fraud.lira_offline.tpr@0.01": 0.052015,
+    "hgb@50.fraud.lira_offline.tpr@0.05": 0.150916,
+    "hgb@50.fraud.shadow_classifier.auc": 0.673413,
+    "hgb@50.fraud.shadow_classifier.tpr@0.001": 0.01685,
+    "hgb@50.fraud.shadow_classifier.tpr@0.01": 0.054945,
+    "hgb@50.fraud.shadow_classifier.tpr@0.05": 0.16044,
+    "hgb@50.legit.loss_global.auc": 0.49792,
+    "hgb@50.legit.loss_global.tpr@0.001": 0.002008,
+    "hgb@50.legit.loss_global.tpr@0.01": 0.00944,
+    "hgb@50.legit.loss_global.tpr@0.05": 0.046797,
+    "hgb@50.legit.lira_offline.auc": 0.496754,
+    "hgb@50.legit.lira_offline.tpr@0.001": 0.000803,
+    "hgb@50.legit.lira_offline.tpr@0.01": 0.010243,
+    "hgb@50.legit.lira_offline.tpr@0.05": 0.046997,
+    "hgb@50.legit.shadow_classifier.auc": 0.501875,
+    "hgb@50.legit.shadow_classifier.tpr@0.001": 0.001406,
+    "hgb@50.legit.shadow_classifier.tpr@0.01": 0.008034,
+    "hgb@50.legit.shadow_classifier.tpr@0.05": 0.054429,
+    "lr@10.delta_vs_lr.lira_offline.auc": 0.068373,
+    "lr@10.delta_vs_lr.pr_auc": -0.033075,
+    "rf@10.delta_vs_rf.lira_offline.auc": 0.05316,
+    "rf@10.delta_vs_rf.pr_auc": -0.194589,
+    "hgb@10.delta_vs_hgb.lira_offline.auc": 0.114983,
+    "hgb@10.delta_vs_hgb.pr_auc": -0.311628,
+    "lr@50.delta_vs_lr.lira_offline.auc": 0.008675,
+    "lr@50.delta_vs_lr.pr_auc": 0.000209,
+    "rf@50.delta_vs_rf.lira_offline.auc": 0.014811,
+    "rf@50.delta_vs_rf.pr_auc": -0.040638,
+    "hgb@50.delta_vs_hgb.lira_offline.auc": -0.001045,
+    "hgb@50.delta_vs_hgb.pr_auc": -0.116939
+  },
+  "ci": {
+    "lr@10.fraud.loss_global.auc": [
+      0.48128,
+      0.557873
+    ],
+    "lr@10.fraud.loss_global.tpr@0.001": [
+      0.0,
+      0.0
+    ],
+    "lr@10.fraud.loss_global.tpr@0.01": [
+      0.0,
+      0.033359
+    ],
+    "lr@10.fraud.loss_global.tpr@0.05": [
+      0.0185,
+      0.108334
+    ],
+    "lr@10.fraud.lira_offline.auc": [
+      0.532971,
+      0.615649
+    ],
+    "lr@10.fraud.lira_offline.tpr@0.001": [
+      0.0,
+      0.0
+    ],
+    "lr@10.fraud.lira_offline.tpr@0.01": [
+      0.0,
+      0.031899
+    ],
+    "lr@10.fraud.lira_offline.tpr@0.05": [
+      0.00816,
+      0.087497
+    ],
+    "lr@10.fraud.shadow_classifier.auc": [
+      0.552919,
+      0.672483
+    ],
+    "lr@10.fraud.shadow_classifier.tpr@0.001": [
+      0.0,
+      0.028996
+    ],
+    "lr@10.fraud.shadow_classifier.tpr@0.01": [
+      0.019584,
+      0.088734
+    ],
+    "lr@10.fraud.shadow_classifier.tpr@0.05": [
+      0.050532,
+      0.16129
+    ],
+    "lr@10.legit.loss_global.auc": [
+      0.467255,
+      0.511327
+    ],
+    "lr@10.legit.loss_global.tpr@0.001": [
+      0.0,
+      0.009732
+    ],
+    "lr@10.legit.loss_global.tpr@0.01": [
+      0.002142,
+      0.016266
+    ],
+    "lr@10.legit.loss_global.tpr@0.05": [
+      0.025938,
+      0.055531
+    ],
+    "lr@10.legit.lira_offline.auc": [
+      0.471915,
+      0.53249
+    ],
+    "lr@10.legit.lira_offline.tpr@0.001": [
+      0.0,
+      0.007628
+    ],
+    "lr@10.legit.lira_offline.tpr@0.01": [
+      0.003524,
+      0.017106
+    ],
+    "lr@10.legit.lira_offline.tpr@0.05": [
+      0.032001,
+      0.061838
+    ],
+    "lr@10.legit.shadow_classifier.auc": [
+      0.469299,
+      0.517702
+    ],
+    "lr@10.legit.shadow_classifier.tpr@0.001": [
+      0.0,
+      0.007204
+    ],
+    "lr@10.legit.shadow_classifier.tpr@0.01": [
+      0.00777,
+      0.028824
+    ],
+    "lr@10.legit.shadow_classifier.tpr@0.05": [
+      0.034538,
+      0.072923
+    ],
+    "rf@10.fraud.loss_global.auc": [
+      0.915535,
+      0.948146
+    ],
+    "rf@10.fraud.loss_global.tpr@0.001": [
+      0.01111,
+      0.113476
+    ],
+    "rf@10.fraud.loss_global.tpr@0.01": [
+      0.107931,
+      0.27174
+    ],
+    "rf@10.fraud.loss_global.tpr@0.05": [
+      0.369885,
+      0.601656
+    ],
+    "rf@10.fraud.lira_offline.auc": [
+      0.930747,
+      0.964468
+    ],
+    "rf@10.fraud.lira_offline.tpr@0.001": [
+      0.00369,
+      0.141403
+    ],
+    "rf@10.fraud.lira_offline.tpr@0.01": [
+      0.103221,
+      0.427073
+    ],
+    "rf@10.fraud.lira_offline.tpr@0.05": [
+      0.43763,
+      0.769147
+    ],
+    "rf@10.fraud.shadow_classifier.auc": [
+      0.963077,
+      0.985792
+    ],
+    "rf@10.fraud.shadow_classifier.tpr@0.001": [
+      0.025203,
+      0.371326
+    ],
+    "rf@10.fraud.shadow_classifier.tpr@0.01": [
+      0.309,
+      0.717068
+    ],
+    "rf@10.fraud.shadow_classifier.tpr@0.05": [
+      0.747363,
+      0.944655
+    ],
+    "rf@10.legit.loss_global.auc": [
+      0.498162,
+      0.516259
+    ],
+    "rf@10.legit.loss_global.tpr@0.001": [
+      0.0,
+      0.0
+    ],
+    "rf@10.legit.loss_global.tpr@0.01": [
+      0.0,
+      0.0
+    ],
+    "rf@10.legit.loss_global.tpr@0.05": [
+      0.0,
+      0.0
+    ],
+    "rf@10.legit.lira_offline.auc": [
+      0.499625,
+      0.537107
+    ],
+    "rf@10.legit.lira_offline.tpr@0.001": [
+      0.0,
+      0.0097
+    ],
+    "rf@10.legit.lira_offline.tpr@0.01": [
+      0.004064,
+      0.027585
+    ],
+    "rf@10.legit.lira_offline.tpr@0.05": [
+      0.032856,
+      0.080892
+    ],
+    "rf@10.legit.shadow_classifier.auc": [
+      0.476087,
+      0.528246
+    ],
+    "rf@10.legit.shadow_classifier.tpr@0.001": [
+      0.0,
+      0.003533
+    ],
+    "rf@10.legit.shadow_classifier.tpr@0.01": [
+      0.0086,
+      0.027138
+    ],
+    "rf@10.legit.shadow_classifier.tpr@0.05": [
+      0.035107,
+      0.070543
+    ],
+    "hgb@10.fraud.loss_global.auc": [
+      0.694793,
+      0.778143
+    ],
+    "hgb@10.fraud.loss_global.tpr@0.001": [
+      0.0,
+      0.0
+    ],
+    "hgb@10.fraud.loss_global.tpr@0.01": [
+      0.0,
+      0.0
+    ],
+    "hgb@10.fraud.loss_global.tpr@0.05": [
+      0.0,
+      0.122002
+    ],
+    "hgb@10.fraud.lira_offline.auc": [
+      0.712771,
+      0.788962
+    ],
+    "hgb@10.fraud.lira_offline.tpr@0.001": [
+      0.0,
+      0.059255
+    ],
+    "hgb@10.fraud.lira_offline.tpr@0.01": [
+      0.01945,
+      0.120178
+    ],
+    "hgb@10.fraud.lira_offline.tpr@0.05": [
+      0.116816,
+      0.275375
+    ],
+    "hgb@10.fraud.shadow_classifier.auc": [
+      0.749025,
+      0.856235
+    ],
+    "hgb@10.fraud.shadow_classifier.tpr@0.001": [
+      0.007317,
+      0.121531
+    ],
+    "hgb@10.fraud.shadow_classifier.tpr@0.01": [
+      0.101439,
+      0.244779
+    ],
+    "hgb@10.fraud.shadow_classifier.tpr@0.05": [
+      0.220448,
+      0.429279
+    ],
+    "hgb@10.legit.loss_global.auc": [
+      0.466318,
+      0.524999
+    ],
+    "hgb@10.legit.loss_global.tpr@0.001": [
+      0.0,
+      0.0
+    ],
+    "hgb@10.legit.loss_global.tpr@0.01": [
+      0.0,
+      0.008217
+    ],
+    "hgb@10.legit.loss_global.tpr@0.05": [
+      0.0,
+      0.028811
+    ],
+    "hgb@10.legit.lira_offline.auc": [
+      0.471041,
+      0.524667
+    ],
+    "hgb@10.legit.lira_offline.tpr@0.001": [
+      0.0,
+      0.004698
+    ],
+    "hgb@10.legit.lira_offline.tpr@0.01": [
+      0.0,
+      0.013123
+    ],
+    "hgb@10.legit.lira_offline.tpr@0.05": [
+      0.001048,
+      0.070805
+    ],
+    "hgb@10.legit.shadow_classifier.auc": [
+      0.480045,
+      0.525091
+    ],
+    "hgb@10.legit.shadow_classifier.tpr@0.001": [
+      0.0,
+      0.006669
+    ],
+    "hgb@10.legit.shadow_classifier.tpr@0.01": [
+      0.004702,
+      0.023346
+    ],
+    "hgb@10.legit.shadow_classifier.tpr@0.05": [
+      0.036487,
+      0.0796
+    ],
+    "lr@50.fraud.loss_global.auc": [
+      0.476829,
+      0.529514
+    ],
+    "lr@50.fraud.loss_global.tpr@0.001": [
+      0.0,
+      0.005169
+    ],
+    "lr@50.fraud.loss_global.tpr@0.01": [
+      0.001499,
+      0.019324
+    ],
+    "lr@50.fraud.loss_global.tpr@0.05": [
+      0.029851,
+      0.079953
+    ],
+    "lr@50.fraud.lira_offline.auc": [
+      0.491578,
+      0.543583
+    ],
+    "lr@50.fraud.lira_offline.tpr@0.001": [
+      0.0,
+      0.009545
+    ],
+    "lr@50.fraud.lira_offline.tpr@0.01": [
+      0.000716,
+      0.021533
+    ],
+    "lr@50.fraud.lira_offline.tpr@0.05": [
+      0.030929,
+      0.085002
+    ],
+    "lr@50.fraud.shadow_classifier.auc": [
+      0.491595,
+      0.54945
+    ],
+    "lr@50.fraud.shadow_classifier.tpr@0.001": [
+      0.0,
+      0.005159
+    ],
+    "lr@50.fraud.shadow_classifier.tpr@0.01": [
+      0.00149,
+      0.019898
+    ],
+    "lr@50.fraud.shadow_classifier.tpr@0.05": [
+      0.025089,
+      0.059336
+    ],
+    "lr@50.legit.loss_global.auc": [
+      0.490245,
+      0.515694
+    ],
+    "lr@50.legit.loss_global.tpr@0.001": [
+      0.0,
+      0.004489
+    ],
+    "lr@50.legit.loss_global.tpr@0.01": [
+      0.005772,
+      0.014324
+    ],
+    "lr@50.legit.loss_global.tpr@0.05": [
+      0.044073,
+      0.062291
+    ],
+    "lr@50.legit.lira_offline.auc": [
+      0.488915,
+      0.512974
+    ],
+    "lr@50.legit.lira_offline.tpr@0.001": [
+      0.0,
+      0.003206
+    ],
+    "lr@50.legit.lira_offline.tpr@0.01": [
+      0.007334,
+      0.016422
+    ],
+    "lr@50.legit.lira_offline.tpr@0.05": [
+      0.042744,
+      0.066597
+    ],
+    "lr@50.legit.shadow_classifier.auc": [
+      0.492121,
+      0.516953
+    ],
+    "lr@50.legit.shadow_classifier.tpr@0.001": [
+      0.0,
+      0.003068
+    ],
+    "lr@50.legit.shadow_classifier.tpr@0.01": [
+      0.006843,
+      0.014232
+    ],
+    "lr@50.legit.shadow_classifier.tpr@0.05": [
+      0.049002,
+      0.068175
+    ],
+    "rf@50.fraud.loss_global.auc": [
+      0.754179,
+      0.794006
+    ],
+    "rf@50.fraud.loss_global.tpr@0.001": [
+      0.0,
+      0.041824
+    ],
+    "rf@50.fraud.loss_global.tpr@0.01": [
+      0.044002,
+      0.113014
+    ],
+    "rf@50.fraud.loss_global.tpr@0.05": [
+      0.17983,
+      0.287919
+    ],
+    "rf@50.fraud.lira_offline.auc": [
+      0.89484,
+      0.925516
+    ],
+    "rf@50.fraud.lira_offline.tpr@0.001": [
+      0.008665,
+      0.103822
+    ],
+    "rf@50.fraud.lira_offline.tpr@0.01": [
+      0.128845,
+      0.311771
+    ],
+    "rf@50.fraud.lira_offline.tpr@0.05": [
+      0.483458,
+      0.661902
+    ],
+    "rf@50.fraud.shadow_classifier.auc": [
+      0.916159,
+      0.941381
+    ],
+    "rf@50.fraud.shadow_classifier.tpr@0.001": [
+      0.029775,
+      0.192185
+    ],
+    "rf@50.fraud.shadow_classifier.tpr@0.01": [
+      0.235903,
+      0.391915
+    ],
+    "rf@50.fraud.shadow_classifier.tpr@0.05": [
+      0.539689,
+      0.696168
+    ],
+    "rf@50.legit.loss_global.auc": [
+      0.494701,
+      0.50611
+    ],
+    "rf@50.legit.loss_global.tpr@0.001": [
+      0.0,
+      0.0
+    ],
+    "rf@50.legit.loss_global.tpr@0.01": [
+      0.0,
+      0.0
+    ],
+    "rf@50.legit.loss_global.tpr@0.05": [
+      0.0,
+      0.0
+    ],
+    "rf@50.legit.lira_offline.auc": [
+      0.493614,
+      0.50744
+    ],
+    "rf@50.legit.lira_offline.tpr@0.001": [
+      0.000199,
+      0.00305
+    ],
+    "rf@50.legit.lira_offline.tpr@0.01": [
+      0.006696,
+      0.016196
+    ],
+    "rf@50.legit.lira_offline.tpr@0.05": [
+      0.036094,
+      0.058328
+    ],
+    "rf@50.legit.shadow_classifier.auc": [
+      0.496602,
+      0.520854
+    ],
+    "rf@50.legit.shadow_classifier.tpr@0.001": [
+      0.0002,
+      0.003602
+    ],
+    "rf@50.legit.shadow_classifier.tpr@0.01": [
+      0.006385,
+      0.016668
+    ],
+    "rf@50.legit.shadow_classifier.tpr@0.05": [
+      0.047648,
+      0.067913
+    ],
+    "hgb@50.fraud.loss_global.auc": [
+      0.596092,
+      0.658075
+    ],
+    "hgb@50.fraud.loss_global.tpr@0.001": [
+      0.0,
+      0.010649
+    ],
+    "hgb@50.fraud.loss_global.tpr@0.01": [
+      0.005023,
+      0.033944
+    ],
+    "hgb@50.fraud.loss_global.tpr@0.05": [
+      0.046632,
+      0.088759
+    ],
+    "hgb@50.fraud.lira_offline.auc": [
+      0.58487,
+      0.700558
+    ],
+    "hgb@50.fraud.lira_offline.tpr@0.001": [
+      0.00867,
+      0.048943
+    ],
+    "hgb@50.fraud.lira_offline.tpr@0.01": [
+      0.035705,
+      0.085681
+    ],
+    "hgb@50.fraud.lira_offline.tpr@0.05": [
+      0.118583,
+      0.208984
+    ],
+    "hgb@50.fraud.shadow_classifier.auc": [
+      0.643581,
+      0.706332
+    ],
+    "hgb@50.fraud.shadow_classifier.tpr@0.001": [
+      0.001476,
+      0.036834
+    ],
+    "hgb@50.fraud.shadow_classifier.tpr@0.01": [
+      0.027689,
+      0.081836
+    ],
+    "hgb@50.fraud.shadow_classifier.tpr@0.05": [
+      0.120119,
+      0.201996
+    ],
+    "hgb@50.legit.loss_global.auc": [
+      0.485012,
+      0.508203
+    ],
+    "hgb@50.legit.loss_global.tpr@0.001": [
+      0.0,
+      0.003536
+    ],
+    "hgb@50.legit.loss_global.tpr@0.01": [
+      0.005794,
+      0.015925
+    ],
+    "hgb@50.legit.loss_global.tpr@0.05": [
+      0.023194,
+      0.05808
+    ],
+    "hgb@50.legit.lira_offline.auc": [
+      0.486391,
+      0.505741
+    ],
+    "hgb@50.legit.lira_offline.tpr@0.001": [
+      0.0,
+      0.003704
+    ],
+    "hgb@50.legit.lira_offline.tpr@0.01": [
+      0.006054,
+      0.018238
+    ],
+    "hgb@50.legit.lira_offline.tpr@0.05": [
+      0.039737,
+      0.058228
+    ],
+    "hgb@50.legit.shadow_classifier.auc": [
+      0.488766,
+      0.517432
+    ],
+    "hgb@50.legit.shadow_classifier.tpr@0.001": [
+      0.0,
+      0.003203
+    ],
+    "hgb@50.legit.shadow_classifier.tpr@0.01": [
+      0.004987,
+      0.011251
+    ],
+    "hgb@50.legit.shadow_classifier.tpr@0.05": [
+      0.047803,
+      0.066472
+    ],
+    "lr@10.delta_vs_lr.lira_offline.auc": [
+      0.018093,
+      0.117582
+    ],
+    "lr@10.delta_vs_lr.pr_auc": [
+      -0.069799,
+      -0.000138
+    ],
+    "rf@10.delta_vs_rf.lira_offline.auc": [
+      0.025547,
+      0.079764
+    ],
+    "rf@10.delta_vs_rf.pr_auc": [
+      -0.249263,
+      -0.138816
+    ],
+    "hgb@10.delta_vs_hgb.lira_offline.auc": [
+      0.061194,
+      0.167082
+    ],
+    "hgb@10.delta_vs_hgb.pr_auc": [
+      -0.37457,
+      -0.250033
+    ],
+    "lr@50.delta_vs_lr.lira_offline.auc": [
+      -0.025498,
+      0.041341
+    ],
+    "lr@50.delta_vs_lr.pr_auc": [
+      -0.010948,
+      0.013415
+    ],
+    "rf@50.delta_vs_rf.lira_offline.auc": [
+      -0.00356,
+      0.037351
+    ],
+    "rf@50.delta_vs_rf.pr_auc": [
+      -0.055834,
+      -0.02498
+    ],
+    "hgb@50.delta_vs_hgb.lira_offline.auc": [
+      -0.07356,
+      0.093711
+    ],
+    "hgb@50.delta_vs_hgb.pr_auc": [
+      -0.208245,
+      -0.041499
+    ]
+  },
+  "runtime_s": 45.4,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-3/experiments/results/a08-privacy/worlds_size.json",
+      "sha256": "5ed5ef77f4ccb7e51c924bb9769f8c66a259e7104fc3faa10b41800e6e4ed813"
+    }
+  ],
+  "notes": "Score matrices were produced during the sprint session by run_worlds.py (the per-chunk commands are in docs/privacy_deep_audit.md) and are not committed (runs/ is gitignored); this record summarises the analysis output. Synthetic PaySim-shaped data."
+}
