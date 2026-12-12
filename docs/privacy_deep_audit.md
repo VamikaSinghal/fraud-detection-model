@@ -327,8 +327,9 @@ remove the fraud leak (section 8).
 
 **Atypical legitimate rows are not covered by this sample.** The fraud analysis below splits frauds by difficulty;
 the legitimate rows were never split that way in the original study. Doing it afterwards on the same sample
-(`post_verification.py`, `post_verification.json`; hard = shadow models that never saw the row give it mean phi
-below 0, that is, would call it fraud; early-stopping hold-out rows excluded):
+(`post_verification.py --cache`, run on the study's score matrices, which are not committed; result in
+`post_verification.json`; hard = shadow models that never saw the row give it mean phi below 0, that is, would
+call it fraud; early-stopping hold-out rows excluded):
 
 | Model | Group | Share of legitimate instances | Member / non-member instances | Loss threshold AUC | Offline LiRA AUC |
 |---|---|---|---|---|---|

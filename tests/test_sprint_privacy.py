@@ -390,12 +390,30 @@ def test_results_the_served_recipe_leaks_frauds_and_the_placebo_does_not():
             assert lo < 0.5 < hi
 
 
-def test_results_legitimate_rows_show_no_leak_under_any_attack():
+def test_results_randomly_sampled_legitimate_rows_show_no_leak_on_average():
+    """Scope (independent verification): these are 2,000 legitimate rows drawn at random per world, so this is a
+    statement about the average legitimate row, not about atypical ones (see the next test)."""
     v = _results("worlds_main.json")["variants"]
     points = [e["point"]["auc"] for m in ("lr", "rf", "hgb") for e in v[m]["legit"]["attacks"].values()]
     online = _results("lira_online.json")["kinds"]
     points += [e["point"]["auc"] for m in ("lr", "rf", "hgb") for e in online[m]["legit"]["attacks"].values()]
     assert len(points) == 33 and 0.494 < min(points) and max(points) < 0.506
+
+
+def test_results_atypical_legitimate_rows_are_too_few_in_the_sample_to_support_only_frauds_are_exposed():
+    """The verifier found a small signal for legitimate rows that unseen models would call fraud (booster LiRA 0.561
+    [0.518, 0.607] on all legitimate rows of six worlds). The study's own sample cannot confirm or exclude that: it
+    holds a few dozen such instances and their interval spans a third of the AUC scale."""
+    d = _results("post_verification.json")["legitimate_rows_by_difficulty_study_sample"]
+    assert d["sampled_legitimate_rows_per_world"] == 2000
+    for model in ("rf", "hgb"):
+        block = d["models"][model]
+        hard = block["hard"]["lira_offline"]
+        assert block["share_hard"] < 0.002 and hard["point"]["n_member"] + hard["point"]["n_non"] < 100
+        lo, hi = hard["ci95"]["auc"]
+        assert lo < 0.5 < 0.561 < hi and hi - lo > 0.3  # neither "no leak" nor the verifier's value is excluded
+        lo, hi = block["easy"]["lira_offline"]["ci95"]["auc"]
+        assert 0.49 < lo < 0.5 < hi < 0.51  # the average row: no leak, tightly
 
 
 def test_results_early_stopping_holdout_rows_are_not_members():
@@ -411,6 +429,47 @@ def test_results_adversarial_training_raises_the_leak():
     assert d["pr_auc_delta"]["ci95"][1] < 0  # and it costs PR-AUC as well
     longer = _results("extra_checks.json")["hardened_vs_400_trees"]["hardened_minus_400_trees_lira_auc"]
     assert longer["ci95_bootstrap_over_worlds"][0] > 0 and longer["worlds_higher"] < longer["n_worlds"]
+
+
+def test_results_hardening_gain_is_stated_pooled_and_per_world():
+    """The document's +0.180 is a difference of pooled AUCs; the mean of the per-world differences is smaller
+    (+0.158) and is what "9 of 10 worlds" and "about two thirds" refer to. Recomputed here from the per-world rows."""
+    pv = _results("post_verification.json")["hardening_pooled_vs_per_world"]
+    per_world = _results("extra_checks.json")["hardened_vs_400_trees"]["per_world"]
+    d = np.array([per_world["hgb_hardened"][w]["lira_auc"] - per_world["hgb"][w]["lira_auc"] for w in per_world["hgb"]])
+    stored = pv["per_world_difference_hardened_minus_served"]
+    assert stored["mean"] == pytest.approx(d.mean(), abs=1e-5) and stored["worlds_higher"] == int((d > 0).sum()) == 9
+    assert pv["pooled_auc"]["difference"] == pytest.approx(pv["pooled_auc"]["stored_paired_delta"], abs=1e-5)
+    assert 0.15 < stored["mean"] < 0.165 < 0.175 < pv["pooled_auc"]["difference"] < 0.185
+    assert stored["ci95_bootstrap_over_worlds"][0] > 0.05  # the direction does not depend on which one is quoted
+    assert 0.6 < pv["share_of_per_world_gap_reproduced_by_400_trees"] < 0.72
+
+
+def test_results_four_shadow_rows_are_compared_with_the_pooled_sd_rows():
+    """`lira_offline_4sh` uses a pooled standard deviation (analyze_worlds.attack_scores), so its partner is
+    `lira_offline_gsd`. Like for like the booster loses little; the forest's AUC intervals do not overlap."""
+    like = _results("post_verification.json")["four_shadows_like_for_like"]
+    v = _results("worlds_main.json")["variants"]
+    for model in ("rf", "hgb"):
+        a = v[model]["fraud"]["attacks"]
+        assert like[model]["4_shadows_pooled_sd"]["auc"]["point"] == a["lira_offline_4sh"]["point"]["auc"]
+        assert like[model]["39_shadows_pooled_sd"]["auc"]["point"] == a["lira_offline_gsd"]["point"]["auc"]
+        assert a["lira_offline_gsd"]["point"]["auc"] == a["difficulty_offset"]["point"]["auc"]  # the same ranking
+        assert like[model]["4_minus_39_shadows_pooled_sd"]["auc"] < 0
+    assert like["rf"]["4_shadows_pooled_sd"]["auc"]["ci95"][1] < like["rf"]["39_shadows_pooled_sd"]["auc"]["ci95"][0]
+    assert like["hgb"]["4_shadows_pooled_sd"]["auc"]["ci95"][1] > like["hgb"]["39_shadows_pooled_sd"]["auc"]["ci95"][0]
+
+
+def test_results_longer_trained_draws_leak_more_but_better_draws_are_not_shown_to():
+    """Section 6 said "the better draws are the leakier ones". Across the 40 worlds tree count goes with the leak
+    (0.80) and with PR-AUC (0.43), but PR-AUC and the leak themselves correlate at 0.21 (p = 0.19)."""
+    c = _results("worlds_main.json")["per_world"]["hgb"]["spearman"]
+    assert c["n_iter~auc_lira_offline"]["spearman"] > 0.7 and c["n_iter~auc_lira_offline"]["p"] < 0.001
+    assert 0.3 < c["n_iter~pr_auc"]["spearman"] < 0.55
+    assert c["pr_auc~auc_lira_offline"]["spearman"] < 0.3 and c["pr_auc~auc_lira_offline"]["p"] > 0.05
+    again = _results("post_verification.json")["better_draws_leakier_booster"]
+    assert again["pr_auc~auc_lira_offline"]["spearman"] == pytest.approx(c["pr_auc~auc_lira_offline"]["spearman"],
+                                                                         abs=1e-5)
 
 
 def test_results_mitigations_have_the_stated_sign():
@@ -461,3 +520,60 @@ def test_results_request_log_rows_link_back_to_the_ledger():
     assert d["rows_whose_request_id_is_an_account_id"] == 50 and d["readable_by_group_or_others"] is True
     coarse = d["ledger_uniqueness_under_coarsening"]["day, type, amount to 2 significant digits"]
     assert coarse["share_unique"] < 0.05 and coarse["median_k"] >= 10
+
+
+def test_results_request_log_linkage_states_its_ledger_and_its_sample():
+    """Independent verification: the 97.7% is for a 300,000-row ledger with cent amounts and for a fraud-enriched
+    sample, and uniqueness on (step, amount) falls as the ledger grows (slowly, in this generator)."""
+    d = _results("api_log_review.json")
+    assert d["ledger"]["rows"] == 300_000 and d["ledger"]["steps"] == 743 and d["ledger"]["amount_decimals_max"] == 2
+    assert d["sample_scored"]["frauds"] == 58 and d["sample_scored"]["legitimate"] == 242
+    by_class = d["linkage_step_amount_by_class"]
+    both = (58 * by_class["fraud_rows_matching_exactly_one_ledger_row"]
+            + 242 * by_class["legitimate_rows_matching_exactly_one_ledger_row"]) / 300
+    assert both == pytest.approx(d["linkage"]["step+amount"]["logged_rows_matching_exactly_one_ledger_row"], abs=1e-4)
+    sizes = d["step_amount_uniqueness_by_ledger_size"]
+    assert [r["rows"] for r in sizes] == sorted(r["rows"] for r in sizes) and sizes[-1]["rows"] == 1_200_000
+    unique = [r["share_unique_on_step_amount"] for r in sizes]
+    assert all(a > b for a, b in zip(unique, unique[1:], strict=False))  # more rows per hour, fewer unique rows
+    assert unique[-1] > 0.97  # and still nearly every row at four times the shipped ledger
+
+
+def test_the_generator_rounds_amounts_to_cents_and_the_log_review_says_so():
+    """The log review's docstring and section 11 said "amounts are continuous draws; real amounts in cents repeat
+    more often". The generator rounds to cents (synth.py), so that caveat was wrong; ledger size is the one that
+    applies. `share_unique` is what the ledger-size table is computed with."""
+    from fraud_detection import synth
+
+    amount = synth.generate(5000, 0.01, 7).amount.to_numpy()
+    assert np.array_equal(amount, np.round(amount, 2))
+    spec = importlib.util.spec_from_file_location("a08_api_log_review",
+                                                  ROOT / "scripts/sprint/a08-privacy/api_log_review.py")
+    review = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(review)
+    assert "continuous draws" not in review.__doc__ and "rounds amounts to cents" in review.__doc__
+    frame = pd.DataFrame({"step": [1, 1, 1, 2, 2], "amount": [5.0, 5.0, 7.5, 5.0, 9.0]})
+    assert review.share_unique(frame) == pytest.approx(3 / 5)
+    assert review.share_unique(frame, keys=("amount",)) == pytest.approx(2 / 5)
+
+
+def test_document_keeps_the_corrections_from_independent_verification():
+    """docs/privacy_deep_audit.md against the verifier's required fixes: the withdrawn statements stay withdrawn and
+    the replacement numbers are the ones in the result files."""
+    text = (ROOT / "docs" / "privacy_deep_audit.md").read_text()
+    assert "## 15. Independent verification" in text and "merge with fixes" in text
+    for withdrawn in ("**Only frauds are exposed.**", "holds five attacked copies",
+                      "whose amounts are continuous draws", "does not move with size at all, which",
+                      "| offline LiRA, 4 shadows |", "with the same sign: the better", "| P-16 | NOT AN ISSUE |"):
+        assert withdrawn not in text, withdrawn
+    pv = _results("post_verification.json")
+    d = pv["hardening_pooled_vs_per_world"]["per_world_difference_hardened_minus_served"]
+    lo, hi = d["ci95_bootstrap_over_worlds"]
+    assert f"{d['mean']:+.3f} [{lo:+.3f}, {hi:+.3f}]" in text
+    hard = pv["legitimate_rows_by_difficulty_study_sample"]["models"]["hgb"]["hard"]["lira_offline"]
+    assert f"{hard['point']['auc']:.3f} [{hard['ci95']['auc'][0]:.3f}, {hard['ci95']['auc'][1]:.3f}]" in text
+    assert "0.561 [0.518, 0.607]" in text and "randomly sampled legitimate row" in text  # the verifier's number, scoped
+    c = pv["better_draws_leakier_booster"]["pr_auc~auc_lira_offline"]
+    assert f"{c['spearman']:.2f} (p = {c['p']:.2f})" in text.replace("\n", " ")
+    big = _results("api_log_review.json")["step_amount_uniqueness_by_ledger_size"][-1]
+    assert f"{100 * big['share_unique_on_step_amount']:.1f}% in a fresh 1,200,000-row draw" in text
