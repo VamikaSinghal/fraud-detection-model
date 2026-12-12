@@ -74,6 +74,54 @@
    "logged_rows_with_no_match": 0.0
   }
  },
+ "ledger": {
+  "rows": 300000,
+  "steps": 743,
+  "rows_per_step_mean": 403.8,
+  "amount_decimals_max": 2
+ },
+ "sample_scored": {
+  "frauds": 58,
+  "legitimate": 242,
+  "fraud_share": 0.1933,
+  "note": "fraud-enriched, not traffic-shaped: test-split traffic is 0.13% fraud"
+ },
+ "linkage_step_amount_by_class": {
+  "fraud_rows_matching_exactly_one_ledger_row": 1.0,
+  "legitimate_rows_matching_exactly_one_ledger_row": 0.971074
+ },
+ "step_amount_uniqueness_by_ledger_size": [
+  {
+   "source": "random 0.1 of the shipped ledger (seed 0)",
+   "rows": 30000,
+   "rows_per_step": 40.4,
+   "share_unique_on_step_amount": 0.995833
+  },
+  {
+   "source": "random 0.25 of the shipped ledger (seed 0)",
+   "rows": 75000,
+   "rows_per_step": 100.9,
+   "share_unique_on_step_amount": 0.992467
+  },
+  {
+   "source": "random 0.5 of the shipped ledger (seed 0)",
+   "rows": 150000,
+   "rows_per_step": 201.9,
+   "share_unique_on_step_amount": 0.989773
+  },
+  {
+   "source": "the shipped ledger",
+   "rows": 300000,
+   "rows_per_step": 403.8,
+   "share_unique_on_step_amount": 0.987643
+  },
+  {
+   "source": "fresh generator draw (seed 3001)",
+   "rows": 1200000,
+   "rows_per_step": 1615.1,
+   "share_unique_on_step_amount": 0.982133
+  }
+ ],
  "accounts_recovered_from_log_via_step_and_amount": 0.976667,
  "ledger_uniqueness_under_coarsening": {
   "exact: step, amount": {

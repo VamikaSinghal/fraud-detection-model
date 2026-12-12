@@ -1,0 +1,425 @@
+{
+ "data": "synthetic PaySim-shaped",
+ "hardening_pooled_vs_per_world": {
+  "source": "extra_checks.json per_world (LiRA AUC per world); worlds_hard.json (pooled)",
+  "n_worlds": 10,
+  "pooled_auc": {
+   "hardened": 0.815211,
+   "served": 0.635602,
+   "difference": 0.179609,
+   "stored_paired_delta": 0.17961,
+   "stored_ci95": [
+    0.114679,
+    0.249091
+   ]
+  },
+  "per_world_mean_auc": {
+   "hardened": 0.814643,
+   "served": 0.657033,
+   "trees_400": 0.760962
+  },
+  "per_world_difference_hardened_minus_served": {
+   "mean": 0.157609,
+   "ci95_bootstrap_over_worlds": [
+    0.093819,
+    0.22181
+   ],
+   "worlds_higher": 9,
+   "min": -0.025954,
+   "max": 0.300993
+  },
+  "share_of_per_world_gap_reproduced_by_400_trees": 0.65941
+ },
+ "four_shadows_like_for_like": {
+  "rf": {
+   "39_shadows_per_example_sd": {
+    "auc": {
+     "point": 0.912997,
+     "ci95": [
+      0.905392,
+      0.920674
+     ]
+    },
+    "tpr@0.01": {
+     "point": 0.275458,
+     "ci95": [
+      0.173601,
+      0.339488
+     ]
+    }
+   },
+   "39_shadows_pooled_sd": {
+    "auc": {
+     "point": 0.910462,
+     "ci95": [
+      0.902859,
+      0.917995
+     ]
+    },
+    "tpr@0.01": {
+     "point": 0.213553,
+     "ci95": [
+      0.148029,
+      0.284599
+     ]
+    }
+   },
+   "4_shadows_pooled_sd": {
+    "auc": {
+     "point": 0.890605,
+     "ci95": [
+      0.882546,
+      0.898353
+     ]
+    },
+    "tpr@0.01": {
+     "point": 0.163919,
+     "ci95": [
+      0.1101,
+      0.249325
+     ]
+    }
+   },
+   "4_minus_39_shadows_pooled_sd": {
+    "auc": -0.019857,
+    "tpr@0.01": -0.049634
+   }
+  },
+  "hgb": {
+   "39_shadows_per_example_sd": {
+    "auc": {
+     "point": 0.644041,
+     "ci95": [
+      0.622829,
+      0.667516
+     ]
+    },
+    "tpr@0.01": {
+     "point": 0.053388,
+     "ci95": [
+      0.045081,
+      0.06631
+     ]
+    }
+   },
+   "39_shadows_pooled_sd": {
+    "auc": {
+     "point": 0.648071,
+     "ci95": [
+      0.62626,
+      0.669288
+     ]
+    },
+    "tpr@0.01": {
+     "point": 0.071703,
+     "ci95": [
+      0.058154,
+      0.089954
+     ]
+    }
+   },
+   "4_shadows_pooled_sd": {
+    "auc": {
+     "point": 0.635146,
+     "ci95": [
+      0.615729,
+      0.653984
+     ]
+    },
+    "tpr@0.01": {
+     "point": 0.062363,
+     "ci95": [
+      0.051499,
+      0.078667
+     ]
+    }
+   },
+   "4_minus_39_shadows_pooled_sd": {
+    "auc": -0.012925,
+    "tpr@0.01": -0.00934
+   }
+  }
+ },
+ "better_draws_leakier_booster": {
+  "n_worlds": 40,
+  "pr_auc~auc_lira_offline": {
+   "spearman": 0.211257,
+   "p": 0.190682
+  },
+  "n_iter~pr_auc": {
+   "spearman": 0.429054,
+   "p": 0.005735
+  },
+  "n_iter~auc_lira_offline": {
+   "spearman": 0.803585,
+   "p": 0.0
+  }
+ },
+ "legitimate_rows_by_difficulty_study_sample": {
+  "source": "score matrices of the main suite (not committed)",
+  "definition": "hard = mean phi under shadow models that never saw the row < 0 (they would call it fraud at 0.5)",
+  "sampled_legitimate_rows_per_world": 2000,
+  "models": {
+   "rf": {
+    "share_hard": 0.000513,
+    "n_instances": 80000,
+    "hard": {
+     "worlds_with_such_rows": 26,
+     "loss_global": {
+      "point": {
+       "n_member": 25,
+       "n_non": 16,
+       "auc": 0.6375,
+       "tpr@0.001": 0.2,
+       "tpr@0.01": 0.2,
+       "tpr@0.05": 0.2
+      },
+      "ci95": {
+       "auc": [
+        0.432134,
+        0.837164
+       ],
+       "tpr@0.001": [
+        0.05,
+        0.48319
+       ],
+       "tpr@0.01": [
+        0.05,
+        0.48319
+       ],
+       "tpr@0.05": [
+        0.052566,
+        0.500893
+       ]
+      },
+      "n_clusters": 26,
+      "n_boot": 400
+     },
+     "lira_offline": {
+      "point": {
+       "n_member": 25,
+       "n_non": 16,
+       "auc": 0.6625,
+       "tpr@0.001": 0.32,
+       "tpr@0.01": 0.32,
+       "tpr@0.05": 0.32
+      },
+      "ci95": {
+       "auc": [
+        0.422024,
+        0.844335
+       ],
+       "tpr@0.001": [
+        0.107096,
+        0.6
+       ],
+       "tpr@0.01": [
+        0.107096,
+        0.6
+       ],
+       "tpr@0.05": [
+        0.107096,
+        0.607349
+       ]
+      },
+      "n_clusters": 26,
+      "n_boot": 400
+     }
+    },
+    "easy": {
+     "worlds_with_such_rows": 40,
+     "loss_global": {
+      "point": {
+       "n_member": 39975,
+       "n_non": 39984,
+       "auc": 0.501974,
+       "tpr@0.001": 0.0,
+       "tpr@0.01": 0.0,
+       "tpr@0.05": 0.0
+      },
+      "ci95": {
+       "auc": [
+        0.499666,
+        0.504481
+       ],
+       "tpr@0.001": [
+        0.0,
+        0.0
+       ],
+       "tpr@0.01": [
+        0.0,
+        0.0
+       ],
+       "tpr@0.05": [
+        0.0,
+        0.0
+       ]
+      },
+      "n_clusters": 40,
+      "n_boot": 400
+     },
+     "lira_offline": {
+      "point": {
+       "n_member": 39975,
+       "n_non": 39984,
+       "auc": 0.502136,
+       "tpr@0.001": 0.001501,
+       "tpr@0.01": 0.010957,
+       "tpr@0.05": 0.050857
+      },
+      "ci95": {
+       "auc": [
+        0.497272,
+        0.506912
+       ],
+       "tpr@0.001": [
+        0.000725,
+        0.002294
+       ],
+       "tpr@0.01": [
+        0.008476,
+        0.01302
+       ],
+       "tpr@0.05": [
+        0.046981,
+        0.054198
+       ]
+      },
+      "n_clusters": 40,
+      "n_boot": 400
+     }
+    }
+   },
+   "hgb": {
+    "share_hard": 0.0009,
+    "n_instances": 80000,
+    "hard": {
+     "worlds_with_such_rows": 33,
+     "loss_global": {
+      "point": {
+       "n_member": 39,
+       "n_non": 32,
+       "auc": 0.530449,
+       "tpr@0.001": 0.051282,
+       "tpr@0.01": 0.051282,
+       "tpr@0.05": 0.051282
+      },
+      "ci95": {
+       "auc": [
+        0.364816,
+        0.687384
+       ],
+       "tpr@0.001": [
+        0.0,
+        0.244055
+       ],
+       "tpr@0.01": [
+        0.0,
+        0.244055
+       ],
+       "tpr@0.05": [
+        0.0,
+        0.294151
+       ]
+      },
+      "n_clusters": 33,
+      "n_boot": 400
+     },
+     "lira_offline": {
+      "point": {
+       "n_member": 39,
+       "n_non": 32,
+       "auc": 0.499199,
+       "tpr@0.001": 0.128205,
+       "tpr@0.01": 0.128205,
+       "tpr@0.05": 0.128205
+      },
+      "ci95": {
+       "auc": [
+        0.311893,
+        0.675457
+       ],
+       "tpr@0.001": [
+        0.0,
+        0.290953
+       ],
+       "tpr@0.01": [
+        0.0,
+        0.290953
+       ],
+       "tpr@0.05": [
+        0.0,
+        0.359211
+       ]
+      },
+      "n_clusters": 33,
+      "n_boot": 400
+     }
+    },
+    "easy": {
+     "worlds_with_such_rows": 40,
+     "loss_global": {
+      "point": {
+       "n_member": 35939,
+       "n_non": 39968,
+       "auc": 0.500432,
+       "tpr@0.001": 0.001085,
+       "tpr@0.01": 0.010546,
+       "tpr@0.05": 0.050224
+      },
+      "ci95": {
+       "auc": [
+        0.496107,
+        0.505004
+       ],
+       "tpr@0.001": [
+        0.000525,
+        0.001813
+       ],
+       "tpr@0.01": [
+        0.008598,
+        0.011872
+       ],
+       "tpr@0.05": [
+        0.046441,
+        0.053655
+       ]
+      },
+      "n_clusters": 40,
+      "n_boot": 400
+     },
+     "lira_offline": {
+      "point": {
+       "n_member": 35939,
+       "n_non": 39968,
+       "auc": 0.499711,
+       "tpr@0.001": 0.000584,
+       "tpr@0.01": 0.00985,
+       "tpr@0.05": 0.050224
+      },
+      "ci95": {
+       "auc": [
+        0.495504,
+        0.504093
+       ],
+       "tpr@0.001": [
+        0.00036,
+        0.001197
+       ],
+       "tpr@0.01": [
+        0.008099,
+        0.011687
+       ],
+       "tpr@0.05": [
+        0.046928,
+        0.053932
+       ]
+      },
+      "n_clusters": 40,
+      "n_boot": 400
+     }
+    }
+   }
+  }
+ }
+}

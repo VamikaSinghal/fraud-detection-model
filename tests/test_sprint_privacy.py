@@ -136,6 +136,21 @@ def test_report_names_no_leak_when_every_interval_includes_one_half(tmp_path):
     assert "leaks most" not in text and "not evidence of no leak" in text
 
 
+def test_report_keeps_an_interval_wholly_below_one_half_apart_from_one_that_includes_it(tmp_path):
+    """Independent verification of the sprint fix: `unclear = auc_lo_fraud <= 0.5` put a model whose whole interval
+    lies below 0.5 (training frauds have the HIGHER loss) under "the interval includes 0.5", which is false for it."""
+    models = pd.DataFrame([_model_row("forest", 0.75, 0.68, 0.82), _model_row("booster", 0.54, 0.45, 0.63),
+                           _model_row("reversed", 0.40, 0.32, 0.47)])
+    privacy.write_report(models, pd.DataFrame(), tmp_path / "privacy.md")
+    text = (tmp_path / "privacy.md").read_text()
+    assert "For `booster` the interval includes 0.5" in text
+    includes = next(line for line in text.splitlines() if "the interval includes 0.5" in line)
+    assert "reversed" not in includes
+    below = next(line for line in text.splitlines() if "the whole interval lies below 0.5" in line)
+    assert "`reversed` (0.400, 0.320 to 0.470)" in below and "not evidence of no leak" in below
+    assert "booster" not in below and "`forest` leaks most" in text
+
+
 def test_report_survives_a_class_too_small_to_attack(tmp_path):
     """attack() skips a class with fewer than five rows on either side and leaves its counts and interval out."""
     rng = np.random.default_rng(11)
@@ -149,6 +164,7 @@ def test_report_survives_a_class_too_small_to_attack(tmp_path):
     text = (tmp_path / "privacy.md").read_text()
     assert "| tiny |" in text and "n/a / n/a" in text
     assert "For `tiny` there were fewer than five frauds" in text and "For `tiny` the interval" not in text
+    assert "the whole interval lies below 0.5" not in text  # a missing interval is not an interval below 0.5
 
 
 def test_leaf_sweep_carries_the_interval_of_each_attack_auc():

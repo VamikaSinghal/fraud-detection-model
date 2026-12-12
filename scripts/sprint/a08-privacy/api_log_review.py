@@ -6,8 +6,13 @@ the log the service wrote and tries to link each logged row to the raw ledger (d
     $PY scripts/sprint/a08-privacy/api_log_review.py
 
 Writes experiments/results/a08-privacy/api_log_review.json. api.py is not modified (it belongs to the security
-audit). Synthetic PaySim-shaped data: amounts are continuous draws, so uniqueness is close to what cent-resolution
-real amounts give, but it is a property of this generator.
+audit). Synthetic PaySim-shaped data. The generator rounds amounts to cents (synth.py: `.round(2)`), which is why the
+amount alone is unique for only about half of the logged rows. The linkage rates are for THIS ledger (300,000 rows
+over 743 hourly steps, about 400 rows per step) and for the 300 rows scored here, which are fraud-enriched (all 58
+test frauds and 242 legitimate rows), not traffic-shaped. A row is unique on (step, amount) when no other row of the
+same hour has the same amount, so the rate falls as the ledger grows: `step_amount_uniqueness_by_ledger_size`
+measures that on subsamples of the shipped ledger and on one larger generator draw. Real amounts cluster on round
+values, which this generator's lognormal amounts do not; that was not measured.
 """
 
 from __future__ import annotations
@@ -26,7 +31,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mi_lib as L  # noqa: E402
 
-from fraud_detection import api, config  # noqa: E402
+from fraud_detection import api, config, synth  # noqa: E402
 
 FIELDS = ["step", "type", "amount", "nameOrig", "oldbalanceOrg", "newbalanceOrig", "nameDest", "oldbalanceDest",
           "newbalanceDest"]
@@ -37,6 +42,30 @@ def sig(x: np.ndarray, digits: int) -> np.ndarray:
     mag = np.where(x > 0, np.floor(np.log10(np.maximum(x, 1e-12))), 0)
     f = 10.0 ** (digits - 1 - mag)
     return np.round(x * f) / f
+
+
+LARGER_LEDGER_ROWS = 1_200_000  # one fresh generator draw four times the shipped size, same 743 steps
+LARGER_LEDGER_SEED = 3001
+
+
+def share_unique(frame: pd.DataFrame, keys=("step", "amount")) -> float:
+    """Share of rows whose `keys` occur on no other row of `frame`."""
+    return float((~frame.duplicated(list(keys), keep=False)).mean())
+
+
+def uniqueness_by_ledger_size(ledger: pd.DataFrame, fractions=(0.1, 0.25, 0.5), seed: int = 0) -> list[dict]:
+    """How often (step, amount) identifies one row as the ledger grows: random subsamples of the shipped ledger,
+    the shipped ledger itself, and one larger draw from the same generator."""
+    def row(source, frame):
+        return {"source": source, "rows": int(len(frame)), "rows_per_step": round(len(frame) / frame.step.nunique(), 1),
+                "share_unique_on_step_amount": share_unique(frame)}
+
+    out = [row(f"random {f:g} of the shipped ledger (seed {seed})", ledger.sample(frac=f, random_state=seed))
+           for f in fractions]
+    out.append(row("the shipped ledger", ledger))
+    big = synth.generate(LARGER_LEDGER_ROWS, L.FRAUD_RATE, LARGER_LEDGER_SEED)[["step", "amount"]]
+    out.append(row(f"fresh generator draw (seed {LARGER_LEDGER_SEED})", big))
+    return out
 
 
 def main():
@@ -97,6 +126,22 @@ def main():
     truth = rows[["nameOrig", "nameDest"]].reset_index(drop=True)
     assert len(joined) == len(truth)
     out["linkage"] = link
+    # what the 97.7% is a rate of: the ledger it was joined to and the rows that were scored
+    is_fraud = np.r_[np.ones(int((test.isFraud == 1).sum()), bool), np.zeros(242, bool)]
+    assert len(is_fraud) == len(rows)
+    n_per_key = feats[["step", "amount"]].merge(ledger.groupby(["step", "amount"]).size().rename("n").reset_index(),
+                                                on=["step", "amount"], how="left").n.to_numpy()
+    out["ledger"] = {"rows": int(len(ledger)), "steps": int(ledger.step.nunique()),
+                     "rows_per_step_mean": round(len(ledger) / ledger.step.nunique(), 1),
+                     "amount_decimals_max": int(max(len(f"{a:.6f}".rstrip("0").split(".")[1])
+                                                    for a in ledger.amount.sample(20000, random_state=0)))}
+    out["sample_scored"] = {"frauds": int(is_fraud.sum()), "legitimate": int((~is_fraud).sum()),
+                            "fraud_share": round(float(is_fraud.mean()), 4),
+                            "note": "fraud-enriched, not traffic-shaped: test-split traffic is 0.13% fraud"}
+    out["linkage_step_amount_by_class"] = {
+        "fraud_rows_matching_exactly_one_ledger_row": float((n_per_key[is_fraud] == 1).mean()),
+        "legitimate_rows_matching_exactly_one_ledger_row": float((n_per_key[~is_fraud] == 1).mean())}
+    out["step_amount_uniqueness_by_ledger_size"] = uniqueness_by_ledger_size(ledger[["step", "amount"]])
     out["accounts_recovered_from_log_via_step_and_amount"] = float(
         ((joined.nameOrig.to_numpy() == truth.nameOrig.to_numpy())
          & (joined.nameDest.to_numpy() == truth.nameDest.to_numpy())).mean())
