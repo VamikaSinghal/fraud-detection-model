@@ -83,6 +83,18 @@ def e2():
                 print(f"  {size:>5} {k:34s} {v['mean'] * s:+.2f} {ci(v['ci95'], 2, s)}  worse in "
                       f"{v['share_sets_isotonic_worse']:.0%} of {v['n_sets']}")
     fits = pd.read_csv(R / "e2_small_sets_fits.csv")
+    print("\nlog loss x1e3, isotonic minus Platt on the same calibration sets: the gap, the part that is isotonic's "
+          "exact-zero frauds priced at the clip, and what is left (mean; share of sets where what is left is > 0; "
+          "the gap if a zero were priced at the square root of the clip):")
+    for size, g in fits.groupby("size"):
+        key = ["file", "set"]
+        iso = g[g.method == "isotonic"].set_index(key)
+        platt = g[g.method == "platt"].set_index(key).reindex(iso.index)
+        gap = iso.logloss - platt.logloss
+        zero = lib.zero_fraud_logloss(iso.share_frauds_p0)
+        print(f"  {size:>5} gap {gap.mean() * 1e3:+.3f}  zero-fraud part {zero.mean() * 1e3:.3f}  left "
+              f"{(gap - zero).mean() * 1e3:+.3f} (> 0 in {((gap - zero) > 0).mean():.0%} of {len(gap)})  "
+              f"at clip {lib.EPS_LOGLOSS ** 0.5:.0e}: {(gap - zero / 2).mean() * 1e3:+.3f}")
     s59 = fits[fits["size"] == 59]
     print("\nwhere the shipped fit sits among the 180 calibration sets of 59 frauds (share of sets at or below):")
     for m in ("isotonic", "platt"):
@@ -103,6 +115,9 @@ def e2():
                   f"{np.percentile(v, 95):.4g}] {v.min():.4g}-{v.max():.4g}")
         print(f"  {m:9s} bands chosen: "
               f"{g.groupby(['band_lo', 'band_hi']).size().sort_values(ascending=False).head(6).to_dict()}")
+    rr = s59[s59.method == "isotonic"].shippedband_review_rate
+    print(f"\n59 frauds, isotonic, share of rows reviewed under the served band: 5%-95% "
+          f"{rr.quantile(0.05):.2%} to {rr.quantile(0.95):.2%}; range {rr.min():.2%} to {rr.max():.2%}")
     iso = fits[fits.method == "isotonic"]
     print("\nisotonic levels by size:", iso.groupby("size").iso_levels.agg(["mean", "min", "max"]).round(1).to_dict())
     # precision of the auto-block region across sets
@@ -228,6 +243,9 @@ def e7():
     for n, v in r["paired_per_replicate"].items():
         print(f"  {n}: Brier e-6 {np.round(np.array(v['brier']) * 1e6, 1).tolist()}, log loss e-3 "
               f"{np.round(np.array(v['logloss']) * 1e3, 3).tolist()}, cost {np.round(v['cost_per_45k'], 1).tolist()}")
+    zero = [float(lib.zero_fraud_logloss(x["fits"]["val.isotonic"]["share_frauds_p0"])) for x in r["replicates"]]
+    print(f"  val.isotonic: part of its log loss that is exact-zero frauds at the clip, e-3 "
+          f"{np.round(np.array(zero) * 1e3, 3).tolist()}")
 
 
 def e8():

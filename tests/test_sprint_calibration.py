@@ -144,6 +144,24 @@ def test_isotonic_gives_zero_probability_below_its_lowest_positive_and_parametri
         assert (cals[m].predict(probe) > 0).all(), m
 
 
+def test_zero_fraud_part_of_the_log_loss_is_what_the_clip_charges_for_exact_zeros():
+    """The document separates isotonic's log loss into the frauds it maps to exactly 0 (priced at the clip) and
+    the rest; this pins that arithmetic to the log loss the study computes."""
+    s, y = _scores(seed=4)
+    fit_rows = np.arange(len(s)) < 4_000  # a small calibration set, so some of the other frauds fall below the map
+    p = lib.fit("isotonic", s[fit_rows], y[fit_rows]).predict(s[~fit_rows])
+    ye = y[~fit_rows]
+    zero = (ye == 1) & (p == 0)
+    assert zero.sum() > 0
+    draw = np.zeros(len(p), dtype=int)
+    full = lib.summarise(lib.per_draw_sums(p, ye, draw, 1))
+    part = lib.zero_fraud_logloss(full["share_frauds_p0"], fraud_rate=ye.mean())
+    rest = lib.summarise(lib.per_draw_sums(p[~zero], ye[~zero], draw[~zero], 1))["logloss"] * (~zero).sum() / len(p)
+    assert full["logloss"] - part == pytest.approx(rest)
+    # the part is set by the clip alone: pricing a zero at 1e-3 instead of 1e-6 halves it
+    assert lib.zero_fraud_logloss(0.015, eps=1e-3) == pytest.approx(lib.zero_fraud_logloss(0.015) / 2)
+
+
 def test_parametric_calibrators_recover_a_known_map():
     a, b = 0.7, -4.0
     s, y = _scores(n=400_000, seed=5, a=a, b=b)
@@ -328,10 +346,22 @@ def test_results_files_carry_the_numbers_the_document_quotes():
     results = path.parent
     if (results / "e2_small_sets.json").exists():
         paired = json.loads((results / "e2_small_sets.json").read_text())["paired"]
-        # isotonic loses to Platt at the shipped size and wins on Brier with 1,170 frauds
-        assert paired["59"]["isotonic_minus_platt.logloss"]["ci95"][0] > 0
+        # at the shipped size isotonic is worse than Platt on the cost of the 1/11 rule and on Brier, and wins on
+        # Brier with 1,170 frauds
         assert paired["59"]["isotonic_minus_platt.cost_per_45k"]["ci95"][0] > 0
+        assert paired["59"]["isotonic_minus_platt.brier"]["ci95"][0] > 0
         assert paired["1170"]["isotonic_minus_platt.brier"]["ci95"][1] < 0
+        # its higher clipped log loss is not separate evidence: at 59 frauds the exact-zero frauds, priced at the
+        # clip, are most of the gap, and what is left is positive in about half the sets
+        fits = pd.read_csv(results / "e2_small_sets_fits.csv")
+        g = fits[fits["size"] == 59]
+        iso = g[g.method == "isotonic"].set_index(["file", "set"])
+        platt = g[g.method == "platt"].set_index(["file", "set"]).reindex(iso.index)
+        gap = iso.logloss - platt.logloss
+        zero = lib.zero_fraud_logloss(iso.share_frauds_p0)
+        assert paired["59"]["isotonic_minus_platt.logloss"]["mean"] == pytest.approx(gap.mean())
+        assert zero.mean() > 0.8 * gap.mean()
+        assert 0.4 < ((gap - zero) > 0).mean() < 0.6
     if (results / "e8_threshold.json").exists():
         e8 = json.loads((results / "e8_threshold.json").read_text())["sizes"]
         assert e8["59"]["tuned_vs_isotonic_in_sample_cost_equal_share"] == 1.0
@@ -339,5 +369,10 @@ def test_results_files_carry_the_numbers_the_document_quotes():
         assert e8["59"]["optimism_in_sample"]["tuned"]["ci95"][0] > 0
     if (results / "e3_prevalence.json").exists():
         k5 = json.loads((results / "e3_prevalence.json").read_text())["by_k"]["5.0"]
+        by_k = json.loads((results / "e3_prevalence.json").read_text())["by_k"]
         assert k5["known_prior_isotonic_minus_platt"]["cost_per_45k"]["ci95"][0] > 0
+        # the plateau penalty against Platt is not general: at 2x and 10x corrected isotonic ties or is cheaper
+        for k in ("2.0", "10.0"):
+            assert by_k[k]["known_prior_isotonic_minus_platt"]["cost_per_45k"]["ci95"][0] < 0
+            assert by_k[k]["known_prior_isotonic_minus_platt"]["cost_per_45k"]["delta"] < 0
         assert k5["methods"]["platt"]["stale"]["regret"] > 10 * k5["methods"]["platt"]["known_prior"]["regret"]
