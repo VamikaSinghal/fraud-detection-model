@@ -2,7 +2,8 @@
 
 scikit-learn 1.8 made HistGradientBoosting's bin edges honour `sample_weight`. With weights and at most 200,000
 training rows (above that the bin mapper draws a weighted subsample and uses the unweighted, vectorised
-`np.percentile`), `_find_binning_thresholds` computes the 254 weighted percentiles of every feature with
+`np.percentile`), `_find_binning_thresholds` computes the 254 weighted percentiles of every feature that has more
+than 255 distinct values with
 
     np.array([_weighted_percentile(col_data, sample_weight, percentile, average=True) for percentile in percentiles])
 

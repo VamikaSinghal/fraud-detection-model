@@ -375,7 +375,11 @@ def feature_memory() -> dict:
 def thread_limit_scope() -> dict:
     """OpenMP threads scikit-learn would use, seen from the main thread and from threads started while
     `threadpool_limits(1)` is active in the main thread. If the workers still report the environment's value, a
-    limit set at start-up does not protect request handlers, which run in worker threads."""
+    limit set at start-up in the main thread does not protect request handlers, which run in worker threads.
+
+    That is what it reported on macOS with LLVM's OpenMP runtime, the only platform it was run on. It does not test
+    a limit set inside the worker thread (which did take effect there, in independent verification) and says
+    nothing about Linux with GNU OpenMP (docs/performance_audit.md, PERF-02)."""
     import threading
     from concurrent.futures import ThreadPoolExecutor
 

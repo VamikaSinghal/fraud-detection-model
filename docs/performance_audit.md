@@ -73,8 +73,8 @@ benchmark (not "cold"), and the strength labels that depended on them._
    82, 69 ms; independent verification timed six models on one row at 5.7 ms in the limited main thread and
    54.0 ms in a worker thread). A limit set inside the worker thread does work (6.3 ms in independent
    verification), and Linux with GNU OpenMP, which the Docker image would use, was not measured by anyone. The
-   environment variable is the recommendation because it covers every thread on either. The size of the penalty on
-   an idle machine was not measured.
+   environment variable remains the recommendation: it is the setting every thread starts from, and the one that
+   worked in every measurement here. The size of the penalty on an idle machine was not measured.
 3. **At one or two threads most of one decision (19 to 22 ms in this document's runs, 26 to 28 ms in the
    verifier's) splits three ways: a feature matrix computed twice, the isolation forest, and the ensemble
    (PERF-03, PERF-04, PERF-05; MEDIUM).** The model itself is 4 to 5% of the call.
@@ -327,20 +327,21 @@ latencies did not: every number is about 1.5 times this document's, at the same 
 What this does and does not show. It shows that on a contended 8-core macOS machine the default (all cores) is 3.4
 to 3.6 times slower for one decision than one thread, in two thread sweeps by two agents (73.7 against 20.6 ms
 here, 114.7 against 33.3 ms in verification; one more all-core run here measured 78.5 ms with no low-thread run
-beside it), and 2.1 times slower for a 500-row batch in this document's sweep (102.8 against 48.9 ms). One thread was within about 10% of two
-threads on every endpoint row of the first table and 2.1 to 4.0 times faster than eight.
+beside it), and 2.1 times slower for a 500-row batch in this document's sweep (102.8 against 48.9 ms). One thread
+was within about 10% of two threads on every endpoint row of the first table and 2.1 to 4.0 times faster than
+eight.
 
 It does not show that the all-core setting produced the number in `reports/bench.md` and `REPORT.md` (63 ms). An
 earlier version of this section said that number "is reproduced by the all-core setting and not by one or two
 threads". The second half is wrong. In the verification rerun the parent process, at two threads, measured a
 74.0 ms median for `/predict` (minimum 34.6, 95th percentile 103.5) while other work competed for the cores, and
-the two-thread child process of the same run measured 31.7 ms. So contention alone moves a two-thread run into and past
-the published range. What supports the attribution is circumstantial: the published run's command (`make bench`,
-`Makefile:113-114`) and the Dockerfile set no thread variable, so the run used every core unless the shell said
-otherwise; the published spread is tight (median 63.2, 95th percentile 67.4, maximum 71.0 ms over 50 calls), which
-looks like a steady setting more than a burst of contention; and the all-core runs here are all above it (74 to
-115 ms), not at it. That makes the thread setting the likely cause, by inference. The published run recorded
-neither its threads nor its load, so it cannot be settled from the artifacts.
+the two-thread child process of the same run measured 31.7 ms. So contention alone moves a two-thread run into
+and past the published range. What supports the attribution is circumstantial: the published run's command
+(`make bench`, `Makefile:113-114`) sets no thread variable, so the run used every core unless the shell said
+otherwise; and the published spread is tight (median 63.2, 95th percentile 67.4, maximum 71.0 ms over 50 calls),
+which looks like a steady setting more than a burst of contention. Against an exact match: no all-core run here
+landed on 63 ms; they measured 74 to 115 ms. That makes the thread setting the likely cause, by inference. The
+published run recorded neither its threads nor its load, so it cannot be settled from the artifacts.
 
 Nor does it show what happens on an idle machine, on Linux (a different OpenMP runtime), or in a container with a
 CPU quota, where the mismatch between visible and usable cores is the usual reason for the same symptom.
@@ -357,12 +358,11 @@ row): 66.7 ms with no limit; with `threadpool_limits(1)` set in the main thread,
 
 Two limits on that statement, both from independent verification. A limit set inside the worker thread itself does
 take effect (6.3 ms), so an earlier version's "a fix has to be the environment variable, not a call at start-up"
-was too strong: a call in the right thread would also work, it is only harder to get right than a variable. And
-everything above is LLVM's OpenMP runtime on macOS. Linux with GNU OpenMP, which the Docker image would use, was
-not measured by this agent or by the verifier, and how a run-time limit propagates to new threads is the kind of
-thing that differs between runtimes. `bench.py --threads` starts a child process per value because the environment
-variable is the one setting known to reach every thread; the recommendation to set `OMP_NUM_THREADS` for serving
-stands for the same reason.
+was too strong: a call would also work if it is made in every thread that scores. And everything above is LLVM's
+OpenMP runtime on macOS. Linux with GNU OpenMP, which the Docker image would use, was not measured by this agent or
+by the verifier, and whether a run-time limit reaches new threads there is unknown. `bench.py --threads` starts a
+child process per value because the environment variable is the setting that reached every thread in these
+measurements; the recommendation to set `OMP_NUM_THREADS` for serving stands for the same reason.
 
 ### PERF-03, PERF-04, PERF-05: where one decision's time goes at one or two threads
 
@@ -707,7 +707,9 @@ the sentence about reasons until `fraud-bench` and the report are re-run; and th
 `experiments/results/a14-performance/` keep the key "response objects" for what is now called the remainder.
 
 The verifier's suite and lint results at `e509181`: 362 passed, 2 skipped, 33 expected failures; `ruff` clean; no
-file outside this agent's owned set was touched.
+file outside this agent's owned set was touched. After the corrections, on the sprint branch with the other
+agents' work merged in: 405 passed, 4 skipped, 37 expected failures; `ruff` clean. Each of the five new regression
+tests fails when its fix is undone (checked by undoing each fix and restoring it).
 
 **Overall recommendation of the verifier: merge with fixes.** In its words, the two headline findings hold in
 substance, and no source change blocks the merge; the fixes it required were to wording and labels, plus the
