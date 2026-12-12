@@ -1,27 +1,27 @@
 {
- "collected": 344,
- "functions": 295,
+ "collected": 522,
+ "functions": 435,
  "by_category_collected": {
-  "code_path": 57,
-  "security": 77,
-  "integration": 25,
-  "scientific": 34,
-  "numerical": 60,
-  "data": 67,
-  "statistical": 24
+  "code_path": 83,
+  "security": 80,
+  "integration": 35,
+  "scientific": 64,
+  "numerical": 146,
+  "data": 77,
+  "statistical": 37
  },
  "by_category_functions": {
-  "code_path": 52,
-  "security": 56,
-  "integration": 25,
-  "scientific": 34,
-  "numerical": 57,
-  "data": 49,
-  "statistical": 22
+  "code_path": 77,
+  "security": 59,
+  "integration": 35,
+  "scientific": 64,
+  "numerical": 106,
+  "data": 59,
+  "statistical": 35
  },
- "pins": 38,
- "uses_workspace_functions": 93,
- "uses_workspace_collected": 102,
+ "pins": 44,
+ "uses_workspace_functions": 125,
+ "uses_workspace_collected": 135,
  "by_file": {
   "test_api.py": {
    "code_path": 3,
@@ -82,6 +82,14 @@
    "integration": 4,
    "data": 1
   },
+  "test_sprint_calibration.py": {
+   "integration": 2,
+   "numerical": 11,
+   "code_path": 1,
+   "statistical": 3,
+   "scientific": 2,
+   "data": 1
+  },
   "test_sprint_data_realism.py": {
    "data": 11,
    "statistical": 2
@@ -98,8 +106,14 @@
    "integration": 3,
    "scientific": 5
   },
+  "test_sprint_fairness.py": {
+   "numerical": 5,
+   "code_path": 3,
+   "scientific": 5
+  },
   "test_sprint_integration.py": {
-   "scientific": 2
+   "scientific": 3,
+   "integration": 1
   },
   "test_sprint_llm_safety.py": {
    "security": 17,
@@ -116,6 +130,28 @@
    "statistical": 3,
    "scientific": 2
   },
+  "test_sprint_observability.py": {
+   "statistical": 5,
+   "scientific": 3,
+   "numerical": 5,
+   "integration": 2,
+   "data": 1
+  },
+  "test_sprint_perf.py": {
+   "numerical": 9,
+   "code_path": 12,
+   "integration": 3,
+   "scientific": 1
+  },
+  "test_sprint_privacy.py": {
+   "statistical": 5,
+   "code_path": 3,
+   "numerical": 7,
+   "scientific": 17,
+   "data": 2,
+   "integration": 1,
+   "security": 3
+  },
   "test_sprint_redteam.py": {
    "numerical": 5,
    "data": 7,
@@ -123,6 +159,13 @@
    "integration": 1,
    "scientific": 2,
    "code_path": 1
+  },
+  "test_sprint_repro.py": {
+   "data": 6,
+   "code_path": 5,
+   "numerical": 12,
+   "integration": 2,
+   "scientific": 1
   },
   "test_sprint_security.py": {
    "security": 20,
@@ -143,8 +186,8 @@
    "data": 2,
    "statistical": 4,
    "security": 1,
-   "integration": 4,
-   "code_path": 1
+   "integration": 3,
+   "code_path": 2
   },
   "test_tracking.py": {
    "code_path": 3,

@@ -627,3 +627,30 @@ def test_replay_monitor_is_not_already_alerting_before_the_shift(trained_workspa
     before = df[~df.shifted]
     assert len(before) >= 10 and (df[df.shifted].verdict == "alert").all()  # the shift itself is seen
     assert (before.verdict != "alert").mean() >= 0.5, f"{int((before.verdict == 'alert').sum())} of {len(before)}"
+
+
+@open_issue("TST-05: tests/test_trust.py::test_runlog_records_training reads the LAST line of the run log and expects "
+            "a training run, but test_release_gate_compares_and_promotes (later in that file) appends a promotion "
+            "record to the same log (release.py:186). In file order the first runs before the second; in any order "
+            "that puts it after, it fails with KeyError 'best' (seen in four of four shuffled runs)")
+def test_runlog_test_does_not_depend_on_running_before_the_release_test(trained_workspace, tmp_path, monkeypatch):
+    import importlib.util
+
+    from fraud_detection import runlog
+
+    # the defect is in that test, so this pin calls the test itself (loaded by path: tests/ is not a package)
+    spec = importlib.util.spec_from_file_location("_their_test_trust", Path(__file__).with_name("test_trust.py"))
+    theirs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(theirs)
+    # a private run log holding only the training runs of the session workspace, whatever ran before this test
+    lines = (trained_workspace[0] / "runs" / "runs.jsonl").read_text().splitlines()
+    (tmp_path / "runs").mkdir()
+    (tmp_path / "runs" / "runs.jsonl").write_text("".join(ln + "\n" for ln in lines if "best" in json.loads(ln)))
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    theirs.test_runlog_records_training(trained_workspace)  # holds on the log as training left it
+    runlog.record(kind="promotion", challenger="a.joblib", champion="best.joblib", verdict="promote",
+                  pr_auc=0.9, recall=0.9, attack_recall=0.9)  # the record release.main writes on a promotion
+    try:
+        theirs.test_runlog_records_training(trained_workspace)
+    except KeyError as err:
+        raise AssertionError(f"after a promotion record the test fails with KeyError {err}") from err

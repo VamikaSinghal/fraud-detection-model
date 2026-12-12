@@ -13,7 +13,7 @@
   "pre_shift_days_alert_rate_z_over_alert": 0,
   "pre_shift_max_feature_psi_range": [
    0.571740021653564,
-   2.736632677614496
+   2.946037154364444
   ],
   "shifted_days_alerting": 1.0,
   "monitor_alert_lag": 0,

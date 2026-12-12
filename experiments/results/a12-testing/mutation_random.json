@@ -125,6 +125,92 @@
    "returncode": 1,
    "seconds": 141.6,
    "tail": "tly used instead of \"bad\" in the scatter plot\n\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_perf.py::test_history_prototype_equals_add_history_on_arbitrary_small_ledgers\nFAILED tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference\nFAILED tests/test_sprint_testing.py::test_history_window_boundary_is_pinned\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\n4 failed, 470 passed, 4 skipped, 43 xfailed, 6 warnings in 137.90s (0:02:17)\n"
+  },
+  "R05": {
+   "file": "src/fraud_detection/calibration.py",
+   "what": "selective_table: integer 2 -> 3",
+   "category": "random",
+   "edits": [
+    [
+     "    his = [t] + [min(1.0, t * f) for f in (2, 4, 8)] + [0.5, 0.7, 0.9]",
+     "    his = [t] + [min(1.0, t * f) for f in (3, 4, 8)] + [0.5, 0.7, 0.9]"
+    ]
+   ],
+   "tests": [
+    "(all)"
+   ],
+   "killed_by": [],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 144.9,
+   "tail": "es/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\n1 failed, 473 passed, 4 skipped, 43 xfailed, 6 warnings in 141.28s (0:02:21)\n"
+  },
+  "R06": {
+   "file": "src/fraud_detection/conformal.py",
+   "what": "evaluate: integer 0 -> 1",
+   "category": "random",
+   "edits": [
+    [
+     "        \"coverage_legit\": float(in_legit[y == 0].mean()) if (y == 0).any() else float(\"nan\"),",
+     "        \"coverage_legit\": float(in_legit[y == 0].mean()) if (y == 1).any() else float(\"nan\"),"
+    ]
+   ],
+   "tests": [
+    "(all)"
+   ],
+   "killed_by": [],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 137.7,
+   "tail": "es/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\n1 failed, 473 passed, 4 skipped, 43 xfailed, 6 warnings in 134.62s (0:02:14)\n"
+  },
+  "R07": {
+   "file": "src/fraud_detection/conformal.py",
+   "what": "evaluate: '==' -> '!=' in `y == 0`",
+   "category": "random",
+   "edits": [
+    [
+     "        \"coverage_legit\": float(in_legit[y == 0].mean()) if (y == 0).any() else float(\"nan\"),",
+     "        \"coverage_legit\": float(in_legit[y == 0].mean()) if (y != 0).any() else float(\"nan\"),"
+    ]
+   ],
+   "tests": [
+    "(all)"
+   ],
+   "killed_by": [],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 133.3,
+   "tail": "es/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\n1 failed, 473 passed, 4 skipped, 43 xfailed, 6 warnings in 129.91s (0:02:09)\n"
+  },
+  "R08": {
+   "file": "src/fraud_detection/conformal.py",
+   "what": "fit_quantiles: '-' -> '+' in `1 - alpha`",
+   "category": "random",
+   "edits": [
+    [
+     "        k = int(np.ceil((n + 1) * (1 - alpha)))",
+     "        k = int(np.ceil((n + 1) * (1 + alpha)))"
+    ]
+   ],
+   "tests": [
+    "(all)"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[10-0.2]",
+    "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[20-0.1]",
+    "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[49-0.05]",
+    "tests.test_sprint_testing::test_decision_rules_do_not_depend_on_test_labels",
+    "tests.test_trust::test_conformal_quantiles_by_hand"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 134.0,
+   "tail": "thout_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_decision_rules_do_not_depend_on_test_labels\nFAILED tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory[10-0.2]\nFAILED tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory[20-0.1]\nFAILED tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory[49-0.05]\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\nFAILED tests/test_trust.py::test_conformal_quantiles_by_hand - assert (np.Fal...\n6 failed, 468 passed, 4 skipped, 43 xfailed, 6 warnings in 130.76s (0:02:10)\n"
   }
  },
  "baseline": {

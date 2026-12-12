@@ -45,6 +45,7 @@ def main():
                   if any(not t.split("::")[0].split(".")[-1].startswith(SPRINT_ADDED)
                          for t in before_raw["mutants"][m]["killed_by"])]
     union = sorted(set(before["killed"]) | set(after["killed"]))
+    earlier = _score(_load("mutation_before_969af5f.json"))  # the same mutants, six test files earlier
     tracking.record(
         "mutation_score_existing_suite", **workspace, seeds=[1],
         config={"mutants": before["n"], "suite_commit": before["commit"], "test_files": len(before_raw["tests"]),
@@ -52,7 +53,10 @@ def main():
         metrics={"mutants": before["n"], "killed": len(before["killed"]), "survived": len(before["survived"]),
                  "mutation_score": len(before["killed"]) / before["n"],
                  "killed_by_pre_sprint_test_files": len(pre_sprint),
-                 "tests_in_unmutated_run": len(before_raw["baseline"]["outcomes"])},
+                 "tests_in_unmutated_run": len(before_raw["baseline"]["outcomes"]),
+                 "killed_at_969af5f_with_26_test_files": len(earlier["killed"]),
+                 "newly_killed_since_969af5f": sorted(set(before["killed"]) - set(earlier["killed"])),
+                 "kills_lost_since_969af5f": sorted(set(earlier["killed"]) - set(before["killed"]))},
         ci={"mutation_score": wilson(len(before["killed"]), before["n"])},
         runtime_s=before["seconds"],
         notes="hand-picked mutants, so the interval describes sampling noise only; survivors: "
@@ -117,7 +121,8 @@ def main():
                  "json_files_with_a_difference": sum(1 for j in li["json"].values() if j["different"])},
         runtime_s=sum(sum(v.values()) for v in li["seconds"].values()),
         notes="bundle components that differ: " + (", ".join(li["bundle_components_that_differ"]) or "none")
-              + "; every differing JSON leaf is a test-split measurement or a timing (docs/test_suite_audit.md, 6)",
+              + "; every differing JSON leaf is a test-split measurement or a temporary path "
+                "(docs/test_suite_audit.md, section 6)",
         artifacts=[RES / "label_invariance.json"])
 
     rr = _load("replay_reference.json")
@@ -132,7 +137,7 @@ def main():
                  "median_rows_per_pre_shift_day": own["pre_shift_rows_per_day"][1],
                  "monitor_alert_lag_own_reference": own["monitor_alert_lag"]},
         notes="the suite's replay test asserts lag 0; with every pre-shift day alerting that is not detection. The "
-              "test reads monitor.REFERENCE_PATH (repository models/) when it exists; the verdicts are the same",
+              "verdicts are the same with the workspace's own reference and with the 300,000-row model's reference",
         artifacts=[RES / "replay_reference.json"])
 
     ps = _load("pin_stability.json")
@@ -158,7 +163,8 @@ def main():
         dataset_fingerprint="benchmarks/results/benchmark-v1 frozen splits; all re-run cells match within.json",
         split="temporal and random (benchmark-v1)", seeds=sorted({r["seed"] for r in tw["rows"]}),
         model="benchmark model configuration (benchmarks/configs/benchmark.toml)",
-        config={"cost": tw["cost"], "cells": tw["cells"], "harness": "threshold_on_weak_model.py"},
+        config={"cost": tw["cost"], "cells": tw["cells"], "harness": "threshold_on_weak_model.py",
+                "measured_at_commit": "969af5f"},
         metrics={"cells": tw["cells"], "cells_matching_stored_results": tw["cells_matching_stored_results"],
                  "miscosted_cells": tw["miscosted_cells"],
                  "miscosted_reported_val_cost": [r["reported_val_cost"] for r in bad],
@@ -168,7 +174,9 @@ def main():
                  "cells_where_flagging_nothing_is_cheaper_on_validation":
                      sum(1 for r in tw["rows"] if r["val_brute_force"]["threshold"] is None)},
         notes="TST-03: evaluate.tune_threshold costs thresholds that flag no fraud as flagging nothing; "
-              + "; ".join(f"{r['split']}/{r['featureset']}/seed {r['seed']}" for r in bad),
+              + "; ".join(f"{r['split']}/{r['featureset']}/seed {r['seed']}" for r in bad)
+              + ". Measured at 969af5f and not run again: evaluate.py, train.py, the benchmark package and its "
+                "results are byte-identical at the commit this record names",
         artifacts=[RES / "threshold_on_weak_model.json"])
 
     tb = _load("threshold_on_baseline.json")
@@ -176,13 +184,13 @@ def main():
         "tune_threshold_on_baseline", study=STUDY, dataset="synthetic_paysim",
         data_paths=["data/processed/val.parquet"], split="random 70/15/15", seeds=[42],
         model="logistic_regression, random_forest, hist_gradient_boosting (models/*.joblib)",
-        config={"cost": tb["cost"], "harness": "threshold_on_baseline.py"},
+        config={"cost": tb["cost"], "harness": "threshold_on_baseline.py", "measured_at_commit": "969af5f"},
         metrics={"models": len(tb["rows"]), "miscosted": sum(r["miscosted"] for r in tb["rows"]),
                  "saved_threshold_is_brute_force_optimum":
                      sum(1 for r in tb["rows"] if r["val_brute_force"]["threshold"] is not None
                          and abs(r["val_brute_force"]["cost"] - r["reported_val_cost"]) < 1e-6),
                  "matches_saved": sum(r["matches_saved"] for r in tb["rows"])},
-        notes="TST-03 does not touch the headline artifacts",
+        notes="TST-03 does not touch the headline artifacts. Measured at 969af5f and not run again",
         artifacts=[RES / "threshold_on_baseline.json"])
 
 

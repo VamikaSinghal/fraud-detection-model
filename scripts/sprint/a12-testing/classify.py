@@ -712,6 +712,8 @@ L = {
         "statistical", "", "known-truth simulation"),
     "test_sprint_testing.py::test_replay_monitor_is_not_already_alerting_before_the_shift": (
         "scientific", "", "pin TST-07 (AUD-32 seen from the suite); private workspace copy"),
+    "test_sprint_testing.py::test_runlog_test_does_not_depend_on_running_before_the_release_test": (
+        "code_path", "", "pin TST-05 (new): an order dependence in test_trust.py; calls that test on a private log"),
 }
 CATEGORIES = ("code_path", "numerical", "scientific", "data", "statistical", "security", "integration")
 
