@@ -126,7 +126,8 @@ def main():
     path = L.RESULTS / OUT
     old = json.loads(path.read_text()) if path.exists() else {}
     out = {"data": "synthetic PaySim-shaped", "hardening_pooled_vs_per_world": hardening(),
-           "four_shadows_like_for_like": shadows_like_for_like(), "better_draws_leakier_booster": better_draws_leakier()}
+           "four_shadows_like_for_like": shadows_like_for_like(),
+           "better_draws_leakier_booster": better_draws_leakier()}
     cache = Path(a.cache) if a.cache else L.ROOT / "runs" / "a08-privacy"
     if (cache / "targets.npz").exists():
         out["legitimate_rows_by_difficulty_study_sample"] = legit_by_difficulty(cache)

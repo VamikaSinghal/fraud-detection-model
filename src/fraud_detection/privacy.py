@@ -199,12 +199,13 @@ def write_report(models: pd.DataFrame, sweep: pd.DataFrame, path=None):
                   "many unseen frauds this attack cannot tell a leak from none. That is not evidence of no leak, and "
                   "it does not rank these models against each other."]
         if len(below):
-            L += ["", "For " + ", ".join(f"`{r.model}` ({r.auc_fraud:.3f}, {r.auc_lo_fraud:.3f} to {r.auc_hi_fraud:.3f})"
-                                         for r in below.itertuples())
-                  + " the whole interval lies below 0.5: on this split the training frauds have the higher loss, the "
-                  "opposite of what this attack looks for. The attack as defined finds nothing, but training and unseen "
-                  "frauds are still told apart (an attacker could reverse the rule), so this is not evidence of no "
-                  "leak; with one split it can also be a difference between the two samples of frauds."]
+            named = ", ".join(f"`{r.model}` ({r.auc_fraud:.3f}, {r.auc_lo_fraud:.3f} to {r.auc_hi_fraud:.3f})"
+                              for r in below.itertuples())
+            L += ["", f"For {named} the whole interval lies below 0.5: on this split the training frauds have the "
+                  "higher loss, the opposite of what this attack looks for. The attack as defined finds nothing, but "
+                  "training and unseen frauds are still told apart (an attacker could reverse the rule), so this is "
+                  "not evidence of no leak; with one split it can also be a difference between the two samples of "
+                  "frauds."]
         if len(skipped):
             L += ["", "For " + ", ".join(f"`{m}`" for m in skipped.model) + " there were fewer than five frauds on "
                   "one side, so the fraud-class attack was not run."]

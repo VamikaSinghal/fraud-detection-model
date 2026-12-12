@@ -154,7 +154,9 @@ def suite_tables(out, suite, title):
         out.append(row(name, block, " (baseline, same worlds)"))
     for name, block in d["variants"].items():
         out.append(row(name, block))
-    out += ["", "Paired difference to the baseline on the same worlds (variant minus baseline; bootstrap over worlds):",
+    out += ["", "Paired difference to the baseline on the same worlds (variant minus baseline; bootstrap over worlds). "
+            "The attack columns are differences of POOLED statistics (every world on one ROC), not means of per-world "
+            "differences; the PR-AUC column is the mean per-world difference:",
             "", "| Variant | Baseline | Delta loss-threshold AUC | Delta LiRA AUC | Delta LiRA TPR at 5% FPR | "
             "Delta PR-AUC | Worlds with higher PR-AUC |", "|---|---|---|---|---|---|---|"]
     for name, p in d.get("paired_vs_baseline", {}).items():
@@ -206,10 +208,78 @@ def lira_table(out):
                 out += [f"Early-stopping hold-out, online LiRA AUC: {b['early_stopping_holdout_lira_online_auc']}", ""]
 
 
+def post_verification_tables(out):
+    d = load("post_verification.json")
+    if not d:
+        return
+    out += ["## Checks added after independent verification (post_verification.py)", ""]
+    h = d["hardening_pooled_vs_per_world"]
+    pw, pool, dd = h["per_world_mean_auc"], h["pooled_auc"], h["per_world_difference_hardened_minus_served"]
+    out += ["### Hardened booster against the served recipe, offline LiRA AUC on frauds, ten worlds", "",
+            "| Statistic | Hardened | Served | Difference |", "|---|---|---|---|",
+            f"| Pooled AUC (all worlds on one ROC) | {pool['hardened']:.3f} | {pool['served']:.3f} | "
+            f"{pool['stored_paired_delta']:+.3f} [{pool['stored_ci95'][0]:+.3f}, {pool['stored_ci95'][1]:+.3f}] |",
+            f"| Mean of per-world AUCs | {pw['hardened']:.3f} | {pw['served']:.3f} | {dd['mean']:+.3f} "
+            f"[{dd['ci95_bootstrap_over_worlds'][0]:+.3f}, {dd['ci95_bootstrap_over_worlds'][1]:+.3f}], higher in "
+            f"{dd['worlds_higher']} of {h['n_worlds']} worlds (range {dd['min']:+.3f} to {dd['max']:+.3f}) |", "",
+            f"Served recipe run for 400 trees without early stopping: mean per-world AUC {pw['trees_400']:.3f}, "
+            f"which is {pct(h['share_of_per_world_gap_reproduced_by_400_trees'], 0)} of the per-world gap between "
+            "hardened and served.", ""]
+    out += ["### Four shadow models against 39, like for like (fraud rows, 40 worlds)", "",
+            "| Model | Shadows, standard deviation | AUC | TPR at 1% FPR |", "|---|---|---|---|"]
+    for m, r in d["four_shadows_like_for_like"].items():
+        for label, key in (("39, per example", "39_shadows_per_example_sd"), ("39, pooled", "39_shadows_pooled_sd"),
+                           ("4, pooled", "4_shadows_pooled_sd")):
+            e = r[key]
+            out.append(f"| {NAMES[m]} | {label} | {e['auc']['point']:.3f} [{e['auc']['ci95'][0]:.3f}, "
+                       f"{e['auc']['ci95'][1]:.3f}] | {pct(e['tpr@0.01']['point'])} [{pct(e['tpr@0.01']['ci95'][0])}, "
+                       f"{pct(e['tpr@0.01']['ci95'][1])}] |")
+    b = d["better_draws_leakier_booster"]
+    out += ["", f"### Booster, Spearman correlations across {b['n_worlds']} worlds", "",
+            "| Pair | Spearman | p |", "|---|---|---|"]
+    out += [f"| {k.replace('~', ' and ')} | {v['spearman']:.2f} | "
+            f"{'< 1e-6' if v['p'] < 1e-6 else format(v['p'], '.2g')} |" for k, v in b.items() if isinstance(v, dict)]
+    out.append("")
+    lg = d.get("legitimate_rows_by_difficulty_study_sample")
+    if lg:
+        out += ["### Legitimate rows by difficulty, on the study's own sample "
+                f"({lg['sampled_legitimate_rows_per_world']} random legitimate rows per world, 40 worlds)", "",
+                f"Definition: {lg['definition']}. Early-stopping hold-out rows excluded. Two-stage bootstrap.", "",
+                "| Model | Group | Share of legitimate instances | Worlds with such rows | n member / non | "
+                "Loss threshold AUC | Offline LiRA AUC |", "|---|---|---|---|---|---|---|"]
+        for m, r in lg["models"].items():
+            for g in ("hard", "easy"):
+                e = r[g]
+                share = r["share_hard"] if g == "hard" else 1 - r["share_hard"]
+                out.append(f"| {NAMES[m]} | {g} | {pct(share, 2)} | {e['worlds_with_such_rows']} | "
+                           f"{e['lira_offline']['point']['n_member']} / {e['lira_offline']['point']['n_non']} | "
+                           f"{ci(e['loss_global'], 'auc')} | {ci(e['lira_offline'], 'auc')} |")
+        out.append("")
+    a = load("api_log_review.json")
+    if a and "step_amount_uniqueness_by_ledger_size" in a:
+        c = a["linkage_step_amount_by_class"]
+        out += ["### Request log: what the linkage rate is a rate of", "",
+                f"Ledger: {a['ledger']['rows']} rows over {a['ledger']['steps']} steps "
+                f"({a['ledger']['rows_per_step_mean']} per step), amounts to {a['ledger']['amount_decimals_max']} "
+                f"decimals. Rows scored: {a['sample_scored']['frauds']} frauds and "
+                f"{a['sample_scored']['legitimate']} legitimate rows. Matching exactly one ledger row on (step, "
+                f"amount): {pct(c['fraud_rows_matching_exactly_one_ledger_row'])} of the fraud rows, "
+                f"{pct(c['legitimate_rows_matching_exactly_one_ledger_row'])} of the legitimate rows.", "",
+                "| Ledger | Rows | Rows per step | Share of rows unique on (step, amount) |", "|---|---|---|---|"]
+        out += [f"| {r['source']} | {r['rows']} | {r['rows_per_step']} | {pct(r['share_unique_on_step_amount'])} |"
+                for r in a["step_amount_uniqueness_by_ledger_size"]]
+        out.append("")
+
+
 def main():
     out = ["# a08-privacy result tables", "",
            "Generated by scripts/sprint/a08-privacy/make_tables.py from the JSON files in this directory. Synthetic "
-           "PaySim-shaped data. Intervals are 95%.", ""]
+           "PaySim-shaped data. Intervals are 95%.", "",
+           "Attack names: `loss_global` one threshold on the loss; `confidence_no_label` one threshold without the "
+           "label; `lira_offline` offline LiRA with 39 shadow models and a per-example standard deviation; "
+           "`lira_offline_gsd` the same with one pooled standard deviation (`difficulty_offset` ranks rows "
+           "identically); `lira_offline_4sh` four shadow models AND a pooled standard deviation, so its like-for-like "
+           "partner is `lira_offline_gsd`; `shadow_classifier` an attack model on (phi, features).", ""]
     main_tables(out)
     suite_tables(out, "size", "Training-set size (10% and 50% of the training split)")
     suite_tables(out, "mitig", "Regularisation and early stopping")
@@ -218,6 +288,7 @@ def main():
     suite_tables(out, "hard", "Adversarial training and bootstrap-ensemble members")
     suite_tables(out, "api", "Lone-transaction scoring (no account history, as /predict scores one row)")
     lira_table(out)
+    post_verification_tables(out)
     (R / "tables.md").write_text("\n".join(out) + "\n")
     print("wrote", R / "tables.md", len(out), "lines")
 
