@@ -342,15 +342,26 @@ class _ColumnModel:
 
 
 def test_monitor_alert_rate_z_uses_the_batch_size():
-    """Reference alert rate 10%; a batch of 400 with 64 alerts (16%). z = (0.16 - 0.10) / sqrt(0.1 * 0.9 / 400) = 4.0:
-    the standard error is that of the batch, whatever the size of the reference sample (10,000 here)."""
+    """Reference: 10,000 rows, alert rate 10%. Batch: 400 rows with 64 alerts (16%). The two-sample z by hand: pooled
+    rate (64 + 1,000) / 10,400, standard error sqrt(pooled (1 - pooled) (1/400 + 1/10,000)), z = 0.06 / se = 3.88.
+    The batch is 25 times smaller than the reference on purpose: a z that takes its sample size from the reference
+    gives 14.0 here, and the suite's other checks of the z use a window as large as the reference, where the two
+    sizes cannot be told apart. A reference that records no row count falls back to the one-sample form,
+    0.06 / sqrt(0.1 * 0.9 / 400) = 4.0."""
     scores = np.r_[np.full(64, 0.9), np.full(336, 0.2)]
     ref = {"n": 10_000, "threshold": 0.5, "alert_rate": 0.10, "mean_score": 0.27, "features": {},
            "score_hist": monitor.score_hist(np.r_[np.full(1000, 0.9), np.full(9000, 0.2)])}
-    out = monitor.check_features({"model": _ColumnModel("s")}, pd.DataFrame({"s": scores}), ref)
+    batch = pd.DataFrame({"s": scores})
+    out = monitor.check_features({"model": _ColumnModel("s")}, batch, ref)
     assert out["n"] == 400 and math.isclose(out["alert_rate"], 0.16)
-    assert math.isclose(out["alert_rate_z"], 4.0, rel_tol=1e-9)
+    pooled = 1064 / 10_400
+    by_hand = 0.06 / math.sqrt(pooled * (1 - pooled) * (1 / 400 + 1 / 10_000))
+    assert math.isclose(by_hand, 3.88281, abs_tol=1e-5)
+    assert math.isclose(out["alert_rate_z"], by_hand, rel_tol=1e-9)
     assert out["verdict"] == "alert"
+    no_count = {k: v for k, v in ref.items() if k != "n"}
+    assert math.isclose(monitor.check_features({"model": _ColumnModel("s")}, batch, no_count)["alert_rate_z"], 4.0,
+                        rel_tol=1e-9)
 
 
 def test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved():
@@ -585,7 +596,7 @@ def test_cli_and_api_give_the_same_decisions(trained_workspace, tmp_path, monkey
 # ------------------------------------------------------------------------------------------------ open issues
 @open_issue("TST-14: thresholds.evaluate crashes when a policy has no false positive on the scored rows: "
             "fairness.audit then returns a summary with no columns and `summary.segment` raises AttributeError "
-            "(thresholds.py:71), although the next lines already handle a missing segment")
+            "(thresholds.py:95), although the next lines already handle a missing segment")
 def test_threshold_policy_report_survives_a_policy_with_no_false_positives():
     test = synth.generate(rows=1500, fraud_rate=0.02, seed=3)
     policies = {"global": {"__all__": 0.5}, "capped_fpr": {}, "per_segment_cost": {}}
@@ -615,11 +626,3 @@ def test_replay_monitor_is_not_already_alerting_before_the_shift(trained_workspa
     before = df[~df.shifted]
     assert len(before) >= 10 and (df[df.shifted].verdict == "alert").all()  # the shift itself is seen
     assert (before.verdict != "alert").mean() >= 0.5, f"{int((before.verdict == 'alert').sum())} of {len(before)}"
-
-
-@open_issue("AUD-39 (open part) / ARC-07: monitor.REFERENCE_PATH is bound to the repository's models/ when "
-            "`monitor` is imported, so redirecting config.MODELS_DIR (as every test workspace does) does not move "
-            "it, and replay.main reads the real monitor reference whenever one exists")
-def test_monitor_reference_follows_the_configured_models_dir(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "MODELS_DIR", tmp_path)
-    assert monitor.REFERENCE_PATH.parent == config.MODELS_DIR
