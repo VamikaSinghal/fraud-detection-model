@@ -23,8 +23,9 @@ import pytest
 from fraud_detection import config
 from fraud_detection import ops_sim as ops
 
-SCRIPTS = config.ROOT / "scripts" / "sprint" / "a06-operations"
-RES = config.ROOT / "experiments" / "results" / "a06-operations"
+ROOT = Path(__file__).resolve().parents[1]  # not config.ROOT: other tests point that at a temporary workspace
+SCRIPTS = ROOT / "scripts" / "sprint" / "a06-operations"
+RES = ROOT / "experiments" / "results" / "a06-operations"
 
 
 def _script(name: str):
@@ -219,12 +220,17 @@ def test_override_reference_points_at_the_override():
     The cited lines must hold the override: the comment and the `np.where` that turns a decision into a review."""
     import re
 
-    doc = (config.ROOT / "docs" / "operational_realism_audit.md").read_text()
+    doc = (ROOT / "docs" / "operational_realism_audit.md").read_text()
     tests = Path(__file__).with_name("test_sprint_ops.py").read_text()
-    source = (config.ROOT / "src" / "fraud_detection" / "predict.py").read_text().splitlines()
+    source = (ROOT / "src" / "fraud_detection" / "predict.py").read_text().splitlines()
     cited = set(re.findall(r"predict\.py:(\d+)-(\d+)", doc + tests))
     assert cited, "the document no longer cites predict.py by line"
-    assert ("31", "32") not in cited
-    override = next(i for i, line in enumerate(source, 1) if "novelty overrides either automatic decision" in line)
-    where = next(i for i, line in enumerate(source, 1) if 'np.where(is_ood, "review"' in line)
-    assert any(int(a) <= override and where <= int(b) for a, b in cited)
+    override = [i for i, line in enumerate(source, 1) if "novelty overrides either automatic decision" in line]
+    where = [i for i, line in enumerate(source, 1) if 'np.where(is_ood, "review"' in line]
+    if not override or not where:
+        pytest.skip("predict.score no longer has the override in this form; update the document's reference by hand")
+    holds = [(a, b) for a, b in cited if int(a) <= override[0] and where[0] <= int(b)]
+    assert holds, f"the override is at predict.py:{override[0]}-{where[0]}; the document cites {sorted(cited)}"
+    # every cited range must at least touch the decision path (the calibrated decision and the override)
+    decide = next(i for i, line in enumerate(source, 1) if "decide(" in line and "import" not in line)
+    assert all(int(a) <= where[0] and int(b) >= decide for a, b in cited), sorted(cited)

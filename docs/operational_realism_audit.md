@@ -74,8 +74,8 @@ measured: how often an analyst gets a case wrong when the model is already sure.
    0.47 [0.33, 0.77] of the plain threshold's money cost pooled over the seven months, 0.56 [0.53, 0.60] under count
    costs. It is cheaper than the threshold in every month, but the pooled money figure comes from the two months in
    which the threshold let large frauds through (0.25 and 0.37); in the other five the ratio is 0.68 to 0.94, a
-   saving of 6-32%. It is blind to a new
-   type (52% of fraud value lost, as the threshold), worse than the threshold when it optimises the wrong loss model
+   saving of 6-32%. It is blind to a new type (52% of fraud value lost, as the threshold), worse than the threshold
+   when it optimises the wrong loss model
    (393k against 300k), and with matured labels it was dearer than the deployed rule in six of six adaptive runs,
    with four to six times the false declines. (Convincing on the base months; the fragility is the point.)
 6. **A refit on a bank's raw label stream ran away in every run, in the refit design this audit built** (OPS-05):
@@ -113,7 +113,7 @@ measured: how often an analyst gets a case wrong when the model is already sure.
    seeds, flat analysts, one stream design.)
 9. **"Train only on matured labels" is safe only with good analysts** (OPS-15). With 90% analysts that regime did
    not run away (item 6). With 75% analysts and a 30-day maturity the model's own declines of legitimate customers grew
-   from 1-16 in the first window to 89-798 in the worst 28-day window in nine of nine runs (19-55 with true labels),
+   from 1-16 in the first window to 89-798 in the worst window in nine of nine runs (19-55 with true labels),
    because an analyst's wrong decline that nobody disputes stays in the training labels as a fraud. (Suggestive: three
    seeds; a mechanism check points at the analysts' verdicts but is noisy.)
 10. **What reproduces at the head of this branch** (6.11). The static study reproduces exactly. The dynamic runs were
@@ -126,11 +126,11 @@ measured: how often an analyst gets a case wrong when the model is already sure.
    queue costs from a check that does not use the simulator, the closed form by hand, the dynamic findings from the
    raw run files, twelve reruns bit for bit. Four things it found were not in the first version and are now: the
    novelty review's reach on the new type depends on the five shared merchants (item 4, 6.7); the "worst 28-day
-   window" left out the final 12 days of the stream, which for the matured regime hold its highest rate (item 6,
-   6.8); the pooled cost ratios are driven by two months, and in one month the threshold was the dearer rule (the
-   verdict above, item 5, 6.2); and the seed 2 attribution is shown, not inferred. Several statements were stronger
-   than the evidence and are reworded in place (the verdict, items 4, 6 and 8, recommendations 5 and 7); OPS-05,
-   OPS-06 and OPS-14 are downgraded to LOW. OPS-11 and the final-mix counts of OPS-13 were not checked.
+   window" left out the final 12 days of the stream, which for one seed of the matured regime hold its highest rate
+   (item 6, 6.8); the pooled cost ratios are driven by two months, and in one month the threshold was the dearer
+   rule (the verdict above, item 5, 6.2); and the seed 2 attribution is shown, not inferred. Several statements
+   were stronger than the evidence and are reworded in place (the verdict, items 4, 6 and 8, recommendations 5 and
+   7); OPS-05, OPS-06 and OPS-14 are downgraded to LOW. OPS-11 and the final-mix counts of OPS-13 were not checked.
 
 Recommendation, under these assumptions: make novelty escalate-only; define the queue (risk order, unreviewed cases
 decided by the model, never released); stop the band where review stops paying for the analysts you have, not at the
@@ -643,10 +643,9 @@ What happens to the new type's frauds (about 189 a month; `T11_novel_archetype.c
 
 With the five merchant accounts of this construction the override reaches 51-58% of the new-type frauds in each
 month (111 of 195, 114 of 196, 90 of 176), and they are the large ones (83% of the type's value is saved with 90%
-analysts). The top-k row is the placebo A05 asked of the
-OOD flag: a queue of the same size ordered by the model's score reaches 6-7% of them, so on this type the flag
-carries information the score does not. In the novel months 3.4% [2.2, 4.5] of the OOD rows below the band are
-fraud, against 0.046% in the base months.
+analysts). The top-k row is the placebo A05 asked of the OOD flag: a queue of the same size ordered by the model's
+score reaches 6-7% of them, so on this type the flag carries information the score does not. In the novel months
+3.4% [2.2, 4.5] of the OOD rows below the band are fraud, against 0.046% in the base months.
 
 **The reach by count depends on the merchants being shared** (added after the independent verification, which found
 it on month 3001: 57% to 39% of frauds, 92% to 86% of value; repeated here with the audit's own code on all three
@@ -665,9 +664,11 @@ So "51-58% of the new type reaches review" is a property of the five-merchant po
 shared it is 36-41%, and two thirds of the new-type frauds are executed instead of half. The only inputs that differ
 between the three variants are the destination-history features, so about a third of the novelty flags on this type
 come from the shared destinations. What reaches review in every variant is the money, 85% of the type's value or
-more, because the flag reaches these frauds mainly through their amount: their median is 16,800 to 21,900 against 660
-for a legitimate PAYMENT, and 26-30% of the same frauds were already flagged before they were made PAYMENTs to
-merchants. The money conclusion survives the change of pool (the two rules with the novelty review cost 3.8M and
+more: the frauds the flag reaches are the large ones (with merchants that are not shared, 36-41% of the frauds carry
+85-91% of the value). The flag reaches this type mainly through the generator's fraud signature, which the
+conversion keeps, and above all through the amount: the type's median is 16,800 to 21,900 against 660 for a
+legitimate PAYMENT, and 26-30% of the same frauds were already flagged before they were made PAYMENTs to merchants.
+The money conclusion survives the change of pool (the two rules with the novelty review cost 3.8M and
 4.3M to 4.4M a month against 14.0M for the threshold, where they cost 3.2M and 3.7M with five merchants); the count
 figure does not. The dynamic study (6.8 to 6.10) uses the five-merchant pool throughout and was not rerun with
 another, so its new-type stop rates carry the same dependence.
@@ -847,8 +848,9 @@ matured labels the threshold loses 40 to 53% of the fraud value and the deployed
 the one pattern the model has never seen, a rule with no input except the model's score lets all of it through
 until labelled examples arrive, and with a bank's label maturity that takes two months; the novelty review reaches
 about half of those frauds, and most of their value, from the first day (6.7; with the five shared merchants used
-here). The label delay is what the pure-model rule cannot afford: for the threshold, matured labels cost 11.6M / 8.6M / 2.5M and 16.7M / 10.5M / -1.9M more than true labels; for the
-deployed rule the same difference is between -0.5M and +0.9M in all six runs.
+here). The label delay is what the pure-model rule cannot afford: for the threshold, matured labels cost 11.6M /
+8.6M / 2.5M and 16.7M / 10.5M / -1.9M more than true labels; for the deployed rule the same difference is between
+-0.5M and +0.9M in all six runs.
 
 **The escalate-only override was not worse.** Its money cost minus the deployed override's, in thousands, seed
 0 / 1 / 2: -773 / -62 / -1,305 (approvals, true labels), -98 / -40 / -790 (approvals, matured labels), +72 / -42 /
@@ -1331,8 +1333,8 @@ verifier are its own measurements; where this branch repeated one, the file is n
 | OPS-02 | confirmed | A hand-written queue gives the risk-order costs to the unit (month 1005: 2,764,709 against 2,764,710); its own bootstrap gives 6.14 [3.59, 11.57] money and 1.94 [1.80, 2.09] count | Per-month ratios added (1.5 to 16.9) |
 | OPS-03 | confirmed | Break-even solved by hand: deployed rule 0.932 and 0.931 (months 1002, 1005), band alone 0.849 (month 1002) | Nothing |
 | OPS-04 | confirmed | Closed form re-derived; grid means match. Cost is not monotone below 0.5% capacity (count 721 at 0.1%, 535 at 0.25%) | The finding row now says "from 0.5% upward" |
-| OPS-05 | partially confirmed | Every number reproduces, five seed-1 reruns identical. But the worst-window statistic left out the final 12 days (59 false declines for the matured regime, seed 0; 102 in a full window in the second set), and the loop is produced by this audit's own refit design | "Never ran away / at most 80" replaced by what both sets show; the final 12 days are a column in 6.8 and in `D1_per_seed.csv`; MEDIUM to LOW |
-| OPS-06 | partially confirmed | Numbers reproduce. Not a like-for-like test of `feedback.py`: the reversal comes from recalibrating the OOD cut-off on rule-selected rows, a step `feedback.py` does not have | "Reverses" replaced by "does not carry over to such a refit"; MEDIUM to LOW |
+| OPS-05 | partially confirmed | Every number reproduces, three seed-1 reruns identical. But the worst-window statistic left out the final 12 days (59 false declines for the matured regime, seed 0; 102 in a full window in the second set), and the loop is produced by this audit's own refit design | "Never ran away / at most 80" replaced by what both sets show; the final 12 days are a column in 6.8 and in `D1_per_seed.csv`; MEDIUM to LOW |
+| OPS-06 | partially confirmed | Numbers reproduce, two seed-1 reruns identical. Not a like-for-like test of `feedback.py`: the reversal comes from recalibrating the OOD cut-off on rule-selected rows, a step `feedback.py` does not have | "Reverses" replaced by "does not carry over to such a refit"; MEDIUM to LOW |
 | OPS-07 | partially confirmed | Month 3001 reproduced (111 of 195, 92% of value). With 50 merchants or one per fraud the reach is 39.0% / 38.5% of frauds and 85.7% / 86.5% of value; 29.7% of the same frauds were flagged before the conversion; median amount 21,869 against 664 | Merchant-pool table for all three months (6.7; this branch's month 3001 rows equal the verifier's figures); stays MEDIUM because the money conclusion survives |
 | OPS-08 | confirmed | Its bootstrap: 0.512 [0.39, 0.62] money, 0.907 [0.898, 0.916] count. In the adaptive runs three differences are 40k to 62k on costs of 2M to 4M: ties | "Cheaper in eight of nine" replaced by "not worse" |
 | OPS-09 | partially confirmed | Pooled 0.465 [0.32, 0.76] reproduced; per month 0.94, 0.79, 0.68, 0.81, 0.69, 0.25, 0.37, so the pooled figure comes from two months | Per-month ratios in 6.2; "about half" qualified |
@@ -1344,9 +1346,28 @@ verifier are its own measurements; where this branch repeated one, the file is n
 | OPS-15 | confirmed (as suggestive) | Worst-window automatic declines recomputed in both sets; part d6 read, not rerun; the second set's 60-day entry starts at 3 | The second-set range is in the finding and in 6.10 |
 | 6.11 | confirmed | 85 of 186 runs identical; the seed 2 change isolated to `sequence.add_history` | The elimination argument replaced by the isolation result, repeated here (`verification/seed2_isolation.csv`) |
 
-No finding was refuted outright. Three statements were refuted or did not survive as worded and are listed in
-section 7: "at most 80 in any window", "51-58% of the new type reaches review" as a general figure, and the
-elimination argument for seed 2 (incomplete; its conclusion was right).
+In sum: nine confirmed (OPS-01, 02, 03, 04, 08, 10, 12, 15 and the reproducibility section), five partially
+confirmed (OPS-05, 06, 07, 09, 14), none refuted outright, none found irreproducible, two not checked (OPS-11,
+OPS-13). Statements that were refuted or did not survive as worded are the last four rows of section 7 ("at most 80
+in any window"; "51-58% of the new type reaches review" as a general figure; the ranking of the three factors;
+"cheaper in eight of nine"), and the elimination argument for seed 2, which was incomplete though its conclusion was
+right (6.11).
+
+The verifier listed eleven overstatements. Each is corrected where it stood:
+
+1. The flat verdict "No, and the obvious fix is worse" and recommendation 7, which rest on one constructed pattern
+   the novelty detector sees through its amount: conditioned in place (summary, section 10).
+2. "51-58% of the new type reaches review": the merchant-pool table (6.7, OPS-07, section 7).
+3. "About three times" without its interval, and the month in which the threshold was dearer: summary, 6.2.
+4. "About half" for the expected-loss rule, a pooled ratio driven by two months: summary item 5, OPS-09, 6.2.
+5. "Never ran away / at most 80 in any window", and the row missing from 6.11: 6.8, OPS-05, 6.11.
+6. "Accuracy outweighs capacity outweighs label delay" and "the largest factor": summary item 8, OPS-14, 6.10,
+   recommendation 5.
+7. "27 of 27 paired cells" as the unit of evidence for "convincing": the note under section 5, 6.10, section 9.
+8. "`feedback.py`'s ranking reverses": summary item 6, OPS-06, 6.8, section 7.
+9. OPS-05 rated MEDIUM for a loop the repository does not have: LOW (and OPS-06 with it).
+10. "Cheaper in 8 of 9 (9 of 9)" adaptive runs for the escalate-only override: 6.9, OPS-08, 6.11.
+11. "Attributed by elimination": 6.11, section 9.
 
 Code review by the verifier: `ops_sim.py` correct; `tests/test_sprint_ops.py` correct, with a stale line reference
 in the reason of its expected-failure test (corrected); `analyze.py` questionable for the silent full-window cut
@@ -1359,4 +1380,5 @@ Added by this correction and not seen by the verifier: the merchant-pool check o
 per-month table of 6.2 beyond the two rows the verifier computed, the final-window columns, the repeat of the
 isolation runs, and `tests/test_sprint_ops_fix.py` (17 tests that pin these tables and the corrected helper
 functions). They are this branch's own measurements and carry the same caveats as the rest: synthetic data, one
-shipped bundle, three seeds.
+shipped bundle, three seeds. The full suite on this branch: 672 passed, 4 skipped, 41 xfailed (the verifier's 655
+plus the 17 new tests); `ruff check src tests` is clean.
