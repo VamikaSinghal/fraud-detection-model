@@ -7,8 +7,9 @@ false alarm. E/O is expected frauds (the sum of predicted probabilities) over ob
 
 **Corrected after independent verification.** A verifier re-ran two scripts, replicated the main findings with its
 own code on fresh generator seeds, and listed statements here that were stronger than the evidence. Those statements
-are corrected in place; numbers from the verifier are marked "independent verification"; what it confirmed,
-weakened and did not check is in the last section. The largest corrections: the isotonic-against-Platt log-loss gap
+are corrected in place; numbers from the verifier are marked "independent verification" (its script and raw
+output are kept in `experiments/results/a19-calibration/independent_verification/`); what it confirmed, weakened
+and did not check is in the last section. The largest corrections: the isotonic-against-Platt log-loss gap
 is the exact-zero frauds priced at an arbitrary clip (not separate evidence), isotonic is not dominated, the cost
 comparison is for a rule the served band never applies on its own, and "isotonic fails hardest under attack" was not
 supported.
@@ -18,7 +19,7 @@ supported.
 1. **At 59 calibration frauds isotonic regression is a little worse than Platt scaling on Brier and on the cost of
    the rule "flag when p >= 1/11". It is not dominated, and the served decision was not costed.** Refitted on 180
    fresh calibration sets of the shipped size, isotonic minus two-parameter Platt scaling on the logit of the
-   score: cost of the 1/11 rule +3.7 [2.7, 4.6] (about 4%; worse in 65% of sets; worst set 122 against 86), Brier
+   score: cost of the 1/11 rule +3.7 [2.7, 4.6] (about 4%; worse in 65% of sets; worst set 121 against 86), Brier
    +6.9e-6 [5.5e-6, 8.3e-6] (+1.9%; worse in 83%). Independent verification (60 fresh sets, a different Platt
    implementation): cost +3.9 [1.9, 5.9], worse in 63% of sets; Brier +4.7e-6 [1.8e-6, 7.5e-6]. Four things limit
    what this says:
@@ -26,7 +27,8 @@ supported.
      0.33e-3], worse in 98% of sets), but that is item 5 counted a second time: the 1.5% of frauds isotonic maps to
      exactly 0, each priced at the arbitrary clip of 1e-6, are 0.27e-3 of the 0.30e-3. What is left is +0.03e-3
      and positive in 51% of sets (`summarise.py e2`); in the independent replication it is -0.02e-3 [-0.07e-3,
-     +0.03e-3], and pricing a zero at 1e-3 instead halves the gap (+0.14e-3).
+     +0.03e-3]. Pricing a zero at 1e-3 instead of 1e-6 roughly halves the gap (+0.17e-3 here, +0.14e-3 in the
+     independent replication).
    - **The cost is for a rule the system does not serve on its own.** The served band [0.0091, 0.9) allows below
      0.0091, blocks from 0.9 and reviews in between; the 1/11 cut decides nothing (Method). No experiment here costs
      the served three-way decision under Platt against isotonic. Under that band isotonic blocks 54% of frauds
@@ -151,7 +153,7 @@ Severity is for a reader deciding whether to trust the calibrated probabilities 
 | CAL-03 | MEDIUM | The served three-way decision is one draw from a wide distribution over validation splits | E2, band [0.0091, 0.9), isotonic refits: frauds auto-blocked 0.54 mean, [0.37, 0.72] (5% to 95%), range 0.26-0.83; review rows 140 mean, [56, 284] (5% to 95%); own band selection returns [0.0091, 0.9) in 30 of 180 splits | `e2_small_sets.py`, `summarise.py e2` | proposal (extends AUD-36) | confirmed |
 | CAL-04 | MEDIUM | Isotonic gives exactly 0 to frauds below its lowest validation fraud and exactly 1 to legitimate rows above its last knot; under attack most frauds land on the zero. The zeros change no served decision (the share of frauds below the band is the same under Platt); they matter for log loss, prior corrections and any use of the value as a probability | E1: 0.95% [0.78%, 1.13%] of population frauds at p = 0 (2 of 58 on test), 0.45 legitimate rows per 45,000 at p = 1; E2: 1.5% mean, 10% worst at 59 frauds, 7% mean, 52% worst at 10; E4: 69.5% (`small_amounts`), 58.6% (`split_transaction`) | `e1_methods.py`, `e4_adversarial.py` | proposal | confirmed |
 | CAL-05 | LOW (was MEDIUM: the gap in the map is confirmed, its cost is not general) | The shipped map has no fitted value between 0.0128 and 0.111, so for every cost ratio from 8:1 to 77:1 and every prior correction up to 7.7x the calibrated rule cuts inside one sliver of raw score (0.588 to 0.605). Whether that costs anything depends on the shift: one fitted map, not replicated over calibration draws | `models/policy.json` (baseline artifact, not in git): recall 0.9138 and alert rate 0.204% at ratios 10, 20 and 50; E3: corrected raw cut 0.602, 0.594, 0.590 at 1x, 2x, 5x then 0.163 at 10x; regret 17.7 at 5x; corrected isotonic minus corrected Platt: 0.5x +3.6 [2.4, 4.8], 1x +3.2 [1.7, 4.7], 2x -0.5 [-1.6, +0.4], 5x +15.6 [11.0, 20.3], 10x -2.5 [-5.8, +0.2] | `e3_prevalence.py` | proposal, weakened | partially confirmed |
-| CAL-06 | MEDIUM | Under label shift the uncorrected 1/11 rule is far from optimal; a prior-shift correction with an EM-estimated prior repairs parametric calibrators | E3: regret at 5x 19 / 62 / 46 (isotonic / Platt / beta) on an optimum of 201; at 10x 102 / 202 / 166 on 287; with the EM correction 1.8 / 1.8 at 5x and 8.0 / 3.2 at 10x for Platt / beta; EM prior within +2% to +12% of truth | `e3_prevalence.py` | proposal | not re-run; numbers match the result file |
+| CAL-06 | MEDIUM | Under label shift the uncorrected 1/11 rule is far from optimal; a prior-shift correction with an EM-estimated prior repairs parametric calibrators | E3: regret at 5x 19 / 62 / 46 (isotonic / Platt / beta) on an optimum of 201; at 10x 102 / 202 / 166 on 287; with the EM correction 1.7 / 1.8 at 5x and 7.9 / 3.2 at 10x for Platt / beta; EM prior within +2% to +12% of truth | `e3_prevalence.py` | proposal | not re-run; numbers match the result file |
 | CAL-07 | MEDIUM | The label-free prior correction (A17-01) leaves probabilities that account for half the frauds, and EM diverges on it | E1: E/O 0.504 [0.499, 0.509], cost +31.0 [27.6, 34.4] against isotonic; E7: E/O 0.37-0.60 on four retrained models; E3: EM prior estimate 0.17x truth at no shift | `e1_methods.py`, `e7_retrained.py` | refines A17-01 | confirmed |
 | CAL-08 | MEDIUM | Under the repository's evasion attacks the calibrated probabilities are not probabilities, and their self-predicted cost does not move. True of isotonic and Platt alike: neither is worse on a decision metric | E4: E/O 0.50 (`small_amounts`), 0.29 (`split_transaction`), 0.57 (`combined`); self-predicted cost 68-110, realised 315-1,460; `combined` takes the auto-blocked share of frauds from 43% to 0.1%; realised cost isotonic / Platt 119/119, 157/157, 479/472, 1,398/1,460, 315/340 | `e4_adversarial.py` | open (inherent) | not re-run; numbers match the result file |
 | CAL-09 | LOW | Deployment on the next month shifts the calibrated level by 11 points through the absolute time features alone | E5c: E/O 1.085 to 0.973 (-0.112 [-0.116, -0.108]); recall at the 1/11 rule -2.0 points [-2.4, -1.7]; false alarms 50.0 to 37.7; cost unchanged (-0.4 [-2.6, +1.9]) | `e5_temporal.py` | extends AUD-07 | confirmed |
@@ -225,9 +227,9 @@ shipped one, so the spread is calibrator variance only. Mean over sets and [5%, 
 | 30 | 180 | isotonic | 373 | 2.03 | 90.1 [80.8, 110.7] (150) | 2.7% (13%) | 0.76 [0.38, 0.98] |
 | 30 | 180 | platt | 356 | 1.43 | 82.5 [80.7, 86.0] (88) | 0 | 0.81 [0.73, 0.88] |
 | 30 | 180 | beta | 358 | 1.46 | 84.5 [80.7, 94.6] (111) | 0 | 0.81 [0.63, 0.95] |
-| 59 | 180 | isotonic | 362 | 1.71 | 86.3 [80.7, 98.2] (122) | 1.5% (10%) | 0.77 [0.45, 0.96] |
+| 59 | 180 | isotonic | 362 | 1.71 | 86.3 [80.7, 98.2] (121) | 1.5% (10%) | 0.77 [0.45, 0.96] |
 | 59 | 180 | platt | 355 | 1.41 | 82.6 [80.7, 85.2] (86) | 0 | 0.82 [0.75, 0.88] |
-| 59 | 180 | beta | 356 | 1.42 | 83.3 [80.8, 89.0] (93) | 0 | 0.81 [0.66, 0.91] |
+| 59 | 180 | beta | 356 | 1.42 | 83.3 [80.8, 89.0] (92) | 0 | 0.81 [0.66, 0.91] |
 | 100 | 90 | isotonic | 356 | 1.56 | 84.6 [80.8, 96.2] (109) | 0.9% (4.5%) | 0.76 [0.54, 0.95] |
 | 100 | 90 | platt | 355 | 1.41 | 82.5 [80.8, 84.3] (86) | 0 | 0.82 [0.76, 0.87] |
 | 100 | 90 | beta | 356 | 1.41 | 82.4 [80.7, 85.9] (87) | 0 | 0.80 [0.72, 0.89] |
@@ -315,7 +317,11 @@ left" column.
   same size on average with a narrower spread. Which is cheaper depends on what a review costs and how often a
   reviewer is right, which this study did not price (review is free and perfect in the repository's band
   selection). The Platt row also moves with the fit variant: with an unsmoothed fit the independent verification
-  found 0.43 of frauds blocked and a review queue of [91, 147].
+  found 0.43 [0.19, 0.60] of frauds blocked and a review queue of 124 [91, 147] rows, against 0.55 and 143 for
+  isotonic on the same 60 sets. And the gap is a statement about the average refit, not about the shipped pair:
+  fitted on the shipped validation split, Platt blocks as many frauds as isotonic or more (0.440 against 0.431
+  with the smoothed fit, E4 clean rows; 0.515 against 0.425 with the unsmoothed fit on the verifier's
+  population).
   (E2 was run before and after the CAL-B1 fix. The fix changed the selected band in 14 of the 540 band selections
   and nothing else; the committed files and these counts are from the run after the fix.)
 
@@ -361,10 +367,10 @@ using the true prior, so one column is shown. Cost (regret against the best thre
 | k | fraud rate | optimum | raw 0.6053 | isotonic stale | isotonic + EM | Platt stale | Platt + EM | beta stale | beta + EM |
 |---|---|---|---|---|---|---|---|---|---|
 | 0.5 | 0.065% | 55.8 | 66.8 | 67.0 (+11.2) | 60.3 (+4.5) | 57.9 (+2.1) | 56.1 (+0.3) | 59.9 (+4.1) | 56.5 (+0.7) |
-| 1 | 0.13% | 80.5 | 84.0 | 84.1 (+3.7) | 84.1 (+3.7) | 80.9 (+0.4) | 80.8 (+0.3) | 80.8 (+0.3) | 81.1 (+0.6) |
+| 1 | 0.13% | 80.5 | 84.0 | 84.1 (+3.7) | 84.1 (+3.6) | 80.9 (+0.4) | 80.8 (+0.3) | 80.8 (+0.3) | 81.1 (+0.6) |
 | 2 | 0.26% | 117.8 | 118.3 | 118.3 (+0.6) | 118.0 (+0.2) | 126.6 (+8.9) | 118.0 (+0.2) | 122.5 (+4.7) | 119.4 (+1.6) |
-| 5 | 0.65% | 201.0 | 220.6 | 220.4 (+19.4) | 218.5 (+17.5) | 263.3 (+62.3) | 202.8 (+1.8) | 246.9 (+45.9) | 202.8 (+1.8) |
-| 10 | 1.28% | 286.5 | 389.5 | 388.8 (+102.2) | 292.4 (+5.9) | 488.7 (+202.2) | 294.5 (+8.0) | 452.1 (+165.6) | 289.7 (+3.2) |
+| 5 | 0.65% | 201.0 | 220.6 | 220.4 (+19.4) | 218.5 (+17.4) | 263.3 (+62.3) | 202.8 (+1.7) | 246.9 (+45.9) | 202.8 (+1.8) |
+| 10 | 1.28% | 286.5 | 389.5 | 388.8 (+102.2) | 292.4 (+5.9) | 488.7 (+202.2) | 294.5 (+7.9) | 452.1 (+165.6) | 289.7 (+3.2) |
 
 - **Does the cost threshold stay right? No.** With probabilities fitted at 0.13%, the 1/11 rule is 19 to 62 above
   the optimum at five times the fraud rate and 102 to 202 above it at ten times (36% to 71%). The stale
@@ -410,14 +416,14 @@ per row.
 | none | 80 | platt | 0.745 | 1.06 | 0 | 3.1% | 0.440 | 81 | 89 |
 | partial_drain | 118 | isotonic | 0.674 | 0.99 | 2.9% | 7.4% | 0.327 | 119 | 76 |
 | partial_drain | 118 | platt | 0.661 | 0.98 | 0 | 7.3% | 0.329 | 119 | 91 |
-| consistent_dest | 154 | isotonic | 0.596 | 0.92 | 4.1% | 12.0% | 0.213 | 157 | 77 |
-| consistent_dest | 154 | platt | 0.595 | 0.92 | 0 | 11.9% | 0.227 | 157 | 91 |
+| consistent_dest | 155 | isotonic | 0.596 | 0.92 | 4.1% | 12.0% | 0.213 | 157 | 77 |
+| consistent_dest | 155 | platt | 0.595 | 0.92 | 0 | 11.9% | 0.227 | 157 | 91 |
 | small_amounts | 468 | isotonic | 0.183 | 0.50 | 69.5% | 71.2% | 0.063 | 479 | 68 |
 | small_amounts | 468 | platt | 0.183 | 0.50 | 0 | 71.2% | 0.063 | 472 | 82 |
 | split_transaction | 1,365 | isotonic | 0.203 | 0.30 | 58.6% | 61.8% | 0.094 | 1,398 | 92 |
 | split_transaction | 1,365 | platt | 0.193 | 0.28 | 0 | 61.8% | 0.095 | 1,460 | 107 |
-| combined | 288 | isotonic | 0.252 | 0.57 | 11.7% | 30.1% | 0.001 | 315 | 82 |
-| combined | 288 | platt | 0.251 | 0.57 | 0 | 30.0% | 0.001 | 340 | 96 |
+| combined | 289 | isotonic | 0.252 | 0.57 | 11.7% | 30.1% | 0.001 | 315 | 82 |
+| combined | 289 | platt | 0.251 | 0.57 | 0 | 30.0% | 0.001 | 340 | 96 |
 
 - **The probabilities stop being probabilities.** Under `small_amounts` they account for half the frauds present,
   under `split_transaction` for under a third. Under `partial_drain` E/O stays near 1 only because the attack's
@@ -693,6 +699,7 @@ are left as proposals.
 $PY scripts/sprint/a19-calibration/run_all.py            # e1..e8, one process at a time, about 35 minutes
 $PY scripts/sprint/a19-calibration/check_fix_b1.py       # CAL-B1 on the shipped splits
 $PY scripts/sprint/a19-calibration/summarise.py          # the tables of this document from the result files
+$PY scripts/sprint/a19-calibration/summarise.py verification   # the verifier's figures from its raw output
 $PY scripts/sprint/a19-calibration/record_results.py     # registry entries (after committing)
 $PY -m pytest -q tests/test_sprint_calibration.py        # 25 tests
 ```
@@ -721,9 +728,18 @@ the four regression tests fail, re-ran `e1_methods.py` and `check_fix_b1.py` (ou
 files apart from the run time), and replicated the main findings with its own script instead of `lib.py`: fresh
 generator seeds, 10 evaluation files (3,000,000 rows, 3,900 frauds), 60 calibration sets of 59 frauds from 10
 other files, and Platt fitted with scikit-learn's logistic regression without smoothed targets. E2 at sizes other
-than 59, E3, E4, E6, E7 and E8 were traced to their result files and not re-run. The verifier's script and output
-were in its scratch directory and are not in the repository, so its figures below are quoted from its report and
-cannot be re-derived from a committed file.
+than 59, E3, E4, E6, E7 and E8 were traced to their result files and not re-run.
+
+The verifier's script and raw output are copied unchanged to
+`experiments/results/a19-calibration/independent_verification/` (`verify_a19.py`, `verify_a19.json`). During the
+correction the script was run once more from this worktree
+(`$PY experiments/results/a19-calibration/independent_verification/verify_a19.py <output file>`, about one minute)
+and wrote the same file apart from the run time. `summarise.py verification` recomputes every figure quoted
+below from that file: the means, counts and percentiles match the verifier's report exactly. The report does not
+say how its intervals were computed; a percentile bootstrap over its 10 pool files gives slightly narrower ones
+with the same signs (cost +3.9 [2.2, 5.5], Brier +4.7e-6 [2.6e-6, 7.2e-6], log loss without the zero term
+-0.02e-3 [-0.06e-3, +0.02e-3], tuned-threshold optimism +18.7 [13.8, 23.7]). The intervals in this document are
+the verifier's own, the wider ones.
 
 | Finding | Verdict | This study | Independent verification |
 |---|---|---|---|
