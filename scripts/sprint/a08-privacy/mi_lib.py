@@ -136,7 +136,8 @@ def threshold_at_fpr(non: np.ndarray, alpha: float) -> float:
 
 
 def tpr_at_fpr(member: np.ndarray, non: np.ndarray, alpha: float) -> float:
-    """TPR at the strictest threshold whose FPR on `non` is <= alpha (read off the evaluation ROC)."""
+    """TPR at the loosest non-member score used as a cut-off whose FPR on `non` is <= alpha (read off the
+    evaluation ROC; ties count against the attacker)."""
     if len(member) == 0 or len(non) == 0:
         return float("nan")
     return float(np.mean(np.asarray(member, float) > threshold_at_fpr(non, alpha)))

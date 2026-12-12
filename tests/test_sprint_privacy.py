@@ -104,7 +104,9 @@ def test_asking_for_intervals_does_not_change_the_point_estimates():
     X_in, y_in, X_out, y_out = _frauds(rng.uniform(0.05, 0.95, 700), rng.uniform(0.05, 0.95, 600))
     with_ci = privacy.attack(ScoreIsFeature(), X_in, y_in, X_out, y_out, n_max=200)
     without = privacy.attack(ScoreIsFeature(), X_in, y_in, X_out, y_out, n_max=200, n_boot=0)
-    assert all(with_ci[k] == v for k, v in without.items())
+    # every row here is a fraud, so the legitimate class is skipped and its entries are NaN on both sides
+    assert all(with_ci[k] == v or (np.isnan(with_ci[k]) and np.isnan(v)) for k, v in without.items())
+    assert with_ci["auc_fraud"] == without["auc_fraud"] and with_ci["n_in_fraud"] == 200
 
 
 def _model_row(name, auc, lo, hi):
@@ -168,8 +170,12 @@ def test_tpr_at_fpr_is_conservative_with_ties_and_small_samples(lib):
     assert lib.rates(member, non, lib.threshold_at_fpr(non, 0.10))[1] <= 0.10
     # fewer than 1 / alpha non-members: no false positive at all is allowed
     assert lib.threshold_at_fpr(non, 0.001) == 4.0 and lib.tpr_at_fpr(member, non, 0.001) == 0.5
-    assert lib.tpr_at_fpr(member, non, 0.20) == 0.5 and lib.tpr_at_fpr(member, non, 0.25) == 0.5
+    # two false positives allowed: the tied pair at 4.0 may be flagged, and with it the member at 4.0
+    assert lib.tpr_at_fpr(member, non, 0.20) == 0.75 and lib.tpr_at_fpr(member, non, 0.25) == 0.75
+    assert lib.rates(member, non, lib.threshold_at_fpr(non, 0.20)) == (0.75, 0.20)
     assert lib.tpr_at_fpr(member, non, 0.40) == 0.75
+    for alpha in (0.001, 0.01, 0.05, 0.10, 0.20, 0.25, 0.40):  # the realized rate never exceeds the target
+        assert lib.rates(member, non, lib.threshold_at_fpr(non, alpha))[1] <= alpha
 
 
 def test_auc_counts_ties_as_half(lib):
