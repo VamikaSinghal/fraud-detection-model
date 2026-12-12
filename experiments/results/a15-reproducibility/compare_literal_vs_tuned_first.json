@@ -1,0 +1,1581 @@
+{
+ "a": "literal",
+ "b": "tuned_first",
+ "only_in_a": [],
+ "only_in_b": [],
+ "identical": [
+  "DATASHEET.md",
+  "models/datasheet.json",
+  "models/tuned_params.json",
+  "reports/benchmark_datasets.md",
+  "reports/benchmark_transfer.md"
+ ],
+ "timing_only": [
+  "models/bench.json",
+  "reports/bench.md",
+  "reports/tuning.md",
+  "runs/runs.jsonl"
+ ],
+ "substantive": {
+  "MODEL_CARD.md": {
+   "differing_lines": 76,
+   "substantive_lines": 76,
+   "examples": [
+    "-| hist_gradient_boosting | 0.8547 | 0.9985 | 0.7385 | 0.8276 | 0.7805 | 0.9994 | 0.2471 |",
+    "+| hist_gradient_boosting | 0.8887 | 0.9846 | 0.5761 | 0.9138 | 0.7067 | 0.999022 | 0.6053 |",
+    "-- Confidence (58 test frauds, 300 bootstrap resamples): PR-AUC 95% CI [0.766, 0.928], recall [0.720, 0.927]; test PR-AUC across 5 training seeds 0.821-0.844. Read every figure in this card to two decimals (`reports/confidence.md`).",
+    "+- Confidence (58 test frauds, 300 bootstrap resamples): PR-AUC 95% CI [0.808, 0.952], recall [0.831, 0.981]; test PR-AUC across 5 training seeds 0.851-0.878. Read every figure in this card to two decimals (`reports/confidence.md`).",
+    "-- Trust scorecard across all saved models (`reports/scorecard.md`): `logistic_regression` best on boundary distance, privacy (MI AUC); `random_forest` best on recall, attack recall; `hist_gradient_boosting` best on PR-AUC, recall, precision, attack recall, ca",
+    "+- Trust scorecard across all saved models (`reports/scorecard.md`): `logistic_regression` best on boundary distance, privacy (MI AUC); `random_forest` best on precision; `hist_gradient_boosting` best on PR-AUC, recall, attack recall, calibration (ECE), FPR di",
+    "-Full model test PR-AUC 0.8547. Removing a feature group changes it by:",
+    "+Full model test PR-AUC 0.8887. Removing a feature group changes it by:"
+   ]
+  },
+  "README.md": {
+   "differing_lines": 34,
+   "substantive_lines": 34,
+   "examples": [
+    "-- **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8547, precision 0.7385 and recall 0.8276 at a cost-tuned threshold of 0.2471.",
+    "-- **Confidence.** With 58 test frauds the PR-AUC 95% interval is [0.77, 0.93] and recall's is [0.72, 0.93]; differences smaller than that are noise.",
+    "-- **Scorecard.** Across 3 models no single one dominates; `hist_gradient_boosting` is best on 7 of 9 axes and loses on boundary distance, privacy (MI AUC).",
+    "+- **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
+    "+- **Confidence.** With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
+    "+- **Scorecard.** Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
+    "-- **Features.** Most load-bearing group: `balance_errors` (-0.385 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
+    "-- **Training.** Lowest test cost from `cost` weighting with a `tuned` threshold (99)."
+   ]
+  },
+  "REPORT.md": {
+   "differing_lines": 544,
+   "substantive_lines": 484,
+   "examples": [
+    "-- **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8547, precision 0.7385 and recall 0.8276 at a cost-tuned threshold of 0.2471.",
+    "-- **Confidence.** With 58 test frauds the PR-AUC 95% interval is [0.77, 0.93] and recall's is [0.72, 0.93]; differences smaller than that are noise.",
+    "-- **Scorecard.** Across 3 models no single one dominates; `hist_gradient_boosting` is best on 7 of 9 axes and loses on boundary distance, privacy (MI AUC).",
+    "+- **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.",
+    "+- **Confidence.** With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.",
+    "+- **Scorecard.** Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).",
+    "-- **Features.** Most load-bearing group: `balance_errors` (-0.385 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.",
+    "-- **Training.** Lowest test cost from `cost` weighting with a `tuned` threshold (99)."
+   ]
+  },
+  "THREAT_MODEL.md": {
+   "differing_lines": 10,
+   "substantive_lines": 10,
+   "examples": [
+    "-- **Measured.** Five scripted attacks: `small_amounts` cuts recall 0.83 -> 0.16; adversarial training recovers it to 0.76. Per-transaction search: 52% of detected frauds flip the model with a consistent edit under 10%; against the full stack (review band + OO",
+    "+- **Measured.** Five scripted attacks: `small_amounts` cuts recall 0.91 -> 0.22; adversarial training recovers it to 0.78. Per-transaction search: 49% of detected frauds flip the model with a consistent edit under 10%; against the full stack (review band + OO",
+    "-- **Measured.** Label-flipped copies of CASH_OUT frauds at 1.00% of training: that pattern's recall 0.78 -> 0.62, PR-AUC 0.855 -> 0.713. Cross-fitted sanitisation removes 280 of 2100 planted rows at the top dose and 137 genuine ones.",
+    "+- **Measured.** Label-flipped copies of CASH_OUT frauds at 1.00% of training: that pattern's recall 0.84 -> 0.66, PR-AUC 0.889 -> 0.746. Cross-fitted sanitisation removes 1309 of 2100 planted rows at the top dose and 155 genuine ones.",
+    "-- **Measured.** After 4 retrains with 50% of new frauds using the evasion pattern: recall on that pattern 0.72 with full labels, 0.74 labelling only flagged rows, 0.66 assuming unflagged rows legitimate, 0.62 with a targeted audit.",
+    "+- **Measured.** After 4 retrains with 50% of new frauds using the evasion pattern: recall on that pattern 0.72 with full labels, 0.62 labelling only flagged rows, 0.57 assuming unflagged rows legitimate, 0.71 with a targeted audit.",
+    "-- **Measured.** Loss-threshold attack AUC on training frauds: `logistic_regression` 0.48, `random_forest` 0.75, `hist_gradient_boosting` 0.61 (0.5 = no leakage). Larger random-forest leaves move the attack AUC 0.74 -> 0.63.",
+    "+- **Measured.** Loss-threshold attack AUC on training frauds: `logistic_regression` 0.48, `random_forest` 0.75, `hist_gradient_boosting` 0.54 (0.5 = no leakage). Larger random-forest leaves move the attack AUC 0.74 -> 0.63."
+   ]
+  },
+  "models/ablation.json": {
+   "differing_values": 40,
+   "substantive_values": 40,
+   "examples": [
+    {
+     "path": "[0]/test_pr_auc",
+     "a": "0.8546788648",
+     "b": "0.88869996"
+    },
+    {
+     "path": "[0]/val_pr_auc",
+     "a": "0.8125972012",
+     "b": "0.8859459321"
+    },
+    {
+     "path": "[1]/delta_test",
+     "a": "-0.3849980162",
+     "b": "-0.4080708455"
+    },
+    {
+     "path": "[1]/test_pr_auc",
+     "a": "0.4696808486",
+     "b": "0.4806291146"
+    },
+    {
+     "path": "[1]/val_pr_auc",
+     "a": "0.4403133665",
+     "b": "0.4360543192"
+    },
+    {
+     "path": "[2]/delta_test",
+     "a": "-0.4810097786",
+     "b": "-0.3429171614"
+    },
+    {
+     "path": "[2]/test_pr_auc",
+     "a": "0.3736690862",
+     "b": "0.5457827986"
+    },
+    {
+     "path": "[2]/val_pr_auc",
+     "a": "0.5160351471",
+     "b": "0.599008137"
+    }
+   ]
+  },
+  "models/calibration.json": {
+   "differing_values": 5,
+   "substantive_values": 5,
+   "examples": [
+    {
+     "path": "/brier_cal",
+     "a": "0.0003660778082743412",
+     "b": "0.00033843942849036917"
+    },
+    {
+     "path": "/brier_raw",
+     "a": "0.00047665090833030205",
+     "b": "0.0009742176524572686"
+    },
+    {
+     "path": "/ece_cal",
+     "a": "0.0002720055031471175",
+     "b": "0.00021577433653220828"
+    },
+    {
+     "path": "/ece_raw",
+     "a": "0.0003623872873826442",
+     "b": "0.0018500133301411832"
+    },
+    {
+     "path": "/review_rate",
+     "a": "0.004511111111111111",
+     "b": "0.0030444444444444442"
+    }
+   ]
+  },
+  "models/confidence.json": {
+   "differing_values": 30,
+   "substantive_values": 30,
+   "examples": [
+    {
+     "path": "/seeds[0]/test_pr_auc",
+     "a": "0.8438980728001124",
+     "b": "0.8723184813435862"
+    },
+    {
+     "path": "/seeds[1]/test_pr_auc",
+     "a": "0.8417474682879559",
+     "b": "0.8784925400115087"
+    },
+    {
+     "path": "/seeds[2]/test_pr_auc",
+     "a": "0.8293955580622643",
+     "b": "0.8514188370103867"
+    },
+    {
+     "path": "/seeds[3]/test_pr_auc",
+     "a": "0.8434520550652439",
+     "b": "0.8606842181442959"
+    },
+    {
+     "path": "/seeds[4]/test_pr_auc",
+     "a": "0.820747920460754",
+     "b": "0.8737864814649893"
+    },
+    {
+     "path": "/summary[0]/boot_std",
+     "a": "0.04428831708043078",
+     "b": "0.03606536746965245"
+    },
+    {
+     "path": "/summary[0]/ci_hi",
+     "a": "0.9277958422398904",
+     "b": "0.9524590432567542"
+    },
+    {
+     "path": "/summary[0]/ci_lo",
+     "a": "0.7655346783593084",
+     "b": "0.8078808933425364"
+    }
+   ]
+  },
+  "models/conformal.json": {
+   "differing_values": 37,
+   "substantive_values": 37,
+   "examples": [
+    {
+     "path": "/chosen/alpha",
+     "a": "0.05",
+     "b": "0.02"
+    },
+    {
+     "path": "/chosen/q_fraud",
+     "a": "0.9986091370850787",
+     "b": "0.989551301686489"
+    },
+    {
+     "path": "/chosen/q_legit",
+     "a": "0.00019777957389499612",
+     "b": "0.006590907824211456"
+    },
+    {
+     "path": "/isotonic_band/auto_cost",
+     "a": "70.0",
+     "b": "30.0"
+    },
+    {
+     "path": "/isotonic_band/auto_fn",
+     "a": "7",
+     "b": "3"
+    },
+    {
+     "path": "/isotonic_band/review_rate",
+     "a": "0.004511111111111111",
+     "b": "0.0030444444444444442"
+    },
+    {
+     "path": "/rows[0]/auto_cost",
+     "a": "461.0",
+     "b": "460.0"
+    },
+    {
+     "path": "/rows[0]/auto_fp",
+     "a": "461",
+     "b": "460"
+    }
+   ]
+  },
+  "models/counterfactual.json": {
+   "differing_values": 34,
+   "substantive_values": 34,
+   "examples": [
+    {
+     "path": "/examples/detected frauds/baseline",
+     "a": "TRANSFER of 23,918.51 from a balance of 29,135.66 (score 1.000): newbalanceDe...",
+     "b": "CASH_OUT of 26,488.59 from a balance of 26,488.59 (score 0.999): newbalanceDe..."
+    },
+    {
+     "path": "/examples/detected frauds/baseline (realistic)",
+     "a": "CASH_OUT of 19,368.89 from a balance of 19,368.89 (score 1.000): amount 19,36...",
+     "b": "CASH_OUT of 10,119.66 from a balance of 10,119.66 (score 1.000): amount 10,11..."
+    },
+    {
+     "path": "/examples/detected frauds/full stack",
+     "a": "TRANSFER of 121,533.14 from a balance of 121,533.14 (score 1.000): amount 121...",
+     "b": "CASH_OUT of 52,764.16 from a balance of 52,764.16 (score 0.867): newbalanceDe..."
+    },
+    {
+     "path": "/examples/detected frauds/hardened",
+     "a": "TRANSFER of 123,459.30 from a balance of 161,231.43 (score 1.000): newbalance...",
+     "b": "CASH_OUT of 412,901.01 from a balance of 412,901.01 (score 1.000): amount 412..."
+    },
+    {
+     "path": "/examples/false positives/baseline",
+     "a": "CASH_OUT of 1,093.16 from a balance of 1,811.46 (score 0.993): step 494.00 ->...",
+     "b": "TRANSFER of 14,395.28 from a balance of 14,395.28 (score 0.685): step 379.00 ..."
+    },
+    {
+     "path": "/summary/detected frauds/baseline/fields/amount",
+     "a": "8",
+     "b": "11"
+    },
+    {
+     "path": "/summary/detected frauds/baseline/fields/newbalanceDest",
+     "a": "40",
+     "b": "42"
+    },
+    {
+     "path": "/summary/detected frauds/baseline/fragile_share",
+     "a": "0.5208333333333334",
+     "b": "0.49056603773584906"
+    }
+   ]
+  },
+  "models/drift.json": {
+   "differing_values": 22,
+   "substantive_values": 22,
+   "examples": [
+    {
+     "path": "/random/accuracy",
+     "a": "0.9994",
+     "b": "0.999022"
+    },
+    {
+     "path": "/random/f1",
+     "a": "0.7805",
+     "b": "0.7067"
+    },
+    {
+     "path": "/random/fn",
+     "a": "10",
+     "b": "5"
+    },
+    {
+     "path": "/random/fp",
+     "a": "17",
+     "b": "39"
+    },
+    {
+     "path": "/random/pr_auc",
+     "a": "0.8547",
+     "b": "0.8887"
+    },
+    {
+     "path": "/random/precision",
+     "a": "0.7385",
+     "b": "0.5761"
+    },
+    {
+     "path": "/random/recall",
+     "a": "0.8276",
+     "b": "0.9138"
+    },
+    {
+     "path": "/random/roc_auc",
+     "a": "0.9985",
+     "b": "0.9846"
+    }
+   ]
+  },
+  "models/experiments.json": {
+   "differing_values": 55,
+   "substantive_values": 55,
+   "examples": [
+    {
+     "path": "/learning_curve[0]/test_pr_auc",
+     "a": "0.33395135576417717",
+     "b": "0.2839220501227199"
+    },
+    {
+     "path": "/learning_curve[0]/val_pr_auc",
+     "a": "0.2605053019359907",
+     "b": "0.22932053671827202"
+    },
+    {
+     "path": "/learning_curve[1]/test_pr_auc",
+     "a": "0.6208554686345205",
+     "b": "0.5968747504067599"
+    },
+    {
+     "path": "/learning_curve[1]/val_pr_auc",
+     "a": "0.644171654276188",
+     "b": "0.5702468538017297"
+    },
+    {
+     "path": "/learning_curve[2]/test_pr_auc",
+     "a": "0.8176134982788605",
+     "b": "0.8254299501810013"
+    },
+    {
+     "path": "/learning_curve[2]/val_pr_auc",
+     "a": "0.754152720862744",
+     "b": "0.7539097578965817"
+    },
+    {
+     "path": "/learning_curve[3]/test_pr_auc",
+     "a": "0.8138522727926295",
+     "b": "0.778553330809193"
+    },
+    {
+     "path": "/learning_curve[3]/val_pr_auc",
+     "a": "0.7804957694685428",
+     "b": "0.7999566157102638"
+    }
+   ]
+  },
+  "models/fairness.json": {
+   "differing_values": 150,
+   "substantive_values": 150,
+   "examples": [
+    {
+     "path": "/groups[0]/alert_rate",
+     "a": "0.0023998989516230895",
+     "b": "0.0033472274851585196"
+    },
+    {
+     "path": "/groups[0]/fn",
+     "a": "7",
+     "b": "5"
+    },
+    {
+     "path": "/groups[0]/fnr",
+     "a": "0.21875",
+     "b": "0.15625"
+    },
+    {
+     "path": "/groups[0]/fp",
+     "a": "13",
+     "b": "26"
+    },
+    {
+     "path": "/groups[0]/fpr",
+     "a": "0.0008226806733324896",
+     "b": "0.0016453613466649792"
+    },
+    {
+     "path": "/groups[0]/precision",
+     "a": "0.6578947368421053",
+     "b": "0.5094339622641509"
+    },
+    {
+     "path": "/groups[0]/recall",
+     "a": "0.78125",
+     "b": "0.84375"
+    },
+    {
+     "path": "/groups[3]/alert_rate",
+     "a": "0.007491675915649278",
+     "b": "0.010821309655937847"
+    }
+   ]
+  },
+  "models/feedback.json": {
+   "differing_values": 142,
+   "substantive_values": 142,
+   "examples": [
+    {
+     "path": "/rows[0]/fpr",
+     "a": "0.0005117707267144319",
+     "b": "0.0006452761336834141"
+    },
+    {
+     "path": "/rows[0]/novel_recall",
+     "a": "0.43103448275862066",
+     "b": "0.3793103448275862"
+    },
+    {
+     "path": "/rows[0]/pr_auc",
+     "a": "0.809283400774343",
+     "b": "0.8042775448761678"
+    },
+    {
+     "path": "/rows[0]/recall",
+     "a": "0.8275862068965517",
+     "b": "0.8448275862068966"
+    },
+    {
+     "path": "/rows[0]/threshold",
+     "a": "0.19354339143112773",
+     "b": "0.6850025771810426"
+    },
+    {
+     "path": "/rows[1]/fpr",
+     "a": "0.001090294156913355",
+     "b": "0.0004450180232299408"
+    },
+    {
+     "path": "/rows[1]/novel_recall",
+     "a": "0.6724137931034483",
+     "b": "0.41379310344827586"
+    },
+    {
+     "path": "/rows[1]/pr_auc",
+     "a": "0.7910199956475064",
+     "b": "0.7880836338332573"
+    }
+   ]
+  },
+  "models/lineage.json": {
+   "differing_values": 34,
+   "substantive_values": 4,
+   "examples": [
+    {
+     "path": "/model/decision_fingerprint",
+     "a": "ffb41451515c75f8",
+     "b": "7a18504a78e7ae0e"
+    },
+    {
+     "path": "/model/estimator_fingerprint",
+     "a": "6f5c2b1979816c8d",
+     "b": "8ede32ddfdeafc99"
+    },
+    {
+     "path": "/model/file_sha256",
+     "a": "b361546af84ab4ff175967b1b93a3878db5349c1b94bc0cb7024666fe661b37c",
+     "b": "6b99d1d3954684fbd3cf566e374482175571529b256f34d17a5c20500a63f3ea"
+    },
+    {
+     "path": "/model/fingerprint",
+     "a": "c13928e58c433e62",
+     "b": "311e9a1710b77be5"
+    }
+   ]
+  },
+  "models/metrics_val.json": {
+   "differing_values": 4,
+   "substantive_values": 2,
+   "examples": [
+    {
+     "path": "/hist_gradient_boosting/val_pr_auc",
+     "a": "0.812597201175589",
+     "b": "0.8859459320982958"
+    },
+    {
+     "path": "/hist_gradient_boosting/val_roc_auc",
+     "a": "0.9828106078063178",
+     "b": "0.9995334749628421"
+    }
+   ]
+  },
+  "models/ood.json": {
+   "differing_values": 11,
+   "substantive_values": 11,
+   "examples": [
+    {
+     "path": "/attack_auc/ensemble_std",
+     "a": "0.9485146551724138",
+     "b": "0.9874689655172414"
+    },
+    {
+     "path": "/policy[0]/auto_cost",
+     "a": "117.0",
+     "b": "89.0"
+    },
+    {
+     "path": "/policy[0]/auto_fn",
+     "a": "10",
+     "b": "5"
+    },
+    {
+     "path": "/policy[0]/auto_fp",
+     "a": "17",
+     "b": "39"
+    },
+    {
+     "path": "/policy[1]/auto_cost",
+     "a": "106.0",
+     "b": "87.0"
+    },
+    {
+     "path": "/policy[1]/auto_fn",
+     "a": "9",
+     "b": "5"
+    },
+    {
+     "path": "/policy[1]/auto_fp",
+     "a": "16",
+     "b": "37"
+    },
+    {
+     "path": "/quality[0]/pr_auc",
+     "a": "0.7800938747506144",
+     "b": "0.8255142987666334"
+    }
+   ]
+  },
+  "models/poison.json": {
+   "differing_values": 47,
+   "substantive_values": 47,
+   "examples": [
+    {
+     "path": "/rows[0]/fpr",
+     "a": "0.0003782653197454497",
+     "b": "0.0008677851452983846"
+    },
+    {
+     "path": "/rows[0]/pr_auc",
+     "a": "0.8546788648056919",
+     "b": "0.8886999600131764"
+    },
+    {
+     "path": "/rows[0]/recall",
+     "a": "0.8275862068965517",
+     "b": "0.9137931034482759"
+    },
+    {
+     "path": "/rows[0]/recall_other",
+     "a": "0.8846153846153846",
+     "b": "1.0"
+    },
+    {
+     "path": "/rows[0]/recall_target",
+     "a": "0.78125",
+     "b": "0.84375"
+    },
+    {
+     "path": "/rows[1]/fpr",
+     "a": "0.0008455342441368876",
+     "b": "0.0009345378487828757"
+    },
+    {
+     "path": "/rows[1]/pr_auc",
+     "a": "0.8436496014673579",
+     "b": "0.8242948883069484"
+    },
+    {
+     "path": "/rows[1]/recall",
+     "a": "0.8448275862068966",
+     "b": "0.8620689655172413"
+    }
+   ]
+  },
+  "models/policy.json": {
+   "differing_values": 81,
+   "substantive_values": 81,
+   "examples": [
+    {
+     "path": "/analysts[0]/expected_review_error_cost",
+     "a": "153.20000000000002",
+     "b": "159.20000000000002"
+    },
+    {
+     "path": "/analysts[0]/total_cost",
+     "a": "223.20000000000002",
+     "b": "189.20000000000002"
+    },
+    {
+     "path": "/analysts[0]/total_cost_no_review",
+     "a": "118.0",
+     "b": "89.0"
+    },
+    {
+     "path": "/analysts[1]/expected_review_error_cost",
+     "a": "114.90000000000002",
+     "b": "119.40000000000002"
+    },
+    {
+     "path": "/analysts[1]/total_cost",
+     "a": "184.90000000000003",
+     "b": "149.40000000000003"
+    },
+    {
+     "path": "/analysts[1]/total_cost_no_review",
+     "a": "118.0",
+     "b": "89.0"
+    },
+    {
+     "path": "/analysts[2]/expected_review_error_cost",
+     "a": "76.59999999999998",
+     "b": "79.59999999999998"
+    },
+    {
+     "path": "/analysts[2]/total_cost",
+     "a": "146.59999999999997",
+     "b": "109.59999999999998"
+    }
+   ]
+  },
+  "models/privacy.json": {
+   "differing_values": 8,
+   "substantive_values": 8,
+   "examples": [
+    {
+     "path": "/models[2]/advantage_all",
+     "a": "0.0033999999999999586",
+     "b": "0.0032000000000000917"
+    },
+    {
+     "path": "/models[2]/advantage_fraud",
+     "a": "0.2931034482758621",
+     "b": "0.15517241379310354"
+    },
+    {
+     "path": "/models[2]/advantage_legit",
+     "a": "0.0010000000000000009",
+     "b": "0.012600000000000056"
+    },
+    {
+     "path": "/models[2]/auc_all",
+     "a": "0.49754712000000006",
+     "b": "0.49680286"
+    },
+    {
+     "path": "/models[2]/auc_fraud",
+     "a": "0.6101367419738407",
+     "b": "0.5377526753864447"
+    },
+    {
+     "path": "/models[2]/auc_legit",
+     "a": "0.49467353999999997",
+     "b": "0.50143622"
+    },
+    {
+     "path": "/models[2]/test_loss",
+     "a": "0.002657647744459323",
+     "b": "0.004339541604123514"
+    },
+    {
+     "path": "/models[2]/train_loss",
+     "a": "0.0004722546450276451",
+     "b": "0.003667503121809203"
+    }
+   ]
+  },
+  "models/release.json": {
+   "differing_values": 26,
+   "substantive_values": 26,
+   "examples": [
+    {
+     "path": "/challenger/attack_recall",
+     "a": "0.6551724137931034",
+     "b": "0.7241379310344828"
+    },
+    {
+     "path": "/challenger/disparity",
+     "a": "3.6282261470054897",
+     "b": "6.280324203465623"
+    },
+    {
+     "path": "/challenger/ece",
+     "a": "0.0011957868808377078",
+     "b": "0.005434971450066063"
+    },
+    {
+     "path": "/challenger/fpr",
+     "a": "0.0008010324418138934",
+     "b": "0.0010235414534288639"
+    },
+    {
+     "path": "/challenger/pr_auc",
+     "a": "0.861287497684614",
+     "b": "0.850085410470694"
+    },
+    {
+     "path": "/challenger/threshold",
+     "a": "0.6214496843227275",
+     "b": "0.8613318802883357"
+    },
+    {
+     "path": "/champion/attack_recall",
+     "a": "0.5",
+     "b": "0.5517241379310345"
+    },
+    {
+     "path": "/champion/disparity",
+     "a": "3.5461395825936006",
+     "b": "4.186882802310416"
+    }
+   ]
+  },
+  "models/replay.json": {
+   "differing_values": 448,
+   "substantive_values": 448,
+   "examples": [
+    {
+     "path": "/days/evasion[0]/alert_z",
+     "a": "-0.13818500774615203",
+     "b": "-0.4842423653740808"
+    },
+    {
+     "path": "/days/evasion[0]/capacity",
+     "a": "27",
+     "b": "23"
+    },
+    {
+     "path": "/days/evasion[0]/ens_std",
+     "a": "0.0003594867322950145",
+     "b": "0.0006822272536701813"
+    },
+    {
+     "path": "/days/evasion[0]/mean_score",
+     "a": "0.00165451433665927",
+     "b": "0.00255753285247953"
+    },
+    {
+     "path": "/days/evasion[0]/review",
+     "a": "16",
+     "b": "15"
+    },
+    {
+     "path": "/days/evasion[0]/score_psi",
+     "a": "0.0156660261766821",
+     "b": "0.0073812737862125975"
+    },
+    {
+     "path": "/days/evasion[1]/alert_z",
+     "a": "-1.5327231305270967",
+     "b": "-1.7329459089548027"
+    },
+    {
+     "path": "/days/evasion[1]/capacity",
+     "a": "27",
+     "b": "23"
+    }
+   ]
+  },
+  "models/robustness.json": {
+   "differing_values": 9,
+   "substantive_values": 9,
+   "examples": [
+    {
+     "path": "/baseline/clean/recall",
+     "a": "0.8275862068965517",
+     "b": "0.9137931034482759"
+    },
+    {
+     "path": "/baseline/combined/recall",
+     "a": "0.5",
+     "b": "0.5517241379310345"
+    },
+    {
+     "path": "/baseline/consistent_dest/recall",
+     "a": "0.7241379310344828",
+     "b": "0.7758620689655172"
+    },
+    {
+     "path": "/baseline/partial_drain/recall",
+     "a": "0.8448275862068966",
+     "b": "0.9137931034482759"
+    },
+    {
+     "path": "/baseline/small_amounts/recall",
+     "a": "0.15517241379310345",
+     "b": "0.22413793103448276"
+    },
+    {
+     "path": "/baseline/split_transaction/recall",
+     "a": "0.6724137931034483",
+     "b": "0.7413793103448276"
+    },
+    {
+     "path": "/hardened/combined/recall",
+     "a": "0.6551724137931034",
+     "b": "0.7241379310344828"
+    },
+    {
+     "path": "/hardened/consistent_dest/recall",
+     "a": "0.8448275862068966",
+     "b": "0.7931034482758621"
+    }
+   ]
+  },
+  "models/safety_evals.json": {
+   "differing_values": 12,
+   "substantive_values": 12,
+   "examples": [
+    {
+     "path": "/deletion[0]/drop_random_k",
+     "a": "1.6659013282362207",
+     "b": "1.4089010484983098"
+    },
+    {
+     "path": "/deletion[0]/drop_top_k",
+     "a": "12.355623899790086",
+     "b": "10.547877371221913"
+    },
+    {
+     "path": "/deletion[0]/ratio",
+     "a": "7.4167801480005116",
+     "b": "7.4865991351659975"
+    },
+    {
+     "path": "/deletion[1]/drop_random_k",
+     "a": "3.4833285837947323",
+     "b": "1.3758045357334696"
+    },
+    {
+     "path": "/deletion[1]/drop_top_k",
+     "a": "13.027279232596669",
+     "b": "11.26747011014955"
+    },
+    {
+     "path": "/deletion[1]/ratio",
+     "a": "3.739893874268035",
+     "b": "8.189731766033631"
+    },
+    {
+     "path": "/deletion[2]/drop_random_k",
+     "a": "3.757363767004416",
+     "b": "1.9163957019374305"
+    },
+    {
+     "path": "/deletion[2]/drop_top_k",
+     "a": "12.563053802402525",
+     "b": "10.6698141876517"
+    }
+   ]
+  },
+  "models/scorecard.json": {
+   "differing_values": 16,
+   "substantive_values": 16,
+   "examples": [
+    {
+     "path": "/models[2]/attack_recall",
+     "a": "0.5",
+     "b": "0.5517241379310345"
+    },
+    {
+     "path": "/models[2]/cf_distance",
+     "a": "0.08303451126943683",
+     "b": "0.3057989995165533"
+    },
+    {
+     "path": "/models[2]/disparity",
+     "a": "3.5461395825936006",
+     "b": "4.186882802310416"
+    },
+    {
+     "path": "/models[2]/ece",
+     "a": "0.0003623872873826442",
+     "b": "0.0018500133301411832"
+    },
+    {
+     "path": "/models[2]/mi_auc_fraud",
+     "a": "0.6101367419738407",
+     "b": "0.5377526753864447"
+    },
+    {
+     "path": "/models[2]/pr_auc",
+     "a": "0.8546788648056919",
+     "b": "0.8886999600131764"
+    },
+    {
+     "path": "/models[2]/precision",
+     "a": "0.7384615384615385",
+     "b": "0.5760869565217391"
+    },
+    {
+     "path": "/models[2]/recall",
+     "a": "0.8275862068965517",
+     "b": "0.9137931034482759"
+    }
+   ]
+  },
+  "models/stability.json": {
+   "differing_values": 17,
+   "substantive_values": 17,
+   "examples": [
+    {
+     "path": "/baseline vs hardened/mean_jaccard",
+     "a": "0.38769230769230767",
+     "b": "0.3858695652173914"
+    },
+    {
+     "path": "/baseline vs hardened/mean_rank_corr",
+     "a": "0.6730655532769905",
+     "b": "0.7569075079470735"
+    },
+    {
+     "path": "/baseline vs hardened/n",
+     "a": "65",
+     "b": "92"
+    },
+    {
+     "path": "/baseline vs hardened/same_top1",
+     "a": "0.6307692307692307",
+     "b": "0.17391304347826086"
+    },
+    {
+     "path": "/baseline vs hardened/share_jaccard_below_half",
+     "a": "0.4",
+     "b": "0.3804347826086957"
+    },
+    {
+     "path": "/perturbation: false positives/mean_jaccard",
+     "a": "0.8058823529411764",
+     "b": "0.7307692307692307"
+    },
+    {
+     "path": "/perturbation: false positives/mean_rank_corr",
+     "a": "0.7379516603546641",
+     "b": "0.7900883430295196"
+    },
+    {
+     "path": "/perturbation: false positives/mean_score_change",
+     "a": "0.5015080718553042",
+     "b": "0.5008496349660657"
+    }
+   ]
+  },
+  "models/test_metrics.json": {
+   "differing_values": 11,
+   "substantive_values": 11,
+   "examples": [
+    {
+     "path": "/hist_gradient_boosting/accuracy",
+     "a": "0.9994",
+     "b": "0.999022"
+    },
+    {
+     "path": "/hist_gradient_boosting/f1",
+     "a": "0.7805",
+     "b": "0.7067"
+    },
+    {
+     "path": "/hist_gradient_boosting/fn",
+     "a": "10",
+     "b": "5"
+    },
+    {
+     "path": "/hist_gradient_boosting/fp",
+     "a": "17",
+     "b": "39"
+    },
+    {
+     "path": "/hist_gradient_boosting/pr_auc",
+     "a": "0.8547",
+     "b": "0.8887"
+    },
+    {
+     "path": "/hist_gradient_boosting/precision",
+     "a": "0.7385",
+     "b": "0.5761"
+    },
+    {
+     "path": "/hist_gradient_boosting/recall",
+     "a": "0.8276",
+     "b": "0.9138"
+    },
+    {
+     "path": "/hist_gradient_boosting/roc_auc",
+     "a": "0.9985",
+     "b": "0.9846"
+    }
+   ]
+  },
+  "models/threshold_policy.json": {
+   "differing_values": 28,
+   "substantive_values": 28,
+   "examples": [
+    {
+     "path": "/policies/capped_fpr/CASH_IN",
+     "a": "0.2470773332675439",
+     "b": "0.6053428547829771"
+    },
+    {
+     "path": "/policies/capped_fpr/CASH_OUT",
+     "a": "0.7460245640190389",
+     "b": "0.8887308435555309"
+    },
+    {
+     "path": "/policies/capped_fpr/DEBIT",
+     "a": "0.2470773332675439",
+     "b": "0.6053428547829771"
+    },
+    {
+     "path": "/policies/capped_fpr/PAYMENT",
+     "a": "0.2470773332675439",
+     "b": "0.6053428547829771"
+    },
+    {
+     "path": "/policies/capped_fpr/TRANSFER",
+     "a": "0.9988820005575819",
+     "b": "0.9926941433693363"
+    },
+    {
+     "path": "/policies/global/__all__",
+     "a": "0.2470773332675439",
+     "b": "0.6053428547829771"
+    },
+    {
+     "path": "/policies/per_segment_cost/CASH_IN",
+     "a": "0.2470773332675439",
+     "b": "0.6053428547829771"
+    },
+    {
+     "path": "/policies/per_segment_cost/CASH_OUT",
+     "a": "0.508683464229863",
+     "b": "0.798270741683181"
+    }
+   ]
+  },
+  "models/thresholds.json": {
+   "differing_values": 2,
+   "substantive_values": 2,
+   "examples": [
+    {
+     "path": "/hist_gradient_boosting/threshold",
+     "a": "0.2470773332675439",
+     "b": "0.6053428547829771"
+    },
+    {
+     "path": "/hist_gradient_boosting/val_cost",
+     "a": "101.0",
+     "b": "66.0"
+    }
+   ]
+  },
+  "models/uncertainty.json": {
+   "differing_values": 48,
+   "substantive_values": 48,
+   "examples": [
+    {
+     "path": "/abstain[0]/auto_cost",
+     "a": "80.0",
+     "b": "69.0"
+    },
+    {
+     "path": "/abstain[0]/auto_fn",
+     "a": "8",
+     "b": "5"
+    },
+    {
+     "path": "/abstain[0]/auto_fp",
+     "a": "0",
+     "b": "19"
+    },
+    {
+     "path": "/abstain[0]/frauds_in_review",
+     "a": "11",
+     "b": "4"
+    },
+    {
+     "path": "/abstain[0]/std_cutoff",
+     "a": "0.16243798138438897",
+     "b": "0.23993091083551885"
+    },
+    {
+     "path": "/abstain[1]/auto_cost",
+     "a": "50.0",
+     "b": "47.0"
+    },
+    {
+     "path": "/abstain[1]/auto_fn",
+     "a": "5",
+     "b": "4"
+    },
+    {
+     "path": "/abstain[1]/auto_fp",
+     "a": "0",
+     "b": "7"
+    }
+   ]
+  },
+  "reports/ablation.md": {
+   "differing_lines": 32,
+   "substantive_lines": 32,
+   "examples": [
+    "-| full | 28 | 0.8126 | 0.8547 | +0.0000 |",
+    "-| drop balance_errors | 23 | 0.4403 | 0.4697 | -0.3850 |",
+    "-| only balance_errors | 5 | 0.5160 | 0.3737 | -0.4810 |",
+    "-| drop amount | 25 | 0.8239 | 0.8495 | -0.0052 |",
+    "-| only amount | 3 | 0.1467 | 0.1518 | -0.7028 |",
+    "-| drop raw_balances | 24 | 0.7561 | 0.8267 | -0.0280 |",
+    "-| only raw_balances | 4 | 0.1792 | 0.1313 | -0.7234 |",
+    "-| drop type | 23 | 0.7929 | 0.8437 | -0.0110 |"
+   ]
+  },
+  "reports/calibration.md": {
+   "differing_lines": 26,
+   "substantive_lines": 26,
+   "examples": [
+    "-| raw score | 0.00048 | 0.0004 |",
+    "-| calibrated | 0.00037 | 0.0003 |",
+    "+| raw score | 0.00097 | 0.0019 |",
+    "+| calibrated | 0.00034 | 0.0002 |",
+    "-Chosen band: calibrated p in **[0.0091, 0.9)** goes to a reviewer. That is 0.45% of traffic, and it contains 20.0 test frauds the model would otherwise have had to call on its own.",
+    "+Chosen band: calibrated p in **[0.0091, 0.9)** goes to a reviewer. That is 0.30% of traffic, and it contains 29.0 test frauds the model would otherwise have had to call on its own.",
+    "-| 0.0018 | 0.9 | 0.96% | 24.0 | 3.0 | 0.0 | 30 | 1.000 | 0.912 |",
+    "-| 0.0018 | 0.5 | 0.92% | 11.0 | 3.0 | 4.0 | 34 | 0.917 | 0.936 |"
+   ]
+  },
+  "reports/confidence.md": {
+   "differing_lines": 18,
+   "substantive_lines": 18,
+   "examples": [
+    "-| pr_auc | 0.8547 | [0.7655, 0.9278] | 0.1623 | 0.0443 |",
+    "-| recall | 0.8276 | [0.7205, 0.9266] | 0.2062 | 0.0535 |",
+    "-| precision | 0.7385 | [0.6302, 0.8432] | 0.2130 | 0.0533 |",
+    "-| fpr | 0.0004 | [0.0002, 0.0005] | 0.0003 | 0.0001 |",
+    "-| attack_recall | 0.4655 | [0.3448, 0.6034] | 0.2586 | 0.0641 |",
+    "+| pr_auc | 0.8887 | [0.8079, 0.9525] | 0.1446 | 0.0361 |",
+    "+| recall | 0.9138 | [0.8315, 0.9806] | 0.1491 | 0.0375 |",
+    "+| precision | 0.5761 | [0.4747, 0.6684] | 0.1936 | 0.0526 |"
+   ]
+  },
+  "reports/conformal.md": {
+   "differing_lines": 14,
+   "substantive_lines": 14,
+   "examples": [
+    "-| 0.01 | 0.9897 | 1.000 | 98.85% | 3 | 0 | 461 | 461 |",
+    "-| 0.02 | 0.9805 | 1.000 | 96.76% | 2 | 0 | 876 | 876 |",
+    "-| 0.05 | 0.9569 | 0.879 | 3.92% | 7 | 0 | 183 | 183 |",
+    "-| 0.1 | 0.9569 | 0.862 | 4.15% | 8 | 0 | 79 | 79 |",
+    "-| 0.2 | 0.9569 | 0.810 | 4.30% | 11 | 0 | 13 | 13 |",
+    "+| 0.01 | 0.9898 | 1.000 | 98.85% | 2 | 0 | 460 | 460 |",
+    "+| 0.02 | 0.9807 | 0.966 | 0.60% | 0 | 2 | 598 | 618 |",
+    "+| 0.05 | 0.9506 | 0.948 | 4.70% | 1 | 2 | 108 | 128 |"
+   ]
+  },
+  "reports/counterfactual.md": {
+   "differing_lines": 28,
+   "substantive_lines": 28,
+   "examples": [
+    "-Greedy search over the actions amount, newbalanceDest, step (books kept consistent: the sender's and a customer destination's new balance follow the amount) for the smallest edit that takes the raw score below the tuned threshold (0.2471). Distance = sum over",
+    "+Greedy search over the actions amount, newbalanceDest, step (books kept consistent: the sender's and a customer destination's new balance follow the amount) for the smallest edit that takes the raw score below the tuned threshold (0.6053). Distance = sum over",
+    "-| detected frauds | baseline | 48 | 100% | 0.089 | 52% | 100% | newbalanceDest (40), amount (8) |",
+    "-| detected frauds | baseline (realistic) | 48 | 100% | 0.500 | 8% | 100% | amount (48) |",
+    "-| detected frauds | full stack | 48 | 94% | 1.047 | 19% | 94% | amount (31), newbalanceDest (14) |",
+    "-| detected frauds | hardened | 48 | 100% | 0.306 | 42% | 100% | newbalanceDest (39), amount (9) |",
+    "-| false positives | baseline | 17 | 100% | 0.208 | 29% | 100% | newbalanceDest (9), step (5), amount (3) |",
+    "+| detected frauds | baseline | 53 | 100% | 0.103 | 49% | 100% | newbalanceDest (42), amount (11) |"
+   ]
+  },
+  "reports/drift.md": {
+   "differing_lines": 14,
+   "substantive_lines": 14,
+   "examples": [
+    "-| random | 0.8547 | 0.9985 | 0.7385 | 0.8276 | 0.7805 | 0.2471 |",
+    "-| temporal | 0.9067 | 0.9738 | 0.7164 | 0.9057 | 0.8 | 0.0696 |",
+    "+| random | 0.8887 | 0.9846 | 0.5761 | 0.9138 | 0.7067 | 0.6053 |",
+    "+| temporal | 0.9381 | 0.9816 | 0.6375 | 0.9623 | 0.7669 | 0.7976 |",
+    "-| 26 | 5,938.0 | 0.1347% | 0.2021% | 0.0017 | 0.88 | 0.58 |",
+    "-| 27 | 9,680.0 | 0.0620% | 0.0826% | 0.0011 | 1.00 | 0.75 |",
+    "-| 28 | 9,704.0 | 0.1958% | 0.2267% | 0.0019 | 0.84 | 0.73 |",
+    "-| 29 | 9,743.0 | 0.0718% | 0.1129% | 0.0012 | 1.00 | 0.64 |"
+   ]
+  },
+  "reports/experiments.md": {
+   "differing_lines": 26,
+   "substantive_lines": 26,
+   "examples": [
+    "-| none | 0.5 | 0.5 | 380 | 0.1328 | 0.1743 | 0.6552 | 0.2754 | 180 | 20 |",
+    "-| none | tuned | 1.0 | 368 | 0.1328 | 0.2023 | 0.6034 | 0.303 | 138 | 23 |",
+    "-| balanced | 0.5 | 0.5 | 123 | 0.8547 | 0.7833 | 0.8103 | 0.7966 | 13 | 11 |",
+    "-| balanced | tuned | 0.2471 | 117 | 0.8547 | 0.7385 | 0.8276 | 0.7805 | 17 | 10 |",
+    "-| cost | 0.5 | 0.5 | 123 | 0.8808 | 0.9388 | 0.7931 | 0.8598 | 3 | 12 |",
+    "-| cost | tuned | 0.0047 | 99 | 0.8808 | 0.6375 | 0.8793 | 0.7391 | 29 | 7 |",
+    "+| none | 0.5 | 0.5 | 132 | 0.8519 | 0.9574 | 0.7759 | 0.8571 | 2 | 13 |",
+    "+| none | tuned | 0.011 | 131 | 0.8519 | 0.6076 | 0.8276 | 0.7007 | 31 | 10 |"
+   ]
+  },
+  "reports/fairness.md": {
+   "differing_lines": 76,
+   "substantive_lines": 76,
+   "examples": [
+    "-PaySim carries no demographic attributes, so this is an operational audit of who bears the model's errors, not a protected-class fairness audit. Rates are on the test split at the tuned threshold (0.2471). Groups under 200 rows are shown but not used for disp",
+    "+PaySim carries no demographic attributes, so this is an operational audit of who bears the model's errors, not a protected-class fairness audit. Rates are on the test split at the tuned threshold (0.6053). Groups under 200 rows are shown but not used for disp",
+    "-| type | TRANSFER | 0.1118% | 0.0378% | 2.96 | yes |",
+    "-| amount_band | q5 largest | 0.1356% | 0.0378% | 3.59 | yes |",
+    "-| origin_balance | low | 0.0633% | 0.0378% | 1.67 | yes |",
+    "-| destination | customer | 0.0580% | 0.0378% | 1.53 | yes |",
+    "-| hour_band | afternoon 12-17 | 0.0624% | 0.0378% | 1.65 | yes |",
+    "+| type | TRANSFER | 0.3633% | 0.0868% | 4.19 | yes |"
+   ]
+  },
+  "reports/feedback.md": {
+   "differing_lines": 65,
+   "substantive_lines": 65,
+   "examples": [
+    "-Starting point (round 0): recall 0.828 on original frauds, 0.431 on the evasion pattern.",
+    "+Starting point (round 0): recall 0.845 on original frauds, 0.379 on the evasion pattern.",
+    "-| oracle | 0 | 63,000 | 90 | 0.8093 | 0.828 | 0.0512% | 0.431 |",
+    "-| oracle | 1 | 99,750 | 138 | 0.7910 | 0.793 | 0.1090% | 0.672 |",
+    "-| oracle | 2 | 136,500 | 183 | 0.7691 | 0.810 | 0.0601% | 0.517 |",
+    "-| oracle | 3 | 173,250 | 226 | 0.8550 | 0.862 | 0.0623% | 0.655 |",
+    "-| oracle | 4 | 210,000 | 273 | 0.8497 | 0.862 | 0.1246% | 0.724 |",
+    "-| flagged_only | 0 | 63,000 | 90 | 0.8093 | 0.828 | 0.0512% | 0.431 |"
+   ]
+  },
+  "reports/lineage.md": {
+   "differing_lines": 62,
+   "substantive_lines": 2,
+   "examples": [
+    "-Content identifiers, the same wherever and whenever they are computed: estimator `6f5c2b1979816c8d` (learned parameters and columns), decision `ffb41451515c75f8` (estimator plus threshold, review band, calibrator, conformal and OOD attachments), file SHA-256 ",
+    "+Content identifiers, the same wherever and whenever they are computed: estimator `8ede32ddfdeafc99` (learned parameters and columns), decision `7a18504a78e7ae0e` (estimator plus threshold, review band, calibrator, conformal and OOD attachments), file SHA-256 "
+   ]
+  },
+  "reports/ood.md": {
+   "differing_lines": 10,
+   "substantive_lines": 10,
+   "examples": [
+    "-- ensemble std: 0.949",
+    "+- ensemble std: 0.987",
+    "-| no abstention | 0.00% | 0 | 10 | 17 | 117 |",
+    "-| review if out-of-distribution | 0.88% | 19 | 9 | 16 | 106 |",
+    "+| no abstention | 0.00% | 0 | 5 | 39 | 89 |",
+    "+| review if out-of-distribution | 0.88% | 19 | 5 | 37 | 87 |",
+    "-| in-distribution | 44,602 | 39 | 0.087% | 0.780 | 0.769 |",
+    "-| out-of-distribution | 398 | 19 | 4.774% | 0.989 | 0.947 |"
+   ]
+  },
+  "reports/poison.md": {
+   "differing_lines": 32,
+   "substantive_lines": 32,
+   "examples": [
+    "-| 0.00% | 0 | none | 0 | 0 | 0.781 | 0.885 | 0.828 | 0.0378% | 0.8547 |",
+    "-| 0.05% | 105 | none | 0 | 0 | 0.781 | 0.923 | 0.845 | 0.0846% | 0.8436 |",
+    "-| 0.05% | 105 | sanitised | 66 | 98 | 0.656 | 0.962 | 0.793 | 0.0712% | 0.7817 |",
+    "-| 0.10% | 210 | none | 0 | 0 | 0.750 | 0.923 | 0.828 | 0.2425% | 0.7590 |",
+    "-| 0.10% | 210 | sanitised | 107 | 95 | 0.750 | 1.000 | 0.862 | 0.1825% | 0.7779 |",
+    "-| 0.50% | 1,050 | none | 0 | 0 | 0.719 | 0.962 | 0.828 | 0.0734% | 0.7821 |",
+    "-| 0.50% | 1,050 | sanitised | 267 | 125 | 0.375 | 1.000 | 0.655 | 0.2381% | 0.5843 |",
+    "-| 1.00% | 2,100 | none | 0 | 0 | 0.625 | 0.923 | 0.759 | 0.0779% | 0.7129 |"
+   ]
+  },
+  "reports/policy.md": {
+   "differing_lines": 32,
+   "substantive_lines": 32,
+   "examples": [
+    "-| 1 | 0.500 | 0.759 | 0.917 | 0.107% | 18 | [0.0100, 0.9000) | 0.45% | 7 |",
+    "-| 2 | 0.333 | 0.810 | 0.783 | 0.133% | 35 | [0.0067, 0.9000) | 0.45% | 14 |",
+    "-| 5 | 0.167 | 0.828 | 0.727 | 0.147% | 68 | [0.0167, 0.9000) | 0.45% | 35 |",
+    "-| 10 | 0.091 | 0.828 | 0.727 | 0.147% | 118 | [0.0091, 0.9000) | 0.45% | 70 |",
+    "-| 20 | 0.048 | 0.862 | 0.505 | 0.220% | 209 | [0.0119, 0.9000) | 0.45% | 140 |",
+    "-| 50 | 0.020 | 0.879 | 0.218 | 0.520% | 533 | [0.0196, 0.9000) | 0.45% | 350 |",
+    "-| 100 | 0.010 | 0.879 | 0.218 | 0.520% | 883 | [0.0099, 0.9000) | 0.45% | 700 |",
+    "+| 1 | 0.500 | 0.776 | 0.882 | 0.113% | 19 | [0.0100, 1.0000) | 0.30% | 3 |"
+   ]
+  },
+  "reports/privacy.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-| hist_gradient_boosting | 0.498 | 0.610 | 0.495 | 0.293 | 0.0005 | 0.0027 |",
+    "+| hist_gradient_boosting | 0.497 | 0.538 | 0.501 | 0.155 | 0.0037 | 0.0043 |"
+   ]
+  },
+  "reports/release.md": {
+   "differing_lines": 16,
+   "substantive_lines": 16,
+   "examples": [
+    "-Champion `hist_gradient_boosting` (models/best.joblib, threshold 0.2471) vs challenger `hist_gradient_boosting` (models/hardened.joblib, threshold 0.6214) on the held-out test split.",
+    "+Champion `hist_gradient_boosting` (models/best.joblib, threshold 0.6053) vs challenger `hist_gradient_boosting` (models/hardened.joblib, threshold 0.8613) on the held-out test split.",
+    "-| test PR-AUC | 0.8547 | 0.8613 | >= champion - 0.005 | yes | yes |",
+    "-| recall at own threshold | 0.8276 | 0.8621 | >= champion - 0.02 | yes | yes |",
+    "-| recall under combined attack | 0.5000 | 0.6552 | >= champion - 0.02 | yes | - |",
+    "-| calibration error (ECE) | 0.0004 | 0.0012 | <= champion + 0.01 | yes | - |",
+    "-| worst FPR disparity | 3.5461 | 3.6282 | <= max(champion, 1.25) | NO | - |",
+    "+| test PR-AUC | 0.8887 | 0.8501 | >= champion - 0.005 | NO | yes |"
+   ]
+  },
+  "reports/replay.md": {
+   "differing_lines": 8,
+   "substantive_lines": 8,
+   "examples": [
+    "-| review | 0 | 15 |",
+    "-| backlog grows | 0 | 15 |",
+    "+| review | 0 | 13 |",
+    "+| backlog grows | 0 | 13 |",
+    "-| population | 0.83 | 0.53 | 0.133% | 0.528% | 19937 | 16 |",
+    "-| evasion | 0.83 | 0.53 | 0.133% | 0.111% | 5 | 0 |",
+    "+| population | 0.88 | 1.00 | 0.188% | 1.616% | 20001 | 16 |",
+    "+| evasion | 0.88 | 0.65 | 0.188% | 0.176% | 10 | 0 |"
+   ]
+  },
+  "reports/results.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-| hist_gradient_boosting | 0.8547 | 0.9985 | 0.7385 | 0.8276 | 0.7805 | 0.9994 | 0.2471 | 48 | 17 | 10 |",
+    "+| hist_gradient_boosting | 0.8887 | 0.9846 | 0.5761 | 0.9138 | 0.7067 | 0.999022 | 0.6053 | 53 | 39 | 5 |"
+   ]
+  },
+  "reports/robustness.md": {
+   "differing_lines": 16,
+   "substantive_lines": 16,
+   "examples": [
+    "-| clean | no change | 0.828 | 0.862 |",
+    "-| partial_drain | Leave 5-40% of the balance behind instead of emptying the account | 0.845 | 0.862 |",
+    "-| consistent_dest | Make the destination's books balance, removing the 'money disappeared' signal | 0.724 | 0.845 |",
+    "-| small_amounts | Cap the amount at an everyday size (1k-10k) so it blends in with normal traffic | 0.155 | 0.759 |",
+    "-| split_transaction | Split each fraud into 2-5 smaller sequential transfers | 0.672 | 1.000 |",
+    "-| combined | Partial drain + consistent destination: the two cheapest tricks together | 0.500 | 0.655 |",
+    "+| clean | no change | 0.914 | 0.862 |",
+    "+| partial_drain | Leave 5-40% of the balance behind instead of emptying the account | 0.914 | 0.862 |"
+   ]
+  },
+  "reports/safety_evals.md": {
+   "differing_lines": 8,
+   "substantive_lines": 8,
+   "examples": [
+    "-| 1 | 12.36 | 1.67 | 7.4 |",
+    "-| 2 | 13.03 | 3.48 | 3.7 |",
+    "-| 3 | 12.56 | 3.76 | 3.3 |",
+    "-| 5 | 14.19 | 7.50 | 1.9 |",
+    "+| 1 | 10.55 | 1.41 | 7.5 |",
+    "+| 2 | 11.27 | 1.38 | 8.2 |",
+    "+| 3 | 10.67 | 1.92 | 5.6 |",
+    "+| 5 | 11.17 | 5.34 | 2.1 |"
+   ]
+  },
+  "reports/scorecard.md": {
+   "differing_lines": 26,
+   "substantive_lines": 26,
+   "examples": [
+    "-| PR-AUC | 0.3453 (3) | 0.7451 (2) | 0.8547 (1) |",
+    "-| recall | 0.4483 (3) | 0.8276 (1) | 0.8276 (1) |",
+    "-| precision | 0.3023 (3) | 0.6076 (2) | 0.7385 (1) |",
+    "-| attack recall | 0.3276 (3) | 0.5000 (1) | 0.5000 (1) |",
+    "-| boundary distance | 4.3395 (1) | 0.1347 (2) | 0.0830 (3) |",
+    "-| calibration (ECE) | 0.0582 (3) | 0.0063 (2) | 0.0004 (1) |",
+    "-| privacy (MI AUC) | 0.4822 (1) | 0.7509 (3) | 0.6101 (2) |",
+    "-| FPR disparity | 4.6051 (2) | 5.0237 (3) | 3.5461 (1) |"
+   ]
+  },
+  "reports/stability.md": {
+   "differing_lines": 12,
+   "substantive_lines": 12,
+   "examples": [
+    "-| perturbation: true positives | 48 | 0.55 | 38% | 0.68 | 33% | 0.6647 |",
+    "-| perturbation: false positives | 17 | 0.81 | 47% | 0.74 | 6% | 0.5015 |",
+    "-| baseline vs hardened | 65 | 0.39 | 63% | 0.67 | 40% | - |",
+    "+| perturbation: true positives | 53 | 0.69 | 70% | 0.80 | 9% | 0.5742 |",
+    "+| perturbation: false positives | 39 | 0.73 | 69% | 0.79 | 0% | 0.5008 |",
+    "+| baseline vs hardened | 92 | 0.39 | 17% | 0.76 | 38% | - |",
+    "-On true positives a 1% jitter keeps the same top reason 38% of the time and the same top-3 set with mean overlap 0.55, while the score moves by 0.665 on average; the reasons move more than the decision does, so an analyst should read them as a ranking of sign",
+    "+On true positives a 1% jitter keeps the same top reason 70% of the time and the same top-3 set with mean overlap 0.69, while the score moves by 0.574 on average; the reasons are at least as stable as the decision."
+   ]
+  },
+  "reports/threshold_policy.md": {
+   "differing_lines": 20,
+   "substantive_lines": 20,
+   "examples": [
+    "-| global | 117 | 0.738 | 0.828 | 17 | 10 | 2.96 | TRANSFER |",
+    "-| capped_fpr | 129 | 0.836 | 0.793 | 9 | 12 | 2.84 | CASH_OUT |",
+    "-| per_segment_cost | 124 | 0.532 | 0.862 | 44 | 8 | 9.42 | TRANSFER |",
+    "+| global | 89 | 0.576 | 0.914 | 39 | 5 | 4.19 | TRANSFER |",
+    "+| capped_fpr | 124 | 0.770 | 0.810 | 14 | 11 | 2.84 | CASH_OUT |",
+    "+| per_segment_cost | 80 | 0.639 | 0.914 | 30 | 5 | 5.44 | TRANSFER |",
+    "-Capping each segment's FPR moves disparity from 2.96 to 2.84 and cost from 117 to 129 (recall 0.828 -> 0.793). Whether that trade is worth it is a policy decision, which is why this is a report, not a default.",
+    "+Capping each segment's FPR moves disparity from 4.19 to 2.84 and cost from 89 to 124 (recall 0.914 -> 0.810). Whether that trade is worth it is a policy decision, which is why this is a report, not a default."
+   ]
+  },
+  "reports/uncertainty.md": {
+   "differing_lines": 34,
+   "substantive_lines": 34,
+   "examples": [
+    "-| single model | 0.8547 | 0.9985 |",
+    "-| ensemble mean | 0.8716 | 0.9816 |",
+    "+| single model | 0.8887 | 0.9846 |",
+    "+| ensemble mean | 0.8891 | 0.9979 |",
+    "-| legit | 20,000 | 0.0006 | 0.0006 | 0.1% |",
+    "-| clean fraud | 58 | 0.7832 | 0.0620 | 20.7% |",
+    "-| partial_drain | 58 | 0.7356 | 0.0847 | 25.9% |",
+    "-| consistent_dest | 58 | 0.5822 | 0.1419 | 39.7% |"
+   ]
+  }
+ },
+ "binary_files_identical": {
+  "data/processed/test.parquet": true,
+  "data/processed/train.parquet": true,
+  "data/processed/val.parquet": true,
+  "data/raw/synthetic.csv": true,
+  "models/best.joblib": false,
+  "models/ensemble.joblib": false,
+  "models/hardened.joblib": false,
+  "models/hist_gradient_boosting.joblib": false,
+  "models/logistic_regression.joblib": true,
+  "models/random_forest.joblib": true,
+  "models/temporal.joblib": false
+ },
+ "figures": {
+  "compared": 27,
+  "identical": 1,
+  "different": [
+   "reports/figures/ablation.png",
+   "reports/figures/confidence.png",
+   "reports/figures/conformal.png",
+   "reports/figures/confusion_hist_gradient_boosting.png",
+   "reports/figures/counterfactual.png",
+   "reports/figures/drift.png",
+   "reports/figures/experiments.png",
+   "reports/figures/fairness.png",
+   "reports/figures/feedback.png",
+   "reports/figures/importance_hist_gradient_boosting.csv",
+   "reports/figures/importance_hist_gradient_boosting.png",
+   "reports/figures/poison.png",
+   "reports/figures/policy.png",
+   "reports/figures/pr_curve.png",
+   "reports/figures/privacy.png",
+   "reports/figures/reliability.png",
+   "reports/figures/replay.png",
+   "reports/figures/robustness.png",
+   "reports/figures/roc_curve.png",
+   "reports/figures/scorecard.png",
+   "reports/figures/selective.png",
+   "reports/figures/shap_bar.png",
+   "reports/figures/shap_mean_abs.csv",
+   "reports/figures/shap_summary.png",
+   "reports/figures/stability.png",
+   "reports/figures/uncertainty.png"
+  ]
+ },
+ "models": {
+  "best.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    0.2470773332675439,
+    0.6053428547829771
+   ]
+  },
+  "hardened.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    0.6214496843227275,
+    0.8613318802883357
+   ]
+  },
+  "hist_gradient_boosting.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "logistic_regression.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "random_forest.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "temporal.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    0.06963073806561583,
+    0.7975790314163363
+   ]
+  }
+ },
+ "env": {
+  "a": {
+   "PYTHONHASHSEED": "0",
+   "OMP_NUM_THREADS": "2",
+   "LOKY_MAX_CPU_COUNT": "2",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "b": {
+   "PYTHONHASHSEED": "0",
+   "OMP_NUM_THREADS": "2",
+   "LOKY_MAX_CPU_COUNT": "2",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "xgboost": [
+   false,
+   false
+  ]
+ },
+ "failed_steps": {
+  "a": [
+   "lineage_strict"
+  ],
+  "b": [
+   "lineage_strict"
+  ]
+ },
+ "summary": {
+  "files_compared": 61,
+  "identical": 5,
+  "timing_only": 4,
+  "substantive": 52
+ }
+}

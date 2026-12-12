@@ -1,0 +1,92 @@
+{
+  "experiment_id": "a15-reproducibility.full_size_determinism_hashseed_threads_xgboost.20261205T032439.19a0be7f7f",
+  "study": "a15-reproducibility",
+  "name": "full_size_determinism_hashseed_threads_xgboost",
+  "timestamp": "2026-12-05T03:24:39+00:00",
+  "git": {
+    "commit": "241a1e7d33642692710d1096ed48708525c87b76",
+    "branch": "sprint/a15-reproducibility",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random 70/15/15 (stratified), seed 42",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "rows": 300000,
+    "a": {
+      "PYTHONHASHSEED": "123",
+      "OMP_NUM_THREADS": "4",
+      "LOKY_MAX_CPU_COUNT": "4",
+      "OPENBLAS_NUM_THREADS": "2"
+    },
+    "b": {
+      "PYTHONHASHSEED": "0",
+      "OMP_NUM_THREADS": "2",
+      "LOKY_MAX_CPU_COUNT": "2",
+      "OPENBLAS_NUM_THREADS": "2"
+    },
+    "xgboost_loadable": [
+      true,
+      false
+    ],
+    "a_plan": "reproduce (named candidates, documents last)",
+    "b_plan": "tuned_first"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "files_compared": 61,
+    "identical": 50,
+    "timing_only": 5,
+    "substantive": 6,
+    "study_json_files": 28,
+    "study_json_substantively_different": [
+      "models/lineage.json"
+    ],
+    "substantive_files": [
+      "MODEL_CARD.md",
+      "README.md",
+      "REPORT.md",
+      "THREAT_MODEL.md",
+      "models/lineage.json",
+      "reports/lineage.md"
+    ],
+    "models_with_equal_estimator_fingerprint": 6,
+    "models_with_bit_identical_predictions": 5,
+    "models_compared": 6,
+    "figures_identical": 26,
+    "figures_compared": 27,
+    "figures_different": [
+      "reports/figures/shap_summary.png"
+    ]
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/compare_reproduce_vs_tuned_first.json",
+      "sha256": "f2b725cfeb9da7c17db958ae278ceb8ea2fe858a9286f150fd01fc238ac1e7a0"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/runs/reproduce_xgb_present/snapshot.json",
+      "sha256": "8f525110b2fedfd782155c76d9e8d8d544d07be8c9437d110d8c607d1744eafa"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/runs/tuned_first/snapshot.json",
+      "sha256": "335e5692b77c2036d26f8a7c7dd4630cd9f5d826d0b86049be99a7e82c5905ca"
+    }
+  ],
+  "notes": "Hash seed, thread count and xgboost availability changed together, once. The substantive files differ in document order (three README bullets present instead of 'Not run'), staleness lines and the legacy pickle fingerprint; no study JSON differs."
+}

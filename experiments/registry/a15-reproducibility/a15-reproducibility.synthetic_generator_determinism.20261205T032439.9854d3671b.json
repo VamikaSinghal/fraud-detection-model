@@ -1,0 +1,54 @@
+{
+  "experiment_id": "a15-reproducibility.synthetic_generator_determinism.20261205T032439.9854d3671b",
+  "study": "a15-reproducibility",
+  "name": "synthetic_generator_determinism",
+  "timestamp": "2026-12-05T03:24:39+00:00",
+  "git": {
+    "commit": "241a1e7d33642692710d1096ed48708525c87b76",
+    "branch": "sprint/a15-reproducibility",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": null,
+  "seeds": [
+    42,
+    0,
+    1,
+    2,
+    123
+  ],
+  "config": {
+    "rows": 300000,
+    "environments": [
+      "PYTHONHASHSEED=0, 2 threads",
+      "PYTHONHASHSEED=123, 8 threads"
+    ]
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "all_identical_across_environments": true,
+    "seeds_checked": 5,
+    "distinct_files_across_seeds": 5,
+    "default_seed_matches_committed_sha": true
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/data_determinism.json",
+      "sha256": "812dbe7ed8e531d2f20ebf64502c1dde1b13ccd5f75ed0e15df0318696ffebee"
+    }
+  ],
+  "notes": "Same machine, same library versions; another platform was not tested."
+}
