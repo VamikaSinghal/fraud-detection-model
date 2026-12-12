@@ -5,8 +5,11 @@ with `fraud_detection.tracking.record`. Run it after committing the code that pr
 
     $PY scripts/sprint/a19-calibration/record_results.py
 
-Every experiment is seeded and deterministic, so the recorded commit reproduces the files. Synthetic
-PaySim-shaped data from `fraud_detection.synth` only.
+Every experiment is seeded and deterministic. The commit an entry records is the commit at which this script ran,
+not the commit at which the experiment ran: it describes the result files only if the experiment scripts and lib.py
+are unchanged between the two (check with `git diff <run commit> <recorded commit> -- scripts/sprint/a19-calibration/`).
+For the entries recorded at 58efb16 that holds, but E3 to E8 were run earlier and not re-run at that commit (see
+"Reproduction" in docs/calibration_research.md). Synthetic PaySim-shaped data from `fraud_detection.synth` only.
 """
 
 import json

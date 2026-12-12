@@ -144,6 +144,24 @@ def test_isotonic_gives_zero_probability_below_its_lowest_positive_and_parametri
         assert (cals[m].predict(probe) > 0).all(), m
 
 
+def test_zero_fraud_part_of_the_log_loss_is_what_the_clip_charges_for_exact_zeros():
+    """The document separates isotonic's log loss into the frauds it maps to exactly 0 (priced at the clip) and
+    the rest; this pins that arithmetic to the log loss the study computes."""
+    s, y = _scores(seed=4)
+    fit_rows = np.arange(len(s)) < 4_000  # a small calibration set, so some of the other frauds fall below the map
+    p = lib.fit("isotonic", s[fit_rows], y[fit_rows]).predict(s[~fit_rows])
+    ye = y[~fit_rows]
+    zero = (ye == 1) & (p == 0)
+    assert zero.sum() > 0
+    draw = np.zeros(len(p), dtype=int)
+    full = lib.summarise(lib.per_draw_sums(p, ye, draw, 1))
+    part = lib.zero_fraud_logloss(full["share_frauds_p0"], fraud_rate=ye.mean())
+    rest = lib.summarise(lib.per_draw_sums(p[~zero], ye[~zero], draw[~zero], 1))["logloss"] * (~zero).sum() / len(p)
+    assert full["logloss"] - part == pytest.approx(rest)
+    # the part is set by the clip alone: pricing a zero at 1e-3 instead of 1e-6 halves it
+    assert lib.zero_fraud_logloss(0.015, eps=1e-3) == pytest.approx(lib.zero_fraud_logloss(0.015) / 2)
+
+
 def test_parametric_calibrators_recover_a_known_map():
     a, b = 0.7, -4.0
     s, y = _scores(n=400_000, seed=5, a=a, b=b)
@@ -317,10 +335,12 @@ def test_results_files_carry_the_numbers_the_document_quotes():
     assert pop["frauds"] > 10_000
     iso, platt = pop["methods"]["isotonic"]["estimate"], pop["methods"]["platt"]["estimate"]
     assert iso["share_frauds_p0"] > 0 and platt["share_frauds_p0"] == 0
-    # Brier cannot separate isotonic from Platt on the population; log loss can
+    # Brier cannot separate isotonic from Platt on the population. Platt's clipped log loss is lower, but by less
+    # than what the clip charges for isotonic's exact-zero frauds, so log loss does not rank the two either
     d = pop["minus_isotonic"]["platt"]
     assert d["brier"]["ci95"][0] < 0 < d["brier"]["ci95"][1]
     assert d["logloss"]["ci95"][1] < 0
+    assert lib.zero_fraud_logloss(iso["share_frauds_p0"]) > -d["logloss"]["delta"]
     assert isinstance(pd.DataFrame(pop["methods"]).T, pd.DataFrame)
     # the label-free prior correction leaves probabilities that account for about half the frauds
     assert pop["methods"]["prior"]["ci95"]["expected_over_observed"][1] < 0.6
@@ -328,10 +348,22 @@ def test_results_files_carry_the_numbers_the_document_quotes():
     results = path.parent
     if (results / "e2_small_sets.json").exists():
         paired = json.loads((results / "e2_small_sets.json").read_text())["paired"]
-        # isotonic loses to Platt at the shipped size and wins on Brier with 1,170 frauds
-        assert paired["59"]["isotonic_minus_platt.logloss"]["ci95"][0] > 0
+        # at the shipped size isotonic is worse than Platt on the cost of the 1/11 rule and on Brier, and wins on
+        # Brier with 1,170 frauds
         assert paired["59"]["isotonic_minus_platt.cost_per_45k"]["ci95"][0] > 0
+        assert paired["59"]["isotonic_minus_platt.brier"]["ci95"][0] > 0
         assert paired["1170"]["isotonic_minus_platt.brier"]["ci95"][1] < 0
+        # its higher clipped log loss is not separate evidence: at 59 frauds the exact-zero frauds, priced at the
+        # clip, are most of the gap, and what is left is positive in about half the sets
+        fits = pd.read_csv(results / "e2_small_sets_fits.csv")
+        g = fits[fits["size"] == 59]
+        iso = g[g.method == "isotonic"].set_index(["file", "set"])
+        platt = g[g.method == "platt"].set_index(["file", "set"]).reindex(iso.index)
+        gap = iso.logloss - platt.logloss
+        zero = lib.zero_fraud_logloss(iso.share_frauds_p0)
+        assert paired["59"]["isotonic_minus_platt.logloss"]["mean"] == pytest.approx(gap.mean())
+        assert zero.mean() > 0.8 * gap.mean()
+        assert 0.4 < ((gap - zero) > 0).mean() < 0.6
     if (results / "e8_threshold.json").exists():
         e8 = json.loads((results / "e8_threshold.json").read_text())["sizes"]
         assert e8["59"]["tuned_vs_isotonic_in_sample_cost_equal_share"] == 1.0
@@ -339,5 +371,54 @@ def test_results_files_carry_the_numbers_the_document_quotes():
         assert e8["59"]["optimism_in_sample"]["tuned"]["ci95"][0] > 0
     if (results / "e3_prevalence.json").exists():
         k5 = json.loads((results / "e3_prevalence.json").read_text())["by_k"]["5.0"]
+        by_k = json.loads((results / "e3_prevalence.json").read_text())["by_k"]
         assert k5["known_prior_isotonic_minus_platt"]["cost_per_45k"]["ci95"][0] > 0
+        # the plateau penalty against Platt is not general: at 2x and 10x corrected isotonic ties or is cheaper
+        for k in ("2.0", "10.0"):
+            assert by_k[k]["known_prior_isotonic_minus_platt"]["cost_per_45k"]["ci95"][0] < 0
+            assert by_k[k]["known_prior_isotonic_minus_platt"]["cost_per_45k"]["delta"] < 0
         assert k5["methods"]["platt"]["stale"]["regret"] > 10 * k5["methods"]["platt"]["known_prior"]["regret"]
+    if (results / "e4_adversarial.json").exists():
+        # under attack isotonic emits exact zeros and Platt does not, but neither is worse on a decision: the share
+        # of frauds allowed unseen is the same, and isotonic's 1/11 rule costs more under one attack of five
+        attacks = {k: v["methods"] for k, v in json.loads((results / "e4_adversarial.json").read_text())["scenarios"]
+                   .items() if k != "clean"}
+        assert len(attacks) == 5
+        for m in attacks.values():
+            assert m["isotonic"]["share_frauds_p0"] > 0 and m["platt"]["share_frauds_p0"] == 0
+            assert abs(m["isotonic"]["share_frauds_below_band"] - m["platt"]["share_frauds_below_band"]) < 0.0015
+        dearer = [k for k, m in attacks.items() if m["isotonic"]["cost_per_45k"] > m["platt"]["cost_per_45k"] + 0.5]
+        assert dearer == ["small_amounts"]
+    if (results / "e7_retrained.json").exists():
+        # the four retrained models agree on (clip-driven) log loss only: isotonic costs more than Platt in two
+        d7 = json.loads((results / "e7_retrained.json").read_text())["paired_per_replicate"]
+        d7 = d7["val.isotonic_minus_val.platt"]
+        assert sum(x > 0 for x in d7["logloss"]) == 4
+        assert sum(x > 0 for x in d7["cost_per_45k"]) == 2
+        assert 0 < sum(x > 0 for x in d7["brier"]) < 4
+    verification = results / "independent_verification" / "verify_a19.json"
+    if verification.exists():
+        # the figures the document quotes as "independent verification" are in the verifier's raw output
+        v = json.loads(verification.read_text())
+        sets = v["sets"]
+        assert len(sets) == 60 and v["eval"]["frauds"] == 3900
+
+        def mean(fn):
+            return float(np.mean([fn(x) for x in sets]))
+
+        assert mean(lambda x: x["iso"]["cost45k"] - x["platt"]["cost45k"]) == pytest.approx(3.9, abs=0.05)
+        assert mean(lambda x: x["iso"]["brier"] - x["platt"]["brier"]) == pytest.approx(4.7e-6, abs=0.05e-6)
+        gap = np.array([x["iso"]["logloss"] - x["platt"]["logloss"] for x in sets])
+        zero = lib.zero_fraud_logloss(np.array([x["iso"]["p0_frauds"] for x in sets]),
+                                      fraud_rate=v["eval"]["frauds"] / v["eval"]["rows"])
+        assert (gap > 0).all() and gap.mean() == pytest.approx(0.30e-3, abs=0.005e-3)
+        assert (gap - zero).mean() == pytest.approx(-0.02e-3, abs=0.005e-3)  # level once the zeros are set aside
+        assert all(np.isclose(x["tuned_in_cost45k"], x["iso_in_cost45k"]) for x in sets)
+        # under the served band the unsmoothed Platt blocks fewer frauds than isotonic on average (0.43, 0.55)
+        assert mean(lambda x: x["platt"]["fraud_blocked"]) == pytest.approx(0.43, abs=0.005)
+        assert mean(lambda x: x["iso"]["fraud_blocked"]) == pytest.approx(0.55, abs=0.005)
+        # and its own probabilities under-predict the cost of its rule, like isotonic's (CAL-12)
+        e1v = v["e1"]
+        assert e1v["platt"]["cost45k"] / e1v["platt"]["self_pred_cost45k"] == pytest.approx(1.13, abs=0.005)
+        assert e1v["isotonic"]["cost45k"] / e1v["isotonic"]["self_pred_cost45k"] == pytest.approx(1.18, abs=0.005)
+        assert v["platt_shipped_params"][0] == pytest.approx(0.846, abs=0.0005)
