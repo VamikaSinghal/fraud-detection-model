@@ -188,12 +188,11 @@ L = {
     "clean_frauds": (
         "scientific", "", "report wording"),
     "test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack": (
-        "scientific", "", "pin; FIXED in 9e70ce6, marker left in place: XPASS(strict) fails the suite"),
+        "scientific", "", "report wording; was a stale pin at 969af5f (TST-01), now a regression test"),
     "test_sprint_defenses.py::test_threat_model_does_not_say_ood_catches_combined_attack": (
-        "scientific", "", "pin; STALE: fixed in 9e70ce6, but the fixed text still names combined_attack, so the "
-                          "lexical assertion keeps failing and the pin can never flip"),
+        "scientific", "", "report wording; was a pin that could never flip at 969af5f (TST-01), assertion rewritten"),
     "test_sprint_defenses.py::test_model_card_does_not_say_ood_catches_combined_attack": (
-        "scientific", "", "pin; FIXED in 9e70ce6, marker left in place: XPASS(strict) fails the suite"),
+        "scientific", "", "report wording; was a stale pin at 969af5f (TST-01), now a regression test"),
     # ------------------------------------------------------------------ test_sprint_novelty.py (tests of scripts)
     "test_sprint_novelty.py::test_prior_correction_inverts_class_weighting_exactly": ("numerical", "", "script"),
     "test_sprint_novelty.py::test_prior_correction_recovers_an_unweighted_logistic_model": (
@@ -230,7 +229,7 @@ L = {
     "test_sprint_redteam.py::test_counterfactual_amount_grid_never_sends_nothing": ("data", "", ""),
     "test_sprint_redteam.py::test_a_template_outside_the_ledger_is_not_subtracted": ("numerical", "", ""),
     "test_sprint_redteam.py::test_monitor_reference_watches_the_transaction_type_mix": (
-        "scientific", "", "pin RT-11"),
+        "scientific", "", "was pin RT-11; fixed, now a regression test"),
     # ------------------------------------------------------------------ test_sprint_security.py
     "test_sprint_security.py::test_oversized_body_is_refused_before_parsing_or_auth": ("security", "", ""),
     "test_sprint_security.py::test_streamed_body_is_cut_off_at_the_limit": ("security", "", ""),
@@ -388,8 +387,10 @@ L = {
     "test_sprint_data_realism.py::test_default_generator_writes_no_zero_amount_transactions": ("data", "", "pin"),
     "test_sprint_data_realism.py::test_default_legit_drains_credit_the_destination_with_the_recorded_amount": (
         "data", "", "pin"),
-    "test_sprint_data_realism.py::test_psi_sees_a_shift_in_a_binary_feature": ("statistical", "", "pin DR-08"),
-    "test_sprint_data_realism.py::test_monitor_reference_covers_binary_features": ("statistical", "", "pin DR-08"),
+    "test_sprint_data_realism.py::test_psi_sees_a_shift_in_a_binary_feature": (
+        "statistical", "", "was pin DR-08; fixed, now a regression test"),
+    "test_sprint_data_realism.py::test_monitor_reference_covers_binary_features": (
+        "statistical", "", "was pin DR-08; fixed, now a regression test"),
     "test_sprint_datasets.py::test_new_registry_entries_are_honest_about_what_the_data_is": (
         "data", "", "provenance"),
     "test_sprint_datasets.py::test_committed_lock_covers_the_new_downloads_with_the_published_sizes": (
@@ -417,6 +418,263 @@ L = {
         "numerical", "", "reference implementation"),
     "test_sprint_datasets.py::test_every_registered_dataset_has_a_native_feature_builder": (
         "integration", "code_path", ""),
+    # ------------------------------------------------------------------ test_sprint_integration.py (added later)
+    "test_sprint_integration.py::test_rt06_summary_leads_with_the_realistic_fragility_when_it_is_measured": (
+        "scientific", "", "report wording"),
+    "test_sprint_integration.py::test_rt06_counterfactual_run_publishes_the_realistic_search": (
+        "integration", "scientific", "shared; realistic flip rate <= unrestricted"),
+    # ------------------------------------------------------------------ test_sprint_calibration.py
+    # ("study library" = the test exercises scripts/sprint/<study>/, not the package under src/)
+    "test_sprint_calibration.py::test_cal_b1_selective_table_scores_the_band_it_names": (
+        "integration", "numerical", "table rows recounted with decide() on the stored band"),
+    "test_sprint_calibration.py::test_cal_b1_high_cost_ratio_band_is_not_silently_widened": ("numerical", "", ""),
+    "test_sprint_calibration.py::test_cal_b2_decide_does_not_auto_allow_an_undefined_probability": (
+        "numerical", "security", "NaN goes to review"),
+    "test_sprint_calibration.py::test_cal_b3_report_prints_counts_as_integers": ("code_path", "", "report format"),
+    "test_sprint_calibration.py::test_isotonic_bayes_rule_is_the_cost_tuned_threshold_of_its_own_calibration_set": (
+        "numerical", "scientific", "expected cost from evaluate.tune_threshold (inherits TST-03 on weak scores)"),
+    "test_sprint_calibration.py::test_isotonic_gives_zero_probability_below_its_lowest_positive_and_parametric_maps_"
+    "do_not": ("numerical", "", "study library"),
+    "test_sprint_calibration.py::test_zero_fraud_part_of_the_log_loss_is_what_the_clip_charges_for_exact_zeros": (
+        "numerical", "", "study library"),
+    "test_sprint_calibration.py::test_parametric_calibrators_recover_a_known_map": (
+        "statistical", "", "known-truth simulation; study library"),
+    "test_sprint_calibration.py::test_platt_stays_finite_on_a_separable_calibration_set": (
+        "numerical", "", "study library"),
+    "test_sprint_calibration.py::test_prior_calibrator_inverts_balanced_class_weights": (
+        "numerical", "", "study library"),
+    "test_sprint_calibration.py::test_prior_shift_and_em_recover_a_new_prevalence": (
+        "statistical", "", "known-truth simulation; study library"),
+    "test_sprint_calibration.py::test_raw_cut_is_the_score_at_which_the_calibrated_rule_switches": (
+        "numerical", "", "study library"),
+    "test_sprint_calibration.py::test_cluster_sums_reproduce_plain_metrics_and_the_bootstrap_reweights_draws": (
+        "numerical", "statistical", "study library"),
+    "test_sprint_calibration.py::test_compression_preserves_the_sums_the_study_reports": (
+        "numerical", "", "study library"),
+    "test_sprint_calibration.py::test_oracle_cost_is_the_minimum_over_thresholds": (
+        "numerical", "", "study library; expected minimum from evaluate.tune_threshold (inherits TST-03)"),
+    "test_sprint_calibration.py::test_slope_and_intercept_detect_overconfidence_and_a_wrong_level": (
+        "statistical", "", "known-truth simulation; study library"),
+    "test_sprint_calibration.py::test_equal_mass_ece_sees_what_equal_width_ece_cannot": (
+        "scientific", "statistical", "AUD-10 demonstrated on a simulation"),
+    "test_sprint_calibration.py::test_three_way_shares_match_calibration_decide": (
+        "integration", "", "study library against calibration.decide"),
+    "test_sprint_calibration.py::test_stratified_chunks_are_disjoint_with_the_requested_composition": (
+        "data", "", "study library"),
+    "test_sprint_calibration.py::test_results_files_carry_the_numbers_the_document_quotes": (
+        "scientific", "", "result-file guard: asserts on stored experiment output, not on code"),
+    # ------------------------------------------------------------------ test_sprint_fairness.py
+    "test_sprint_fairness.py::test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does": (
+        "numerical", "", "30 seeded cases; both sides of the bound"),
+    "test_sprint_fairness.py::test_threshold_for_fpr_on_the_documented_example": ("numerical", "", ""),
+    "test_sprint_fairness.py::test_threshold_for_fpr_without_legit_rows_does_not_block_the_group": (
+        "code_path", "", "edge case"),
+    "test_sprint_fairness.py::test_capped_policy_meets_its_cap_on_the_validation_rows_it_was_fitted_on": (
+        "numerical", "", ""),
+    "test_sprint_fairness.py::test_a_group_missing_from_validation_gets_the_global_threshold_not_one": (
+        "numerical", "integration", ""),
+    "test_sprint_fairness.py::test_apply_refuses_an_unseen_group_without_a_default": ("code_path", "", ""),
+    "test_sprint_fairness.py::test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_"
+    "on": ("numerical", "", ""),
+    "test_sprint_fairness.py::test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with": (
+        "scientific", "data", "segment membership must not depend on the evaluated frame"),
+    "test_sprint_fairness.py::test_threshold_policy_groups_test_rows_with_the_validation_bins": (
+        "scientific", "integration", ""),
+    "test_sprint_fairness.py::test_parity_gives_no_verdict_for_a_group_without_frauds": ("scientific", "", ""),
+    "test_sprint_fairness.py::test_report_shows_no_rate_for_a_group_without_frauds_or_alerts": (
+        "code_path", "", "report format"),
+    "test_sprint_fairness.py::test_a_segment_whose_fraud_bearing_groups_have_the_same_fpr_is_not_flagged": (
+        "scientific", "", "pin FAIR-05"),
+    "test_sprint_fairness.py::test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often": (
+        "scientific", "", "pin FAIR-08"),
+    # ------------------------------------------------------------------ test_sprint_observability.py
+    "test_sprint_observability.py::test_alert_rate_z_counts_the_reference_sampling_error": (
+        "statistical", "numerical", "window and reference of equal size, so which size is used cannot be told (M15)"),
+    "test_sprint_observability.py::test_alert_rate_z_is_standard_normal_under_no_change": (
+        "statistical", "", "Monte Carlo; equal sizes again"),
+    "test_sprint_observability.py::test_sub_day_window_is_not_compared_with_the_whole_day_hour_profile": (
+        "scientific", "", ""),
+    "test_sprint_observability.py::test_psi_measures_binary_and_near_constant_features": (
+        "numerical", "", "bounds, plus one exact check that decile bins are unchanged"),
+    "test_sprint_observability.py::test_monitor_reference_covers_binary_and_near_constant_inputs": (
+        "scientific", "", ""),
+    "test_sprint_observability.py::test_daily_monitoring_leaves_recall_undefined_on_a_day_without_frauds": (
+        "numerical", "", ""),
+    "test_sprint_observability.py::test_reference_path_follows_the_models_directory": (
+        "integration", "", "AUD-39's open part, fixed"),
+    "test_sprint_observability.py::test_window_statistics_reproduce_check_features": (
+        "integration", "numerical", "study library against monitor.check_features"),
+    "test_sprint_observability.py::test_ks_statistic_matches_scipy_with_ties": ("numerical", "", "study library"),
+    "test_sprint_observability.py::test_incremental_rescoring_equals_full_scoring": (
+        "numerical", "", "study library"),
+    "test_sprint_observability.py::test_scenarios_change_what_they_claim_and_nothing_else": (
+        "data", "", "study library"),
+    "test_sprint_observability.py::test_battery_holds_its_family_wise_false_alarm_rate": (
+        "statistical", "", "Monte Carlo; study library"),
+    "test_sprint_observability.py::test_label_delay_power_matches_simulation": (
+        "statistical", "", "Monte Carlo; study library"),
+    "test_sprint_observability.py::test_stratified_conditional_test_counts_the_comparison_sample": (
+        "statistical", "", "Monte Carlo; study library"),
+    "test_sprint_observability.py::test_retrain_check_summary_reads_the_counts_it_is_given": (
+        "numerical", "", "study library"),
+    "test_sprint_observability.py::test_coverage_check_measures_the_inputs_the_reference_drops": (
+        "scientific", "", "study library"),
+    # ------------------------------------------------------------------ test_sprint_perf.py
+    "test_sprint_perf.py::test_score_is_identical_to_the_shipped_version_for_every_bundle_shape": (
+        "numerical", "integration", "reference: the previous implementation, kept in the study's scripts"),
+    "test_sprint_perf.py::test_score_keeps_overriding_a_decision_column_the_caller_brought": ("code_path", "", ""),
+    "test_sprint_perf.py::test_score_does_not_modify_its_input": ("code_path", "", ""),
+    "test_sprint_perf.py::test_score_with_matrix_returns_the_matrix_the_scores_came_from": ("integration", "", ""),
+    "test_sprint_perf.py::test_ood_override_is_not_truncated_when_the_decision_labels_are_short": (
+        "integration", "", "numpy string-width truncation of 'review'"),
+    "test_sprint_perf.py::test_bench_leaves_request_logging_as_it_found_it": ("code_path", "", "side effect"),
+    "test_sprint_perf.py::test_bench_records_the_machine_repeats_batches_and_splits_a_decision_into_steps": (
+        "code_path", "", "keys and shapes of the benchmark output"),
+    "test_sprint_perf.py::test_bench_report_does_not_rank_the_remainder_as_a_step": (
+        "code_path", "scientific", "report wording"),
+    "test_sprint_perf.py::test_bench_report_does_not_draw_a_product_conclusion_from_the_cost_of_reasons": (
+        "scientific", "", "report wording"),
+    "test_sprint_perf.py::test_bench_report_shows_the_load_at_both_ends_of_the_run_and_for_each_thread_setting": (
+        "code_path", "", "report format"),
+    "test_sprint_perf.py::test_bench_thread_sweep_passes_no_stages_on_to_its_children": ("code_path", "", ""),
+    "test_sprint_perf.py::test_bench_summary_statistics": ("numerical", "", ""),
+    "test_sprint_perf.py::test_array_based_features_equal_the_shipped_ones": (
+        "numerical", "", "prototype against the shipped code; study library"),
+    "test_sprint_perf.py::test_array_based_features_fall_back_on_frames_they_were_not_checked_on": (
+        "code_path", "", "study library"),
+    "test_sprint_perf.py::test_history_prototype_equals_add_history_on_arbitrary_small_ledgers": (
+        "numerical", "", "hypothesis (not derandomised); prototype against sequence.add_history; study library"),
+    "test_sprint_perf.py::test_history_prototype_handles_missing_accounts_ties_and_a_single_row": (
+        "numerical", "", "study library"),
+    "test_sprint_perf.py::test_compiled_ood_detector_equals_ood_flag": ("numerical", "", "study library"),
+    "test_sprint_perf.py::test_patched_request_scoring_returns_what_the_api_returns": (
+        "integration", "", "study library against the API"),
+    "test_sprint_perf.py::test_log_line_prototype_writes_the_same_bytes": ("numerical", "", "study library"),
+    "test_sprint_perf.py::test_vectorised_bin_thresholds_equal_scikit_learns": ("numerical", "", "study library"),
+    "test_sprint_perf.py::test_model_fitted_with_the_vectorised_thresholds_is_the_same_model": (
+        "numerical", "", "study library"),
+    "test_sprint_perf.py::test_binning_shim_refuses_an_unchecked_scikit_learn": ("code_path", "", "study library"),
+    "test_sprint_perf.py::test_api_engineers_a_request_once": ("code_path", "", "pin PERF-04"),
+    "test_sprint_perf.py::test_shap_explainer_is_built_once_per_model": ("code_path", "", "pin PERF-07"),
+    "test_sprint_perf.py::test_weighted_binning_sorts_each_feature_once": (
+        "code_path", "", "pin PERF-01; the behaviour pinned is scikit-learn's, not this repository's"),
+    # ------------------------------------------------------------------ test_sprint_privacy.py
+    "test_sprint_privacy.py::test_attack_uses_every_member_instead_of_a_random_subsample": (
+        "statistical", "numerical", "AUC equal to scikit-learn's"),
+    "test_sprint_privacy.py::test_attack_still_caps_very_large_sides": ("code_path", "", ""),
+    "test_sprint_privacy.py::test_auc_and_advantage_match_the_roc_curve_with_ties": ("numerical", "", ""),
+    "test_sprint_privacy.py::test_no_leak_gets_an_interval_around_one_half_and_an_advantage_at_chance_level": (
+        "statistical", "", "null simulation, one seed"),
+    "test_sprint_privacy.py::test_memorised_members_get_an_interval_above_one_half": (
+        "statistical", "", "known-truth simulation"),
+    "test_sprint_privacy.py::test_asking_for_intervals_does_not_change_the_point_estimates": ("numerical", "", ""),
+    "test_sprint_privacy.py::test_report_does_not_rank_models_whose_intervals_include_one_half": (
+        "scientific", "", "report wording"),
+    "test_sprint_privacy.py::test_report_names_no_leak_when_every_interval_includes_one_half": (
+        "scientific", "", "report wording"),
+    "test_sprint_privacy.py::test_report_keeps_an_interval_wholly_below_one_half_apart_from_one_that_includes_it": (
+        "scientific", "", "report wording"),
+    "test_sprint_privacy.py::test_report_survives_a_class_too_small_to_attack": ("code_path", "", ""),
+    "test_sprint_privacy.py::test_leaf_sweep_carries_the_interval_of_each_attack_auc": ("code_path", "", ""),
+    "test_sprint_privacy.py::test_tpr_at_fpr_is_conservative_with_ties_and_small_samples": (
+        "numerical", "", "study library"),
+    "test_sprint_privacy.py::test_auc_counts_ties_as_half": ("numerical", "", "study library"),
+    "test_sprint_privacy.py::test_lira_finds_members_a_global_threshold_cannot": (
+        "statistical", "", "known-truth simulation; study library"),
+    "test_sprint_privacy.py::test_early_stopping_holdout_is_reconstructed_exactly": (
+        "numerical", "scientific", "refit reproduces the model; study library"),
+    "test_sprint_privacy.py::test_phi_is_the_logit_of_the_true_class_and_orders_like_the_loss": (
+        "numerical", "", "study library"),
+    "test_sprint_privacy.py::test_cluster_bootstrap_interval_reflects_between_cluster_spread": (
+        "statistical", "", "study library"),
+    "test_sprint_privacy.py::test_a_world_is_reproducible_and_shaped_like_the_pipeline": (
+        "data", "numerical", "reproducibility; study library"),
+    "test_sprint_privacy.py::test_model_recipes_are_the_repositorys": (
+        "integration", "", "study library against train.build_models and tuned_params.json"),
+    "test_sprint_privacy.py::test_ensemble_members_early_stop_on_rows_they_were_not_fitted_to": (
+        "scientific", "", "pin (a08-privacy): bootstrap members early-stop on rows their trees were fitted to"),
+    "test_sprint_privacy.py::test_request_log_is_on_by_default_and_keeps_exact_money_values_and_the_raw_score": (
+        "security", "", "documents what the request log holds"),
+    "test_sprint_privacy.py::test_an_account_id_sent_as_request_id_does_not_reach_the_log": (
+        "security", "", "pin (a08-privacy)"),
+    "test_sprint_privacy.py::test_request_log_is_readable_by_its_owner_only": ("security", "", "pin (a08-privacy)"),
+    "test_sprint_privacy.py::test_results_the_served_recipe_leaks_frauds_and_the_placebo_does_not": (
+        "scientific", "", "result-file guard: asserts on stored experiment output, not on code"),
+    "test_sprint_privacy.py::test_results_randomly_sampled_legitimate_rows_show_no_leak_on_average": (
+        "scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_results_atypical_legitimate_rows_are_too_few_in_the_sample_to_support_only_frauds_"
+    "are_exposed": ("scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_results_early_stopping_holdout_rows_are_not_members": (
+        "scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_results_adversarial_training_raises_the_leak": (
+        "scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_results_hardening_gain_is_stated_pooled_and_per_world": (
+        "scientific", "numerical", "result-file guard; recomputes the mean from the per-world rows"),
+    "test_sprint_privacy.py::test_results_four_shadow_rows_are_compared_with_the_pooled_sd_rows": (
+        "scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_results_longer_trained_draws_leak_more_but_better_draws_are_not_shown_to": (
+        "scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_results_mitigations_have_the_stated_sign": ("scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_results_agree_with_an_independent_recomputation": (
+        "scientific", "", "result-file guard"),
+    "test_sprint_privacy.py::test_independent_likelihood_ratio_code_matches_the_library": (
+        "numerical", "", "two implementations in the study's scripts"),
+    "test_sprint_privacy.py::test_results_request_log_rows_link_back_to_the_ledger": (
+        "scientific", "security", "result-file guard"),
+    "test_sprint_privacy.py::test_results_request_log_linkage_states_its_ledger_and_its_sample": (
+        "scientific", "security", "result-file guard"),
+    "test_sprint_privacy.py::test_the_generator_rounds_amounts_to_cents_and_the_log_review_says_so": (
+        "data", "", "also asserts on a docstring"),
+    "test_sprint_privacy.py::test_document_keeps_the_corrections_from_independent_verification": (
+        "scientific", "", "document-text guard: asserts on docs/privacy_deep_audit.md"),
+    # ------------------------------------------------------------------ test_sprint_repro.py
+    "test_sprint_repro.py::test_data_fingerprint_survives_a_copy_and_a_new_modification_time": (
+        "data", "", "provenance; shared (read only)"),
+    "test_sprint_repro.py::test_data_fingerprint_changes_when_one_byte_changes": ("data", "", "provenance"),
+    "test_sprint_repro.py::test_data_fingerprint_is_none_without_the_splits": ("code_path", "", ""),
+    "test_sprint_repro.py::test_data_fingerprint_identifies_the_files_not_the_rows": (
+        "data", "", "provenance; states the limit of the fingerprint"),
+    "test_sprint_repro.py::test_content_fingerprints_are_the_same_for_every_load_process_and_hash_seed": (
+        "numerical", "", "reproducibility; subprocess"),
+    "test_sprint_repro.py::test_forest_fingerprint_is_stable_although_its_pickle_is_not": (
+        "numerical", "", "reproducibility; subprocess"),
+    "test_sprint_repro.py::test_estimator_fingerprint_ignores_the_thread_count_recorded_at_fit_time": (
+        "numerical", "", "provenance"),
+    "test_sprint_repro.py::test_two_machines_that_learn_the_same_model_get_the_same_estimator_fingerprint": (
+        "numerical", "", "reproducibility; subprocess; thread count stands in for a second machine"),
+    "test_sprint_repro.py::test_legacy_model_fingerprint_does_not_depend_on_the_training_machines_thread_count": (
+        "numerical", "", "pin (a15); subprocess"),
+    "test_sprint_repro.py::test_estimator_fingerprint_changes_when_the_model_changes": ("numerical", "", "provenance"),
+    "test_sprint_repro.py::test_xgboost_fingerprint_ignores_the_thread_count_in_the_pickled_booster": (
+        "numerical", "", "skipped where xgboost cannot load (it cannot on this machine)"),
+    "test_sprint_repro.py::test_decision_fingerprint_covers_the_rule_and_the_estimator_fingerprint_does_not": (
+        "numerical", "integration", "provenance"),
+    "test_sprint_repro.py::test_decision_fingerprint_changes_with_each_of_its_six_parts": (
+        "numerical", "", "provenance; written after a verifier's mutant survived the first version"),
+    "test_sprint_repro.py::test_fingerprints_handle_an_object_whose_pickled_state_is_not_a_container": (
+        "code_path", "numerical", ""),
+    "test_sprint_repro.py::test_estimator_fingerprint_leaves_out_verbose_and_n_jobs_and_nothing_else_among_the_"
+    "parameters": ("numerical", "", "provenance"),
+    "test_sprint_repro.py::test_canonical_walk_ignores_dict_order_and_padding_and_reads_values": (
+        "numerical", "", ""),
+    "test_sprint_repro.py::test_lineage_audit_and_report_carry_the_content_identifiers": (
+        "integration", "", "shared (read only)"),
+    "test_sprint_repro.py::test_lineage_report_does_not_promise_more_than_was_checked": (
+        "scientific", "", "report wording"),
+    "test_sprint_repro.py::test_run_log_entry_says_which_code_data_parameters_and_libraries": (
+        "integration", "data", "provenance"),
+    "test_sprint_repro.py::test_run_log_marks_a_dirty_tree_and_handles_a_directory_that_is_not_a_checkout": (
+        "code_path", "", "builds its own git repository in a temporary directory"),
+    "test_sprint_repro.py::test_fraud_runs_prints_old_and_new_entries": ("code_path", "", ""),
+    "test_sprint_repro.py::test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_on": (
+        "data", "numerical", "SHA-256 of the 300,000-row file; skipped off the recorded platform and library versions"),
+    "test_sprint_repro.py::test_reproduce_target_tunes_first_names_the_candidates_and_cannot_run_in_parallel": (
+        "code_path", "", "reads the Makefile's text; make is not run"),
+    "test_sprint_repro.py::test_training_records_which_candidate_models_were_unavailable": (
+        "data", "", "pin (a15)"),
+    "test_sprint_repro.py::test_results_report_names_the_data_it_was_computed_from": ("data", "", "pin (a15)"),
+    "test_sprint_repro.py::test_shap_summary_figure_is_the_same_file_on_every_run": (
+        "numerical", "", "pin (a15); subprocess"),
     # ------------------------------------------------------------------ test_sprint_testing.py (this audit)
     "test_sprint_testing.py::test_decision_rules_do_not_depend_on_test_labels": (
         "scientific", "integration", "leakage; private workspace copy"),
@@ -431,7 +689,8 @@ L = {
     "test_sprint_testing.py::test_cost_tuned_threshold_is_the_brute_force_optimum": ("numerical", "", "hypothesis"),
     "test_sprint_testing.py::test_balance_error_and_delta_features_by_hand": ("numerical", "", ""),
     "test_sprint_testing.py::test_psi_by_hand_uses_the_reference_deciles": ("numerical", "", ""),
-    "test_sprint_testing.py::test_monitor_alert_rate_z_uses_the_batch_size": ("statistical", "", ""),
+    "test_sprint_testing.py::test_monitor_alert_rate_z_uses_the_batch_size": (
+        "statistical", "numerical", "two-sample z by hand, window 25 times smaller than the reference"),
     "test_sprint_testing.py::test_faithfulness_gate_number_tolerance": ("security", "", ""),
     "test_sprint_testing.py::test_isotonic_calibration_repairs_class_weight_inflation": (
         "statistical", "scientific", "known-truth simulation"),
@@ -449,8 +708,6 @@ L = {
         "numerical", "", "pin TST-03 (new)"),
     "test_sprint_testing.py::test_threshold_policy_report_survives_a_policy_with_no_false_positives": (
         "code_path", "", "pin TST-14 (new)"),
-    "test_sprint_testing.py::test_monitor_reference_follows_the_configured_models_dir": (
-        "integration", "", "pin AUD-39 (open part)"),
     "test_sprint_testing.py::test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved": (
         "statistical", "", "known-truth simulation"),
     "test_sprint_testing.py::test_replay_monitor_is_not_already_alerting_before_the_shift": (
