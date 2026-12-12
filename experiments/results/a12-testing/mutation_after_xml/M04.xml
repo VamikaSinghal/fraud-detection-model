@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.211" timestamp="2026-12-12T00:05:08.869508-08:00" hostname="Vamikas-MacBook-Air-92.local"><testcase classname="tests.test_sprint_testing" name="test_history_matches_a_brute_force_reference" time="0.062"><failure message="assert [(3, 0.0, 0),..., (3, 5.0, 1)] == [(0, 0.0, 0),..., (1, 5.0, 1)]&#10;  &#10;  At index 0 diff: (3, 0.0, 0) != (0, 0.0, 0)&#10;  Use -v to get more diff&#10;Failing explicit example: test_history_matches_a_brute_force_reference(&#10;    rows=[(0, 'A', 5),&#10;     (24, 'A', 7),&#10;     (25, 'A', 11),&#10;     (25, 'B', 1),&#10;     (24, 'A', 2)],&#10;)">@PROPERTY
+&gt;   @given(rows=st.lists(st.tuples(st.integers(0, 60), st.sampled_from("ABC"), st.integers(1, 1000)), min_size=1,
+                   ^^^
+                         max_size=25))
+
+tests/test_sprint_testing.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/hypothesis/core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [(0, 'A', 5), (24, 'A', 7), (25, 'A', 11), (25, 'B', 1), (24, 'A', 2)]
+
+    @PROPERTY
+    @given(rows=st.lists(st.tuples(st.integers(0, 60), st.sampled_from("ABC"), st.integers(1, 1000)), min_size=1,
+                         max_size=25))
+    @example(rows=[(0, "A", 5), (24, "A", 7), (25, "A", 11), (25, "B", 1), (24, "A", 2)])  # the window's edge
+    def test_history_matches_a_brute_force_reference(rows):
+        """Integer amounts, so both sums are exact and the comparison is equality, not a tolerance."""
+        df = pd.DataFrame(rows, columns=["step", "nameDest", "amount"]).astype({"amount": "float64"})
+        got = sequence.add_history(df, "nameDest", "dest")
+        cols = ["dest_prior_txns", "dest_prior_amount", f"dest_prior_txns_{sequence.WINDOW}h"]
+&gt;       assert [tuple(r) for r in got[cols].itertuples(index=False)] == _brute_force_history(rows, sequence.WINDOW)
+E       assert [(3, 0.0, 0),..., (3, 5.0, 1)] == [(0, 0.0, 0),..., (1, 5.0, 1)]
+E         
+E         At index 0 diff: (3, 0.0, 0) != (0, 0.0, 0)
+E         Use -v to get more diff
+E       Failing explicit example: test_history_matches_a_brute_force_reference(
+E           rows=[(0, 'A', 5),
+E            (24, 'A', 7),
+E            (25, 'A', 11),
+E            (25, 'B', 1),
+E            (24, 'A', 2)],
+E       )
+
+tests/test_sprint_testing.py:147: AssertionError</failure></testcase></testsuite></testsuites>

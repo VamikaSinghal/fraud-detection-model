@@ -332,7 +332,10 @@ the right-hand column is the result of the new test written for that mutant, run
 <!-- END:MUT_SCORES -->
 
 "Killed by the pre-sprint test files alone" counts the mutants with at least one killer in the 12 files that
-existed at `4e2fb2f`, inside the same full-suite run; it is not a run of the old suite on the old code.
+existed at `4e2fb2f`, inside the same full-suite run; it is not a run of the old suite on the old code. Five mutants
+(M05, M06, M09, M15, M18) had to be re-anchored for this run because the line they change was rewritten after
+`969af5f`; each is the same bug in the new code (for M15: the monitor's z was one-sample then and is two-sample now,
+and the mutant takes the window's sample size from the reference in both).
 
 <!-- BEGIN:MUT_TABLE -->
 | Mutant | Bug (file:line) | Category | Existing suite: killed by | New tests: killed by |
@@ -363,52 +366,69 @@ existed at `4e2fb2f`, inside the same full-suite run; it is not a run of the old
 | M24 | the label-free monitor always says 'alert' (`monitor.py:72`) | statistical | trust::test_monitor_flags_shifted_batch | test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved |
 <!-- END:MUT_TABLE -->
 
+**What the six files merged after `969af5f` changed.** The same 24 mutants were run at `969af5f` against the 26
+test files that existed then (kept in `mutation_before_969af5f.json`): 13 killed, 11 survivors.
+
+<!-- BEGIN:THEN_NOW -->
+<!-- END:THEN_NOW -->
+
+Four of the eleven survivors are now killed, each by one test function in a file merged since: M15 by a07's
+comparison of the observability study's own window statistics with `monitor.check_features` (0.411 against 0.360),
+M19 by a19's CAL-B1 test, which checks the chosen band's review rate against the budget directly (1.0 against
+0.005), M22 by a08's check that `train.build_models(seed=7)` gives the booster `random_state == 7`, and M23 by
+a19's isotonic property tests (six parameter sets of one test and two others). No kill was lost. Seven survive both
+suites: M01, M08, M09, M12, M16, M20, M21.
+
+The new killers are worth a second look, because many are not tests of the package in the usual sense. Of the 19
+test functions in the six new files that kill at least one mutant, nine test study code under `scripts/sprint/`
+against the package: speed prototypes that must equal the shipped implementation
+(`test_sprint_perf.py`: history, features, request scoring), the observability study's re-implementation of the
+monitor's statistics, the privacy study's model recipes. A second implementation that must agree with the first is
+a differential test, and differential tests are what kill numerical bugs here: M02, M05, M13 and M15 are killed
+only by tests of that kind (in `test_sprint_perf`, `test_sprint_redteam`, `test_sprint_defenses`,
+`test_sprint_datasets` and `test_sprint_observability`). The cost is that these checks live or die with scripts
+that nobody is obliged to keep.
+
 **Direct and incidental kills.** A kill is *direct* when a failing test checks the contract of the code the mutant
-changed, and *incidental* when it failed for another reason. Twelve of the 13 killed mutants have at least one
+changed, and *incidental* when it failed for another reason. Sixteen of the 17 killed mutants have at least one
 direct killer. M14 (an unstratified split) has none: the one test of stratification
 (`test_data.py::test_split_sizes_and_stratification`, within 2 points at a 10% base rate on 150 rows) passes, and the
 two tests that fail do so because the different split moved the workspace: the AUD-09 pin's condition stopped
 holding (`XPASS(strict)`), and `thresholds.evaluate` crashed (TST-14). Incidental killers also appear beside direct
-ones: for M03 three `test_trust` tests whose loose bounds happened to be crossed (conformal coverage 0.752 against a
-floor of 0.76), for M04 a faithfulness-gate test, for M06 a case-note test, for M18 the AUD-09 pin again. Incidental
+ones: for M03 three `test_trust` tests whose bounds happened to be crossed (conformal coverage 0.752 against a floor
+of 0.76), for M04 a faithfulness-gate test, for M06 a case-note test, for M18 the AUD-09 pin again. Incidental
 kills are real, but they are luck: they depend on the 6,000-row workspace and would not survive a different seed or
 a slightly smaller bug. A strict pin that flips to `XPASS` also says the wrong thing ("this issue is fixed") about
 a bug somewhere else.
 
-**Narrow kills.** Three mutants are killed only by tests the sprint added, each by an independent re-implementation
-or a comparison of two implementations: M02 (the window's edge: a04's ledger and a16's lean-versus-benchmark feature
-comparison), M05 (the two re-implementations of the deployed stack in `test_sprint_defenses.py` and
-`test_sprint_redteam.py`) and M13 (a16's comparison again; at `9e70ce6`, before that file existed, M13 survived). M07
-(no finite-sample correction) is killed by one boundary case (`test_aud03_...too_few_points...`: 10 frauds at alpha
-0.01), not by a coverage check.
+**Narrow kills.** Four mutants are killed by exactly one test function: M07 (no finite-sample correction) by one
+boundary case (`test_aud03_...too_few_points...`: 10 frauds at alpha 0.01, expected 1.0, got 0.8), not by a coverage
+check; M15, M19 and M22 by the single tests named above. Removing or loosening any one of those four tests
+reopens the hole.
 
-**Why the 11 survivors survive.**
+**Why the seven survivors survive.**
 
 - **M01, M12 (test labels in the threshold and in the calibrator).** No existing test compares a saved rule before
   and after the test labels change. `test_aud01` checks which split chose the *band*, by recomputing it from
   whatever calibrator the bundle holds; the threshold's and the calibrator's provenance are not checked, and test
-  metrics are bounded too loosely to notice in-sample tuning.
+  metrics are bounded too loosely to notice in-sample tuning. a01's label-free weighting test
+  (`test_weighting_study_can_choose_without_test_labels`) covers `experiments.py` only. These are the two bugs a
+  reviewer of a fraud model would least forgive, and after 178 more collected tests they still pass.
 - **M08 (ensemble scored at the single model's threshold).** AUD-30 was fixed without a regression test.
-- **M09 (PSI binned on the new sample).** The PSI tests assert only its size: below 0.05 for two samples of one
-  distribution, above 1.0 for a 3-sigma shift (`test_trust.py:67-68`), above 0.25 for a planted shift
-  (`test_sprint_data_realism.py:158`). Both binnings satisfy all three.
-- **M15 (z-test with the reference's size).** No test computes the z by hand; the shifts the tests plant are large
-  enough to alert through PSI whatever z is.
+- **M09 (PSI binned on the new sample).** The PSI tests assert its size, not its value: below 0.05 for two samples
+  of one distribution, above 1.0 for a 3-sigma shift (`test_trust.py:67-68`), above 0.25 or 1.0 for planted shifts
+  (`test_sprint_data_realism.py`, `test_sprint_observability.py::test_psi_measures_binary_and_near_constant_features`).
+  Both binnings satisfy all of them. a07's exact check is of `psi_edges`, which the mutant leaves alone.
 - **M16 (temporal test window overlaps validation).** The only assertion on the temporal split's result is
   PR-AUC > 0.3 (`test_trust.py:66`). The benchmark's own temporal split has a real disjointness test
-  (`test_benchmark.py:105`); `drift.temporal_split` had none.
-- **M19 (band chooser inverted).** The two tests that involve `choose_band` compute their expected value by
-  calling it (TST-12).
+  (`test_benchmark.py:105`); `drift.temporal_split` has none.
 - **M20 (tuner misaligned by one).** The tuner has one direct test (`test_pipeline.py:28`: all frauds caught when a
-  miss costs ten false blocks), and the shifted alignment satisfies it.
-  `test_trust.py::test_tune_threshold_and_ece_basics` never calls the tuner, despite its name.
+  miss costs ten false blocks), and the shifted alignment satisfies it. Two tests added by a19 use the tuner's
+  *cost* as their expected value (`test_isotonic_bayes_rule...`, `test_oracle_cost_is_the_minimum_over_thresholds`);
+  the misalignment moves the returned threshold by one position and leaves the minimum cost unchanged, so they
+  pass. `test_trust.py::test_tune_threshold_and_ece_basics` never calls the tuner, despite its name.
 - **M21 (seed study ignores its seeds).** `test_confidence_intervals_and_paired_bootstrap` runs two seeds and
   asserts `len(res["seeds"]) == 2`: the number of rows, not that the retrains differ.
-- **M22 (training ignores its seed).** `test_training_is_deterministic_for_a_seed` trains twice with seed 7 and
-  compares fingerprints; a pipeline that ignores the seed passes it trivially. Nothing trains with two seeds.
-- **M23 (identity calibrator).** The calibration tests assert ECE < 0.5 and that the artifacts exist; none
-  requires calibration to improve anything. AUD-40 reported this from a reviewer's scratch script; it still holds
-  at the sprint head, now reproducibly.
 
 ### 5.2 The new tests
 
@@ -431,7 +451,7 @@ not depend on which tests ran before.
 | `test_cost_tuned_threshold_is_the_brute_force_optimum` (hypothesis) | brute-force cost minimum, on the inputs where the function is right | M20; found TST-03 |
 | `test_balance_error_and_delta_features_by_hand` | hand computation of nine engineered features | M13 |
 | `test_psi_by_hand_uses_the_reference_deciles` | hand computation (12.43 on the reference's bins; 3.65 on the new sample's) | M09 |
-| `test_monitor_alert_rate_z_uses_the_batch_size` | binomial z by hand (4.0), stub model | M15 |
+| `test_monitor_alert_rate_z_uses_the_batch_size` | the two-sample z by hand (3.88) for a window 25 times smaller than the reference, and the one-sample fallback (4.0); stub model | M15 |
 | `test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved` | known truth: 20,000 reference rows, a 5,000-row batch from the same distribution must be "ok", one with a feature moved by one standard deviation must alert and name it | M24 |
 | `test_faithfulness_gate_number_tolerance` (5 cases) | both sides of the 0.1% tolerance | M10 |
 | `test_isotonic_calibration_repairs_class_weight_inflation` | known truth: true probabilities, odds inflated 50 times | M23 |
@@ -443,10 +463,14 @@ not depend on which tests ran before.
 | `test_cli_and_api_give_the_same_decisions` | the two serving paths on one 60-row batch | serving skew |
 | three strict expected failures | TST-03, TST-14, TST-07 | pins |
 
-Not written, on purpose: a second pin for the PSI blind spot on binary features (a02 pinned it as DR-08 in
-`test_sprint_data_realism.py`), and history tests by deleting the future or reordering rows (a01 added them in
-`test_sprint_methodology.py`). M11 (API key) and M17 (account identifier in the case-note facts) got no new test: the
-existing security tests kill them directly.
+Not written, on purpose: history tests by deleting the future or reordering rows (a01 added them in
+`test_sprint_methodology.py`), and tests for M11 (API key) and M17 (account identifier in the case-note facts), which
+the existing security tests kill directly. Four of these tests now have company: M15, M19, M22 and M23 are also
+killed by tests merged later (section 5.1). They were kept because each checks something the later test does not
+(a hand value at unequal sample sizes; the budget and the minimum cost on generated tables; that a different seed
+gives a different model; that calibration repairs a known distortion), but for those four mutants they are a second
+line, not the only one. One test was changed on the merge: the monitor's z is two-sample now, so the hand value is.
+One pin was removed: AUD-39's open part was fixed and tested by a07.
 
 ### 5.3 Held-out mechanical mutants
 

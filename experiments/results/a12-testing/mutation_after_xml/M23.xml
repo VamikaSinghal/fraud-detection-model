@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.102" timestamp="2026-12-12T00:06:30.625969-08:00" hostname="Vamikas-MacBook-Air-92.local"><testcase classname="tests.test_sprint_testing" name="test_isotonic_calibration_repairs_class_weight_inflation" time="0.020"><failure message="assert 0.12907600689825846 &lt; (0.05 * 0.1290760064595715)">def test_isotonic_calibration_repairs_class_weight_inflation():
+        """Known truth: true probabilities with mean 0.02, labels drawn from them, and a raw score whose odds are 50
+        times the true odds (what class weighting does to a booster at a 2% base rate). The calibrator fitted on one
+        sample must, on a second, remove nearly all of the raw score's Brier excess over the truth, cut ECE several
+        fold and match the base rate. An identity "calibrator" passes none of these."""
+        rng = np.random.default_rng(0)
+    
+        def sample(n: int):
+            p = rng.beta(0.2, 9.8, n)                       # mean 0.02, heavily skewed, like fraud scores
+            return p, (rng.random(n) &lt; p).astype(int), 50 * p / (1 + 49 * p)
+    
+        _, y_fit, raw_fit = sample(40_000)
+        p, y, raw = sample(40_000)
+        cal = calibration.fit_calibrator(raw_fit, y_fit).predict(raw)
+    
+        def brier(q):
+            return float(np.mean((q - y) ** 2))
+    
+        excess_raw, excess_cal = brier(raw) - brier(p), brier(cal) - brier(p)
+        assert excess_raw &gt; 0.05                            # the inflation is large, so the test has something to see
+&gt;       assert excess_cal &lt; 0.05 * excess_raw
+E       assert 0.12907600689825846 &lt; (0.05 * 0.1290760064595715)
+
+tests/test_sprint_testing.py:434: AssertionError</failure></testcase></testsuite></testsuites>

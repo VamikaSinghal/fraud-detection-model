@@ -1311,6 +1311,63 @@
    "returncode": 1,
    "seconds": 120.5,
    "tail": "ology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\ntests/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_llm_path.py::test_llm_request_carries_only_the_facts - asse...\nFAILED tests/test_sprint_llm_safety.py::test_llm01_build_facts_refuses_an_unknown_type\nFAILED tests/test_sprint_llm_safety.py::test_open_facts_explain_a_novelty_forced_review\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\nFAILED tests/test_trust.py::test_prompt_injection_is_isolated_and_contained\n5 failed, 443 passed, 4 skipped, 39 xfailed, 6 warnings in 117.30s (0:01:57)\n"
+  },
+  "M24": {
+   "file": "src/fraud_detection/monitor.py",
+   "what": "the label-free monitor always says 'alert'",
+   "category": "statistical",
+   "edits": [
+    [
+     "reasons, level = [], 0",
+     "reasons, level = [], 2"
+    ]
+   ],
+   "tests": [
+    "tests/test_api.py",
+    "tests/test_audit_regressions.py",
+    "tests/test_benchmark.py",
+    "tests/test_dashboard.py",
+    "tests/test_data.py",
+    "tests/test_features.py",
+    "tests/test_llm_path.py",
+    "tests/test_pipeline.py",
+    "tests/test_properties.py",
+    "tests/test_research_dashboard.py",
+    "tests/test_schema.py",
+    "tests/test_sequence.py",
+    "tests/test_sprint_architecture.py",
+    "tests/test_sprint_calibration.py",
+    "tests/test_sprint_data_realism.py",
+    "tests/test_sprint_datasets.py",
+    "tests/test_sprint_defenses.py",
+    "tests/test_sprint_fairness.py",
+    "tests/test_sprint_integration.py",
+    "tests/test_sprint_llm_safety.py",
+    "tests/test_sprint_methodology.py",
+    "tests/test_sprint_novelty.py",
+    "tests/test_sprint_observability.py",
+    "tests/test_sprint_perf.py",
+    "tests/test_sprint_privacy.py",
+    "tests/test_sprint_redteam.py",
+    "tests/test_sprint_repro.py",
+    "tests/test_sprint_security.py",
+    "tests/test_sprint_stats.py",
+    "tests/test_sprint_stats_regressions.py",
+    "tests/test_tracking.py",
+    "tests/test_trust.py"
+   ],
+   "killed_by": [
+    "tests.test_sprint_observability::test_alert_rate_z_counts_the_reference_sampling_error",
+    "tests.test_sprint_observability::test_monitor_reference_covers_binary_and_near_constant_inputs",
+    "tests.test_sprint_observability::test_sub_day_window_is_not_compared_with_the_whole_day_hour_profile",
+    "tests.test_sprint_observability::test_window_statistics_reproduce_check_features",
+    "tests.test_trust::test_monitor_flags_shifted_batch"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 130.2,
+   "tail": "/test_sprint_methodology.py::test_weighting_study_can_choose_without_test_labels\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 200 iteration(s) (status=1):\n  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  \n  Increase the number of iterations to improve the convergence (max_iter=200).\n  You might also want to scale the data as shown in:\n      https://scikit-learn.org/stable/modules/preprocessing.html\n  Please also refer to the documentation for alternative solver options:\n      https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression\n    n_iter_i = _check_optimize_result(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_observability.py::test_alert_rate_z_counts_the_reference_sampling_error\nFAILED tests/test_sprint_observability.py::test_sub_day_window_is_not_compared_with_the_whole_day_hour_profile\nFAILED tests/test_sprint_observability.py::test_monitor_reference_covers_binary_and_near_constant_inputs\nFAILED tests/test_sprint_observability.py::test_window_statistics_reproduce_check_features\nFAILED tests/test_tracking.py::test_validate_load_compare - assert None\nFAILED tests/test_trust.py::test_monitor_flags_shifted_batch - AssertionError...\n6 failed, 441 passed, 4 skipped, 40 xfailed, 6 warnings in 126.96s (0:02:06)\n"
   }
  },
  "baseline": {
