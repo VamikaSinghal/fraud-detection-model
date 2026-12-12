@@ -36,8 +36,9 @@ d4  The sensitivity cube with retraining in the loop: review capacity {0.5%, 1%,
 
 d6  A mechanism check for one cell of the cube. With 75% analysts and a 30-day maturity the automatic declines of
     legitimate transactions grow late in the stream, in the regime d1 found safe at 90%. The same cell is run with
-    undisputed declines left unlabelled (`confirm_declines=False`): if the growth comes from analysts' wrong
-    declines being booked as fraud, it disappears.
+    undisputed automatic declines left unlabelled (`confirm_declines=False`). An analyst's own decline keeps the
+    analyst's label either way (corrected only by a complaint). So if the growth is the refit learning from its own
+    automatic declines, it disappears; if the analysts' wrong verdicts are enough, it stays.
 
 Outputs (experiments/results/a06-operations/dynamic/): <part>_runs.csv (one row per run and 28-day window),
 <part>_retrains.csv, d2_mix.csv, <part>_meta.json.

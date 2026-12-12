@@ -129,3 +129,16 @@ d3,flagged_only_rerun,1,deployed_risk,0.01,flagged_only,30,known,14,25.6,0.9,60,
 d3,flagged_only_rerun,1,deployed_risk,0.01,flagged_only,30,known,14,25.6,0.9,60,200,121615,400,400,0,"[0.0682, 0.1818]",0.9614238188401982,1559.0,248.0
 d3,flagged_only_rerun,1,deployed_risk,0.01,flagged_only,30,known,14,25.6,0.9,60,214,121694,418,418,0,"[0.0682, 0.0909]",0.661236117731114,1638.0,266.0
 d3,flagged_only_rerun,1,deployed_risk,0.01,flagged_only,30,known,14,25.6,0.9,60,228,121789,437,437,0,"[0.0909, 0.3636]",0.9818862611540683,1733.0,285.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,60,120045,156,156,0,"[0.0227, 0.7273]",0.8381652587827946,,
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,74,120306,199,185,22,"[0.0227, 0.5]",0.4415636532821306,261.0,43.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,88,120561,231,206,39,"[0.0455, 0.3636]",0.7429083007668008,516.0,75.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,102,120726,257,216,51,"[0.0227, 0.0909]",0.018652982356312214,681.0,101.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,116,120855,273,227,56,"[0.0909, 0.1818]",0.543153950819616,810.0,117.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,130,142501,294,243,61,"[0.0455, 0.0909]",0.38386547505445756,22456.0,138.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,144,170563,330,263,75,"[0.0909, 0.5]",0.740102151678417,50518.0,174.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,158,198492,370,293,87,"[0.0909, 0.3636]",0.7904590566366733,78447.0,214.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,172,226368,413,323,100,"[0.0682, 0.9]",0.9793125500524121,106323.0,257.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,186,254433,461,358,111,"[0.0455, 0.0909]",0.401971306128934,134388.0,305.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,200,282710,502,390,130,"[0.0455, 0.1818]",0.8496057680645513,162665.0,346.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,214,310698,538,412,150,"[0.0682, 0.0909]",0.8728807737300519,190653.0,382.0
+d3,bank_delay30_noconfirm,2,deployed_risk,0.01,realistic,30,known,14,29.1,0.9,60,228,338770,572,437,161,"[0.0682, 0.1818]",0.8757739388711405,218725.0,416.0
