@@ -302,6 +302,19 @@ def test_dynamic_run_is_conserved_and_retrains_on_known_labels_only():
     assert len(res2.retrains) == 1
 
 
+def test_dynamic_runs_are_deterministic():
+    """`dynamic_labels.py --resume` keeps finished runs and the audit compares reruns row by row (section 6.11): both
+    rely on a run being a function of the scenario, the operation and the label process alone."""
+    sc = ops.Scenario(days=44, warmup=20, rows_per_day=400, fraud_rate=0.02, seed=5, novel_start=30, novel_share=0.5)
+    op = ops.Operation(policy="deployed_risk", capacity_share=0.02, tpr=0.75, tnr=0.75, retrain_every=10,
+                       train_on="matured")
+    lp = ops.LabelProcess(regime="realistic", delay=5, maturity=8)
+    a, b = ops.run_dynamic(sc, op, lp), ops.run_dynamic(sc, op, lp)
+    assert len(a.retrains) == 3
+    pd.testing.assert_frame_equal(a.rows, b.rows, check_exact=True)
+    assert pd.DataFrame(a.retrains).astype(str).equals(pd.DataFrame(b.retrains).astype(str))
+
+
 class _Certain:
     """A model and calibrator that call every transaction certain fraud."""
 
