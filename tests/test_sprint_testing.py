@@ -345,9 +345,10 @@ def test_monitor_alert_rate_z_uses_the_batch_size():
     """Reference: 10,000 rows, alert rate 10%. Batch: 400 rows with 64 alerts (16%). The two-sample z by hand: pooled
     rate (64 + 1,000) / 10,400, standard error sqrt(pooled (1 - pooled) (1/400 + 1/10,000)), z = 0.06 / se = 3.88.
     The batch is 25 times smaller than the reference on purpose: a z that takes its sample size from the reference
-    gives 14.0 here, and the suite's other checks of the z use a window as large as the reference, where the two
-    sizes cannot be told apart. A reference that records no row count falls back to the one-sample form,
-    0.06 / sqrt(0.1 * 0.9 / 400) = 4.0."""
+    gives 14.0 here. (The two hand-valued checks of the z in test_sprint_observability.py use a window as large as
+    the reference, where the two sizes cannot be told apart; that file catches such a bug through a comparison with
+    the observability study's own implementation instead.) A reference that records no row count falls back to the
+    one-sample form, 0.06 / sqrt(0.1 * 0.9 / 400) = 4.0."""
     scores = np.r_[np.full(64, 0.9), np.full(336, 0.2)]
     ref = {"n": 10_000, "threshold": 0.5, "alert_rate": 0.10, "mean_score": 0.27, "features": {},
            "score_hist": monitor.score_hist(np.r_[np.full(1000, 0.9), np.full(9000, 0.2)])}
