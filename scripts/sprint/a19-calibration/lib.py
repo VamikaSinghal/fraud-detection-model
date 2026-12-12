@@ -50,8 +50,8 @@ TEST_ROWS = 45_000  # costs are reported per 45,000 transactions, the size of th
 C_FN, C_FP = config.COST_FALSE_NEGATIVE, config.COST_FALSE_POSITIVE
 T_BAYES = calibration.cost_threshold()
 # Clip for log loss. Isotonic emits exact 0 and 1, so its log loss depends on this choice: at 59 calibration frauds
-# the frauds it maps to exactly 0, priced at this clip, are the isotonic-minus-Platt log-loss gap (zero_fraud_logloss
-# below; `summarise.py e2` prints the decomposition). The clip was not varied in any experiment.
+# the frauds it maps to exactly 0, priced at this clip, are 89% of the isotonic-minus-Platt log-loss gap (see
+# zero_fraud_logloss below; `summarise.py e2` prints the decomposition). The clip was not varied in any experiment.
 EPS_LOGLOSS = 1e-6
 EVAL_SEEDS = tuple(range(2000, 2030))  # evaluation population: 30 files, 9M rows, 11,700 frauds
 POOL_SEEDS = tuple(range(3000, 3030))  # calibration-set pool: disjoint files

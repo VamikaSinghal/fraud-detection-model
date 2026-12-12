@@ -30,7 +30,7 @@ supported.
    - **The cost is for a rule the system does not serve on its own.** The served band [0.0091, 0.9) allows below
      0.0091, blocks from 0.9 and reviews in between; the 1/11 cut decides nothing (Method). No experiment here costs
      the served three-way decision under Platt against isotonic. Under that band isotonic blocks 54% of frauds
-     automatically at 0.96 precision and Platt blocks 33% (item 3), so "isotonic is the weaker choice" is not shown
+     automatically at 0.96 precision and Platt blocks 33% (E2, CAL-03), so "isotonic is the weaker choice" is not shown
      for the deployed decision.
    - **On other measures isotonic is level or ahead**: best binned reliability in the top 1% of scores, and a
      Brier tie for the shipped validation draw (E1).
@@ -40,7 +40,7 @@ supported.
    With fewer frauds the gaps are larger (traced to the result file, not re-run by the verifier): at 10 frauds cost
    +16.3 [13.3, 19.5] with a worst set of 305 against 90, Brier +54.8e-6 [44.9e-6, 65.6e-6]; its log loss there is
    double Platt's, 1.26e-3 of the 1.67e-3 gap being zeros again. Isotonic is ahead on Brier at 390 frauds and on
-   cost at 1,170; the crossover is somewhere between 100 and 390 (no size was tested in between). Strength: the
+   cost at 1,170; the Brier crossover is somewhere between 100 and 390 (no size tested in between). Strength: the
    cost and Brier gaps are statistically convincing but small, for the one shipped model on this generator; no
    interval includes training-seed variance.
 2. **"Calibrated p >= 1/11" under isotonic is the validation-tuned threshold in different clothes**, with the same
@@ -119,9 +119,9 @@ a distribution over calibration draws.
 - **Metrics.** Brier; log loss with probabilities clipped to [1e-6, 1 - 1e-6] (isotonic emits exact 0 and 1, so
   its log loss depends on the clip; the share of frauds at exactly 0 is reported beside it). The clip is
   arbitrary and was not varied: a fraud at exactly 0 costs ln(1e6) = 13.8, so every 1% of frauds at zero adds
-  0.18e-3 to the log loss, and at 59 calibration frauds this term is the isotonic-against-Platt log-loss gap (E2).
-  Read log-loss differences that involve isotonic as a restatement of CAL-04, not as a separate measurement.
-  Calibration slope and
+  0.18e-3 to the log loss. At 59 calibration frauds this term is 89% of the isotonic-against-Platt log-loss gap
+  in these fits and all of it in the independent replication (E2). Read log-loss differences that involve
+  isotonic as a restatement of CAL-04, not as a separate measurement. Calibration slope and
   calibration-in-the-large (logistic refit of the label on logit p; the slope shares the clip); mean probability
   among frauds; E/O overall and in the top 10% / 1% / 0.1% of scores; equal-mass ECE over all rows and inside the
   top 1% of scores; the repository's ECE; and for the rule "flag when p >= 1/11" the realised cost, the cost the
