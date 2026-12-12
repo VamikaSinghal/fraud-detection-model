@@ -66,7 +66,7 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
     report = load(REPORTS / f"{slug}.report.json")
     verdict = load(REPORTS / f"{slug}.verdict.json")
     fix = load(REPORTS / f"{slug}.fix.json")
-    candidates = (f"sprint/{slug}-r3", f"sprint/{slug}-r2", f"sprint/{slug}-resume", f"sprint/{slug}")
+    candidates = tuple(f"sprint/{slug}{suffix}" for suffix in ("-r4", "-r3", "-r2", "-resume", ""))
     branch = next((b for b in candidates if git("rev-parse", "--verify", "--quiet", b)), None)
     fix_branch = f"sprint/{slug}-fix" if git("rev-parse", "--verify", "--quiet", f"sprint/{slug}-fix") else None
     by_id = {f["id"]: f for f in (verdict or {}).get("findings", [])}
