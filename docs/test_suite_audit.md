@@ -24,6 +24,13 @@ paths>`). The earlier mutation results are kept for comparison under the commit 
 (`mutation_before_969af5f.json`, `mutation_after_c083165.json`, `mutation_random_c083165.json`, and the first
 session's `mutation_before_9e70ce6.json`); section 5.1 compares them with the current ones._
 
+_Not covered. While these runs were in progress the sprint branch moved again, to `1431b4c` (a06's operations
+audit: one new source module, `ops_sim.py`, and two new test files, `test_sprint_ops.py` and
+`test_sprint_ops_fix.py`; no file audited here was changed). Nothing in this document describes that commit: the
+tests it adds are not classified, not run against the mutants and not in the isolation runs. This branch merges
+with it without conflict (`git merge-tree`); after a merge `classify.py` will stop until the new tests are
+labelled, which is what it is for._
+
 ## 1. Summary
 
 1. **Seven of 24 realistic bugs pass every existing test.** At the sprint head the 32 existing test files kill 17
