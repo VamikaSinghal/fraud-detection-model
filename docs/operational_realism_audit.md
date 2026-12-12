@@ -1005,6 +1005,9 @@ records are in `experiments/registry/a06-operations/` (`static_policy_comparison
 - RT-10's observation that the queue is over a 1% capacity: the demand is 123 reviews a day against 97.
 - Under the project's own count costs the band alone is cheaper than the plain threshold (0.73 [0.69, 0.77] of its
   cost at 90% analysts).
+- This audit's own results, rerun at the merged head: the static study is identical file by file, and every
+  direction the dynamic findings state held when all dynamic parts were run again and 101 of 186 runs came out
+  differently (6.11). That is a robustness check against a small unplanned perturbation, not more seeds.
 
 ## 9. Open uncertainties
 
