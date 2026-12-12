@@ -326,11 +326,12 @@ def static_tables(head: dict) -> dict:
     return tables, boots
 
 
-def dynamic_tables(head: dict) -> dict:
+def dynamic_tables(head: dict, dyn=None) -> dict:
+    dyn = dyn or RES / "dynamic"
     tables = {}
-    p = RES / "dynamic" / "d1_runs.csv"
+    p = dyn / "d1_runs.csv"
     if p.exists():
-        r = pd.concat([pd.read_csv(f) for f in (p, RES / "dynamic" / "d3_runs.csv") if f.exists()],
+        r = pd.concat([pd.read_csv(f) for f in (p, dyn / "d3_runs.csv") if f.exists()],
                       ignore_index=True)
         r["novel_stop"] = r.merchant_collusion_stopped / r.merchant_collusion_frauds.replace(0, np.nan)
         r["base_stop"] = r.base_stopped / r.base_frauds.replace(0, np.nan)
@@ -400,9 +401,9 @@ def dynamic_tables(head: dict) -> dict:
             for col in ("late_novel_stopped", "late_false_declines"):
                 head[f"d1_paired_{col}_{rec['a']}_minus_{rec['b']}"] = (rec[f"diff_{col}"], rec[f"diff_{col}_lo"],
                                                                         rec[f"diff_{col}_hi"])
-    p = RES / "dynamic" / "d1_retrains.csv"
+    p = dyn / "d1_retrains.csv"
     if p.exists():
-        t = pd.concat([pd.read_csv(f) for f in (p, RES / "dynamic" / "d3_retrains.csv") if f.exists()],
+        t = pd.concat([pd.read_csv(f) for f in (p, dyn / "d3_retrains.csv") if f.exists()],
                       ignore_index=True)
         tables["D1_retrains"] = (t.groupby("config", sort=False)
                                  .agg(retrains=("day", "count"), wrong_labels=("wrong_labels", "mean"),
@@ -425,10 +426,10 @@ def dynamic_tables(head: dict) -> dict:
             head[f"d1_wrong_labels_day{int(t.day.max())}_{cfg}"] = tci(x.wrong_labels)
             head[f"d1_labelled_frauds_day{int(t.day.max())}_{cfg}"] = tci(x.frauds)
             head[f"d1_true_frauds_day{int(t.day.max())}_{cfg}"] = tci(x.true_frauds)
-    p3 = RES / "dynamic" / "d3_runs.csv"
-    if p3.exists() and (RES / "dynamic" / "d1_runs.csv").exists():
+    p3 = dyn / "d3_runs.csv"
+    if p3.exists() and (dyn / "d1_runs.csv").exists():
         d3 = pd.read_csv(p3)
-        d1 = pd.read_csv(RES / "dynamic" / "d1_runs.csv")
+        d1 = pd.read_csv(dyn / "d1_runs.csv")
         # the reruns are deterministic copies of d1 configurations: their shared columns must agree exactly
         shared = ["seed", "window_start", "n", "frauds", "reviews", "false_declines", "frauds_executed"]
         checks = []
@@ -464,7 +465,7 @@ def dynamic_tables(head: dict) -> dict:
                          "late_novel_stopped": lt.merchant_collusion_stopped.sum()
                          / max(lt.merchant_collusion_frauds.sum(), 1)})
         tables["D3_two_by_two"] = pd.DataFrame(rows)
-    p = RES / "dynamic" / "d4_runs.csv"
+    p = dyn / "d4_runs.csv"
     if p.exists():
         # the cube with retraining in the loop: capacity x analyst accuracy x label delay, whole deployment
         # (days 60-239), mean and t-interval over the seeds (three: a range). Costs are from sampled verdicts.
@@ -543,7 +544,7 @@ def dynamic_tables(head: dict) -> dict:
         tables["D4_auto_declines"] = (worst.pivot_table(index=["accuracy", "label_delay", "capacity"],
                                                         columns="seed", values="legit_auto_declined")
                                       .rename(columns=lambda c: f"worst_window_seed{c}").reset_index())
-        d1p = RES / "dynamic" / "d1_runs.csv"
+        d1p = dyn / "d1_runs.csv"
         if d1p.exists():
             # two cells of the cube are d1 configurations under another name: they must agree exactly
             d1 = pd.read_csv(d1p)
@@ -557,7 +558,7 @@ def dynamic_tables(head: dict) -> dict:
                 checks.append({"cube_cell": cell, "d1_config": orig, "rows": len(a_), "columns": len(shared),
                                "identical": same})
             tables["D4_reproducibility"] = pd.DataFrame(checks)
-    p = RES / "dynamic" / "d6_runs.csv"
+    p = dyn / "d6_runs.csv"
     if p.exists():
         # the mechanism check for the cube cell with 75% analysts and a 30-day maturity (see dynamic_labels.py)
         r6 = pd.read_csv(p)
@@ -573,7 +574,7 @@ def dynamic_tables(head: dict) -> dict:
                          "loss_share": x.fraud_loss.sum() / max(x.fraud_value.sum(), 1),
                          "money_cost_k": x.money_cost.sum() / 1e3, "count_cost": x.count_cost.sum()})
         tables["D6_confirm_declines"] = pd.DataFrame(rows)
-        p4 = RES / "dynamic" / "d4_runs.csv"
+        p4 = dyn / "d4_runs.csv"
         if p4.exists():
             r4 = pd.read_csv(p4)
             shared = ["seed", "window_start", "n", "frauds", "reviews", "false_declines", "frauds_executed",
@@ -586,7 +587,7 @@ def dynamic_tables(head: dict) -> dict:
                 "columns": len(shared),
                 "identical": a_.shape == b_.shape and bool(np.array_equal(a_.to_numpy(float), b_.to_numpy(float)))}])
     for part, pre in (("d2", "D2"), ("d5", "D5")):  # adaptive fraudsters chasing approvals (d2) or money (d5)
-        p = RES / "dynamic" / f"{part}_runs.csv"
+        p = dyn / f"{part}_runs.csv"
         if p.exists():
             r = pd.read_csv(p)
             rows, seed_rows = [], []
@@ -671,7 +672,7 @@ def dynamic_tables(head: dict) -> dict:
                 head[f"{part}_whole_money_cost_k_{cfg}"] = tci(x.money_cost_k)
                 head[f"{part}_whole_loss_share_{cfg}"] = tci(x.loss_share)
                 head[f"{part}_whole_executed_share_{cfg}"] = tci(x.executed_share)
-        p = RES / "dynamic" / f"{part}_mix.csv"
+        p = dyn / f"{part}_mix.csv"
         if p.exists():
             m = pd.read_csv(p)
             last = m[m.period_start == m.period_start.max()]
@@ -747,9 +748,22 @@ def record(head: dict, boots: list) -> None:
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--record", action="store_true")
+    p.add_argument("--variant", default=None, help="analyse dynamic_<variant>/ into summary_<variant>/ (dynamic only)")
     a = p.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
     head: dict = {}
+    if a.variant:
+        # a second set of dynamic runs (e.g. `dynamic_merged`, the replication after the merge with the sprint
+        # branch): the same dynamic tables from that folder, written to summary_<variant>/; nothing is recorded
+        out = RES / f"summary_{a.variant}"
+        out.mkdir(parents=True, exist_ok=True)
+        tables = dynamic_tables(head, RES / f"dynamic_{a.variant}")
+        for name, t in tables.items():
+            t.to_csv(out / f"{name}.csv", index=False)
+        (out / "headline.json").write_text(json.dumps({k: list(v) if isinstance(v, tuple) else v
+                                                       for k, v in head.items()}, indent=2))
+        print(f"{len(tables)} tables written to {out}")
+        return
+    OUT.mkdir(parents=True, exist_ok=True)
     tables, boots = static_tables(head)
     tables.update(dynamic_tables(head))
     for name, t in tables.items():

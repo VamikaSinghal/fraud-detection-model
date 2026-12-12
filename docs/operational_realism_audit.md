@@ -719,7 +719,89 @@ new pattern is found relative to the refits). Strength: the reversal against the
 convincing inside the simulator (six of six runs, differences of 10M or more against costs of 2M to 6M); with true
 labels it is suggestive (six of six, one by 0.1M); everything else here is suggestive.
 
-SECTION_610_PLACEHOLDER
+### 6.10 Capacity x analyst accuracy x label delay, with retraining in the loop (dynamic part d4)
+
+The static tables of 6.3 cannot show a label delay, so the three factors were crossed on the stream of 6.8 (240
+days, 2,000 transactions a day, half the frauds a new type from day 90; the deployed rule, a risk-ordered queue, an
+unreviewed case gets the model's decision, a refit every 14 days). Capacity: 0.5%, 1% and unlimited (10, 20 and
+about 27 reviews a day). Analysts: flat accuracy 0.75, 0.9 and 1.0. Label delay L: 0 (the true label at once), 30
+and 60 days (the bank's labels with chargebacks after L days, training only on rows at least L days old, so L is
+both the chargeback delay and the age at which "no news" counts as legitimate; this is the regime that did not run
+away in 6.8). That is 27 cells and 81 runs. Outcomes are over the whole deployment (days 60-239: 459 / 472 / 467
+frauds worth 41.4M / 31.2M / 44.1M, of them 192 / 195 / 199 of the new type), from sampled analyst verdicts with
+random numbers common to every run of a seed. Tables: `D4_cube.csv` (every cell with a t-interval over the seeds
+and the four cost components), `D4_per_seed.csv`, `D4_main_effects.csv`, `D4_cell_contrasts.csv`,
+`D4_auto_declines.csv`.
+
+Mean of three seeds. Each cell: fraud value lost / false declines / new-type frauds stopped / money cost (k).
+
+| Analysts | Label delay | Capacity 0.5% | 1% | Unlimited |
+|---|---|---|---|---|
+| 0.75 | 0 | 32.7% / 463 / 48% / 13,484 | 27.3% / 876 / 54% / 11,768 | 27.3% / 1,189 / 54% / 12,026 |
+| | 30 | 39.8% / 702 / 28% / 16,096 | 30.0% / 1,821 / 47% / 13,396 | 26.9% / 2,339 / 52% / 12,336 |
+| | 60 | 39.4% / 501 / 26% / 15,996 | 29.1% / 884 / 43% / 12,536 | 27.6% / 1,551 / 48% / 12,305 |
+| 0.9 | 0 | 15.8% / 239 / 57% / 6,482 | 9.1% / 379 / 65% / 3,898 | 9.1% / 503 / 65% / 4,002 |
+| | 30 | 16.8% / 213 / 41% / 6,768 | 11.4% / 423 / 54% / 4,893 | 9.5% / 564 / 57% / 4,177 |
+| | 60 | 14.9% / 214 / 39% / 6,004 | 9.9% / 365 / 53% / 4,196 | 9.6% / 497 / 55% / 4,194 |
+| 1.0 | 0 | 9.2% / 82 / 63% / 3,786 | 1.7% / 62 / 73% / 703 | 1.7% / 62 / 73% / 723 |
+| | 30 | 7.4% / 51 / 57% / 2,857 | 2.1% / 54 / 68% / 859 | 2.1% / 54 / 68% / 876 |
+| | 60 | 6.7% / 32 / 54% / 2,593 | 2.2% / 35 / 65% / 889 | 2.2% / 35 / 65% / 904 |
+
+The intervals over three seeds are wide in every cell (the reference cell, 1% capacity, 90% analysts, true labels:
+9.1% [1.4, 16.8] of fraud value lost, 379 [344, 413] false declines, money cost 3,898k [402, 7,394]) because the
+seeds differ in how much fraud value they carry and in which large frauds reach an analyst who gets them wrong. The
+factor effects are therefore read within seed. Main effects (each factor's levels averaged over the other two; mean
+and t-interval over the three per-seed differences, which are given in brackets; the last column counts the 27
+paired cells, the other two factors and the seed held fixed, in which the money cost fell):
+
+| Factor | Contrast | Money cost (k) | Count cost | False declines | New-type frauds stopped (points) | Cells cheaper |
+|---|---|---|---|---|---|---|
+| analysts | 0.9 against 0.75 | -8,370 [-16,622, -117] (-9,088 / -4,747 / -11,274) | -1,199 [-1,602, -796] | -770 | +9.6 [4.6, 14.6] | 27 of 27 |
+| | 1.0 against 0.75 | -11,750 [-23,103, -397] (-11,183 / -7,490 / -16,577) | -1,928 [-2,363, -1,492] | -1,095 | +21.0 [14.3, 27.6] | 27 of 27 (1.0 against 0.9) |
+| capacity | 1% against 0.5% | -2,325 [-4,616, -35] (-1,668 / -1,929 / -3,379) | +20 [-36, 77] | +267 | +12.1 [9.0, 15.1] | 27 of 27 |
+| | unlimited against 0.5% | -2,502 [-5,840, 836] (-1,573 / -1,891 / -4,043) | +182 [85, 280] | +477 | +13.8 [9.7, 17.8] | 7 of 27 (unlimited against 1%) |
+| label delay | 30 days against 0 | +598 [-866, 2,063] (-69 / +1,047 / +818) | +471 [244, 698] | +263 | -8.7 [-18.7, 1.4] | 3 of 27 |
+| | 60 days against 0 | +305 [-714, 1,324] (+169 / +766 / -20) | +328 [174, 482] | +29 | -11.3 [-13.1, -9.5] | 4 of 27 |
+
+Analyst time and customer friction are 18k and 8k at 0.5% capacity, 35k and 16k at 1%, 44-49k and 20-23k unlimited:
+together between 0.1% and 12% of the money cost in the 81 runs. As in 6.3, what a review costs is the analyst's
+error, not the analyst's time.
+
+**Analyst accuracy decides most of the outcome (OPS-14).** From 75% to 90% the money cost fell in all 27 paired
+cells, by 3.7M to 13.9M over 180 days; from 90% to 100% again in all 27, by 1.6M to 6.9M. The reason is OPS-01: the
+rule sends most of the fraud value to an analyst, so the value lost is close to the analyst's error rate times that
+value (27-40% lost at 75%, 9-17% at 90%, 2-9% at 100%). No capacity or label delay in the cube makes up for a
+15-point difference in analyst accuracy.
+
+**Capacity matters up to the rule's demand and not beyond, and the step below it costs the new type.** From 0.5% to
+1% the money cost fell in all 27 paired cells (by 0.2M to 5.6M) and the new-type stop rate rose in all 27 (by 6 to
+23 points), with 267 more false declines on average. From 1% to unlimited the money cost rose in 20 of 27 cells
+(median +20k), the false declines never fell (+211 on average, none with perfect analysts) and the new-type stop
+rate was unchanged in 15 cells. This qualifies OPS-04. On known patterns a smaller queue was the cheaper one (6.3:
+3.05M at 0.5% against 3.23M at 1%), because every review it skips is an analyst error avoided. With a new type in
+the stream the same small queue is the dearer one in every cell: the queue is ordered by the model's score, the new
+type's frauds are the ones the model scores low, so they are the cases left unreviewed, and an unreviewed case gets
+the model's decision, which is to allow it. "More capacity raises cost" is true of capacity beyond what the novelty
+flags need, and of known patterns; it is not a reason to staff below the rule's demand. (A queue that reserves
+places for novelty-flagged cases was not tested.)
+
+**A label delay costs detections, not money, in 180 days.** With a 60-day delay the new-type stop rate was lower
+than with true labels in all 27 paired cells (-11.3 points [-13.1, -9.5]; 30 days: lower in 24 of 27) and the count
+cost higher in all 27 (+328 [174, 482]). The money cost has no consistent sign (+169k / +766k / -20k per seed; dearer
+in 23 of 27 cells with a median of +250k and a range of -3.6M to +4.0M), which is the result of 6.9 again: the
+novelty review reaches the large frauds of the new type from the first day whatever the labels are, so what delayed
+labels lose is mostly small frauds. Between 30 and 60 days there is no consistent difference in cost (13 cells
+cheaper, 14 dearer).
+
+DSIX_PARAGRAPH
+
+**Limits.** Three seeds, one stream design, one new type that the novelty flag can see (6.7), flat analysts only,
+and outcomes from sampled verdicts on heavy-tailed amounts: a single large fraud released by a simulated analyst
+moves a cell by a million. The interactions are not resolved (27 cells, three seeds each). L changes two things at
+once by design (the chargeback delay and the maturity age). Strength: the direction and rough size of the accuracy
+effect and of the 0.5% to 1% step are convincing inside the simulator (27 of 27 paired cells each); the label-delay
+effect on detections is convincing for 60 days and suggestive for 30; everything about money and label delay is
+unsupported as a ranking.
 
 ### 6.11 Commands
 
