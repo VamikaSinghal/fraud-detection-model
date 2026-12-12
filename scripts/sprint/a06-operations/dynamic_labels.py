@@ -34,9 +34,14 @@ d4  The sensitivity cube with retraining in the loop: review capacity {0.5%, 1%,
     at least L days old (the regime that did not run away in d1), so L is both the chargeback delay and the age at
     which "no news" counts as legitimate.
 
+d6  A mechanism check for one cell of the cube. With 75% analysts and a 30-day maturity the automatic declines of
+    legitimate transactions grow late in the stream, in the regime d1 found safe at 90%. The same cell is run with
+    undisputed declines left unlabelled (`confirm_declines=False`): if the growth comes from analysts' wrong
+    declines being booked as fraud, it disappears.
+
 Outputs (experiments/results/a06-operations/dynamic/): <part>_runs.csv (one row per run and 28-day window),
 <part>_retrains.csv, d2_mix.csv, <part>_meta.json.
-Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2 d3 d4 d5] [--seeds 0 1 2] [--resume]
+Usage: $PY scripts/sprint/a06-operations/dynamic_labels.py [--parts d1 d2 d3 d4 d5 d6] [--seeds 0 1 2] [--resume]
        [--only CONFIG ...]
 """
 
@@ -111,7 +116,14 @@ D4 = {  # capacity x analyst accuracy x label delay (see the module docstring)
         ORACLE if L == 0 else replace(REALISTIC, delay=L, maturity=L))
     for c in (0.005, 0.01, None) for a in (0.75, 0.9, 1.0) for L in (0, 30, 60)
 }
-PARTS = {"d1": D1, "d3": D3, "d4": D4}
+D6 = {  # the cube cell with 75% analysts, 1% capacity and L = 30, with and without booking undisputed declines
+    "acc0.75_L30_confirm": D4["cap0.01_acc0.75_L30"],  # the cube cell again (deterministic: must reproduce it)
+    "acc0.75_L30_noconfirm": (D4["cap0.01_acc0.75_L30"][0],
+                              replace(D4["cap0.01_acc0.75_L30"][1], confirm_declines=False)),
+    "acc0.9_L30_noconfirm": (D4["cap0.01_acc0.9_L30"][0],
+                             replace(D4["cap0.01_acc0.9_L30"][1], confirm_declines=False)),
+}
+PARTS = {"d1": D1, "d3": D3, "d4": D4, "d6": D6}
 D5 = {k: D2[k] for k in ("deployed_risk_oracle", "threshold_oracle", "deployed_risk_matured", "threshold_matured",
                          "expected_loss_matured", "escalate_risk_matured", "deployed_risk_no_retrain")}
 ADAPTIVE = {"d2": (D2, replace(BASE, novel_start=None, adaptive=True)),
@@ -197,7 +209,7 @@ def run_part(part: str, seeds, out: Path, resume: bool = False, only=None) -> No
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2", "d3", "d4", "d5"])
+    p.add_argument("--parts", nargs="*", default=["d1", "d2"], choices=["d1", "d2", "d3", "d4", "d5", "d6"])
     p.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     p.add_argument("--out", default=str(OUT))
     p.add_argument("--resume", action="store_true", help="keep finished (configuration, seed) runs and skip them")

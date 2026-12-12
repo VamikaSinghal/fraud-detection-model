@@ -23,6 +23,7 @@ from fraud_detection import config
 RES = config.ROOT / "experiments" / "results" / "a06-operations"
 OUT = RES / "summary"
 B = 2000
+DYNAMIC_KEYS = ("d1_", "d2_", "d3_", "d4_", "d5_", "d6_")  # headline keys that belong to the dynamic records
 
 
 def md(t: pd.DataFrame) -> str:
@@ -518,6 +519,72 @@ def dynamic_tables(head: dict) -> dict:
                     rec[f"diff_{col}_per_seed"] = " / ".join(f"{v:,.{digits}f}" for v in d[col].to_numpy(float) / scale)
                 rows.append(rec)
         tables["D4_main_effects"] = pd.DataFrame(rows)
+        # the same contrasts cell by cell (the other two factors and the seed held fixed): in how many of the 27
+        # paired cells does the outcome fall, stay or rise, and by how much
+        key = {"capacity": ["accuracy", "label_delay", "seed"], "accuracy": ["capacity", "label_delay", "seed"],
+               "label_delay": ["capacity", "accuracy", "seed"]}
+        rows = []
+        for factor, hi_, lo_ in (("capacity", 0.01, 0.005), ("capacity", np.inf, 0.01), ("accuracy", 0.9, 0.75),
+                                 ("accuracy", 1.0, 0.9), ("label_delay", 30, 0), ("label_delay", 60, 0),
+                                 ("label_delay", 60, 30)):
+            for col in ("money_cost", "count_cost", "false_declines", "novel_stopped", "loss_share"):
+                d = (ps[ps[factor] == hi_].set_index(key[factor])[col]
+                     - ps[ps[factor] == lo_].set_index(key[factor])[col])
+                rows.append({"factor": factor, "level": hi_, "vs": lo_, "outcome": col, "cells": len(d),
+                             "lower": int((d < 0).sum()), "equal": int((d == 0).sum()),
+                             "higher": int((d > 0).sum()), "min": d.min(), "median": d.median(), "max": d.max(),
+                             "mean": d.mean()})
+        tables["D4_cell_contrasts"] = pd.DataFrame(rows)
+        # legitimate transactions declined automatically (not by an analyst) per 28-day window: the signature of a
+        # refit that has learned from its own wrong declines (6.8), by analyst accuracy and label delay
+        auto = (r.groupby(["accuracy", "label_delay", "capacity", "seed", "window_start"]).legit_auto_declined.sum()
+                .reset_index())
+        worst = auto.groupby(["accuracy", "label_delay", "capacity", "seed"]).legit_auto_declined.max().reset_index()
+        tables["D4_auto_declines"] = (worst.pivot_table(index=["accuracy", "label_delay", "capacity"],
+                                                        columns="seed", values="legit_auto_declined")
+                                      .rename(columns=lambda c: f"worst_window_seed{c}").reset_index())
+        d1p = RES / "dynamic" / "d1_runs.csv"
+        if d1p.exists():
+            # two cells of the cube are d1 configurations under another name: they must agree exactly
+            d1 = pd.read_csv(d1p)
+            shared = ["seed", "window_start", "n", "frauds", "reviews", "false_declines", "frauds_executed",
+                      "fraud_loss", "money_cost", "merchant_collusion_stopped"]
+            checks = []
+            for cell, orig in (("cap0.01_acc0.9_L0", "oracle"), ("capinf_acc0.9_L0", "oracle_unlimited")):
+                a_ = r[r.config == cell][shared].sort_values(["seed", "window_start"])
+                b_ = d1[d1.config == orig][shared].sort_values(["seed", "window_start"])
+                same = a_.shape == b_.shape and bool(np.array_equal(a_.to_numpy(float), b_.to_numpy(float)))
+                checks.append({"cube_cell": cell, "d1_config": orig, "rows": len(a_), "columns": len(shared),
+                               "identical": same})
+            tables["D4_reproducibility"] = pd.DataFrame(checks)
+    p = RES / "dynamic" / "d6_runs.csv"
+    if p.exists():
+        # the mechanism check for the cube cell with 75% analysts and a 30-day maturity (see dynamic_labels.py)
+        r6 = pd.read_csv(p)
+        rows = []
+        for (cfg, seed), x in r6.groupby(["config", "seed"], sort=False):
+            lt = x[x.window_start >= 144]
+            rows.append({"config": cfg, "seed": seed, "false_declines": int(x.false_declines.sum()),
+                         "auto_declines_first_window": int(x[x.window_start == 60].legit_auto_declined.sum()),
+                         "auto_declines_worst_window": int(x.legit_auto_declined.max()),
+                         "auto_declines_late": int(lt.legit_auto_declined.sum()),
+                         "novel_stopped": (x.merchant_collusion_stopped.sum()
+                                           / max(x.merchant_collusion_frauds.sum(), 1)),
+                         "loss_share": x.fraud_loss.sum() / max(x.fraud_value.sum(), 1),
+                         "money_cost_k": x.money_cost.sum() / 1e3, "count_cost": x.count_cost.sum()})
+        tables["D6_confirm_declines"] = pd.DataFrame(rows)
+        p4 = RES / "dynamic" / "d4_runs.csv"
+        if p4.exists():
+            r4 = pd.read_csv(p4)
+            shared = ["seed", "window_start", "n", "frauds", "reviews", "false_declines", "frauds_executed",
+                      "fraud_loss", "money_cost", "legit_auto_declined"]
+            a_ = r6[r6.config == "acc0.75_L30_confirm"][shared].sort_values(["seed", "window_start"])
+            b_ = r4[(r4.config == "cap0.01_acc0.75_L30") & r4.seed.isin(a_.seed.unique())][shared]
+            b_ = b_.sort_values(["seed", "window_start"])
+            tables["D6_reproducibility"] = pd.DataFrame([{
+                "rerun": "acc0.75_L30_confirm", "cube_cell": "cap0.01_acc0.75_L30", "rows": len(a_),
+                "columns": len(shared),
+                "identical": a_.shape == b_.shape and bool(np.array_equal(a_.to_numpy(float), b_.to_numpy(float)))}])
     for part, pre in (("d2", "D2"), ("d5", "D5")):  # adaptive fraudsters chasing approvals (d2) or money (d5)
         p = RES / "dynamic" / f"{part}_runs.csv"
         if p.exists():
@@ -628,8 +695,8 @@ def record(head: dict, boots: list) -> None:
                     split="fresh months (never used for fitting or selection)", seeds=list(range(1001, 1008)),
                     config=meta, model="models/best.joblib (hist_gradient_boosting, deployed bundle)",
                     defense="deployed rule and alternatives", metrics={k: v for k, v in metrics.items()
-                                                                       if not k.startswith(("d1_", "d2_"))},
-                    ci={k: v for k, v in ci.items() if not k.startswith(("d1_", "d2_"))},
+                                                                       if not k.startswith(DYNAMIC_KEYS)},
+                    ci={k: v for k, v in ci.items() if not k.startswith(DYNAMIC_KEYS)},
                     runtime_s=meta.get("runtime_s"),
                     artifacts=[static / "grid.csv.gz", static / "composition.csv", static / "daily.csv.gz",
                                static / "novel.csv", static / "latency.csv", OUT / "T3_paired.csv",

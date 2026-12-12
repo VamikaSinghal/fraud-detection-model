@@ -2,11 +2,11 @@
 
   1. a small dynamic smoke run (fails fast before the long runs)
   2. static_policies.py (deployed model on fresh months; about 10 minutes)
-  3. dynamic_labels.py d1 to d5 (retraining on delayed, selective labels; adaptive fraudsters; the capacity x
+  3. dynamic_labels.py d1 to d6 (retraining on delayed, selective labels; adaptive fraudsters; the capacity x
      accuracy x delay cube; about two hours in all, 20-45 seconds a run)
 
 The dynamic parts keep finished (configuration, seed) runs (--resume), so an interrupted run_all can be restarted.
-Usage: $PY scripts/sprint/a06-operations/run_all.py [--skip static d1 d2 d3 d4 d5]
+Usage: $PY scripts/sprint/a06-operations/run_all.py [--skip static d1 d2 d3 d4 d5 d6]
 """
 
 import argparse
@@ -45,13 +45,13 @@ def smoke() -> None:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--skip", nargs="*", default=[], choices=["smoke", "static", "d1", "d2", "d3", "d4", "d5"])
+    p.add_argument("--skip", nargs="*", default=[], choices=["smoke", "static", "d1", "d2", "d3", "d4", "d5", "d6"])
     a = p.parse_args()
     if "smoke" not in a.skip:
         smoke()
     if "static" not in a.skip:
         call("static_policies.py", "--months", "7")
-    for part in (x for x in ("d1", "d3", "d2", "d5", "d4") if x not in a.skip):
+    for part in (x for x in ("d1", "d3", "d2", "d5", "d4", "d6") if x not in a.skip):
         call("dynamic_labels.py", "--parts", part, "--seeds", "0", "1", "2", "--resume")
 
 
