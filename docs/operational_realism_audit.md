@@ -1,11 +1,12 @@
 # Operational realism audit (sprint a06-operations)
 
-_Sprint agent A06 (fraud operations), branch `sprint/a06-operations-r2`. All numbers are on synthetic
+_Sprint agent A06 (fraud operations), branch `sprint/a06-operations-r3`. All numbers are on synthetic
 PaySim-shaped data from the project's own generator (`synth.generate`), scored by the deployed bundle
 `models/best.joblib` (static study) or by the project's pipeline refitted on a synthetic stream (dynamic study).
 Nothing here is evidence about real fraud. Every number comes from a script in `scripts/sprint/a06-operations/` and a
-file in `experiments/results/a06-operations/`; commands are in section 6.11. The work was interrupted twice by
-machine restarts and resumed each time: what that means for each result file is in section 4._
+file in `experiments/results/a06-operations/`; commands are in section 6.11. The work was interrupted three times
+(two machine restarts and a pause) and resumed each time: what that means for each result file is in section 4,
+and what a rerun at the current head of the branch reproduces is in section 6.12._
 
 ## 1. Summary
 
@@ -227,7 +228,8 @@ and part d3 (a two-by-two on the label rules, and reruns). Parts d2 and d5 repla
 fraudsters who re-weight four fraud patterns every 14 days towards what worked (6.9). Part d4 crosses review
 capacity, analyst accuracy and label delay on d1's scenario (6.10).
 
-**Provenance and the interruptions.** Three sessions produced this audit; two were cut off by machine restarts.
+**Provenance and the interruptions.** Four sessions produced this audit; two were cut off by machine restarts and
+the third by a pause. "This session" in (a) and (b) is the third.
 (a) The first session committed the simulator and ran the static study and most of part d1. Its static result files
 had lost the overflow-rule column to a name collision in the script; the second session fixed that and re-ran
 `static_policies.py --months 7` unchanged otherwise. According to the second session's notes, `composition.csv` was
@@ -243,10 +245,19 @@ the audit). Runs are deterministic given configuration and seed: part d3 re-runs
 three seeds and `analyze.py` checks that they reproduce d1's rows exactly, across sessions and machine restarts
 (table `D3_reproducibility`; section 6.8). The simulator changed twice between the first rows and the last: the
 `confirm_declines` switch (second session) and the fraudsters' `adapt_objective` (this session, after the first
-seven d2 configurations had run); both default to the old behaviour. REPRO_CHECK_SENTENCE (c) According to the first session's notes,
+seven d2 configurations had run); both default to the old behaviour. With the final simulator code and before the
+merge described in (d), four finished configurations (two of d1 for seed 1, two of d2 for seed 0) were re-run into
+a scratch folder and agreed with the stored rows window by window on all 25 to 34 shared outcome columns
+(`repro_check.py`, `summary/repro_check.csv`), and two cells of the cube are d1 configurations under another name
+and agree with rows written two sessions earlier (`D4_reproducibility.csv`). (c) According to the first session's notes,
 month 1001 was used for a smoke run while the policy list was being finalised (`escalate_risk` and `threshold_cal`
 were added after it); every paired comparison is therefore also computed without it (`T3_paired.csv`, column
 `excluded`): no point estimate changes side, and two marginal money intervals widen to include 1 (6.2).
+(d) The fourth session merged the sprint branch (`worktree-sprint`) into this one, wrote 6.10 from the finished
+cube, and then checked what the merged head reproduces. The static study reproduces exactly. The dynamic runs do
+not all reproduce, because the merge changed two functions that every refit uses; every dynamic part was therefore
+run again at the merged head, and 6.12 puts each dynamic claim next to its value in that second set of runs. The
+numbers in 6.8 to 6.10 are from the first set (branch `sprint/a06-operations-r2`, commit `f5f212e` and earlier).
 
 ## 5. Findings
 
@@ -407,9 +418,8 @@ false declines come from (274-355 against 3 with perfect analysts). The expected
 declining more legitimate transactions itself (422 against the threshold's 338).
 
 Label delay does not enter these tables: with a fixed model, when a label arrives changes nothing about a decision.
-Its effect is through retraining (6.8), where chargeback delays of 7, 30 and 60 days were crossed with the label
-regime at a capacity of 1% and, for three regimes, unlimited capacity; the full capacity x accuracy x delay cube was
-not run.
+Its effect is through retraining: 6.8 crosses chargeback delays of 7, 30 and 60 days with the label regime, and 6.10
+crosses capacity, analyst accuracy and label delay with retraining in the loop.
 
 ### 6.4 Overflow rule x queue order, and review latency (T5_overflow_order, T10_latency)
 
@@ -809,7 +819,7 @@ Everything was run from the worktree root through the sprint's Python wrapper
 (`PY=/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py`). It needs the baseline artifacts
 (`models/best.joblib`, `data/processed/test.parquet`).
 
-    $PY -m pytest -q tests/test_sprint_ops.py                                          # 209 passed, 1 xfailed, 8 s
+    $PY -m pytest -q tests/test_sprint_ops.py                                          # 213 passed, 1 xfailed, 8 s
     $PY scripts/sprint/a06-operations/static_policies.py --months 7                    # static study, about 10 min
     $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d1 --seeds 0 1 2 --resume   # label regimes
     $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d3 --seeds 0 1 2 --resume   # 2 x 2 and reruns
@@ -818,6 +828,11 @@ Everything was run from the worktree root through the sprint's Python wrapper
     $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d4 --seeds 0 1 2 --resume   # the cube
     $PY scripts/sprint/a06-operations/analyze.py                                       # summary/*.csv, headline.json
     $PY scripts/sprint/a06-operations/analyze.py --record                              # the registry records
+    # the second set of dynamic runs, at the merged head (6.12); add --out to each dynamic part:
+    $PY scripts/sprint/a06-operations/dynamic_labels.py --parts d1 d3 d2 d5 d4 d6 --seeds 0 1 2 --resume \
+        --out experiments/results/a06-operations/dynamic_merged
+    $PY scripts/sprint/a06-operations/analyze.py --variant merged                      # summary_merged/*.csv
+    $PY scripts/sprint/a06-operations/replication.py                                   # summary_merged/REPLICATION.csv
     $PY -m fraud_detection.ops_sim --seed 1001 --capacity 0.01 --accuracy 0.9 --overflow allow   # one month, one table
 
 A dynamic run takes 20 to 60 seconds on this machine; `--resume` keeps finished (configuration, seed) runs, and
