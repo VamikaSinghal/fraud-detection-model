@@ -335,7 +335,11 @@ def verification():
     print("next month (step + 744), served isotonic, per file: E/O change",
           [round(x["eo_next"] - x["eo_now"], 3) for x in nm], "cost change",
           [round(x["cost_next"] - x["cost_now"], 2) for x in nm], "recall change",
-          [round(x["recall_next"] - x["recall_now"], 3) for x in nm])
+          [round(x["recall_next"] - x["recall_now"], 3) for x in nm], "share of rows / frauds whose score changes",
+          [(round(x["share_rows_changed"], 3), round(x["share_frauds_changed"], 2)) for x in nm])
+    print(f"served isotonic: {len(r['served_iso_levels'])} levels {np.round(r['served_iso_levels'], 4).tolist()}; "
+          f"first non-zero knot at raw {r['served_iso_first_positive_knot_x']:.4f}; test frauds at p = 0: "
+          f"{r['test_frauds_p0'][0]} of {r['test_frauds_p0'][1]}")
 
 
 if __name__ == "__main__":

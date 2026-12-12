@@ -31,9 +31,9 @@ supported.
      independent replication).
    - **The cost is for a rule the system does not serve on its own.** The served band [0.0091, 0.9) allows below
      0.0091, blocks from 0.9 and reviews in between; the 1/11 cut decides nothing (Method). No experiment here costs
-     the served three-way decision under Platt against isotonic. Under that band isotonic blocks 54% of frauds
-     automatically at 0.96 precision and Platt blocks 33% (E2, CAL-03), so "isotonic is the weaker choice" is not shown
-     for the deployed decision.
+     the served three-way decision under Platt against isotonic. Under that band, averaged over refits, isotonic
+     blocks 54% of frauds automatically at 0.96 precision and Platt blocks 33% (E2, CAL-03), so "isotonic is the
+     weaker choice" is not shown for the deployed decision.
    - **On other measures isotonic is level or ahead**: best binned reliability in the top 1% of scores, and a
      Brier tie for the shipped validation draw (E1).
    - **Other fits of the model do not agree on cost.** On four retrained models (E7) isotonic has the higher log
@@ -80,7 +80,8 @@ supported.
    the result file does not support that on any decision metric. (E4 was not re-run by the verifier.)
 6. **The label-free prior correction is not a substitute for calibration.** It recovers 79% of the Brier gain
    (consistent with A17-01) but its probabilities account for half the frauds (E/O 0.504 [0.499, 0.509]; 0.37 to
-   0.60 on four retrained models) and its 1/11 rule costs 31.0 [27.6, 34.4] more than isotonic's.
+   0.60 on four retrained models) and its 1/11 rule costs 31.0 [27.6, 34.4] more than isotonic's. Independent
+   verification on 3,900 fresh frauds: E/O 0.490, cost +34.4.
 7. Three bugs in `calibration.py` are fixed with regression tests (the scored review band was not the stored one;
    a NaN probability was auto-allowed; counts printed as floats). No published number changes.
 
@@ -485,8 +486,11 @@ the absolute time features `step` / `dayOfMonth` (AUD-07).
 
   PR-AUC rises by 0.003 [0.002, 0.004]. So rolling into a new month lowers every score a little: the calibrated
   level drops 11 points with no change in the world, recall and false alarms fall together and the cost does not
-  move. For this fit the shift happens to cancel the validation draw's over-prediction. **Statistically
-  convincing** for the shipped model; the sign and size for another training run are **unknown** (not tested).
+  move. For this fit the shift happens to cancel the validation draw's over-prediction. Independent verification
+  on 5 fresh files: E/O falls by 0.109 to 0.112 in every file, 17% of rows and 57% to 64% of frauds change score,
+  recall of the 1/11 rule falls by 0.013 to 0.028, and the cost change has mixed sign (-6.3 to +4.7, mean -1.9).
+  **Statistically convincing** for the shipped model; the sign and size for another training run are **unknown**
+  (not tested).
 
 ## E6. Per-segment calibration
 
@@ -666,10 +670,13 @@ are left as proposals.
     45,000;
   - against: under the served band the share of frauds blocked automatically falls from 0.54 to 0.33
     [0.12, 0.55] and the share sent to review rises from 0.42 to 0.64 [0.42, 0.85] (same mean queue, 140 against
-    141 rows per 45,000); isotonic has the better reliability in the top 1% of scores;
+    141 rows per 45,000), averaged over refits; for the shipped validation split itself the two block about the
+    same share (0.431 isotonic, 0.440 Platt; E4 clean rows); isotonic has the better reliability in the top 1%
+    of scores;
   - not a benefit in its own right: log loss -18%, which is the removal of the exact zeros priced at the clip;
   - sensitive to the Platt variant: with an unsmoothed fit the independent verification found 0.43 of frauds
-    blocked automatically and a review queue of [91, 147].
+    blocked automatically (isotonic 0.55 on the same sets) and a review queue of 124 [91, 147] rows (isotonic
+    143 [69, 235]).
 - **P2. Threshold.** Stop tuning the raw threshold on 59 frauds (`evaluate.tune_threshold`) and stop reporting its
   validation cost as an estimate. Use the Platt rule p >= c_fp / (c_fn + c_fp), or report the tuned threshold with
   the 14-point optimism measured here (independent verification: 18.7 [12.6, 24.9]). This applies where the
@@ -734,8 +741,9 @@ The verifier's script and raw output are copied unchanged to
 `experiments/results/a19-calibration/independent_verification/` (`verify_a19.py`, `verify_a19.json`). During the
 correction the script was run once more from this worktree
 (`$PY experiments/results/a19-calibration/independent_verification/verify_a19.py <output file>`, about one minute)
-and wrote the same file apart from the run time. `summarise.py verification` recomputes every figure quoted
-below from that file: the means, counts and percentiles match the verifier's report exactly. The report does not
+and wrote the same file apart from the run time. `summarise.py verification` recomputes the replication
+figures quoted below (CAL-01 to CAL-04, CAL-07, CAL-09, CAL-12) from that file: the means, counts and
+percentiles match the verifier's report. The report does not
 say how its intervals were computed; a percentile bootstrap over its 10 pool files gives slightly narrower ones
 with the same signs (cost +3.9 [2.2, 5.5], Brier +4.7e-6 [2.6e-6, 7.2e-6], log loss without the zero term
 -0.02e-3 [-0.06e-3, +0.02e-3], tuned-threshold optimism +18.7 [13.8, 23.7]). The intervals in this document are
