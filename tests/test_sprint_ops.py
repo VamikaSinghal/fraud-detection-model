@@ -332,7 +332,7 @@ class _NovelEverything:
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
     "SPRINT-a06-operations: predict.score lets the OOD flag turn a confident automatic block into a review "
-    "(predict.py:31-32, 'novelty overrides either automatic decision'). On seven fresh synthetic months the flagged "
+    "(predict.py:44-47, 'novelty overrides either automatic decision'). On seven fresh synthetic months the flagged "
     "frauds carry about 80% of fraud value, and 63-82 frauds a month that the model calls certain (calibrated "
     "p >= 0.9; 98% of such flagged rows are fraud) go to review instead of being blocked: the deployed rule "
     "auto-blocks 8% of fraud value (4-14%) where the band alone blocks 58% (40-80%), and each of those frauds then "
