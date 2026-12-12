@@ -1,0 +1,63 @@
+{
+  "experiment_id": "a14-performance.pipeline_steps_with_binning_shim.20261205T032159.27b84c24c7",
+  "study": "a14-performance",
+  "name": "pipeline_steps_with_binning_shim",
+  "timestamp": "2026-12-05T03:21:59+00:00",
+  "git": {
+    "commit": "77c1d1fc5996a6a03b178a101cecd8544287f48f",
+    "branch": "sprint/a14-performance",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "e7378b35e044e8d75dc7d3db2105a9694a6e7792a4e4efa58e29101a5bfae7f4",
+  "split": "random 70/15/15",
+  "seeds": [],
+  "config": {
+    "steps": [
+      "tune",
+      "ablation",
+      "confidence",
+      "uncertainty",
+      "poison",
+      "feedback"
+    ]
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "tune_stock_wall_s": 123.45,
+    "tune_shim_wall_s": 32.51,
+    "tune_all_json_artifacts_equal": true,
+    "ablation_stock_wall_s": 84.4,
+    "ablation_shim_wall_s": 33.91,
+    "ablation_all_json_artifacts_equal": true,
+    "confidence_stock_wall_s": 50.81,
+    "confidence_shim_wall_s": 16.05,
+    "confidence_all_json_artifacts_equal": true,
+    "uncertainty_stock_wall_s": 70.58,
+    "uncertainty_shim_wall_s": 20.87,
+    "uncertainty_all_json_artifacts_equal": true,
+    "poison_shim_wall_s": 48.39,
+    "poison_all_json_artifacts_equal": true,
+    "feedback_shim_wall_s": 42.57,
+    "feedback_all_json_artifacts_equal": true
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-3/experiments/results/a14-performance/shim_outputs.json",
+      "sha256": "f23f598bc4308d50dc507d52377e9ec3910e81f310532c95f63fbba01d5b4736"
+    }
+  ],
+  "notes": "scripts/sprint/a14-performance/shim_pipeline.py; unprofiled runs, artifacts compared leaf by leaf"
+}

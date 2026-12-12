@@ -1,0 +1,158 @@
+{
+  "rows": [
+    {
+      "draw": 101,
+      "tercile": "early",
+      "pr_auc": 0.894773966755619,
+      "recall": 0.9568965517241379,
+      "precision": 0.4977578475336323,
+      "tp": 111,
+      "fp": 112,
+      "fn": 5,
+      "cost": 162.0,
+      "n": 100346,
+      "frauds": 116,
+      "mean_dest_prior_txns_frauds": 0.49137931034482757
+    },
+    {
+      "draw": 101,
+      "tercile": "middle",
+      "pr_auc": 0.9381868065902593,
+      "recall": 0.965034965034965,
+      "precision": 0.5369649805447471,
+      "tp": 138,
+      "fp": 119,
+      "fn": 5,
+      "cost": 169.0,
+      "n": 99998,
+      "frauds": 143,
+      "mean_dest_prior_txns_frauds": 1.8461538461538463
+    },
+    {
+      "draw": 101,
+      "tercile": "late",
+      "pr_auc": 0.9254302553800818,
+      "recall": 0.9694656488549618,
+      "precision": 0.5497835497835498,
+      "tp": 127,
+      "fp": 104,
+      "fn": 4,
+      "cost": 144.0,
+      "n": 99656,
+      "frauds": 131,
+      "mean_dest_prior_txns_frauds": 2.801526717557252
+    },
+    {
+      "draw": 102,
+      "tercile": "early",
+      "pr_auc": 0.8770850205474844,
+      "recall": 0.9307692307692308,
+      "precision": 0.5353982300884956,
+      "tp": 121,
+      "fp": 105,
+      "fn": 9,
+      "cost": 195.0,
+      "n": 100001,
+      "frauds": 130,
+      "mean_dest_prior_txns_frauds": 0.45384615384615384
+    },
+    {
+      "draw": 102,
+      "tercile": "middle",
+      "pr_auc": 0.9011396105177893,
+      "recall": 0.946969696969697,
+      "precision": 0.5040322580645161,
+      "tp": 125,
+      "fp": 123,
+      "fn": 7,
+      "cost": 193.0,
+      "n": 100298,
+      "frauds": 132,
+      "mean_dest_prior_txns_frauds": 1.6363636363636365
+    },
+    {
+      "draw": 102,
+      "tercile": "late",
+      "pr_auc": 0.8969802691682437,
+      "recall": 0.9375,
+      "precision": 0.5357142857142857,
+      "tp": 120,
+      "fp": 104,
+      "fn": 8,
+      "cost": 184.0,
+      "n": 99701,
+      "frauds": 128,
+      "mean_dest_prior_txns_frauds": 2.828125
+    },
+    {
+      "draw": 103,
+      "tercile": "early",
+      "pr_auc": 0.8767699668008654,
+      "recall": 0.9357142857142857,
+      "precision": 0.524,
+      "tp": 131,
+      "fp": 119,
+      "fn": 9,
+      "cost": 209.0,
+      "n": 100053,
+      "frauds": 140,
+      "mean_dest_prior_txns_frauds": 0.7428571428571429
+    },
+    {
+      "draw": 103,
+      "tercile": "middle",
+      "pr_auc": 0.9080974529429764,
+      "recall": 0.9432624113475178,
+      "precision": 0.5683760683760684,
+      "tp": 133,
+      "fp": 101,
+      "fn": 8,
+      "cost": 181.0,
+      "n": 100007,
+      "frauds": 141,
+      "mean_dest_prior_txns_frauds": 1.9929078014184398
+    },
+    {
+      "draw": 103,
+      "tercile": "late",
+      "pr_auc": 0.8857460299817772,
+      "recall": 0.8807339449541285,
+      "precision": 0.47761194029850745,
+      "tp": 96,
+      "fp": 105,
+      "fn": 13,
+      "cost": 235.0,
+      "n": 99940,
+      "frauds": 109,
+      "mean_dest_prior_txns_frauds": 3.2018348623853212
+    }
+  ],
+  "mean_by_tercile": [
+    {
+      "tercile": "early",
+      "pr_auc": 0.8828763180346563,
+      "recall": 0.9411266894025515,
+      "precision": 0.5190520258740426,
+      "frauds": 128.66666666666666,
+      "mean_dest_prior_txns_frauds": 0.5626942023493747
+    },
+    {
+      "tercile": "late",
+      "pr_auc": 0.9027188515100342,
+      "recall": 0.9292331979363634,
+      "precision": 0.5210365919321144,
+      "frauds": 122.66666666666667,
+      "mean_dest_prior_txns_frauds": 2.943828859980858
+    },
+    {
+      "tercile": "middle",
+      "pr_auc": 0.915807956683675,
+      "recall": 0.9517556911173933,
+      "precision": 0.5364577689951106,
+      "frauds": 138.66666666666666,
+      "mean_dest_prior_txns_frauds": 1.825141761311974
+    }
+  ],
+  "runtime_s": 23.5,
+  "data": "synthetic PaySim-shaped"
+}

@@ -1,0 +1,14 @@
+$ /Users/vamikasinghal/new_project/.venv/bin/python -m pytest -q -p no:cacheprovider -rf tests/test_sprint_defenses.py::test_model_card_does_not_say_ood_catches_combined_attack tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack
+# exit 1, 3s
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_model_card_does_not_say_ood_catches_combined_attack ___________
+[XPASS(strict)] SPRINT-a05-defenses: model_card.build repeats ood.py's old 'caught' rule ('Shifts it catches: currency_x100, combined_attack'); it should call ood.shift_verdicts
+_________ test_report_summary_does_not_say_ood_catches_combined_attack _________
+[XPASS(strict)] SPRINT-a05-defenses: report.executive_summary repeats ood.py's old 'caught' rule and tells README/REPORT that the OOD detector catches combined_attack; it should call ood.shift_verdicts
+=========================== short test summary info ============================
+FAILED tests/test_sprint_defenses.py::test_model_card_does_not_say_ood_catches_combined_attack
+FAILED tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack
+2 failed in 0.52s
+
+--- stderr ---

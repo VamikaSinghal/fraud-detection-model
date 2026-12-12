@@ -1,0 +1,81 @@
+{
+  "experiment_id": "a09-fairness.flag_rule_null_calibration.20261129T005609.5414ddba32",
+  "study": "a09-fairness",
+  "name": "flag_rule_null_calibration",
+  "timestamp": "2026-11-29T00:56:09+00:00",
+  "git": {
+    "commit": "c4df1cf79b54f0aa3f9e42004652c9b9ce94f70b",
+    "branch": "sprint/a09-fairness-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "shipped test legit rows, random partitions into k groups",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201,
+    202,
+    203,
+    204,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "reps": 1000,
+    "bootstrap_B": 400,
+    "rules": [
+      "point > 1.25",
+      "bootstrap 2.5% > 1.25",
+      "binomial Holm"
+    ]
+  },
+  "model": "hist_gradient_boosting (models/best.joblib = m0; replicates m1-m4)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "k2_false_flag_point": 0.102,
+    "k2_false_flag_boot_lo": 0.001,
+    "k2_false_flag_binom_holm": 0.0,
+    "k3_false_flag_point": 0.371,
+    "k3_false_flag_boot_lo": 0.007,
+    "k3_false_flag_binom_holm": 0.0,
+    "k4_false_flag_point": 0.59,
+    "k4_false_flag_boot_lo": 0.068,
+    "k4_false_flag_binom_holm": 0.001,
+    "k5_false_flag_point": 0.885,
+    "k5_false_flag_boot_lo": 0.296,
+    "k5_false_flag_binom_holm": 0.005,
+    "k10_false_flag_point": 1.0,
+    "k10_false_flag_boot_lo": 1.0,
+    "k10_false_flag_binom_holm": 0.004,
+    "k24_false_flag_point": 1.0,
+    "k24_false_flag_boot_lo": 1.0,
+    "k24_false_flag_binom_holm": 0.002
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/segments/null_rules.csv",
+      "sha256": "7aa275ce2e557473ee7f56cfd29079396b76fbf88d1fc0f64508c233eb1ce518"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh 300k-row files processed as fraud-data does (common.processed); pool = seeds 101-108 (2.4M rows), validation draws = seeds 201-204, replicates m1-m4 = data seeds 1-4 with the shipped recipe and tuned parameters; segment bins fitted on the shipped training split"
+}

@@ -1,0 +1,75 @@
+{
+  "experiment_id": "a16-datasets.elliptic_weber_rf_replication.20261128T102619.e86284b783",
+  "study": "a16-datasets",
+  "name": "elliptic_weber_rf_replication",
+  "timestamp": "2026-11-28T10:26:19+00:00",
+  "git": {
+    "commit": "5ff0acd0d96e6466961ef5c917bdc48a035f42f9",
+    "branch": "sprint/a16-datasets",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "elliptic (REAL, anonymized)",
+  "dataset_fingerprint": "55d51686098950abda2196663e6feedf5237b33e34a18a4c0dd3701bfac6d8ad",
+  "split": "temporal: train time steps 1-34, test 35-49 (Weber et al. 2019)",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "n_estimators": 50,
+    "max_features": 50,
+    "threshold": 0.5
+  },
+  "model": "random_forest",
+  "features": "AF / LF, with and without the time step",
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "AF with time step__precision": 0.9274023805598791,
+    "AF with time step__recall": 0.7226839027393043,
+    "AF with time step__f1": 0.8123302475300495,
+    "LF with time step__precision": 0.8754022072313666,
+    "LF with time step__recall": 0.700831024930748,
+    "LF with time step__f1": 0.7784067173412628,
+    "AF__precision": 0.9298403136354944,
+    "AF__recall": 0.7211449676823638,
+    "AF__f1": 0.8122835293132727,
+    "LF__precision": 0.8626385754578741,
+    "LF__recall": 0.7014465989535242,
+    "LF__f1": 0.7737208449399451
+  },
+  "ci": {
+    "AF with time step__f1": [
+      0.7938014480245479,
+      0.8292566431921151
+    ],
+    "LF with time step__f1": [
+      0.7594362792680128,
+      0.7973409672019228
+    ],
+    "AF__f1": [
+      0.793504891696234,
+      0.8298006098185619
+    ],
+    "LF__f1": [
+      0.7542808884970561,
+      0.7929630407232495
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/elliptic_results.json",
+      "sha256": "a26698ac227e73c77c762f7f996609045cbb83bb13d7f461b95cc9aebae367a1"
+    }
+  ],
+  "notes": "Published (Weber et al. 2019, Table 1): AF 0.956/0.670/0.788, LF 0.803/0.611/0.694."
+}

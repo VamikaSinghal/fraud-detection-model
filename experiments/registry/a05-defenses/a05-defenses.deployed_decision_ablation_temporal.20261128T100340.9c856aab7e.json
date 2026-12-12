@@ -1,0 +1,98 @@
+{
+  "experiment_id": "a05-defenses.deployed_decision_ablation_temporal.20261128T100340.9c856aab7e",
+  "study": "a05-defenses",
+  "name": "deployed_decision_ablation_temporal",
+  "timestamp": "2026-11-28T10:03:40+00:00",
+  "git": {
+    "commit": "24c74d5bacffbe4c0ec1136463b84c53a4484849",
+    "branch": "sprint/a05-defenses",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "temporal (drift.temporal_split)",
+  "seeds": [
+    0,
+    1,
+    42
+  ],
+  "config": {
+    "c_fn": 10.0,
+    "c_fp": 1.0,
+    "analyst_accuracy": 0.95,
+    "review_cost": 0.25,
+    "bootstrap": "paired Poisson over test rows, 2000 replicates, seed-averaged",
+    "condition": "temporal"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": "D1-D10 ablation",
+  "metrics": {
+    "delta_cost_vs_B.D1: tuned threshold vs 0.5": -32.66666793823242,
+    "delta_cost_vs_B.B+D2: calibrated Bayes threshold": 0.0,
+    "delta_cost_vs_B.B+D2+D3: review band": 39.733333587646484,
+    "delta_cost_vs_B.B+D4: conformal router": 86.01666259765625,
+    "delta_cost_vs_B.B+D6: OOD router": 148.18333435058594,
+    "delta_cost_vs_B.B+D7: hardened model": 61.66666793823242,
+    "delta_cost_vs_B.B+D9: segment caps": 41.33333206176758,
+    "delta_cost_vs_B.DEPLOYED: D2+D3+D6": 186.8833465576172,
+    "delta_cost_vs_B.FULL": 396.11669921875,
+    "delta_cost_vs_B.PROPOSAL: band chosen for total cost": -4.566667079925537,
+    "cost.B: tuned threshold (D1)": 47.666666666666664,
+    "cost.DEPLOYED: D2+D3+D6": 234.5500030517578,
+    "cost.FULL": 443.78333536783856
+  },
+  "ci": {
+    "delta_cost_vs_B.D1: tuned threshold vs 0.5": [
+      -44.0,
+      -21.0
+    ],
+    "delta_cost_vs_B.B+D2: calibrated Bayes threshold": [
+      0.0,
+      0.0
+    ],
+    "delta_cost_vs_B.B+D2+D3: review band": [
+      21.13083138465882,
+      53.70375089645384
+    ],
+    "delta_cost_vs_B.B+D4: conformal router": [
+      76.06666564941406,
+      94.10000610351562
+    ],
+    "delta_cost_vs_B.B+D6: OOD router": [
+      133.5158290863037,
+      162.81708221435548
+    ],
+    "delta_cost_vs_B.B+D7: hardened model": [
+      17.66666603088379,
+      117.33333587646484
+    ],
+    "delta_cost_vs_B.B+D9: segment caps": [
+      8.991666674613967,
+      81.34166908264156
+    ],
+    "delta_cost_vs_B.DEPLOYED: D2+D3+D6": [
+      164.75832939147952,
+      206.06708221435548
+    ],
+    "delta_cost_vs_B.FULL": [
+      360.9158233642578,
+      427.5508514404297
+    ],
+    "delta_cost_vs_B.PROPOSAL: band chosen for total cost": [
+      -12.667083644866942,
+      1.6170828878879524
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "Delta = system minus baseline B (raw HGB + validation cost threshold), seed-averaged; per-seed points and Holm p in experiments/results/a05-defenses/deltas.csv."
+}

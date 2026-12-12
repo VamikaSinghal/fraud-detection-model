@@ -1,0 +1,49 @@
+{
+  "synthetic_default": {
+    "best_feature": "step",
+    "best_zero_fp_recall": 0.0,
+    "top5": {
+      "step": 0.0,
+      "amount": 0.0,
+      "oldbalanceOrg": 0.0,
+      "newbalanceOrig": 0.0,
+      "oldbalanceDest": 0.0
+    },
+    "n_frauds": 390,
+    "R_dest": {
+      "frauds": 227,
+      "legit": 0,
+      "zero_fp_recall": 0.5820512820512821
+    }
+  },
+  "synthetic_harder": {
+    "best_feature": "step",
+    "best_zero_fp_recall": 0.0,
+    "top5": {
+      "step": 0.0,
+      "amount": 0.0,
+      "oldbalanceOrg": 0.0,
+      "newbalanceOrig": 0.0,
+      "oldbalanceDest": 0.0
+    },
+    "n_frauds": 390,
+    "R_dest": {
+      "frauds": 0,
+      "legit": 0,
+      "zero_fp_recall": 0.0
+    }
+  },
+  "ulb_creditcard_real_anonymized": {
+    "best_feature": "raw__V18",
+    "best_zero_fp_recall": 0.1443089430894309,
+    "top5": {
+      "raw__V18": 0.1443089430894309,
+      "raw__V16": 0.10569105691056911,
+      "raw__V17": 0.10365853658536585,
+      "raw__V9": 0.08333333333333333,
+      "raw__V12": 0.06097560975609756
+    },
+    "n_frauds": 492
+  },
+  "seconds": 6.3
+}

@@ -1,0 +1,71 @@
+{
+  "experiment_id": "a09-fairness.threshold_policy_oracle_bound.20261129T005609.3199944f6d",
+  "study": "a09-fairness",
+  "name": "threshold_policy_oracle_bound",
+  "timestamp": "2026-11-29T00:56:09+00:00",
+  "git": {
+    "commit": "c4df1cf79b54f0aa3f9e42004652c9b9ce94f70b",
+    "branch": "sprint/a09-fairness-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "thresholds chosen on the 2.4M-row pool itself (upper bound)",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201,
+    202,
+    203,
+    204,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting (models/best.joblib = m0; replicates m1-m4)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "type_best_global_cost": 77.5125,
+    "type_best_global_threshold": 0.7836488308284445,
+    "type_best_per_group_cost": 76.725,
+    "type_max_gain_from_segmenting": 0.7875000000000085,
+    "amount_band_best_global_cost": 77.5125,
+    "amount_band_best_global_threshold": 0.7836488308284445,
+    "amount_band_best_per_group_cost": 74.55,
+    "amount_band_max_gain_from_segmenting": 2.9625000000000057,
+    "origin_balance_best_global_cost": 77.5125,
+    "origin_balance_best_global_threshold": 0.7836488308284445,
+    "origin_balance_best_per_group_cost": 76.83749999999999,
+    "origin_balance_max_gain_from_segmenting": 0.6750000000000114
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/policies/oracle.json",
+      "sha256": "4b5648be5e2a638a1820082e3e6b9f3dfe42686862047e32abd31e88711996fe"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/policies/frontier_global_threshold.csv",
+      "sha256": "fec75e6e66576d4cb163e47450caf828e16ef9a334b55a13b389f5ba37942657"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh 300k-row files processed as fraud-data does (common.processed); pool = seeds 101-108 (2.4M rows), validation draws = seeds 201-204, replicates m1-m4 = data seeds 1-4 with the shipped recipe and tuned parameters; segment bins fitted on the shipped training split"
+}

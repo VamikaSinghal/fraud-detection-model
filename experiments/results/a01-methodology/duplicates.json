@@ -1,0 +1,51 @@
+{
+  "data": "synthetic PaySim-shaped, shipped random split",
+  "content_duplicates": {
+    "test_rows_with_identical_train_content": 332,
+    "of_which_frauds": 0,
+    "share": 0.007377777777777777,
+    "label_disagreements": 0,
+    "share_among_zero_balance_merchant_payments": 0.06414437921287236
+  },
+  "feature_duplicates_all_features": {
+    "test_rows": 1,
+    "of_which_frauds": 0
+  },
+  "feature_duplicates_without_time": {
+    "test_rows": 22,
+    "of_which_frauds": 0
+  },
+  "fraud_nearest_train_fraud_distance": {
+    "test": {
+      "n": 58,
+      "median": 0.6890649065097418,
+      "p10": 0.1548963483799145,
+      "min": 0.0871452932405585,
+      "share_below_0.05": 0.0
+    },
+    "val": {
+      "n": 59,
+      "median": 0.8425032570229436,
+      "p10": 0.1834144845537623,
+      "min": 0.018154823593608097,
+      "share_below_0.05": 0.03389830508474576
+    },
+    "fresh_draws": {
+      "n": 1170,
+      "median": 0.6151035780772076,
+      "p10": 0.09706287883193156,
+      "min": 0.002303339688568469,
+      "share_below_0.05": 0.05726495726495726
+    },
+    "train_leave_one_out": {
+      "n": 273,
+      "median": 0.6321959147732814,
+      "p10": 0.12008122544904619,
+      "min": 0.004233935236856656,
+      "share_below_0.05": 0.06593406593406594
+    },
+    "mannwhitney_test_vs_fresh_p": 0.07992198824234199,
+    "ks_test_vs_fresh_p": 0.2556193926537074
+  },
+  "runtime_s": 6.0
+}

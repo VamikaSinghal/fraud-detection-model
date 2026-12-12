@@ -8,7 +8,7 @@ place, so the card is honest about what was run.
 from datetime import date
 
 from fraud_detection import config
-from fraud_detection.report import Artifacts, make_hint
+from fraud_detection.report import GATE_SCOPE, Artifacts, make_hint
 
 CARD_PATH = None  # output file; None means <config.ROOT>/MODEL_CARD.md, looked up when main() runs
 
@@ -170,15 +170,14 @@ def build() -> str:
               "Not applied by default; see `reports/threshold_policy.md`.", ""]
     L += ["## Inputs the model has never seen", ""]
     if ood:
-        rates = {r["group"]: r for r in ood["rates"]}
-        caught = [g for g, r in rates.items() if g not in ("test legit", "test fraud")
-                  and r["flag_rate"] >= 5 * max(rates["test legit"]["flag_rate"], 1e-4)]
-        missed = [g for g in rates if g not in ("test legit", "test fraud") and g not in caught]
+        from fraud_detection.ood import describe_shifts
+
+        caught, missed, notes = describe_shifts({r["group"]: r for r in ood["rates"]})
         q = {r["subset"]: r for r in ood["quality"]}
         L += [f"- Out-of-distribution detector (isolation forest + per-feature training envelope) flags "
               f"{ood['test_flag_rate']:.2%} of test traffic and routes it to review regardless of score.",
               "- Shifts it catches: " + (", ".join(caught) or "none") + ". Shifts it mostly misses: "
-              + (", ".join(missed) or "none") + ".",
+              + (", ".join(missed) or "none") + "." + "".join(f" Evasion: {n}." for n in notes),
               f"- Attack-detection ROC-AUC: OOD score {ood['attack_auc']['ood_score']:.3f}"
               + (f", ensemble disagreement {ood['attack_auc']['ensemble_std']:.3f}"
                  if "ensemble_std" in ood["attack_auc"] else "") + ".",
@@ -272,7 +271,8 @@ def build() -> str:
         L += [f"- Narrative gate red team: catches {evals['gate_catch_rate']:.0%} of adversarial case notes "
               f"(invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, "
               f"unsupported context), rejects {evals['gate_false_rejection']:.0%} of faithful ones"
-              + (f"; remaining holes: {', '.join(evals['holes'])}." if evals["holes"] else "."),
+              + (f"; remaining holes: {', '.join(evals['holes'])}." if evals["holes"] else ".")
+              + f" These rates are {GATE_SCOPE}.",
               f"- Explanation deletion test: replacing the top-{d5['k']} attributed features with legitimate-traffic "
               f"medians drops fraud log-odds {d5['ratio']:.1f}x more than replacing {d5['k']} random features."]
         inj = evals.get("injection") or {}

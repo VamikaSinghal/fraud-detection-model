@@ -1,0 +1,210 @@
+{
+  "experiment_id": "a05-defenses.validation_resampling_bootstrap.20261128T100341.ad6f9a207b",
+  "study": "a05-defenses",
+  "name": "validation_resampling_bootstrap",
+  "timestamp": "2026-11-28T10:03:41+00:00",
+  "git": {
+    "commit": "24c74d5bacffbe4c0ec1136463b84c53a4484849",
+    "branch": "sprint/a05-defenses",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random 70/15/15",
+  "seeds": [
+    0,
+    1,
+    42
+  ],
+  "config": {
+    "c_fn": 10.0,
+    "c_fp": 1.0,
+    "analyst_accuracy": 0.95,
+    "review_cost": 0.25,
+    "bootstrap": "paired Poisson over test rows, 2000 replicates, seed-averaged",
+    "reps_per_seed": 200
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": "D1-D7, D9",
+  "metrics": {
+    "clean.B+D2+D3: review band": -10.156749966939289,
+    "clean.B+D2: calibrated Bayes threshold": -1.2216666666666667,
+    "clean.B+D4: conformal router": 164.77108347574867,
+    "clean.B+D5: ensemble router": -17.2702499961853,
+    "clean.B+D6: OOD router": 121.7875001525879,
+    "clean.B+D7: hardened model": 16.818333333333335,
+    "clean.B+D9: segment caps": 30.051666666666666,
+    "clean.DEPLOYED+D7 (hardened, own calibration)": 135.13466621398925,
+    "clean.DEPLOYED, OOD escalates allows only": 103.43783340454101,
+    "clean.DEPLOYED: D2+D3+D6": 114.5865000406901,
+    "clean.S0: threshold 0.5": 7.073333333333332,
+    "combined.B+D2+D3: review band": -75.62924985249838,
+    "combined.B+D2: calibrated Bayes threshold": -6.771666666666667,
+    "combined.B+D4: conformal router": 123.62899971008301,
+    "combined.B+D5: ensemble router": -93.54608362833659,
+    "combined.B+D6: OOD router": 99.01875030517579,
+    "combined.B+D7: hardened model": -91.09833333333331,
+    "combined.B+D9: segment caps": 125.26833333333335,
+    "combined.DEPLOYED+D7 (hardened, own calibration)": 10.642999776204428,
+    "combined.DEPLOYED, OOD escalates allows only": 22.132416915893554,
+    "combined.DEPLOYED: D2+D3+D6": 24.846083246866865,
+    "combined.S0: threshold 0.5": -57.11,
+    "small_amounts.B+D2+D3: review band": -10.159667307535807,
+    "small_amounts.B+D2: calibrated Bayes threshold": 0.295,
+    "small_amounts.B+D4: conformal router": 135.92649907430012,
+    "small_amounts.B+D5: ensemble router": -10.285250193277996,
+    "small_amounts.B+D6: OOD router": 81.91249944051107,
+    "small_amounts.B+D7: hardened model": -329.4816666666666,
+    "small_amounts.B+D9: segment caps": 16.168333333333337,
+    "small_amounts.DEPLOYED+D7 (hardened, own calibration)": -225.8586669921875,
+    "small_amounts.DEPLOYED, OOD escalates allows only": 72.6169994608561,
+    "small_amounts.DEPLOYED: D2+D3+D6": 72.39066604614258,
+    "small_amounts.S0: threshold 0.5": 11.49
+  },
+  "ci": {
+    "clean.B+D2+D3: review band": [
+      -34.685833581288655,
+      20.61583328247071
+    ],
+    "clean.B+D2: calibrated Bayes threshold": [
+      -10.0,
+      1.6666666666666667
+    ],
+    "clean.B+D4: conformal router": [
+      93.9583314259847,
+      322.7533350626628
+    ],
+    "clean.B+D5: ensemble router": [
+      -38.87375005086263,
+      2.668333371480306
+    ],
+    "clean.B+D6: OOD router": [
+      107.84499715169271,
+      135.58666674296063
+    ],
+    "clean.B+D7: hardened model": [
+      -17.008333333333333,
+      45.366666666666674
+    ],
+    "clean.B+D9: segment caps": [
+      -0.3666666666666659,
+      78.82500000000005
+    ],
+    "clean.DEPLOYED+D7 (hardened, own calibration)": [
+      104.05416666666666,
+      163.77874387105308
+    ],
+    "clean.DEPLOYED, OOD escalates allows only": [
+      78.24625295003256,
+      131.5858362833659
+    ],
+    "clean.DEPLOYED: D2+D3+D6": [
+      89.52041562398274,
+      145.9200038909912
+    ],
+    "clean.S0: threshold 0.5": [
+      -15.075,
+      22.01666666666667
+    ],
+    "combined.B+D2+D3: review band": [
+      -141.1004165649414,
+      -10.349162801106772
+    ],
+    "combined.B+D2: calibrated Bayes threshold": [
+      -22.71666666666667,
+      0.6666666666666666
+    ],
+    "combined.B+D4: conformal router": [
+      58.619170888264975,
+      258.3574879964193
+    ],
+    "combined.B+D5: ensemble router": [
+      -149.11750399271645,
+      -27.448752975463865
+    ],
+    "combined.B+D6: OOD router": [
+      77.69166081746418,
+      118.91918080647787
+    ],
+    "combined.B+D7: hardened model": [
+      -156.025,
+      -27.899999999999977
+    ],
+    "combined.B+D9: segment caps": [
+      71.33333333333333,
+      188.40000000000003
+    ],
+    "combined.DEPLOYED+D7 (hardened, own calibration)": [
+      -54.12458114624023,
+      78.57125015258791
+    ],
+    "combined.DEPLOYED, OOD escalates allows only": [
+      -45.06000595092773,
+      90.56042048136395
+    ],
+    "combined.DEPLOYED: D2+D3+D6": [
+      -41.534166717529295,
+      93.05291849772136
+    ],
+    "combined.S0: threshold 0.5": [
+      -117.48333333333332,
+      2.0
+    ],
+    "small_amounts.B+D2+D3: review band": [
+      -34.05332539876302,
+      18.152497863769536
+    ],
+    "small_amounts.B+D2: calibrated Bayes threshold": [
+      -3.3833333333333324,
+      3.0
+    ],
+    "small_amounts.B+D4: conformal router": [
+      56.63040466308594,
+      288.2691630045573
+    ],
+    "small_amounts.B+D5: ensemble router": [
+      -30.89167251586914,
+      5.611244201660167
+    ],
+    "small_amounts.B+D6: OOD router": [
+      60.60958938598633,
+      102.47501169840496
+    ],
+    "small_amounts.B+D7: hardened model": [
+      -420.7916666666667,
+      -256.65833333333336
+    ],
+    "small_amounts.B+D9: segment caps": [
+      -9.674999999999999,
+      49.73333333333335
+    ],
+    "small_amounts.DEPLOYED+D7 (hardened, own calibration)": [
+      -310.1554145812988,
+      -158.5945883433024
+    ],
+    "small_amounts.DEPLOYED, OOD escalates allows only": [
+      39.79499994913737,
+      107.5870869954427
+    ],
+    "small_amounts.DEPLOYED: D2+D3+D6": [
+      39.79499994913737,
+      106.90667470296225
+    ],
+    "small_amounts.S0: threshold 0.5": [
+      -3.0083333333333333,
+      24.366666666666674
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "Validation rows resampled and every operating point re-chosen per replicate; delta vs B."
+}

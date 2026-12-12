@@ -1,0 +1,42 @@
+{
+  "experiment_id": "a01-methodology.history_fix_effect.20261128T101408.84d6678230",
+  "study": "a01-methodology",
+  "name": "history_fix_effect",
+  "timestamp": "2026-11-28T10:14:08+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "shipped random 70/15/15",
+  "seeds": [
+    42
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "max_abs_test_score_difference": 0.0,
+    "max_abs_history_value_change": 3.361492417752743e-07
+  },
+  "ci": {},
+  "runtime_s": 81.2,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/history_fix_effect.json",
+      "sha256": "936ad65540fa52d9bc8ca1ba74accf0a8db1a12f4cf4cf1fc3125b196e7f4bb0"
+    }
+  ],
+  "notes": "ran from the working tree before commit; SHA-256 of the script at run time: f78e8f1dc939922e5b37e148040b3f2e120d9f33914c5ea0d65ed7b4a609461d"
+}

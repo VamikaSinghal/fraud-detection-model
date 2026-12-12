@@ -13,7 +13,7 @@ _Generated 2000-01-01 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.
 - **Fragility.** 49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).
 - **Uncertainty.** A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).
-- **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, combined_attack and misses far_future, payment_to_customer, corrupted_balances.
+- **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.
 - **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
 - **Policy.** The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).
 - **Conformal.** At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.
@@ -27,7 +27,7 @@ _Generated 2000-01-01 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Release gate.** `models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).
 - **Explanations.** Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 18% of the time.
 - **Lineage.** Model fingerprint `d26f74f8446a19e3`; stale at report time: release, feedback, poison.
-- **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
+- **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
 
 Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Threat model: [THREAT_MODEL.md](THREAT_MODEL.md). Design: [SPEC.md](SPEC.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
 

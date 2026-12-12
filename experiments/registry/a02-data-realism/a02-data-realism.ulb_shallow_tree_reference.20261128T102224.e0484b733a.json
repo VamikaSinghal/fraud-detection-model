@@ -1,0 +1,202 @@
+{
+  "experiment_id": "a02-data-realism.ulb_shallow_tree_reference.20261128T102224.e0484b733a",
+  "study": "a02-data-realism",
+  "name": "ulb_shallow_tree_reference",
+  "timestamp": "2026-11-28T10:22:24+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "ulb_creditcard (real anonymized)",
+  "dataset_fingerprint": "d71c000671f90a59883562889289c32b86bbbf12073d3bca8e9d10931ebe92fd",
+  "split": "random stratified 70/15/15",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "config": {
+    "features": "V1-V28 + Amount"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "data": "ULB credit card fraud, real anonymized (PCA features), local checksum-locked copy",
+    "rows": 284807,
+    "frauds": 492,
+    "depth1_share_of_hgb_mean": 0.6913439113216966,
+    "depth2_share_of_hgb_mean": 0.815115356803096,
+    "depth3_share_of_hgb_mean": 0.9321392578987768,
+    "hgb_pr_auc_mean": 0.7480614576137227,
+    "seconds": 790.3,
+    "by_seed": [
+      {
+        "seed": 42,
+        "n_test": 42722,
+        "n_test_frauds": 74,
+        "hgb": {
+          "pr_auc": 0.7717044791166966,
+          "roc_auc": 0.9555856679696015,
+          "threshold": 0.9176574446534899,
+          "recall": 0.8243243243243243,
+          "precision": 0.8243243243243243,
+          "alert_rate": 0.0017321286456626562,
+          "tp": 61,
+          "alerts": 74,
+          "n_frauds": 74,
+          "pr_auc_ci95": [
+            0.6607539513938583,
+            0.8622732264984692
+          ]
+        },
+        "trees": [
+          {
+            "depth": 1,
+            "class_weight": null,
+            "val_pr_auc": 0.4176455350195041,
+            "test_pr_auc": 0.5195275046592869,
+            "share_of_hgb": 0.6732207972330874
+          },
+          {
+            "depth": 2,
+            "class_weight": null,
+            "val_pr_auc": 0.5071094104766068,
+            "test_pr_auc": 0.6383382036980866,
+            "share_of_hgb": 0.8271796017417666
+          },
+          {
+            "depth": 3,
+            "class_weight": null,
+            "val_pr_auc": 0.6164567376768253,
+            "test_pr_auc": 0.7039068388068641,
+            "share_of_hgb": 0.912145591810696
+          }
+        ],
+        "best_single_features": {
+          "raw__V14": 0.6212364108602789,
+          "raw__V17": 0.6139792004860373,
+          "raw__V10": 0.5642713726456019,
+          "raw__V12": 0.561538952391885,
+          "raw__V11": 0.5084682975473691
+        },
+        "best_single_share_of_hgb": 0.8050185371106755
+      },
+      {
+        "seed": 43,
+        "n_test": 42722,
+        "n_test_frauds": 74,
+        "hgb": {
+          "pr_auc": 0.7569699764650154,
+          "roc_auc": 0.9930052801817012,
+          "threshold": 0.8611271556537038,
+          "recall": 0.8648648648648649,
+          "precision": 0.7111111111111111,
+          "alert_rate": 0.002106642947427555,
+          "tp": 64,
+          "alerts": 90,
+          "n_frauds": 74,
+          "pr_auc_ci95": [
+            0.65214206171959,
+            0.8590140959273816
+          ]
+        },
+        "trees": [
+          {
+            "depth": 1,
+            "class_weight": null,
+            "val_pr_auc": 0.4697810038216395,
+            "test_pr_auc": 0.5047973503150919,
+            "share_of_hgb": 0.6668657489857814
+          },
+          {
+            "depth": 2,
+            "class_weight": null,
+            "val_pr_auc": 0.550973263324609,
+            "test_pr_auc": 0.622634762446755,
+            "share_of_hgb": 0.8225356114576772
+          },
+          {
+            "depth": 3,
+            "class_weight": null,
+            "val_pr_auc": 0.623150968956149,
+            "test_pr_auc": 0.7083716395070727,
+            "share_of_hgb": 0.9357988579878785
+          }
+        ],
+        "best_single_features": {
+          "raw__V14": 0.6711719050196342,
+          "raw__V17": 0.6550830193901062,
+          "raw__V12": 0.6170483005343436,
+          "raw__V10": 0.5966278439797692,
+          "raw__V11": 0.5716339886605766
+        },
+        "best_single_share_of_hgb": 0.8866559122383548
+      },
+      {
+        "seed": 44,
+        "n_test": 42722,
+        "n_test_frauds": 74,
+        "hgb": {
+          "pr_auc": 0.7155099172594558,
+          "roc_auc": 0.9735078353536429,
+          "threshold": 0.8575072055741679,
+          "recall": 0.8108108108108109,
+          "precision": 0.6976744186046512,
+          "alert_rate": 0.0020130143719863302,
+          "tp": 60,
+          "alerts": 86,
+          "n_frauds": 74,
+          "pr_auc_ci95": [
+            0.6068433659777472,
+            0.8234200679595185
+          ]
+        },
+        "trees": [
+          {
+            "depth": 1,
+            "class_weight": null,
+            "val_pr_auc": 0.5731021273488204,
+            "test_pr_auc": 0.5251450605572743,
+            "share_of_hgb": 0.733945187746221
+          },
+          {
+            "depth": 2,
+            "class_weight": null,
+            "val_pr_auc": 0.6551677303587801,
+            "test_pr_auc": 0.5692817688112852,
+            "share_of_hgb": 0.7956308572098438
+          },
+          {
+            "depth": 3,
+            "class_weight": null,
+            "val_pr_auc": 0.7141649931658556,
+            "test_pr_auc": 0.6786420695048844,
+            "share_of_hgb": 0.948473323897756
+          }
+        ],
+        "best_single_features": {
+          "raw__V14": 0.6282317775143538,
+          "raw__V17": 0.5999077304211167,
+          "raw__V12": 0.5464858421465307,
+          "raw__V11": 0.4916367010022175,
+          "raw__V10": 0.4808454436233205
+        },
+        "best_single_share_of_hgb": 0.8780196645220593
+      }
+    ]
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

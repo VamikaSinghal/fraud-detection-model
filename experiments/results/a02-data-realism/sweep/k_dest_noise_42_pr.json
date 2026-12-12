@@ -1,0 +1,28 @@
+{
+  "variant": "k_dest_noise",
+  "seed": 42,
+  "part": "pr",
+  "data": "synthetic PaySim-shaped",
+  "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=True, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+  "hgb": {
+    "pr_auc": 0.7175562767365053,
+    "roc_auc": 0.9710536875881404,
+    "threshold": 0.7248432329775176,
+    "recall": 0.7758620689655172,
+    "precision": 0.3435114503816794,
+    "alert_rate": 0.0029111111111111113,
+    "tp": 45,
+    "alerts": 131,
+    "n_frauds": 58,
+    "val_pr_auc": 0.7401638458172177,
+    "val_alert_rate": 0.003022222222222222,
+    "n_features": 28,
+    "pr_auc_ci95": [
+      0.6008231195735505,
+      0.8096966690210134
+    ]
+  },
+  "seconds": 57.9,
+  "rows": 300000,
+  "fraud_rate": 0.0013
+}

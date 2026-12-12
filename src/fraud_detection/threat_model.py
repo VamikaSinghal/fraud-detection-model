@@ -9,7 +9,7 @@ residual risk. Where an artifact is missing the section says so and names the `m
 from datetime import date
 
 from fraud_detection import config
-from fraud_detection.report import Artifacts, make_hint
+from fraud_detection.report import GATE_SCOPE, Artifacts, make_hint
 
 THREAT_MODEL_PATH = None  # output file; None means <config.ROOT>/THREAT_MODEL.md, looked up when main() runs
 
@@ -123,7 +123,7 @@ def _llm(ev) -> dict:
     m = []
     if ev:
         m.append(f"Narrative gate red team: catches {ev['gate_catch_rate']:.0%} of fabricated notes, rejects "
-                 f"{ev['gate_false_rejection']:.0%} of faithful ones.")
+                 f"{ev['gate_false_rejection']:.0%} of faithful ones ({GATE_SCOPE}).")
         inj = ev.get("injection")
         if inj:
             m.append(f"{inj['payloads']} injection payloads planted in identifier fields reached the LLM's facts "
@@ -145,11 +145,11 @@ def _llm(ev) -> dict:
 def _novelty(ood, rep) -> dict:
     m = []
     if ood:
-        rates = {r["group"]: r for r in ood["rates"]}
-        base = max(rates["test legit"]["flag_rate"], 1e-4)
-        caught = [g for g, r in rates.items() if g not in ("test legit", "test fraud") and r["flag_rate"] >= 5 * base]
+        from fraud_detection.ood import describe_shifts
+
+        caught, _, notes = describe_shifts({r["group"]: r for r in ood["rates"]})
         m.append(f"OOD detector flags {ood['test_flag_rate']:.2%} of test traffic; catches "
-                 f"{', '.join(caught) or 'nothing'}.")
+                 f"{', '.join(caught) or 'nothing'}" + "".join(f"; {n}" for n in notes) + ".")
     if rep:
         ev_l = rep["lags"].get("evasion", {})
         pop = rep["lags"].get("population", {})

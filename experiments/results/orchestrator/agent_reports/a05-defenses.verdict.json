@@ -1,0 +1,144 @@
+{
+ "agent": "A05 Defense researcher (sprint/a05-defenses)",
+ "branch_head": "99375151b52cb996b82c60cfe668ed9b33b22bbd",
+ "tests_pass": true,
+ "tests": "Full suite at 9937515 via the sprint wrapper (-p no:cacheprovider): 122 passed, 9 xfailed, 3 warnings, 170.6 s, exit 0. This matches the specialist's reported counts. With src/fraud_detection/ood.py reverted to the base commit 2c9841a, `pytest tests/test_sprint_defenses.py -k \"ood or shift or does_not_say\"` gave 2 failed (test_shift_verdicts_compare_an_attack_with_the_same_frauds_unattacked and test_ood_report_does_not_credit_the_detector_with_an_attack_it_flags_less_than_clean_frauds, the latter showing the old line \"...: currency_x100, combined_attack.\") and 3 xfailed. The file was then restored with git checkout and the worktree is clean.",
+ "lint_pass": true,
+ "findings": [
+  {
+   "id": "A05-01",
+   "verdict": "confirmed",
+   "evidence": "Re-derived without the specialist's decisions.py. Seed 42 (models/best.joblib through predict.score on test.parquet): B = 53 blocked / 5 allowed frauds, 39 false blocks, cost 89.0; DEPLOYED = 12 / 43 / 3 frauds blocked / reviewed / allowed, 0 legit blocked, 483 legit reviewed, cost 207.15; delta +118.15 (reported +118.15). My own 2,000-replicate Poisson bootstrap gives [83.2, 147.9] against the reported [85.0, 147.0]. Seed 0 (my own refit, calibrator, band, OOD forest): t1 0.6308, band [0.0909, 0.9), delta +110.85 (reported +110.85). Recomputing all five seeds from the counts in outcomes.csv: +118.15 / +110.85 / +98.10 / +96.55 / +98.45; at a = 1.0 and c_r = 0.25 still +72.5 / +70.5 / +55.0 / +48.5 / +55.5; per-seed break-even c_r 0.025 / 0.016 / 0.061 / 0.092 / 0.049 (mean 0.049). Temporal +186.9 [+164.8, +206.1] and +23.0 [+4.4, +36.9] at c_r = 0 are in sensitivity.csv; pipeline bootstrap +114.6 [+89.5, +145.9] is in pipeline_bootstrap.csv. The pooled intervals and the pipeline bootstrap were traced to files, not re-run. Caveat: the sign depends on c_r = 0.25, which the repository does not define (policy.py costs a review at zero); at c_r = 0 and a = 0.95 DEPLOYED is cheaper than B, -26.6 [-56.7, -1.1]."
+  },
+  {
+   "id": "A05-02",
+   "verdict": "confirmed",
+   "evidence": "Seed 42, own code: B+D6 = 34 / 19 / 5 frauds, 37 legit blocked, 379 legit reviewed, cost 214.95, delta +125.95 (reported +125.95; my bootstrap [112.7, 139.0] against [112.7, 139.9]). The override moves 19 already-blocked frauds to review, rescues 0 allowed frauds and sends 379 legitimate rows to review; inside the deployed rule it takes 14 auto-blocked frauds into review. Seed 0, own refit: +128.80 (reported +128.80), 391 legit and 18 frauds flagged, 15 blocked frauds moved. The -24.5 [-45.7, -6.4] at a = 0.99, c_r = 0 under combined is in sensitivity.csv. The placebo comparison (+55.1 clean, +213.6 combined) was traced to deltas.csv only, not re-run, because the score cache is gitignored."
+  },
+  {
+   "id": "A05-03",
+   "verdict": "confirmed",
+   "evidence": "Own check with the bundle's detector on the 58 test frauds, attacks drawn with default_rng(42) in ATTACKS order: clean 19 flagged; combined 17 (0 gained, 2 lost); small_amounts 3 (0 gained, 16 lost); partial_drain 17; consistent_dest 19. models/ood.json has flag_rate 0.2759 for combined_attack against 0.3276 for test fraud and 0.00935 for test legit, so the old 5x-legit rule called it caught. Seeds 0 and 1 were not re-run."
+  },
+  {
+   "id": "A05-03b",
+   "verdict": "confirmed",
+   "evidence": "The old rule is still at src/fraud_detection/report.py:90-94, model_card.py:173-179 and threat_model.py:151-153 on this branch. The three strict xfail tests report xfailed in the full run."
+  },
+  {
+   "id": "A05-04",
+   "verdict": "partially_confirmed",
+   "evidence": "Numbers reproduce exactly. My own seed-42 retrain on train + small_amounts + split_transaction copies (n_train 211,259, threshold 0.869 against 0.605 for the base model): combined 32 -> 26 blocked (reported -6), consistent_dest 45 -> 33 (reported -12), AP on combined 0.489 -> 0.378 (reported -0.111), AP on consistent_dest 0.758 -> 0.592 (reported -0.166). The generalisation is too strong in three ways. (1) partial_drain, also held out, is not hurt: 50 -> 48 blocked, AP 0.831 -> 0.835; the doc's own pooled row is +1.7 with an interval spanning 0. (2) On combined, most of the at-threshold loss is the higher tuned threshold: at the base model's threshold the family-held-out model blocks 31 of 58 against 32. (3) Threshold-free on combined, only one of three seed intervals excludes 0, and the at-threshold pooled result is -5.0 [-9.7, -0.3] with one seed at 0 and Holm p 0.048. The robust result is consistent_dest (3/3 seeds at threshold and in AP). Three seeds, no same-size retrain control."
+  },
+  {
+   "id": "A05-05",
+   "verdict": "not_checked",
+   "evidence": "Not re-run. The pooled rows exist in deltas.csv / tables.md."
+  },
+  {
+   "id": "A05-06",
+   "verdict": "not_checked",
+   "evidence": "Only the inputs were verified: the deployed band is [0.0091, 0.9) with cost threshold 1/11, and the band alone auto-blocks 26 of 58 frauds on seed 42. The 200-resample instability figures and the 0.999 raw-score edge were not re-run."
+  },
+  {
+   "id": "A05-07",
+   "verdict": "partially_confirmed",
+   "evidence": "Band alone minus B, own code: seed 42 -4.85 (26 / 29 / 3 frauds, 0 legit blocked, 108 legit reviewed, cost 84.15), seed 0 -17.10; both match the seed points in deltas.csv. Pooled -20.6 [-48.6, +1.7], combined -96.1 [-142.7, -56.5] and temporal +39.7 [+21.1, +53.7] were traced to deltas.csv, not re-run."
+  },
+  {
+   "id": "A05-08",
+   "verdict": "partially_confirmed",
+   "evidence": "Thresholds 0.6053 (seed 42) and 0.6308 (seed 0) reproduced by my own refit. The resampled-validation spread and the result under combined were not re-run."
+  },
+  {
+   "id": "A05-09",
+   "verdict": "not_checked",
+   "evidence": "Traced only: +119.6 [+106.9, +130.2] in deltas.csv."
+  },
+  {
+   "id": "A05-10",
+   "verdict": "not_checked",
+   "evidence": "Not re-run (needs the ensemble cache)."
+  },
+  {
+   "id": "A05-11",
+   "verdict": "not_checked",
+   "evidence": "Not re-run. In ablation.py FULL-D1 is the same compose call as FULL, so that identity holds by construction, as the doc says."
+  },
+  {
+   "id": "A05-12",
+   "verdict": "confirmed",
+   "evidence": "Own computation on seed 42: false-block rate by type for B is CASH_OUT 0.00165, TRANSFER 0.00363, overall 0.00087, so disparity 4.187; legitimate test rows are 44,942 with 15,802 CASH_OUT, ratio 2.844. outcomes.csv per seed B -> D9: 4.187 -> 2.844, 4.449 -> 2.686, 2.512 -> 2.844, 2.370 -> 2.844, 2.336 -> 2.844; cost 89 -> 124, 108 -> 138, 115 -> 135, 134 -> 178, 118 -> 164."
+  },
+  {
+   "id": "A05-13",
+   "verdict": "partially_confirmed",
+   "evidence": "FULL vs B +252.2 [+205.1, +297.9] on clean data and +396.1 on the temporal split are in deltas.csv. The claim that the full stack is the most expensive system in every condition is contradicted by the specialist's own outcomes.csv. Under small_amounts FULL is cheaper than B on 5 of 5 seeds (pooled -125.5 [-246.7, -17.9]) and ranks 26th of 34 systems by mean cost. Under combined FULL is +60.7 [-13.8, +125.2] against B (cheaper than B on 1 of 5 seeds), and segment caps (449), the OOD router (421) and DEPLOYED+D8 (416) cost more than FULL (413) on the three common seeds. FULL is not the single most expensive system on any seed in any condition, because FULL-D3, FULL-D7 or FULL-D2 always cost more. It is the costliest non-minus-one system only on clean, partial_drain, consistent_dest, temporal and temporal_combined."
+  },
+  {
+   "id": "A05-14",
+   "verdict": "not_checked",
+   "evidence": "Not re-run (three poisoned retrains per seed). The sanitiser removal counts are cited from gitignored cache/*.json files."
+  },
+  {
+   "id": "A05-15",
+   "verdict": "not_checked",
+   "evidence": "Not re-run. The gate table is in tables.md; the source cache/s*_gate.json files are gitignored."
+  },
+  {
+   "id": "A05-16",
+   "verdict": "not_checked",
+   "evidence": "Proposal; not re-run."
+  }
+ ],
+ "ownership_violations": [],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/ood.py",
+   "verdict": "correct",
+   "note": "Reporting-only change: adds FRAUD_DERIVED and shift_verdicts(), and write_report now uses it. Detector, cutoff, flag() and attach() are untouched. Minimal, and a fix of a wrong verdict rule, not a methodology change. Both regression tests fail when the file is reverted to 2c9841a. Nits: the evasion rule is a strict > on two rates from 58 frauds with no interval, so one extra flagged fraud would count as caught; FRAUD_DERIVED is a hard-coded name tuple."
+  },
+  {
+   "file": "tests/test_sprint_defenses.py",
+   "verdict": "correct",
+   "note": "15 pass, 3 strict xfails for files the specialist does not own. test_deployed_system_is_what_predict_score_serves is a real check of the ablation against the serving path. One near-vacuous assertion at line 142 (`lo <= 0 <= hi or lo > 0` only excludes an interval entirely below zero)."
+  },
+  {
+   "file": "scripts/sprint/a05-defenses/decisions.py",
+   "verdict": "correct",
+   "note": "Cost accounting matches my independent implementation; stored costs in outcomes.csv equal costs recomputed from the five counts to 2.4e-5 (float32). The paired bootstrap reuses one weight seed for every system and seed, so pooled intervals reflect test-row resampling only, with training seeds treated as fixed. The doc says this."
+  },
+  {
+   "file": "scripts/sprint/a05-defenses/ablation.py",
+   "verdict": "correct",
+   "note": "Operating points come from validation only. Holm is applied per (condition, family) on pooled cost only, as documented. FULL-D1 is the same call as FULL."
+  },
+  {
+   "file": "scripts/sprint/a05-defenses/train_components.py",
+   "verdict": "correct",
+   "note": "harden_subset reproduces the numbers of my own leave-family-out retrain on seed 42. Seed 42 loads the deployed artifacts. There is no same-size retrain control for the leave-out comparison."
+  },
+  {
+   "file": "docs/defense_effectiveness_audit.md",
+   "verdict": "questionable",
+   "note": "Numbers trace to committed files and the data is labelled synthetic throughout, but three statements are stronger than the evidence (see overstatements)."
+  }
+ ],
+ "overstatements": [
+  "Section 6 ('More defenses = safer | the full stack is the most expensive system in every condition tested | convincing'), the A05-13 title and the report's claims_invalidated are false as written. In outcomes.csv FULL is cheaper than B under small_amounts on 5/5 seeds (-125.5 [-246.7, -17.9]), is not significantly different from B under combined (+60.7 [-13.8, +125.2]) where three other systems cost more, and is never the per-seed maximum in any condition. The doc's own table 4.2 shows this. STATUS.md repeats the claim.",
+  "Summary item 4, the A05-04 title and the section 6 'convincing' label ('makes that family worse', 'at the threshold and threshold-free') generalise from one member. Of the three held-out attacks only consistent_dest is robustly worse; partial_drain is unchanged (+1.7 blocked, interval spans 0); for combined only one of three threshold-free intervals excludes 0 and the at-threshold result is -5.0 [-9.7, -0.3] with one seed at 0. On seed 42 at a common threshold the loss on combined is 1 fraud (32 -> 31), so most of the reported -6 is the hardened model's higher threshold (0.869 against 0.605). Three seeds, no retrain control.",
+  "The headline '+104 [+72, +132] (convincing)' and HIGH severity for A05-01 depend on c_r = 0.25, a value the specialist chose; the repository has no review cost and policy.py treats review as free. At c_r = 0 and a = 0.95 the sign reverses (-26.6 [-56.7, -1.1] on clean data). The break-even is given, but the summary sentence 'The plain model ... is cheaper than the deployed system and far cheaper than the full stack' is unconditional.",
+  "'Convincing' verdicts rest on a test-row bootstrap with training seeds held fixed and shared weights (5 seeds, 3 for several parts). The doc notes this in section 2 and 8, but the verdict labels do not carry training-seed variance, which STATUS.md reports as large (fresh-data PR-AUC 0.79-0.92).",
+  "Recommendations 1 and 4 (remove the OOD override and the conformal router from the decision path) are written as general actions from synthetic-only evidence at an assumed review cost. STATUS.md records that the OOD 'frauds are novel' result exists only because of generator artifacts, so the OOD numbers may not carry to other data in either direction.",
+  "Numbers that cannot be traced to a committed file: the sanitiser removal counts in 4.7 (1,325 / 1,362 / 1,346 planted rows, 173 / 196 / 185 genuine rows) cite gitignored cache/s*_sanitised_*.json; 'a refit of seed 42 reproduces best.joblib with max |dp| = 0' has no committed artifact or test."
+ ],
+ "required_fixes": [
+  "In docs/defense_effectiveness_audit.md (section 6 row 'More defenses = safer', A05-13) and in STATUS.md, replace 'the full stack is the most expensive system in every condition tested' with what outcomes.csv shows: FULL costs more than B on clean data, partial_drain, consistent_dest and the temporal splits; it is cheaper than B under small_amounts (-125.5 [-246.7, -17.9], 5/5 seeds) and not distinguishable from B under combined (+60.7 [-13.8, +125.2]).",
+  "Narrow A05-04 and summary item 4 to: negative transfer to consistent_dest (3/3 seeds, at threshold and in AP); combined inherits a weaker effect (1 of 3 seed intervals threshold-free; mostly a threshold shift at the operating point); partial_drain unaffected. Downgrade the section 6 strength from 'convincing' to 'convincing for consistent_dest, suggestive for combined', and state that there are three seeds and no same-size retrain control.",
+  "State in summary item 1 and in the A05-01 row that c_r = 0.25 is the author's assumption and that at the repository's implicit c_r = 0 the deployed decision is cheaper than B on clean data (-27 [-57, -1]); make the unconditional summary sentence conditional on c_r.",
+  "Either commit the small JSON metadata behind the 4.7 sanitiser counts and the 4.8 gate table (cache/s*_sanitised_*.json, cache/s*_gate.json) or move those numbers into tables.md, so every number in the doc traces to a committed file.",
+  "Optional: replace the vacuous assertion at tests/test_sprint_defenses.py:142; note in ood.shift_verdicts that the evasion comparison is a point comparison on 58 frauds."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The branch is sound to keep merged: the code fix is correct and the main numbers reproduce exactly, but three statements in the audit document are stronger than its own result files and need rewording.\n\n- **Tests and lint:** 122 passed, 9 xfailed; ruff clean on src, tests and the specialist's scripts.\n- **Ownership:** no violations. `git diff worktree-sprint...HEAD` is empty because the branch is already merged, so I diffed against its base 2c9841a: one owned src file (`ood.py`), one test file, the doc, and the scripts, results and registry directories.\n- **Code fix:** the `ood.py` change is reporting-only and minimal. Both regression tests fail when the file is reverted and pass when restored.\n- **Reproduced independently** (own code, not the specialist's `decisions.py`):\n  - A05-01: DEPLOYED minus B is +118.15 on seed 42 and +110.85 on a seed-0 refit, matching to the cent.\n  - A05-02: the OOD router costs +125.95 and +128.80 on the same two seeds; on seed 42 it moves 19 blocked frauds and 379 legitimate rows to review and rescues none.\n  - A05-03: OOD flags on the 58 test frauds fall from 19 to 17 under `combined` and to 3 under `small_amounts`, with none gained.\n  - A05-04: my own leave-family-out retrain on seed 42 gives 32 to 26 blocked on `combined`, 45 to 33 on `consistent_dest`, and AP changes of -0.111 and -0.166.\n  - A05-12: type disparity 4.187 for B on seed 42, and 44,942 / 15,802 = 2.844.\n- **Not re-run:** pooled intervals, placebo comparisons, the pipeline bootstrap, and the ensemble, poisoning and gate results. I traced these to the committed CSVs only, because the score cache is gitignored and the machine is tight.\n\nWhat needs rewording:\n1. **Full stack claim is false as written.** \"The full stack is the most expensive system in every condition\" is contradicted by `outcomes.csv`: under `small_amounts` it is cheaper than B on 5 of 5 seeds, and under `combined` it is not distinguishable from B. STATUS.md repeats the claim.\n2. **Negative transfer is overgeneralised.** It is robust for `consistent_dest` only. `partial_drain` is unaffected, and on `combined` most of the at-threshold loss is the hardened model's higher threshold (31 against 32 blocked at a common threshold on seed 42).\n3. **The headline depends on an assumed review cost.** The +104 rests on c_r = 0.25, which the repository does not define; at c_r = 0 the deployed decision is cheaper than B. The doc gives the break-even, but one summary sentence is unconditional.\n\nAll results are synthetic PaySim-shaped data. My worktree is unchanged; the check scripts are in the scratchpad (`a05_check42.py`, `a05_check_multi.py`, `a05_trace.py`, `a05_trace2.py`)."
+}

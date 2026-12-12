@@ -3,6 +3,11 @@
 Uses SHAP TreeExplainer for tree models. If SHAP cannot handle the model, falls back to a model-agnostic
 reference-substitution attribution (replace one feature with its training median and measure the change
 in log-odds), so every model still yields reasons. Contributions are in log-odds; positive pushes toward fraud.
+
+The reference is fixed: the `reference` argument, else the bundle's own `reference` rows, else a fixed sample of
+the training split. It used to default to the median of the rows being explained, so a single row was its own
+reference (every contribution 0, every reason "toward legit") and a row's reasons changed with the rest of its
+batch (sprint A10, LLM-09).
 """
 
 import argparse
@@ -35,6 +40,23 @@ def _logit(p):
 
 
 _features = matrix  # kept for callers that imported the old name
+_REFERENCE_CACHE: dict = {}
+
+
+def default_reference(bundle: dict, n: int = 20_000, seed: int = config.SEED) -> pd.DataFrame:
+    """Reference rows for reference substitution, never the rows being explained: the bundle's `reference` if it
+    carries one, else a fixed sample of the training split (cached per file and column set)."""
+    if bundle.get("reference") is not None:
+        return bundle["reference"]
+    path = config.PROCESSED_DIR / "train.parquet"
+    if not path.exists():
+        raise RuntimeError(f"reference substitution needs reference rows: pass `reference`, store them in the bundle "
+                           f"under 'reference', or provide the training split at {path}")
+    key = (str(path), path.stat().st_mtime_ns, tuple(bundle["columns"]))
+    if key not in _REFERENCE_CACHE:
+        train = pd.read_parquet(path)
+        _REFERENCE_CACHE[key] = matrix(bundle, train.sample(n=min(n, len(train)), random_state=seed))
+    return _REFERENCE_CACHE[key]
 
 
 def attributions(bundle: dict, X: pd.DataFrame, reference: pd.DataFrame | None = None):
@@ -50,7 +72,7 @@ def attributions(bundle: dict, X: pd.DataFrame, reference: pd.DataFrame | None =
             return np.asarray(sv), "shap_tree"
         except Exception as e:  # noqa: BLE001 - shap raises assorted errors for unsupported models
             print(f"shap unavailable for {bundle['name']} ({type(e).__name__}); using reference substitution")
-    ref = (reference if reference is not None else X).median()
+    ref = (reference if reference is not None else default_reference(bundle)).median()
     base = _logit(model.predict_proba(X)[:, 1])
     out = np.zeros(X.shape, dtype=float)
     for j, col in enumerate(X.columns):

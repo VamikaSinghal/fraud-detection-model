@@ -1,0 +1,361 @@
+{
+  "machine": {
+    "time_utc": "2026-12-05T02:04:04+00:00",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M2",
+    "logical_cpus": 8,
+    "memory_gb": 8.0,
+    "load_average_1_5_15": [
+      6.15,
+      6.87,
+      7.08
+    ],
+    "python": "3.11.16",
+    "versions": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "fastapi": "0.165.0",
+      "pydantic": "2.14.4",
+      "shap": "0.51.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "thread_env": {
+      "OMP_NUM_THREADS": "8",
+      "OPENBLAS_NUM_THREADS": "2",
+      "MKL_NUM_THREADS": "2",
+      "LOKY_MAX_CPU_COUNT": "8"
+    },
+    "thread_pools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 8
+      }
+    ],
+    "sklearn_openmp_threads": 8,
+    "load_average_after": [
+      37.83,
+      16.22,
+      10.61
+    ]
+  },
+  "settings": {
+    "repeats": 100,
+    "warmup": 5,
+    "batch_repeats": 20,
+    "request_logging": "off, except in the row that says otherwise",
+    "client": "FastAPI TestClient, in process, one call at a time"
+  },
+  "attachments": {
+    "calibrated": true,
+    "ensemble": true,
+    "ood_detector": true
+  },
+  "model": "hist_gradient_boosting",
+  "single": {
+    "predict": {
+      "n": 100,
+      "p50_ms": 78.54204147588462,
+      "p95_ms": 99.86059135699179,
+      "p99_ms": 127.72819665551656,
+      "mean_ms": 81.21642587066162,
+      "min_ms": 66.97737501235679,
+      "max_ms": 137.16504100011662,
+      "per_s": 12.31278019538209
+    },
+    "predict + reasons": {
+      "n": 100,
+      "p50_ms": 105.07702099857852,
+      "p95_ms": 120.78384614724199,
+      "p99_ms": 135.73279120726517,
+      "mean_ms": 106.13814415293746,
+      "min_ms": 86.20858303038403,
+      "max_ms": 145.77300002565607,
+      "per_s": 9.42168348599606
+    },
+    "predict, request log on": {
+      "n": 100,
+      "p50_ms": 77.26837499649264,
+      "p95_ms": 110.52560271637047,
+      "p99_ms": 133.79438739735633,
+      "mean_ms": 81.54663996945601,
+      "min_ms": 66.61649997113273,
+      "max_ms": 133.87808302650228,
+      "per_s": 12.262920953880608
+    }
+  },
+  "batch": [
+    {
+      "n": 10,
+      "repeats": 20,
+      "total_ms": 74.71366651589051,
+      "p95_ms": 79.19962674786802,
+      "per_row_ms": 7.471366651589051,
+      "rows_per_s": 133.84432147862995
+    },
+    {
+      "n": 100,
+      "repeats": 20,
+      "total_ms": 70.93958350014873,
+      "p95_ms": 72.94702259532642,
+      "per_row_ms": 0.7093958350014873,
+      "rows_per_s": 1409.6502272217365
+    },
+    {
+      "n": 500,
+      "repeats": 20,
+      "total_ms": 103.56922898790799,
+      "p95_ms": 189.32086248241833,
+      "per_row_ms": 0.20713845797581598,
+      "rows_per_s": 4827.68873425114
+    }
+  ],
+  "threads": [
+    {
+      "openmp_limit": 1,
+      "effective_threads": 1,
+      "single": {
+        "n": 100,
+        "p50_ms": 76.95254101417959,
+        "p95_ms": 86.45046517776791,
+        "p99_ms": 101.41829380299897,
+        "mean_ms": 78.26411083166022,
+        "min_ms": 71.34541700361297,
+        "max_ms": 104.23175001051277,
+        "per_s": 12.777248592920442
+      },
+      "batch_rows": 500,
+      "batch": {
+        "n": 20,
+        "p50_ms": 98.73718750895932,
+        "p95_ms": 112.94883154041601,
+        "p99_ms": 120.92373271414543,
+        "mean_ms": 101.27585214504506,
+        "min_ms": 92.5605830270797,
+        "max_ms": 122.9174580075778,
+        "per_s": 4937.011038760858
+      }
+    },
+    {
+      "openmp_limit": 2,
+      "effective_threads": 2,
+      "single": {
+        "n": 100,
+        "p50_ms": 82.38485449692234,
+        "p95_ms": 115.87091189867348,
+        "p99_ms": 206.85573742550338,
+        "mean_ms": 87.48544914298691,
+        "min_ms": 64.9754159967415,
+        "max_ms": 217.2329580062069,
+        "per_s": 11.43047226477162
+      },
+      "batch_rows": 500,
+      "batch": {
+        "n": 20,
+        "p50_ms": 99.8513755039312,
+        "p95_ms": 134.3259940767894,
+        "p99_ms": 200.7720660214544,
+        "mean_ms": 106.19735430227593,
+        "min_ms": 83.70600000489503,
+        "max_ms": 217.3835840076208,
+        "per_s": 4708.215221415214
+      }
+    },
+    {
+      "openmp_limit": 4,
+      "effective_threads": 4,
+      "single": {
+        "n": 100,
+        "p50_ms": 81.74606249667704,
+        "p95_ms": 106.1646704794839,
+        "p99_ms": 135.13244147063236,
+        "mean_ms": 84.09296257072128,
+        "min_ms": 62.76875000912696,
+        "max_ms": 140.9593329881318,
+        "per_s": 11.891601501838048
+      },
+      "batch_rows": 500,
+      "batch": {
+        "n": 20,
+        "p50_ms": 87.80166646465659,
+        "p95_ms": 150.86837503768047,
+        "p99_ms": 251.64627501682827,
+        "mean_ms": 101.12893125624396,
+        "min_ms": 80.4494580370374,
+        "max_ms": 276.84075001161546,
+        "per_s": 4944.183566353359
+      }
+    },
+    {
+      "openmp_limit": 8,
+      "effective_threads": 8,
+      "single": {
+        "n": 100,
+        "p50_ms": 68.82681249408051,
+        "p95_ms": 82.33730029023718,
+        "p99_ms": 87.84580478502905,
+        "mean_ms": 69.92597292817663,
+        "min_ms": 59.33441699016839,
+        "max_ms": 89.45166599005461,
+        "per_s": 14.300837845004091
+      },
+      "batch_rows": 500,
+      "batch": {
+        "n": 20,
+        "p50_ms": 93.025979003869,
+        "p95_ms": 133.57604825578167,
+        "p99_ms": 176.01074323931238,
+        "mean_ms": 102.14554165140726,
+        "min_ms": 84.6199169754982,
+        "max_ms": 186.61941698519513,
+        "per_s": 4894.976245819453
+      }
+    }
+  ],
+  "stages": [
+    {
+      "rows": 1,
+      "score_call_ms": 98.83650051779114,
+      "steps": {
+        "request validation": {
+          "ms": 0.0010830117389559746,
+          "calls_per_request": 1,
+          "ms_per_request": 0.0010830117389559746,
+          "share_of_score_call": null
+        },
+        "request frame": {
+          "ms": 0.10504201054573059,
+          "calls_per_request": 1,
+          "ms_per_request": 0.10504201054573059,
+          "share_of_score_call": 0.001062785610532846
+        },
+        "feature matrix": {
+          "ms": 3.137832973152399,
+          "calls_per_request": 2,
+          "ms_per_request": 6.275665946304798,
+          "share_of_score_call": 0.06349542844422282
+        },
+        "model score": {
+          "ms": 12.55789550486952,
+          "calls_per_request": 1,
+          "ms_per_request": 12.55789550486952,
+          "share_of_score_call": 0.12705726567695533
+        },
+        "calibration and decision": {
+          "ms": 0.03908298094756901,
+          "calls_per_request": 1,
+          "ms_per_request": 0.03908298094756901,
+          "share_of_score_call": 0.00039543064295901345
+        },
+        "out-of-distribution check": {
+          "ms": 5.241000006208196,
+          "calls_per_request": 1,
+          "ms_per_request": 5.241000006208196,
+          "share_of_score_call": 0.05302696856678759
+        },
+        "ensemble disagreement": {
+          "ms": 68.28675049473532,
+          "calls_per_request": 1,
+          "ms_per_request": 68.28675049473532,
+          "share_of_score_call": 0.6909061949481236
+        },
+        "response objects": {
+          "ms": 6.331063574180007,
+          "calls_per_request": 1,
+          "ms_per_request": 6.331063574180007,
+          "share_of_score_call": 0.06405592611041888
+        }
+      },
+      "request_log_ms": 0.5128960183355957,
+      "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+    },
+    {
+      "rows": 500,
+      "score_call_ms": 107.98218747368082,
+      "steps": {
+        "request validation": {
+          "ms": 0.5359165370464325,
+          "calls_per_request": 1,
+          "ms_per_request": 0.5359165370464325,
+          "share_of_score_call": null
+        },
+        "request frame": {
+          "ms": 0.8071250340435654,
+          "calls_per_request": 1,
+          "ms_per_request": 0.8071250340435654,
+          "share_of_score_call": 0.007474612738700918
+        },
+        "feature matrix": {
+          "ms": 3.5169374896213412,
+          "calls_per_request": 2,
+          "ms_per_request": 7.0338749792426825,
+          "share_of_score_call": 0.06513921549289871
+        },
+        "model score": {
+          "ms": 10.308186989277601,
+          "calls_per_request": 1,
+          "ms_per_request": 10.308186989277601,
+          "share_of_score_call": 0.09546192043748031
+        },
+        "calibration and decision": {
+          "ms": 0.05400000372901559,
+          "calls_per_request": 1,
+          "ms_per_request": 0.05400000372901559,
+          "share_of_score_call": 0.0005000825135365714
+        },
+        "out-of-distribution check": {
+          "ms": 10.355042002629489,
+          "calls_per_request": 1,
+          "ms_per_request": 10.355042002629489,
+          "share_of_score_call": 0.09589583471953084
+        },
+        "ensemble disagreement": {
+          "ms": 60.73322950396687,
+          "calls_per_request": 1,
+          "ms_per_request": 60.73322950396687,
+          "share_of_score_call": 0.5624374808925755
+        },
+        "response objects": {
+          "ms": 18.690728960791603,
+          "calls_per_request": 1,
+          "ms_per_request": 18.690728960791603,
+          "share_of_score_call": 0.17309085320527715
+        }
+      },
+      "request_log_ms": 9.796146012376994,
+      "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+    }
+  ],
+  "concurrency": [
+    {
+      "threads": 1,
+      "calls": 200,
+      "decisions_per_s": 10.369938437004405,
+      "p50_ms": 85.33702103886753,
+      "p95_ms": 149.39721453119992
+    },
+    {
+      "threads": 2,
+      "calls": 200,
+      "decisions_per_s": 10.636882025826171,
+      "p50_ms": 183.8011249783449,
+      "p95_ms": 230.80771841923692
+    },
+    {
+      "threads": 4,
+      "calls": 200,
+      "decisions_per_s": 11.590190424989691,
+      "p50_ms": 335.0638124975376,
+      "p95_ms": 414.85791453451384
+    },
+    {
+      "threads": 8,
+      "calls": 200,
+      "decisions_per_s": 9.338487971323007,
+      "p50_ms": 846.1583334719762,
+      "p95_ms": 941.5178020630265
+    }
+  ]
+}

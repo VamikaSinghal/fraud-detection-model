@@ -85,7 +85,7 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 ## Inputs the model has never seen
 
 - Out-of-distribution detector (isolation forest + per-feature training envelope) flags 0.88% of test traffic and routes it to review regardless of score.
-- Shifts it catches: currency_x100, combined_attack. Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances.
+- Shifts it catches: currency_x100. Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances. Evasion: attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.
 - Attack-detection ROC-AUC: OOD score 0.820, ensemble disagreement 0.987.
 - Fraud rate among flagged rows 4.77% vs 0.09% in-distribution.
 
@@ -131,7 +131,7 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 
 ## Are the safety mechanisms themselves tested?
 
-- Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones.
+- Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones. These rates are measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`).
 - Explanation deletion test: replacing the top-5 attributed features with legitimate-traffic medians drops fraud log-odds 2.1x more than replacing 5 random features.
 - Prompt injection: 6 payloads planted in the identifier fields reached the LLM's facts 0 times (allow-listed numeric facts only); had a writer complied, the gate rejects flipped action 100%, cited approval 100%, echoed payload 100%; a payload in `type` is stopped by the schema gate.
 

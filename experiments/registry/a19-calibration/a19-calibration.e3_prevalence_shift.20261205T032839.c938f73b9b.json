@@ -1,0 +1,405 @@
+{
+  "experiment_id": "a19-calibration.e3_prevalence_shift.20261205T032839.c938f73b9b",
+  "study": "a19-calibration",
+  "name": "e3_prevalence_shift",
+  "timestamp": "2026-12-05T03:28:39+00:00",
+  "git": {
+    "commit": "58efb16898974f15444993f00e0a9f47e778d437",
+    "branch": "sprint/a19-calibration",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (shipped splits + fresh files from synth.generate)",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "calibrators fitted on the shipped validation split or on pieces of 30 pool files; scored on 30 other files",
+  "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029
+  ],
+  "config": {
+    "ks": [
+      0.5,
+      1.0,
+      2.0,
+      5.0,
+      10.0
+    ],
+    "pi_calibration": 0.0013111111111111112,
+    "pi_population": 0.0013,
+    "n_boot": 500,
+    "n_windows": 200,
+    "window_rows": 45000,
+    "eval_seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027,
+      2028,
+      2029
+    ]
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": "probability calibration",
+  "metrics": {
+    "k0.5.oracle_cost": 55.80627407815079,
+    "k0.5.raw_tuned_cost": 66.79341572021814,
+    "k0.5.isotonic.stale_cost": 67.01856206534248,
+    "k0.5.isotonic.stale_expected_over_observed": 1.4080377317611754,
+    "k0.5.isotonic.known_prior_cost": 59.738830239655776,
+    "k0.5.isotonic.em_population_cost": 60.31420423275129,
+    "k0.5.isotonic.em_pi_hat_over_true": 1.1774203802470002,
+    "k0.5.isotonic.em_windows_pi_hat_over_true": 1.1728442577433726,
+    "k0.5.platt.stale_cost": 57.922649722319505,
+    "k0.5.platt.stale_expected_over_observed": 1.3841667186163482,
+    "k0.5.platt.known_prior_cost": 56.166508230349734,
+    "k0.5.platt.em_population_cost": 56.07144644018612,
+    "k0.5.platt.em_pi_hat_over_true": 1.116864764747149,
+    "k0.5.platt.em_windows_pi_hat_over_true": 1.1087119313344846,
+    "k0.5.beta.stale_cost": 59.89393105518587,
+    "k0.5.beta.stale_expected_over_observed": 1.3963167149661035,
+    "k0.5.beta.known_prior_cost": 56.24656026417171,
+    "k0.5.beta.em_population_cost": 56.46670335718217,
+    "k0.5.beta.em_pi_hat_over_true": 1.1107634924519751,
+    "k0.5.beta.em_windows_pi_hat_over_true": 1.1025400478199499,
+    "k0.5.prior.stale_cost": 62.86586281082703,
+    "k0.5.prior.stale_expected_over_observed": 0.5633892546741505,
+    "k0.5.prior.known_prior_cost": 72.53214589483164,
+    "k0.5.prior.em_population_cost": 292.69024866163005,
+    "k0.5.prior.em_pi_hat_over_true": 3.319417833405519e-24,
+    "k0.5.prior.em_windows_pi_hat_over_true": 0.002920333788736082,
+    "k1.0.oracle_cost": 80.47,
+    "k1.0.raw_tuned_cost": 83.975,
+    "k1.0.isotonic.stale_cost": 84.14999999999999,
+    "k1.0.isotonic.stale_expected_over_observed": 1.0871643834936058,
+    "k1.0.isotonic.known_prior_cost": 84.14999999999999,
+    "k1.0.isotonic.em_population_cost": 84.065,
+    "k1.0.isotonic.em_pi_hat_over_true": 1.115757992121088,
+    "k1.0.isotonic.em_windows_pi_hat_over_true": 1.1279384220894146,
+    "k1.0.platt.stale_cost": 80.86,
+    "k1.0.platt.stale_expected_over_observed": 1.0644264173992368,
+    "k1.0.platt.known_prior_cost": 80.905,
+    "k1.0.platt.em_population_cost": 80.78,
+    "k1.0.platt.em_pi_hat_over_true": 1.0871743570281773,
+    "k1.0.platt.em_windows_pi_hat_over_true": 1.1014892097319104,
+    "k1.0.beta.stale_cost": 80.78,
+    "k1.0.beta.stale_expected_over_observed": 1.0659953990881088,
+    "k1.0.beta.known_prior_cost": 80.89,
+    "k1.0.beta.em_population_cost": 81.085,
+    "k1.0.beta.em_pi_hat_over_true": 1.0913678388800727,
+    "k1.0.beta.em_windows_pi_hat_over_true": 1.1053972081591945,
+    "k1.0.prior.stale_cost": 115.125,
+    "k1.0.prior.stale_expected_over_observed": 0.5038514469629054,
+    "k1.0.prior.known_prior_cost": 115.2,
+    "k1.0.prior.em_population_cost": 203.255,
+    "k1.0.prior.em_pi_hat_over_true": 0.1722663926692099,
+    "k1.0.prior.em_windows_pi_hat_over_true": 0.18311259830150717,
+    "k2.0.oracle_cost": 117.78188355138322,
+    "k2.0.raw_tuned_cost": 118.27124737840806,
+    "k2.0.isotonic.stale_cost": 118.3461500049935,
+    "k2.0.isotonic.stale_expected_over_observed": 0.9267277093598374,
+    "k2.0.isotonic.known_prior_cost": 118.02157195645661,
+    "k2.0.isotonic.em_population_cost": 117.97163687206631,
+    "k2.0.isotonic.em_pi_hat_over_true": 1.0730681205923642,
+    "k2.0.isotonic.em_windows_pi_hat_over_true": 1.068666366513075,
+    "k2.0.platt.stale_cost": 126.64536103066014,
+    "k2.0.platt.stale_expected_over_observed": 0.9045562667925494,
+    "k2.0.platt.known_prior_cost": 118.56586437631078,
+    "k2.0.platt.em_population_cost": 117.98661739738341,
+    "k2.0.platt.em_pi_hat_over_true": 1.0619304818743058,
+    "k2.0.platt.em_windows_pi_hat_over_true": 1.0580564807727695,
+    "k2.0.beta.stale_cost": 122.47078797563168,
+    "k2.0.beta.stale_expected_over_observed": 0.9008347411508987,
+    "k2.0.beta.known_prior_cost": 118.4809747328473,
+    "k2.0.beta.em_population_cost": 119.4197543193848,
+    "k2.0.beta.em_pi_hat_over_true": 1.0689801359582605,
+    "k2.0.beta.em_windows_pi_hat_over_true": 1.0650868520226353,
+    "k2.0.prior.stale_cost": 219.43972835314094,
+    "k2.0.prior.stale_expected_over_observed": 0.47408254310587067,
+    "k2.0.prior.known_prior_cost": 193.63827024867672,
+    "k2.0.prior.em_population_cost": 225.50684110656147,
+    "k2.0.prior.em_pi_hat_over_true": 0.4517795940090058,
+    "k2.0.prior.em_windows_pi_hat_over_true": 0.4475275699554494,
+    "k5.0.oracle_cost": 201.02964584162356,
+    "k5.0.raw_tuned_cost": 220.62773577397533,
+    "k5.0.isotonic.stale_cost": 220.40389972144845,
+    "k5.0.isotonic.stale_expected_over_observed": 0.8304657048795749,
+    "k5.0.isotonic.known_prior_cost": 218.70274572224432,
+    "k5.0.isotonic.em_population_cost": 218.46896140071627,
+    "k5.0.isotonic.em_pi_hat_over_true": 1.0353166742961586,
+    "k5.0.isotonic.em_windows_pi_hat_over_true": 1.0348183478286734,
+    "k5.0.platt.stale_cost": 263.2908873855949,
+    "k5.0.platt.stale_expected_over_observed": 0.8086341764275151,
+    "k5.0.platt.known_prior_cost": 203.10883406287306,
+    "k5.0.platt.em_population_cost": 202.7705929168325,
+    "k5.0.platt.em_pi_hat_over_true": 1.0401420399272012,
+    "k5.0.platt.em_windows_pi_hat_over_true": 1.0396921557030236,
+    "k5.0.beta.stale_cost": 246.8961400716275,
+    "k5.0.beta.stale_expected_over_observed": 0.8017383463889107,
+    "k5.0.beta.known_prior_cost": 203.39235972940708,
+    "k5.0.beta.em_population_cost": 202.8452049343414,
+    "k5.0.beta.em_pi_hat_over_true": 1.0459518943397512,
+    "k5.0.beta.em_windows_pi_hat_over_true": 1.0455676911542044,
+    "k5.0.prior.stale_cost": 530.7650218861918,
+    "k5.0.prior.stale_expected_over_observed": 0.45622120079179107,
+    "k5.0.prior.known_prior_cost": 388.07699960206924,
+    "k5.0.prior.em_population_cost": 419.57321925984877,
+    "k5.0.prior.em_pi_hat_over_true": 0.6598557865454635,
+    "k5.0.prior.em_windows_pi_hat_over_true": 0.6581853797251899,
+    "k10.0.oracle_cost": 286.5276267668281,
+    "k10.0.raw_tuned_cost": 389.46822180488283,
+    "k10.0.isotonic.stale_cost": 388.75160620737375,
+    "k10.0.isotonic.stale_expected_over_observed": 0.7983783700528809,
+    "k10.0.isotonic.known_prior_cost": 292.44341207867944,
+    "k10.0.isotonic.em_population_cost": 292.44341207867944,
+    "k10.0.isotonic.em_pi_hat_over_true": 1.0173889701574732,
+    "k10.0.isotonic.em_windows_pi_hat_over_true": 1.019323125156851,
+    "k10.0.platt.stale_cost": 488.6923000889592,
+    "k10.0.platt.stale_expected_over_observed": 0.77666014630315,
+    "k10.0.platt.known_prior_cost": 294.9194425224869,
+    "k10.0.platt.em_population_cost": 294.4746466343778,
+    "k10.0.platt.em_pi_hat_over_true": 1.0314066016244565,
+    "k10.0.platt.em_windows_pi_hat_over_true": 1.0335023728014736,
+    "k10.0.beta.stale_cost": 452.1399624394583,
+    "k10.0.beta.stale_expected_over_observed": 0.7687062148019492,
+    "k10.0.beta.known_prior_cost": 290.2589700504102,
+    "k10.0.beta.em_population_cost": 289.7005041020065,
+    "k10.0.beta.em_pi_hat_over_true": 1.0347976810551298,
+    "k10.0.beta.em_windows_pi_hat_over_true": 1.03689168844062,
+    "k10.0.prior.stale_cost": 1044.3066126322033,
+    "k10.0.prior.stale_expected_over_observed": 0.4502674200211437,
+    "k10.0.prior.known_prior_cost": 615.1625976079865,
+    "k10.0.prior.em_population_cost": 672.862508648809,
+    "k10.0.prior.em_pi_hat_over_true": 0.749363559183846,
+    "k10.0.prior.em_windows_pi_hat_over_true": 0.7504002750084737
+  },
+  "ci": {
+    "k0.5.isotonic.stale_cost": [
+      66.00477810576875,
+      68.18744684044628
+    ],
+    "k0.5.isotonic.known_prior_cost": [
+      58.525416520738474,
+      61.11497473357682
+    ],
+    "k0.5.platt.stale_cost": [
+      56.730374743583326,
+      59.32168409466153
+    ],
+    "k0.5.platt.known_prior_cost": [
+      54.75008755691199,
+      57.63558813228598
+    ],
+    "k0.5.beta.stale_cost": [
+      58.64999749837395,
+      61.25769250012508
+    ],
+    "k0.5.beta.known_prior_cost": [
+      55.000750487817086,
+      57.66585780757492
+    ],
+    "k0.5.prior.stale_cost": [
+      60.8399209486166,
+      65.02514134187223
+    ],
+    "k0.5.prior.known_prior_cost": [
+      70.23302646720369,
+      74.97736028418471
+    ],
+    "k1.0.isotonic.stale_cost": [
+      82.344,
+      86.12312499999999
+    ],
+    "k1.0.isotonic.known_prior_cost": [
+      82.344,
+      86.12312499999999
+    ],
+    "k1.0.platt.stale_cost": [
+      78.64975,
+      83.4855
+    ],
+    "k1.0.platt.known_prior_cost": [
+      78.58850000000001,
+      83.572875
+    ],
+    "k1.0.beta.stale_cost": [
+      78.58212499999999,
+      83.37575
+    ],
+    "k1.0.beta.known_prior_cost": [
+      78.6745,
+      83.47437500000001
+    ],
+    "k1.0.prior.stale_cost": [
+      111.27475000000001,
+      119.41100000000002
+    ],
+    "k1.0.prior.known_prior_cost": [
+      111.34087500000001,
+      119.48125
+    ],
+    "k2.0.isotonic.stale_cost": [
+      114.76580445420953,
+      122.0694347348447
+    ],
+    "k2.0.isotonic.known_prior_cost": [
+      114.46070108858484,
+      121.42265055427943
+    ],
+    "k2.0.platt.stale_cost": [
+      122.04821232397883,
+      131.85059422750425
+    ],
+    "k2.0.platt.known_prior_cost": [
+      115.07552681514032,
+      122.35431439129133
+    ],
+    "k2.0.beta.stale_cost": [
+      118.14466193947868,
+      127.50998701687807
+    ],
+    "k2.0.beta.known_prior_cost": [
+      114.46269849196045,
+      122.49875162289024
+    ],
+    "k2.0.prior.stale_cost": [
+      211.88167881753722,
+      228.11445121342254
+    ],
+    "k2.0.prior.known_prior_cost": [
+      186.98254768800558,
+      201.21117547188655
+    ],
+    "k5.0.isotonic.stale_cost": [
+      211.3208814166335,
+      229.53280441703143
+    ],
+    "k5.0.isotonic.known_prior_cost": [
+      209.9682898925587,
+      227.0893851969757
+    ],
+    "k5.0.platt.stale_cost": [
+      251.5902307998408,
+      275.97803919617985
+    ],
+    "k5.0.platt.known_prior_cost": [
+      193.29300139275765,
+      211.96043076004773
+    ],
+    "k5.0.beta.stale_cost": [
+      235.93861918026263,
+      259.11050039793076
+    ],
+    "k5.0.beta.known_prior_cost": [
+      193.5632212495026,
+      212.09647333863907
+    ],
+    "k5.0.prior.stale_cost": [
+      511.78235674492635,
+      552.325159172304
+    ],
+    "k5.0.prior.known_prior_cost": [
+      371.1225378034222,
+      404.55046259450853
+    ],
+    "k10.0.isotonic.stale_cost": [
+      370.70129485025205,
+      406.58866264702976
+    ],
+    "k10.0.isotonic.known_prior_cost": [
+      279.6003014727686,
+      306.45522388059703
+    ],
+    "k10.0.platt.stale_cost": [
+      465.49434120786793,
+      513.6721607195809
+    ],
+    "k10.0.platt.known_prior_cost": [
+      281.0588613225264,
+      309.0457892655926
+    ],
+    "k10.0.beta.stale_cost": [
+      430.26131758426413,
+      476.4639962439458
+    ],
+    "k10.0.beta.known_prior_cost": [
+      276.8745675595532,
+      303.8576158940397
+    ],
+    "k10.0.prior.stale_cost": [
+      1006.4061727784916,
+      1087.13341405555
+    ],
+    "k10.0.prior.known_prior_cost": [
+      589.5991894830483,
+      644.2515073638431
+    ]
+  },
+  "runtime_s": 362.62189173698425,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-2/experiments/results/a19-calibration/e3_prevalence.json",
+      "sha256": "520c372c19c6ac55ca2a2205f695fbbca36aa9b256c13c8e03aa805420bacb60"
+    }
+  ],
+  "notes": "Pure label shift by re-weighting frauds; costs per 45,000 rows."
+}

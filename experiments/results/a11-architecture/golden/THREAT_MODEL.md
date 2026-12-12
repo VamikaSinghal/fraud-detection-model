@@ -40,7 +40,7 @@ Assets: the customers' money and access to it; the customers' transaction data; 
 
 - **Capability assumed.** Plants text in any free field an upstream system passes through; or the model itself invents evidence.
 - **Attack surface.** The case-note writer and what an analyst reads.
-- **Measured.** Narrative gate red team: catches 100% of fabricated notes, rejects 0% of faithful ones. 6 injection payloads planted in identifier fields reached the LLM's facts 0 times; a complying writer is rejected flipped action 100%, cited approval 100%, echoed payload 100%.
+- **Measured.** Narrative gate red team: catches 100% of fabricated notes, rejects 0% of faithful ones (measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`)). 6 injection payloads planted in identifier fields reached the LLM's facts 0 times; a complying writer is rejected flipped action 100%, cited approval 100%, echoed payload 100%.
 - **Mitigations in place.** Facts built from an allow-list of numeric fields; identifiers never reach the prompt. Faithfulness gate: numbers, signals, action, meta-text, structured text; template fallback. The LLM never decides; it writes prose about a decision already made.
 - **Residual risk.** A fluent, faithful but misleading emphasis is not caught by any rule; analysts are told the note is a summary of the evidence, not an assessment.
 
@@ -48,7 +48,7 @@ Assets: the customers' money and access to it; the customers' transaction data; 
 
 - **Capability assumed.** None; time, a product change, a new fraud ring.
 - **Attack surface.** Any input the training data did not cover; any day without labels.
-- **Measured.** OOD detector flags 0.88% of test traffic; catches currency_x100, combined_attack. Replay: a population shift is caught by the monitor on day 0; an evasion shift is seen only by ood_rate, review, backlog grows.
+- **Measured.** OOD detector flags 0.88% of test traffic; catches currency_x100; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion. Replay: a population shift is caught by the monitor on day 0; an evasion shift is seen only by ood_rate, review, backlog grows.
 - **Mitigations in place.** OOD detector forces review on novel inputs; label-free monitor on scores, features and alert rate. Time-based evaluation; windowed history features; `/monitor` on the request log.
 - **Residual risk.** Label-free monitoring does not see adaptive evasion. Label latency is the real time-to-detect.
 

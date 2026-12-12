@@ -16,17 +16,55 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config
-from fraud_detection.drift import EXPECTED_SHIFT
+from fraud_detection.drift import EXPECTED_SHIFT, psi_edges
 from fraud_detection.features import matrix
 from fraud_detection.train import load_split
 
-REFERENCE_PATH = config.MODELS_DIR / "monitor_reference.json"
+REFERENCE_PATH = config.MODELS_DIR / "monitor_reference.json"  # kept for callers that read or patch it
+_IMPORT_TIME_REFERENCE_PATH = REFERENCE_PATH
 SCORE_EDGES = [0.0, 1e-4, 1e-3, 0.01, 0.05, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0001]
 PSI_WARN, PSI_ALERT, Z_ALERT = 0.10, 0.25, 3.0
+# Time-of-day features follow the clock, not the traffic: a window that covers only part of a day cannot match the
+# reference's whole-day profile, so they are compared only when the window spans at least a day of `step`s.
+TIME_OF_DAY_FEATURES = ("hourOfDay",)
+STEPS_PER_DAY = 24
+
+
+def window_span_steps(X: pd.DataFrame) -> int | None:
+    """Number of hourly steps a window covers (None when the matrix carries no `step`)."""
+    if "step" not in X.columns or not len(X):
+        return None
+    return int(X["step"].max() - X["step"].min()) + 1
+
+
+def reference_path():
+    """Where the reference lives, resolved when called (audit AUD-39 remainder). An explicitly assigned
+    `REFERENCE_PATH` wins; otherwise the path follows `config.MODELS_DIR`, so a workspace that moves the models
+    directory (the test suite does) no longer reads the repository's own reference."""
+    if REFERENCE_PATH != _IMPORT_TIME_REFERENCE_PATH:
+        return REFERENCE_PATH
+    return config.MODELS_DIR / "monitor_reference.json"
 
 
 def score_hist(p: np.ndarray) -> list[float]:
     return (np.histogram(p, SCORE_EDGES)[0] / max(len(p), 1)).tolist()
+
+
+def alert_rate_z(rate: float, n: int, ref_rate: float, ref_n: int | None = None) -> float:
+    """Two-sample z for a window's alert rate against the reference's.
+
+    The reference rate is itself estimated from `ref_n` rows, so its sampling variance counts too (pooled proportion,
+    1/n + 1/ref_n). Treating it as exact understated the standard error by sqrt(1 + n/ref_n): for a window as large
+    as the 45,000-row reference, |z| > 3 meant |z| > 2.12 on the correct scale, a 3.4% two-sided false-alarm rate
+    instead of 0.27% (sprint study A07, docs/observability_gap_study.md). A reference without a row count falls back
+    to the one-sample form."""
+    n = max(int(n), 1)
+    if not ref_n:
+        se = sqrt(ref_rate * (1 - ref_rate) / n) or 1e-9
+        return (rate - ref_rate) / se
+    pooled = (rate * n + ref_rate * ref_n) / (n + ref_n)
+    se = sqrt(pooled * (1 - pooled) * (1 / n + 1 / ref_n)) or 1e-9
+    return (rate - ref_rate) / se
 
 
 def _psi_from_hist(expected, actual) -> float:
@@ -35,17 +73,24 @@ def _psi_from_hist(expected, actual) -> float:
 
 
 def build_reference(bundle: dict, X: pd.DataFrame, n_quantiles: int = 10) -> dict:
+    """Freeze the score distribution, the alert rate and a histogram of every input not expected to shift.
+
+    Binary and near-constant inputs are binned by `drift.psi_edges` (the most common value gets a bin of its own).
+    They used to be left out because their decile edges collapse: the five transaction-type one-hots, origEmptiedOut,
+    destIsMerchant, destIsNew and orig_prior_txns_24h were never checked, so a change in the type mix was invisible
+    (sprint studies A02, A04 and A07). An input with a single value in the reference is still left out: there is no
+    distribution to compare a window with."""
     p = bundle["model"].predict_proba(X)[:, 1]
     thr = bundle.get("threshold", 0.5)
     feats = {}
     for c in X.columns:
         if c in EXPECTED_SHIFT:
             continue
-        edges = np.unique(np.quantile(X[c], np.linspace(0, 1, n_quantiles + 1)))
-        if len(edges) < 3:
+        values = X[c].to_numpy(dtype=float)
+        if len(values) == 0 or values.min() == values.max():
             continue
-        edges[0], edges[-1] = -np.inf, np.inf
-        feats[c] = {"edges": edges.tolist(), "hist": (np.histogram(X[c], edges)[0] / len(X)).tolist()}
+        edges = psi_edges(values, n_quantiles)
+        feats[c] = {"edges": edges.tolist(), "hist": (np.histogram(values, edges)[0] / len(X)).tolist()}
     return {"n": int(len(X)), "threshold": thr, "alert_rate": float((p >= thr).mean()),
             "mean_score": float(p.mean()), "score_hist": score_hist(p), "features": feats}
 
@@ -55,16 +100,24 @@ def check_batch(bundle: dict, df: pd.DataFrame, ref: dict) -> dict:
 
 
 def check_features(bundle: dict, X: pd.DataFrame, ref: dict) -> dict:
-    """Same check on an already-engineered feature matrix (what the API logs)."""
+    """Same check on an already-engineered feature matrix (what the API logs).
+
+    Time-of-day features are skipped (and listed under `skipped_features`) when the window spans less than a day:
+    a few hours of traffic hold a few values of `hourOfDay`, so its PSI against the whole-day reference was above
+    0.25 on every such window whatever the traffic did (median 10.5 on 1,000-row windows; sprint study A07)."""
     p = bundle["model"].predict_proba(X)[:, 1]
     thr = ref["threshold"]
     n, alert_rate = len(p), float((p >= thr).mean())
-    se = sqrt(ref["alert_rate"] * (1 - ref["alert_rate"]) / max(n, 1)) or 1e-9
-    z = (alert_rate - ref["alert_rate"]) / se
+    z = alert_rate_z(alert_rate, n, ref["alert_rate"], ref.get("n"))
     score_psi = _psi_from_hist(ref["score_hist"], score_hist(p))
-    feat_psi = {}
+    span = window_span_steps(X)
+    sub_day = span is not None and span < STEPS_PER_DAY
+    feat_psi, skipped = {}, []
     for c, r in ref["features"].items():
         if c in X.columns:
+            if sub_day and c in TIME_OF_DAY_FEATURES:
+                skipped.append(c)
+                continue
             hist = np.histogram(X[c], np.asarray(r["edges"]))[0] / max(len(X), 1)
             feat_psi[c] = _psi_from_hist(r["hist"], hist)
     worst = sorted(feat_psi.items(), key=lambda kv: -kv[1])[:5]
@@ -83,7 +136,8 @@ def check_features(bundle: dict, X: pd.DataFrame, ref: dict) -> dict:
             reasons.append(f"feature {c} PSI {v:.3f} > {PSI_WARN}"); level = max(level, 1)
     return {"verdict": ["ok", "warn", "alert"][level], "n": n, "alert_rate": alert_rate,
             "reference_alert_rate": ref["alert_rate"], "alert_rate_z": float(z), "mean_score": float(p.mean()),
-            "score_psi": score_psi, "top_feature_psi": dict(worst), "reasons": reasons}
+            "score_psi": score_psi, "top_feature_psi": dict(worst), "reasons": reasons,
+            "window_span_steps": span, "skipped_features": skipped}
 
 
 def main():
@@ -94,14 +148,15 @@ def main():
     p.add_argument("--out", default=None)
     a = p.parse_args()
     bundle = joblib.load(a.model)
-    if a.reference or not REFERENCE_PATH.exists():
+    path = reference_path()
+    if a.reference or not path.exists():
         X_val, _ = load_split("val")
         ref = build_reference(bundle, X_val.reindex(columns=bundle["columns"], fill_value=0).astype(float))
-        REFERENCE_PATH.write_text(json.dumps(ref, indent=2))
+        path.write_text(json.dumps(ref, indent=2))
         print(f"reference built from {ref['n']:,} validation rows: alert rate {ref['alert_rate']:.4%}, "
               f"{len(ref['features'])} features")
     if a.batch:
-        ref = json.loads(REFERENCE_PATH.read_text())
+        ref = json.loads(path.read_text())
         result = check_batch(bundle, pd.read_csv(a.batch), ref)
         print(json.dumps(result, indent=2))
         if a.out:

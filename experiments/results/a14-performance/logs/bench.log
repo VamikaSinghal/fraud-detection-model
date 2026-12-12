@@ -1,0 +1,32 @@
+Machine: Apple M2, 8 logical CPUs, 8.0 GB, macOS-26.6.1-arm64-arm-64bit; Python 3.11.16, scikit-learn 1.9.1, pandas 3.1.1; OMP_NUM_THREADS=2, OPENBLAS_NUM_THREADS=2, MKL_NUM_THREADS=2, LOKY_MAX_CPU_COUNT=2; scikit-learn uses 2 OpenMP thread(s); load average 5.13 when the run started.
+predict: median 21.5 ms, p95 24.9 ms, 45 decisions/s (n=60)
+predict + reasons: median 41.4 ms, p95 46.5 ms, 23 decisions/s (n=60)
+predict, request log on: median 24.3 ms, p95 27.8 ms, 37 decisions/s (n=60)
+batch 10: median 22 ms, p95 25 ms, 2.25 ms/row, 445 rows/s (n=12)
+batch 100: median 30 ms, p95 34 ms, 0.30 ms/row, 3384 rows/s (n=12)
+batch 500: median 49 ms, p95 60 ms, 0.10 ms/row, 10263 rows/s (n=12)
+steps, 1 row(s): scoring call 20.40 ms
+  request validation              0.001 ms    -
+  request frame                   0.111 ms  1%
+  feature matrix                  6.279 ms  31%
+  model score                     0.961 ms  5%
+  calibration and decision        0.042 ms  0%
+  out-of-distribution check       5.298 ms  26%
+  ensemble disagreement           5.572 ms  27%
+  response objects                2.137 ms  10%
+steps, 500 row(s): scoring call 42.84 ms
+  request validation              0.542 ms    -
+  request frame                   0.852 ms  2%
+  feature matrix                  7.564 ms  18%
+  model score                     1.946 ms  5%
+  calibration and decision        0.057 ms  0%
+  out-of-distribution check      10.109 ms  24%
+  ensemble disagreement          10.338 ms  24%
+  response objects               11.972 ms  28%
+OMP_NUM_THREADS=1: single median 20.6 ms, p95 21.8 ms; batch 500 median 49 ms; best concurrent throughput nan decisions/s
+OMP_NUM_THREADS=2: single median 21.8 ms, p95 24.0 ms; batch 500 median 47 ms; best concurrent throughput nan decisions/s
+OMP_NUM_THREADS=8: single median 73.7 ms, p95 90.6 ms; batch 500 median 103 ms; best concurrent throughput nan decisions/s
+load bundle: median 37.7 ms
+account history, raw file: median 277.6 ms, 1,063,387 rows/s
+feature matrix, test split: median 3.3 ms, 13,521,693 rows/s
+predict.score, test split: median 456.1 ms, 99,041 rows/s

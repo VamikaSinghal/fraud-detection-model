@@ -1,0 +1,38 @@
+{
+  "destinations_with_a_fraud": 178,
+  "destinations_with_mixed_labels": 0,
+  "fraud_destination_sizes": {
+    "1": 122,
+    "2": 5,
+    "3": 10,
+    "4": 13,
+    "5": 9,
+    "6": 8,
+    "7": 8,
+    "8": 1,
+    "9": 1,
+    "10": 1
+  },
+  "val": {
+    "rows": 45000,
+    "frauds": 59,
+    "rows_origin_in_train": 0.00022222222222222223,
+    "frauds_origin_in_train": 0.0,
+    "rows_destination_in_train": 0.48302222222222224,
+    "legit_rows_destination_in_train": 0.48289980196257315,
+    "frauds_destination_in_train": 0.576271186440678,
+    "frauds_destination_received_train_fraud": 34
+  },
+  "test": {
+    "rows": 45000,
+    "frauds": 58,
+    "rows_origin_in_train": 0.00024444444444444443,
+    "frauds_origin_in_train": 0.0,
+    "rows_destination_in_train": 0.4825333333333333,
+    "legit_rows_destination_in_train": 0.48226603177428684,
+    "frauds_destination_in_train": 0.6896551724137931,
+    "frauds_destination_received_train_fraud": 40
+  },
+  "runtime_s": 13.0,
+  "data": "synthetic PaySim-shaped"
+}

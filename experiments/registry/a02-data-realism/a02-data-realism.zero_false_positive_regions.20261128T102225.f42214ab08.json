@@ -1,0 +1,84 @@
+{
+  "experiment_id": "a02-data-realism.zero_false_positive_regions.20261128T102225.f42214ab08",
+  "study": "a02-data-realism",
+  "name": "zero_false_positive_regions",
+  "timestamp": "2026-11-28T10:22:25+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim + ulb_creditcard (real anonymized)",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "none (whole data set, descriptive)",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "measure": "largest fraud share isolated by one one-sided threshold with no legit row"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "synthetic_default": {
+      "best_feature": "step",
+      "best_zero_fp_recall": 0.0,
+      "top5": {
+        "step": 0.0,
+        "amount": 0.0,
+        "oldbalanceOrg": 0.0,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 0.0
+      },
+      "n_frauds": 390,
+      "R_dest": {
+        "frauds": 227,
+        "legit": 0,
+        "zero_fp_recall": 0.5820512820512821
+      }
+    },
+    "synthetic_harder": {
+      "best_feature": "step",
+      "best_zero_fp_recall": 0.0,
+      "top5": {
+        "step": 0.0,
+        "amount": 0.0,
+        "oldbalanceOrg": 0.0,
+        "newbalanceOrig": 0.0,
+        "oldbalanceDest": 0.0
+      },
+      "n_frauds": 390,
+      "R_dest": {
+        "frauds": 0,
+        "legit": 0,
+        "zero_fp_recall": 0.0
+      }
+    },
+    "ulb_creditcard_real_anonymized": {
+      "best_feature": "raw__V18",
+      "best_zero_fp_recall": 0.1443089430894309,
+      "top5": {
+        "raw__V18": 0.1443089430894309,
+        "raw__V16": 0.10569105691056911,
+        "raw__V17": 0.10365853658536585,
+        "raw__V9": 0.08333333333333333,
+        "raw__V12": 0.06097560975609756
+      },
+      "n_frauds": 492
+    },
+    "seconds": 6.3
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

@@ -179,6 +179,15 @@ def write_report(results: dict[str, pd.DataFrame], lags: dict[str, dict], shift_
     path.write_text("\n".join(L))
 
 
+def load_reference(bundle: dict) -> dict:
+    """The monitoring reference for this workspace (resolved at call time), or one built from validation."""
+    path = monitor.reference_path()
+    if path.exists():
+        return json.loads(path.read_text())
+    X_val, _ = load_split("val")
+    return monitor.build_reference(bundle, X_val.reindex(columns=bundle["columns"], fill_value=0).astype(float))
+
+
 def main():
     matplotlib.use("Agg")
     p = argparse.ArgumentParser(description=__doc__)
@@ -191,11 +200,7 @@ def main():
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
     days = sorted((test["step"] // 24).unique())
     shift_day = a.shift_day if a.shift_day is not None else int(days[len(days) // 2])
-    if monitor.REFERENCE_PATH.exists():
-        ref = json.loads(monitor.REFERENCE_PATH.read_text())
-    else:
-        X_val, _ = load_split("val")
-        ref = monitor.build_reference(bundle, X_val.reindex(columns=bundle["columns"], fill_value=0).astype(float))
+    ref = load_reference(bundle)
     ens_path = config.MODELS_DIR / "ensemble.joblib"
     ens = joblib.load(ens_path) if ens_path.exists() else None
 

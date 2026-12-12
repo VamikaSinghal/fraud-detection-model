@@ -1,0 +1,301 @@
+{
+  "experiment_id": "a02-data-realism.ablation_by_generator_variant.20261128T102224.1c009c8221",
+  "study": "a02-data-realism",
+  "name": "ablation_by_generator_variant",
+  "timestamp": "2026-11-28T10:22:24+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random stratified 70/15/15",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "config": {
+    "rows": 300000,
+    "fraud_rate": 0.0013,
+    "model": "HistGradientBoosting, models/tuned_params.json",
+    "threshold": "cost 10*FN + FP, tuned on validation",
+    "csv_sha256_seed42": {
+      "default": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+      "consistent": "2110c7d6b340e524d4d969111f79da2e33351fd3e6b3db86220cd8473b446cdd",
+      "harder": "83d0efa7721e6687702030350cfa104b88f0bd145a521b191f1ad539aced3257"
+    },
+    "realism": {
+      "default": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+      "consistent": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+      "harder": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.25, fraud_balance='legit_like', fraud_full_drain=0.4, fraud_partial_low=0.1, zero_balance_frauds=0.22, balance_noise=0.3, mule_legit_share=0.0)"
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "default": {
+      "drop balance_errors": {
+        "mean": -0.3599482495462152,
+        "sd": 0.0722424053614536,
+        "n": 3,
+        "values": [
+          -0.4080708454608354,
+          -0.2768774019021195,
+          -0.3948965012756906
+        ]
+      },
+      "drop amount": {
+        "mean": 0.0037257133631867965,
+        "sd": 0.027927235665787767,
+        "n": 3,
+        "values": [
+          -0.004536341142069911,
+          0.034851820416522794,
+          -0.019138339184892494
+        ]
+      },
+      "drop raw_balances": {
+        "mean": -0.047772369821514414,
+        "sd": 0.022033889280437677,
+        "n": 3,
+        "values": [
+          -0.07290501535651739,
+          -0.031777509008211524,
+          -0.03863458509981432
+        ]
+      },
+      "drop type": {
+        "mean": -0.009588045329663916,
+        "sd": 0.010839507746477586,
+        "n": 3,
+        "values": [
+          -0.017859888683402048,
+          0.002682824646632831,
+          -0.01358707195222253
+        ]
+      },
+      "drop time": {
+        "mean": -0.003052692171425231,
+        "sd": 0.005712557594020033,
+        "n": 3,
+        "values": [
+          -0.002276653187073041,
+          0.002232174452483693,
+          -0.009113597779686344
+        ]
+      },
+      "drop destination": {
+        "mean": 0.0013507547547059555,
+        "sd": 0.007983684407631579,
+        "n": 3,
+        "values": [
+          0.0003223991161904749,
+          -0.0060689240059859095,
+          0.009798789153913301
+        ]
+      },
+      "drop history": {
+        "mean": -0.04521087984260108,
+        "sd": 0.01980308857558337,
+        "n": 3,
+        "values": [
+          -0.04879099373302709,
+          -0.06297969314929897,
+          -0.02386195264547719
+        ]
+      },
+      "_most_load_bearing_by_seed": [
+        "drop balance_errors",
+        "drop balance_errors",
+        "drop balance_errors"
+      ],
+      "_most_load_bearing_by_val_by_seed": [
+        "drop balance_errors",
+        "drop balance_errors",
+        "drop balance_errors"
+      ],
+      "_n_seeds": 3
+    },
+    "consistent": {
+      "drop balance_errors": {
+        "mean": -0.0016314843270808788,
+        "sd": 0.026222223740855914,
+        "n": 3,
+        "values": [
+          -0.016352365224215015,
+          0.028643509731033134,
+          -0.017185597488060755
+        ]
+      },
+      "drop amount": {
+        "mean": 0.021412010446666834,
+        "sd": 0.036894894973816685,
+        "n": 3,
+        "values": [
+          0.04804706394949387,
+          -0.020700719356732955,
+          0.03688968674723958
+        ]
+      },
+      "drop raw_balances": {
+        "mean": 0.009349873436543607,
+        "sd": 0.012836769686033797,
+        "n": 3,
+        "values": [
+          0.021016301200642684,
+          0.011435213929572252,
+          -0.004401894820584118
+        ]
+      },
+      "drop type": {
+        "mean": -0.02273371337750903,
+        "sd": 0.03589080523181996,
+        "n": 3,
+        "values": [
+          -0.06406028603063207,
+          -0.004760351724250045,
+          0.0006194976223550253
+        ]
+      },
+      "drop time": {
+        "mean": 0.018313925065797505,
+        "sd": 0.036329575851396415,
+        "n": 3,
+        "values": [
+          -0.006048638263699668,
+          0.0009200953604338036,
+          0.06007031810065838
+        ]
+      },
+      "drop destination": {
+        "mean": -0.0013082597618496357,
+        "sd": 0.014514364426717108,
+        "n": 3,
+        "values": [
+          0.013335221092870608,
+          -0.01568996662359401,
+          -0.0015700337548255061
+        ]
+      },
+      "drop history": {
+        "mean": -0.21018005179345275,
+        "sd": 0.0275754420150749,
+        "n": 3,
+        "values": [
+          -0.20839757897230746,
+          -0.23860348926583963,
+          -0.1835390871422111
+        ]
+      },
+      "_most_load_bearing_by_seed": [
+        "drop history",
+        "drop history",
+        "drop history"
+      ],
+      "_most_load_bearing_by_val_by_seed": [
+        "drop history",
+        "drop history",
+        "drop history"
+      ],
+      "_n_seeds": 3
+    },
+    "harder": {
+      "drop balance_errors": {
+        "mean": 0.003286109272742234,
+        "sd": 0.021298442628313697,
+        "n": 3,
+        "values": [
+          -0.017763685844336158,
+          0.002797231250748794,
+          0.024824782411814066
+        ]
+      },
+      "drop amount": {
+        "mean": -0.02162420936109502,
+        "sd": 0.033621846518113445,
+        "n": 3,
+        "values": [
+          -0.060446676209673256,
+          -0.0024145054156924084,
+          -0.002011446457919397
+        ]
+      },
+      "drop raw_balances": {
+        "mean": -0.0016568449741514075,
+        "sd": 0.015670041144880333,
+        "n": 3,
+        "values": [
+          -0.013423631489135973,
+          -0.007677536764042044,
+          0.016130633330723794
+        ]
+      },
+      "drop type": {
+        "mean": -0.022978991986175618,
+        "sd": 0.023383346920645306,
+        "n": 3,
+        "values": [
+          -0.0494984183959649,
+          -0.014114836809914016,
+          -0.005323720752647941
+        ]
+      },
+      "drop time": {
+        "mean": -0.0003089082085899868,
+        "sd": 0.003399696866189825,
+        "n": 3,
+        "values": [
+          -0.004231721099789393,
+          0.001781312240366227,
+          0.0015236842336532053
+        ]
+      },
+      "drop destination": {
+        "mean": -0.007759320186705429,
+        "sd": 0.005545559678135465,
+        "n": 3,
+        "values": [
+          -0.013659322814780217,
+          -0.006964709529902788,
+          -0.002653928215433282
+        ]
+      },
+      "drop history": {
+        "mean": -0.0424981088346199,
+        "sd": 0.041431867830913655,
+        "n": 3,
+        "values": [
+          -0.0902242666203518,
+          -0.015760996327325506,
+          -0.021509063556182397
+        ]
+      },
+      "_most_load_bearing_by_seed": [
+        "drop history",
+        "drop history",
+        "drop history"
+      ],
+      "_most_load_bearing_by_val_by_seed": [
+        "drop amount",
+        "drop type",
+        "drop amount"
+      ],
+      "_n_seeds": 3
+    }
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

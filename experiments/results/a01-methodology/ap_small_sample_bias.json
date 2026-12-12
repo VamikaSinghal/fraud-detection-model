@@ -1,0 +1,29 @@
+{
+  "data": "synthetic PaySim-shaped: fresh draws 101-103 scored by the shipped model",
+  "pool_rows": 900000,
+  "pool_frauds": 1170,
+  "pool_pr_auc": 0.9017399088449337,
+  "pool_recall": 0.9418803418803419,
+  "chunks": 100,
+  "chunk_frauds_mean": 58.5,
+  "chunk_pr_auc_mean": 0.9020805453213585,
+  "chunk_pr_auc_sd": 0.030421224747766238,
+  "chunk_pr_auc_bias": 0.0003406364764247938,
+  "chunk_pr_auc_bias_by_partition": [
+    0.00015896033959694744,
+    0.001068636072006246,
+    0.0008547874061668459,
+    0.0004304428999030163,
+    -0.0008096443355495309
+  ],
+  "chunk_pr_auc_median": 0.9054883831588372,
+  "chunk_pr_auc_p2.5_p97.5": [
+    0.8399068514012632,
+    0.9530698142394446
+  ],
+  "share_chunks_below_pool": 0.47,
+  "chunk_recall_mean": 0.9417426893606549,
+  "chunk_recall_bias": -0.00013765251968700376,
+  "chunk_recall_sd": 0.03255172905070031,
+  "runtime_s": 19.1
+}

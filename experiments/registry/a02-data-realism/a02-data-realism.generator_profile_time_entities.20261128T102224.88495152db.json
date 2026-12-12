@@ -1,0 +1,157 @@
+{
+  "experiment_id": "a02-data-realism.generator_profile_time_entities.20261128T102224.88495152db",
+  "study": "a02-data-realism",
+  "name": "generator_profile_time_entities",
+  "timestamp": "2026-11-28T10:22:24+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "none (full file)",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "variants_profiled": [
+      "default",
+      "consistent",
+      "harder"
+    ]
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "time": {
+      "hour_of_day": {
+        "chi2": 21.19904019980312,
+        "dof": 23,
+        "p_value": 0.5689337034776447,
+        "bins": 24,
+        "fraud_rate_min": 0.0006479831524380366,
+        "fraud_rate_max": 0.0020064205457463883,
+        "max_over_min": 3.096408507223114
+      },
+      "day_of_month": {
+        "chi2": 30.555055336670527,
+        "dof": 30,
+        "p_value": 0.4375084737998656,
+        "bins": 31,
+        "fraud_rate_min": 0.0006141248720573184,
+        "fraud_rate_max": 0.0020383204239706482,
+        "max_over_min": 3.3190650903655388
+      },
+      "step_ks_fraud_vs_legit": {
+        "statistic": 0.03708282305458632,
+        "p_value": 0.6446167995954697
+      },
+      "daily_fraud_counts": {
+        "mean": 12.580645161290322,
+        "variance_over_mean": 1.0374358974358975,
+        "poisson_dispersion_p": 0.4093744462872862
+      },
+      "legit_volume_by_hour_max_over_min": 1.0601635514018692,
+      "step_range": [
+        1,
+        743
+      ],
+      "shipped_ablation_only_time_test_pr_auc": 0.0013126433,
+      "shipped_ablation_drop_time_delta": -0.0022766532,
+      "base_rate": 0.0013
+    },
+    "entities": {
+      "rows": 300000,
+      "origin_unique": 299954,
+      "origin_accounts_seen_more_than_once": 46,
+      "share_rows_whose_origin_repeats": 0.0003066666666666667,
+      "destination_unique": 166358,
+      "mules": {
+        "fraud_destinations": 178,
+        "destinations_receiving_2plus_frauds": 56,
+        "share_frauds_to_destination_with_2plus_frauds": 0.6871794871794872,
+        "max_frauds_per_destination": 10,
+        "fraud_destinations_that_also_receive_legit": 0
+      },
+      "destination_degree": {
+        "legit_merchant": {
+          "rows": 104890,
+          "median_destination_degree": 188.0,
+          "mean_destination_degree": 171.06263704833634,
+          "share_degree_1": 0.09973305367527886
+        },
+        "legit_customer": {
+          "rows": 194720,
+          "median_destination_degree": 1.0,
+          "mean_destination_degree": 1.8755854560394412,
+          "share_degree_1": 0.7158946179129005
+        },
+        "fraud": {
+          "rows": 390,
+          "median_destination_degree": 4.0,
+          "mean_destination_degree": 4.076923076923077,
+          "share_degree_1": 0.3128205128205128
+        }
+      },
+      "history": {
+        "share_with_dest_history": {
+          "fraud": 0.5435897435897435,
+          "legit": 0.44498180968592504
+        },
+        "share_of_rows_with_history_whose_destination_had_an_earlier_fraud": {
+          "fraud": 1.0,
+          "legit": 0.0
+        },
+        "pr_auc_dest_prior_amount_all_rows": 0.0018858551797244821,
+        "roc_auc_dest_prior_amount_among_rows_with_history": 0.5226811958879781,
+        "pr_auc_earlier_fraud_at_dest_label_lookup": 0.5441830769230769,
+        "median_dest_prior_amount_with_history": {
+          "fraud": 91110.24000003934,
+          "legit": 121471.56000003219
+        }
+      }
+    },
+    "funded_unchanged_destination": {
+      "default": {
+        "fraud": 227,
+        "legit": 0
+      },
+      "consistent": {
+        "fraud": 0,
+        "legit": 0
+      },
+      "harder": {
+        "fraud": 0,
+        "legit": 0
+      }
+    },
+    "zero_amount_rows": {
+      "default": {
+        "fraud": 0,
+        "legit": 3129
+      },
+      "consistent": {
+        "fraud": 0,
+        "legit": 0
+      },
+      "harder": {
+        "fraud": 0,
+        "legit": 0
+      }
+    }
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

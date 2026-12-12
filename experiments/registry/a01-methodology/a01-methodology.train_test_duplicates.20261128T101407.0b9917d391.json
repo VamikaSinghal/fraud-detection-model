@@ -1,0 +1,41 @@
+{
+  "experiment_id": "a01-methodology.train_test_duplicates.20261128T101407.0b9917d391",
+  "study": "a01-methodology",
+  "name": "train_test_duplicates",
+  "timestamp": "2026-11-28T10:14:07+00:00",
+  "git": {
+    "commit": "04dc6db3ff59aba3bb78561574fa68ef63e3c41b",
+    "branch": "sprint/a01-methodology",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "e7378b35e044e8d75dc7d3db2105a9694a6e7792a4e4efa58e29101a5bfae7f4",
+  "split": "shipped random",
+  "seeds": [],
+  "config": {},
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "content_duplicates": 332,
+    "content_duplicate_frauds": 0,
+    "nn_distance_test_vs_fresh_p": 0.07992198824234199
+  },
+  "ci": {},
+  "runtime_s": 6.0,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-1/experiments/results/a01-methodology/duplicates.json",
+      "sha256": "65d3e5d77c40cdde7abc80d9acd957f32d22569b9ef1ad19f14fd0d0b70248e7"
+    }
+  ],
+  "notes": ""
+}

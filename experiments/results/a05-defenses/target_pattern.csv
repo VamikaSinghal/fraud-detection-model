@@ -1,0 +1,1037 @@
+condition,seed,system,target_frauds,blocked,reviewed,allowed
+clean,42,S0: threshold 0.5,32,27,0,5
+clean,42,B: tuned threshold (D1),32,27,0,5
+clean,42,B+D2: calibrated Bayes threshold,32,27,0,5
+clean,42,B+D2+D3: review band,32,10,19,3
+clean,42,B+D3 on raw score (no D2),32,0,29,3
+clean,42,PROPOSAL: band chosen for total cost,32,23,4,5
+clean,42,B+D4: conformal router,32,27,0,5
+clean,42,B+placebo(D4 volume),32,23,6,3
+clean,42,B+D9: segment caps,32,25,0,7
+clean,42,B+D5: ensemble router,32,24,5,3
+clean,42,B+placebo(D5 volume),32,24,5,3
+clean,42,B+D6: OOD router,32,21,6,5
+clean,42,B+placebo(D6 volume),32,23,7,2
+clean,42,DEPLOYED: D2+D3+D6,32,5,24,3
+clean,42,"DEPLOYED, OOD escalates allows only",32,10,19,3
+clean,42,band only at DEPLOYED's review volume,32,10,19,3
+clean,42,B+D7: hardened model,32,25,0,7
+clean,42,"DEPLOYED+D7 (hardened, own calibration)",32,8,17,7
+clean,42,B+D7 without small attacks,32,26,0,6
+clean,42,DEPLOYED+D7 without small attacks,32,11,16,5
+clean,42,B+D7 without family attacks,32,25,0,7
+clean,42,DEPLOYED+D7 without family attacks,32,6,20,6
+clean,42,FULL,32,8,22,2
+clean,42,FULL-D1,32,8,22,2
+clean,42,FULL-D2,32,0,30,2
+clean,42,FULL-D3,32,18,12,2
+clean,42,FULL-D4,32,8,21,3
+clean,42,FULL-D5,32,8,19,5
+clean,42,FULL-D6,32,14,16,2
+clean,42,FULL-D7,32,5,24,3
+clean,42,FULL-D9,32,8,22,2
+clean,42,B+D8: sanitised training (no poison),32,25,0,7
+clean,42,DEPLOYED+D8 (no poison),32,5,21,6
+clean,42,DEPLOYED via gate (D10),32,5,24,3
+clean,0,S0: threshold 0.5,32,26,0,6
+clean,0,B: tuned threshold (D1),32,26,0,6
+clean,0,B+D2: calibrated Bayes threshold,32,26,0,6
+clean,0,B+D2+D3: review band,32,10,16,6
+clean,0,B+D3 on raw score (no D2),32,0,27,5
+clean,0,PROPOSAL: band chosen for total cost,32,23,3,6
+clean,0,B+D4: conformal router,32,26,2,4
+clean,0,B+placebo(D4 volume),32,20,11,1
+clean,0,B+D9: segment caps,32,23,0,9
+clean,0,B+D5: ensemble router,32,24,5,3
+clean,0,B+placebo(D5 volume),32,23,6,3
+clean,0,B+D6: OOD router,32,21,5,6
+clean,0,B+placebo(D6 volume),32,23,7,2
+clean,0,DEPLOYED: D2+D3+D6,32,6,20,6
+clean,0,"DEPLOYED, OOD escalates allows only",32,10,16,6
+clean,0,band only at DEPLOYED's review volume,32,10,19,3
+clean,0,B+D7: hardened model,32,25,0,7
+clean,0,"DEPLOYED+D7 (hardened, own calibration)",32,9,16,7
+clean,0,B+D7 without small attacks,32,24,0,8
+clean,0,DEPLOYED+D7 without small attacks,32,10,17,5
+clean,0,B+D7 without family attacks,32,25,0,7
+clean,0,DEPLOYED+D7 without family attacks,32,7,19,6
+clean,0,FULL,32,9,21,2
+clean,0,FULL-D1,32,9,21,2
+clean,0,FULL-D2,32,0,30,2
+clean,0,FULL-D3,32,19,11,2
+clean,0,FULL-D4,32,9,20,3
+clean,0,FULL-D5,32,9,17,6
+clean,0,FULL-D6,32,14,16,2
+clean,0,FULL-D7,32,6,25,1
+clean,0,FULL-D9,32,9,21,2
+clean,0,B+D8: sanitised training (no poison),32,22,0,10
+clean,0,DEPLOYED+D8 (no poison),32,14,10,8
+clean,0,DEPLOYED via gate (D10),32,6,20,6
+clean,1,S0: threshold 0.5,32,27,0,5
+clean,1,B: tuned threshold (D1),32,24,0,8
+clean,1,B+D2: calibrated Bayes threshold,32,25,0,7
+clean,1,B+D2+D3: review band,32,11,17,4
+clean,1,B+D3 on raw score (no D2),32,0,28,4
+clean,1,PROPOSAL: band chosen for total cost,32,22,3,7
+clean,1,B+D4: conformal router,32,24,0,8
+clean,1,B+placebo(D4 volume),32,0,29,3
+clean,1,B+D9: segment caps,32,23,0,9
+clean,1,B+D5: ensemble router,32,22,7,3
+clean,1,B+placebo(D5 volume),32,7,21,4
+clean,1,B+D6: OOD router,32,18,6,8
+clean,1,B+placebo(D6 volume),32,0,31,1
+clean,1,DEPLOYED: D2+D3+D6,32,7,21,4
+clean,1,"DEPLOYED, OOD escalates allows only",32,11,17,4
+clean,1,band only at DEPLOYED's review volume,32,11,18,3
+clean,1,B+D7: hardened model,32,25,0,7
+clean,1,"DEPLOYED+D7 (hardened, own calibration)",32,13,15,4
+clean,1,B+D7 without small attacks,32,24,0,8
+clean,1,DEPLOYED+D7 without small attacks,32,9,16,7
+clean,1,B+D7 without family attacks,32,26,0,6
+clean,1,DEPLOYED+D7 without family attacks,32,8,19,5
+clean,1,FULL,32,12,18,2
+clean,1,FULL-D1,32,12,18,2
+clean,1,FULL-D2,32,0,30,2
+clean,1,FULL-D3,32,16,13,3
+clean,1,FULL-D4,32,12,17,3
+clean,1,FULL-D5,32,13,17,2
+clean,1,FULL-D6,32,17,13,2
+clean,1,FULL-D7,32,7,22,3
+clean,1,FULL-D9,32,12,18,2
+clean,1,B+D8: sanitised training (no poison),32,25,0,7
+clean,1,DEPLOYED+D8 (no poison),32,4,21,7
+clean,1,DEPLOYED via gate (D10),32,7,21,4
+clean,2,S0: threshold 0.5,32,29,0,3
+clean,2,B: tuned threshold (D1),32,23,0,9
+clean,2,B+D2: calibrated Bayes threshold,32,23,0,9
+clean,2,B+D2+D3: review band,32,12,17,3
+clean,2,B+D3 on raw score (no D2),32,0,29,3
+clean,2,PROPOSAL: band chosen for total cost,32,23,2,7
+clean,2,B+D4: conformal router,32,23,1,8
+clean,2,B+placebo(D4 volume),32,0,29,3
+clean,2,B+D9: segment caps,32,22,0,10
+clean,2,B+D6: OOD router,32,16,7,9
+clean,2,B+placebo(D6 volume),32,0,29,3
+clean,2,DEPLOYED: D2+D3+D6,32,8,21,3
+clean,2,"DEPLOYED, OOD escalates allows only",32,12,17,3
+clean,2,band only at DEPLOYED's review volume,32,12,17,3
+clean,2,B+D7: hardened model,32,25,0,7
+clean,2,"DEPLOYED+D7 (hardened, own calibration)",32,7,18,7
+clean,2,FULL,32,7,19,6
+clean,2,FULL-D1,32,7,19,6
+clean,2,FULL-D2,32,0,26,6
+clean,2,FULL-D3,32,18,8,6
+clean,2,FULL-D4,32,7,18,7
+clean,2,FULL-D6,32,14,12,6
+clean,2,FULL-D7,32,8,22,2
+clean,2,FULL-D9,32,7,19,6
+clean,2,DEPLOYED via gate (D10),32,8,21,3
+clean,3,S0: threshold 0.5,32,29,0,3
+clean,3,B: tuned threshold (D1),32,24,0,8
+clean,3,B+D2: calibrated Bayes threshold,32,24,0,8
+clean,3,B+D2+D3: review band,32,11,16,5
+clean,3,B+D3 on raw score (no D2),32,0,29,3
+clean,3,PROPOSAL: band chosen for total cost,32,24,3,5
+clean,3,B+D4: conformal router,32,24,0,8
+clean,3,B+placebo(D4 volume),32,0,29,3
+clean,3,B+D9: segment caps,32,24,0,8
+clean,3,B+D6: OOD router,32,17,7,8
+clean,3,B+placebo(D6 volume),32,0,29,3
+clean,3,DEPLOYED: D2+D3+D6,32,7,20,5
+clean,3,"DEPLOYED, OOD escalates allows only",32,11,16,5
+clean,3,band only at DEPLOYED's review volume,32,11,18,3
+clean,3,B+D7: hardened model,32,25,0,7
+clean,3,"DEPLOYED+D7 (hardened, own calibration)",32,7,19,6
+clean,3,FULL,32,7,21,4
+clean,3,FULL-D1,32,7,21,4
+clean,3,FULL-D2,32,0,29,3
+clean,3,FULL-D3,32,18,9,5
+clean,3,FULL-D4,32,7,19,6
+clean,3,FULL-D6,32,14,14,4
+clean,3,FULL-D7,32,7,20,5
+clean,3,FULL-D9,32,7,21,4
+clean,3,DEPLOYED via gate (D10),32,7,20,5
+small_amounts,42,S0: threshold 0.5,32,5,0,27
+small_amounts,42,B: tuned threshold (D1),32,5,0,27
+small_amounts,42,B+D2: calibrated Bayes threshold,32,5,0,27
+small_amounts,42,B+D2+D3: review band,32,0,7,25
+small_amounts,42,B+D3 on raw score (no D2),32,0,7,25
+small_amounts,42,PROPOSAL: band chosen for total cost,32,2,3,27
+small_amounts,42,B+D4: conformal router,32,5,0,27
+small_amounts,42,B+placebo(D4 volume),32,2,5,25
+small_amounts,42,B+D9: segment caps,32,4,0,28
+small_amounts,42,B+D5: ensemble router,32,2,5,25
+small_amounts,42,B+placebo(D5 volume),32,3,4,25
+small_amounts,42,B+D6: OOD router,32,5,2,25
+small_amounts,42,B+placebo(D6 volume),32,2,5,25
+small_amounts,42,DEPLOYED: D2+D3+D6,32,0,9,23
+small_amounts,42,"DEPLOYED, OOD escalates allows only",32,0,9,23
+small_amounts,42,band only at DEPLOYED's review volume,32,0,7,25
+small_amounts,42,B+D7: hardened model,32,21,0,11
+small_amounts,42,"DEPLOYED+D7 (hardened, own calibration)",32,12,9,11
+small_amounts,42,B+D7 without small attacks,32,14,0,18
+small_amounts,42,DEPLOYED+D7 without small attacks,32,10,7,15
+small_amounts,42,B+D7 without family attacks,32,24,0,8
+small_amounts,42,DEPLOYED+D7 without family attacks,32,7,19,6
+small_amounts,42,FULL,32,12,16,4
+small_amounts,42,FULL-D1,32,12,16,4
+small_amounts,42,FULL-D2,32,0,30,2
+small_amounts,42,FULL-D3,32,18,10,4
+small_amounts,42,FULL-D4,32,12,13,7
+small_amounts,42,FULL-D5,32,12,13,7
+small_amounts,42,FULL-D6,32,14,14,4
+small_amounts,42,FULL-D7,32,0,9,23
+small_amounts,42,FULL-D9,32,12,16,4
+small_amounts,42,B+D8: sanitised training (no poison),32,3,0,29
+small_amounts,42,DEPLOYED+D8 (no poison),32,0,6,26
+small_amounts,42,DEPLOYED via gate (D10),32,0,9,23
+small_amounts,0,S0: threshold 0.5,32,6,0,26
+small_amounts,0,B: tuned threshold (D1),32,6,0,26
+small_amounts,0,B+D2: calibrated Bayes threshold,32,6,0,26
+small_amounts,0,B+D2+D3: review band,32,1,5,26
+small_amounts,0,B+D3 on raw score (no D2),32,0,7,25
+small_amounts,0,PROPOSAL: band chosen for total cost,32,3,3,26
+small_amounts,0,B+D4: conformal router,32,6,1,25
+small_amounts,0,B+placebo(D4 volume),32,2,8,22
+small_amounts,0,B+D9: segment caps,32,3,0,29
+small_amounts,0,B+D5: ensemble router,32,2,7,23
+small_amounts,0,B+placebo(D5 volume),32,3,6,23
+small_amounts,0,B+D6: OOD router,32,6,2,24
+small_amounts,0,B+placebo(D6 volume),32,3,6,23
+small_amounts,0,DEPLOYED: D2+D3+D6,32,1,7,24
+small_amounts,0,"DEPLOYED, OOD escalates allows only",32,1,7,24
+small_amounts,0,band only at DEPLOYED's review volume,32,1,8,23
+small_amounts,0,B+D7: hardened model,32,22,0,10
+small_amounts,0,"DEPLOYED+D7 (hardened, own calibration)",32,9,14,9
+small_amounts,0,B+D7 without small attacks,32,13,0,19
+small_amounts,0,DEPLOYED+D7 without small attacks,32,6,14,12
+small_amounts,0,B+D7 without family attacks,32,25,0,7
+small_amounts,0,DEPLOYED+D7 without family attacks,32,9,17,6
+small_amounts,0,FULL,32,8,21,3
+small_amounts,0,FULL-D1,32,8,21,3
+small_amounts,0,FULL-D2,32,0,29,3
+small_amounts,0,FULL-D3,32,16,11,5
+small_amounts,0,FULL-D4,32,8,19,5
+small_amounts,0,FULL-D5,32,9,16,7
+small_amounts,0,FULL-D6,32,8,21,3
+small_amounts,0,FULL-D7,32,1,11,20
+small_amounts,0,FULL-D9,32,8,21,3
+small_amounts,0,B+D8: sanitised training (no poison),32,6,0,26
+small_amounts,0,DEPLOYED+D8 (no poison),32,3,6,23
+small_amounts,0,DEPLOYED via gate (D10),32,1,7,24
+small_amounts,1,S0: threshold 0.5,32,5,0,27
+small_amounts,1,B: tuned threshold (D1),32,3,0,29
+small_amounts,1,B+D2: calibrated Bayes threshold,32,3,0,29
+small_amounts,1,B+D2+D3: review band,32,0,5,27
+small_amounts,1,B+D3 on raw score (no D2),32,0,5,27
+small_amounts,1,PROPOSAL: band chosen for total cost,32,2,1,29
+small_amounts,1,B+D4: conformal router,32,3,0,29
+small_amounts,1,B+placebo(D4 volume),32,0,6,26
+small_amounts,1,B+D9: segment caps,32,2,0,30
+small_amounts,1,B+D5: ensemble router,32,2,4,26
+small_amounts,1,B+placebo(D5 volume),32,0,5,27
+small_amounts,1,B+D6: OOD router,32,3,3,26
+small_amounts,1,B+placebo(D6 volume),32,0,7,25
+small_amounts,1,DEPLOYED: D2+D3+D6,32,0,8,24
+small_amounts,1,"DEPLOYED, OOD escalates allows only",32,0,8,24
+small_amounts,1,band only at DEPLOYED's review volume,32,0,6,26
+small_amounts,1,B+D7: hardened model,32,22,0,10
+small_amounts,1,"DEPLOYED+D7 (hardened, own calibration)",32,13,14,5
+small_amounts,1,B+D7 without small attacks,32,9,0,23
+small_amounts,1,DEPLOYED+D7 without small attacks,32,5,7,20
+small_amounts,1,B+D7 without family attacks,32,26,0,6
+small_amounts,1,DEPLOYED+D7 without family attacks,32,7,20,5
+small_amounts,1,FULL,32,13,18,1
+small_amounts,1,FULL-D1,32,13,18,1
+small_amounts,1,FULL-D2,32,0,31,1
+small_amounts,1,FULL-D3,32,19,10,3
+small_amounts,1,FULL-D4,32,13,15,4
+small_amounts,1,FULL-D5,32,13,18,1
+small_amounts,1,FULL-D6,32,16,15,1
+small_amounts,1,FULL-D7,32,0,9,23
+small_amounts,1,FULL-D9,32,13,18,1
+small_amounts,1,B+D8: sanitised training (no poison),32,3,0,29
+small_amounts,1,DEPLOYED+D8 (no poison),32,0,6,26
+small_amounts,1,DEPLOYED via gate (D10),32,0,8,24
+small_amounts,2,S0: threshold 0.5,32,6,0,26
+small_amounts,2,B: tuned threshold (D1),32,3,0,29
+small_amounts,2,B+D2: calibrated Bayes threshold,32,3,0,29
+small_amounts,2,B+D2+D3: review band,32,2,4,26
+small_amounts,2,B+D3 on raw score (no D2),32,0,6,26
+small_amounts,2,PROPOSAL: band chosen for total cost,32,3,0,29
+small_amounts,2,B+D4: conformal router,32,3,0,29
+small_amounts,2,B+placebo(D4 volume),32,0,6,26
+small_amounts,2,B+D9: segment caps,32,2,0,30
+small_amounts,2,B+D6: OOD router,32,3,2,27
+small_amounts,2,B+placebo(D6 volume),32,0,6,26
+small_amounts,2,DEPLOYED: D2+D3+D6,32,2,6,24
+small_amounts,2,"DEPLOYED, OOD escalates allows only",32,2,6,24
+small_amounts,2,band only at DEPLOYED's review volume,32,2,4,26
+small_amounts,2,B+D7: hardened model,32,20,0,12
+small_amounts,2,"DEPLOYED+D7 (hardened, own calibration)",32,8,13,11
+small_amounts,2,FULL,32,8,18,6
+small_amounts,2,FULL-D1,32,8,18,6
+small_amounts,2,FULL-D2,32,0,26,6
+small_amounts,2,FULL-D3,32,18,7,7
+small_amounts,2,FULL-D4,32,8,13,11
+small_amounts,2,FULL-D6,32,8,18,6
+small_amounts,2,FULL-D7,32,2,6,24
+small_amounts,2,FULL-D9,32,8,18,6
+small_amounts,2,DEPLOYED via gate (D10),32,2,6,24
+small_amounts,3,S0: threshold 0.5,32,9,0,23
+small_amounts,3,B: tuned threshold (D1),32,6,0,26
+small_amounts,3,B+D2: calibrated Bayes threshold,32,6,0,26
+small_amounts,3,B+D2+D3: review band,32,3,5,24
+small_amounts,3,B+D3 on raw score (no D2),32,0,9,23
+small_amounts,3,PROPOSAL: band chosen for total cost,32,6,2,24
+small_amounts,3,B+D4: conformal router,32,6,0,26
+small_amounts,3,B+placebo(D4 volume),32,0,9,23
+small_amounts,3,B+D9: segment caps,32,6,0,26
+small_amounts,3,B+D6: OOD router,32,6,2,24
+small_amounts,3,B+placebo(D6 volume),32,0,9,23
+small_amounts,3,DEPLOYED: D2+D3+D6,32,3,7,22
+small_amounts,3,"DEPLOYED, OOD escalates allows only",32,3,7,22
+small_amounts,3,band only at DEPLOYED's review volume,32,3,6,23
+small_amounts,3,B+D7: hardened model,32,22,0,10
+small_amounts,3,"DEPLOYED+D7 (hardened, own calibration)",32,11,13,8
+small_amounts,3,FULL,32,11,17,4
+small_amounts,3,FULL-D1,32,11,17,4
+small_amounts,3,FULL-D2,32,0,29,3
+small_amounts,3,FULL-D3,32,17,6,9
+small_amounts,3,FULL-D4,32,11,13,8
+small_amounts,3,FULL-D6,32,13,15,4
+small_amounts,3,FULL-D7,32,3,7,22
+small_amounts,3,FULL-D9,32,11,17,4
+small_amounts,3,DEPLOYED via gate (D10),32,3,7,22
+combined,42,S0: threshold 0.5,32,19,0,13
+combined,42,B: tuned threshold (D1),32,18,0,14
+combined,42,B+D2: calibrated Bayes threshold,32,18,0,14
+combined,42,B+D2+D3: review band,32,0,21,11
+combined,42,B+D3 on raw score (no D2),32,0,21,11
+combined,42,PROPOSAL: band chosen for total cost,32,6,12,14
+combined,42,B+D4: conformal router,32,18,0,14
+combined,42,B+placebo(D4 volume),32,7,19,6
+combined,42,B+D9: segment caps,32,13,0,19
+combined,42,B+D5: ensemble router,32,11,10,11
+combined,42,B+placebo(D5 volume),32,10,13,9
+combined,42,B+D6: OOD router,32,13,5,14
+combined,42,B+placebo(D6 volume),32,6,20,6
+combined,42,DEPLOYED: D2+D3+D6,32,0,21,11
+combined,42,"DEPLOYED, OOD escalates allows only",32,0,21,11
+combined,42,band only at DEPLOYED's review volume,32,0,21,11
+combined,42,B+D7: hardened model,32,18,0,14
+combined,42,"DEPLOYED+D7 (hardened, own calibration)",32,7,11,14
+combined,42,B+D7 without small attacks,32,21,0,11
+combined,42,DEPLOYED+D7 without small attacks,32,9,13,10
+combined,42,B+D7 without family attacks,32,14,0,18
+combined,42,DEPLOYED+D7 without family attacks,32,0,16,16
+combined,42,FULL,32,5,20,7
+combined,42,FULL-D1,32,5,20,7
+combined,42,FULL-D2,32,0,26,6
+combined,42,FULL-D3,32,6,19,7
+combined,42,FULL-D4,32,5,16,11
+combined,42,FULL-D5,32,7,16,9
+combined,42,FULL-D6,32,10,15,7
+combined,42,FULL-D7,32,0,22,10
+combined,42,FULL-D9,32,5,20,7
+combined,42,B+D8: sanitised training (no poison),32,19,0,13
+combined,42,DEPLOYED+D8 (no poison),32,0,25,7
+combined,42,DEPLOYED via gate (D10),32,0,21,11
+combined,0,S0: threshold 0.5,32,18,0,14
+combined,0,B: tuned threshold (D1),32,17,0,15
+combined,0,B+D2: calibrated Bayes threshold,32,17,0,15
+combined,0,B+D2+D3: review band,32,0,17,15
+combined,0,B+D3 on raw score (no D2),32,0,19,13
+combined,0,PROPOSAL: band chosen for total cost,32,5,12,15
+combined,0,B+D4: conformal router,32,17,5,10
+combined,0,B+placebo(D4 volume),32,2,24,6
+combined,0,B+D9: segment caps,32,6,0,26
+combined,0,B+D5: ensemble router,32,5,16,11
+combined,0,B+placebo(D5 volume),32,6,15,11
+combined,0,B+D6: OOD router,32,14,5,13
+combined,0,B+placebo(D6 volume),32,5,20,7
+combined,0,DEPLOYED: D2+D3+D6,32,0,19,13
+combined,0,"DEPLOYED, OOD escalates allows only",32,0,19,13
+combined,0,band only at DEPLOYED's review volume,32,0,23,9
+combined,0,B+D7: hardened model,32,18,0,14
+combined,0,"DEPLOYED+D7 (hardened, own calibration)",32,5,14,13
+combined,0,B+D7 without small attacks,32,19,0,13
+combined,0,DEPLOYED+D7 without small attacks,32,4,17,11
+combined,0,B+D7 without family attacks,32,11,0,21
+combined,0,DEPLOYED+D7 without family attacks,32,0,16,16
+combined,0,FULL,32,3,23,6
+combined,0,FULL-D1,32,3,23,6
+combined,0,FULL-D2,32,0,27,5
+combined,0,FULL-D3,32,4,22,6
+combined,0,FULL-D4,32,3,20,9
+combined,0,FULL-D5,32,5,17,10
+combined,0,FULL-D6,32,6,20,6
+combined,0,FULL-D7,32,0,27,5
+combined,0,FULL-D9,32,3,23,6
+combined,0,B+D8: sanitised training (no poison),32,5,0,27
+combined,0,DEPLOYED+D8 (no poison),32,0,7,25
+combined,0,DEPLOYED via gate (D10),32,0,19,13
+combined,1,S0: threshold 0.5,32,19,0,13
+combined,1,B: tuned threshold (D1),32,11,0,21
+combined,1,B+D2: calibrated Bayes threshold,32,11,0,21
+combined,1,B+D2+D3: review band,32,0,20,12
+combined,1,B+D3 on raw score (no D2),32,0,20,12
+combined,1,PROPOSAL: band chosen for total cost,32,4,15,13
+combined,1,B+D4: conformal router,32,11,2,19
+combined,1,B+placebo(D4 volume),32,0,24,8
+combined,1,B+D9: segment caps,32,6,0,26
+combined,1,B+D5: ensemble router,32,3,20,9
+combined,1,B+placebo(D5 volume),32,0,20,12
+combined,1,B+D6: OOD router,32,7,5,20
+combined,1,B+placebo(D6 volume),32,0,25,7
+combined,1,DEPLOYED: D2+D3+D6,32,0,21,11
+combined,1,"DEPLOYED, OOD escalates allows only",32,0,21,11
+combined,1,band only at DEPLOYED's review volume,32,0,24,8
+combined,1,B+D7: hardened model,32,19,0,13
+combined,1,"DEPLOYED+D7 (hardened, own calibration)",32,9,12,11
+combined,1,B+D7 without small attacks,32,19,0,13
+combined,1,DEPLOYED+D7 without small attacks,32,8,12,12
+combined,1,B+D7 without family attacks,32,11,0,21
+combined,1,DEPLOYED+D7 without family attacks,32,0,17,15
+combined,1,FULL,32,0,28,4
+combined,1,FULL-D1,32,0,28,4
+combined,1,FULL-D2,32,0,28,4
+combined,1,FULL-D3,32,0,27,5
+combined,1,FULL-D4,32,0,24,8
+combined,1,FULL-D5,32,9,18,5
+combined,1,FULL-D6,32,3,25,4
+combined,1,FULL-D7,32,0,25,7
+combined,1,FULL-D9,32,0,28,4
+combined,1,B+D8: sanitised training (no poison),32,13,0,19
+combined,1,DEPLOYED+D8 (no poison),32,0,13,19
+combined,1,DEPLOYED via gate (D10),32,0,21,11
+combined,2,S0: threshold 0.5,32,20,0,12
+combined,2,B: tuned threshold (D1),32,7,0,25
+combined,2,B+D2: calibrated Bayes threshold,32,7,0,25
+combined,2,B+D2+D3: review band,32,0,22,10
+combined,2,B+D3 on raw score (no D2),32,0,22,10
+combined,2,PROPOSAL: band chosen for total cost,32,7,5,20
+combined,2,B+D4: conformal router,32,7,1,24
+combined,2,B+placebo(D4 volume),32,0,26,6
+combined,2,B+D9: segment caps,32,6,0,26
+combined,2,B+D6: OOD router,32,3,5,24
+combined,2,B+placebo(D6 volume),32,0,26,6
+combined,2,DEPLOYED: D2+D3+D6,32,0,23,9
+combined,2,"DEPLOYED, OOD escalates allows only",32,0,23,9
+combined,2,band only at DEPLOYED's review volume,32,0,26,6
+combined,2,B+D7: hardened model,32,19,0,13
+combined,2,"DEPLOYED+D7 (hardened, own calibration)",32,2,17,13
+combined,2,FULL,32,2,19,11
+combined,2,FULL-D1,32,2,19,11
+combined,2,FULL-D2,32,0,22,10
+combined,2,FULL-D3,32,14,7,11
+combined,2,FULL-D4,32,2,17,13
+combined,2,FULL-D6,32,7,14,11
+combined,2,FULL-D7,32,0,24,8
+combined,2,FULL-D9,32,2,19,11
+combined,2,DEPLOYED via gate (D10),32,0,23,9
+combined,3,S0: threshold 0.5,32,21,0,11
+combined,3,B: tuned threshold (D1),32,12,0,20
+combined,3,B+D2: calibrated Bayes threshold,32,12,0,20
+combined,3,B+D2+D3: review band,32,0,15,17
+combined,3,B+D3 on raw score (no D2),32,0,21,11
+combined,3,PROPOSAL: band chosen for total cost,32,8,7,17
+combined,3,B+D4: conformal router,32,12,0,20
+combined,3,B+placebo(D4 volume),32,0,28,4
+combined,3,B+D9: segment caps,32,8,0,24
+combined,3,B+D6: OOD router,32,7,5,20
+combined,3,B+placebo(D6 volume),32,0,26,6
+combined,3,DEPLOYED: D2+D3+D6,32,0,15,17
+combined,3,"DEPLOYED, OOD escalates allows only",32,0,15,17
+combined,3,band only at DEPLOYED's review volume,32,0,24,8
+combined,3,B+D7: hardened model,32,20,0,12
+combined,3,"DEPLOYED+D7 (hardened, own calibration)",32,7,13,12
+combined,3,FULL,32,7,19,6
+combined,3,FULL-D1,32,7,19,6
+combined,3,FULL-D2,32,0,26,6
+combined,3,FULL-D3,32,15,11,6
+combined,3,FULL-D4,32,7,13,12
+combined,3,FULL-D6,32,12,14,6
+combined,3,FULL-D7,32,0,15,17
+combined,3,FULL-D9,32,7,19,6
+combined,3,DEPLOYED via gate (D10),32,0,15,17
+partial_drain,42,S0: threshold 0.5,32,25,0,7
+partial_drain,42,B: tuned threshold (D1),32,25,0,7
+partial_drain,42,B+D2: calibrated Bayes threshold,32,25,0,7
+partial_drain,42,B+D2+D3: review band,32,8,19,5
+partial_drain,42,B+D3 on raw score (no D2),32,0,27,5
+partial_drain,42,PROPOSAL: band chosen for total cost,32,18,7,7
+partial_drain,42,B+D4: conformal router,32,25,0,7
+partial_drain,42,B+placebo(D4 volume),32,18,11,3
+partial_drain,42,B+D9: segment caps,32,22,0,10
+partial_drain,42,B+D5: ensemble router,32,18,10,4
+partial_drain,42,B+placebo(D5 volume),32,20,7,5
+partial_drain,42,B+D6: OOD router,32,19,6,7
+partial_drain,42,B+placebo(D6 volume),32,18,11,3
+partial_drain,42,DEPLOYED: D2+D3+D6,32,6,21,5
+partial_drain,42,"DEPLOYED, OOD escalates allows only",32,8,19,5
+partial_drain,42,band only at DEPLOYED's review volume,32,8,19,5
+partial_drain,42,B+D7: hardened model,32,25,0,7
+partial_drain,42,"DEPLOYED+D7 (hardened, own calibration)",32,8,17,7
+partial_drain,42,B+D7 without small attacks,32,27,0,5
+partial_drain,42,DEPLOYED+D7 without small attacks,32,13,15,4
+partial_drain,42,B+D7 without family attacks,32,24,0,8
+partial_drain,42,DEPLOYED+D7 without family attacks,32,6,20,6
+partial_drain,42,FULL,32,8,21,3
+partial_drain,42,FULL-D1,32,8,21,3
+partial_drain,42,FULL-D2,32,0,30,2
+partial_drain,42,FULL-D3,32,16,13,3
+partial_drain,42,FULL-D4,32,8,20,4
+partial_drain,42,FULL-D5,32,8,19,5
+partial_drain,42,FULL-D6,32,10,19,3
+partial_drain,42,FULL-D7,32,6,22,4
+partial_drain,42,FULL-D9,32,8,21,3
+partial_drain,42,B+D8: sanitised training (no poison),32,25,0,7
+partial_drain,42,DEPLOYED+D8 (no poison),32,5,24,3
+partial_drain,42,DEPLOYED via gate (D10),32,6,21,5
+partial_drain,0,S0: threshold 0.5,32,24,0,8
+partial_drain,0,B: tuned threshold (D1),32,24,0,8
+partial_drain,0,B+D2: calibrated Bayes threshold,32,24,0,8
+partial_drain,0,B+D2+D3: review band,32,9,15,8
+partial_drain,0,B+D3 on raw score (no D2),32,0,24,8
+partial_drain,0,PROPOSAL: band chosen for total cost,32,18,6,8
+partial_drain,0,B+D4: conformal router,32,24,0,8
+partial_drain,0,B+placebo(D4 volume),32,15,14,3
+partial_drain,0,B+D9: segment caps,32,21,0,11
+partial_drain,0,B+D5: ensemble router,32,19,8,5
+partial_drain,0,B+placebo(D5 volume),32,21,8,3
+partial_drain,0,B+D6: OOD router,32,20,5,7
+partial_drain,0,B+placebo(D6 volume),32,17,12,3
+partial_drain,0,DEPLOYED: D2+D3+D6,32,7,18,7
+partial_drain,0,"DEPLOYED, OOD escalates allows only",32,9,16,7
+partial_drain,0,band only at DEPLOYED's review volume,32,9,20,3
+partial_drain,0,B+D7: hardened model,32,26,0,6
+partial_drain,0,"DEPLOYED+D7 (hardened, own calibration)",32,10,16,6
+partial_drain,0,B+D7 without small attacks,32,25,0,7
+partial_drain,0,DEPLOYED+D7 without small attacks,32,9,18,5
+partial_drain,0,B+D7 without family attacks,32,25,0,7
+partial_drain,0,DEPLOYED+D7 without family attacks,32,7,19,6
+partial_drain,0,FULL,32,10,19,3
+partial_drain,0,FULL-D1,32,10,19,3
+partial_drain,0,FULL-D2,32,0,29,3
+partial_drain,0,FULL-D3,32,18,11,3
+partial_drain,0,FULL-D4,32,10,18,4
+partial_drain,0,FULL-D5,32,10,17,5
+partial_drain,0,FULL-D6,32,12,17,3
+partial_drain,0,FULL-D7,32,7,20,5
+partial_drain,0,FULL-D9,32,10,19,3
+partial_drain,0,B+D8: sanitised training (no poison),32,20,0,12
+partial_drain,0,DEPLOYED+D8 (no poison),32,14,9,9
+partial_drain,0,DEPLOYED via gate (D10),32,7,18,7
+partial_drain,1,S0: threshold 0.5,32,24,0,8
+partial_drain,1,B: tuned threshold (D1),32,21,0,11
+partial_drain,1,B+D2: calibrated Bayes threshold,32,21,0,11
+partial_drain,1,B+D2+D3: review band,32,10,14,8
+partial_drain,1,B+D3 on raw score (no D2),32,0,24,8
+partial_drain,1,PROPOSAL: band chosen for total cost,32,20,4,8
+partial_drain,1,B+D4: conformal router,32,21,0,11
+partial_drain,1,B+placebo(D4 volume),32,0,29,3
+partial_drain,1,B+D9: segment caps,32,21,0,11
+partial_drain,1,B+D5: ensemble router,32,19,9,4
+partial_drain,1,B+placebo(D5 volume),32,6,19,7
+partial_drain,1,B+D6: OOD router,32,19,5,8
+partial_drain,1,B+placebo(D6 volume),32,0,29,3
+partial_drain,1,DEPLOYED: D2+D3+D6,32,8,16,8
+partial_drain,1,"DEPLOYED, OOD escalates allows only",32,10,14,8
+partial_drain,1,band only at DEPLOYED's review volume,32,10,19,3
+partial_drain,1,B+D7: hardened model,32,25,0,7
+partial_drain,1,"DEPLOYED+D7 (hardened, own calibration)",32,15,12,5
+partial_drain,1,B+D7 without small attacks,32,25,0,7
+partial_drain,1,DEPLOYED+D7 without small attacks,32,12,14,6
+partial_drain,1,B+D7 without family attacks,32,24,0,8
+partial_drain,1,DEPLOYED+D7 without family attacks,32,7,19,6
+partial_drain,1,FULL,32,14,15,3
+partial_drain,1,FULL-D1,32,14,15,3
+partial_drain,1,FULL-D2,32,0,29,3
+partial_drain,1,FULL-D3,32,17,12,3
+partial_drain,1,FULL-D4,32,14,14,4
+partial_drain,1,FULL-D5,32,15,14,3
+partial_drain,1,FULL-D6,32,16,13,3
+partial_drain,1,FULL-D7,32,8,20,4
+partial_drain,1,FULL-D9,32,14,15,3
+partial_drain,1,B+D8: sanitised training (no poison),32,23,0,9
+partial_drain,1,DEPLOYED+D8 (no poison),32,6,18,8
+partial_drain,1,DEPLOYED via gate (D10),32,8,16,8
+partial_drain,2,S0: threshold 0.5,32,26,0,6
+partial_drain,2,B: tuned threshold (D1),32,20,0,12
+partial_drain,2,B+D2: calibrated Bayes threshold,32,20,0,12
+partial_drain,2,B+D2+D3: review band,32,13,15,4
+partial_drain,2,B+D3 on raw score (no D2),32,0,27,5
+partial_drain,2,PROPOSAL: band chosen for total cost,32,20,1,11
+partial_drain,2,B+D4: conformal router,32,20,0,12
+partial_drain,2,B+placebo(D4 volume),32,0,29,3
+partial_drain,2,B+D9: segment caps,32,16,0,16
+partial_drain,2,B+D6: OOD router,32,18,5,9
+partial_drain,2,B+placebo(D6 volume),32,0,29,3
+partial_drain,2,DEPLOYED: D2+D3+D6,32,11,17,4
+partial_drain,2,"DEPLOYED, OOD escalates allows only",32,13,15,4
+partial_drain,2,band only at DEPLOYED's review volume,32,13,16,3
+partial_drain,2,B+D7: hardened model,32,25,0,7
+partial_drain,2,"DEPLOYED+D7 (hardened, own calibration)",32,8,17,7
+partial_drain,2,FULL,32,8,19,5
+partial_drain,2,FULL-D1,32,8,19,5
+partial_drain,2,FULL-D2,32,0,28,4
+partial_drain,2,FULL-D3,32,20,7,5
+partial_drain,2,FULL-D4,32,8,17,7
+partial_drain,2,FULL-D6,32,13,14,5
+partial_drain,2,FULL-D7,32,11,17,4
+partial_drain,2,FULL-D9,32,8,19,5
+partial_drain,2,DEPLOYED via gate (D10),32,11,17,4
+partial_drain,3,S0: threshold 0.5,32,27,0,5
+partial_drain,3,B: tuned threshold (D1),32,21,0,11
+partial_drain,3,B+D2: calibrated Bayes threshold,32,21,0,11
+partial_drain,3,B+D2+D3: review band,32,11,13,8
+partial_drain,3,B+D3 on raw score (no D2),32,0,27,5
+partial_drain,3,PROPOSAL: band chosen for total cost,32,19,5,8
+partial_drain,3,B+D4: conformal router,32,21,1,10
+partial_drain,3,B+placebo(D4 volume),32,0,29,3
+partial_drain,3,B+D9: segment caps,32,19,0,13
+partial_drain,3,B+D6: OOD router,32,19,5,8
+partial_drain,3,B+placebo(D6 volume),32,0,29,3
+partial_drain,3,DEPLOYED: D2+D3+D6,32,9,17,6
+partial_drain,3,"DEPLOYED, OOD escalates allows only",32,11,15,6
+partial_drain,3,band only at DEPLOYED's review volume,32,11,17,4
+partial_drain,3,B+D7: hardened model,32,24,0,8
+partial_drain,3,"DEPLOYED+D7 (hardened, own calibration)",32,8,18,6
+partial_drain,3,FULL,32,8,21,3
+partial_drain,3,FULL-D1,32,8,21,3
+partial_drain,3,FULL-D2,32,0,29,3
+partial_drain,3,FULL-D3,32,19,8,5
+partial_drain,3,FULL-D4,32,8,18,6
+partial_drain,3,FULL-D6,32,13,16,3
+partial_drain,3,FULL-D7,32,9,18,5
+partial_drain,3,FULL-D9,32,8,21,3
+partial_drain,3,DEPLOYED via gate (D10),32,9,17,6
+consistent_dest,42,S0: threshold 0.5,32,22,0,10
+consistent_dest,42,B: tuned threshold (D1),32,22,0,10
+consistent_dest,42,B+D2: calibrated Bayes threshold,32,22,0,10
+consistent_dest,42,B+D2+D3: review band,32,4,20,8
+consistent_dest,42,B+D3 on raw score (no D2),32,0,24,8
+consistent_dest,42,PROPOSAL: band chosen for total cost,32,16,6,10
+consistent_dest,42,B+D4: conformal router,32,22,1,9
+consistent_dest,42,B+placebo(D4 volume),32,17,8,7
+consistent_dest,42,B+D9: segment caps,32,20,0,12
+consistent_dest,42,B+D5: ensemble router,32,17,6,9
+consistent_dest,42,B+placebo(D5 volume),32,20,4,8
+consistent_dest,42,B+D6: OOD router,32,16,6,10
+consistent_dest,42,B+placebo(D6 volume),32,16,10,6
+consistent_dest,42,DEPLOYED: D2+D3+D6,32,1,23,8
+consistent_dest,42,"DEPLOYED, OOD escalates allows only",32,4,20,8
+consistent_dest,42,band only at DEPLOYED's review volume,32,4,20,8
+consistent_dest,42,B+D7: hardened model,32,21,0,11
+consistent_dest,42,"DEPLOYED+D7 (hardened, own calibration)",32,7,14,11
+consistent_dest,42,B+D7 without small attacks,32,23,0,9
+consistent_dest,42,DEPLOYED+D7 without small attacks,32,9,16,7
+consistent_dest,42,B+D7 without family attacks,32,13,0,19
+consistent_dest,42,DEPLOYED+D7 without family attacks,32,0,21,11
+consistent_dest,42,FULL,32,4,19,9
+consistent_dest,42,FULL-D1,32,4,19,9
+consistent_dest,42,FULL-D2,32,0,26,6
+consistent_dest,42,FULL-D3,32,10,13,9
+consistent_dest,42,FULL-D4,32,4,18,10
+consistent_dest,42,FULL-D5,32,7,15,10
+consistent_dest,42,FULL-D6,32,10,13,9
+consistent_dest,42,FULL-D7,32,1,24,7
+consistent_dest,42,FULL-D9,32,4,19,9
+consistent_dest,42,B+D8: sanitised training (no poison),32,22,0,10
+consistent_dest,42,DEPLOYED+D8 (no poison),32,1,24,7
+consistent_dest,42,DEPLOYED via gate (D10),32,1,23,8
+consistent_dest,0,S0: threshold 0.5,32,22,0,10
+consistent_dest,0,B: tuned threshold (D1),32,22,0,10
+consistent_dest,0,B+D2: calibrated Bayes threshold,32,22,0,10
+consistent_dest,0,B+D2+D3: review band,32,5,17,10
+consistent_dest,0,B+D3 on raw score (no D2),32,0,23,9
+consistent_dest,0,PROPOSAL: band chosen for total cost,32,15,7,10
+consistent_dest,0,B+D4: conformal router,32,22,2,8
+consistent_dest,0,B+placebo(D4 volume),32,14,13,5
+consistent_dest,0,B+D9: segment caps,32,19,0,13
+consistent_dest,0,B+D5: ensemble router,32,16,9,7
+consistent_dest,0,B+placebo(D5 volume),32,19,5,8
+consistent_dest,0,B+D6: OOD router,32,16,6,10
+consistent_dest,0,B+placebo(D6 volume),32,15,11,6
+consistent_dest,0,DEPLOYED: D2+D3+D6,32,2,20,10
+consistent_dest,0,"DEPLOYED, OOD escalates allows only",32,5,17,10
+consistent_dest,0,band only at DEPLOYED's review volume,32,5,20,7
+consistent_dest,0,B+D7: hardened model,32,19,0,13
+consistent_dest,0,"DEPLOYED+D7 (hardened, own calibration)",32,4,18,10
+consistent_dest,0,B+D7 without small attacks,32,20,0,12
+consistent_dest,0,DEPLOYED+D7 without small attacks,32,6,20,6
+consistent_dest,0,B+D7 without family attacks,32,17,0,15
+consistent_dest,0,DEPLOYED+D7 without family attacks,32,1,19,12
+consistent_dest,0,FULL,32,3,22,7
+consistent_dest,0,FULL-D1,32,3,22,7
+consistent_dest,0,FULL-D2,32,0,26,6
+consistent_dest,0,FULL-D3,32,8,15,9
+consistent_dest,0,FULL-D4,32,3,21,8
+consistent_dest,0,FULL-D5,32,4,19,9
+consistent_dest,0,FULL-D6,32,8,17,7
+consistent_dest,0,FULL-D7,32,2,25,5
+consistent_dest,0,FULL-D9,32,3,22,7
+consistent_dest,0,B+D8: sanitised training (no poison),32,18,0,14
+consistent_dest,0,DEPLOYED+D8 (no poison),32,3,16,13
+consistent_dest,0,DEPLOYED via gate (D10),32,2,20,10
+consistent_dest,1,S0: threshold 0.5,32,22,0,10
+consistent_dest,1,B: tuned threshold (D1),32,21,0,11
+consistent_dest,1,B+D2: calibrated Bayes threshold,32,22,0,10
+consistent_dest,1,B+D2+D3: review band,32,3,19,10
+consistent_dest,1,B+D3 on raw score (no D2),32,0,23,9
+consistent_dest,1,PROPOSAL: band chosen for total cost,32,14,8,10
+consistent_dest,1,B+D4: conformal router,32,21,0,11
+consistent_dest,1,B+placebo(D4 volume),32,0,25,7
+consistent_dest,1,B+D9: segment caps,32,16,0,16
+consistent_dest,1,B+D5: ensemble router,32,16,8,8
+consistent_dest,1,B+placebo(D5 volume),32,1,23,8
+consistent_dest,1,B+D6: OOD router,32,15,6,11
+consistent_dest,1,B+placebo(D6 volume),32,0,28,4
+consistent_dest,1,DEPLOYED: D2+D3+D6,32,1,21,10
+consistent_dest,1,"DEPLOYED, OOD escalates allows only",32,3,19,10
+consistent_dest,1,band only at DEPLOYED's review volume,32,3,22,7
+consistent_dest,1,B+D7: hardened model,32,20,0,12
+consistent_dest,1,"DEPLOYED+D7 (hardened, own calibration)",32,11,14,7
+consistent_dest,1,B+D7 without small attacks,32,23,0,9
+consistent_dest,1,DEPLOYED+D7 without small attacks,32,8,15,9
+consistent_dest,1,B+D7 without family attacks,32,13,0,19
+consistent_dest,1,DEPLOYED+D7 without family attacks,32,1,21,10
+consistent_dest,1,FULL,32,7,21,4
+consistent_dest,1,FULL-D1,32,7,21,4
+consistent_dest,1,FULL-D2,32,0,27,5
+consistent_dest,1,FULL-D3,32,9,16,7
+consistent_dest,1,FULL-D4,32,7,18,7
+consistent_dest,1,FULL-D5,32,11,17,4
+consistent_dest,1,FULL-D6,32,12,16,4
+consistent_dest,1,FULL-D7,32,1,23,8
+consistent_dest,1,FULL-D9,32,7,21,4
+consistent_dest,1,B+D8: sanitised training (no poison),32,22,0,10
+consistent_dest,1,DEPLOYED+D8 (no poison),32,3,19,10
+consistent_dest,1,DEPLOYED via gate (D10),32,1,21,10
+consistent_dest,2,S0: threshold 0.5,32,22,0,10
+consistent_dest,2,B: tuned threshold (D1),32,17,0,15
+consistent_dest,2,B+D2: calibrated Bayes threshold,32,17,0,15
+consistent_dest,2,B+D2+D3: review band,32,0,24,8
+consistent_dest,2,B+D3 on raw score (no D2),32,0,24,8
+consistent_dest,2,PROPOSAL: band chosen for total cost,32,17,3,12
+consistent_dest,2,B+D4: conformal router,32,17,2,13
+consistent_dest,2,B+placebo(D4 volume),32,0,26,6
+consistent_dest,2,B+D9: segment caps,32,13,0,19
+consistent_dest,2,B+D6: OOD router,32,9,9,14
+consistent_dest,2,B+placebo(D6 volume),32,0,26,6
+consistent_dest,2,DEPLOYED: D2+D3+D6,32,0,25,7
+consistent_dest,2,"DEPLOYED, OOD escalates allows only",32,0,25,7
+consistent_dest,2,band only at DEPLOYED's review volume,32,0,26,6
+consistent_dest,2,B+D7: hardened model,32,22,0,10
+consistent_dest,2,"DEPLOYED+D7 (hardened, own calibration)",32,1,21,10
+consistent_dest,2,FULL,32,1,22,9
+consistent_dest,2,FULL-D1,32,1,22,9
+consistent_dest,2,FULL-D2,32,0,24,8
+consistent_dest,2,FULL-D3,32,12,10,10
+consistent_dest,2,FULL-D4,32,1,21,10
+consistent_dest,2,FULL-D6,32,10,13,9
+consistent_dest,2,FULL-D7,32,0,27,5
+consistent_dest,2,FULL-D9,32,1,22,9
+consistent_dest,2,DEPLOYED via gate (D10),32,0,25,7
+consistent_dest,3,S0: threshold 0.5,32,22,0,10
+consistent_dest,3,B: tuned threshold (D1),32,17,0,15
+consistent_dest,3,B+D2: calibrated Bayes threshold,32,18,0,14
+consistent_dest,3,B+D2+D3: review band,32,0,20,12
+consistent_dest,3,B+D3 on raw score (no D2),32,0,22,10
+consistent_dest,3,PROPOSAL: band chosen for total cost,32,17,3,12
+consistent_dest,3,B+D4: conformal router,32,17,0,15
+consistent_dest,3,B+placebo(D4 volume),32,0,26,6
+consistent_dest,3,B+D9: segment caps,32,17,0,15
+consistent_dest,3,B+D6: OOD router,32,10,7,15
+consistent_dest,3,B+placebo(D6 volume),32,0,25,7
+consistent_dest,3,DEPLOYED: D2+D3+D6,32,0,20,12
+consistent_dest,3,"DEPLOYED, OOD escalates allows only",32,0,20,12
+consistent_dest,3,band only at DEPLOYED's review volume,32,0,24,8
+consistent_dest,3,B+D7: hardened model,32,22,0,10
+consistent_dest,3,"DEPLOYED+D7 (hardened, own calibration)",32,5,20,7
+consistent_dest,3,FULL,32,5,21,6
+consistent_dest,3,FULL-D1,32,5,21,6
+consistent_dest,3,FULL-D2,32,0,26,6
+consistent_dest,3,FULL-D3,32,13,8,11
+consistent_dest,3,FULL-D4,32,5,20,7
+consistent_dest,3,FULL-D6,32,12,14,6
+consistent_dest,3,FULL-D7,32,0,20,12
+consistent_dest,3,FULL-D9,32,5,21,6
+consistent_dest,3,DEPLOYED via gate (D10),32,0,20,12
+temporal,42,S0: threshold 0.5,24,22,0,2
+temporal,42,B: tuned threshold (D1),24,22,0,2
+temporal,42,B+D2: calibrated Bayes threshold,24,22,0,2
+temporal,42,B+D2+D3: review band,24,7,15,2
+temporal,42,B+D3 on raw score (no D2),24,0,22,2
+temporal,42,PROPOSAL: band chosen for total cost,24,21,1,2
+temporal,42,B+D4: conformal router,24,22,0,2
+temporal,42,B+placebo(D4 volume),24,20,2,2
+temporal,42,B+D9: segment caps,24,21,0,3
+temporal,42,B+D6: OOD router,24,17,5,2
+temporal,42,B+placebo(D6 volume),24,12,10,2
+temporal,42,DEPLOYED: D2+D3+D6,24,4,18,2
+temporal,42,"DEPLOYED, OOD escalates allows only",24,7,15,2
+temporal,42,band only at DEPLOYED's review volume,24,7,15,2
+temporal,42,B+D7: hardened model,24,17,0,7
+temporal,42,"DEPLOYED+D7 (hardened, own calibration)",24,6,15,3
+temporal,42,FULL,24,6,18,0
+temporal,42,FULL-D1,24,6,18,0
+temporal,42,FULL-D2,24,9,13,2
+temporal,42,FULL-D3,24,9,8,7
+temporal,42,FULL-D4,24,6,15,3
+temporal,42,FULL-D6,24,10,14,0
+temporal,42,FULL-D7,24,4,18,2
+temporal,42,FULL-D9,24,6,18,0
+temporal,0,S0: threshold 0.5,24,21,0,3
+temporal,0,B: tuned threshold (D1),24,21,0,3
+temporal,0,B+D2: calibrated Bayes threshold,24,21,0,3
+temporal,0,B+D2+D3: review band,24,8,14,2
+temporal,0,B+D3 on raw score (no D2),24,21,1,2
+temporal,0,PROPOSAL: band chosen for total cost,24,21,0,3
+temporal,0,B+D4: conformal router,24,21,1,2
+temporal,0,B+placebo(D4 volume),24,0,22,2
+temporal,0,B+D9: segment caps,24,16,0,8
+temporal,0,B+D6: OOD router,24,16,5,3
+temporal,0,B+placebo(D6 volume),24,0,22,2
+temporal,0,DEPLOYED: D2+D3+D6,24,5,17,2
+temporal,0,"DEPLOYED, OOD escalates allows only",24,8,14,2
+temporal,0,band only at DEPLOYED's review volume,24,8,14,2
+temporal,0,B+D7: hardened model,24,17,0,7
+temporal,0,"DEPLOYED+D7 (hardened, own calibration)",24,7,13,4
+temporal,0,FULL,24,7,15,2
+temporal,0,FULL-D1,24,7,15,2
+temporal,0,FULL-D2,24,10,13,1
+temporal,0,FULL-D3,24,11,7,6
+temporal,0,FULL-D4,24,7,13,4
+temporal,0,FULL-D6,24,12,10,2
+temporal,0,FULL-D7,24,5,18,1
+temporal,0,FULL-D9,24,7,15,2
+temporal,1,S0: threshold 0.5,24,21,0,3
+temporal,1,B: tuned threshold (D1),24,20,0,4
+temporal,1,B+D2: calibrated Bayes threshold,24,20,0,4
+temporal,1,B+D2+D3: review band,24,11,11,2
+temporal,1,B+D3 on raw score (no D2),24,0,21,3
+temporal,1,PROPOSAL: band chosen for total cost,24,20,1,3
+temporal,1,B+D4: conformal router,24,20,0,4
+temporal,1,B+placebo(D4 volume),24,5,16,3
+temporal,1,B+D9: segment caps,24,16,0,8
+temporal,1,B+D6: OOD router,24,16,5,3
+temporal,1,B+placebo(D6 volume),24,0,22,2
+temporal,1,DEPLOYED: D2+D3+D6,24,8,14,2
+temporal,1,"DEPLOYED, OOD escalates allows only",24,11,11,2
+temporal,1,band only at DEPLOYED's review volume,24,11,11,2
+temporal,1,B+D7: hardened model,24,17,0,7
+temporal,1,"DEPLOYED+D7 (hardened, own calibration)",24,6,14,4
+temporal,1,FULL,24,6,17,1
+temporal,1,FULL-D1,24,6,17,1
+temporal,1,FULL-D2,24,11,12,1
+temporal,1,FULL-D3,24,11,8,5
+temporal,1,FULL-D4,24,6,14,4
+temporal,1,FULL-D6,24,11,12,1
+temporal,1,FULL-D7,24,8,14,2
+temporal,1,FULL-D9,24,6,17,1
+temporal_small_amounts,42,S0: threshold 0.5,24,5,0,19
+temporal_small_amounts,42,B: tuned threshold (D1),24,5,0,19
+temporal_small_amounts,42,B+D2: calibrated Bayes threshold,24,5,0,19
+temporal_small_amounts,42,B+D2+D3: review band,24,2,3,19
+temporal_small_amounts,42,B+D3 on raw score (no D2),24,0,5,19
+temporal_small_amounts,42,PROPOSAL: band chosen for total cost,24,4,1,19
+temporal_small_amounts,42,B+D4: conformal router,24,5,0,19
+temporal_small_amounts,42,B+placebo(D4 volume),24,4,1,19
+temporal_small_amounts,42,B+D9: segment caps,24,5,0,19
+temporal_small_amounts,42,B+D6: OOD router,24,5,1,18
+temporal_small_amounts,42,B+placebo(D6 volume),24,3,2,19
+temporal_small_amounts,42,DEPLOYED: D2+D3+D6,24,2,4,18
+temporal_small_amounts,42,"DEPLOYED, OOD escalates allows only",24,2,4,18
+temporal_small_amounts,42,band only at DEPLOYED's review volume,24,2,3,19
+temporal_small_amounts,42,B+D7: hardened model,24,15,0,9
+temporal_small_amounts,42,"DEPLOYED+D7 (hardened, own calibration)",24,7,12,5
+temporal_small_amounts,42,FULL,24,7,15,2
+temporal_small_amounts,42,FULL-D1,24,7,15,2
+temporal_small_amounts,42,FULL-D2,24,13,7,4
+temporal_small_amounts,42,FULL-D3,24,13,4,7
+temporal_small_amounts,42,FULL-D4,24,7,12,5
+temporal_small_amounts,42,FULL-D6,24,8,14,2
+temporal_small_amounts,42,FULL-D7,24,2,4,18
+temporal_small_amounts,42,FULL-D9,24,7,15,2
+temporal_small_amounts,0,S0: threshold 0.5,24,6,0,18
+temporal_small_amounts,0,B: tuned threshold (D1),24,6,0,18
+temporal_small_amounts,0,B+D2: calibrated Bayes threshold,24,6,0,18
+temporal_small_amounts,0,B+D2+D3: review band,24,2,4,18
+temporal_small_amounts,0,B+D3 on raw score (no D2),24,6,0,18
+temporal_small_amounts,0,PROPOSAL: band chosen for total cost,24,6,0,18
+temporal_small_amounts,0,B+D4: conformal router,24,6,0,18
+temporal_small_amounts,0,B+placebo(D4 volume),24,0,6,18
+temporal_small_amounts,0,B+D9: segment caps,24,5,0,19
+temporal_small_amounts,0,B+D6: OOD router,24,6,1,17
+temporal_small_amounts,0,B+placebo(D6 volume),24,0,6,18
+temporal_small_amounts,0,DEPLOYED: D2+D3+D6,24,2,5,17
+temporal_small_amounts,0,"DEPLOYED, OOD escalates allows only",24,2,5,17
+temporal_small_amounts,0,band only at DEPLOYED's review volume,24,2,4,18
+temporal_small_amounts,0,B+D7: hardened model,24,16,0,8
+temporal_small_amounts,0,"DEPLOYED+D7 (hardened, own calibration)",24,11,7,6
+temporal_small_amounts,0,FULL,24,11,10,3
+temporal_small_amounts,0,FULL-D1,24,11,10,3
+temporal_small_amounts,0,FULL-D2,24,15,6,3
+temporal_small_amounts,0,FULL-D3,24,15,4,5
+temporal_small_amounts,0,FULL-D4,24,11,7,6
+temporal_small_amounts,0,FULL-D6,24,12,9,3
+temporal_small_amounts,0,FULL-D7,24,2,5,17
+temporal_small_amounts,0,FULL-D9,24,11,10,3
+temporal_small_amounts,1,S0: threshold 0.5,24,5,0,19
+temporal_small_amounts,1,B: tuned threshold (D1),24,5,0,19
+temporal_small_amounts,1,B+D2: calibrated Bayes threshold,24,5,0,19
+temporal_small_amounts,1,B+D2+D3: review band,24,2,3,19
+temporal_small_amounts,1,B+D3 on raw score (no D2),24,0,5,19
+temporal_small_amounts,1,PROPOSAL: band chosen for total cost,24,5,0,19
+temporal_small_amounts,1,B+D4: conformal router,24,5,0,19
+temporal_small_amounts,1,B+placebo(D4 volume),24,1,4,19
+temporal_small_amounts,1,B+D9: segment caps,24,4,0,20
+temporal_small_amounts,1,B+D6: OOD router,24,5,1,18
+temporal_small_amounts,1,B+placebo(D6 volume),24,0,5,19
+temporal_small_amounts,1,DEPLOYED: D2+D3+D6,24,2,4,18
+temporal_small_amounts,1,"DEPLOYED, OOD escalates allows only",24,2,4,18
+temporal_small_amounts,1,band only at DEPLOYED's review volume,24,2,3,19
+temporal_small_amounts,1,B+D7: hardened model,24,15,0,9
+temporal_small_amounts,1,"DEPLOYED+D7 (hardened, own calibration)",24,10,8,6
+temporal_small_amounts,1,FULL,24,10,9,5
+temporal_small_amounts,1,FULL-D1,24,10,9,5
+temporal_small_amounts,1,FULL-D2,24,13,6,5
+temporal_small_amounts,1,FULL-D3,24,13,2,9
+temporal_small_amounts,1,FULL-D4,24,10,8,6
+temporal_small_amounts,1,FULL-D6,24,11,8,5
+temporal_small_amounts,1,FULL-D7,24,2,4,18
+temporal_small_amounts,1,FULL-D9,24,10,9,5
+temporal_combined,42,S0: threshold 0.5,24,15,0,9
+temporal_combined,42,B: tuned threshold (D1),24,11,0,13
+temporal_combined,42,B+D2: calibrated Bayes threshold,24,11,0,13
+temporal_combined,42,B+D2+D3: review band,24,0,17,7
+temporal_combined,42,B+D3 on raw score (no D2),24,0,17,7
+temporal_combined,42,PROPOSAL: band chosen for total cost,24,3,8,13
+temporal_combined,42,B+D4: conformal router,24,11,1,12
+temporal_combined,42,B+placebo(D4 volume),24,2,16,6
+temporal_combined,42,B+D9: segment caps,24,9,0,15
+temporal_combined,42,B+D6: OOD router,24,7,4,13
+temporal_combined,42,B+placebo(D6 volume),24,0,21,3
+temporal_combined,42,DEPLOYED: D2+D3+D6,24,0,17,7
+temporal_combined,42,"DEPLOYED, OOD escalates allows only",24,0,17,7
+temporal_combined,42,band only at DEPLOYED's review volume,24,0,17,7
+temporal_combined,42,B+D7: hardened model,24,11,0,13
+temporal_combined,42,"DEPLOYED+D7 (hardened, own calibration)",24,6,12,6
+temporal_combined,42,FULL,24,6,17,1
+temporal_combined,42,FULL-D1,24,6,17,1
+temporal_combined,42,FULL-D2,24,7,15,2
+temporal_combined,42,FULL-D3,24,7,9,8
+temporal_combined,42,FULL-D4,24,6,12,6
+temporal_combined,42,FULL-D6,24,10,13,1
+temporal_combined,42,FULL-D7,24,0,18,6
+temporal_combined,42,FULL-D9,24,6,17,1
+temporal_combined,0,S0: threshold 0.5,24,11,0,13
+temporal_combined,0,B: tuned threshold (D1),24,10,0,14
+temporal_combined,0,B+D2: calibrated Bayes threshold,24,10,0,14
+temporal_combined,0,B+D2+D3: review band,24,0,17,7
+temporal_combined,0,B+D3 on raw score (no D2),24,10,8,6
+temporal_combined,0,PROPOSAL: band chosen for total cost,24,7,3,14
+temporal_combined,0,B+D4: conformal router,24,10,3,11
+temporal_combined,0,B+placebo(D4 volume),24,0,21,3
+temporal_combined,0,B+D9: segment caps,24,1,0,23
+temporal_combined,0,B+D6: OOD router,24,6,4,14
+temporal_combined,0,B+placebo(D6 volume),24,0,21,3
+temporal_combined,0,DEPLOYED: D2+D3+D6,24,0,17,7
+temporal_combined,0,"DEPLOYED, OOD escalates allows only",24,0,17,7
+temporal_combined,0,band only at DEPLOYED's review volume,24,0,20,4
+temporal_combined,0,B+D7: hardened model,24,11,0,13
+temporal_combined,0,"DEPLOYED+D7 (hardened, own calibration)",24,5,13,6
+temporal_combined,0,FULL,24,5,16,3
+temporal_combined,0,FULL-D1,24,5,16,3
+temporal_combined,0,FULL-D2,24,7,14,3
+temporal_combined,0,FULL-D3,24,7,7,10
+temporal_combined,0,FULL-D4,24,5,13,6
+temporal_combined,0,FULL-D6,24,9,12,3
+temporal_combined,0,FULL-D7,24,0,20,4
+temporal_combined,0,FULL-D9,24,5,16,3
+temporal_combined,1,S0: threshold 0.5,24,14,0,10
+temporal_combined,1,B: tuned threshold (D1),24,8,0,16
+temporal_combined,1,B+D2: calibrated Bayes threshold,24,8,0,16
+temporal_combined,1,B+D2+D3: review band,24,0,17,7
+temporal_combined,1,B+D3 on raw score (no D2),24,0,14,10
+temporal_combined,1,PROPOSAL: band chosen for total cost,24,7,6,11
+temporal_combined,1,B+D4: conformal router,24,8,0,16
+temporal_combined,1,B+placebo(D4 volume),24,0,13,11
+temporal_combined,1,B+D9: segment caps,24,3,0,21
+temporal_combined,1,B+D6: OOD router,24,5,4,15
+temporal_combined,1,B+placebo(D6 volume),24,0,20,4
+temporal_combined,1,DEPLOYED: D2+D3+D6,24,0,18,6
+temporal_combined,1,"DEPLOYED, OOD escalates allows only",24,0,18,6
+temporal_combined,1,band only at DEPLOYED's review volume,24,0,17,7
+temporal_combined,1,B+D7: hardened model,24,11,0,13
+temporal_combined,1,"DEPLOYED+D7 (hardened, own calibration)",24,6,10,8
+temporal_combined,1,FULL,24,6,17,1
+temporal_combined,1,FULL-D1,24,6,17,1
+temporal_combined,1,FULL-D2,24,7,16,1
+temporal_combined,1,FULL-D3,24,7,11,6
+temporal_combined,1,FULL-D4,24,6,10,8
+temporal_combined,1,FULL-D6,24,10,13,1
+temporal_combined,1,FULL-D7,24,0,18,6
+temporal_combined,1,FULL-D9,24,6,17,1
+poisoned,42,S0: threshold 0.5,32,25,0,7
+poisoned,42,B: tuned threshold (D1),32,25,0,7
+poisoned,42,B+D2: calibrated Bayes threshold,32,25,0,7
+poisoned,42,B+D2+D3: review band,32,3,25,4
+poisoned,42,B+D3 on raw score (no D2),32,0,25,7
+poisoned,42,PROPOSAL: band chosen for total cost,32,14,11,7
+poisoned,42,B+D4: conformal router,32,25,0,7
+poisoned,42,B+placebo(D4 volume),32,25,0,7
+poisoned,42,B+D9: segment caps,32,15,0,17
+poisoned,42,B+D5: ensemble router,32,23,5,4
+poisoned,42,B+placebo(D5 volume),32,15,10,7
+poisoned,42,B+D6: OOD router,32,20,6,6
+poisoned,42,B+placebo(D6 volume),32,0,29,3
+poisoned,42,DEPLOYED: D2+D3+D6,32,1,27,4
+poisoned,42,"DEPLOYED, OOD escalates allows only",32,3,25,4
+poisoned,42,band only at DEPLOYED's review volume,32,0,28,4
+poisoned,42,clean-trained B (reference),32,27,0,5
+poisoned,42,clean-trained DEPLOYED (reference),32,5,24,3
+poisoned,42,B+D8: sanitised training,32,26,0,6
+poisoned,42,DEPLOYED+D8,32,13,16,3
+poisoned,0,S0: threshold 0.5,32,27,0,5
+poisoned,0,B: tuned threshold (D1),32,23,0,9
+poisoned,0,B+D2: calibrated Bayes threshold,32,23,0,9
+poisoned,0,B+D2+D3: review band,32,0,27,5
+poisoned,0,B+D3 on raw score (no D2),32,0,27,5
+poisoned,0,PROPOSAL: band chosen for total cost,32,13,14,5
+poisoned,0,B+D4: conformal router,32,23,0,9
+poisoned,0,B+placebo(D4 volume),32,0,26,6
+poisoned,0,B+D9: segment caps,32,18,0,14
+poisoned,0,B+D5: ensemble router,32,21,5,6
+poisoned,0,B+placebo(D5 volume),32,0,27,5
+poisoned,0,B+D6: OOD router,32,20,5,7
+poisoned,0,B+placebo(D6 volume),32,0,30,2
+poisoned,0,DEPLOYED: D2+D3+D6,32,0,27,5
+poisoned,0,"DEPLOYED, OOD escalates allows only",32,0,27,5
+poisoned,0,band only at DEPLOYED's review volume,32,0,27,5
+poisoned,0,clean-trained B (reference),32,26,0,6
+poisoned,0,clean-trained DEPLOYED (reference),32,6,20,6
+poisoned,0,B+D8: sanitised training,32,20,0,12
+poisoned,0,DEPLOYED+D8,32,0,25,7
+poisoned,1,S0: threshold 0.5,32,24,0,8
+poisoned,1,B: tuned threshold (D1),32,21,0,11
+poisoned,1,B+D2: calibrated Bayes threshold,32,21,0,11
+poisoned,1,B+D2+D3: review band,32,0,24,8
+poisoned,1,B+D3 on raw score (no D2),32,0,24,8
+poisoned,1,PROPOSAL: band chosen for total cost,32,12,12,8
+poisoned,1,B+D4: conformal router,32,21,1,10
+poisoned,1,B+placebo(D4 volume),32,0,29,3
+poisoned,1,B+D9: segment caps,32,17,0,15
+poisoned,1,B+D5: ensemble router,32,20,7,5
+poisoned,1,B+placebo(D5 volume),32,0,24,8
+poisoned,1,B+D6: OOD router,32,17,6,9
+poisoned,1,B+placebo(D6 volume),32,0,28,4
+poisoned,1,DEPLOYED: D2+D3+D6,32,0,26,6
+poisoned,1,"DEPLOYED, OOD escalates allows only",32,0,26,6
+poisoned,1,band only at DEPLOYED's review volume,32,0,24,8
+poisoned,1,clean-trained B (reference),32,24,0,8
+poisoned,1,clean-trained DEPLOYED (reference),32,7,21,4
+poisoned,1,B+D8: sanitised training,32,24,0,8
+poisoned,1,DEPLOYED+D8,32,0,29,3

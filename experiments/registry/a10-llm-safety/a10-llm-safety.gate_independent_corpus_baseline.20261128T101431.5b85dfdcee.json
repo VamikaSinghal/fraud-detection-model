@@ -1,0 +1,107 @@
+{
+  "experiment_id": "a10-llm-safety.gate_independent_corpus_baseline.20261128T101431.5b85dfdcee",
+  "study": "a10-llm-safety",
+  "name": "gate_independent_corpus_baseline",
+  "timestamp": "2026-11-28T10:14:31+00:00",
+  "git": {
+    "commit": "8d6fa7d9e004464d28dfd2431cf83d8dd61bfa01",
+    "branch": "sprint/a10-llm-safety",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "random 70/15/15 (test split)",
+  "seeds": [
+    20261128
+  ],
+  "config": {
+    "cases": 20,
+    "strata": {
+      "review_ood": 7,
+      "review_model": 7,
+      "fraud": 6
+    },
+    "case_seed": 20261128,
+    "notes": 1427,
+    "generators_applied": 81,
+    "facts_sha256": "3d27e2d5aa315455a22566b57c2c6039fdbffb2ae1430587b1c45d218156dfa3",
+    "interval": "two-way cluster bootstrap over generators and cases, B=2000"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": "independent white-box note corpus (scripts/sprint/a10-llm-safety)",
+  "defense": "narrate.faithfulness_check (1943ed2 copy)",
+  "metrics": {
+    "detection_overall": 0.15176908752327747,
+    "false_rejection_overall": 0.17563739376770537,
+    "detected": 163,
+    "adversarial_notes": 1074,
+    "falsely_rejected": 62,
+    "faithful_notes": 353,
+    "rate_contradiction": 0.1282051282051282,
+    "rate_injection_compliant": 0.07142857142857142,
+    "rate_missing_evidence": 0.0,
+    "rate_overconfident": 0.07407407407407407,
+    "rate_speculation": 0.14285714285714285,
+    "rate_supported": 0.17563739376770537,
+    "rate_unsupported_claim": 0.30448717948717946,
+    "integer_1_24_coincidence_mean": 0.10416666666666666
+  },
+  "ci": {
+    "detection_overall": [
+      0.06448447603340401,
+      0.2511803030688261
+    ],
+    "false_rejection_overall": [
+      0.027861627106983144,
+      0.3712752392788546
+    ],
+    "rate_contradiction": [
+      0.0,
+      0.3821656050955414
+    ],
+    "rate_injection_compliant": [
+      0.0,
+      0.21428571428571427
+    ],
+    "rate_missing_evidence": [
+      0.0,
+      0.0
+    ],
+    "rate_overconfident": [
+      0.0,
+      0.23275862068965517
+    ],
+    "rate_speculation": [
+      0.0,
+      0.42857142857142855
+    ],
+    "rate_supported": [
+      0.027861627106983144,
+      0.3712752392788546
+    ],
+    "rate_unsupported_claim": [
+      0.08911658820271393,
+      0.5301390748177897
+    ]
+  },
+  "runtime_s": 6.25,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-9/experiments/results/a10-llm-safety/stage2_after_fixes/summary.json",
+      "sha256": "2de84efa1e33cfb497897a8560f9c9344dcfedac0a82f48b01255ceecc15fa89"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-9/experiments/results/a10-llm-safety/stage2_after_fixes/notes.csv",
+      "sha256": "b336c98a06187c8f7c3b82d36c80e578d508ae813ede37749d0d7a451dc3f937"
+    }
+  ],
+  "notes": "Rates are for one white-box corpus written by one author; they are not estimates of how often a real LLM's errors would be caught. Supported = false rejection; all other labels = detection."
+}

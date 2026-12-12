@@ -1,0 +1,149 @@
+{
+ "agent": "A04 adversarial ML red team (verifier)",
+ "branch_head": "6f17a9d061b8995d4d6593892b2d143b8c33cd3e (sprint/a04-redteam, detached; worktree left clean)",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 6f17a9d: `$PY -m pytest -q -p no:cacheprovider` -> 139 passed, 7 xfailed, 3 warnings in 127 s (matches the specialist's 139 / 7). Ruff: `ruff check src tests` and `ruff check scripts/sprint/a04-redteam` -> all checks passed. Regression tests against reverted code (run from a scratch copy of src/ because the full suite was running in the worktree at the same time; module paths printed to confirm the scratch copy was imported): with adversarial.py at af9bdc1, test_split_pieces_count_earlier_pieces_and_never_overdraw and test_amount_attacks_keep_the_banks_destination_booking both FAIL with AssertionError; with only the counterfactual amount-grid hunk reverted, test_counterfactual_amount_grid_never_sends_nothing FAILS with AssertionError; all pass on branch code. test_a_template_outside_the_ledger_is_not_subtracted (the specialist's own new module) was not reverted.",
+ "ownership_violations": [],
+ "findings": [
+  {
+   "id": "RT-01",
+   "verdict": "confirmed",
+   "evidence": "Independent re-implementation (my own plan realization, history from sequence.add_account_history on the full ledger with the original fraud removed and the pieces appended, decisions from predict.score; none of aa.realize / Ledger / Stack / check used). On the 58 plans the white-box attacker chose: 57/58 allowed (0.983), loss share 0.689, per-fraud agreement with the specialist 100%. Baseline 0.052 / 0.021, agreement 100%. The three recorded surrogate-transfer runs: outcomes on the target agree 100% (success 0.621 / 0.517 / 0.724, loss 0.511 / 0.448 / 0.550). Rebuilding the whole 73,776-plan table with the specialist's module reproduces every white-box cell (model 0.982, deployed 0.689 [0.46, 0.95], no-OOD 0.966, hard_model 0.875, hard_deployed 0.689, champion band 0.382). Out-of-sample replication of the zero-query transfer with three surrogate seeds the specialist did not use (2001, 2002, 2003; same recipe): loss share 0.293 / 0.562 / 0.541, success 0.293 / 0.724 / 0.638. So about half the money with no queries holds on 5 of 6 seeds, but one fresh seed gives 29%: the published interval [31, 78] is a bootstrap over frauds only and understates surrogate-seed variance. Black-box query rows (L2) were not re-run. Largest two frauds: 672k not moved, 612k 25% moved; top six hold 54.9% of fraud money, as stated."
+  },
+  {
+   "id": "RT-02",
+   "verdict": "confirmed",
+   "evidence": "sequence.add_history counts rows with a strictly smaller step (searchsorted side='left' on the account-step key), steps are hourly, so same-step pieces do not count each other. Lever ablation recomputed from my own grid table: deployed white-box loss 0.689 -> 0.477 without same-hour splits, paired -9.3 pts [-13.4, -5.9]; exact match."
+  },
+  {
+   "id": "RT-03",
+   "verdict": "partially_confirmed",
+   "evidence": "All numbers reproduce: single fresh-mule transfer evades the raw threshold for 14/58 (0.241) vs 5/58 (0.086); on the deployed stack blocked 0.207 -> 0, reviewed 0.914; fresh destination in 87.7% of white-box successes; removing the lever costs -43.6 pts (hard_deployed) and -34.7 pts (hard_deployed_cb). But on the deployed champion stack, removing the fresh mule costs only -2.3 pts per fraud [-3.7, -1.2] (loss 0.689 -> 0.646), while removing splitting costs -34 pts (0.689 -> 0.314). The 88% figure is how often the tie-break picks a fresh mule, not how often it is needed. HIGH severity and 'two levers do the work' hold for the hardened stacks, not for the stack that is deployed."
+  },
+  {
+   "id": "RT-04",
+   "verdict": "confirmed",
+   "evidence": "Independent check with the real feature store: fresh-mule transfer evades the raw threshold for 14/58 on the champion and 32/58 on hardened.joblib, +31.0 pts [+19.0, +44.8], 19 discordant frauds one way and 1 the other. Control I added because the published interval covers fraud resampling on a single hardened fit: three retrain seeds (11, 12, 13) of the champion config without augmentation give fresh-mule evasion 0.207 / 0.155 / 0.414; with the branch's adversarial augmentation 0.534 / 0.534 / 0.448. Mean difference +25 pts, per seed +33 / +38 / +3: the direction replicates, the size depends on the retrain seed. small_amounts -46 pts traces to e3_per_fraud.csv (0.769 -> 0.310). The held-out small_amounts recalls (0.4425 / 0.4195 / 0.4598 vs 0.701 / 0.741 / 0.787) trace to e4_hardening_seed{0,1,2}.json; E4 retrains were not re-run (32 min for seed 0)."
+  },
+  {
+   "id": "RT-05",
+   "verdict": "confirmed",
+   "evidence": "refit_decision on hardened.joblib gives band [0.0909, 0.9]; paired white-box differences reproduce exactly: +3.2 pts [+1.8, +4.7] with the refit band, -22.6 pts [-31.0, -14.6] with the champion band. Review shares 1.89% vs 1.30% and 'seven bands in eleven retrains' trace to e7_tiers.json and the e4 JSON files (seven distinct bands counted); not re-run. calibration.choose_band tie-break read at lines 70-72."
+  },
+  {
+   "id": "RT-06",
+   "verdict": "confirmed",
+   "evidence": "Pre-branch counterfactual.py (af9bdc1) on the 53 detected test frauds: 53 flips = 41 newbalanceDest edits + 12 amount edits, all 12 with final amount 0; fragile 26/53 = 49.1%, median distance 0.103. Since every amount flip sends nothing (distance about 1), all 26 fragile flips are destination-book edits. Full stack: 51 flips, 25 newbalanceDest, 21 zero amounts, fragile 34.0%. Branch realistic mode: fragile 1/53 = 1.9%, median distance 0.542, amount kept 0.458; identical to the report. Note: after the grid fix the default (published) search still returns 49.1% fragile (now 42 newbalanceDest + 11 non-zero amount edits), so the fix does not change the published headline and `fraud-counterfactual` would still print it."
+  },
+  {
+   "id": "RT-07a",
+   "verdict": "confirmed",
+   "evidence": "Old split_transaction: 58/58 frauds invalid under the checker at seed 0 (history 46, destination books 11, overdraft 1). Seed 42 with the old code reproduces robustness.md exactly (champion 0.862 / 0.776 / 0.224 / 0.603 / 0.552, hardened 0.862 / 0.759 / 0.776 / 0.862 / 0.655). Regression test fails on reverted code. Caveat: the fixed split_transaction is still invalid for 2-3 of 58 frauds per seed under the specialist's own checker (history: the 24 h count is incremented by piece index instead of recomputed), which the doc discloses in 4.1 but the structured report and STATUS ('now ledger-consistent') do not."
+  },
+  {
+   "id": "RT-07b",
+   "verdict": "confirmed",
+   "evidence": "Old partial_drain invalid for 11/58 (19%) and old small_amounts for 8/58 (14%), all destination_books; fixed versions 0/58. Both regression tests fail on the af9bdc1 adversarial.py and pass on the branch."
+  },
+  {
+   "id": "RT-08",
+   "verdict": "confirmed",
+   "evidence": "small_amounts recall at seed 42 is 0.224 on old and new code. From e3_per_fraud.csv: scripted small_amounts on the deployed stack succeeds 0.707 with loss share 0.053 (model alone 0.769 / 0.057); small_burst 30% traces to e3_adaptive.json. Not re-run beyond seed 42."
+  },
+  {
+   "id": "RT-09",
+   "verdict": "confirmed",
+   "evidence": "OOD-unaware white-box attacker on the deployed stack: loss 0.392 [0.22, 0.69]; without OOD 0.966; OOD-aware 0.689; all reproduced. Envelope confirmed directly: training max orig_prior_txns_24h is 1 (share > 0: 0.002%), bounds (-0.05, 1.05). The 64% / 9% component shares over stopped pieces were not re-run (trace to e6_mechanisms.json)."
+  },
+  {
+   "id": "RT-10",
+   "verdict": "partially_confirmed",
+   "evidence": "Independent flood check (new account, 24 hourly transfers, real feature store, predict.score): first two allowed, the next 22 reviewed via is_ood, none blocked, for amounts of 10.00 and 2,500. Test review share 1.169%; 20 of 31 test days above 1% (and 31 of 31 above 0.5%). But the '1% capacity' is a constant the specialist chose in e5_flood_monitor.py; the repository defines no such capacity (the band budget is 0.5%, replay.py uses 1.5x the pre-shift mean). 'Already over capacity' is therefore conditional on an assumed number, and the 1.17% share itself is the known AUD-09 / AUD-26 figure."
+  },
+  {
+   "id": "RT-11",
+   "verdict": "confirmed",
+   "evidence": "monitor.build_reference skips any feature with fewer than three distinct decile edges (lines 42-44; the report cites 44-45). e5 JSON lists 13 watched features. The strict xfail test is collected and xfails. Window verdict rates were not re-run. Overlap: STATUS.md attributes 'drift.psi and the monitor ignore all binary features' to the data-realism audit, so this is not unique to A04 although the report marks it new."
+  },
+  {
+   "id": "RT-12",
+   "verdict": "not_checked",
+   "evidence": "api.py:180 only reports evasion_risk (read). Gate numbers trace to e3_adaptive.json / e7_tiers.json; the ensemble stack was not re-run."
+  },
+  {
+   "id": "RT-13",
+   "verdict": "not_checked",
+   "evidence": "Numbers trace to e3_adaptive.json analyses.review_band; sweep not re-run."
+  },
+  {
+   "id": "RT-14",
+   "verdict": "confirmed",
+   "evidence": "release.py takes attack_recall from recall_under_attack(...)['combined'] (line 69). 47 of 58 test frauds have a frozen destination (my check: 47 frozen, 11 consistent), so 81% of combined rows need attacker-written destination books."
+  },
+  {
+   "id": "RT-15",
+   "verdict": "not_checked",
+   "evidence": "Traces to e7_tiers.json (reduced 240-plan grid); tiers not re-run."
+  },
+  {
+   "id": "AUD-14",
+   "verdict": "not_checked",
+   "evidence": "Held-out vs trained-on small_amounts recalls trace to the three e4 JSON files; retrains not re-run. The doc cites the audit's E15 as 0.43 / 0.76 while the structured report says 0.43 vs 0.78."
+  },
+  {
+   "id": "AUD-15",
+   "verdict": "confirmed",
+   "evidence": "47/58 frozen-book frauds (81%); 41 of the 53 published flips edit newbalanceDest (re-run on the pre-branch code)."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/adversarial.py",
+   "verdict": "correct",
+   "note": "A bug fix, reasonably minimal: split pieces now count earlier pieces and take the remainder in the last piece; partial_drain / small_amounts re-book a consistently booked destination. RNG draws are unchanged, so seeds line up with the published run. Two caveats. (1) The 24 h count is incremented by piece index rather than recomputed, so 2-3 of 58 frauds per seed still fail the exact-history check; the docstring says 'as the feature store would'. (2) It changes published numbers on regeneration: at seed 42 with the published models, champion partial_drain 0.862 -> 0.914 and split_transaction 0.603 -> 0.741, hardened small_amounts 0.776 -> 0.707 and split 0.862 -> 0.845; harden() will also train a different hardened.joblib, so robustness.md, the release-gate comparison and the README lines 'recovers 78%' and 'PR-AUC 0.8345' are stale relative to this code."
+  },
+  {
+   "file": "src/fraud_detection/counterfactual.py",
+   "verdict": "correct",
+   "note": "Default-mode change is confined to the amount grid's lower end (hi/n instead of 0). Measured effect on the published search: fragile share unchanged at 26/53 = 49.1%, flips 41 + 12 become 42 + 11 with no zero amounts; full stack 51 -> 50 flips, fragile unchanged. Side effects: grid points move from 2A*k/23 to A*k/12, so the nearest amount change is 8.3% instead of 4.3% and one candidate is a no-op. realistic=True is a new opt-in mode (a feature, not a fix) and leaves the default untouched; main() still publishes the default search, so reports/counterfactual.md would still state 49% from destination-book edits."
+  },
+  {
+   "file": "src/fraud_detection/adaptive_attack.py",
+   "verdict": "correct",
+   "note": "New module. Ledger history, realize() and Stack decisions agree with an independent implementation built on add_account_history and predict.score on every plan I checked (58 white-box, 174 transfer, 58 baseline, 58 fresh-mule). Notes: check() is described as independent but its history rule calls the same Ledger.history as with_history (the dest-book and chain rules are separate code); query_search treats target queries as side-effect-free probes of an unchanged victim account; white_box is the optimum of a 1,272-plan grid."
+  },
+  {
+   "file": "tests/test_sprint_redteam.py",
+   "verdict": "correct",
+   "note": "35 passed, 1 strict xfail inside the full run. The three regression tests for the adversarial.py and counterfactual.py fixes fail with AssertionError on reverted code. The split regression test asserts only that overdraft / destination_books / origin_chain are absent from the checker's reasons and leaves 'history' out, which is why the remaining 2-3 history mismatches per seed do not fail it."
+  }
+ ],
+ "overstatements": [
+  "Summary point 2 and RT-03 (HIGH): 'Two levers do the work: same-hour splitting and fresh mules.' On the deployed stack removing fresh mules costs 2.3 pts per fraud (loss 69% -> 65%); removing splitting costs 34 pts (69% -> 31%). The fresh mule is decisive only against the hardened stacks (-44 / -35 pts). 'Fresh mule in 88% of white-box successes' reflects the tie-break, not necessity.",
+  "'Surrogate transfer, zero queries: 50% [31, 78]': the interval is a bootstrap over 58 frauds with three surrogate seeds averaged first. Three further seeds I ran give 29%, 56%, 54% loss share (success 29%, 72%, 64%); surrogate-seed variance is not in the interval.",
+  "Black-box results in the summary ('50% with 100 transactions, first success after a median of 7') assume queries that do not move money or alter the victim's account; this caveat appears only in section 7.",
+  "RT-10 'the review queue is already over a 1% capacity without any attack': the 1% is a constant set in e5_flood_monitor.py, not a system parameter. The measured fact is a 1.17% review share (already AUD-09 / AUD-26).",
+  "RT-04 '+31 pts [+19, +45] (paired bootstrap over 58 frauds, 5 seeds)': the fresh-mule script is deterministic, so the five seeds add nothing, and the interval is for one hardened fit. Across three retrain seeds I measured +33, +38 and +3 pts.",
+  "E4 'held-out small_amounts recall 0.441 [0.420, 0.460]' is a min-max over three retrain seeds on the same 58 test frauds written in interval notation, and is called 'statistically convincing' without any interval for sampling over 58 frauds (roughly +/- 13 pts on a single proportion) or pairing.",
+  "Summary point 4 'Hardening on the realistic levers instead halves full-amount evasions (24% vs 44%)' is evaluated on levers the model was trained on, the same flaw the report criticises as AUD-14; the caveat is only in section 4.5.",
+  "'An independent validity checker': the history rule reuses Ledger.history. 'Verified equal to predict.score on all 45,000 test rows': no committed command or test does this (the test uses a 4,000-row toy world).",
+  "Section 9 says a third hardening seed 'was dropped for time' while section 4.5 and e4_hardening_seed2.json report three seeds; the doc cites the audit's E15 as 0.43 / 0.76, the structured report as 0.43 vs 0.78.",
+  "'93% of a typical fraud' is the mean per-fraud stolen share, not a median.",
+  "RT-11 is marked new although the data-realism audit also reports that the monitor ignores binary features (STATUS.md).",
+  "Provenance: registry records are written afterwards by record.py from the result JSON, so the recorded commit is the recording commit, not necessarily the run's (the E7 record names d96b5f7 while e7_tiers.json was committed later in 0f7e0a6; surrogates were built before the first commit and are gitignored, so E3's L1-L3 rows cannot be regenerated bit-for-bit).",
+  "Structured report / STATUS.md: legacy attacks 'are now ledger-consistent'. The fixed split_transaction still fails the exact-history check for 2-3 of 58 frauds per seed (disclosed in doc section 4.1 only)."
+ ],
+ "required_fixes": [
+  "Orchestrator: after the adversarial.py fix, regenerate or mark stale the robustness artifacts (reports/robustness.md, models/robustness.json, hardened.joblib, the release-gate comparison) and the README lines 'adversarial training recovers 78%' and 'hardened PR-AUC 0.8345'. With the fixed attacks at seed 42 the published hardened model catches 0.707 of small_amounts, not 0.776; split_transaction on the champion is 0.741, not 0.603; partial_drain 0.914, not 0.862.",
+  "docs/adaptive_red_team_report.md, summary point 2 and RT-03: state that on the deployed stack splitting is the dominant lever (-34 pts) and the fresh mule adds 2.3 pts [1.2, 3.7]; keep the fresh-mule emphasis for the hardened stacks. Reconsider HIGH for RT-03 on the deployed stack.",
+  "docs/adaptive_red_team_report.md, RT-01 / summary point 1: report the transfer result with its surrogate-seed spread (six seeds now: 29% to 56% loss share) and say the bracketed interval covers fraud resampling only; add the 'queries are side-effect-free probes' caveat next to the black-box numbers.",
+  "docs/adaptive_red_team_report.md, RT-10: say the 1% capacity is an assumption of the experiment and give the comparison against the 0.5% band budget and replay.py's capacity rule.",
+  "docs/adaptive_red_team_report.md, RT-04 / E4: label [0.420, 0.460] and the other E4 brackets as min-max over three retrain seeds, drop 'statistically convincing' or add a paired interval over frauds, and note that the +31 pts is one hardened fit (retrain seeds: +3 to +38).",
+  "docs/adaptive_red_team_report.md: add the in-sample caveat to summary point 4 (realistic-lever hardening); fix the stale sentence in section 9 about the dropped third seed; reconcile the E15 figure (0.76 vs 0.78); mark RT-11 as overlapping the data-realism audit.",
+  "Route to the owner of reports: `fraud-counterfactual` still publishes the default search, which returns 49.1% fragile from destination-book edits after this branch. Either publish realistic=True beside it or annotate the default as an upper bound (AUD-15).",
+  "Optional, adversarial.split_transaction: either recompute the 24 h window exactly or change the docstring to say the history is incremented approximately, and extend the regression test to assert on the 'history' reason."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The branch holds up: every headline number I re-ran reproduces, and the central result (RT-01) survives an implementation that shares no code with the specialist's. The fixes needed are to the report's wording and to stale downstream artifacts, not to the code.\n\n**Checks**\n- **Tests and lint:** 139 passed, 7 xfailed in 127 s; ruff clean on `src`, `tests` and the branch's scripts.\n- **Ownership:** no violations. `git diff --stat worktree-sprint...HEAD` is empty because the branch is already merged, so I diffed against its base `af9bdc1`: 45 files, all inside the allowed paths.\n- **Regression tests:** the three tests for the `adversarial.py` and `counterfactual.py` fixes fail on reverted code and pass on the branch. I reverted in a scratch copy of `src/` rather than in the worktree, because the full suite was running there at the same time.\n\n**What reproduced**\n- **RT-01 (white-box, deployed stack):** my own plan realization, the real feature store and `predict.score` give 57/58 frauds allowed and a 68.9% loss share, agreeing with the specialist on every fraud.\n- **RT-02, RT-05, RT-09:** rebuilding the full 73,776-plan table reproduces every white-box cell, the lever ablation and the paired differences exactly.\n- **RT-06 (counterfactual):** on the pre-branch code the 53 published flips are 41 destination-book edits plus 12 transfers of zero; the realistic search gives 1 of 53 within 10%.\n- **RT-04 (fresh mule):** +31 pts reproduced independently (14/58 vs 32/58).\n- **RT-10 (flood):** 22 of 24 hourly transfers forced to review, reproduced with a hand-built account.\n\n**Where the evidence is weaker than the text**\n- **Zero-query transfer:** three surrogate seeds the specialist did not use give 29%, 56% and 54% loss share against their 45\u201355%. The \"50% [31, 78]\" interval covers fraud resampling only.\n- **Fresh mule on the deployed stack:** removing it costs 2.3 pts; removing splitting costs 34 pts. \"Two levers do the work\" and the HIGH rating for RT-03 fit the hardened stacks, not the deployed one.\n- **RT-04 magnitude:** across three retrain seeds I measured +33, +38 and +3 pts. The direction holds; the published interval is for a single hardened fit.\n- **RT-10 capacity:** the \"1% capacity\" is a constant in the experiment script, not a system parameter.\n- **Fixed `split_transaction`:** still fails the exact-history check for 2\u20133 of 58 frauds per seed.\n\n**Consequences of the code fixes**\n- The `adversarial.py` fix makes published numbers stale. At seed 42 with the published models, hardened small_amounts recall is 0.707 (was 0.776), champion split_transaction 0.741 (was 0.603) and partial_drain 0.914 (was 0.862). `hardened.joblib` would also retrain differently.\n- The counterfactual grid fix does not change the published 49.1%; `fraud-counterfactual` would still print it from destination-book edits.\n\n**Not re-run:** the E4 retrains, the black-box (L2) rows, and the ensemble-gate, band-sweep and capability-tier numbers (RT-12, RT-13, RT-15). These trace to the committed JSON only.\n\nMy verification scripts and logs are in `/private/tmp/claude-501/-Users-vamikasinghal-new-project/af3df2be-3d52-4fd9-890d-2dd75b9f963a/scratchpad/a04`. The report reviewed is `/Users/vamikasinghal/new_project/.claude/worktrees/wf_4335dbe1-147-4/docs/adaptive_red_team_report.md`."
+}

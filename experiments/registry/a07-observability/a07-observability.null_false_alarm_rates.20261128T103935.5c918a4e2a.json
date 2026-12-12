@@ -1,0 +1,284 @@
+{
+  "experiment_id": "a07-observability.null_false_alarm_rates.20261128T103935.5c918a4e2a",
+  "study": "a07-observability",
+  "name": "null_false_alarm_rates",
+  "timestamp": "2026-11-28T10:39:35+00:00",
+  "git": {
+    "commit": "ac2ae434b9a19ac73e4be0a4c0f240017c353ada",
+    "branch": "sprint/a07-observability",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "f5481eeecfed8b2388e39e471d885dfab9fee0174f830fae68605d5f7598d978",
+  "split": "fresh synthetic worlds (300k rows, 31 days) by role: calibration / held-out null / scenario",
+  "seeds": [
+    0,
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007,
+    5008,
+    5009,
+    5010,
+    5011,
+    5012,
+    5013,
+    5014,
+    5015,
+    5016,
+    5017,
+    5018,
+    5019,
+    5020,
+    5021,
+    5022,
+    5023,
+    5024,
+    6001,
+    6001,
+    6002,
+    6002,
+    6003,
+    6003,
+    6004,
+    6004,
+    6005,
+    6005,
+    6006,
+    6006,
+    7001,
+    7002,
+    7003,
+    7004,
+    7005,
+    7006,
+    7007,
+    7008,
+    7009,
+    7010,
+    7011,
+    7012
+  ],
+  "config": {
+    "seeds_by_role": {
+      "calib": [
+        5001,
+        5002,
+        5003,
+        5004,
+        5005,
+        5006,
+        5007,
+        5008,
+        5009,
+        5010,
+        5011,
+        5012,
+        5013,
+        5014,
+        5015,
+        5016,
+        5017,
+        5018,
+        5019,
+        5020,
+        5021,
+        5022,
+        5023,
+        5024
+      ],
+      "sameworld": [
+        0
+      ],
+      "scen": [
+        6001,
+        6002,
+        6003,
+        6004,
+        6005,
+        6006
+      ],
+      "scenx": [
+        6001,
+        6002,
+        6003,
+        6004,
+        6005,
+        6006
+      ],
+      "verify": [
+        7001,
+        7002,
+        7003,
+        7004,
+        7005,
+        7006,
+        7007,
+        7008,
+        7009,
+        7010,
+        7011,
+        7012
+      ]
+    },
+    "alpha_family_wise": 0.01,
+    "signals": [
+      "alert_rate",
+      "review_rate",
+      "block_rate",
+      "ood_rate",
+      "disagreement_rate",
+      "mean_score",
+      "calibrated_mean",
+      "score_psi",
+      "score_ks",
+      "feature_psi_max",
+      "feature_ks_max",
+      "hour_of_day_ks",
+      "categorical_chi2"
+    ]
+  },
+  "model": "hist_gradient_boosting (shipped models/best.joblib, models/ensemble.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "shipped_warn_or_alert@1000": 1.0,
+    "shipped_alert@1000": 1.0,
+    "after_fixes_warn_or_alert@1000": 0.009837962962962963,
+    "after_fixes_alert@1000": 0.009837962962962963,
+    "shipped_alert_z_only@1000": 0.009837962962962963,
+    "two_sample_alert_z@1000": 0.009837962962962963,
+    "battery_alarm@1000": 0.009837962962962963,
+    "same_world_shipped_warn_or_alert@1000": 1.0,
+    "battery_threshold_c@1000": 3.3786714035057517,
+    "mean_null_alerts@1000": 2.2256944444444446,
+    "reference_expected_alerts@1000": 2.0444444444444447,
+    "shipped_warn_or_alert@10000": 0.017241379310344827,
+    "shipped_alert@10000": 0.017241379310344827,
+    "after_fixes_warn_or_alert@10000": 0.0,
+    "after_fixes_alert@10000": 0.0,
+    "shipped_alert_z_only@10000": 0.017241379310344827,
+    "two_sample_alert_z@10000": 0.0,
+    "battery_alarm@10000": 0.0,
+    "same_world_shipped_warn_or_alert@10000": 0.0,
+    "battery_threshold_c@10000": 3.5768638845134855,
+    "mean_null_alerts@10000": 22.839080459770116,
+    "reference_expected_alerts@10000": 20.444444444444446,
+    "shipped_warn_or_alert@45000": 0.042483660130718956,
+    "shipped_alert@45000": 0.042483660130718956,
+    "after_fixes_warn_or_alert@45000": 0.0,
+    "after_fixes_alert@45000": 0.0,
+    "shipped_alert_z_only@45000": 0.042483660130718956,
+    "two_sample_alert_z@45000": 0.0,
+    "battery_alarm@45000": 0.00980392156862745,
+    "same_world_shipped_warn_or_alert@45000": 0.0,
+    "battery_threshold_c@45000": 3.336025808745516,
+    "mean_null_alerts@45000": 102.52941176470588,
+    "reference_expected_alerts@45000": 92.00000000000001
+  },
+  "ci": {
+    "shipped_warn_or_alert@1000": [
+      1.0,
+      1.0
+    ],
+    "shipped_alert@1000": [
+      1.0,
+      1.0
+    ],
+    "after_fixes_warn_or_alert@1000": [
+      0.005787037037037037,
+      0.013888888888888888
+    ],
+    "after_fixes_alert@1000": [
+      0.005787037037037037,
+      0.013888888888888888
+    ],
+    "shipped_alert_z_only@1000": [
+      0.005787037037037037,
+      0.013888888888888888
+    ],
+    "two_sample_alert_z@1000": [
+      0.005787037037037037,
+      0.013888888888888888
+    ],
+    "battery_alarm@1000": [
+      0.005787037037037037,
+      0.014467592592592593
+    ],
+    "shipped_warn_or_alert@10000": [
+      0.007662835249042145,
+      0.02681992337164751
+    ],
+    "shipped_alert@10000": [
+      0.007662835249042145,
+      0.02681992337164751
+    ],
+    "after_fixes_warn_or_alert@10000": [
+      0.0,
+      0.0
+    ],
+    "after_fixes_alert@10000": [
+      0.0,
+      0.0
+    ],
+    "shipped_alert_z_only@10000": [
+      0.007662835249042145,
+      0.02681992337164751
+    ],
+    "two_sample_alert_z@10000": [
+      0.0,
+      0.0
+    ],
+    "battery_alarm@10000": [
+      0.0,
+      0.0
+    ],
+    "shipped_warn_or_alert@45000": [
+      0.016339869281045753,
+      0.0718954248366013
+    ],
+    "shipped_alert@45000": [
+      0.016339869281045753,
+      0.0718954248366013
+    ],
+    "after_fixes_warn_or_alert@45000": [
+      0.0,
+      0.0
+    ],
+    "after_fixes_alert@45000": [
+      0.0,
+      0.0
+    ],
+    "shipped_alert_z_only@45000": [
+      0.016339869281045753,
+      0.0718954248366013
+    ],
+    "two_sample_alert_z@45000": [
+      0.0,
+      0.0
+    ],
+    "battery_alarm@45000": [
+      0.0,
+      0.026143790849673203
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a07-observability/analysis.json",
+      "sha256": "0a6fb3fd6d651fc6ac4fb8862e82d2b0a87e2258b564148e021fe575c65bc7c2"
+    }
+  ],
+  "notes": "Per-window false-alarm rates with no change, on held-out worlds never used for calibration. CIs: percentile bootstrap over worlds. 'shipped' = monitor.check_features rule as found (one-sample alert z); 'two_sample_alert_z' = the fixed z alone; 'battery' = 12 signals, max-statistic, 1%."
+}

@@ -1,0 +1,262 @@
+{
+ "isotonic": [
+  {
+   "ratio": 1,
+   "threshold": 0.5,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.01,
+    1.0
+   ],
+   "table_said_before_fix": 0.0030444444444444442,
+   "deployed_band_reviews": 0.0030444444444444442,
+   "band_chosen_on_validation_after_fix": [
+    0.01,
+    1.0
+   ]
+  },
+  {
+   "ratio": 2,
+   "threshold": 0.3333333333333333,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0067,
+    1.0
+   ],
+   "table_said_before_fix": 0.0061333333333333335,
+   "deployed_band_reviews": 0.0061333333333333335,
+   "band_chosen_on_validation_after_fix": [
+    0.0833,
+    1.0
+   ]
+  },
+  {
+   "ratio": 5,
+   "threshold": 0.16666666666666666,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0033,
+    1.0
+   ],
+   "table_said_before_fix": 0.006244444444444445,
+   "deployed_band_reviews": 0.006244444444444445,
+   "band_chosen_on_validation_after_fix": [
+    0.0833,
+    1.0
+   ]
+  },
+  {
+   "ratio": 10,
+   "threshold": 0.09090909090909091,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0018,
+    0.9
+   ],
+   "table_said_before_fix": 0.013955555555555556,
+   "deployed_band_reviews": 0.013955555555555556,
+   "band_chosen_on_validation_after_fix": [
+    0.0091,
+    0.9
+   ]
+  },
+  {
+   "ratio": 20,
+   "threshold": 0.047619047619047616,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.001,
+    0.9
+   ],
+   "table_said_before_fix": 0.013955555555555556,
+   "deployed_band_reviews": 0.013955555555555556,
+   "band_chosen_on_validation_after_fix": [
+    0.0119,
+    0.9
+   ]
+  },
+  {
+   "ratio": 50,
+   "threshold": 0.0196078431372549,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.002,
+    0.9
+   ],
+   "table_said_before_fix": 0.013955555555555556,
+   "deployed_band_reviews": 0.013955555555555556,
+   "band_chosen_on_validation_after_fix": [
+    0.0049,
+    0.1569
+   ]
+  },
+  {
+   "ratio": 100,
+   "threshold": 0.009900990099009901,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0025,
+    0.9
+   ],
+   "table_said_before_fix": 0.013955555555555556,
+   "deployed_band_reviews": 0.013955555555555556,
+   "band_chosen_on_validation_after_fix": [
+    0.0074,
+    0.0198
+   ]
+  },
+  {
+   "ratio": 1000,
+   "threshold": 0.000999000999000999,
+   "max_abs_review_rate_gap_before_fix": 0.9854666666666667,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0,
+    0.5
+   ],
+   "table_said_before_fix": 0.0134,
+   "deployed_band_reviews": 0.9988666666666667,
+   "band_chosen_on_validation_after_fix": [
+    0.001,
+    0.001
+   ]
+  }
+ ],
+ "platt": [
+  {
+   "ratio": 1,
+   "threshold": 0.5,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.01,
+    0.9
+   ],
+   "table_said_before_fix": 0.0029333333333333334,
+   "deployed_band_reviews": 0.0029333333333333334,
+   "band_chosen_on_validation_after_fix": [
+    0.01,
+    1.0
+   ]
+  },
+  {
+   "ratio": 2,
+   "threshold": 0.3333333333333333,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0067,
+    0.9
+   ],
+   "table_said_before_fix": 0.0036666666666666666,
+   "deployed_band_reviews": 0.0036666666666666666,
+   "band_chosen_on_validation_after_fix": [
+    0.0067,
+    1.0
+   ]
+  },
+  {
+   "ratio": 5,
+   "threshold": 0.16666666666666666,
+   "max_abs_review_rate_gap_before_fix": 2.2222222222222088e-05,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0033,
+    0.9
+   ],
+   "table_said_before_fix": 0.005088888888888889,
+   "deployed_band_reviews": 0.005111111111111111,
+   "band_chosen_on_validation_after_fix": [
+    0.0417,
+    1.0
+   ]
+  },
+  {
+   "ratio": 10,
+   "threshold": 0.09090909090909091,
+   "max_abs_review_rate_gap_before_fix": 0.0,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0018,
+    0.9
+   ],
+   "table_said_before_fix": 0.008133333333333333,
+   "deployed_band_reviews": 0.008133333333333333,
+   "band_chosen_on_validation_after_fix": [
+    0.0091,
+    0.9
+   ]
+  },
+  {
+   "ratio": 20,
+   "threshold": 0.047619047619047616,
+   "max_abs_review_rate_gap_before_fix": 0.00042222222222222314,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.001,
+    0.5
+   ],
+   "table_said_before_fix": 0.012822222222222223,
+   "deployed_band_reviews": 0.0124,
+   "band_chosen_on_validation_after_fix": [
+    0.0048,
+    0.9
+   ]
+  },
+  {
+   "ratio": 50,
+   "threshold": 0.0196078431372549,
+   "max_abs_review_rate_gap_before_fix": 0.0003555555555555569,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0004,
+    0.9
+   ],
+   "table_said_before_fix": 0.02668888888888889,
+   "deployed_band_reviews": 0.026333333333333334,
+   "band_chosen_on_validation_after_fix": [
+    0.0049,
+    0.9
+   ]
+  },
+  {
+   "ratio": 100,
+   "threshold": 0.009900990099009901,
+   "max_abs_review_rate_gap_before_fix": 0.0002888888888888941,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0002,
+    0.9
+   ],
+   "table_said_before_fix": 0.04208888888888889,
+   "deployed_band_reviews": 0.0418,
+   "band_chosen_on_validation_after_fix": [
+    0.0025,
+    0.0792
+   ]
+  },
+  {
+   "ratio": 1000,
+   "threshold": 0.000999000999000999,
+   "max_abs_review_rate_gap_before_fix": 0.006088888888888894,
+   "max_abs_review_rate_gap_after_fix": 0.0,
+   "worst_band": [
+    0.0002,
+    0.008
+   ],
+   "table_said_before_fix": 0.032466666666666665,
+   "deployed_band_reviews": 0.03855555555555556,
+   "band_chosen_on_validation_after_fix": [
+    0.001,
+    0.001
+   ]
+  }
+ ]
+}

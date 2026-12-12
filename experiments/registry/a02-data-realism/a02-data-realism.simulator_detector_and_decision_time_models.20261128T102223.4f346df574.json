@@ -1,0 +1,260 @@
+{
+  "experiment_id": "a02-data-realism.simulator_detector_and_decision_time_models.20261128T102223.4f346df574",
+  "study": "a02-data-realism",
+  "name": "simulator_detector_and_decision_time_models",
+  "timestamp": "2026-11-28T10:22:23+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random stratified 70/15/15",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "config": {
+    "rows": 300000,
+    "fraud_rate": 0.0013,
+    "model": "HistGradientBoosting, models/tuned_params.json",
+    "threshold": "cost 10*FN + FP, tuned on validation",
+    "csv_sha256_seed42": {
+      "default": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+      "consistent": "2110c7d6b340e524d4d969111f79da2e33351fd3e6b3db86220cd8473b446cdd",
+      "harder": "83d0efa7721e6687702030350cfa104b88f0bd145a521b191f1ad539aced3257"
+    },
+    "realism": {
+      "default": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+      "consistent": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+      "harder": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.25, fraud_balance='legit_like', fraud_full_drain=0.4, fraud_partial_low=0.1, zero_balance_frauds=0.22, balance_noise=0.3, mule_legit_share=0.0)"
+    },
+    "S1": [
+      "dest_unchanged",
+      "dest_consistent",
+      "orig_consistent",
+      "dest_zero_before",
+      "dest_zero_after",
+      "amount_zero"
+    ],
+    "S2": [
+      "dest_unchanged",
+      "dest_consistent",
+      "orig_consistent",
+      "dest_zero_before",
+      "dest_zero_after",
+      "amount_zero",
+      "orig_zero_before",
+      "orig_zero_after",
+      "amount_eq_balance"
+    ],
+    "post_transaction": [
+      "newbalanceOrig",
+      "newbalanceDest",
+      "errorBalanceOrig",
+      "errorBalanceDest",
+      "deltaOrig",
+      "deltaDest",
+      "origEmptiedOut"
+    ],
+    "all_balance": [
+      "newbalanceOrig",
+      "newbalanceDest",
+      "errorBalanceOrig",
+      "errorBalanceDest",
+      "deltaOrig",
+      "deltaDest",
+      "origEmptiedOut",
+      "oldbalanceOrg",
+      "oldbalanceDest",
+      "amountToOrigBalance"
+    ]
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "default": {
+      "simulator_detectors_pr_auc": {
+        "S1 bookkeeping identities": {
+          "mean": 0.5541182195625639,
+          "sd": 0.07485601179736505,
+          "n": 3,
+          "values": [
+            0.6055663592459825,
+            0.5885459509785379,
+            0.46824234846317114
+          ]
+        },
+        "S1 + type": {
+          "mean": 0.6505746282562984,
+          "sd": 0.05841450193779685,
+          "n": 3,
+          "values": [
+            0.6765350077042993,
+            0.6915091680672564,
+            0.5836797089973393
+          ]
+        },
+        "S2 all identities + type": {
+          "mean": 0.8575246462258964,
+          "sd": 0.040138614274566456,
+          "n": 3,
+          "values": [
+            0.828414811776455,
+            0.9033137035800815,
+            0.8408454233211526
+          ]
+        }
+      },
+      "restricted_pr_auc": {
+        "decision-time (no post-transaction balances)": {
+          "mean": 0.42649611040055185,
+          "sd": 0.04438356267023256,
+          "n": 3,
+          "values": [
+            0.4680419430709836,
+            0.43171085413877913,
+            0.37973553399189297
+          ]
+        },
+        "data-card compliant (no balance columns)": {
+          "mean": 0.33386878435436157,
+          "sd": 0.05979717130205377,
+          "n": 3,
+          "values": [
+            0.3898424299832533,
+            0.3408950297000414,
+            0.27086889337979014
+          ]
+        }
+      }
+    },
+    "consistent": {
+      "simulator_detectors_pr_auc": {
+        "S1 bookkeeping identities": {
+          "mean": 0.004488457535761104,
+          "sd": 0.00046062637261336996,
+          "n": 3,
+          "values": [
+            0.0049593590915852056,
+            0.004467168959669967,
+            0.00403884455602814
+          ]
+        },
+        "S1 + type": {
+          "mean": 0.009659580982518868,
+          "sd": 0.0017827296459499127,
+          "n": 3,
+          "values": [
+            0.008080790403218858,
+            0.009304996280829926,
+            0.01159295626350782
+          ]
+        },
+        "S2 all identities + type": {
+          "mean": 0.04193094775829897,
+          "sd": 0.009667320395594772,
+          "n": 3,
+          "values": [
+            0.03348930399661776,
+            0.03982633909397238,
+            0.05247720018430677
+          ]
+        }
+      },
+      "restricted_pr_auc": {
+        "decision-time (no post-transaction balances)": {
+          "mean": 0.38988371916202885,
+          "sd": 0.024689168159654853,
+          "n": 3,
+          "values": [
+            0.4178823898937612,
+            0.3805331311928002,
+            0.37123563639952534
+          ]
+        },
+        "data-card compliant (no balance columns)": {
+          "mean": 0.32328454970732134,
+          "sd": 0.06377104425665873,
+          "n": 3,
+          "values": [
+            0.3954904132853033,
+            0.29969085587686006,
+            0.2746723799598007
+          ]
+        }
+      }
+    },
+    "harder": {
+      "simulator_detectors_pr_auc": {
+        "S1 bookkeeping identities": {
+          "mean": 0.002725351987076588,
+          "sd": 0.00030770687654663046,
+          "n": 3,
+          "values": [
+            0.0030780687494870855,
+            0.00258609732549722,
+            0.002511889886245459
+          ]
+        },
+        "S1 + type": {
+          "mean": 0.006859984798132261,
+          "sd": 0.001515355063732336,
+          "n": 3,
+          "values": [
+            0.00557846437530327,
+            0.006468960136822123,
+            0.008532529882271388
+          ]
+        },
+        "S2 all identities + type": {
+          "mean": 0.007564909510265369,
+          "sd": 0.001623287526269597,
+          "n": 3,
+          "values": [
+            0.006324329087574944,
+            0.006968325630313375,
+            0.009402073812907788
+          ]
+        }
+      },
+      "restricted_pr_auc": {
+        "decision-time (no post-transaction balances)": {
+          "mean": 0.08704968656804825,
+          "sd": 0.04095449201672206,
+          "n": 3,
+          "values": [
+            0.13132007764876868,
+            0.05051415174287246,
+            0.07931483031250361
+          ]
+        },
+        "data-card compliant (no balance columns)": {
+          "mean": 0.03915713697282585,
+          "sd": 0.00526804034593769,
+          "n": 3,
+          "values": [
+            0.04186609301332553,
+            0.042519481714182336,
+            0.033085836190969685
+          ]
+        }
+      }
+    }
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": "S1: six exact bookkeeping identities; S2: nine identities; '+ type' adds the type dummies."
+}

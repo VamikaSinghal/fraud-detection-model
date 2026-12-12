@@ -1,0 +1,830 @@
+{
+  "machine": {
+    "time_utc": "2026-12-05T02:14:14+00:00",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M2",
+    "logical_cpus": 8,
+    "memory_gb": 8.0,
+    "load_average_1_5_15": [
+      5.13,
+      8.11,
+      8.65
+    ],
+    "python": "3.11.16",
+    "versions": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "fastapi": "0.165.0",
+      "pydantic": "2.14.4",
+      "shap": "0.51.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "thread_env": {
+      "OMP_NUM_THREADS": "2",
+      "OPENBLAS_NUM_THREADS": "2",
+      "MKL_NUM_THREADS": "2",
+      "LOKY_MAX_CPU_COUNT": "2"
+    },
+    "thread_pools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 2
+      }
+    ],
+    "sklearn_openmp_threads": 2,
+    "load_average_after": [
+      7.26,
+      7.97,
+      8.54
+    ]
+  },
+  "settings": {
+    "repeats": 60,
+    "warmup": 5,
+    "batch_repeats": 12,
+    "request_logging": "off, except in the row that says otherwise",
+    "client": "FastAPI TestClient, in process, one call at a time"
+  },
+  "attachments": {
+    "calibrated": true,
+    "ensemble": true,
+    "ood_detector": true
+  },
+  "model": "hist_gradient_boosting",
+  "single": {
+    "predict": {
+      "n": 60,
+      "p50_ms": 21.48360398132354,
+      "p95_ms": 24.899958641617555,
+      "p99_ms": 28.49842581781557,
+      "mean_ms": 22.004526384019602,
+      "min_ms": 19.592291035223752,
+      "max_ms": 31.67412499897182,
+      "per_s": 45.44519534518281
+    },
+    "predict + reasons": {
+      "n": 60,
+      "p50_ms": 41.36137501336634,
+      "p95_ms": 46.464127401122816,
+      "p99_ms": 79.86681348877013,
+      "mean_ms": 43.06986320686216,
+      "min_ms": 38.70124998502433,
+      "max_ms": 104.04629202093929,
+      "per_s": 23.218090923508523
+    },
+    "predict, request log on": {
+      "n": 60,
+      "p50_ms": 24.33560401550494,
+      "p95_ms": 27.82878397265449,
+      "p99_ms": 98.1193890317806,
+      "mean_ms": 27.18727778313526,
+      "min_ms": 22.050125000532717,
+      "max_ms": 146.32420800626278,
+      "per_s": 36.78190983211704
+    }
+  },
+  "batch": [
+    {
+      "n": 10,
+      "repeats": 12,
+      "total_ms": 22.49264603597112,
+      "p95_ms": 25.407860465929843,
+      "per_row_ms": 2.249264603597112,
+      "rows_per_s": 444.5897554252892
+    },
+    {
+      "n": 100,
+      "repeats": 12,
+      "total_ms": 29.548604506999254,
+      "p95_ms": 34.15147673513274,
+      "per_row_ms": 0.29548604506999254,
+      "rows_per_s": 3384.2545754170133
+    },
+    {
+      "n": 500,
+      "repeats": 12,
+      "total_ms": 48.71954198461026,
+      "p95_ms": 59.72897757019382,
+      "per_row_ms": 0.09743908396922052,
+      "rows_per_s": 10262.822260479012
+    }
+  ],
+  "stages": [
+    {
+      "rows": 1,
+      "score_call_ms": 20.39918751688674,
+      "steps": {
+        "request validation": {
+          "ms": 0.001104490365833044,
+          "calls_per_request": 1,
+          "ms_per_request": 0.001104490365833044,
+          "share_of_score_call": null
+        },
+        "request frame": {
+          "ms": 0.11054149945266545,
+          "calls_per_request": 1,
+          "ms_per_request": 0.11054149945266545,
+          "share_of_score_call": 0.005418916776031281
+        },
+        "feature matrix": {
+          "ms": 3.1395000114571303,
+          "calls_per_request": 2,
+          "ms_per_request": 6.279000022914261,
+          "share_of_score_call": 0.30780637796071114
+        },
+        "model score": {
+          "ms": 0.9608955006115139,
+          "calls_per_request": 1,
+          "ms_per_request": 0.9608955006115139,
+          "share_of_score_call": 0.04710459668141541
+        },
+        "calibration and decision": {
+          "ms": 0.0421874865423888,
+          "calls_per_request": 1,
+          "ms_per_request": 0.0421874865423888,
+          "share_of_score_call": 0.0020680964135196753
+        },
+        "out-of-distribution check": {
+          "ms": 5.2977915329393,
+          "calls_per_request": 1,
+          "ms_per_request": 5.2977915329393,
+          "share_of_score_call": 0.2597060068472684
+        },
+        "ensemble disagreement": {
+          "ms": 5.572271009441465,
+          "calls_per_request": 1,
+          "ms_per_request": 5.572271009441465,
+          "share_of_score_call": 0.2731614190432172
+        },
+        "response objects": {
+          "ms": 2.136500464985147,
+          "calls_per_request": 1,
+          "ms_per_request": 2.136500464985147,
+          "share_of_score_call": 0.10473458627783687
+        }
+      },
+      "request_log_ms": 0.5310834676492959,
+      "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+    },
+    {
+      "rows": 500,
+      "score_call_ms": 42.836541979340836,
+      "steps": {
+        "request validation": {
+          "ms": 0.5417084903456271,
+          "calls_per_request": 1,
+          "ms_per_request": 0.5417084903456271,
+          "share_of_score_call": null
+        },
+        "request frame": {
+          "ms": 0.8515210065525025,
+          "calls_per_request": 1,
+          "ms_per_request": 0.8515210065525025,
+          "share_of_score_call": 0.019878378767435832
+        },
+        "feature matrix": {
+          "ms": 3.78185449517332,
+          "calls_per_request": 2,
+          "ms_per_request": 7.56370899034664,
+          "share_of_score_call": 0.1765714187198971
+        },
+        "model score": {
+          "ms": 1.9459165050648153,
+          "calls_per_request": 1,
+          "ms_per_request": 1.9459165050648153,
+          "share_of_score_call": 0.04542655441242876
+        },
+        "calibration and decision": {
+          "ms": 0.056958000641316175,
+          "calls_per_request": 1,
+          "ms_per_request": 0.056958000641316175,
+          "share_of_score_call": 0.0013296591650368468
+        },
+        "out-of-distribution check": {
+          "ms": 10.109041992109269,
+          "calls_per_request": 1,
+          "ms_per_request": 10.109041992109269,
+          "share_of_score_call": 0.23599108436401442
+        },
+        "ensemble disagreement": {
+          "ms": 10.33770848880522,
+          "calls_per_request": 1,
+          "ms_per_request": 10.33770848880522,
+          "share_of_score_call": 0.24132920191809318
+        },
+        "response objects": {
+          "ms": 11.971686995821074,
+          "calls_per_request": 1,
+          "ms_per_request": 11.971686995821074,
+          "share_of_score_call": 0.27947370265309385
+        }
+      },
+      "request_log_ms": 10.49012501607649,
+      "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+    }
+  ],
+  "offline": {
+    "load bundle": {
+      "n": 3,
+      "p50_ms": 37.70904103294015,
+      "p95_ms": 39.54357854090631,
+      "p99_ms": 39.70664854161441,
+      "mean_ms": 35.88315235295644,
+      "min_ms": 30.192999984137714,
+      "max_ms": 39.74741604179144,
+      "per_s": 27.86823159135319,
+      "rows": null,
+      "bytes": 9770213,
+      "pickled_bytes_by_part": {
+        "model": 308624,
+        "calibrator": 855,
+        "conformal": 96,
+        "ood": 9393266
+      }
+    },
+    "account history, raw file": {
+      "n": 3,
+      "p50_ms": 277.60854200460017,
+      "p95_ms": 295.2274298237171,
+      "p99_ms": 296.7935531854164,
+      "mean_ms": 282.1174446726218,
+      "min_ms": 271.558707987424,
+      "max_ms": 297.1850840258412,
+      "per_s": 1063386.9179842095,
+      "rows": 300000
+    },
+    "feature matrix, test split": {
+      "n": 3,
+      "p50_ms": 3.303916018921882,
+      "p95_ms": 3.382440988207236,
+      "p99_ms": 3.389420985477045,
+      "mean_ms": 3.3279856628117463,
+      "min_ms": 3.288874984718859,
+      "max_ms": 3.3911659847944975,
+      "per_s": 13521692.867504854,
+      "rows": 45000
+    },
+    "predict.score, test split": {
+      "n": 3,
+      "p50_ms": 456.0574170318432,
+      "p95_ms": 456.6846036235802,
+      "p99_ms": 456.7403535428457,
+      "mean_ms": 454.3559163575992,
+      "min_ms": 450.2560410182923,
+      "max_ms": 456.7542910226621,
+      "per_s": 99041.2986381868,
+      "rows": 45000
+    }
+  },
+  "threads": [
+    {
+      "omp_num_threads": 1,
+      "sklearn_openmp_threads": 1,
+      "load_average": [
+        5.02,
+        7.94,
+        8.58
+      ],
+      "single": {
+        "predict": {
+          "n": 60,
+          "p50_ms": 20.572999492287636,
+          "p95_ms": 21.80268780211918,
+          "p99_ms": 22.517789973062463,
+          "mean_ms": 20.750496564627003,
+          "min_ms": 20.089375029783696,
+          "max_ms": 22.587999992538244,
+          "per_s": 48.191617819145684
+        },
+        "predict + reasons": {
+          "n": 60,
+          "p50_ms": 39.194187498651445,
+          "p95_ms": 41.79480592429172,
+          "p99_ms": 42.599471576395445,
+          "mean_ms": 39.43779234735606,
+          "min_ms": 36.2084589432925,
+          "max_ms": 42.981791018974036,
+          "per_s": 25.3563888970332
+        },
+        "predict, request log on": {
+          "n": 60,
+          "p50_ms": 21.94702049018815,
+          "p95_ms": 25.832558318506926,
+          "p99_ms": 68.38895202905373,
+          "mean_ms": 23.830425615111988,
+          "min_ms": 19.655834010336548,
+          "max_ms": 125.06941601168364,
+          "per_s": 41.96316155452353
+        }
+      },
+      "batch": [
+        {
+          "n": 10,
+          "repeats": 12,
+          "total_ms": 21.395874995505437,
+          "p95_ms": 24.24353475216776,
+          "per_row_ms": 2.1395874995505437,
+          "rows_per_s": 467.37981045882293
+        },
+        {
+          "n": 100,
+          "repeats": 12,
+          "total_ms": 29.649541480466723,
+          "p95_ms": 45.97188577754423,
+          "per_row_ms": 0.29649541480466723,
+          "rows_per_s": 3372.733438926215
+        },
+        {
+          "n": 500,
+          "repeats": 12,
+          "total_ms": 48.9415000192821,
+          "p95_ms": 60.246252204524346,
+          "per_row_ms": 0.0978830000385642,
+          "rows_per_s": 10216.278614325443
+        }
+      ],
+      "stages": [
+        {
+          "rows": 1,
+          "score_call_ms": 18.7959159957245,
+          "steps": {
+            "request validation": {
+              "ms": 0.0009585055522620678,
+              "calls_per_request": 1,
+              "ms_per_request": 0.0009585055522620678,
+              "share_of_score_call": null
+            },
+            "request frame": {
+              "ms": 0.09633300942368805,
+              "calls_per_request": 1,
+              "ms_per_request": 0.09633300942368805,
+              "share_of_score_call": 0.005125209617110488
+            },
+            "feature matrix": {
+              "ms": 2.809208497637883,
+              "calls_per_request": 2,
+              "ms_per_request": 5.618416995275766,
+              "share_of_score_call": 0.2989169028289861
+            },
+            "model score": {
+              "ms": 0.7277709955815226,
+              "calls_per_request": 1,
+              "ms_per_request": 0.7277709955815226,
+              "share_of_score_call": 0.03871963440074261
+            },
+            "calibration and decision": {
+              "ms": 0.03766649751923978,
+              "calls_per_request": 1,
+              "ms_per_request": 0.03766649751923978,
+              "share_of_score_call": 0.002003972433575877
+            },
+            "out-of-distribution check": {
+              "ms": 4.65260396595113,
+              "calls_per_request": 1,
+              "ms_per_request": 4.65260396595113,
+              "share_of_score_call": 0.2475327069459906
+            },
+            "ensemble disagreement": {
+              "ms": 4.801583010703325,
+              "calls_per_request": 1,
+              "ms_per_request": 4.801583010703325,
+              "share_of_score_call": 0.2554588460490853
+            },
+            "response objects": {
+              "ms": 2.861541521269828,
+              "calls_per_request": 1,
+              "ms_per_request": 2.861541521269828,
+              "share_of_score_call": 0.15224272772450897
+            }
+          },
+          "request_log_ms": 0.4584585258271545,
+          "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+        },
+        {
+          "rows": 500,
+          "score_call_ms": 42.611312499502674,
+          "steps": {
+            "request validation": {
+              "ms": 0.46302101691253483,
+              "calls_per_request": 1,
+              "ms_per_request": 0.46302101691253483,
+              "share_of_score_call": null
+            },
+            "request frame": {
+              "ms": 0.7106045086402446,
+              "calls_per_request": 1,
+              "ms_per_request": 0.7106045086402446,
+              "share_of_score_call": 0.016676428557523035
+            },
+            "feature matrix": {
+              "ms": 2.9973749769851565,
+              "calls_per_request": 2,
+              "ms_per_request": 5.994749953970313,
+              "share_of_score_call": 0.14068447091462577
+            },
+            "model score": {
+              "ms": 1.9792919629253447,
+              "calls_per_request": 1,
+              "ms_per_request": 1.9792919629253447,
+              "share_of_score_call": 0.04644991779937418
+            },
+            "calibration and decision": {
+              "ms": 0.04785449709743261,
+              "calls_per_request": 1,
+              "ms_per_request": 0.04785449709743261,
+              "share_of_score_call": 0.0011230467753836763
+            },
+            "out-of-distribution check": {
+              "ms": 9.542541520204395,
+              "calls_per_request": 1,
+              "ms_per_request": 9.542541520204395,
+              "share_of_score_call": 0.22394385341488293
+            },
+            "ensemble disagreement": {
+              "ms": 12.840208481065929,
+              "calls_per_request": 1,
+              "ms_per_request": 12.840208481065929,
+              "share_of_score_call": 0.30133332506985766
+            },
+            "response objects": {
+              "ms": 11.496061575599015,
+              "calls_per_request": 1,
+              "ms_per_request": 11.496061575599015,
+              "share_of_score_call": 0.26978895746835274
+            }
+          },
+          "request_log_ms": 6.209125014720485,
+          "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+        }
+      ],
+      "concurrency": null
+    },
+    {
+      "omp_num_threads": 2,
+      "sklearn_openmp_threads": 2,
+      "load_average": [
+        4.79,
+        7.74,
+        8.5
+      ],
+      "single": {
+        "predict": {
+          "n": 60,
+          "p50_ms": 21.75970800453797,
+          "p95_ms": 23.960902090766467,
+          "p99_ms": 25.690617019427,
+          "mean_ms": 22.059711069838766,
+          "min_ms": 20.05108300363645,
+          "max_ms": 27.64941699570045,
+          "per_s": 45.331509412526
+        },
+        "predict + reasons": {
+          "n": 60,
+          "p50_ms": 43.157041509402916,
+          "p95_ms": 60.20282854442484,
+          "p99_ms": 72.03223623801021,
+          "mean_ms": 45.162252763596676,
+          "min_ms": 39.15241704089567,
+          "max_ms": 75.49324998399243,
+          "per_s": 22.142385262190828
+        },
+        "predict, request log on": {
+          "n": 60,
+          "p50_ms": 24.7474369534757,
+          "p95_ms": 40.574501754599574,
+          "p99_ms": 157.44430350838223,
+          "mean_ms": 30.359812537790276,
+          "min_ms": 21.84029103955254,
+          "max_ms": 165.6823749653995,
+          "per_s": 32.93827979850842
+        }
+      },
+      "batch": [
+        {
+          "n": 10,
+          "repeats": 12,
+          "total_ms": 22.34187553403899,
+          "p95_ms": 24.607933292281814,
+          "per_row_ms": 2.234187553403899,
+          "rows_per_s": 447.58999685431456
+        },
+        {
+          "n": 100,
+          "repeats": 12,
+          "total_ms": 27.879770495928824,
+          "p95_ms": 30.53526718285866,
+          "per_row_ms": 0.27879770495928824,
+          "rows_per_s": 3586.830100147439
+        },
+        {
+          "n": 500,
+          "repeats": 12,
+          "total_ms": 46.91225048736669,
+          "p95_ms": 49.60997065936681,
+          "per_row_ms": 0.09382450097473338,
+          "rows_per_s": 10658.196842094547
+        }
+      ],
+      "stages": [
+        {
+          "rows": 1,
+          "score_call_ms": 21.908833499765024,
+          "steps": {
+            "request validation": {
+              "ms": 0.0010830117389559746,
+              "calls_per_request": 1,
+              "ms_per_request": 0.0010830117389559746,
+              "share_of_score_call": null
+            },
+            "request frame": {
+              "ms": 0.10925001697614789,
+              "calls_per_request": 1,
+              "ms_per_request": 0.10925001697614789,
+              "share_of_score_call": 0.004986573884790334
+            },
+            "feature matrix": {
+              "ms": 3.1241870019584894,
+              "calls_per_request": 2,
+              "ms_per_request": 6.248374003916979,
+              "share_of_score_call": 0.285198844748352
+            },
+            "model score": {
+              "ms": 0.9122705087065697,
+              "calls_per_request": 1,
+              "ms_per_request": 0.9122705087065697,
+              "share_of_score_call": 0.04163939210713131
+            },
+            "calibration and decision": {
+              "ms": 0.04016648745164275,
+              "calls_per_request": 1,
+              "ms_per_request": 0.04016648745164275,
+              "share_of_score_call": 0.00183334669333598
+            },
+            "out-of-distribution check": {
+              "ms": 5.218917009187862,
+              "calls_per_request": 1,
+              "ms_per_request": 5.218917009187862,
+              "share_of_score_call": 0.23821062902522108
+            },
+            "ensemble disagreement": {
+              "ms": 6.145896506495774,
+              "calls_per_request": 1,
+              "ms_per_request": 6.145896506495774,
+              "share_of_score_call": 0.2805213936452477
+            },
+            "response objects": {
+              "ms": 3.2339589670300484,
+              "calls_per_request": 1,
+              "ms_per_request": 3.2339589670300484,
+              "share_of_score_call": 0.1476098198959216
+            }
+          },
+          "request_log_ms": 0.4990625020582229,
+          "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+        },
+        {
+          "rows": 500,
+          "score_call_ms": 44.74360353196971,
+          "steps": {
+            "request validation": {
+              "ms": 0.5092914798296988,
+              "calls_per_request": 1,
+              "ms_per_request": 0.5092914798296988,
+              "share_of_score_call": null
+            },
+            "request frame": {
+              "ms": 0.8182710153050721,
+              "calls_per_request": 1,
+              "ms_per_request": 0.8182710153050721,
+              "share_of_score_call": 0.018287999863945022
+            },
+            "feature matrix": {
+              "ms": 3.474312514299527,
+              "calls_per_request": 2,
+              "ms_per_request": 6.948625028599054,
+              "share_of_score_call": 0.15529873501659736
+            },
+            "model score": {
+              "ms": 1.8347710138186812,
+              "calls_per_request": 1,
+              "ms_per_request": 1.8347710138186812,
+              "share_of_score_call": 0.04100633093862725
+            },
+            "calibration and decision": {
+              "ms": 0.0578960170969367,
+              "calls_per_request": 1,
+              "ms_per_request": 0.0578960170969367,
+              "share_of_score_call": 0.0012939506996920683
+            },
+            "out-of-distribution check": {
+              "ms": 9.860270976787433,
+              "calls_per_request": 1,
+              "ms_per_request": 9.860270976787433,
+              "share_of_score_call": 0.22037275048135493
+            },
+            "ensemble disagreement": {
+              "ms": 10.220332973403856,
+              "calls_per_request": 1,
+              "ms_per_request": 10.220332973403856,
+              "share_of_score_call": 0.22841997887142315
+            },
+            "response objects": {
+              "ms": 15.003436506958678,
+              "calls_per_request": 1,
+              "ms_per_request": 15.003436506958678,
+              "share_of_score_call": 0.3353202541283602
+            }
+          },
+          "request_log_ms": 7.7636250061914325,
+          "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+        }
+      ],
+      "concurrency": null
+    },
+    {
+      "omp_num_threads": 8,
+      "sklearn_openmp_threads": 8,
+      "load_average": [
+        4.9,
+        7.67,
+        8.46
+      ],
+      "single": {
+        "predict": {
+          "n": 60,
+          "p50_ms": 73.68218750343658,
+          "p95_ms": 90.6440809747437,
+          "p99_ms": 96.11643647775053,
+          "mean_ms": 76.13461590275013,
+          "min_ms": 66.57579104648903,
+          "max_ms": 98.44762500142679,
+          "per_s": 13.134629867672032
+        },
+        "predict + reasons": {
+          "n": 60,
+          "p50_ms": 116.57212497084402,
+          "p95_ms": 136.40912676346488,
+          "p99_ms": 141.93798230029643,
+          "mean_ms": 116.56261380218591,
+          "min_ms": 94.4492089911364,
+          "max_ms": 142.33075000811368,
+          "per_s": 8.579080095930784
+        },
+        "predict, request log on": {
+          "n": 60,
+          "p50_ms": 84.76237501599826,
+          "p95_ms": 108.38089519529596,
+          "p99_ms": 166.34145766030977,
+          "mean_ms": 86.84282076525658,
+          "min_ms": 60.4202919639647,
+          "max_ms": 198.62279202789068,
+          "per_s": 11.515056641274745
+        }
+      },
+      "batch": [
+        {
+          "n": 10,
+          "repeats": 12,
+          "total_ms": 86.17404149845243,
+          "p95_ms": 100.75571455236059,
+          "per_row_ms": 8.617404149845243,
+          "rows_per_s": 116.04422661526891
+        },
+        {
+          "n": 100,
+          "repeats": 12,
+          "total_ms": 77.48285451089032,
+          "p95_ms": 91.53121075651143,
+          "per_row_ms": 0.7748285451089032,
+          "rows_per_s": 1290.6081046090637
+        },
+        {
+          "n": 500,
+          "repeats": 12,
+          "total_ms": 102.7823754993733,
+          "p95_ms": 116.90870784223078,
+          "per_row_ms": 0.2055647509987466,
+          "rows_per_s": 4864.647246872093
+        }
+      ],
+      "stages": [
+        {
+          "rows": 1,
+          "score_call_ms": 77.51989547978155,
+          "steps": {
+            "request validation": {
+              "ms": 0.001208973117172718,
+              "calls_per_request": 1,
+              "ms_per_request": 0.001208973117172718,
+              "share_of_score_call": null
+            },
+            "request frame": {
+              "ms": 0.12050004443153739,
+              "calls_per_request": 1,
+              "ms_per_request": 0.12050004443153739,
+              "share_of_score_call": 0.0015544402335135469
+            },
+            "feature matrix": {
+              "ms": 3.408333024708554,
+              "calls_per_request": 2,
+              "ms_per_request": 6.816666049417108,
+              "share_of_score_call": 0.08793440712513609
+            },
+            "model score": {
+              "ms": 8.109145477646962,
+              "calls_per_request": 1,
+              "ms_per_request": 8.109145477646962,
+              "share_of_score_call": 0.10460728084652744
+            },
+            "calibration and decision": {
+              "ms": 0.04414550494402647,
+              "calls_per_request": 1,
+              "ms_per_request": 0.04414550494402647,
+              "share_of_score_call": 0.0005694732258190458
+            },
+            "out-of-distribution check": {
+              "ms": 5.544104496948421,
+              "calls_per_request": 1,
+              "ms_per_request": 5.544104496948421,
+              "share_of_score_call": 0.07151847229198617
+            },
+            "ensemble disagreement": {
+              "ms": 57.45033296989277,
+              "calls_per_request": 1,
+              "ms_per_request": 57.45033296989277,
+              "share_of_score_call": 0.7411043657157246
+            },
+            "response objects": {
+              "ms": 0.0,
+              "calls_per_request": 1,
+              "ms_per_request": 0.0,
+              "share_of_score_call": 0.0
+            }
+          },
+          "request_log_ms": 0.5656254943460226,
+          "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+        },
+        {
+          "rows": 500,
+          "score_call_ms": 115.71418747189455,
+          "steps": {
+            "request validation": {
+              "ms": 0.5689374811481684,
+              "calls_per_request": 1,
+              "ms_per_request": 0.5689374811481684,
+              "share_of_score_call": null
+            },
+            "request frame": {
+              "ms": 0.9181659843306988,
+              "calls_per_request": 1,
+              "ms_per_request": 0.9181659843306988,
+              "share_of_score_call": 0.007934774502510414
+            },
+            "feature matrix": {
+              "ms": 3.882999997586012,
+              "calls_per_request": 2,
+              "ms_per_request": 7.765999995172024,
+              "share_of_score_call": 0.0671136371852266
+            },
+            "model score": {
+              "ms": 9.706603974336758,
+              "calls_per_request": 1,
+              "ms_per_request": 9.706603974336758,
+              "share_of_score_call": 0.08388430309545547
+            },
+            "calibration and decision": {
+              "ms": 0.06270851008594036,
+              "calls_per_request": 1,
+              "ms_per_request": 0.06270851008594036,
+              "share_of_score_call": 0.0005419258559039826
+            },
+            "out-of-distribution check": {
+              "ms": 11.422479467000812,
+              "calls_per_request": 1,
+              "ms_per_request": 11.422479467000812,
+              "share_of_score_call": 0.0987128693253382
+            },
+            "ensemble disagreement": {
+              "ms": 52.54952100221999,
+              "calls_per_request": 1,
+              "ms_per_request": 52.54952100221999,
+              "share_of_score_call": 0.45413204854403505
+            },
+            "response objects": {
+              "ms": 33.288708538748324,
+              "calls_per_request": 1,
+              "ms_per_request": 33.288708538748324,
+              "share_of_score_call": 0.28768044149153027
+            }
+          },
+          "request_log_ms": 8.749478991376236,
+          "request_log_note": "extra, when FRAUD_LOG_REQUESTS is on (the default)"
+        }
+      ],
+      "concurrency": null
+    }
+  ]
+}

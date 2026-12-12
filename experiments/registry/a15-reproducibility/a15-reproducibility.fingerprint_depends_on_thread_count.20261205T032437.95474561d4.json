@@ -1,0 +1,55 @@
+{
+  "experiment_id": "a15-reproducibility.fingerprint_depends_on_thread_count.20261205T032437.95474561d4",
+  "study": "a15-reproducibility",
+  "name": "fingerprint_depends_on_thread_count",
+  "timestamp": "2026-12-05T03:24:37+00:00",
+  "git": {
+    "commit": "241a1e7d33642692710d1096ed48708525c87b76",
+    "branch": "sprint/a15-reproducibility",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random 70/15/15 (stratified), seed 42",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "a": "baseline regeneration, OMP_NUM_THREADS=2",
+    "b": "owner's model of 24 November, 8 threads"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "predictions_bit_identical": true,
+    "attributes_that_differ": [
+      "_bin_mapper.n_threads"
+    ],
+    "legacy_fingerprint_a": "d26f74f8446a19e3",
+    "legacy_fingerprint_b": "32dbb8fc4dbd2364",
+    "estimator_fingerprint_equal": true,
+    "test_rows": 45000
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/fingerprint_forensics_hgb.json",
+      "sha256": "60a2fc10058d668ad654fe43ee2ffd00dbb2a08b8e6655f332e09f0569a32e9d"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/compare_threads_2_vs_8.json",
+      "sha256": "56e8eaa25a723e19a51422fa8284a351920f0c0c0dccb80077e4636c76d6d2d1"
+    }
+  ],
+  "notes": "Two fits of the same data and parameters; the only fitted attribute that differs is _bin_mapper.n_threads. Deterministic observation, no sampling uncertainty."
+}

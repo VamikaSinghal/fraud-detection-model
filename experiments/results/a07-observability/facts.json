@@ -1,0 +1,412 @@
+{
+ "null_decisions": {
+  "rows": 1743973,
+  "frauds": 2254,
+  "alerts": 3930,
+  "alerts_on_frauds": 2121,
+  "alert_precision": 0.5396946564885496,
+  "blocks": 593,
+  "blocks_on_frauds": 573,
+  "block_precision": 0.9662731871838112,
+  "block_recall": 0.2542147293700089,
+  "review_share_of_frauds": 0.7156166814551908,
+  "reviews": 21668
+ },
+ "fraud_decisions_by_scenario": {
+  "adv_change_day15": {
+   "frauds": 2254,
+   "alert": 0.580301685891748,
+   "block": 0.14285714285714285,
+   "review": 0.4920141969831411,
+   "ood": 0.15527950310559005
+  },
+  "adv_combined": {
+   "frauds": 2254,
+   "alert": 0.5523513753327418,
+   "block": 0.0,
+   "review": 0.7138420585625554,
+   "ood": 0.2204968944099379
+  },
+  "adv_slow_drift": {
+   "frauds": 2254,
+   "alert": 0.5585625554569654,
+   "block": 0.12910381543921917,
+   "review": 0.4835847382431233,
+   "ood": 0.13975155279503104
+  },
+  "adv_small_amounts": {
+   "frauds": 2254,
+   "alert": 0.2466725820763088,
+   "block": 0.024844720496894408,
+   "review": 0.2759538598047915,
+   "ood": 0.0323868677905945
+  },
+  "adv_split": {
+   "frauds": 7865,
+   "alert": 0.3065479974570884,
+   "block": 0.000508582326764145,
+   "review": 0.6722186904005086,
+   "ood": 0.6089001907183725
+  },
+  "calendar_next_month": {
+   "frauds": 2340,
+   "alert": 0.9256410256410257,
+   "block": 0.19316239316239317,
+   "review": 0.7747863247863248,
+   "ood": 0.3384615384615385
+  },
+  "fraud_volume_x2": {
+   "frauds": 4523,
+   "alert": 0.9476011496794163,
+   "block": 0.23059915984965731,
+   "review": 0.7448596064558921,
+   "ood": 0.3667919522440858
+  },
+  "fraud_volume_x3": {
+   "frauds": 6817,
+   "alert": 0.9461640017603051,
+   "block": 0.19832771013642364,
+   "review": 0.7782015549361889,
+   "ood": 0.43362182778348246
+  },
+  "fraud_volume_x5": {
+   "frauds": 11294,
+   "alert": 0.9523640871259076,
+   "block": 0.13945457765185054,
+   "review": 0.8407118824154418,
+   "ood": 0.5394899946874446
+  },
+  "legit_daytime_profile": {
+   "frauds": 2254,
+   "alert": 0.9409937888198758,
+   "block": 0.2542147293700089,
+   "review": 0.7156166814551908,
+   "ood": 0.2852706299911269
+  },
+  "legit_inflation_20": {
+   "frauds": 2254,
+   "alert": 0.9334516415261757,
+   "block": 0.2236024844720497,
+   "review": 0.7448979591836735,
+   "ood": 0.33407275953859805
+  },
+  "legit_new_merchants": {
+   "frauds": 2254,
+   "alert": 0.9409937888198758,
+   "block": 0.2542147293700089,
+   "review": 0.7156166814551908,
+   "ood": 0.2852706299911269
+  },
+  "legit_scale_x2": {
+   "frauds": 4534,
+   "alert": 0.9439788266431407,
+   "block": 0.23224525805028673,
+   "review": 0.7432730480811646,
+   "ood": 0.35730039700044114
+  },
+  "null": {
+   "frauds": 2254,
+   "alert": 0.9409937888198758,
+   "block": 0.2542147293700089,
+   "review": 0.7156166814551908,
+   "ood": 0.2852706299911269
+  }
+ },
+ "alert_count_sample_size": {
+  "pi": 0.0013,
+  "a0": 0.0023127564513808025,
+  "recall0": 0.9370814908401769,
+  "alert_precision": 0.5396946564885496,
+  "rows": {
+   "adv_small_amounts@10000": {
+    "delta_recall": 0.6904089087638681,
+    "c": 3.5768638845134855,
+    "n_star_rows_alert_count": 56049.667693674484,
+    "predicted_alert_z_linear": 1.866314320469469,
+    "measured_alert_z_anscombe": -2.257283109185498
+   },
+   "adv_small_amounts@45000": {
+    "delta_recall": 0.6904089087638681,
+    "c": 3.336025808745516,
+    "n_star_rows_alert_count": 50105.97276884195,
+    "predicted_alert_z_linear": 3.959050535488575,
+    "measured_alert_z_anscombe": -4.867719107049957
+   },
+   "adv_combined@10000": {
+    "delta_recall": 0.3847301155074351,
+    "c": 3.5768638845134855,
+    "n_star_rows_alert_count": 180498.43873806504,
+    "predicted_alert_z_linear": 1.04000298225146,
+    "measured_alert_z_anscombe": -1.2714051493471514
+   },
+   "adv_combined@45000": {
+    "delta_recall": 0.3847301155074351,
+    "c": 3.336025808745516,
+    "n_star_rows_alert_count": 161357.7783485886,
+    "predicted_alert_z_linear": 2.20617948361272,
+    "measured_alert_z_anscombe": -2.7775286610395233
+   },
+   "adv_split@10000": {
+    "delta_recall": 0.6305334933830885,
+    "c": 3.5768638845134855,
+    "n_star_rows_alert_count": 67200.03415579569,
+    "predicted_alert_z_linear": 1.7044590145040792,
+    "measured_alert_z_anscombe": 0.13425413565730282
+   },
+   "adv_split@45000": {
+    "delta_recall": 0.6305334933830885,
+    "c": 3.336025808745516,
+    "n_star_rows_alert_count": 60073.916938771545,
+    "predicted_alert_z_linear": 3.615703582231123,
+    "measured_alert_z_anscombe": 0.2421233145625035
+   }
+  },
+  "formula": "n* = (c + z_0.8)^2 * a0 / (pi * dR)^2 = (c + z_0.8)^2 * R0 / (pi * precision * dR^2)"
+ },
+ "single_signal_power": {
+  "10000": {
+   "adv_small_amounts": {
+    "alert_rate": 0.328,
+    "review_rate": 0.0,
+    "block_rate": 0.0,
+    "ood_rate": 0.006,
+    "disagreement_rate": 0.023,
+    "mean_score": 0.31,
+    "calibrated_mean": 0.678,
+    "score_psi": 0.006,
+    "score_ks": 0.006,
+    "feature_psi_max": 0.006,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.017,
+    "categorical_chi2": 0.017
+   },
+   "adv_combined": {
+    "alert_rate": 0.086,
+    "review_rate": 0.006,
+    "block_rate": 0.0,
+    "ood_rate": 0.006,
+    "disagreement_rate": 0.023,
+    "mean_score": 0.08,
+    "calibrated_mean": 0.379,
+    "score_psi": 0.006,
+    "score_ks": 0.006,
+    "feature_psi_max": 0.006,
+    "feature_ks_max": 0.006,
+    "hour_of_day_ks": 0.017,
+    "categorical_chi2": 0.017
+   },
+   "adv_split": {
+    "alert_rate": 0.023,
+    "review_rate": 0.029,
+    "block_rate": 0.0,
+    "ood_rate": 0.034,
+    "disagreement_rate": 0.075,
+    "mean_score": 0.011,
+    "calibrated_mean": 0.075,
+    "score_psi": 0.011,
+    "score_ks": 0.006,
+    "feature_psi_max": 0.006,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.006,
+    "categorical_chi2": 0.011
+   },
+   "adv_small_amounts_decoys": {
+    "alert_rate": 0.006,
+    "review_rate": 0.006,
+    "block_rate": 0.0,
+    "ood_rate": 0.006,
+    "disagreement_rate": 0.006,
+    "mean_score": 0.006,
+    "calibrated_mean": 0.006,
+    "score_psi": 0.006,
+    "score_ks": 0.006,
+    "feature_psi_max": 0.006,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.011,
+    "categorical_chi2": 0.017
+   },
+   "fraud_volume_x2": {
+    "alert_rate": 0.362,
+    "review_rate": 0.006,
+    "block_rate": 0.103,
+    "ood_rate": 0.006,
+    "disagreement_rate": 0.011,
+    "mean_score": 0.247,
+    "calibrated_mean": 0.259,
+    "score_psi": 0.017,
+    "score_ks": 0.006,
+    "feature_psi_max": 0.006,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.011,
+    "categorical_chi2": 0.017
+   },
+   "calendar_next_month": {
+    "alert_rate": 0.029,
+    "review_rate": 0.029,
+    "block_rate": 0.0,
+    "ood_rate": 0.029,
+    "disagreement_rate": 0.017,
+    "mean_score": 0.023,
+    "calibrated_mean": 0.017,
+    "score_psi": 0.109,
+    "score_ks": 0.276,
+    "feature_psi_max": 0.006,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.017,
+    "categorical_chi2": 0.017
+   },
+   "legit_inflation_20": {
+    "alert_rate": 0.0,
+    "review_rate": 0.103,
+    "block_rate": 0.0,
+    "ood_rate": 0.109,
+    "disagreement_rate": 0.017,
+    "mean_score": 0.0,
+    "calibrated_mean": 0.0,
+    "score_psi": 0.029,
+    "score_ks": 0.897,
+    "feature_psi_max": 1.0,
+    "feature_ks_max": 1.0,
+    "hour_of_day_ks": 0.017,
+    "categorical_chi2": 0.017
+   },
+   "legit_new_merchants": {
+    "alert_rate": 0.011,
+    "review_rate": 1.0,
+    "block_rate": 0.006,
+    "ood_rate": 1.0,
+    "disagreement_rate": 0.046,
+    "mean_score": 0.029,
+    "calibrated_mean": 0.0,
+    "score_psi": 0.006,
+    "score_ks": 0.713,
+    "feature_psi_max": 1.0,
+    "feature_ks_max": 1.0,
+    "hour_of_day_ks": 0.017,
+    "categorical_chi2": 0.787
+   }
+  },
+  "45000": {
+   "adv_small_amounts": {
+    "alert_rate": 1.0,
+    "review_rate": 0.0,
+    "block_rate": 0.971,
+    "ood_rate": 0.0,
+    "disagreement_rate": 0.0,
+    "mean_score": 0.99,
+    "calibrated_mean": 1.0,
+    "score_psi": 0.088,
+    "score_ks": 0.01,
+    "feature_psi_max": 0.0,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.039,
+    "categorical_chi2": 0.02
+   },
+   "adv_combined": {
+    "alert_rate": 0.608,
+    "review_rate": 0.0,
+    "block_rate": 1.0,
+    "ood_rate": 0.0,
+    "disagreement_rate": 0.078,
+    "mean_score": 0.471,
+    "calibrated_mean": 1.0,
+    "score_psi": 0.029,
+    "score_ks": 0.01,
+    "feature_psi_max": 0.0,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.039,
+    "categorical_chi2": 0.02
+   },
+   "adv_split": {
+    "alert_rate": 0.088,
+    "review_rate": 0.049,
+    "block_rate": 1.0,
+    "ood_rate": 0.069,
+    "disagreement_rate": 0.382,
+    "mean_score": 0.108,
+    "calibrated_mean": 0.569,
+    "score_psi": 0.127,
+    "score_ks": 0.01,
+    "feature_psi_max": 0.01,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.029,
+    "categorical_chi2": 0.0
+   },
+   "adv_small_amounts_decoys": {
+    "alert_rate": 0.01,
+    "review_rate": 0.0,
+    "block_rate": 0.059,
+    "ood_rate": 0.0,
+    "disagreement_rate": 0.02,
+    "mean_score": 0.01,
+    "calibrated_mean": 0.01,
+    "score_psi": 0.0,
+    "score_ks": 0.01,
+    "feature_psi_max": 0.0,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.039,
+    "categorical_chi2": 0.02
+   },
+   "fraud_volume_x2": {
+    "alert_rate": 0.961,
+    "review_rate": 0.02,
+    "block_rate": 0.647,
+    "ood_rate": 0.01,
+    "disagreement_rate": 0.01,
+    "mean_score": 0.971,
+    "calibrated_mean": 0.99,
+    "score_psi": 0.206,
+    "score_ks": 0.0,
+    "feature_psi_max": 0.0,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.029,
+    "categorical_chi2": 0.01
+   },
+   "calendar_next_month": {
+    "alert_rate": 0.245,
+    "review_rate": 0.265,
+    "block_rate": 0.02,
+    "ood_rate": 0.284,
+    "disagreement_rate": 0.088,
+    "mean_score": 0.186,
+    "calibrated_mean": 0.127,
+    "score_psi": 0.99,
+    "score_ks": 0.441,
+    "feature_psi_max": 0.0,
+    "feature_ks_max": 0.0,
+    "hour_of_day_ks": 0.039,
+    "categorical_chi2": 0.02
+   },
+   "legit_inflation_20": {
+    "alert_rate": 0.039,
+    "review_rate": 0.118,
+    "block_rate": 0.029,
+    "ood_rate": 0.127,
+    "disagreement_rate": 0.01,
+    "mean_score": 0.02,
+    "calibrated_mean": 0.029,
+    "score_psi": 0.078,
+    "score_ks": 0.99,
+    "feature_psi_max": 1.0,
+    "feature_ks_max": 1.0,
+    "hour_of_day_ks": 0.039,
+    "categorical_chi2": 0.02
+   },
+   "legit_new_merchants": {
+    "alert_rate": 0.108,
+    "review_rate": 1.0,
+    "block_rate": 0.02,
+    "ood_rate": 1.0,
+    "disagreement_rate": 0.108,
+    "mean_score": 0.127,
+    "calibrated_mean": 0.049,
+    "score_psi": 0.02,
+    "score_ks": 0.941,
+    "feature_psi_max": 1.0,
+    "feature_ks_max": 1.0,
+    "hour_of_day_ks": 0.039,
+    "categorical_chi2": 1.0
+   }
+  }
+ }
+}

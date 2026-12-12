@@ -1,0 +1,211 @@
+{
+  "experiment_id": "a19-calibration.e8_threshold_selection.20261205T032839.067fb58361",
+  "study": "a19-calibration",
+  "name": "e8_threshold_selection",
+  "timestamp": "2026-12-05T03:28:39+00:00",
+  "git": {
+    "commit": "58efb16898974f15444993f00e0a9f47e778d437",
+    "branch": "sprint/a19-calibration",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (shipped splits + fresh files from synth.generate)",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "calibrators fitted on the shipped validation split or on pieces of 30 pool files; scored on 30 other files",
+  "seeds": [
+    3000,
+    3001,
+    3002,
+    3003,
+    3004,
+    3005,
+    3006,
+    3007,
+    3008,
+    3009,
+    3010,
+    3011,
+    3012,
+    3013,
+    3014,
+    3015,
+    3016,
+    3017,
+    3018,
+    3019,
+    3020,
+    3021,
+    3022,
+    3023,
+    3024,
+    3025,
+    3026,
+    3027,
+    3028,
+    3029,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029
+  ],
+  "config": {
+    "sizes": {
+      "59": 180,
+      "390": 30
+    }
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": "probability calibration",
+  "metrics": {
+    "oracle_cost_per_45k": 80.47,
+    "shipped_tuned_threshold_cost": 83.975,
+    "n59.tuned.cost.mean": 87.51697222222222,
+    "n59.tuned.cost.max": 127.71999999999998,
+    "n59.tuned.raw_cut.sd": 0.1590236531930486,
+    "n59.isotonic.cost.mean": 86.92652777777779,
+    "n59.isotonic.cost.max": 120.25999999999999,
+    "n59.isotonic.raw_cut.sd": 0.1577134436828272,
+    "n59.platt.cost.mean": 82.47430555555556,
+    "n59.platt.cost.max": 88.53000000000002,
+    "n59.platt.raw_cut.sd": 0.03607369142774677,
+    "n59.beta.cost.mean": 83.10155555555556,
+    "n59.beta.cost.max": 99.14999999999999,
+    "n59.beta.raw_cut.sd": 0.0700081843534748,
+    "n59.tuned_minus_isotonic": 0.5904444444444436,
+    "n59.tuned_minus_platt": 5.0426666666666655,
+    "n59.tuned_minus_beta": 4.415416666666666,
+    "n59.isotonic_minus_platt": 4.452222222222222,
+    "n59.tuned.population_minus_in_sample_cost": 14.304457074045512,
+    "n59.isotonic.population_minus_in_sample_cost": 13.714012629601067,
+    "n59.platt.population_minus_in_sample_cost": -2.0084530651340975,
+    "n59.beta.population_minus_in_sample_cost": -0.18587421198878668,
+    "n390.tuned.cost.mean": 82.60816666666666,
+    "n390.tuned.cost.max": 95.385,
+    "n390.tuned.raw_cut.sd": 0.08846980772065972,
+    "n390.isotonic.cost.mean": 82.5941666666667,
+    "n390.isotonic.cost.max": 95.215,
+    "n390.isotonic.raw_cut.sd": 0.08822381419710518,
+    "n390.platt.cost.mean": 82.55983333333332,
+    "n390.platt.cost.max": 83.905,
+    "n390.platt.raw_cut.sd": 0.013983939454803824,
+    "n390.beta.cost.mean": 81.78,
+    "n390.beta.cost.max": 83.09,
+    "n390.beta.raw_cut.sd": 0.031404565467547094,
+    "n390.tuned_minus_isotonic": 0.014000000000000058,
+    "n390.tuned_minus_platt": 0.0483333333333339,
+    "n390.tuned_minus_beta": 0.828166666666667,
+    "n390.isotonic_minus_platt": 0.03433333333333385,
+    "n390.tuned.population_minus_in_sample_cost": 2.4331666666666694,
+    "n390.isotonic.population_minus_in_sample_cost": 2.419166666666669,
+    "n390.platt.population_minus_in_sample_cost": -1.140166666666666,
+    "n390.beta.population_minus_in_sample_cost": -1.6400000000000001
+  },
+  "ci": {
+    "n59.tuned_minus_isotonic": [
+      0.28757361111110874,
+      1.0477444444444446
+    ],
+    "n59.tuned_minus_platt": [
+      3.83342361111111,
+      6.33970208333333
+    ],
+    "n59.tuned_minus_beta": [
+      3.343192361111111,
+      5.582647222222221
+    ],
+    "n59.isotonic_minus_platt": [
+      3.3793569444444436,
+      5.56167986111111
+    ],
+    "n59.tuned.population_minus_in_sample_cost": [
+      10.970860439006401,
+      17.624008230050308
+    ],
+    "n59.isotonic.population_minus_in_sample_cost": [
+      10.490928547351059,
+      16.863621249525664
+    ],
+    "n59.platt.population_minus_in_sample_cost": [
+      -4.7761911504810675,
+      0.8938978638775632
+    ],
+    "n59.beta.population_minus_in_sample_cost": [
+      -3.162389058808587,
+      2.8904351257145633
+    ],
+    "n390.tuned_minus_isotonic": [
+      -0.013166666666665598,
+      0.04284583333333265
+    ],
+    "n390.tuned_minus_platt": [
+      -0.7558458333333351,
+      1.168883333333331
+    ],
+    "n390.tuned_minus_beta": [
+      0.014174999999999788,
+      1.9896708333333346
+    ],
+    "n390.isotonic_minus_platt": [
+      -0.7544999999999997,
+      1.144416666666663
+    ],
+    "n390.tuned.population_minus_in_sample_cost": [
+      -0.19720416666666696,
+      5.191783333333337
+    ],
+    "n390.isotonic.population_minus_in_sample_cost": [
+      -0.19729166666666645,
+      5.176366666666669
+    ],
+    "n390.platt.population_minus_in_sample_cost": [
+      -3.9215375000000012,
+      1.7585874999999949
+    ],
+    "n390.beta.population_minus_in_sample_cost": [
+      -4.455320833333336,
+      1.2259791666666662
+    ]
+  },
+  "runtime_s": 169.6875331401825,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-2/experiments/results/a19-calibration/e8_threshold.json",
+      "sha256": "1057cfd4bb1a8dfb5b153ab0a4c0fb8d42bb8de097f3533694127a4bae3e2135"
+    }
+  ],
+  "notes": "Cost of 'flag when ...' rules chosen on a calibration set, scored on the population."
+}

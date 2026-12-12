@@ -1,0 +1,464 @@
+{
+  "experiment_id": "a07-observability.detection_power_by_scenario.20261128T103936.242449360c",
+  "study": "a07-observability",
+  "name": "detection_power_by_scenario",
+  "timestamp": "2026-11-28T10:39:36+00:00",
+  "git": {
+    "commit": "ac2ae434b9a19ac73e4be0a4c0f240017c353ada",
+    "branch": "sprint/a07-observability",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "f5481eeecfed8b2388e39e471d885dfab9fee0174f830fae68605d5f7598d978",
+  "split": "fresh synthetic worlds (300k rows, 31 days) by role: calibration / held-out null / scenario",
+  "seeds": [
+    6001,
+    6002,
+    6003,
+    6004,
+    6005,
+    6006
+  ],
+  "config": {
+    "seeds_by_role": {
+      "calib": [
+        5001,
+        5002,
+        5003,
+        5004,
+        5005,
+        5006,
+        5007,
+        5008,
+        5009,
+        5010,
+        5011,
+        5012,
+        5013,
+        5014,
+        5015,
+        5016,
+        5017,
+        5018,
+        5019,
+        5020,
+        5021,
+        5022,
+        5023,
+        5024
+      ],
+      "sameworld": [
+        0
+      ],
+      "scen": [
+        6001,
+        6002,
+        6003,
+        6004,
+        6005,
+        6006
+      ],
+      "scenx": [
+        6001,
+        6002,
+        6003,
+        6004,
+        6005,
+        6006
+      ],
+      "verify": [
+        7001,
+        7002,
+        7003,
+        7004,
+        7005,
+        7006,
+        7007,
+        7008,
+        7009,
+        7010,
+        7011,
+        7012
+      ]
+    },
+    "alpha_family_wise": 0.01,
+    "signals": [
+      "alert_rate",
+      "review_rate",
+      "block_rate",
+      "ood_rate",
+      "disagreement_rate",
+      "mean_score",
+      "calibrated_mean",
+      "score_psi",
+      "score_ks",
+      "feature_psi_max",
+      "feature_ks_max",
+      "hour_of_day_ks",
+      "categorical_chi2"
+    ]
+  },
+  "model": "hist_gradient_boosting (shipped models/best.joblib, models/ensemble.joblib)",
+  "features": null,
+  "attack": "legit drift, fraud volume, adaptive evasion",
+  "defense": "label-free monitoring",
+  "metrics": {
+    "adv_change_day15@1000|battery": 0.006944444444444444,
+    "adv_change_day15@1000|shipped_warn_or_alert": 1.0,
+    "adv_change_day15@1000|after_fixes_warn_or_alert": 0.005208333333333333,
+    "adv_change_day15@1000|window_recall": 0.564993564993565,
+    "adv_combined@1000|battery": 0.001736111111111111,
+    "adv_combined@1000|shipped_warn_or_alert": 1.0,
+    "adv_combined@1000|after_fixes_warn_or_alert": 0.001736111111111111,
+    "adv_combined@1000|window_recall": 0.5507060333761232,
+    "adv_slow_drift@1000|battery": 0.006944444444444444,
+    "adv_slow_drift@1000|shipped_warn_or_alert": 1.0,
+    "adv_slow_drift@1000|after_fixes_warn_or_alert": 0.005208333333333333,
+    "adv_slow_drift@1000|window_recall": 0.5579345088161209,
+    "adv_small_amounts@1000|battery": 0.008680555555555556,
+    "adv_small_amounts@1000|shipped_warn_or_alert": 1.0,
+    "adv_small_amounts@1000|after_fixes_warn_or_alert": 0.001736111111111111,
+    "adv_small_amounts@1000|window_recall": 0.26187419768934533,
+    "adv_small_amounts_decoys@1000|battery": 0.010416666666666666,
+    "adv_small_amounts_decoys@1000|shipped_warn_or_alert": 1.0,
+    "adv_small_amounts_decoys@1000|after_fixes_warn_or_alert": 0.013888888888888888,
+    "adv_small_amounts_decoys@1000|window_recall": 0.5459259259259259,
+    "adv_split@1000|battery": 0.006944444444444444,
+    "adv_split@1000|shipped_warn_or_alert": 1.0,
+    "adv_split@1000|after_fixes_warn_or_alert": 0.024305555555555556,
+    "adv_split@1000|window_recall": 0.2964366944655042,
+    "calendar_next_month@1000|battery": 0.027777777777777776,
+    "calendar_next_month@1000|shipped_warn_or_alert": 1.0,
+    "calendar_next_month@1000|after_fixes_warn_or_alert": 0.005208333333333333,
+    "calendar_next_month@1000|window_recall": 0.9260700389105059,
+    "fraud_volume_x2@1000|battery": 0.027777777777777776,
+    "fraud_volume_x2@1000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x2@1000|after_fixes_warn_or_alert": 0.06770833333333333,
+    "fraud_volume_x2@1000|window_recall": 0.9478547854785478,
+    "fraud_volume_x3@1000|battery": 0.06770833333333333,
+    "fraud_volume_x3@1000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x3@1000|after_fixes_warn_or_alert": 0.20833333333333334,
+    "fraud_volume_x3@1000|window_recall": 0.9468641114982579,
+    "fraud_volume_x5@1000|battery": 0.19618055555555555,
+    "fraud_volume_x5@1000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x5@1000|after_fixes_warn_or_alert": 0.5590277777777778,
+    "fraud_volume_x5@1000|window_recall": 0.952230139878596,
+    "legit_daytime_profile@1000|battery": 0.006944444444444444,
+    "legit_daytime_profile@1000|shipped_warn_or_alert": 1.0,
+    "legit_daytime_profile@1000|after_fixes_warn_or_alert": 0.005208333333333333,
+    "legit_daytime_profile@1000|window_recall": 0.9345156889495225,
+    "legit_inflation_20@1000|battery": 0.8194444444444444,
+    "legit_inflation_20@1000|shipped_warn_or_alert": 1.0,
+    "legit_inflation_20@1000|after_fixes_warn_or_alert": 0.012152777777777778,
+    "legit_inflation_20@1000|window_recall": 0.9377431906614786,
+    "legit_new_merchants@1000|battery": 1.0,
+    "legit_new_merchants@1000|shipped_warn_or_alert": 1.0,
+    "legit_new_merchants@1000|after_fixes_warn_or_alert": 0.010416666666666666,
+    "legit_new_merchants@1000|window_recall": 0.9351491569390402,
+    "legit_scale_x2@1000|battery": 1.0,
+    "legit_scale_x2@1000|shipped_warn_or_alert": 1.0,
+    "legit_scale_x2@1000|after_fixes_warn_or_alert": 1.0,
+    "legit_scale_x2@1000|window_recall": 0.9465020576131687,
+    "adv_change_day15@10000|battery": 0.21264367816091953,
+    "adv_change_day15@10000|shipped_warn_or_alert": 0.022988505747126436,
+    "adv_change_day15@10000|after_fixes_warn_or_alert": 0.017241379310344827,
+    "adv_change_day15@10000|window_recall": 0.5798132503334815,
+    "adv_combined@10000|battery": 0.23563218390804597,
+    "adv_combined@10000|shipped_warn_or_alert": 0.005747126436781609,
+    "adv_combined@10000|after_fixes_warn_or_alert": 0.005747126436781609,
+    "adv_combined@10000|window_recall": 0.5523978685612788,
+    "adv_slow_drift@10000|battery": 0.14942528735632185,
+    "adv_slow_drift@10000|shipped_warn_or_alert": 0.011494252873563218,
+    "adv_slow_drift@10000|after_fixes_warn_or_alert": 0.005747126436781609,
+    "adv_slow_drift@10000|window_recall": 0.5580257892396621,
+    "adv_small_amounts@10000|battery": 0.5,
+    "adv_small_amounts@10000|shipped_warn_or_alert": 0.028735632183908046,
+    "adv_small_amounts@10000|after_fixes_warn_or_alert": 0.028735632183908046,
+    "adv_small_amounts@10000|window_recall": 0.2468916518650089,
+    "adv_small_amounts_decoys@10000|battery": 0.0,
+    "adv_small_amounts_decoys@10000|shipped_warn_or_alert": 0.022988505747126436,
+    "adv_small_amounts_decoys@10000|after_fixes_warn_or_alert": 0.011494252873563218,
+    "adv_small_amounts_decoys@10000|window_recall": 0.5536393608927213,
+    "adv_split@10000|battery": 0.05747126436781609,
+    "adv_split@10000|shipped_warn_or_alert": 0.08045977011494253,
+    "adv_split@10000|after_fixes_warn_or_alert": 0.017241379310344827,
+    "adv_split@10000|window_recall": 0.3067586559345854,
+    "calendar_next_month@10000|battery": 0.07471264367816093,
+    "calendar_next_month@10000|shipped_warn_or_alert": 0.0,
+    "calendar_next_month@10000|after_fixes_warn_or_alert": 0.0,
+    "calendar_next_month@10000|window_recall": 0.9284126278345931,
+    "fraud_volume_x2@10000|battery": 0.13218390804597702,
+    "fraud_volume_x2@10000|shipped_warn_or_alert": 0.5517241379310345,
+    "fraud_volume_x2@10000|after_fixes_warn_or_alert": 0.40804597701149425,
+    "fraud_volume_x2@10000|window_recall": 0.948069241011984,
+    "fraud_volume_x3@10000|battery": 0.764367816091954,
+    "fraud_volume_x3@10000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x3@10000|after_fixes_warn_or_alert": 0.9597701149425287,
+    "fraud_volume_x3@10000|window_recall": 0.9462840323767476,
+    "fraud_volume_x5@10000|battery": 1.0,
+    "fraud_volume_x5@10000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x5@10000|after_fixes_warn_or_alert": 1.0,
+    "fraud_volume_x5@10000|window_recall": 0.9524487978628673,
+    "legit_daytime_profile@10000|battery": 1.0,
+    "legit_daytime_profile@10000|shipped_warn_or_alert": 1.0,
+    "legit_daytime_profile@10000|after_fixes_warn_or_alert": 1.0,
+    "legit_daytime_profile@10000|window_recall": 0.9416740872662511,
+    "legit_inflation_20@10000|battery": 1.0,
+    "legit_inflation_20@10000|shipped_warn_or_alert": 0.040229885057471264,
+    "legit_inflation_20@10000|after_fixes_warn_or_alert": 0.0,
+    "legit_inflation_20@10000|window_recall": 0.9337483325922632,
+    "legit_new_merchants@10000|battery": 1.0,
+    "legit_new_merchants@10000|shipped_warn_or_alert": 0.005747126436781609,
+    "legit_new_merchants@10000|after_fixes_warn_or_alert": 0.0,
+    "legit_new_merchants@10000|window_recall": 0.9413072476656291,
+    "legit_scale_x2@10000|battery": 1.0,
+    "legit_scale_x2@10000|shipped_warn_or_alert": 1.0,
+    "legit_scale_x2@10000|after_fixes_warn_or_alert": 1.0,
+    "legit_scale_x2@10000|window_recall": 0.945859872611465,
+    "adv_change_day15@45000|battery": 0.5392156862745098,
+    "adv_change_day15@45000|shipped_warn_or_alert": 0.3333333333333333,
+    "adv_change_day15@45000|after_fixes_warn_or_alert": 0.1568627450980392,
+    "adv_change_day15@45000|window_recall": 0.5683404255319149,
+    "adv_combined@45000|battery": 1.0,
+    "adv_combined@45000|shipped_warn_or_alert": 0.10784313725490197,
+    "adv_combined@45000|after_fixes_warn_or_alert": 0.0196078431372549,
+    "adv_combined@45000|window_recall": 0.5550076517599047,
+    "adv_slow_drift@45000|battery": 0.5980392156862745,
+    "adv_slow_drift@45000|shipped_warn_or_alert": 0.18627450980392157,
+    "adv_slow_drift@45000|after_fixes_warn_or_alert": 0.09803921568627451,
+    "adv_slow_drift@45000|window_recall": 0.5496170212765957,
+    "adv_small_amounts@45000|battery": 1.0,
+    "adv_small_amounts@45000|shipped_warn_or_alert": 0.6764705882352942,
+    "adv_small_amounts@45000|after_fixes_warn_or_alert": 0.20588235294117646,
+    "adv_small_amounts@45000|window_recall": 0.24995749022275124,
+    "adv_small_amounts_decoys@45000|battery": 0.0196078431372549,
+    "adv_small_amounts_decoys@45000|shipped_warn_or_alert": 0.0196078431372549,
+    "adv_small_amounts_decoys@45000|after_fixes_warn_or_alert": 0.0,
+    "adv_small_amounts_decoys@45000|window_recall": 0.5571691354438958,
+    "adv_split@45000|battery": 1.0,
+    "adv_split@45000|shipped_warn_or_alert": 0.17647058823529413,
+    "adv_split@45000|after_fixes_warn_or_alert": 0.0196078431372549,
+    "adv_split@45000|window_recall": 0.3070657507360157,
+    "calendar_next_month@45000|battery": 0.4019607843137255,
+    "calendar_next_month@45000|shipped_warn_or_alert": 0.0,
+    "calendar_next_month@45000|after_fixes_warn_or_alert": 0.0,
+    "calendar_next_month@45000|window_recall": 0.9310872894333844,
+    "fraud_volume_x2@45000|battery": 0.9705882352941176,
+    "fraud_volume_x2@45000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x2@45000|after_fixes_warn_or_alert": 0.9117647058823529,
+    "fraud_volume_x2@45000|window_recall": 0.9493360399221855,
+    "fraud_volume_x3@45000|battery": 1.0,
+    "fraud_volume_x3@45000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x3@45000|after_fixes_warn_or_alert": 1.0,
+    "fraud_volume_x3@45000|window_recall": 0.9476838626561362,
+    "fraud_volume_x5@45000|battery": 1.0,
+    "fraud_volume_x5@45000|shipped_warn_or_alert": 1.0,
+    "fraud_volume_x5@45000|after_fixes_warn_or_alert": 1.0,
+    "fraud_volume_x5@45000|window_recall": 0.9530271398747391,
+    "legit_daytime_profile@45000|battery": 1.0,
+    "legit_daytime_profile@45000|shipped_warn_or_alert": 1.0,
+    "legit_daytime_profile@45000|after_fixes_warn_or_alert": 1.0,
+    "legit_daytime_profile@45000|window_recall": 0.9427890345649583,
+    "legit_inflation_20@45000|battery": 1.0,
+    "legit_inflation_20@45000|shipped_warn_or_alert": 0.0784313725490196,
+    "legit_inflation_20@45000|after_fixes_warn_or_alert": 0.0,
+    "legit_inflation_20@45000|window_recall": 0.9329589926833418,
+    "legit_new_merchants@45000|battery": 1.0,
+    "legit_new_merchants@45000|shipped_warn_or_alert": 0.0,
+    "legit_new_merchants@45000|after_fixes_warn_or_alert": 0.0,
+    "legit_new_merchants@45000|window_recall": 0.9424876637740344,
+    "legit_scale_x2@45000|battery": 1.0,
+    "legit_scale_x2@45000|shipped_warn_or_alert": 1.0,
+    "legit_scale_x2@45000|after_fixes_warn_or_alert": 1.0,
+    "legit_scale_x2@45000|window_recall": 0.9437553101104503
+  },
+  "ci": {
+    "adv_change_day15@1000|battery": [
+      0.0,
+      0.013888888888888888
+    ],
+    "adv_combined@1000|battery": [
+      0.0,
+      0.005208333333333333
+    ],
+    "adv_slow_drift@1000|battery": [
+      0.0,
+      0.017361111111111112
+    ],
+    "adv_small_amounts@1000|battery": [
+      0.001736111111111111,
+      0.015625
+    ],
+    "adv_small_amounts_decoys@1000|battery": [
+      0.001736111111111111,
+      0.024305555555555556
+    ],
+    "adv_split@1000|battery": [
+      0.003472222222222222,
+      0.010416666666666666
+    ],
+    "calendar_next_month@1000|battery": [
+      0.019097222222222224,
+      0.034722222222222224
+    ],
+    "fraud_volume_x2@1000|battery": [
+      0.015625,
+      0.03993055555555555
+    ],
+    "fraud_volume_x3@1000|battery": [
+      0.043402777777777776,
+      0.08506944444444445
+    ],
+    "fraud_volume_x5@1000|battery": [
+      0.17708333333333334,
+      0.21180555555555555
+    ],
+    "legit_daytime_profile@1000|battery": [
+      0.001736111111111111,
+      0.013888888888888888
+    ],
+    "legit_inflation_20@1000|battery": [
+      0.7916666666666666,
+      0.84375
+    ],
+    "legit_new_merchants@1000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_scale_x2@1000|battery": [
+      1.0,
+      1.0
+    ],
+    "adv_change_day15@10000|battery": [
+      0.16091954022988506,
+      0.26436781609195403
+    ],
+    "adv_combined@10000|battery": [
+      0.1724137931034483,
+      0.2988505747126437
+    ],
+    "adv_slow_drift@10000|battery": [
+      0.09195402298850575,
+      0.19540229885057472
+    ],
+    "adv_small_amounts@10000|battery": [
+      0.4367816091954023,
+      0.5632183908045977
+    ],
+    "adv_small_amounts_decoys@10000|battery": [
+      0.0,
+      0.0
+    ],
+    "adv_split@10000|battery": [
+      0.028735632183908046,
+      0.08620689655172414
+    ],
+    "calendar_next_month@10000|battery": [
+      0.06896551724137931,
+      0.08620689655172414
+    ],
+    "fraud_volume_x2@10000|battery": [
+      0.11494252873563218,
+      0.14942528735632185
+    ],
+    "fraud_volume_x3@10000|battery": [
+      0.735632183908046,
+      0.7931034482758621
+    ],
+    "fraud_volume_x5@10000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_daytime_profile@10000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_inflation_20@10000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_new_merchants@10000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_scale_x2@10000|battery": [
+      1.0,
+      1.0
+    ],
+    "adv_change_day15@45000|battery": [
+      0.5294117647058824,
+      0.5588235294117647
+    ],
+    "adv_combined@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "adv_slow_drift@45000|battery": [
+      0.5294117647058824,
+      0.6764705882352942
+    ],
+    "adv_small_amounts@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "adv_small_amounts_decoys@45000|battery": [
+      0.0,
+      0.0392156862745098
+    ],
+    "adv_split@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "calendar_next_month@45000|battery": [
+      0.3333333333333333,
+      0.47058823529411764
+    ],
+    "fraud_volume_x2@45000|battery": [
+      0.9313725490196079,
+      1.0
+    ],
+    "fraud_volume_x3@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "fraud_volume_x5@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_daytime_profile@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_inflation_20@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_new_merchants@45000|battery": [
+      1.0,
+      1.0
+    ],
+    "legit_scale_x2@45000|battery": [
+      1.0,
+      1.0
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a07-observability/analysis.json",
+      "sha256": "0a6fb3fd6d651fc6ac4fb8862e82d2b0a87e2258b564148e021fe575c65bc7c2"
+    },
+    {
+      "path": "experiments/results/a07-observability/power.png",
+      "sha256": "4cb94bc4a2585f4b64b2fdea8f89b6afa7ad57d9248627cdaac4a47eee001b72"
+    }
+  ],
+  "notes": "Share of windows that alarm, per scenario and window size; scenarios built history-exact on the held-out scenario worlds (paired with their null versions)."
+}
