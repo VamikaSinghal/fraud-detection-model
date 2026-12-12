@@ -1,9 +1,11 @@
 """Append-only experiment log. Every `fraud-train` run records what was trained, on what, and how it did.
 
 Each entry is stamped with what a later reader needs to tell two runs apart (docs/reproducibility_audit.md): the
-commit and whether the working tree had uncommitted changes, a content hash of the processed splits, the tuned
-parameters that were on disk when the run started (`models/tuned_params.json` is not in git and changes what
-`fraud-train` fits), the library versions, and the thread settings.
+commit and whether the working tree had uncommitted changes, a hash of the processed split files, the tuned
+parameters that were on disk when the entry was written, which is after training (`models/tuned_params.json` is not
+in git and changes what `fraud-train` fits; `fraud-train --no-tuned` ignores the file, and that is in the entry's
+`args`, not in this field), the model the run left in `models/best.joblib`, the library versions, and the thread
+settings. Untracked files do not count as uncommitted changes.
 """
 
 import argparse
@@ -123,6 +125,9 @@ def main():
               f"{ap:10.4f} {r.get('n_features', 0):8d} {r.get('n_train', 0):10,d}")
     if any(r.get("git_dirty") for r in runs):
         print("* uncommitted changes to tracked files when the run was recorded")
+    if any("tuned_params_on_disk" in r for r in runs):
+        print("tuned: whether models/tuned_params.json was on disk when the entry was written; a run started with "
+              "--no-tuned ignored it (see the entry's args)")
 
 
 if __name__ == "__main__":
