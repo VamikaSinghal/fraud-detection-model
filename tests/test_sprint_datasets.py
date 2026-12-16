@@ -310,6 +310,46 @@ def test_fast_weighted_average_precision_equals_sklearn_with_ties_and_weights():
     assert mod.weighted_ap(g, y, np.ones_like(y)) == pytest.approx(average_precision_score(y, score), abs=1e-12)
 
 
+def _isolation_module():
+    import importlib.util
+
+    path = REPO / "scripts" / "sprint" / "a16-datasets" / "paysim_balance_isolation.py"
+    spec = importlib.util.spec_from_file_location("a16_paysim_balance_isolation", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_balance_isolation_sets_keep_exactly_the_balance_columns_they_name():
+    """The ablation that tests A16-04's mechanism: each feature set keeps exactly the balance columns its name says
+    and every non-balance column; the two sets shared with paysim_vs_generator.py keep its columns and order, so its
+    committed runs can be reproduced."""
+    mod = _isolation_module()
+    df = loaders.load_synthetic_paysim(rows=5_000, fraud_rate=0.01, seed=5)
+    native = list(features.native(df, registry.get("paysim"))[0].columns)
+    fs = mod.feature_sets([*native, mod.RULE])
+    balance = set(mod.pf.BALANCE_FEATURES) | {mod.RULE}
+    base = set(fs["minus all balance columns"])
+    assert len(base) == 16 and not base & balance
+    kept = {"minus balance errors": {*mod.RAW, "amountToOrigBalance"}, "raw balances only": set(mod.RAW),
+            "amountToOrigBalance only": {"amountToOrigBalance"}, "minus all balance columns": set(),
+            "rule flag, no balance column": {mod.RULE}}
+    assert set(fs) == set(kept)
+    for name, cols in fs.items():
+        assert set(cols) & balance == kept[name], name
+        assert set(cols) - balance == base, name
+    assert fs["minus balance errors"] == [c for c in native if c not in mod.pf.BALANCE_ERRORS]
+    assert fs["minus all balance columns"] == [c for c in native if c not in mod.pf.BALANCE_FEATURES]
+
+
+def test_rule_flag_marks_the_kept_rows_whose_amount_equals_the_origin_balance():
+    """prepare() keeps the amount of every row but the balances of the kept rows only; the flag must line them up."""
+    mod = _isolation_module()
+    c = {"keep": np.array([0, 2, 3]), "amount": np.array([5.0, 7.0, 3.0, 2.5]),
+         "oldbalanceOrg": np.array([5.0, 3.1, 2.5])}
+    np.testing.assert_array_equal(mod.rule_flag(c), [1.0, 0.0, 1.0])
+
+
 # ------------------------------------------------------------------------------------------------ integration gap
 def test_every_registered_dataset_has_a_native_feature_builder():
     missing = sorted(k for k in registry.REGISTRY if k not in features.NATIVE)
