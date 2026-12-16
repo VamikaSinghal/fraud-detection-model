@@ -2,6 +2,14 @@
 
 Models: Logistic Regression (baseline), Random Forest, HistGradientBoosting, and XGBoost when the
 xgboost library can load (it needs the OpenMP runtime on macOS: `brew install libomp`).
+
+Which model wins depends on which candidates competed, and xgboost competes only where its library loads
+(REP-01 in docs/reproducibility_audit.md). So the winner's entry in `models/metrics_val.json` records the
+competition under `candidates`: every candidate defined here (`defined`), the names asked for (`requested`:
+`--models`, or all candidates), each candidate whose library could not be imported on this machine, requested or
+not, with the import error (`unavailable`), and each requested name that did not train with the reason
+(`skipped`). The record sits inside the winner's entry because `fraud-evaluate` and `fraud-model-card` read every
+top-level key of that file other than `best` as a trained model.
 """
 
 import argparse
@@ -20,12 +28,24 @@ from sklearn.preprocessing import StandardScaler
 from fraud_detection import config
 from fraud_detection.features import engineer, to_matrix
 
+# Every model `build_models` can return, in training order; xgboost only where its library can be imported.
+CANDIDATES = ("logistic_regression", "random_forest", "hist_gradient_boosting", "xgboost")
+
+
+def describe_import_error(e: BaseException) -> str:
+    """`Type: first non-empty line of the message`. xgboost's load error runs to a dozen lines, a generic list of
+    likely causes followed by local library paths; its first non-empty line says that the library could not be
+    loaded."""
+    first = next((line.strip() for line in str(e).splitlines() if line.strip()), "")
+    return f"{type(e).__name__}: {first}" if first else type(e).__name__
+
+
 try:
     from xgboost import XGBClassifier
 
-    HAS_XGB = True
-except (ImportError, ValueError):  # XGBoostError (a ValueError) when libomp is missing
-    HAS_XGB = False
+    HAS_XGB, XGB_IMPORT_ERROR = True, None
+except (ImportError, ValueError) as e:  # XGBoostError (a ValueError) when libomp is missing
+    HAS_XGB, XGB_IMPORT_ERROR = False, describe_import_error(e)
 
 
 def load_split(name: str):
@@ -110,6 +130,23 @@ def random_search_xgb(base, n_iter, X_tr, y_tr, X_val, y_val, seed=config.SEED):
     return best, best_params, best_metrics
 
 
+def unavailable_candidates() -> dict[str, str]:
+    """Candidates whose library could not be imported here, each with the import error."""
+    return {} if HAS_XGB else {"xgboost": XGB_IMPORT_ERROR or "the xgboost library could not be imported"}
+
+
+def candidate_record(requested: list[str] | None, trained) -> dict:
+    """The competition one `main` run selected from, for `metrics_val.json`. `requested` is the `--models` argument
+    (all candidates when it is empty or None, as `main` then trains every one that loads); `trained` names the models
+    that run trained. A requested name trains unless its library could not be imported or it is not a candidate, so
+    those are the two reasons `skipped` gives."""
+    unavailable = unavailable_candidates()
+    requested = list(dict.fromkeys(requested or CANDIDATES))
+    skipped = {name: unavailable.get(name, "not a candidate fraud-train defines")
+               for name in requested if name not in trained}
+    return {"defined": list(CANDIDATES), "requested": requested, "unavailable": unavailable, "skipped": skipped}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--models", nargs="*", help="subset of model names to train (default: all)")
@@ -156,7 +193,9 @@ def main():
 
     best = max(results, key=lambda k: results[k]["val_pr_auc"])
     joblib.dump(joblib.load(config.MODELS_DIR / f"{best}.joblib"), config.MODELS_DIR / "best.joblib")
-    (config.MODELS_DIR / "metrics_val.json").write_text(json.dumps({"best": best, **results}, indent=2))
+    val = {"best": best, **results}
+    val[best] = {**results[best], "candidates": candidate_record(a.models, results)}
+    (config.MODELS_DIR / "metrics_val.json").write_text(json.dumps(val, indent=2))
     print(f"best model by val PR-AUC: {best}")
     from fraud_detection.runlog import record
 
