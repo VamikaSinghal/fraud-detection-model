@@ -1,0 +1,181 @@
+{
+  "experiment_id": "a18-baselines.tuning_vs_early_stopping.20261216T044854.8d135260fd",
+  "study": "a18-baselines",
+  "name": "tuning_vs_early_stopping",
+  "timestamp": "2026-12-16T04:48:54+00:00",
+  "git": {
+    "commit": "fa83dad766b6c5ea17314d39036060d65d0d7aa0",
+    "branch": "sprint/a18-baselines-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random (project's 70/15/15) + temporal (steps <= q70 / q85 / later) + grouped by destination (70/15/15)",
+  "seeds": [
+    42,
+    2001,
+    2002,
+    2003
+  ],
+  "config": {
+    "pairs": [
+      "hgb_tuned-hgb_default",
+      "hgb_tuned_patience200-hgb_default_patience200",
+      "hgb_default_patience200-hgb_default",
+      "hgb_tuned_patience200-hgb_tuned"
+    ],
+    "n_boot": 1000,
+    "fpr_targets": [
+      0.001,
+      0.01
+    ],
+    "cost": "10*FN + FP"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "hgb_tuned-hgb_default|pr_auc|mean": 0.028207657020478814,
+    "hgb_tuned-hgb_default|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_tuned-hgb_default|cost_cost|mean": -10.881416666666668,
+    "hgb_tuned-hgb_default|cost_cost|p_holm": 0.15184815184815184,
+    "hgb_tuned-hgb_default|recall_fpr0.01|mean": 0.020181978784564465,
+    "hgb_tuned-hgb_default|recall_fpr0.01|p_holm": 0.007992007992007992,
+    "hgb_tuned_patience200-hgb_default_patience200|pr_auc|mean": 0.015389313542418622,
+    "hgb_tuned_patience200-hgb_default_patience200|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_tuned_patience200-hgb_default_patience200|cost_cost|mean": -9.530333333333331,
+    "hgb_tuned_patience200-hgb_default_patience200|cost_cost|p_holm": 0.15184815184815184,
+    "hgb_tuned_patience200-hgb_default_patience200|recall_fpr0.01|mean": 0.013424307433294166,
+    "hgb_tuned_patience200-hgb_default_patience200|recall_fpr0.01|p_holm": 0.023976023976023976,
+    "hgb_default_patience200-hgb_default|pr_auc|mean": 0.028940048821948814,
+    "hgb_default_patience200-hgb_default|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_default_patience200-hgb_default|cost_cost|mean": -7.74025,
+    "hgb_default_patience200-hgb_default|cost_cost|p_holm": 0.15184815184815184,
+    "hgb_default_patience200-hgb_default|recall_fpr0.01|mean": 0.0069619025030727075,
+    "hgb_default_patience200-hgb_default|recall_fpr0.01|p_holm": 0.23576423576423577,
+    "hgb_tuned_patience200-hgb_tuned|pr_auc|mean": 0.016121705343888626,
+    "hgb_tuned_patience200-hgb_tuned|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_tuned_patience200-hgb_tuned|cost_cost|mean": -6.389166666666667,
+    "hgb_tuned_patience200-hgb_tuned|cost_cost|p_holm": 0.15184815184815184,
+    "hgb_tuned_patience200-hgb_tuned|recall_fpr0.01|mean": 0.0002042311518024113,
+    "hgb_tuned_patience200-hgb_tuned|recall_fpr0.01|p_holm": 0.9270729270729271
+  },
+  "ci": {
+    "hgb_tuned-hgb_default|pr_auc|pooled": [
+      0.015758557072654406,
+      0.04146884812004467
+    ],
+    "hgb_tuned-hgb_default|pr_auc|t_over_datasets": [
+      0.014372348649129126,
+      0.04217123175401249
+    ],
+    "hgb_tuned-hgb_default|cost_cost|pooled": [
+      -21.3375,
+      -0.5
+    ],
+    "hgb_tuned-hgb_default|cost_cost|t_over_datasets": [
+      -24.483316243575572,
+      2.149982910242242
+    ],
+    "hgb_tuned-hgb_default|recall_fpr0.01|pooled": [
+      0.00931553622778793,
+      0.031706577819278894
+    ],
+    "hgb_tuned-hgb_default|recall_fpr0.01|t_over_datasets": [
+      -0.0030012543698422697,
+      0.04358858378826463
+    ],
+    "hgb_tuned_patience200-hgb_default_patience200|pr_auc|pooled": [
+      0.007188623533628959,
+      0.02405303848546441
+    ],
+    "hgb_tuned_patience200-hgb_default_patience200|pr_auc|t_over_datasets": [
+      0.007494125372127224,
+      0.023460491029219488
+    ],
+    "hgb_tuned_patience200-hgb_default_patience200|cost_cost|pooled": [
+      -19.004166666666666,
+      -0.24791666666666856
+    ],
+    "hgb_tuned_patience200-hgb_default_patience200|cost_cost|t_over_datasets": [
+      -19.333778120140472,
+      0.5004447868071349
+    ],
+    "hgb_tuned_patience200-hgb_default_patience200|recall_fpr0.01|pooled": [
+      0.004011503004986592,
+      0.023276689995808106
+    ],
+    "hgb_tuned_patience200-hgb_default_patience200|recall_fpr0.01|t_over_datasets": [
+      -0.00398928412554341,
+      0.030969193017112776
+    ],
+    "hgb_default_patience200-hgb_default|pr_auc|pooled": [
+      0.020234482073532394,
+      0.03825328382955226
+    ],
+    "hgb_default_patience200-hgb_default|pr_auc|t_over_datasets": [
+      0.023546099890235043,
+      0.035266176928450035
+    ],
+    "hgb_default_patience200-hgb_default|cost_cost|pooled": [
+      -16.585416666666667,
+      2.25
+    ],
+    "hgb_default_patience200-hgb_default|cost_cost|t_over_datasets": [
+      -23.416167541564427,
+      6.916167541564427
+    ],
+    "hgb_default_patience200-hgb_default|recall_fpr0.01|pooled": [
+      -0.001423289527006171,
+      0.01674082123895903
+    ],
+    "hgb_default_patience200-hgb_default|recall_fpr0.01|t_over_datasets": [
+      -0.007313035619337858,
+      0.021247634570203986
+    ],
+    "hgb_tuned_patience200-hgb_tuned|pr_auc|pooled": [
+      0.008931225437910643,
+      0.025073516787193894
+    ],
+    "hgb_tuned_patience200-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.004785569431768607,
+      0.03800888224865878
+    ],
+    "hgb_tuned_patience200-hgb_tuned|cost_cost|pooled": [
+      -12.833333333333334,
+      0.16666666666666666
+    ],
+    "hgb_tuned_patience200-hgb_tuned|cost_cost|t_over_datasets": [
+      -24.855990141037125,
+      11.855990141037125
+    ],
+    "hgb_tuned_patience200-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.0054499771402597005,
+      0.006017227707157988
+    ],
+    "hgb_tuned_patience200-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.012640661979998198,
+      0.01296784040401134
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/summary.json",
+      "sha256": "23a88211369a142b4a0fd58083fd1607dc3c419b0b484e992fa62150ea1aee70"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/tables.md",
+      "sha256": "0d159f4aaf60c51af1d0369209dc68f192aad881f98993bb38b60131257c2e99"
+    }
+  ],
+  "notes": "12 cells = 4 datasets (shipped file + fresh draws 2001-2003) x 3 split designs; thresholds chosen on validation; pooled CI = mean of per-cell paired row-bootstrap draws (1,000 each); t CI over cells. AUD-16: how much of the tuning gain is early stopping"
+}
