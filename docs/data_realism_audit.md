@@ -41,11 +41,13 @@ measured by the verifier with its own scripts, not by the commands in this docum
      generator at every seed (0.28-0.41). On the bookkeeping-consistent variant, dropping them costs nothing at any
      seed, and the destination-history group becomes the backbone instead (-0.18 to -0.24, every interval below 0).
      Mules that never receive legitimate money are the generator's other artifact.
-   - The `consistent_dest`, `partial_drain` and `combined` evasion attacks never lower recall once bookkeeping is
-     consistent (with the attacks as written at this audit's branch base; see section 5.5 for a rerun with the
-     rewritten attacks). `combined` raises it by 8 frauds at seed 42 and is unchanged within one fraud at seeds 43
-     and 44. For `partial_drain` the counts are too small to call it an artifact: on the default generator it costs
-     3-8 of about 50 caught frauds, so on the 17-26 frauds caught on `consistent` the expected loss is 1-4.
+   - The `consistent_dest` and `combined` evasion attacks never lower recall once bookkeeping is consistent.
+     `combined` raises it by 8 frauds at seed 42 and is unchanged within one fraud at seeds 43 and 44. For
+     `partial_drain` the counts are too small to call it an artifact: on the default generator it costs 3-8 of about
+     50 caught frauds, so on the 17-26 frauds caught on `consistent` the expected loss is 1-4. These are the attacks
+     as written at this audit's branch base. A rerun with the attacks as since rewritten on `worktree-sprint`
+     (section 5.5) leaves `consistent_dest`, `combined` and `small_amounts` unchanged, but `split_transaction` no
+     longer survives `consistent` (recall rises at one seed of three).
    - The OOD detector's "flagged rows are about 50x as likely to be fraud" and "catches the combined attack" hold
      only while frauds are behaviourally extreme: about 5x and never caught on the `harder` variant.
    - "Temporal split beats random split" holds at all three default seeds but flips sign across seeds on both
@@ -55,7 +57,7 @@ measured by the verifier with its own scripts, not by the commands in this docum
    - `small_amounts` survives: the model really does depend on fraud amounts being large. But a zero-false-positive
      identity rule keeps 60% recall under that attack while the booster falls to 22%, so the published number says
      which redundant artifact the booster weighted.
-4. **The default generator has two defects**, pinned by strict expected-failure tests. Legit drains of empty accounts
+4. **The default generator has two defects**, pinned by strict expected-failure tests (still open). Legit drains of empty accounts
    are zero-amount transfers (3,129 rows, 1.04%). Legit drains credit the destination with the pre-drain amount (0%
    of 7,223 are consistent, against 73% of other legit TRANSFER/CASH_OUT rows), which turns the intended hard
    negatives into easy ones. `Realism(consistent_drains=True)` fixes both drain defects together (the second was not
@@ -444,11 +446,34 @@ ranking change is directionally suggestive, not established.
 - `partial_drain` is **undecided, not an artifact**: on `consistent` it does not lower recall (+1, 0, 0 frauds), but on
   the default generator it costs only 3-8 of 46-53 caught frauds, so on the 22 / 26 / 17 frauds caught on
   `consistent` the expected loss is 1-4 frauds. The test cannot tell "no effect" from "the same relative effect".
+- `split_transaction` **survives** `consistent` with the branch-base attack (relative loss 0.55 / 0.31 / 0.24 against
+  0.34 / 0.37 / 0.29), but not with the rewritten one (below).
 - These verdicts describe the five attacks as written in `adversarial.py` at this audit's branch base (`af9bdc1`).
   `worktree-sprint` has since rewritten three of them (`partial_drain` and `small_amounts` keep the bank's destination
-  booking; `split_transaction` counts earlier pieces in the history and never overdraws). The rerun with the
-  rewritten attacks is below.
-- `split_transaction` **survives** `consistent` (relative loss 0.55 / 0.31 / 0.24 against 0.34 / 0.37 / 0.29).
+  booking; `split_transaction` counts earlier pieces in the history and never overdraws).
+
+**Rerun with the rewritten attacks** (after the verification; `$PY $D/e6_sweep.py --variant <v> --seed <s> --part
+trust --tag _sprint_head` on `worktree-sprint` -> `sweep_sprint_head/<v>_<s>_trust.json`; not re-run by the
+verifier). The model, the OOD block and the temporal block are identical to the committed `sweep/` files at every
+rerun seed; only the evasion counts change. Frauds caught of 58 (relative recall loss in brackets):
+
+| Attack | default 42 / 43 / 44 | consistent 42 / 43 / 44 |
+|---|---|---|
+| clean | 53 / 46 / 52 | 22 / 26 / 17 |
+| partial_drain | 53 (0.00) / 46 (0.00) / 46 (0.12) | 28 (-0.27) / 27 (-0.04) / 17 (0.00) |
+| consistent_dest (unchanged attack) | 45 / 32 / 45 | 22 / 27 / 18 |
+| small_amounts | 13 (0.75) / 18 (0.61) / 12 (0.77) | 3 (0.86) / 7 (0.73) / 3 (0.82) |
+| split_transaction | 43 (0.19) / 41 (0.11) / 45 (0.13) | 20 (0.09) / 22 (0.15) / 25 (-0.47) |
+| combined | 32 / 17 / 30 | 30 / 27 / 18 |
+
+- `small_amounts`, `consistent_dest` and `combined` give the same counts as before: their verdicts stand.
+- `partial_drain` with the bank booking the destination: on the default generator it costs nothing at seeds 42 and
+  43 and 6 frauds at seed 44; on `consistent` it raises recall at seed 42 (+6) and changes at most one fraud
+  elsewhere. Still undecided, and now weak on the default generator too.
+- `split_transaction` on the default generator costs 0.11-0.19 of recall with the rewritten attack (0.29-0.37 before).
+- `split_transaction` no longer survives `consistent`: it costs 2 and 4 frauds at seeds 42 and 43 and *raises* recall
+  by 8 at seed 44, so by the rule of section 3 it is **inconclusive**. The "survived" entry in section 9 holds for the
+  branch-base attack only.
 
 **OOD detector** (`ood.attach`: isolation forest at a 1% validation flag rate plus the range envelope):
 
@@ -755,7 +780,7 @@ task easier and that real data is not known to have), **missing** (real data hav
 | 5 | fraud rate varies by hour of day | yes (recalled) | clock unknown | no (p = 0.57) | no | no | **missing** |
 | 6 | a zero-false-positive two-column identity | `amount == oldbalanceOrg`: precision 1.0, recall 0.978 on TRANSFER/CASH_OUT (`docs/dataset_research.md`, A16-02) | none known | `oldbalanceDest > 0 and newbalanceDest == oldbalanceDest`: 58% of frauds, 0 legit | none | none | **artifact** (a different identity from PaySim's, covering fewer frauds) |
 | 7 | largest fraud share isolated with zero legit rows (one threshold; one identity) | ? | 14.4% (V18); identities n/a | 0% by any one threshold; **58%** by one two-column identity | 0%; 0% | 0%; 0% | **artifact**: an exact equality, not a tail |
-| 8 | nine-identity + type model, share of the full model's PR-AUC (seeds 42 / 43 / 44) | ? | n/a | 0.93 / 1.20 / 0.99 | 0.08 / 0.12 / 0.15 | 0.04 / 0.14 / 0.20 | **artifact** |
+| 8 | nine-identity + type model, share of the full model's PR-AUC (seeds 42 / 43 / 44) | ? | n/a | 0.93 / 1.20 / 0.99 (seed 43: a poor training draw of the full model); about 0.97 on fresh data (independent verification) | 0.08 / 0.12 / 0.15 | 0.04 / 0.14 / 0.20 | **artifact** |
 | 9 | what the post-transaction balances add (full minus decision-time model) | must not be used (data card) | n/a | +0.42 / +0.32 / +0.46 | +0.01 / -0.05 / -0.03 | +0.02 / 0.00 / -0.03 | **artifact** |
 | 10 | depth-3 tree share of the booster's PR-AUC (mean of 3 seeds) | ? | 0.93 | 0.24 | 0.51 | 0.24 (near the base rate) | not an artifact marker (real data is more shallow) |
 | 11 | origin accounts repeat | about 0.15% (provenance doc) | no ids | 0.015% | same | same | match |
@@ -789,7 +814,7 @@ about fraud detection. All on synthetic data.
 | Claim | Evidence | Strength |
 |---|---|---|
 | `small_amounts` cuts recall sharply | relative loss 0.73-0.86 on consistent vs 0.61-0.77 on default (3 seeds); inconclusive on harder (4-6 frauds caught clean). Reading: the model depends on fraud amounts being large | directionally suggestive |
-| `split_transaction` cuts recall | relative loss 0.24-0.55 on consistent vs 0.29-0.37 on default | directionally suggestive |
+| `split_transaction` cuts recall | with the branch-base attack: relative loss 0.24-0.55 on consistent vs 0.29-0.37 on default. With the attack as rewritten on `worktree-sprint`: 0.09 / 0.15 / -0.47 on consistent (recall rises at seed 44), so inconclusive (section 5.5) | directionally suggestive for the branch-base attack only |
 | The OOD detector catches a currency x100 shift | 0.87-0.88 flagged on every variant and seed | statistically convincing |
 | The random split is exchangeable (no train/test leakage by construction) | adversarial AUC 0.499 (default), 0.501 (harder), 0.502 (ULB) | statistically convincing |
 | Absolute time features are harmless on this data (AUD-07's "latent") | chi-square and KS tests in section 5.8; time-only ablation at the base rate | statistically convincing (for this generator only) |
@@ -873,6 +898,11 @@ the text.
 | DR-16 backbone moves to history | confirmed | seed 42: drop balance_errors -0.016 [-0.091, +0.051], drop history -0.208 [-0.323, -0.089] |
 | DR-05, DR-09, DR-13, DR-14, DR-15 | not checked | not re-run (resources); DR-13's committed JSON traces to the text; DR-15 rests on recalled figures |
 | Seeds 43/44 and `harder` | not checked | traced to the committed JSON, not re-run |
+
+After the verification, this correction reran the trust part (default and `consistent`, seeds 42-44) and E1
+(default, seed 42) on `worktree-sprint`, whose rewritten attacks the verifier had not covered (section 5.5,
+`sweep_sprint_head/`): the model, OOD and temporal results are identical to the committed files; the evasion verdicts
+change only for `split_transaction` (now inconclusive on `consistent`) and `partial_drain` (still undecided).
 
 Overstatements the verifier listed, and where they were corrected: DR-02 "cannot be told apart" (summary 1, findings
 table, sections 5.1, 5.3, 8); "generator seed alone" and "best of three draws" (summary 8, DR-12, sections 5.4, 5.5,
