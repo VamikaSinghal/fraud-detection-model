@@ -169,6 +169,48 @@ def scorecard_table():
     return lines
 
 
+def rules_addendum_tables():
+    """Post hoc: the shipped model against the data-realism audit's identity rules (rules_addendum.py)."""
+    path = OUT / "rules_addendum.json"
+    if not path.exists():
+        return []
+    ra = json.loads(path.read_text())
+    pooled = ra["pooled"]
+    n_cells = len(ra["cells"])
+    lines = [f"### POST HOC: identity rules against hgb_tuned ({n_cells} cells; rule - hgb_tuned)", "",
+             "Rules: " + "; ".join(f"`{m}` = {d}" for m, d in ra["rules"].items()) + ".", "",
+             "| Rule | Metric | Mean | Pooled 95% CI | Holm p (post hoc family) | t 95% CI over datasets "
+             "| Sign +/- over cells |", "|---|---|---|---|---|---|---|"]
+    for m, by_metric in pooled["comparisons"].items():
+        for metric in ("pr_auc", "cost_cost", "recall_cost", "recall_fpr0.001", "recall_fpr0.01"):
+            r = by_metric[metric]
+            p, t, sg = r["pooled"], r["t_by_dataset"], r["sign"]
+            fmt = f0 if metric.startswith("cost") else f3
+            holm_p = p.get("p_holm_posthoc_family")
+            lines.append(f"| {m} | {metric} | {fmt(p['mean'])} | {ci(p['ci95'], fmt)} "
+                         f"| {'' if holm_p is None else f'{holm_p:.3g}'} | {ci(t.get('ci95'), fmt)} "
+                         f"| {sg['model_minus_ref_positive']}/{sg['negative']} |")
+    lines += ["", "### POST HOC: alert-matched comparison (hgb_tuned's threshold set on validation to raise as many "
+              "validation alerts as the rule's top level)", "",
+              "| Rule | Test frauds | Rule caught | hgb_tuned caught | Only rule | Only hgb_tuned | Exact McNemar p "
+              "| Rule test alerts | hgb_tuned test alerts |", "|---|---|---|---|---|---|---|---|---|"]
+    for m, r in pooled["alert_matched"].items():
+        lines.append(f"| {m} | {r['frauds']} | {r['rule_caught']} | {r['reference_caught']} | {r['only_rule']} "
+                     f"| {r['only_reference']} | {r['p_exact_mcnemar']:.2g} | {r['rule_test_alerts']} "
+                     f"| {r['reference_test_alerts']} |")
+    ev = pooled["evasion"]
+    attacks = list(next(iter(ev.values())))
+    lines += ["", "### POST HOC: recall under attack, identity rules against hgb_tuned (frauds pooled over cells; "
+              "each at its own validation cost threshold)", "",
+              "| Rule | " + " | ".join(attacks) + " |", "|---" * (len(attacks) + 1) + "|"]
+    for m, r in ev.items():
+        lines.append(f"| {m} | " + " | ".join(
+            f"{r[a]['rule_recall']:.2f} vs {r[a]['reference_recall']:.2f} (p={r[a]['p_exact_mcnemar']:.2g})"
+            for a in attacks) + " |")
+    lines += ["", "Each entry: the rule's recall vs hgb_tuned's on the same attacked frauds, exact McNemar p.", ""]
+    return lines
+
+
 def evasion_tables(s):
     lines = []
     for g in DESIGNS:
@@ -243,7 +285,7 @@ def main():
                      f"| {f['train']} / {f['val']} / {f['test']} |")
     lines.append("")
     lines += (model_tables(s) + design_table(s) + delta_tables(s) + ratio_table(s) + selection_table(s)
-              + scorecard_table()
+              + scorecard_table() + rules_addendum_tables()
               + evasion_tables(s) + profile_tables(s))
     path = OUT / "tables.md"
     path.write_text("\n".join(lines) + "\n")
