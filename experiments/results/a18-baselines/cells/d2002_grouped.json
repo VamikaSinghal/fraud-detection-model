@@ -391,7 +391,7 @@
   },
   "cost_rule": {
    "family": "rule",
-   "fit_seconds": 0.2,
+   "fit_seconds": 0.1,
    "rule": [
     "out_type",
     "half_or_more",
@@ -441,7 +441,7 @@
   },
   "rule_scorecard": {
    "family": "linear",
-   "fit_seconds": 0.5,
+   "fit_seconds": 0.3,
    "val_pr_auc": 0.6623582312181941,
    "test_pr_auc": 0.6877925099832509,
    "test_roc_auc": 0.999128447505832,
@@ -485,7 +485,7 @@
   },
   "logreg_project": {
    "family": "linear",
-   "fit_seconds": 1.4,
+   "fit_seconds": 0.8,
    "steps": [
     "standardscaler",
     "logisticregression"
@@ -533,7 +533,7 @@
   },
   "logreg_log": {
    "family": "linear",
-   "fit_seconds": 1.6,
+   "fit_seconds": 1.7,
    "steps": [
     "signedlog1p",
     "standardscaler",
@@ -582,7 +582,7 @@
   },
   "tree_depth3_balanced": {
    "family": "tree",
-   "fit_seconds": 1.2,
+   "fit_seconds": 0.9,
    "val_pr_auc": 0.023859302765617374,
    "test_pr_auc": 0.02978102747701719,
    "test_roc_auc": 0.9777909133205481,
@@ -626,7 +626,7 @@
   },
   "tree_depth6_balanced": {
    "family": "tree",
-   "fit_seconds": 2.1,
+   "fit_seconds": 1.1,
    "val_pr_auc": 0.036536440683973256,
    "test_pr_auc": 0.04465203610322912,
    "test_roc_auc": 0.9755880193042494,
@@ -670,7 +670,7 @@
   },
   "tree_depth3_unweighted": {
    "family": "tree",
-   "fit_seconds": 1.1,
+   "fit_seconds": 0.6,
    "val_pr_auc": 0.15478622238188083,
    "test_pr_auc": 0.1672675798440468,
    "test_roc_auc": 0.860674197831271,
@@ -714,7 +714,7 @@
   },
   "tree_depth6_unweighted": {
    "family": "tree",
-   "fit_seconds": 2.2,
+   "fit_seconds": 1.2,
    "val_pr_auc": 0.4716979101113553,
    "test_pr_auc": 0.46135113036760317,
    "test_roc_auc": 0.9537185564286165,
@@ -758,14 +758,14 @@
   },
   "random_forest": {
    "family": "ensemble",
-   "fit_seconds": 13.5,
+   "fit_seconds": 7.0,
    "val_pr_auc": 0.6620248568065764,
    "test_pr_auc": 0.6695792852826229,
    "test_roc_auc": 0.9982925595638549,
    "distinct_test_scores": 2367,
    "thresholds": {
     "cost": 0.6029996669278996,
-    "fpr0.001": 0.608472182784603,
+    "fpr0.001": 0.6084721827846029,
     "fpr0.01": 0.2877239921639713
    },
    "val_cost": 114.0,
@@ -802,7 +802,7 @@
   },
   "extra_trees": {
    "family": "ensemble",
-   "fit_seconds": 4.6,
+   "fit_seconds": 2.9,
    "val_pr_auc": 0.22641052143779195,
    "test_pr_auc": 0.11895388418956962,
    "test_roc_auc": 0.9853905025297516,
@@ -846,7 +846,7 @@
   },
   "hgb_default": {
    "family": "boosting",
-   "fit_seconds": 17.7,
+   "fit_seconds": 8.6,
    "n_iter": 84,
    "val_pr_auc": 0.8646040514483155,
    "test_pr_auc": 0.8751232214080586,
@@ -891,7 +891,7 @@
   },
   "hgb_tuned": {
    "family": "boosting",
-   "fit_seconds": 17.3,
+   "fit_seconds": 8.5,
    "n_iter": 158,
    "val_pr_auc": 0.8884883586619099,
    "test_pr_auc": 0.8829174944874613,
@@ -936,7 +936,7 @@
   },
   "xgboost": {
    "family": "boosting",
-   "fit_seconds": 3.5,
+   "fit_seconds": 1.8,
    "n_iter": 142,
    "val_pr_auc": 0.8539667621345821,
    "test_pr_auc": 0.8877228538813338,
@@ -981,7 +981,7 @@
   },
   "hgb_tuned_no_history": {
    "family": "ablation",
-   "fit_seconds": 23.0,
+   "fit_seconds": 7.5,
    "n_iter": 173,
    "dropped": [
     "dest_prior_txns",
@@ -1035,7 +1035,7 @@
   },
   "hgb_tuned_no_balance_errors": {
    "family": "ablation",
-   "fit_seconds": 17.9,
+   "fit_seconds": 5.9,
    "n_iter": 115,
    "dropped": [
     "errorBalanceOrig",
@@ -1087,7 +1087,7 @@
   },
   "hgb_tuned_no_abs_time": {
    "family": "ablation",
-   "fit_seconds": 18.3,
+   "fit_seconds": 7.7,
    "n_iter": 171,
    "dropped": [
     "step",
@@ -1136,7 +1136,7 @@
   },
   "hgb_default_patience200": {
    "family": "control",
-   "fit_seconds": 24.2,
+   "fit_seconds": 10.6,
    "n_iter": 234,
    "val_pr_auc": 0.8909885044637834,
    "test_pr_auc": 0.8724763042840361,
@@ -1181,7 +1181,7 @@
   },
   "hgb_tuned_patience200": {
    "family": "control",
-   "fit_seconds": 88.9,
+   "fit_seconds": 10.9,
    "n_iter": 308,
    "val_pr_auc": 0.9062433507258125,
    "test_pr_auc": 0.9010558695712513,
@@ -3384,5 +3384,5 @@
    }
   }
  },
- "runtime_s": 346.2
+ "runtime_s": 109.1
 }

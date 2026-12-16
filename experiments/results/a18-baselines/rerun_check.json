@@ -26,10 +26,12 @@
    ]
   },
   "d2002_grouped": {
-   "status": "identical",
-   "fields_different": 0,
-   "largest_numeric_difference": 0.0,
-   "examples": []
+   "status": "different",
+   "fields_different": 1,
+   "largest_numeric_difference": 1.1102230246251565e-16,
+   "examples": [
+    "/models/random_forest/thresholds/fpr0.001: 0.608472182784603 vs 0.6084721827846029"
+   ]
   },
   "d2002_random": {
    "status": "different",
@@ -52,16 +54,21 @@
    "examples": []
   },
   "d2003_random": {
-   "status": "identical",
-   "fields_different": 0,
-   "largest_numeric_difference": 0.0,
-   "examples": []
+   "status": "different",
+   "fields_different": 2,
+   "largest_numeric_difference": 2.220446049250313e-16,
+   "examples": [
+    "/models/extra_trees/thresholds/cost: 0.8684386057930389 vs 0.8684386057930387",
+    "/models/extra_trees/thresholds/fpr0.01: 0.7617081509166477 vs 0.7617081509166478"
+   ]
   },
   "d2003_temporal": {
-   "status": "identical",
-   "fields_different": 0,
-   "largest_numeric_difference": 0.0,
-   "examples": []
+   "status": "different",
+   "fields_different": 1,
+   "largest_numeric_difference": 2.220446049250313e-16,
+   "examples": [
+    "/models/extra_trees/thresholds/fpr0.001: 0.865490585557183 vs 0.8654905855571832"
+   ]
   },
   "d42_grouped": {
    "status": "different",
@@ -91,6 +98,6 @@
    ]
   }
  },
- "identical_cells": 6,
+ "identical_cells": 3,
  "compared_cells": 12
 }

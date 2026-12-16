@@ -391,7 +391,7 @@
   },
   "cost_rule": {
    "family": "rule",
-   "fit_seconds": 0.3,
+   "fit_seconds": 0.1,
    "rule": [
     "out_type",
     "half_or_more",
@@ -441,7 +441,7 @@
   },
   "rule_scorecard": {
    "family": "linear",
-   "fit_seconds": 0.6,
+   "fit_seconds": 0.3,
    "val_pr_auc": 0.6862810157193989,
    "test_pr_auc": 0.7056323282279796,
    "test_roc_auc": 0.9996671797274086,
@@ -485,7 +485,7 @@
   },
   "logreg_project": {
    "family": "linear",
-   "fit_seconds": 2.4,
+   "fit_seconds": 0.7,
    "steps": [
     "standardscaler",
     "logisticregression"
@@ -533,7 +533,7 @@
   },
   "logreg_log": {
    "family": "linear",
-   "fit_seconds": 5.2,
+   "fit_seconds": 1.1,
    "steps": [
     "signedlog1p",
     "standardscaler",
@@ -582,7 +582,7 @@
   },
   "tree_depth3_balanced": {
    "family": "tree",
-   "fit_seconds": 3.4,
+   "fit_seconds": 0.6,
    "val_pr_auc": 0.027783130706180444,
    "test_pr_auc": 0.027190574061887574,
    "test_roc_auc": 0.9627723125655268,
@@ -626,7 +626,7 @@
   },
   "tree_depth6_balanced": {
    "family": "tree",
-   "fit_seconds": 3.2,
+   "fit_seconds": 0.9,
    "val_pr_auc": 0.04229390856907457,
    "test_pr_auc": 0.0417276471320137,
    "test_roc_auc": 0.977456334069464,
@@ -670,7 +670,7 @@
   },
   "tree_depth3_unweighted": {
    "family": "tree",
-   "fit_seconds": 2.6,
+   "fit_seconds": 0.6,
    "val_pr_auc": 0.24766974356277333,
    "test_pr_auc": 0.2376864319711531,
    "test_roc_auc": 0.9388692587387628,
@@ -714,7 +714,7 @@
   },
   "tree_depth6_unweighted": {
    "family": "tree",
-   "fit_seconds": 4.1,
+   "fit_seconds": 1.3,
    "val_pr_auc": 0.5766902651388813,
    "test_pr_auc": 0.6172225929456101,
    "test_roc_auc": 0.9159613196814563,
@@ -758,7 +758,7 @@
   },
   "random_forest": {
    "family": "ensemble",
-   "fit_seconds": 24.0,
+   "fit_seconds": 6.7,
    "val_pr_auc": 0.7541139433872647,
    "test_pr_auc": 0.815307376191306,
    "test_roc_auc": 0.9995766133529637,
@@ -802,7 +802,7 @@
   },
   "extra_trees": {
    "family": "ensemble",
-   "fit_seconds": 10.7,
+   "fit_seconds": 2.2,
    "val_pr_auc": 0.13345049517000404,
    "test_pr_auc": 0.167875025015242,
    "test_roc_auc": 0.9893435053202169,
@@ -846,7 +846,7 @@
   },
   "hgb_default": {
    "family": "boosting",
-   "fit_seconds": 27.2,
+   "fit_seconds": 7.5,
    "n_iter": 81,
    "val_pr_auc": 0.8339648124667219,
    "test_pr_auc": 0.8957728055005074,
@@ -891,7 +891,7 @@
   },
   "hgb_tuned": {
    "family": "boosting",
-   "fit_seconds": 27.5,
+   "fit_seconds": 9.0,
    "n_iter": 172,
    "val_pr_auc": 0.8817602290619754,
    "test_pr_auc": 0.933700583185706,
@@ -936,7 +936,7 @@
   },
   "xgboost": {
    "family": "boosting",
-   "fit_seconds": 11.6,
+   "fit_seconds": 2.0,
    "n_iter": 170,
    "val_pr_auc": 0.8677271698193955,
    "test_pr_auc": 0.9276743082464979,
@@ -981,7 +981,7 @@
   },
   "hgb_tuned_no_history": {
    "family": "ablation",
-   "fit_seconds": 26.3,
+   "fit_seconds": 7.3,
    "n_iter": 153,
    "dropped": [
     "dest_prior_txns",
@@ -1035,7 +1035,7 @@
   },
   "hgb_tuned_no_balance_errors": {
    "family": "ablation",
-   "fit_seconds": 28.3,
+   "fit_seconds": 6.4,
    "n_iter": 148,
    "dropped": [
     "errorBalanceOrig",
@@ -1087,7 +1087,7 @@
   },
   "hgb_tuned_no_abs_time": {
    "family": "ablation",
-   "fit_seconds": 28.8,
+   "fit_seconds": 7.4,
    "n_iter": 150,
    "dropped": [
     "step",
@@ -1136,7 +1136,7 @@
   },
   "hgb_default_patience200": {
    "family": "control",
-   "fit_seconds": 50.4,
+   "fit_seconds": 10.0,
    "n_iter": 231,
    "val_pr_auc": 0.8587779127116932,
    "test_pr_auc": 0.9100331789872232,
@@ -1181,7 +1181,7 @@
   },
   "hgb_tuned_patience200": {
    "family": "control",
-   "fit_seconds": 60.7,
+   "fit_seconds": 11.6,
    "n_iter": 322,
    "val_pr_auc": 0.8954180813732359,
    "test_pr_auc": 0.9396271870072496,
@@ -3384,5 +3384,5 @@
    }
   }
  },
- "runtime_s": 513.1
+ "runtime_s": 104.3
 }
