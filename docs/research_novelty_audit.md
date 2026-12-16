@@ -6,13 +6,24 @@ nature (only `ulb_creditcard` is real, and it is PCA-anonymized). Literature was
 fetches on the date above; every cited work is in `experiments/results/a17-novelty/verified_citations.json` with the
 fields that were confirmed and the ones that were not._
 
+**Corrected after independent verification (15 December 2026, branch `sprint/a17-novelty-fix`).** A verifier re-ran
+the experiments at commit `8cbd19a`. Every number reproduced (N1 on ULB seed 0 bit for bit, N2 with the verifier's
+own code, N3 byte for byte), but the reading of A17-01 was stronger than the evidence. Isotonic regression still
+improves Brier beyond the label-free correction in 8 of 8 runs, and it still helps the pre-specified unweighted
+comparators B and B2, which an earlier version of this document did not report. "C3 holds largely by construction"
+therefore overstated the finding, and A17-01 is downgraded from MEDIUM to LOW. Section 11 lists what was confirmed,
+partly confirmed and not checked, and where each correction was made. Code references are to commit `8cbd19a`.
+Where a cited file has changed on the sprint branch since, the current location is given as well.
+
 ## 1. Summary
 
 **Is there a genuine research contribution? Not in any single method.** I compared each of the project's eleven
-trust topics with verified prior work, and every technique it uses is established, most of it for five to twenty
-years. That includes the attacks, adversarial training, calibration, the abstain band, conformal sets, the feedback
-loop, drift monitoring, membership inference, the LLM faithfulness gate, the benchmark and the scorecard. Several
-components have close and recent precedents:
+trust topics with verified prior work, and found every technique it uses already established, most of it for five to
+twenty years. The search ran to about 75 queries, and the verifier spot-checked the two closest preprints, which
+exist as cited. Not finding a closer precedent does not prove novelty (section 8). The established techniques include
+the attacks, adversarial training, calibration, the abstain band, conformal sets, the feedback loop, drift
+monitoring, membership inference, the LLM faithfulness gate, the benchmark and the scorecard. Several components have
+close and recent precedents:
 
 - the analyst break-even and conformal-plus-abstention under a review budget: Singh et al. 2026 (preprint);
 - the feedback-loop "targeted audit": Carcillo et al. 2018 and Revelas et al. 2025 (preprint);
@@ -34,50 +45,74 @@ That combination is a case study in claim validity. It is not a new method.
 
 **New findings from this audit.** These are not in `docs/audit_findings.json`:
 
-1. **A17-01.** The benchmark's strongest "robust everywhere" conclusion (C3) is largely a consequence of the training
-   choice. C3 says isotonic calibration improves Brier on all four datasets, including real data. Every benchmark
-   model is trained with `class_weight="balanced"`, so its raw score is a reweighted posterior and is miscalibrated by
-   construction.
+1. **A17-01 (LOW; narrowed after independent verification).** C3 says isotonic calibration improves Brier on all four
+   datasets, including real data. Every benchmark model is trained with `class_weight="balanced"`, so its raw score
+   is a reweighted posterior and is miscalibrated by construction. Part of C3's gain is the undoing of that weighting,
+   which is a consequence of the training choice and not evidence about calibration across datasets. C3's direction
+   nevertheless survives every control except one configuration chosen after the fact:
    - A label-free prior-shift correction that uses only the training class counts recovers 87-100% of the isotonic
-     log-loss gain on all four datasets. It recovers all of the Brier gain on BAF and the Handbook simulator and about
-     half on ULB and `synthetic_paysim`.
-   - For an unweighted model with modest L2 regularization, isotonic calibration no longer improves Brier on three of
-     four datasets: inconclusive on ULB and Handbook, worse on `synthetic_paysim`. On real data (ULB) that model's raw
-     probabilities beat the benchmark's calibrated ones (Brier 0.000459 against 0.000516) at equal PR-AUC.
-   - The same holds on the main pipeline. The audit's "calibration genuinely helps" (claim 18, class A) is matched by
-     the served model's hyperparameters refitted without class weights, with no calibration (Brier 0.000343 against
-     0.000338, CI of the difference [-0.00011, +0.00012]).
+     log-loss gain on all four datasets. In Brier, the metric C3 uses, it recovers nearly all of the gain on BAF and
+     the Handbook simulator (share 1.00), but only about half on ULB (0.53) and `synthetic_paysim` (0.49).
+   - Isotonic regression still improves Brier beyond the label-free correction in 8 of 8 dataset-seed runs (paired
+     intervals exclude zero), so C3 holds on all four datasets against a label-free baseline. On the main pipeline
+     the label-free probabilities also sit at about half the right level (mean 0.00064 against a prevalence of
+     0.00129); the calibration study found the same on fresh data (CAL-07 in `docs/calibration_research.md`).
+   - Isotonic regression also significantly improves Brier for the two pre-specified unweighted comparators, in 8 of
+     8 runs each. B is the benchmark configuration without weights. B2 is B without early stopping, the comparator
+     the script names for "does isotonic help a model that was not reweighted?". Examples: ULB B2 -0.000110
+     [-0.000228, -0.000006]; Handbook B -0.000143 [-0.000185, -0.000103]. An earlier version of this summary left
+     these results out.
+   - Isotonic regression stops improving Brier only for B3, an unweighted model with `l2_regularization=1.0` that
+     was added after B and B2 had been seen on test. For B3 the change is undetectable on ULB (3 of 3 seeds) and
+     Handbook, worse on `synthetic_paysim` seed 0 only (seeds 1 and 2 inconclusive), and better on BAF. On ULB,
+     B3's raw Brier is lower than the benchmark model's after isotonic regression (0.000459 against 0.000516, mean
+     of 3 seeds), but significantly so on seed 0 only.
+   - On the main pipeline, the served model's hyperparameters refitted without class weights reach the calibrated
+     model's Brier with no calibration (0.000343 against 0.000338, difference +0.000004 [-0.000114, +0.000122]).
+     That means no detectable difference, not equivalence, and it holds for Brier only. In log loss the calibrated
+     model is ahead by about a fifth of the isotonic gain (+0.000532 [-0.000211, +0.001434]). The refit's PR-AUC is
+     lower (0.852 against 0.889, not tested). One split, one seed, 58 frauds.
 
    See section 5.1.
 2. **A17-02.** C5 says the cost-tuned threshold beats 0.5. Under class weighting, 0.5 on the raw score means flagging
    whenever the true probability exceeds about 1 / (1 + r), roughly the training prevalence (0.2% on ULB), so C5 tests
-   against a weak baseline. The calibrated rule p >= 1/11 needs no threshold tuning and is never significantly worse
-   than the tuned threshold (215 against 228 on ULB; 22,574 against 23,219 on BAF). The textbook threshold applied to
-   the raw score is unreliable for early-stopped boosting: on two `synthetic_paysim` seeds it flags nothing. See
+   against a weak baseline. The calibrated rule p >= 1/11 needs no threshold tuning. In none of the 8 runs is the
+   tuned threshold significantly better than it. The means are 228 for the tuned threshold against 215 for the
+   calibrated rule on ULB, and 23,219 against 22,574 on BAF, where the calibrated rule is significantly cheaper. That
+   is non-significance, not equivalence: the point estimates favour tuning on Handbook (+71 [-14, +149]),
+   `synthetic_paysim` seed 0 (+23 [-8, +61]) and ULB seed 1 (+15 [-16, +57]). The textbook threshold applied to the
+   raw score is unreliable for early-stopped boosting: on two `synthetic_paysim` seeds it flags nothing. See
    section 5.1.
-3. **A17-03.** C6 says abstaining on the 5% least certain lowers the error rate. The calibrated probabilities alone,
-   with no test labels, predict the sign of the effect in 8 of 8 dataset-seed runs, so "holds" was expected by
-   construction. The magnitude is predicted within 0.19-1.06 times the observed value. C6 restates calibration
-   rather than adding a second piece of evidence. See section 5.1.
+3. **A17-03.** C6 says abstaining on the 5% least certain lowers the error rate. The rule nearly guarantees that
+   outcome, because it abstains on the rows nearest the decision threshold, and those are the rows a calibrated
+   score expects to be wrong most often. The calibrated probabilities alone, with no test labels, predict the
+   observed sign in 8 of 8 dataset-seed runs, but a near-certain prediction adds little beyond the argument itself.
+   The magnitude is predicted within 0.19-1.06 times the observed value. C6 restates calibration rather than adding a
+   second piece of evidence. See section 5.1.
 4. **A17-04.** "Contradicted on the real data" for seed stability (C7, README) is not supported. The verdict compares
    a three-seed point estimate (sd 0.0213) with 0.02 and gives no interval, although the function's docstring says
    verdicts come from intervals. The 95% interval is [0.011, 0.134], so the verdict is inconclusive. Deciding it at
-   that sd would take about 480 seeds. A strict expected-failure test pins this. See section 5.2.
-5. **A17-05.** The privacy audit reports membership-inference AUC on 58 against 58 frauds. The metric the field now
-   uses (true-positive rate at a low false-positive rate; Carlini et al. 2022) cannot be resolved below 1.7% FPR on
-   that sample. I re-scored the attack with all 273 training frauds against 117 held-out frauds:
+   that sd would take about 480 seeds. A strict expected-failure test pins this. The verifier reproduced it with its
+   own code. See section 5.2.
+5. **A17-05.** At `8cbd19a` the privacy audit reported membership-inference AUC on 58 against 58 frauds. The metric
+   the field now uses (true-positive rate at a low false-positive rate; Carlini et al. 2022) cannot be resolved below
+   1.7% FPR on that sample. I re-scored the attack with all 273 training frauds against 117 held-out frauds:
    - the random forest identifies 20% of training frauds at a 5% false-positive rate (CI [10%, 32%]), against a
      chance rate of 5%, which confirms AUD-21 with the stronger metric;
-   - for the served booster the rate is at chance (5.1%);
+   - for the served booster the rate is at chance (5.1%) under this weak attack. The booster's own early stopping
+     (`validation_fraction=0.1`) held out about a tenth of the 273 "members" and never fitted on them (27, by the
+     privacy study's reconstruction), which pulls its estimate toward chance. The later privacy study found that the
+     booster does leak (section 5.3);
    - the estimate at the lowest false-positive rates swings from 0.158 to 0.033 depending on whether 59 more held-out
      frauds are included.
 
-   See section 5.3.
+   Since then, `privacy.py` on the sprint branch has been changed to use every training fraud and to report
+   intervals, and `docs/privacy_deep_audit.md` reports TPR at low FPR for a stronger attack. See section 5.3.
 
 Two findings confirm earlier work:
 
 - The README still states five claims that the audit invalidated (A17-07).
-- The PSI literature explains AUD-32's false alarms (A17-08).
+- The PSI literature accounts for AUD-32's false alarms (A17-08; the paper was read from its abstract).
 
 One wording issue is also new: the conformal "guarantee" assumes exchangeability (A17-09).
 
@@ -109,19 +144,20 @@ workshop-level today and needs a frozen, pre-registered re-run on fresh or real 
 ## 3. Findings
 
 Severity is about the effect on what the project can claim. "New" means the finding is not in
-`docs/audit_findings.json`. Every number is from a command in section 10, on the data named.
+`docs/audit_findings.json`. Every number is from a command in section 10, on the data named. The Status column gives
+the independent verifier's verdict (section 11).
 
 | ID | Severity | New | Finding | Evidence | Reproduction | Status |
 |---|---|---|---|---|---|---|
-| A17-01 | MEDIUM | yes | **C3 ("isotonic calibration improves Brier", "robust everywhere") and the audit's claim 18 are largely consequences of class-weighted training.** Their direction holds, but they say little about calibration methods or about the datasets. | Benchmark trains with `class_weight="balanced"` (`benchmarks/configs/benchmark.toml:15`; served model `train.py:54`). The label-free correction (training class counts only) recovers this share of the isotonic gain (Brier / log loss): ULB 0.53 / 0.97, BAF 1.00 / 0.99, Handbook 1.00 / 1.00, synthetic 0.49 / 0.87. For an unweighted model with L2 = 1 (B3), isotonic regression does not improve Brier on ULB (+0.000024 [-0.000015, +0.000069]) or Handbook, worsens it on synthetic (+0.000052 [+0.000022, +0.000089]) and helps slightly on BAF (-0.000082). On ULB, B3's raw Brier is 0.000459 against 0.000516 for the benchmark model after isotonic regression, at equal PR-AUC (0.771 against 0.768). Main pipeline (N1b): an unweighted refit of the served hyperparameters has raw Brier 0.000343 against 0.000338 for the served model after isotonic regression (difference CI [-0.00011, +0.00012]), and isotonic regression does not improve it (+0.000032 [-0.000004, +0.000067]). | N1, N1b (section 10) | open; methodology proposal (section 9) |
-| A17-02 | LOW | yes | **C5 ("a cost-tuned threshold beats 0.5") tests against a weak baseline.** Under class weighting, 0.5 on the raw score flags whenever p > 1/(1+r), about the training prevalence (0.2% on ULB). The tuned thresholds (0.79-0.98) sit near the Bayes threshold on the reweighted scale (0.979 ULB, 0.987 synthetic). | Per-dataset costs in section 5.1. The calibrated rule p >= 1/11, which is the deployed decision without its review band (`calibration.py:75-77`), costs 215 against 228 for the tuned threshold on ULB (mean of 3 seeds) and 22,574 against 23,219 on BAF. The Bayes threshold on the raw scale is unreliable: on `synthetic_paysim` seeds 1 and 2 the early-stopped model never scores that high, so it flags nothing (cost 710 against 137-145). | N1 | open; proposal |
-| A17-03 | LOW | yes | **C6 ("abstaining on the 5% least certain lowers the error rate") is predictable without labels** from the calibrated probabilities. Its "holds" is the expected behaviour of a calibrated score near its decision threshold, not independent evidence. | The label-free prediction has the observed sign in 8 of 8 dataset-seed runs. Its magnitude is 0.19 to 1.06 times the observed change (calibrated probabilities underestimate test error under the temporal split). | N1 | open; proposal |
-| A17-04 | MEDIUM | yes | **"Contradicted: PR-AUC is not stable across seeds on the real data" is not supported.** C7 compares a 3-seed point sd with 0.02, with no interval, contrary to the verdict function's own docstring. | `report.py:126-129` (rule), `report.py:80-82` (docstring); ULB sd 0.0213, 95% CI [0.011, 0.134]; about 480 seeds needed at that sd; README.md:147-148. | N2; `tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty` (strict xfail) | open (xfail pinned) |
-| A17-05 | LOW | yes | **The privacy audit's metric cannot see the regime the MI literature uses.** AUC on 58 against 58 frauds; at most 1/58 = 1.7% FPR resolution. | Random forest TPR 0.20 [0.10, 0.32] at 5% FPR (chance 0.05). Booster TPR 0.051 at 5% FPR, AUC 0.583 [0.515, 0.647] with 117 non-members (borderline, see 5.3). `privacy.py:45-63`. | N3 | open; proposal |
-| A17-06 | INFO | yes | **No component of the project is novel relative to verified prior work.** The closest precedents are named in section 4, with several from 2024-2026. The candidate contribution is the integration plus the claim audit (section 6). | Section 4; `experiments/results/a17-novelty/verified_citations.json` (100 entries, 99 verified) | literature check | assessment |
-| A17-07 | LOW | no | **The README still states claims the audit invalidated.** Not new; this adds exact locations. | README.md:34 "ten times further away" (AUD-13); README.md:54 "privacy-safe request log" (AUD-21) and "evasion-risk flag" (AUD-11); README.md:228 "doubles as an evasion detector" (AUD-11); README.md:232 "targeted-audit remedy" (AUD-17); REPORT.md:303 "a usable attack signal" (AUD-11). | read the lines | confirmed prior (AUD-11, 13, 17, 21) |
-| A17-08 | LOW | no | **The literature explains AUD-32's false alarms.** The PSI's null distribution depends on bin count and sample sizes, and the 0.10 / 0.25 traffic lights have no statistical basis (Yurdakul & Naranjo 2020). Fixed thresholds (`monitor.py:25`) therefore give window-size-dependent false-alarm rates, which is what AUD-32 measured (78.5% warnings on clean 100-row windows). | `monitor.py:25`, AUD-32 evidence | literature | confirmed prior (AUD-32) |
-| A17-09 | LOW | yes | **"A per-class coverage guarantee" (README.md:48) holds only under exchangeability.** The guarantee holds for the random split the project evaluates on, but not for future traffic, which is how the model is deployed. Nothing in the benchmark tests conformal coverage on a temporal split. | Vovk 2012; `conformal.py` evaluated on the random split | reading | open; wording |
+| A17-01 | LOW (MEDIUM before verification) | yes | **Part of C3 ("isotonic calibration improves Brier", "robust everywhere") and of the audit's claim 18 is the undoing of class-weighted training.** A label-free correction recovers about half of C3's Brier gain on ULB and `synthetic_paysim` and nearly all of it on BAF and Handbook. Isotonic regression still adds a significant gain beyond the correction in every run, and it still helps the pre-specified unweighted comparators. C3's direction holds, but its size reflects the training choice as well as calibration or the datasets. | The benchmark trains with `class_weight="balanced"` (`benchmarks/configs/benchmark.toml:15`; served model `train.py:54`). Label-free share of the isotonic gain (Brier / log loss): ULB 0.53 / 0.97, BAF 1.00 / 0.99, Handbook 1.00 / 1.00, synthetic 0.49 / 0.87. Isotonic beyond the label-free correction, Brier: interval excludes zero in 8 of 8 runs. Isotonic minus raw, Brier, for the pre-specified unweighted comparators: B 8 of 8 runs, B2 8 of 8 runs (ULB B2 -0.000110 [-0.000228, -0.000006]; Handbook B -0.000143 [-0.000185, -0.000103]). Post-hoc B3 (L2 = 1): no detectable change on ULB (0 of 3 seeds) or Handbook, worse on synthetic seed 0 only, better on BAF. On ULB, B3's raw Brier is below the benchmark's calibrated Brier (0.000459 against 0.000516), significantly on seed 0 only. Main pipeline (N1b): unweighted refit raw Brier 0.000343 against 0.000338 calibrated (+0.000004 [-0.000114, +0.000122]); in log loss the calibrated model leads by 0.21 of the isotonic gain (+0.000532 [-0.000211, +0.001434]). | N1, N1b (section 10) | open; **partially confirmed** (numbers reproduce; the interpretation is narrowed here) |
+| A17-02 | LOW | yes | **C5 ("a cost-tuned threshold beats 0.5") tests against a weak baseline.** Under class weighting, 0.5 on the raw score flags whenever p > 1/(1+r), about the training prevalence (0.2% on ULB). The tuned thresholds (0.79-0.98) sit near the Bayes threshold on the reweighted scale (0.979 ULB, 0.987 synthetic). | Per-dataset and per-run costs in section 5.1. The calibrated rule p >= 1/11 is the deployed decision without its review band (`calibration.py:79-84`; lines 75-77 at `8cbd19a`). It costs 215 against 228 for the tuned threshold on ULB (mean of 3 seeds) and 22,574 against 23,219 on BAF. The tuned threshold is never significantly better (0 of 8 runs). The point estimates favour it on Handbook (+71 [-14, +149]), synthetic seed 0 (+23 [-8, +61]) and ULB seed 1 (+15 [-16, +57]). The Bayes threshold on the raw scale is unreliable: on `synthetic_paysim` seeds 1 and 2 the early-stopped model never scores that high, so it flags nothing (cost 710 against 137-145). | N1 | open; **confirmed** (wording narrowed: non-significance, not equivalence) |
+| A17-03 | LOW | yes | **C6 ("abstaining on the 5% least certain lowers the error rate") is predictable without labels** from the calibrated probabilities. Its "holds" is the expected behaviour of a calibrated score near its decision threshold, not independent evidence. | The label-free prediction has the observed sign in 8 of 8 dataset-seed runs. That sign is nearly guaranteed by the ordering rule, because the rows nearest the threshold carry the largest expected error, so the agreement is weak evidence beyond the argument. The magnitude is 0.19 to 1.06 times the observed change (the calibrated probabilities underestimate test error under the temporal split). | N1 | open; **confirmed** |
+| A17-04 | MEDIUM | yes | **"Contradicted: PR-AUC is not stable across seeds on the real data" is not supported.** C7 compares a 3-seed point sd with 0.02, with no interval, contrary to the verdict function's own docstring. | `report.py:126-129` (rule), `report.py:80-82` (docstring); ULB sd 0.0213, 95% CI [0.011, 0.134]; about 480 seeds needed at that sd; README.md:147-148. | N2; `tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty` (strict xfail) | open (xfail pinned); **confirmed** (reproduced with the verifier's own code) |
+| A17-05 | LOW | yes | **The privacy audit's metric cannot see the regime the MI literature uses.** AUC on 58 against 58 frauds at `8cbd19a`; at most 1/58 = 1.7% FPR resolution. | Random forest TPR 0.20 [0.10, 0.32] at 5% FPR (chance 0.05). Booster TPR 0.051 at 5% FPR, AUC 0.583 [0.515, 0.647] with 117 non-members (borderline, see 5.3). About a tenth of the 273 "members" were held out by the booster's early stopping (`train.py:55-56`, `validation_fraction=0.1`) and never fitted on, which pulls the booster's estimate toward chance. `privacy.py:45-63` at `8cbd19a`; it has since changed to use every training fraud. | N3 | open; **confirmed** (early-stopping caveat added); partly addressed since by `docs/privacy_deep_audit.md` |
+| A17-06 | INFO | yes | **No component of the project was found to be novel relative to the verified prior work.** The closest precedents are named in section 4, with several from 2024-2026. The candidate contribution is the integration plus the claim audit (section 6). | Section 4; `experiments/results/a17-novelty/verified_citations.json` (100 entries, 99 verified); about 75 searches | literature check | assessment; **partially confirmed** (the verifier found the two closest preprints exist as cited; the blanket claim is bounded by the search) |
+| A17-07 | LOW | no | **The README still states claims the audit invalidated.** Not new; this adds exact locations. | README.md:34 "ten times further away" (AUD-13); README.md:54 "privacy-safe request log" (AUD-21) and "evasion-risk flag" (AUD-11); README.md:228 "doubles as an evasion detector" (AUD-11); README.md:232 "targeted-audit remedy" (AUD-17); REPORT.md:303 "a usable attack signal" (AUD-11). | read the lines | confirmed prior (AUD-11, 13, 17, 21); **confirmed** |
+| A17-08 | LOW | no | **The PSI literature accounts for AUD-32's false alarms.** The PSI's null distribution depends on bin count and sample sizes, and the 0.10 / 0.25 traffic lights have no statistical basis (Yurdakul & Naranjo 2020, read from the abstract and secondary citations; the full text is paywalled). Fixed thresholds (`monitor.py:26`; line 25 at `8cbd19a`) therefore give window-size-dependent false-alarm rates, which is what AUD-32 measured (78.5% warnings on clean 100-row windows). | `monitor.py:26`, AUD-32 evidence | literature | confirmed prior (AUD-32); **partially confirmed** (the code and the open finding checked; the paper not read by the verifier) |
+| A17-09 | LOW | yes | **"A per-class coverage guarantee" (README.md:48) holds only under exchangeability.** The guarantee holds for the random split the project evaluates on, but not necessarily for future traffic, which is how the model is deployed. Nothing in the benchmark tests conformal coverage on a temporal split. | Vovk 2012; `conformal.py` evaluated on the random split; no conformal code in `src/fraud_detection/benchmark/` or `drift.py` (searched during correction) | reading | open; wording; **not checked** by the verifier |
 
 ## 4. Prior work by topic: what is established, what the project replicates, what is new
 
@@ -220,7 +256,7 @@ break-even analyst accuracy of 85%.
 - After the AUD-02 fix, conformal sets turn out costlier than the cost-tuned band. That is what to expect when a
   method controls coverage rather than cost.
 - The README's "per-class coverage guarantee" holds under exchangeability (Vovk 2012). The random split satisfies
-  that assumption; deployment on future traffic does not (A17-09).
+  that assumption; deployment on future traffic is not guaranteed to (A17-09).
 
 ### 4.5 Label-free shift detection
 
@@ -231,14 +267,17 @@ break-even analyst accuracy of 85%.
 - Label shift can be estimated with a black-box predictor (Lipton, Wang & Smola 2018), and accuracy under shift can be
   predicted from unlabelled data (Garg et al. 2022).
 - The industry PSI thresholds of 0.10 and 0.25 have no statistical basis, and the PSI's null distribution depends on
-  the number of bins and on both sample sizes (Yurdakul & Naranjo 2020).
+  the number of bins and on both sample sizes (Yurdakul & Naranjo 2020; read from the abstract and secondary
+  citations, as the full text is paywalled).
 
 **This project.** Feature and score PSI and an alert-rate z-test against a frozen reference, and a replay that flags
 a shift at 3 standard deviations.
 
 **New.** Nothing. The PSI result predicts AUD-32: with fixed thresholds, small windows raise false alarms (the audit
 measured warnings on 78.5% of clean 100-row windows). The fix, critical values that depend on sample size or
-thresholds calibrated on null windows, is established and already in the audit's plan (A17-08).
+thresholds calibrated on null windows, is established and already in the audit's plan (A17-08). The monitor has been
+changed on the sprint branch since this audit (`docs/observability_gap_study.md`), but its 0.10 / 0.25 thresholds
+are still fixed (`monitor.py:26`).
 
 ### 4.6 Membership inference on tabular models
 
@@ -251,10 +290,11 @@ thresholds calibrated on null windows, is established and already in the audit's
   2022). Rare examples are memorized (Feldman 2019, arXiv; the STOC venue is unverified).
 
 **This project.** The loss-threshold attack, reported per class. The random forest leaks training frauds (AUC 0.75,
-95% CI [0.66, 0.83], audit E12).
+95% CI [0.66, 0.83], audit E12). This describes `privacy.py` at `8cbd19a`. Since then the privacy study
+(`docs/privacy_deep_audit.md`) has added intervals, LiRA and TPR at low false-positive rates.
 
 **New.** Nothing. The per-class result is the subgroup-vulnerability finding applied to the fraud class, and the
-reported metric is the one Carlini et al. argue against (A17-05).
+metric `privacy.py` reported at `8cbd19a` is the one Carlini et al. argue against (A17-05).
 
 ### 4.7 Faithfulness of LLM-written explanations and hallucination detection
 
@@ -297,9 +337,14 @@ output, is the part that is missing (AUD-24).
 schema, and three-valued verdicts on eight of the project's own conclusions.
 
 **New.** Modest. I found no fraud benchmark that reports whether each conclusion survives, dataset by dataset. That
-is a reporting protocol, not a method. Its first use already shows the protocol needs controls. Three of the eight
-conclusions hold by construction or against a weak baseline: C3, C5 and C6 (section 5.1). One verdict, C7, ignores
-its own uncertainty (section 5.2).
+is a reporting protocol, not a method. Its first use already shows the protocol needs controls. For three of the
+eight conclusions, part of the evidence comes from construction or a weak baseline (section 5.1):
+- part of C3's gain is the undoing of class weighting: about half on ULB and `synthetic_paysim`, nearly all on BAF
+  and Handbook, although isotonic regression still adds a significant gain beyond it on every dataset;
+- C5 is tested against a weak baseline;
+- C6's sign is nearly guaranteed by its own rule.
+
+One verdict, C7, ignores its own uncertainty (section 5.2).
 
 ### 4.9 From synthetic to real data
 
@@ -364,8 +409,9 @@ counts.
 A model fitted with class weights w1/w0 = n0/n1 estimates the reweighted posterior q = r p / (r p + 1 - p),
 r = n0/n1, not p, so its raw score is miscalibrated by construction. The standard correction
 p = q / (q + r (1 - q)) needs only the training class counts (Elkan 2001; Saerens et al. 2002; the same algebra as Dal
-Pozzolo et al. 2015 for undersampling, the paper the ULB dataset asks users to cite). If most of C3's gain is that
-correction, C3 is a statement about the training choice, not evidence that calibration is robust across datasets.
+Pozzolo et al. 2015 for undersampling, the paper the ULB dataset asks users to cite). To the extent that C3's gain is
+that correction, C3 is a statement about the training choice, not evidence that calibration is robust across
+datasets.
 
 **Design.** For each dataset: the benchmark's own temporal split and native features, the frozen test partition
 (hash checked), the benchmark's own model configuration and seeds. Variants:
@@ -373,9 +419,10 @@ correction, C3 is a statement about the training choice, not evidence that calib
 - A: the benchmark model; its raw score, isotonic calibration on the calibration partition (this is C3), and the
   label-free correction (A_corr).
 - B: the same configuration with `class_weight=None`.
-- B2: B without early stopping (200 rounds).
-- B3: B with `l2_regularization=1.0`, a diagnostic added after B and B2 failed (one untuned value; validation numbers
-  recorded).
+- B2: B without early stopping (200 rounds). The script's docstring names B2 as the comparator for "does isotonic
+  help a model that was not reweighted?", so B and B2 are the pre-specified unweighted comparators.
+- B3: B with `l2_regularization=1.0`, a diagnostic added after B and B2 had been seen on test (they rank poorly on
+  ULB and `synthetic_paysim`). It is one untuned value, chosen after the fact; validation numbers are recorded.
 - C5 thresholds on A: 0.5, the validation-tuned raw threshold (C5), the Bayes threshold on the reweighted raw scale,
   and the Bayes threshold 1/11 applied to the calibrated probability.
 - C6: the observed risk change and its label-free prediction from the calibrated probabilities.
@@ -392,14 +439,36 @@ Paired bootstrap over test rows (1,000 resamples, the same resamples for every c
 | `handbook_sim` | SYNTHETIC | 3073 | 1 | 0.039991 | 0.003158 | 0.003013 | 1.00 / 1.00 | -0.000146 [-0.000183, -0.000108] | -0.00020 [-0.00048, +0.00006] |
 | `synthetic_paysim` | SYNTHETIC | 71 | 3 | 0.001376 | 0.000858 | 0.000322 | 0.49 / 0.87 | -0.000237 [-0.000304, -0.000170] | -0.00065 [-0.00101, -0.00030] |
 
-**Unweighted comparators** (same configuration, `class_weight=None`; B3 adds `l2_regularization=1.0`):
+**Unweighted comparators** (same configuration, `class_weight=None`; B3 adds `l2_regularization=1.0`). Intervals
+are seed 0's. "(k of n)" counts the seeds whose interval excludes zero. B2 is deterministic, so its seeds repeat
+one model and only the bootstrap resamples differ. An earlier version of this table showed only B3; the B and B2
+columns were added after independent verification:
 
-| Dataset | PR-AUC test A / B / B2 / B3 | PR-AUC validation A / B3 | Brier B3 raw | Brier B3 isotonic | B3 isotonic - raw [95% CI] | B3 raw - A isotonic [95% CI] |
+| Dataset | PR-AUC test A / B / B2 / B3 | PR-AUC validation A / B3 | B isotonic - raw [95% CI] | B2 isotonic - raw [95% CI] | Brier B3 raw | Brier B3 isotonic | B3 isotonic - raw [95% CI] | B3 raw - A isotonic [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| `ulb_creditcard` | 0.768 / 0.369 / 0.344 / 0.771 | 0.646 / 0.633 | -0.000950 [-0.001188, -0.000709] (3 of 3) | -0.000110 [-0.000228, -0.000006] (3 of 3) | 0.000459 | 0.000469 | +0.000024 [-0.000015, +0.000069] (0 of 3) | -0.000087 [-0.000174, -0.000006] (1 of 3) |
+| `baf_base` | 0.185 / 0.153 / 0.148 / 0.178 | 0.173 / 0.165 | -0.000222 [-0.000286, -0.000163] (1 of 1) | -0.000302 [-0.000373, -0.000233] (1 of 1) | 0.012639 | 0.012557 | -0.000082 [-0.000106, -0.000056] (1 of 1) | +0.000137 [+0.000072, +0.000195] (1 of 1) |
+| `handbook_sim` | 0.762 / 0.677 / 0.591 / 0.718 | 0.739 / 0.715 | -0.000143 [-0.000185, -0.000103] (1 of 1) | -0.000183 [-0.000231, -0.000139] (1 of 1) | 0.003698 | 0.003699 | +0.000001 [-0.000013, +0.000014] (0 of 1) | +0.000685 [+0.000602, +0.000766] (1 of 1) |
+| `synthetic_paysim` | 0.844 / 0.203 / 0.016 / 0.922 | 0.870 / 0.919 | -0.002248 [-0.002544, -0.001943] (3 of 3) | -0.000578 [-0.000793, -0.000362] (3 of 3) | 0.000214 | 0.000232 | +0.000052 [+0.000022, +0.000089] (1 of 3) | -0.000070 [-0.000149, +0.000006] (2 of 3) |
+
+**Brier contrasts run by run** (paired 95% intervals; * marks an interval that excludes zero; negative means the
+first-named variant has the lower Brier):
+
+| Dataset | Seed | isotonic beyond label-free (A_iso - A_corr) [95% CI] | B isotonic - raw [95% CI] | B2 isotonic - raw [95% CI] | B3 isotonic - raw [95% CI] | B3 raw - A isotonic [95% CI] |
 |---|---|---|---|---|---|---|
-| `ulb_creditcard` | 0.768 / 0.369 / 0.344 / 0.771 | 0.646 / 0.633 | 0.000459 | 0.000469 | +0.000024 [-0.000015, +0.000069] | -0.000087 [-0.000174, -0.000006] |
-| `baf_base` | 0.185 / 0.153 / 0.148 / 0.178 | 0.173 / 0.165 | 0.012639 | 0.012557 | -0.000082 [-0.000106, -0.000056] | +0.000137 [+0.000072, +0.000195] |
-| `handbook_sim` | 0.762 / 0.677 / 0.591 / 0.718 | 0.739 / 0.715 | 0.003698 | 0.003699 | +0.000001 [-0.000013, +0.000014] | +0.000685 [+0.000602, +0.000766] |
-| `synthetic_paysim` | 0.844 / 0.203 / 0.016 / 0.922 | 0.870 / 0.919 | 0.000214 | 0.000232 | +0.000052 [+0.000022, +0.000089] | -0.000070 [-0.000149, +0.000006] |
+| `ulb_creditcard` | 0 | -0.000509 [-0.000711, -0.000316] * | -0.000950 [-0.001188, -0.000709] * | -0.000110 [-0.000228, -0.000006] * | +0.000024 [-0.000015, +0.000069] | -0.000087 [-0.000174, -0.000006] * |
+| `ulb_creditcard` | 1 | -0.000448 [-0.000609, -0.000296] * | -0.001155 [-0.001457, -0.000868] * | -0.000110 [-0.000227, -0.000001] * | +0.000016 [-0.000009, +0.000044] | -0.000057 [-0.000139, +0.000014] |
+| `ulb_creditcard` | 2 | -0.000561 [-0.000775, -0.000365] * | -0.000745 [-0.000921, -0.000577] * | -0.000110 [-0.000228, -0.000005] * | -0.000010 [-0.000069, +0.000038] | -0.000027 [-0.000097, +0.000052] |
+| `baf_base` | 0 | -0.000407 [-0.000483, -0.000320] * | -0.000222 [-0.000286, -0.000163] * | -0.000302 [-0.000373, -0.000233] * | -0.000082 [-0.000106, -0.000056] * | +0.000137 [+0.000072, +0.000195] * |
+| `handbook_sim` | 0 | -0.000146 [-0.000183, -0.000108] * | -0.000143 [-0.000185, -0.000103] * | -0.000183 [-0.000231, -0.000139] * | +0.000001 [-0.000013, +0.000014] | +0.000685 [+0.000602, +0.000766] * |
+| `synthetic_paysim` | 0 | -0.000237 [-0.000304, -0.000170] * | -0.002248 [-0.002544, -0.001943] * | -0.000578 [-0.000793, -0.000362] * | +0.000052 [+0.000022, +0.000089] * | -0.000070 [-0.000149, +0.000006] |
+| `synthetic_paysim` | 1 | -0.000741 [-0.000968, -0.000516] * | -0.001334 [-0.001633, -0.001049] * | -0.000578 [-0.000793, -0.000369] * | +0.000006 [-0.000022, +0.000038] | -0.000093 [-0.000187, -0.000008] * |
+| `synthetic_paysim` | 2 | -0.000631 [-0.000868, -0.000418] * | -0.002011 [-0.002394, -0.001654] * | -0.000578 [-0.000785, -0.000371] * | -0.000002 [-0.000039, +0.000031] | -0.000160 [-0.000272, -0.000058] * |
+| runs excluding zero | | 8 of 8 | 8 of 8 | 8 of 8 | 2 of 8 | 5 of 8 |
+
+The last two columns exclude zero in both directions. For B3 isotonic - raw, the change is better on BAF and worse
+on `synthetic_paysim` seed 0. For B3 raw - A isotonic, B3's raw score is better on ULB seed 0 and `synthetic_paysim`
+seeds 1-2, and the calibrated benchmark model is better on BAF and Handbook.
 
 **C5: total test cost** (10 x FN + 1 x FP) of the benchmark model A under four thresholds (means over seeds;
 intervals for totals, seed 0):
@@ -410,6 +479,20 @@ intervals for totals, seed 0):
 | `baf_base` | 0.911 | 0.877 | 37426 | 23219 | 24868 | 22574 | -14207 [-14949, -13392] | +1649 [+1333, +1982] | -645 [-897, -398] |
 | `handbook_sim` | 0.924 | 0.847 | 11772 | 8780 | 8889 | 8851 | -2992 [-3249, -2744] | +109 [-48, +306] | +71 [-14, +149] |
 | `synthetic_paysim` | 0.987 | 0.963, 0.984, 0.982 | 144 | 134 | 512 | 125 | +10 [-32, +59] | -4 [-8, -1] | +23 [-8, +61] |
+
+**C5 run by run:** the calibrated p >= 1/11 rule against the validation-tuned raw threshold (total cost; * marks an
+interval that excludes zero):
+
+| Dataset | Seed | tuned threshold | cost tuned | cost calibrated p >= 1/11 | calibrated - tuned [95% CI] |
+|---|---|---|---|---|---|
+| `ulb_creditcard` | 0 | 0.977 | 247 | 208 | -39 [-93, +4] |
+| `ulb_creditcard` | 1 | 0.790 | 201 | 216 | +15 [-16, +57] |
+| `ulb_creditcard` | 2 | 0.944 | 237 | 220 | -17 [-48, +5] |
+| `baf_base` | 0 | 0.877 | 23219 | 22574 | -645 [-897, -398] * |
+| `handbook_sim` | 0 | 0.847 | 8780 | 8851 | +71 [-14, +149] |
+| `synthetic_paysim` | 0 | 0.963 | 121 | 144 | +23 [-8, +61] |
+| `synthetic_paysim` | 1 | 0.984 | 137 | 104 | -33 [-76, -1] * |
+| `synthetic_paysim` | 2 | 0.982 | 145 | 128 | -17 [-64, +18] |
 
 **C6: selective risk** of the calibrated model at 100% and 95% coverage, observed on test against the label-free
 prediction from the calibrated probabilities:
@@ -452,30 +535,48 @@ PR-AUC: served 0.8887, unweighted refit 0.8519 (one split, 58 frauds; the audit'
 
 **Reading.**
 
-- **C3 is mostly the undoing of class weighting.**
+- **Part of C3 is the undoing of class weighting. The rest is real recalibration, significant in every run.**
   - The label-free correction uses nothing but the training class counts. In log loss it recovers 87% to 100% of
     isotonic regression's gain on every dataset.
-  - In Brier, the metric C3 uses, it recovers all of the gain on the two datasets where the gain is large (BAF: 0.107
-    to 0.0129 against 0.0125; Handbook: 0.040 to 0.0032 against 0.0030). On ULB and `synthetic_paysim` it recovers
-    about half.
-  - The remainder is real recalibration of early-stopped boosting scores, and it is significant (seed-0 intervals
-    exclude zero). That is also the textbook expectation for boosted trees (Niculescu-Mizil & Caruana 2005).
+  - In Brier, the metric C3 uses, it recovers nearly all of the gain on the two datasets where the gain is large
+    (BAF: 0.107 to 0.0129 against 0.0125; Handbook: 0.040 to 0.0032 against 0.0030). On ULB and `synthetic_paysim`
+    it recovers about half (0.53 and 0.49).
+  - The remainder, what isotonic regression adds beyond the label-free correction, is significant in 8 of 8
+    dataset-seed runs (run-by-run table). C3 therefore survives a label-free baseline on all four datasets. What
+    changes is how much of its size comes from the training choice. Boosted trees are not calibrated even without
+    weights, so the remainder is the textbook expectation (Niculescu-Mizil & Caruana 2005).
+  - Even where the label-free correction recovers most of the Brier gain, it gets the probability level wrong. On
+    the main pipeline its mean probability is 0.00064 against a prevalence of 0.00129 (N1b table). The calibration
+    study found the same on fresh data (CAL-07 in `docs/calibration_research.md`). There the corrected probabilities
+    account for about half the frauds (expected over observed 0.504 [0.499, 0.509]), and the 1/11 rule on them costs
+    31.0 [27.6, 34.4] more than on isotonic. Isotonic regression does more than undo the weighting.
   - **Strength: statistically convincing** for the decomposition on these datasets and seeds (paired intervals; one
     seed on BAF and Handbook).
-- **Without class weights, isotonic calibration stops helping.**
-  - B3 is an unweighted model with modest L2 regularization. Isotonic regression does not improve its Brier on ULB
-    (+0.000024, CI [-0.000015, +0.000069]) or on Handbook (+0.000001), makes it worse on `synthetic_paysim`
-    (+0.000052, CI [+0.000022, +0.000089], seed 0) and improves it slightly on BAF (-0.000082).
-  - Re-scored on these models, C3 would hold on one dataset, be inconclusive on two and be contradicted on one,
-    instead of holding on all four.
-  - On ULB, the only real dataset, B3's raw probabilities are already better calibrated than the benchmark model
-    after isotonic regression (Brier 0.000459 against 0.000516), at the same ranking quality (test PR-AUC 0.771
-    against 0.768; validation 0.633 against 0.646).
-  - On BAF and Handbook the weighted model ranks better (PR-AUC 0.185 against 0.178 and 0.762 against 0.718, on test
-    and validation alike), so there the weighting buys ranking and calibration then has to repair it.
-  - **Strength: directionally suggestive.** B3 is one untuned setting added after B and B2 failed, although its
-    validation numbers point the same way as its test numbers; it covers 3 seeds on ULB and `synthetic_paysim` and 1
-    elsewhere.
+- **Isotonic regression still helps the pre-specified unweighted models. It stops helping only for one
+  configuration chosen after the fact (B3).** An earlier version of this heading read "Without class weights,
+  isotonic calibration stops helping", which rested on B3 alone.
+  - B and B2 are the pre-specified unweighted comparators. Isotonic regression significantly lowers their Brier in 8
+    of 8 runs each (ULB B2 -0.000110 [-0.000228, -0.000006]; Handbook B -0.000143 [-0.000185, -0.000103]). That
+    includes BAF and Handbook, where B still ranks reasonably (PR-AUC 0.153 and 0.677). An earlier version of this
+    section did not report these results.
+  - B3 is an unweighted model with `l2_regularization=1.0`, added after B and B2 had been seen on test. Isotonic
+    regression makes no detectable change to its Brier on ULB (3 of 3 seeds) or Handbook. It makes it worse on
+    `synthetic_paysim` seed 0 only (+0.000052 [+0.000022, +0.000089]; seeds 1 and 2 inconclusive) and improves it
+    slightly on BAF (-0.000082).
+  - Re-scored on B3 alone, C3 would hold on BAF and be inconclusive on ULB and Handbook. On `synthetic_paysim` it
+    would be contradicted on seed 0 and inconclusive on seeds 1 and 2. Re-scored on the pre-specified B or B2, it
+    would hold on all four datasets. The B3 re-scoring describes one configuration chosen after the fact. It is not
+    a property of unweighted training.
+  - On ULB, the only real dataset, B3's raw Brier is lower than the benchmark model's after isotonic regression
+    (0.000459 against 0.000516, mean of 3 seeds), at similar ranking quality (test PR-AUC 0.771 against 0.768;
+    validation 0.633 against 0.646). The difference is significant on seed 0 only (upper bound -0.000006). Seeds 1
+    and 2 have intervals that include zero ([-0.000139, +0.000014] and [-0.000097, +0.000052]).
+  - On BAF and Handbook the weighted model ranks better (PR-AUC 0.185 against 0.178 and 0.762 against 0.718, on
+    test and validation alike; one seed, difference not tested). The calibrated weighted model also has the lower
+    Brier there (B3 raw minus A isotonic +0.000137 and +0.000685, both intervals exclude zero).
+  - **Strength: directionally suggestive** for B3 itself on ULB (no isotonic gain on 3 of 3 seeds). **Highly
+    uncertain** as a statement about unweighted training, because B3 was chosen after the fact and the
+    pre-specified B and B2 point the other way.
 - **The benchmark configuration depends on the weights for more than imbalance.**
   - Removing them collapses ranking: B reaches PR-AUC 0.37 and B2 0.34 on ULB, and B2 reaches 0.016 on
     `synthetic_paysim`.
@@ -483,34 +584,56 @@ PR-AUC: served 0.8887, unweighted refit 0.8519 (one split, 58 frauds; the audit'
     hessians are tiny at 0.1-0.2% prevalence, with `l2_regularization=0`. This is a hypothesis that B3 supports, not a
     proven mechanism.
   - Either way, "drop the weights" is not a free alternative in this configuration.
-- **C5's comparison is against a weak baseline, and the tuned threshold adds nothing over calibration.**
-  - The calibrated rule p >= 1/11 needs no threshold tuning, and it is never significantly worse than the tuned raw
-    threshold: 215 against 228 on ULB, 22,574 against 23,219 on BAF (interval excludes zero), 8,851 against 8,780 on
-    Handbook (interval includes zero), and 125 against 134 on `synthetic_paysim`.
+- **C5 is tested against a weak baseline, and the tuned threshold is never significantly better than the
+  calibrated 1/11 rule.** An earlier version said the tuned threshold "adds nothing over calibration". That
+  read non-significance as equivalence.
+  - The calibrated rule p >= 1/11 needs no threshold tuning, although the calibrator itself is fitted on the
+    labelled calibration partition. The tuned raw threshold is significantly better in none of the 8 runs. The means
+    are 228 (tuned) against 215 (calibrated) on ULB; 23,219 against 22,574 on BAF, where the calibrated rule is
+    significantly cheaper; 8,780 against 8,851 on Handbook; and 134 against 125 on `synthetic_paysim`, where the
+    calibrated rule is significantly cheaper on seed 1.
+  - That is non-significance, not equivalence. The point estimates favour the tuned threshold in 3 of 8 runs:
+    Handbook +71 [-14, +149], `synthetic_paysim` seed 0 +23 [-8, +61] and ULB seed 1 +15 [-16, +57] (C5
+    run-by-run table).
   - The Bayes threshold applied directly to the raw reweighted scale is unreliable. Early-stopped boosting does not
     output the reweighted posterior, so on `synthetic_paysim` seeds 1 and 2 no score reaches the threshold and the
     rule flags nothing (cost 710).
   - **Strength: directionally suggestive** (few frauds on ULB and `synthetic_paysim`).
-- **C6's sign is predictable without labels.** The label-free prediction has the observed sign in 8 of 8
-  dataset-seed runs, and its magnitude ranges from 0.19 to 1.06 times the observed change.
-  - It is close on the large-sample datasets (BAF 0.96, Handbook 1.00).
-  - It underestimates the change on ULB and `synthetic_paysim`, because the calibrated probabilities, fitted on an
-    earlier partition, understate the test error rate.
+- **C6's sign is predictable without labels, and the rule nearly guarantees it.**
+  - The ordering rule (`metrics.selective`) abstains on the rows nearest the decision threshold. Those are the rows
+    a calibrated score expects to be wrong most often (on each side of the threshold, expected error falls with
+    distance from it), so dropping them lowers the predicted error rate for all but contrived score distributions.
+    The label-free prediction has the observed sign in 8 of 8 dataset-seed runs.
+    That sign was close to certain in advance, so the agreement adds little evidence beyond the argument itself.
+  - The magnitude ranges from 0.19 to 1.06 times the observed change. It is close on the large-sample datasets
+    (BAF 0.96, Handbook 1.00). It underestimates the change in 5 of the 6 runs on ULB and `synthetic_paysim` (ULB
+    seed 0, at 1.06, is the exception): the calibrated probabilities, fitted on an earlier partition, understate the
+    test error rate in all 8 runs.
   - So C6 "holds" by design of the rule. Only its magnitude carries information, about calibration drift.
-  - **Strength: statistically convincing** for the sign argument (it follows from calibration); the magnitude
-    comparison is descriptive.
-- **The main pipeline (N1b) shows the same thing on the served model.**
-  - Refitting the served hyperparameters without class weights gives raw probabilities as good as the served model
-    after isotonic regression. The Brier difference is +0.000004, with a 95% CI of [-0.00011, +0.00012], about +-19% of
-    the isotonic gain.
-  - Isotonic regression does not improve the unweighted refit.
-  - The label-free correction recovers 77% of the Brier gain.
-  - "Calibration genuinely helps" (audit claim 18) is true of the class-weighted model the project chose, not of
-    calibration in general.
+  - **Strength:** the sign argument is analytical (it follows from the rule and from calibration), and the 8 of 8
+    agreement is a consistency check, not independent statistical evidence. An earlier version called the sign
+    argument "statistically convincing". The magnitude comparison is descriptive.
+- **On the served model (N1b), the main pipeline shows the same pattern in Brier.**
+  - Refitting the served hyperparameters without class weights gives raw probabilities with the same Brier as the
+    served model after isotonic regression. The difference is +0.000004 [-0.000114, +0.000122], within about +-19%
+    of the isotonic gain. That means no detectable difference, not equivalence.
+  - In log loss the calibrated served model is ahead by +0.000532 [-0.000211, +0.001434], 0.21 of the isotonic
+    log-loss gain (interval -0.08 to +0.57; `summary.md`). The difference is not significant, but the point estimate
+    favours calibration.
+  - Isotonic regression does not improve the unweighted refit (Brier +0.000032 [-0.000004, +0.000067]; log loss
+    -0.000097 [-0.000469, +0.000249]).
+  - The label-free correction recovers 77% of the Brier gain and 69% of the log-loss gain. Isotonic regression
+    still improves on it significantly (Brier -0.000147 [-0.000248, -0.000045]). Its mean probability is half the
+    prevalence (0.00064 against 0.00129).
+  - "Calibration genuinely helps" (audit claim 18) is measured on the class-weighted model the project chose. On
+    this split an unweighted refit reaches the same Brier without calibration, so the claim should not be read as a
+    property of calibration in general. The refit is not the better system either. On fresh data the calibration
+    study found that the 1/11 rule costs more on it (100.2 against 83-88), that it under-predicts by 10%, and that
+    it ranks worse in three of four replicates (`docs/calibration_research.md`, directionally suggestive there).
   - The unweighted refit's PR-AUC is lower (0.852 against 0.889). That matches the 0.852 that
     `reports/experiments.md` gives for training without weights, but I did not test the difference here. Whether the
     weighting buys ranking on this data is therefore open.
-  - **Strength: directionally suggestive** (one split, one seed, 58 frauds).
+  - **Strength: directionally suggestive** (one split, one seed, 58 frauds; Brier only).
 
 ### 5.2 N2: the C7 verdict and its uncertainty (A17-04)
 
@@ -545,17 +668,34 @@ PR-AUC the 75-fraud test set, not the seed, is the dominant source of noise. The
 fails under strict mode) when the verdict uses an interval. **Strength: statistically convincing** that the published
 real-data verdict is not supported by its evidence (this is a property of the rule, not of new data).
 
+Independent verification reproduced this with its own chi-square code. It got the same sd, intervals and verdicts on
+all 16 rows (ULB temporal native: PR-AUC 0.7551, 0.7925, 0.7563; sd 0.0213; CI [0.0111, 0.1337]). It confirmed that
+`report.py:126-129` uses the point sd while the docstring at lines 80-82 claims intervals. By its own approximate
+calculation, roughly 430-480 seeds would be needed, consistent with the 480 above.
+
 ### 5.3 N3: the privacy audit at low false-positive rates (A17-05)
 
-**Question.** `privacy.py:45-63` reports the loss-threshold attack's AUC and max(TPR - FPR) on balanced samples (58
-training frauds against the 58 test frauds). Carlini et al. (2022) argue that membership-inference attacks should be
-judged by their true-positive rate at a low false-positive rate. With 58 non-members the smallest non-zero FPR is
-1/58 = 1.7%.
+**Question.** At `8cbd19a`, `privacy.py:45-63` reported the loss-threshold attack's AUC and max(TPR - FPR) on
+balanced samples (58 training frauds against the 58 test frauds). Carlini et al. (2022) argue that
+membership-inference attacks should be judged by their true-positive rate at a low false-positive rate. With 58
+non-members the smallest non-zero FPR is 1/58 = 1.7%. (`privacy.py` has since been changed on the sprint branch to
+use every training fraud against the 58 test frauds, with a bootstrap interval for the AUC and the chance level of
+the advantage. The 1/58 resolution limit for the test frauds still applies.)
 
 **Design.** The same attack on the saved models (synthetic data), every training fraud (273) as a member, and as
 non-members either the 58 test frauds (the project's protocol) or the 117 validation and test frauds (validation
 rows are not in any model's training data; they steer selection only). 1,000 bootstrap resamples, members and
 non-members resampled separately.
+
+**Caveat (added after independent verification).** Not every "member" was fitted on. The served booster is trained
+with `early_stopping=True, validation_fraction=0.1` (`train.py:55-56`; the saved model's parameters confirm it,
+with 161 trees). scikit-learn holds out a stratified tenth of the training split for early stopping and grows no
+tree on it, so about a tenth of the 273 member frauds were never fitted on. The privacy study reconstructed the
+shipped model's split exactly: 27 of the 273 were held out and 246 fitted. Across its 40 data draws, rows held out
+this way could not be told from unseen rows (loss-threshold AUC 0.510 [0.489, 0.534]; `docs/privacy_deep_audit.md`,
+finding 5). The 27 therefore act as non-members inside the member set and pull the booster's measured TPR and AUC
+toward chance. The size of that bias on these numbers was not measured here. The random forest and logistic
+regression have no such hold-out.
 
 | Model | Non-member frauds | Smallest FPR resolvable | AUC [95% CI] | TPR at FPR 0 | TPR at 1% | TPR at 5% | TPR at 10% |
 |---|---|---|---|---|---|---|---|
@@ -576,14 +716,21 @@ operating point.
 - The TPR at the very lowest FPR is not estimable here: for the forest it is 0.158 against 58 non-members and 0.033
   against 117. Adding 59 validation frauds, some with very low loss, removes most of the apparent zero-false-positive
   identifications.
-- For the served booster, TPR at 5% FPR is at chance (0.051, CI [0.007, 0.121]). Its average-case AUC is 0.548
-  [0.456, 0.637] with 58 non-members and 0.583 [0.515, 0.647] with 117, so a weak average-case signal cannot be ruled
-  out. I looked at two non-member sets, so treat that second interval as **highly uncertain**.
+- For the served booster, TPR at 5% FPR is at chance under this weak attack (0.051, CI [0.007, 0.121]). Its
+  average-case AUC is 0.548 [0.456, 0.637] with 58 non-members and 0.583 [0.515, 0.647] with 117, so a weak
+  average-case signal cannot be ruled out. I looked at two non-member sets, so treat that second interval as
+  **highly uncertain**. Both numbers are also biased toward chance by the 27 unfitted "members" (caveat above).
 - Logistic regression shows TPR 0 at every low FPR. Ties are the reason: many frauds, members and non-members alike,
   get the clipped probability 1 - 1e-7, so no threshold below 5% FPR separates anyone.
 
 **Strength:** forest leak at low FPR **statistically convincing** (on synthetic data); booster
 **highly uncertain**; the metric argument does not depend on the data.
+
+**Later evidence (sprint privacy study, `docs/privacy_deep_audit.md`, verified 11 December).** With 40 independent
+data draws, the same weak attack gives the booster an AUC of 0.583 [0.567, 0.598] (statistically convincing there).
+That settles the borderline result above in the direction of a leak. A stronger attack (offline LiRA) identifies 5.3% [4.5%, 6.6%] of the booster's training frauds at a 1%
+false-positive rate, against 1.2% for the loss threshold. "At chance" describes the weak attack on one draw, not the
+booster.
 
 ## 6. The strongest honest research narrative, and what would strengthen it
 
@@ -597,9 +744,12 @@ produces 36 quantitative claims on synthetic PaySim-shaped data. Each claim is t
 for it: null replays, comparisons at matched scores, leave-one-attack-out runs, held-out corpora, label-free
 baselines, seeds and paired intervals. Eight of the conclusions are also re-tested on four data-generating processes
 with frozen test sets, one of them real. The audit found 11 of 36 claims incorrect or misleading and 13 statistically
-weak. This audit adds the main finding: the conclusions that "survive everywhere" are, for the most part, textbook
-consequences of the training setup (class-weighted training makes post-hoc calibration and threshold tuning look
-necessary), not discoveries about data. The defensible contribution has three parts:
+weak. This audit adds a finding about the conclusions that "survive everywhere": part of their support is a textbook
+consequence of the training setup. Class-weighted training inflates the gain from post-hoc calibration. The
+label-free correction accounts for about half of C3's Brier gain on ULB and `synthetic_paysim` and nearly all of it
+on BAF and Handbook, although isotonic regression still adds a significant gain beyond it everywhere. Class weighting
+also makes 0.5 a weak threshold baseline (C5), and C6's sign follows from its own ordering rule. The defensible
+contribution has three parts:
 
 - a taxonomy of how trust claims fail: no control, the wrong baseline, true by construction, too little data,
   evaluated in-sample, or an artifact of the synthetic generator;
@@ -622,7 +772,7 @@ It is a single case study on mostly synthetic data. It describes how claims fail
    (AUD-23; Dwork et al. 2015).
 2. **Controls for "by construction" and for power on every benchmark conclusion.**
    - Add baselines: an unweighted model, a label-free prior correction and the Bayes threshold (section 5.1 shows
-     they change the reading of C3, C5 and C6).
+     they change the size and reading of C3, C5 and C6).
    - Give every verdict an interval, including C4 and C7, and state the minimum detectable effect for each dataset.
    - Add a second real dataset that has entity ids (IEEE-CIS), so C1 and C2 can be tested on real data at all.
 3. **One deep, adaptive test of a safety claim on two data-generating processes.**
@@ -656,7 +806,9 @@ gives two verdicts:
 - **Claim**: whether the evidence supports the claim as stated (supported / overstated / unsupported).
 - **Novelty**: whether anything in it is new (none / minor / modest).
 
-Line numbers are for this branch.
+Line numbers are for commit `8cbd19a`, where this audit ran. README.md, REPORT.md, SPEC.md and
+`docs/independent_audit.md` have not changed on the sprint branch since. The one cited line that has moved
+(`docs/dataset_provenance.md`) is given at its current position.
 
 | # | Claim (where) | Claim verdict | Novelty | Why |
 |---|---|---|---|---|
@@ -668,7 +820,7 @@ Line numbers are for this branch.
 | 6 | Ensemble spread "a usable attack signal" (REPORT.md:303); "bootstrap-ensemble uncertainty that doubles as an evasion detector" (README.md:228) | unsupported | none | The score alone separates better; among rows with matched scores, spread's AUC is 0.25 to 0.76 (AUD-11). Not tested against an attack that targets the detector (Carlini & Wagner 2017). |
 | 7 | OOD detection forces review (README.md:33) | supported (mechanism) | none | Isolation forest (Liu, Ting & Zhou 2008). |
 | 8 | The full stack "moves the boundary ten times further away" (README.md:34) | unsupported | none | The two arms have different targets and the distance saturates (AUD-13). Prior work: Wachter et al. 2018; Ustun et al. 2019; Pawelczyk et al. 2022 relate counterfactuals to adversarial examples. |
-| 9 | Membership-inference audit (README.md:35, 113); "the served booster leaks far less" (docs/independent_audit.md:234, claim 31) | random forest leak supported; the rest overstated | none | Booster CI includes 0.5 on 58 against 58 (AUD-21). The AUC metric cannot see the low-FPR regime (A17-05). |
+| 9 | Membership-inference audit (README.md:35, 113); "the served booster leaks far less" (docs/independent_audit.md:234, claim 31) | random forest leak supported; the rest overstated | none | Booster CI includes 0.5 on 58 against 58 (AUD-21). The AUC metric cannot see the low-FPR regime (A17-05). The privacy study later found that the booster does leak (AUC 0.583 [0.567, 0.598] over 40 data draws; `docs/privacy_deep_audit.md`). It leaks less than the forest, but the leak is detectable. |
 | 10 | Replay records detection lag; "label latency ... is the real time-to-detect" (README.md:36; REPORT.md:535) | unsupported | none | False alarm under a null replay; the label claim is untestable in this window (AUD-12). Prior work: 4.3, 4.5. |
 | 11 | "a selective-labels feedback-loop study with a targeted-audit remedy" (README.md:232) | unsupported ("remedy") | none | Policy intervals overlap (AUD-17). Prior work: Carcillo et al. 2018; Revelas et al. 2025. |
 | 12 | The review band pays only above 85% analyst accuracy (README.md:105) | supported as arithmetic under its assumptions | none | Symmetric error model, band only (audit class C). Learning-to-defer literature (4.4), including a 2026 break-even analysis. |
@@ -680,43 +832,59 @@ Line numbers are for this branch.
 | 18 | Scorecard: "no single one dominates" (README.md:46, 96) | supported for point estimates | none | Several axes are within noise (audit class B). Multi-axis evaluation: HELM, DecodingTrust. |
 | 19 | Per-segment threshold policies (README.md:47) | supported | none | Hardt et al. 2016; Corbett-Davies et al. 2017. |
 | 20 | Conformal sets "with a per-class coverage guarantee" (README.md:48) | supported on the exchangeable random split only | none | Vovk 2012; Sadinle et al. 2019. The guarantee does not cover future traffic (A17-09). |
-| 21 | Label-free monitoring (README.md:49) | overstated | none | Always alerts on API traffic; noisy on small windows (AUD-32). Explained by Yurdakul & Naranjo 2020 (A17-08). |
+| 21 | Label-free monitoring (README.md:49) | overstated | none | Always alerts on API traffic; noisy on small windows (AUD-32). Consistent with Yurdakul & Naranjo 2020, read from its abstract (A17-08). |
 | 22 | Gate "catches 100% ... rejects 0%"; "0 of 6 injection payloads reach the LLM" (README.md:117) | catch rates unsupported out of sample; isolation supported by construction | none | In-sample corpus (AUD-24). Isolation is the data-isolation pattern (StruQ; Beurer-Kellner et al. 2025). |
 | 23 | Model card, datasheet and threat model generated from artifacts with "not run" sections (README.md:51, 53) | supported | minor | Mitchell et al. 2019; Gebru et al. 2021; Model Card Toolkit. |
 | 24 | API with "a privacy-safe request log" and "an evasion-risk flag from ensemble disagreement" (README.md:54) | overstated | none | The log is pseudonymous (AUD-21); the flag adds little beyond the score (AUD-11). |
-| 25 | Benchmark: "Robust everywhere, including on real data": calibration and abstention help on all four datasets (README.md:142-144) | overstated as evidence | modest (the protocol) | Both hold largely by construction: class-weighted training (C3) and calibration (C6). See A17-01 and A17-03. |
+| 25 | Benchmark: "Robust everywhere, including on real data": calibration and abstention help on all four datasets (README.md:142-144) | supported as stated; overstated as evidence of robustness | modest (the protocol) | Both hold, but part of their support is construction. A label-free correction recovers about half of C3's Brier gain on ULB and synthetic and nearly all on BAF and Handbook, although isotonic regression still adds a significant gain beyond it in 8 of 8 runs. C6's sign follows from its ordering rule and calibration. See A17-01 and A17-03. |
 | 26 | Benchmark: "Inconclusive at these test sizes" (README.md:145-146) | supported | none | 75 real test frauds. |
 | 27 | Benchmark: "Contradicted. PR-AUC is not stable across seeds on the real data" (README.md:147-148) | unsupported for the real data; supported for `synthetic_paysim` | none | A17-04: sd 0.0213, 95% CI [0.011, 0.134], over 3 seeds. |
 | 28 | Benchmark: "Performance is a property of the dataset" (0.19 to 0.84, README.md:149) | supported, but says little | none | Prevalence ranges from 0.12% to 1.4%, and PR-AUC's chance level equals the prevalence. Lift (PR-AUC / prevalence) would compare like with like. |
 | 29 | Benchmark: "Little transfers"; fine-tuning hurts; stacking does not help (README.md:150-152) | supported within the shared features | none | Cannot test whether fraud models transfer, because the shared features are near chance on ULB. Lebichot et al. 2021. |
 | 30 | Phase 2 "answers each" question an AI-safety reviewer would ask (SPEC.md:152-153) | overstated | modest (the integration) | It answers each one with code and a number. 11 of 36 claims were incorrect or misleading under control experiments (audit section 6). |
-| 31 | Phase 3 research question (SPEC.md:202-207) | a legitimate open question, partly answered | modest | One real dataset with 75 test frauds; the strongest survivors hold by construction. |
-| 32 | "Calibration genuinely helps, measured properly" (docs/independent_audit.md:168; claim 18, class A) | overstated as a property of calibration | none | Mostly the undoing of class weighting (section 5.1, N1b). |
-| 33 | BAF has "a real temporal shift" in fraud rate (docs/dataset_provenance.md:126) | plausible, not verified here | none | BAF is CTGAN-generated per month. Whether the generated prevalence trend matches the real data is the BAF authors' claim, not checked. |
+| 31 | Phase 3 research question (SPEC.md:202-207) | a legitimate open question, partly answered | modest | One real dataset with 75 test frauds. Part of the strongest survivors' support comes from construction (C3 in part, C6's sign). |
+| 32 | "Calibration genuinely helps, measured properly" (docs/independent_audit.md:168; claim 18, class A) | supported for the served model; overstated if read as a property of calibration | none | The label-free correction recovers 77% of the Brier gain, and an unweighted refit matches the calibrated Brier on one split. The log-loss and PR-AUC point estimates favour the served calibrated model (not significant; not tested). Section 5.1, N1b; CAL-07 in `docs/calibration_research.md`. |
+| 33 | BAF has "a real temporal shift" in fraud rate (docs/dataset_provenance.md:159; line 126 at `8cbd19a`) | plausible, not verified here | none | BAF is CTGAN-generated per month. Whether the generated prevalence trend matches the real data is the BAF authors' claim, not checked. |
 | 34 | The independent audit as a contribution (README.md:224; docs/independent_audit.md) | supported | modest | Control experiments for each claim are what REFORMS-style practice asks for (Kapoor et al. 2024). The scale and the published failure rate are unusual for a project like this. |
 
-## 8. Claims invalidated, claims that survived, open uncertainties
+## 8. Claims not supported or weakened, claims that survived, open uncertainties
 
-### Claims invalidated or weakened by this audit
+An earlier version put every item below under one heading, "invalidated or weakened". After independent
+verification they are split. Only the first claim is not supported by its evidence. The others survive as literal
+statements and are weakened or reinterpreted.
 
-- **"Robust everywhere, including on real data"** (README.md:142-144). C3 is mostly a consequence of class-weighted
-  training (A17-01), and C6 restates calibration (A17-03). They remain true statements, but they are not evidence
-  that the project's methods generalize.
+### Claims not supported by their evidence
+
 - **"PR-AUC is not stable across seeds on the real data"** (README.md:147-148). The real-data verdict is
-  inconclusive (A17-04). On `synthetic_paysim` it stands.
-- **"Calibration genuinely helps"** (audit claim 18, class A), read as a property of calibration. On the main
-  pipeline, the served model's own hyperparameters refitted without class weights are already as well calibrated as
-  the weighted model after isotonic regression, and a label-free correction recovers most of the gain (N1b).
+  inconclusive (A17-04, confirmed by independent verification). On `synthetic_paysim` it stands.
+
+### Claims weakened or reinterpreted (the literal claim survives)
+
+- **"Robust everywhere, including on real data"** (README.md:142-144). C3 and C6 hold on all four datasets, and C3
+  also holds against the label-free correction in 8 of 8 runs. But part of C3's size is the undoing of
+  class-weighted training: about half of its Brier gain on ULB and `synthetic_paysim` and nearly all of it on BAF
+  and Handbook (A17-01). C6's sign follows from its own rule and calibration (A17-03). They are true statements that
+  say less about whether the project's methods generalize than "robust everywhere" suggests.
+- **"Calibration genuinely helps"** (audit claim 18, class A). It is true for the served, class-weighted model, but
+  it should not be read as a property of calibration in general. On the main pipeline, the served model's own
+  hyperparameters refitted without class weights reach the same Brier as the weighted model after isotonic
+  regression (+0.000004 [-0.000114, +0.000122]), and a label-free correction recovers 77% of the Brier gain (N1b).
+  The match is in Brier only: the log-loss point estimate favours the calibrated model by about a fifth of the gain,
+  and the refit ranks worse (PR-AUC 0.852 against 0.889, not tested).
 - **"The served booster leaks far less" / "no detectable leak"** (docs/independent_audit.md:234, claim 31; README.md:113
-  reports its AUC of 0.538). The audit's reading holds at the operating points that matter: TPR at 5% FPR is at chance
-  for the booster. But with all 273 training
-  frauds and all 117 held-out frauds, the booster's average-case AUC interval narrowly excludes 0.5 (A17-05). Treat
-  this as highly uncertain; it is one comparison among several I looked at.
+  reports its AUC of 0.538). Under the weak loss-threshold attack, TPR at 5% FPR is at chance for the booster. But
+  with all 273 training frauds and all 117 held-out frauds, its average-case AUC interval narrowly excludes 0.5
+  (A17-05), which I rated highly uncertain. About a tenth of the "members" were never fitted on (early stopping),
+  which biases these numbers toward chance. The later privacy study settled the question: over 40 data draws the
+  booster does leak (AUC 0.583 [0.567, 0.598]), and LiRA identifies 5.3% of its training frauds at 1% FPR
+  (`docs/privacy_deep_audit.md`). "Far less than the forest" survives; "no detectable leak" does not.
 - **C5 as evidence that threshold tuning matters.**
   - The baseline 0.5 is weak under class weighting, and the tuned thresholds sit close to the textbook threshold on
     the reweighted scale.
   - The comparison with 0.5 is inconclusive on the two low-prevalence datasets.
-  - The label-free calibrated rule p >= 1/11 is never significantly worse than the tuned threshold (A17-02).
+  - The tuned threshold is never significantly better than the calibrated rule p >= 1/11, which uses a
+    cost-derived threshold on probabilities from an isotonic calibrator fitted on labelled calibration data (A17-02).
+    That is non-significance, not equivalence: the point estimates favour tuning in 3 of 8 runs.
 
 ### Claims that survived my checks
 
@@ -724,8 +892,9 @@ Line numbers are for this branch.
   recorded Brier and PR-AUC to within about 1e-11 for every dataset and seed I ran, and every test partition matches
   its frozen hash.
 - **C3's direction.** Isotonic calibration does lower Brier relative to the raw weighted score on every dataset and
-  seed. The paired intervals exclude zero, as the benchmark says. The objection is to its evidential value, not its
-  truth.
+  seed. The paired intervals exclude zero, as the benchmark says. It also lowers Brier beyond the label-free
+  correction in 8 of 8 runs, and for the pre-specified unweighted comparators B and B2 in 8 of 8 runs each. The
+  objection is to how much of its size comes from the training choice, not to its truth.
 - **C7 contradicted on `synthetic_paysim`.** sd 0.051 over 3 seeds, 95% CI [0.027, 0.32], excludes 0.02.
 - **The random forest leaks training frauds** under a low-FPR metric too: TPR 0.20 [0.10, 0.32] at 5% FPR against a
   chance rate of 0.05, and 0.30 at 10% FPR. This confirms AUD-21 and E12 with the metric Carlini et al. recommend.
@@ -739,8 +908,10 @@ Line numbers are for this branch.
   exist in industry reports, theses, non-English venues or very recent preprints. Five of the closest works are
   preprints, and for those I relied on abstracts.
 - **N1 covers one fixed model configuration** (the benchmark's). The size of the label-free share and the strength
-  of B3 may differ for other learners. B3 is a single untuned setting added after B and B2 failed. Its validation
-  numbers are recorded so that it can be judged without the test split.
+  of B3 may differ for other learners. B3 is a single untuned setting added after B and B2 had been seen on test.
+  Its validation numbers are recorded so that it can be judged without the test split. The pre-specified B and B2
+  point the other way (isotonic helps them in every run). Several B3 contrasts are significant on one seed of three
+  only (run-by-run table in section 5.1).
 - **Seeds.** `baf_base` and `handbook_sim` were run with one seed each to stay within the resource limits, while
   `ulb_creditcard` and `synthetic_paysim` had three seeds each. The unweighted models without early stopping (B2)
   are deterministic, so their three "seeds" are one run.
@@ -758,13 +929,17 @@ Line numbers are for this branch.
 In order of value per unit of effort:
 
 1. **Rewrite the benchmark's "robust everywhere" bullet** (README.md:142-144), the C7 bullet (README.md:147-148) and
-   the audit's claim 18. Say what holds by construction and report the label-free baselines next to isotonic. Fix the
-   C7 rule so it uses an interval (A17-04's strict expected-failure test starts passing when that is done).
+   the audit's claim 18. Report the label-free baseline next to isotonic, and say how much of C3's gain it accounts
+   for (about half on ULB and `synthetic_paysim`, nearly all on BAF and Handbook) and that isotonic regression still
+   adds a significant gain beyond it. Fix the C7 rule so it uses an interval (A17-04's strict expected-failure test
+   starts passing when that is done).
 2. **Add the controls to the benchmark runner**: an unweighted model and the prior-corrected score beside the
    isotonic one for C3, the Bayes threshold beside the tuned one and 0.5 for C5, and the label-free prediction for C6.
    Report a C conclusion as informative only when the outcome was not predictable without test labels.
 3. **Report privacy at low false-positive rates** with the number of non-members that bounds the resolution. Add one
-   stronger attack (shadow models or LiRA) before saying any model leaks "far less".
+   stronger attack (shadow models or LiRA) before saying any model leaks "far less". Since this audit, the privacy
+   study (`docs/privacy_deep_audit.md`) has done both outside `privacy.py`. What remains is to carry its results into
+   the README, which still gives the booster's single-draw AUC of 0.538 (README.md:113).
 4. **Remove from the README** the five claims the audit invalidated (A17-07). The project's credibility now rests on
    its audit, and stale headline claims undercut it more than they help.
 5. **Run section 6.2's experiment 1** (frozen, pre-registered re-run on fresh data) before any write-up. Without it,
@@ -805,7 +980,11 @@ $PY scripts/sprint/a17-novelty/seed_stability_uncertainty.py --record
 $PY scripts/sprint/a17-novelty/mi_low_fpr.py --record
 ```
 
-Tests, including the strict expected-failure test for A17-04:
+`summarize.py` was corrected after independent verification. It now also writes the B and B2 isotonic columns, the
+run-by-run Brier and C5 tables and the N1b gap in both losses. It reads the same committed JSON files, so no
+experiment was re-run for the correction.
+
+Tests, including the strict expected-failure test for A17-04 and regression tests for the corrected summary tables:
 
 ```bash
 $PY -m pytest -q tests/test_sprint_novelty.py
@@ -821,6 +1000,73 @@ Outputs:
 
 N1 verifies each test partition against `benchmarks/frozen_splits.json` before it runs, and checks that it
 reproduces the benchmark's recorded Brier and PR-AUC.
+
+## 11. Independent verification
+
+A verifier re-ran this audit's experiments at commit `8cbd19a` (branch `sprint/a17-novelty`) and tried to refute its
+findings. **Overall recommendation: merge with fixes.** It found no ownership violations (all changed paths are
+owned; no `src/` changes) and no correctness bugs in the scripts. At that commit the full suite gave 111 passed and 7
+xfailed, and ruff was clean. Every number it re-ran reproduced:
+
+- N1 on ULB seed 0, bit for bit: Brier A raw 0.0015151, A isotonic 0.0005343, A label-free 0.0010436, B3 raw
+  0.0004477, B3 isotonic 0.0004717; costs tuned 247, 0.5 229, Bayes raw 247, calibrated 208;
+- N1b, every number (only the runtime differed);
+- N2 with its own chi-square code: the same sd, intervals and verdicts for all 16 rows;
+- N3, byte for byte.
+
+Two key preprint citations exist with the stated titles and authors: Singh, Srikantha & Lakhanpal (arXiv 2607.27143)
+and Revelas, Boldea & Werker (arXiv 2509.18739).
+
+| Finding | Verdict | What the verifier found | What changed in this document |
+|---|---|---|---|
+| A17-01 | partially confirmed | The numbers reproduce, but the interpretation was reported selectively. Isotonic regression significantly improves Brier for B and B2, the pre-specified unweighted comparators, on every dataset and seed, and the document left this out. "B3 raw beats A isotonic on ULB" is significant on seed 0 only. Isotonic regression beyond the label-free correction is significant in 8 of 8 runs, so "largely" and "mostly" are too strong for Brier on real data. N1b supports the claim for the served model, in Brier. | Severity MEDIUM to LOW. Sections 1, 3, 4.8, 5.1, 6.1, 7 (rows 25, 31, 32) and 8 rewritten. B and B2 columns and a run-by-run table added (section 5.1, `summary.md`). B3 results given per seed. N1b log-loss gap stated. |
+| A17-02 | confirmed | ULB seed 0 costs reproduce, and the Bayes raw rule flags nothing on synthetic seeds 1-2. "Adds nothing over calibration" rests on non-significance, and the point estimates favour tuning on Handbook (+71 [-14, +149]) and synthetic seed 0 (+23 [-8, +61]). | Reworded to "never significantly better". C5 run-by-run table added, which also shows ULB seed 1 (+15 [-16, +57]). |
+| A17-03 | confirmed | The ordering rule nearly guarantees the predicted sign, so the 8 of 8 agreement adds little beyond the argument. | Strength label changed from "statistically convincing" to an analytical argument plus a consistency check. |
+| A17-04 | confirmed | Reproduced with its own code: ULB sd 0.0213, CI [0.0111, 0.1337], inconclusive; 5 of 16 rows change verdict; roughly 430-480 seeds needed. | Reproduction noted in section 5.2. |
+| A17-05 | confirmed | Reproduced byte for byte. One caveat was not disclosed: the served booster's early stopping (`validation_fraction=0.1`) means that about 10% of the 273 "members" were never fitted on, which biases its leak estimate downward. | Caveat added (sections 1, 3, 5.3). Later privacy-study results cited. Changes to `privacy.py` since `8cbd19a` noted. |
+| A17-06 | partially confirmed | 100 entries, 99 verified. The two closest preprints exist as cited. The blanket "no component is novel" cannot be verified beyond that, as the document itself says. | Worded as "found no component novel relative to the verified prior work", with the search coverage stated. |
+| A17-07 | confirmed | README.md:34, 48, 54, 228, 232 and REPORT.md:303 contain the cited phrases; AUD-11, 13, 17 and 21 are open. | None (README.md and REPORT.md are unchanged on the sprint branch). |
+| A17-08 | partially confirmed | `monitor.py` hard-codes PSI_WARN, PSI_ALERT = 0.10, 0.25, and AUD-32 is open. The verifier did not read the paper. | The document now says the paper was read from its abstract. Line reference updated (`monitor.py:26`). |
+| A17-09 | not checked | README.md:48 states the guarantee. Whether conformal coverage is ever evaluated on a temporal split was not checked. | "Does not hold for future traffic" softened to "is not guaranteed to hold". During correction, a search found no conformal code in `src/fraud_detection/benchmark/` or `drift.py`. |
+
+The overstatements the verifier listed, and where each was corrected:
+
+1. The heading "Without class weights, isotonic calibration stops helping" and the matching summary bullet: retitled
+   to say isotonic regression still helps the pre-specified B and B2 and stops helping only for the post-hoc B3
+   (section 1 item 1, section 5.1).
+2. "C3 would hold on one dataset, be inconclusive on two, contradicted on one": now stated as a B3-only result and
+   given per seed. With B or B2, C3 would hold on all four datasets (section 5.1).
+3. "On ULB, B3's raw probabilities are already better calibrated than the benchmark model after isotonic
+   regression": now "significant on seed 0 only", with seeds 1 and 2 given (sections 1, 3, 5.1).
+4. "C3 is largely / mostly a consequence of class-weighted training": now about half on ULB and `synthetic_paysim`
+   and nearly all on BAF and Handbook, with isotonic beyond the label-free correction significant in 8 of 8 runs
+   (sections 1, 3, 4.8, 5.1, 6.1, 7, 8).
+5. "The tuned threshold adds nothing over calibration plus the Bayes rule": now "is never significantly better",
+   with the runs whose point estimates favour tuning (sections 1, 3, 5.1, 8).
+6. The structured report listed "Robust everywhere" and "Calibration genuinely helps" under claims invalidated.
+   Section 8 now separates the one claim not supported by its evidence (C7 on real data) from claims weakened or
+   reinterpreted. The structured report is outside this branch and was left to the orchestrator.
+7. "The unweighted refit is as good as served isotonic" rested on Brier. The log-loss gap is now stated (sections 1,
+   3, 5.1, 8).
+8. C6 "statistically convincing for the sign argument": relabelled (section 1 item 3, section 3, section 5.1).
+
+Notes:
+
+- **One figure differs from the verifier's.** The verifier described the N1b log-loss gap as "about 29% of the
+  gain". From the committed JSON, the gap is 21% of the isotonic log-loss gain (0.000532 / 0.002533), and 29% of the
+  calibrated model's log loss (0.000532 / 0.00181). This document uses 21% ("about a fifth"). `summary.md` prints the
+  ratio with its interval (+0.21 [-0.08, +0.57]).
+- **Found while correcting.** These come from the committed results and were not flagged by the verifier:
+  - B3's "worse on `synthetic_paysim`" holds on seed 0 only, and seeds 1 and 2 are inconclusive.
+  - The C6 prediction overestimates the change on ULB seed 0 (1.06), so "underestimates on ULB and synthetic" now
+    reads 5 of 6 runs.
+  - Section 8 called the calibrated 1/11 rule "label-free", but its isotonic calibrator is fitted on labelled
+    calibration data.
+  - Four cited files have changed on the sprint branch since `8cbd19a` (`calibration.py`, `monitor.py`,
+    `privacy.py`, `docs/dataset_provenance.md`), and the references above say so.
+- **Later sprint evidence** is cited where it bears on a finding:
+  - for A17-01, CAL-07 and the unweighted-training result in `docs/calibration_research.md`;
+  - for A17-05, the multi-draw, LiRA and early-stopping results in `docs/privacy_deep_audit.md`.
 
 ## References
 
