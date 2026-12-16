@@ -43,4 +43,11 @@ docs.threat-model	make datasheet lineage model-card threat-model report site: th
 docs.report	make datasheet lineage model-card threat-model report site: report	$PY -m fraud_detection.report
 docs.site	make datasheet lineage model-card threat-model report site: site	$PY -m fraud_detection.site
 lineage-strict	make lineage STRICT=1	$PY -m fraud_detection.lineage --strict
-predict	fraud-predict some.csv scored.csv	$PY $A20/make_sample_csv.py some.csv && $PY -m fraud_detection.predict some.csv scored.csv
+# 'Then use what it built': new.csv is left to the reader; make_sample_csv.py writes 1,000 legitimate and 20 fraud
+# raw rows of the synthetic file. serve and demo are started, called and stopped (serve_smoke.py, demo_smoke.py).
+predict	fraud-predict new.csv scored.csv	$PY $A20/make_sample_csv.py new.csv && $PY -m fraud_detection.predict new.csv scored.csv
+narrate	make narrate INPUT=new.csv	$PY -m fraud_detection.narrate new.csv --out reports/case_notes.json
+monitor	make monitor BATCH=new.csv	$PY -m fraud_detection.monitor --reference new.csv
+serve	make serve	$PY $A20/serve_smoke.py --csv new.csv --out serve_smoke.json
+demo	make demo	$PY $A20/demo_smoke.py --out demo_smoke.json
+runs	make runs	$PY -m fraud_detection.runlog
