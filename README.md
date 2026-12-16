@@ -264,6 +264,7 @@ src/fraud_detection/
     ablation.py          feature-group ablation
     experiments.py       cost-sensitive weighting vs thresholding; learning curve
     policy.py            cost-ratio sweep and analyst-accuracy break-even for the review band
+    ops_sim.py           the decision rule as an operation: review queue, analysts, delayed and selective labels
     confidence.py        bootstrap intervals, seed variance, paired bootstrap for the gate
     stats.py             intervals, paired bootstrap, multiplicity and power for evaluations with few frauds
     scorecard.py         every saved model ranked on nine trust axes
@@ -298,7 +299,7 @@ reports/                 markdown reports; figures/ is generated and git-ignored
 
 ## Audits
 
-Every claim above has been through an independent audit and a set of specialist reviews. Each finding has its
+The claims above have been checked by an independent audit and a set of specialist reviews. Each finding has its
 evidence and a command that reproduces it, and many of the open ones are pinned by strict expected-failure tests in
 `tests/test_audit_regressions.py` and `tests/test_sprint_*.py`.
 
@@ -314,6 +315,14 @@ evidence and a command that reproduces it, and many of the open ones are pinned 
 | [`docs/security_audit.md`](docs/security_audit.md) | the scoring service, model loading, the Docker image and CI |
 | [`docs/architecture_review.md`](docs/architecture_review.md) | import and artifact graphs, the documented pipeline order |
 | [`docs/research_novelty_audit.md`](docs/research_novelty_audit.md) | prior work for each component |
+| [`docs/dataset_research.md`](docs/dataset_research.md) | public fraud datasets, and what the model and its conclusions do on an open PaySim copy and on Elliptic |
+| [`docs/calibration_research.md`](docs/calibration_research.md) | isotonic against Platt and other calibrators at 59 calibration frauds |
+| [`docs/fairness_deep_audit.md`](docs/fairness_deep_audit.md) | segment disparity under the deployed decision, and whether segment thresholds hold out of sample |
+| [`docs/privacy_deep_audit.md`](docs/privacy_deep_audit.md) | membership inference across many synthetic worlds, and the request log |
+| [`docs/observability_gap_study.md`](docs/observability_gap_study.md) | whether label-free monitoring can see adaptive fraud |
+| [`docs/operational_realism_audit.md`](docs/operational_realism_audit.md) | the decision rule as an operation: a finite review queue, imperfect analysts, delayed labels (`ops_sim.py`) |
+| [`docs/performance_audit.md`](docs/performance_audit.md) | where the pipeline and the scoring service spend their time |
+| [`docs/reproducibility_audit.md`](docs/reproducibility_audit.md) | whether another researcher can rebuild the project: lock file, determinism, fingerprints, the documented order |
 | [`docs/project_positioning.md`](docs/project_positioning.md) | the quick start run literally; the project as five kinds of reviewer would see it |
 
 ## Summary

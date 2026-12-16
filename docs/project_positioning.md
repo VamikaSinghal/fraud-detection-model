@@ -1,12 +1,13 @@
 # Project positioning: what this repository shows, to whom, and what to change
 
-_Sprint specialist A20 (portfolio and product engineer), branch `sprint/a20-portfolio`, based on the sprint branch
-at `31ce390`. Every model number here is on the project's **synthetic PaySim-shaped data** (`fraud_detection.synth`,
-300,000 rows, 0.13% fraud; test split 45,000 rows with 58 frauds, so one fraud is 1.7 recall points) unless a line
-names another dataset. Nothing was downloaded, no real PaySim exists here, and no language model was called. Every
-number comes from a command in [section 14](#14-reproduction) or from the file named next to it. The machine was
-shared with other agents during this work (load average about 25 on 8 cores), so every timing below is an upper
-bound._
+_Sprint specialist A20 (portfolio and product engineer). Started on branch `sprint/a20-portfolio` from the sprint
+branch at `31ce390`; finished on `sprint/a20-portfolio-r3` after merging the sprint branch at `1431b4c` (the
+clean-copy runs of section 3 are of this branch after that merge). Every model number here is on the project's
+**synthetic PaySim-shaped data** (`fraud_detection.synth`, 300,000 rows, 0.13% fraud; test split 45,000 rows with 58
+frauds, so one fraud is 1.7 recall points) unless a line names another dataset. Nothing was downloaded, no real
+PaySim exists here, and no language model was called. Every number comes from a command in
+[section 14](#14-reproduction) or from the file named next to it. The machine was shared with other agents during
+this work, so every timing below is an upper bound for an idle laptop._
 
 ## 1. Summary: what matters most
 
@@ -17,11 +18,12 @@ bound._
    its own `make lineage STRICT=1` exits 1 (confirms the baseline snapshot's note). The README quick start is
    rewritten in the order that works, and that order was run command for command from a clean copy
    ([section 3](#3-the-readme-quick-start-run-literally)).
-2. **CI is red at the sprint head (A20-01, new).** On a clean copy, `pytest` gives 2 failed, 264 passed, 32
-   xfailed: two strict expected-failure markers in `tests/test_sprint_defenses.py` now pass because commit
-   `9e70ce6` fixed what they pinned. Every other CI step passes. Until the two markers are removed, CI fails on its
-   first test step, and no specialist branched from this head can meet the rule "commit only when the full suite
-   passes".
+2. **CI was red at `31ce390` (A20-01; fixed since by the orchestrator in `ea1d1f0`).** On a clean copy of
+   `31ce390`, `pytest` gave 2 failed, 264 passed, 32 xfailed: strict expected-failure markers in
+   `tests/test_sprint_defenses.py` passed because commit `9e70ce6` had fixed what they pinned. The markers were
+   removed in `ea1d1f0`; the CI replica at the merged head is in [section 3](#3-the-readme-quick-start-run-literally).
+   The lesson for the repository is structural: strict expected failures turn a fix into a red build until someone
+   removes the marker, which is the intended behaviour, but nothing tells the person who fixed the bug.
 3. **Running the features notebook silently changes every downstream number (A20-02, new).**
    `notebooks/02_features.ipynb` ends by rewriting `data/processed/{train,val,test}.parquet` with `data.split` alone:
    the same rows, but none of the six account-history columns `make splits` adds. Nothing fails afterwards, because
@@ -84,7 +86,7 @@ _To be completed from the run tables (experiments/results/a20-portfolio/runs/)._
 
 | ID | Severity | Finding | Evidence | Reproduction | Status |
 |---|---|---|---|---|---|
-| A20-01 | MEDIUM | The test suite is red at the sprint head: two strict expected-failure markers now pass | Clean copy of `31ce390`: `2 failed, 264 passed, 32 xfailed`; the failures are `[XPASS(strict)]` for `test_report_summary_does_not_say_ood_catches_combined_attack` and `test_model_card_does_not_say_ood_catches_combined_attack` (`tests/test_sprint_defenses.py:250-277`), whose bug commit `9e70ce6` fixed. CI runs `pytest` before anything else (`.github/workflows/ci.yml`), so it fails there | `bash scripts/sprint/a20-portfolio/run_all.sh DIR ci`; `runs/ci/steps.tsv` | open, new (file not owned; remove the two `@open_issue` markers) |
+| A20-01 | MEDIUM (at `31ce390`) | The test suite was red at `31ce390`: strict expected-failure markers passed | Clean copy of `31ce390`: `2 failed, 264 passed, 32 xfailed`; the failures were `[XPASS(strict)]` for `test_report_summary_does_not_say_ood_catches_combined_attack` and `test_model_card_does_not_say_ood_catches_combined_attack` in `tests/test_sprint_defenses.py`, whose bug commit `9e70ce6` fixed. CI runs `pytest` before anything else (`.github/workflows/ci.yml`), so it failed there | `COMMIT=31ce390 bash scripts/sprint/a20-portfolio/run_all.sh DIR ci`; `runs/ci_31ce390/steps.tsv` | fixed by the orchestrator in `ea1d1f0` (markers removed); not new to the orchestrator |
 | A20-02 | MEDIUM | `notebooks/02_features.ipynb` rewrites `data/processed/` without account history; every later step silently uses different features | Same rows in all three splits, 0 of 6 history columns; destination history differs for 43.4% of test rows and 56.9% of test frauds; shipped model PR-AUC 0.889 -> 0.851, paired 95% CI of the difference [-0.071, -0.012], recall 0.914 -> 0.879 ([-0.086, 0.000]); auto-blocked frauds 12 -> 8; retrained, -0.049, -0.057, -0.044 PR-AUC on seeds 0, 1, 2 (paired) | `$PY scripts/sprint/a20-portfolio/notebook_split_skew.py --boot 1000 --retrain-seeds 0 1 2`; `test_notebook_02_writes_the_same_split_files_as_make_splits` (strict xfail) | open, new (notebooks not owned) |
 | A20-03 | MEDIUM | The Docker image cannot serve `/monitor` and never returns `evasion_risk` | `Dockerfile` copies `models/best.joblib` only and `.dockerignore` drops `data` and the rest of `models/`. In that layout: `/health` `ensemble: false`, `/predict` `evasion_risk: null`, `/monitor` 503 "no monitoring reference; run fraud-monitor --reference", and that command raises `FileNotFoundError: .../data/processed/val.parquet`. Same model in the repository layout: `evasion_risk` "low", `/monitor` 200. SHAP reasons work in both | `$PY scripts/sprint/a20-portfolio/image_smoke.py`; `test_monitor_endpoint_works_in_the_docker_image_layout` (strict xfail) | open, new (Dockerfile not owned); README now says so |
 | A20-04 | LOW | The README's hand-written text repeated eight claims the audits had invalidated | "privacy-safe request log" (AUD-21), "doubles as an evasion detector" (AUD-11), "moves the boundary ten times further away" (AUD-13), "rejects any note that cites a number or a signal not in the evidence" (AUD-24; 27.7% caught and 17.6% wrongly rejected on A10's independent corpus), "fraud-train applies the winner" (ARC-04), "a strict mode for CI" (CI runs `fraud-lineage` without `--strict`), "Fraud detection on the PaySim mobile-money dataset" as the opening line (every artifact is synthetic), "106 tests" | `test_readme_hand_written_text_drops_claims_the_audits_contradict` (8 cases; fail on the old README) | fixed |
@@ -103,12 +105,15 @@ documentation that contradicted evidence already in the repository.
 **One bullet** (it states the data and puts the self-audit, the most defensible part, first):
 
 > Built a fraud-detection pipeline in Python (scikit-learn, FastAPI) on synthetic PaySim-style data and audited its
-> own claims with reproducible control experiments, finding that about half the headline PR-AUC came from a
-> bookkeeping artifact of the data generator and that the deployed decision blocked 12 of 58 test frauds
-> automatically; turned each finding into a fix or a pinned regression test.
+> own claims with reproducible control experiments, finding that about half the headline PR-AUC disappeared once
+> the data generator booked balances the same way for fraud and legitimate rows, and that the deployed decision
+> blocked 12 of 58 test frauds automatically; turned each finding into a fix or a pinned regression test.
 
 Each number in it is checkable: "about half" is 0.829 to 0.368 mean test PR-AUC when the generator books balances
-the same way for both classes (`docs/data_realism_audit.md`, three seeds); 12 of 58 is `facts.py`.
+the same way for both classes (DR-03 in `docs/data_realism_audit.md`, three seeds, paired differences -0.42 to
+-0.50 with intervals excluding zero); 12 of 58 is `facts.py`. "Turned each finding into a fix or a pinned test" is
+true of the findings the audits marked fixed or pinned; many proposals remain open (`docs/critical_issues.md`), so
+do not write "fixed every issue".
 
 **Short project description** (for a portfolio page or a cover letter):
 
@@ -149,12 +154,12 @@ the three changes that would most improve the impression.
   decision path. The release gate promoted equivalent retrains 0 times in 120 (STAT-01). Four generated documents
   plus a site and a research dashboard restate the same numbers.
 - **Red flags.** The headline recall (0.91) is a raw threshold that is not deployed; the deployed rule blocks 12 of
-  58 (AUD-09). Serving computes history from the request alone, so API recall is 0.845 (AUD-25). Model quality is a
-  lottery decided by early stopping on about 27 held-out frauds: 0.79 to 0.92 PR-AUC by seed on one split
-  (A01-15). The test split has steered many decisions (AUD-23).
+  58 (AUD-09). Serving computes history from the request alone, so API recall is 0.845 (AUD-25). Early stopping on about 27
+  held-out frauds makes the model seed matter: PR-AUC 0.873 to 0.912 by seed on the shipped split, and 0.79 to 0.92
+  on one of three other splits (A01-15, as corrected by the sprint verifier). The test split has steered many decisions (AUD-23).
 - **Three changes.** (1) Make the deployed three-way decision the headline, with one review budget shared by the
   band and the OOD detector, chosen on validation (AUD-09, AUD-26). (2) Remove the train/serve skew (a history store
-  or no history features, AUD-25) and the early-stopping lottery (patience 200 or fixed rounds, A01-15). (3) Freeze
+  or no history features, AUD-25) and the early-stopping seed sensitivity (patience 200 or fixed rounds, A01-15). (3) Freeze
   everything and evaluate once on real data (PaySim or IEEE-CIS).
 
 ### 6b. Research-internship interviewer
@@ -183,8 +188,14 @@ the three changes that would most improve the impression.
 - **Complexity without payoff.** No real data and no user; 39 console scripts and 51 Makefile targets for one model;
   a case-note LLM behind a gate that catches 28% of unfaithful candidate notes (A10).
 - **Red flags.** A one-line rule from the generator's constants catches 47 of 58 test frauds with 94 alerts against
-  the model's 53 with 92, and the difference is not significant (McNemar p = 0.11, `docs/data_realism_audit.md`).
-  The served system differs from the evaluated one (AUD-25), and the image has no working monitoring (A20-03).
+  the model's 53 with 92; on the 58 test frauds the two cannot be told apart (McNemar p = 0.11,
+  `docs/data_realism_audit.md`). On 1,170 fresh frauds the model does beat the rule (recall 0.930 against 0.794,
+  sprint verifier, `docs/autonomous_sprint_status.md`), but a founder will ask why a model is needed for a pattern a
+  rule finds. Simulated as an operation (finite review queue, analysts right nine times in ten, missed fraud priced at
+  its amount), the deployed rule costs about three times the plain threshold on known fraud types (3.08, day-block
+  interval [1.83, 5.94]; 1.16 [1.11, 1.22] under the project's count costs), while the novelty review it carries was
+  the only part that reached the one unseen pattern that audit built (`docs/operational_realism_audit.md`). The served system differs from
+  the evaluated one (AUD-25), and the image has no working monitoring (A20-03).
 - **Three changes.** (1) One deployable path whose online numbers match the offline ones: a feature store or no
   history features, and a model that ships with its monitoring reference. (2) A five-minute demo on realistic data
   (`docs/QUICKSTART.md` is the synthetic version). (3) Report value against the simplest baseline (a rule, a plain
@@ -217,7 +228,7 @@ the three changes that would most improve the impression.
   strongest verifiable results with commands (done in this branch, except the result list). (2) Remove the resume
   section from the README; keep the bullet in your own materials. (3) A short "what I learned" with the honest
   negative results, for example that the deployed decision beats a plain threshold only if an analyst review
-  costs less than about 5% of a false block (A05-01).
+  costs less than about 5% of a false block (break-even 0.049 [0.002, 0.105], A05-01).
 
 ## 7. The five most impressive verifiable results
 
