@@ -537,11 +537,6 @@ DRAW_SHAP_FIGURES = (
 )
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a15-reproducibility: explain.global_figures calls shap.summary_plot without `rng`, "
-                          "so shap orders and jitters the points with numpy's unseeded global generator and "
-                          "reports/figures/shap_summary.png is a different file on every run of the same model and "
-                          "data (three full-size runs, three files). Passing rng=np.random.default_rng(seed) fixes it")
 def test_shap_summary_figure_is_the_same_file_on_every_run(trained_workspace, tmp_path):
     """Two fresh processes, as two runs of `fraud-explain --global` are. (The first version of this test drew the
     figure twice in one process, where the second call would differ even with a seeded global generator, so it did
