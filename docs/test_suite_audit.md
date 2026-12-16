@@ -26,9 +26,10 @@ worktree at the commits their result files record). Two experiments were not rep
 changed: the threshold tuner on the benchmark cells and on the baseline (`evaluate.py`, `train.py`, the benchmark
 package and its results are byte-identical between `969af5f` and the head: `git diff --quiet 969af5f HEAD -- <those
 paths>`). The independent verification has since re-run the first of them at the branch head and reproduced every
-number in its result file; the second was read, not re-run. The earlier mutation results are kept for comparison under the commit they were measured at
-(`mutation_before_969af5f.json`, `mutation_after_c083165.json`, `mutation_random_c083165.json`, and the first
-session's `mutation_before_9e70ce6.json`); section 5.1 compares them with the current ones._
+number in its result file; the second was read, not re-run. The earlier mutation results are kept for comparison
+under the commit they were measured at (`mutation_before_969af5f.json`, `mutation_after_c083165.json`,
+`mutation_random_c083165.json`, and the first session's `mutation_before_9e70ce6.json`); section 5.1 compares them
+with the current ones._
 
 _Not covered. While these runs were in progress the sprint branch moved again, to `1431b4c` (a06's operations
 audit: one new source module, `ops_sim.py`, and two new test files, `test_sprint_ops.py` and
@@ -51,8 +52,8 @@ labelled, which is what it is for._
    wrong sample (M09) and the ensemble scored at the single model's threshold (M08, the AUD-30 bug put back).
    Independent verification re-applied five of these (M01, M09, M12, M16, M20): the 32 files still pass and the
    new test written for each fails; it did not re-run M08, M21 or the 17 kills. Of the 17 killed mutants, the 12
-   files that pre-date the sprint kill 10; one more (M14, an unstratified split) is killed only by accident, and
-   four are killed by a single test function each. The same mutants were run at `969af5f`, six test files earlier:
+   files that pre-date the sprint kill 10; M14 (an unstratified split) is killed only by accident, and four are
+   killed by a single test function each. The same mutants were run at `969af5f`, six test files earlier:
    13 killed then, and the four gained since (M15, M19, M22, M23) are each killed only by tests in one file merged
    in between, three of them by a single test function. The new tests kill all seven survivors, which is by
    construction; on the held-out sample they add no kill that the existing tests do not already make, and the
@@ -94,10 +95,10 @@ labelled, which is what it is for._
    with the package. These counts are one reader's labels and were not checked independently.
 6. **The replay test's "detected on day 0" is not detection (TST-07).** In the tests' workspace the label-free
    monitor alerts on all 15 days before the replayed shift (25-37 rows a day; a feature PSI above the alert level on
-   every one of them; confirmed independently: the pin, run with `--runxfail`, fails with "15 of 15"), so alerting
-   on the day the shift starts shows nothing. This is AUD-32 (noisy on small
-   windows) seen from inside the suite, and it is a weakness of that test, not of the suite as a whole: a monitor
-   that always alerts (M24) is killed by other tests.
+   every one of them), so alerting on the day the shift starts shows nothing; the independent verification ran the
+   pin with `--runxfail` and it fails with "15 of 15". This is AUD-32 (noisy on small windows) seen from inside the
+   suite, and it is a weakness of that test, not of the suite as a whole: a monitor that always alerts (M24) is
+   killed by other tests.
 7. **The red head is fixed (TST-01).** At `969af5f` two strict pins that had outlived their fix failed the suite.
    The merged head fixed them the way this audit proposed; the full suite passes there. The same thing then
    happened to one of this audit's own pins (AUD-39's open part was fixed by a07), which was removed.
@@ -124,11 +125,11 @@ full suite passing at the branch head (474 passed, 4 skipped, 44 xfailed) and li
    and reproducibility bugs, AUD-40's identity calibrator re-tested, and one (M24) added after the replay experiment
    (section 7) suggested it. I chose them, and some were aimed at places I already suspected were untested (M08
    puts back AUD-30, which was fixed without a test; M23 is the identity calibrator that AUD-40 found the tests let
-   through; M24 is a gap the replay experiment suggested, which turned out to be covered). The kill count therefore describes these 24 bugs, not the suite's
-   detection rate; the held-out mutants of item 4 are the check on that. Each is an exact text replacement in one
-   source file
-   (`scripts/sprint/a12-testing/mutate.py`). For each mutant the harness checks that the replaced text occurs exactly
-   once, applies it, runs the tests with a JUnit report and restores the file. A mutant is *killed by* every test
+   through; M24 is a gap the replay experiment suggested, which turned out to be covered). The kill count therefore
+   describes these 24 bugs, not the suite's detection rate; the held-out mutants of item 4 are the check on that.
+   Each is an exact text replacement in one source file (`scripts/sprint/a12-testing/mutate.py`). For each mutant
+   the harness checks that the replaced text occurs exactly once, applies it, runs the tests with a JUnit report and
+   restores the file. A mutant is *killed by* every test
    that went from passed or xfailed (in the unmutated run) to failed or error, so tests that already fail unmutated
    never count as kills; a run that produces no test outcomes is recorded as inconclusive, never as a survivor. The
    mutants were applied in a scratch copy of the worktree, never in the worktree itself, and were never committed.
@@ -169,7 +170,7 @@ Severity is for the test suite and what it lets through, on synthetic data unles
 | ID | Severity | Finding | Evidence | Reproduce | Status | Independent verification |
 |---|---|---|---|---|---|---|
 | TST-01 | HIGH (when found) | At `969af5f` the sprint head failed its own suite: two strict pins had outlived their fix, a third could never flip | `pytest -q` at `969af5f`: 2 failed, both `XPASS(strict)` (`tests/test_sprint_defenses.py`); at the merged head the same command has no failure | recorded: the unmutated run in `mutation_before_969af5f.json` (`baseline.outcomes`: both tests `failed`); the markers: `git show 969af5f:tests/test_sprint_defenses.py` | **fixed upstream** (in `653e707`: both markers removed, the third assertion rewritten, as this audit proposed); the process point stands | not checked (the full suite passes at the branch head, which is consistent with "fixed") |
-| TST-02 | HIGH | 7 of 24 hand-written bugs pass all 32 existing test files (11 of 24 passed the 26 files at `969af5f`). The 24 were chosen by the auditor, partly at suspected gaps, so 7 of 24 is not a miss rate; on held-out mechanical mutants drawn by a fixed rule the existing tests kill 5 of 8 (Wilson 95% interval 0.31-0.86, section 5.3). The survivors include test-label leakage into the threshold (M01) and into the calibrator (M12), an overlapping temporal split (M16) and a misaligned threshold tuner (M20); one more is killed only by accident (M14) and four by a single test function each | `mutation_before.json`, `mutation_before_969af5f.json`, section 5.1 | Appendix B (`mutate.py`) | open in the existing files; closed by the new tests for these mutants; extends AUD-40 with a reproducible harness | partially confirmed: M01, M09, M12, M16 and M20 applied together (the replacements in `mutate.py`): the 32 existing files gave 447 passed, 4 skipped, 40 xfailed, so all five survive, and the four targeted new tests all failed; one at a time, M01 and M12 fail `test_decision_rules_do_not_depend_on_test_labels` and M20 fails `test_cost_tuned_threshold_is_the_brute_force_optimum`. M08, M21 and the 17 killed rows were not re-run |
+| TST-02 | HIGH | 7 of 24 hand-written bugs pass all 32 existing test files (11 of 24 passed the 26 files at `969af5f`). The 24 were chosen by the auditor, partly at suspected gaps, so 7 of 24 is not a miss rate; on held-out mechanical mutants drawn by a fixed rule the existing tests kill 5 of 8 (Wilson 95% interval 0.31-0.86, section 5.3). The survivors include test-label leakage into the threshold (M01) and into the calibrator (M12), an overlapping temporal split (M16) and a misaligned threshold tuner (M20). Of the killed mutants, M14 is killed only by accident and four by a single test function each | `mutation_before.json`, `mutation_before_969af5f.json`, section 5.1 | Appendix B (`mutate.py`) | open in the existing files; closed by the new tests for these mutants; extends AUD-40 with a reproducible harness | partially confirmed: M01, M09, M12, M16 and M20 applied together (the replacements in `mutate.py`): the 32 existing files gave 447 passed, 4 skipped, 40 xfailed, so all five survive, and the four targeted new tests all failed; one at a time, M01 and M12 fail `test_decision_rules_do_not_depend_on_test_labels` and M20 fails `test_cost_tuned_threshold_is_the_brute_force_optimum`. M08, M21 and the 17 killed rows were not re-run |
 | TST-03 | MEDIUM | `evaluate.tune_threshold` sets false positives to 0 where precision is 0 (`evaluate.py:37`): thresholds that flag only legitimate rows are costed as flagging nothing, and "flag nothing" is never a candidate. The only committed artifacts shown to be affected are three cells of a degenerate one-feature model (test PR-AUC 0.004), not a typical operating point; the shipped thresholds are unaffected, and the other callers' artifacts were not searched | minimal case returns threshold 0.7 at reported cost 1, true cost 4; benchmark `ulb_creditcard` (REAL data) temporal/common (one feature, `amount_pct`; test PR-AUC 0.004 at a fraud rate of 0.13%), 3 of 3 seeds: reported validation cost 240, true 279 / 270 / 296; test cost 841 / 826 / 870 vs 750 for flagging nothing; all 12 re-run cells reproduce `within.json`; baseline thresholds unaffected (3 of 3 optimal) | `$PY scripts/sprint/a12-testing/threshold_on_weak_model.py`; `threshold_on_baseline.py`; pin `test_tune_threshold_counts_false_positives_where_no_fraud_is_flagged` | open; new; pinned | confirmed: `evaluate.py:37`; the minimal case (0.7 at reported cost 1, true cost 4); the reported cost differs from the true cost in 264 of 2,000 random weak models at 10:1 costs; `threshold_on_weak_model.py` re-run at the branch head reproduces its JSON exactly, and `within.json` shows recall 0, precision 0 and cost 841 / 826 / 870 for those rows. The baseline claim was checked by reading `threshold_on_baseline.json`, not re-run |
 | TST-07 | LOW | `test_replay_detects_population_shift` asserts that the monitor alerts on the day the shift starts, but in the tests' workspace it alerts on all 15 days before the shift too, with the workspace's own reference and with the 300,000-row model's reference alike | `replay_reference.json`: pre-shift alert days 15 of 15 with both references; 25-37 rows a day; a feature PSI over 0.25 on 15 of 15 days | `$PY scripts/sprint/a12-testing/replay_reference.py`; pin `test_replay_monitor_is_not_already_alerting_before_the_shift` | open; new evidence for AUD-32 and AUD-12; pinned. AUD-39's open part (which reference file is read) was closed by a07 | confirmed: the pin, run with `--runxfail`, fails with "15 of 15" (every pre-shift day alerts); `replay_reference.py` not re-run |
 | TST-05 | MEDIUM | Outcomes depend on test order. (a) `test_trust.py::test_runlog_records_training` fails with `KeyError: 'best'` whenever it runs after `test_release_gate_compares_and_promotes`, which appends a promotion record to the run log whose last line the first one reads. (b) The AUD-09 pin is an expected failure in the default order, a skip when no earlier test has attached a calibrator, and an unexpected pass (a failure under strict mode) in one full shuffle. (c) Two `test_trust` tests run their main assertion only if an earlier test attached a calibrator. (d) `test_sprint_calibration.py::test_results_files_carry_the_numbers_the_document_quotes` is skipped whenever a test that uses the session workspace has run before it (always, in the default order) and passes when its file runs alone | `isolation.json`: (a) failed in `within_1`, `within_2` and `all_1`, the three shuffles that put the two in that order; (b) skipped in `within_1`, `XPASS(strict)` in `all_2`; (d) skipped in the default-order run and all five other full runs, passed in the per-file run; `test_trust.py:246`, `release.py:186`, `test_audit_regressions.py:171`, `test_trust.py:342`, `:369`, `test_sprint_calibration.py:327` | (a) `$PY -m pytest -q -p no:cacheprovider tests/test_trust.py::test_release_gate_compares_and_promotes tests/test_trust.py::test_runlog_records_training` (1 failed, 1 passed); pin `test_runlog_test_does_not_depend_on_running_before_the_release_test`; the rest: `run_all.py gate isolation` | open; (a) and (d) are new, (a) is pinned; the random-order CI job AUD-39 asked for does not exist, and it would be red | confirmed for (a) and (d): the two test ids give 1 failed (`KeyError: 'best'`) and 1 passed; `test_sprint_calibration.py` alone gives 25 passed, and after a `trained_workspace` test 25 passed and 1 skipped. (b) and (c) were read in `isolation.json` and the code, not re-run |
@@ -217,10 +218,9 @@ when it is cheapest and the costs are counted correctly.
 against a test fraud rate of 0.0013), temporal split, seeds 0-2 (`benchmarks/results/benchmark-v1/within.json`).
 These cells show that the defect reaches a committed artifact. They are not a typical operating point (one feature,
 and no test fraud caught at any of the three thresholds), and they say nothing about how often the defect matters
-for a useful model.
-`threshold_on_weak_model.py` re-runs the twelve `ulb_creditcard` cells exactly as `benchmark.runner` does; all twelve
-reproduce the stored threshold and test cost, and the independent verification, re-running the script at the branch
-head, reproduced every number in its result file.
+for a useful model. `threshold_on_weak_model.py` re-runs the twelve `ulb_creditcard` cells exactly as
+`benchmark.runner` does; all twelve reproduce the stored threshold and test cost, and the independent verification,
+re-running the script at the branch head, reproduced every number in its result file.
 
 | Cell (seeds 0 / 1 / 2) | Validation: reported cost | Validation: true cost at the returned threshold | Validation: flag nothing | Test: cost at the returned threshold | Test: flag nothing |
 |---|---|---|---|---|---|
@@ -248,9 +248,9 @@ tunes per segment once a segment has 5 frauds), and at cost ratios where flaggin
 benchmark cells I did not look for further affected artifacts. The independent verification gives a sense of how
 common the miscosting is among weak models: on 2,000 random weak models at the default 10:1 costs the reported cost
 differed from the true cost in 264 (13%). Its report does not say how those models were drawn, so the 13% describes
-its generator, not real models. The
-earlier audit's pipeline table marks the threshold step "sound" (`docs/independent_audit.md:86`); that is about the
-split it uses, which is right, and the arithmetic was not checked there. The new brute-force property test is
+its generator, not real models. The earlier audit's pipeline table marks the threshold step "sound"
+(`docs/independent_audit.md:86`); that is about the split it uses, which is right, and the arithmetic was not
+checked there. The new brute-force property test is
 restricted to inputs where the top score belongs to a fraud (there the function is exact, 60 generated cases); the
 bug is pinned by a strict expected failure. Fix (proposal): count both directly, e.g.
 `fpr, tpr, thr = roc_curve(y, p, drop_intermediate=False)`, `fp = fpr * n_neg`, `tp = tpr * n_pos`; `roc_curve`'s
@@ -964,8 +964,8 @@ Each holds on the code at the head, on synthetic data, under the checks named:
 
 - **The mutation score is not a property of the suite.** 24 bugs chosen by one reader, partly at places that reader
   suspected were untested, each one line. A different list would give a different number; the held-out sample is
-  too small to settle it. Equivalent mutants were
-  avoided by construction (every mutant is killed by some test, existing or new).
+  too small to settle it. Equivalent mutants were avoided by construction (every mutant is killed by some test,
+  existing or new).
 - **Kills were measured on one workspace** (seed 1). Incidental kills would differ on another; direct kills should
   not. Not measured.
 - **"Pre-sprint files" is an attribution inside one run** at the sprint head, not a run of the old suite on the old
@@ -1486,10 +1486,11 @@ $PY $H/record_results.py       # registry records
 A separate verifier checked this audit at the branch head `1775d4b`, before the corrections in this version. In its
 own worktree it ran the full suite (474 passed, 4 skipped, 44 xfailed, exit 0: the 40 existing pins plus this
 audit's four; 491 existing and 31 new tests, 522 collected, as stated here; 391 s on a loaded machine) and the
-linter (clean). It applied mutants in a scratch copy with the exact replacements in `mutate.py`, ran the four strict
-pins with `--runxfail`, re-ran `threshold_on_weak_model.py`, and restored everything it changed. It found no change
-under `src/` and no file changed outside this audit's own paths. It left no script in the repository; its numbers
-below are quoted from its report, not re-run here.
+linter (clean). It applied mutants in its worktree with the exact replacements in `mutate.py` and restored `src/`
+with `git checkout` afterwards, ran the four strict pins with `--runxfail`, and re-ran `threshold_on_weak_model.py`
+(restoring the result file it rewrote). It found no change under `src/` on this branch and no file changed outside
+this audit's own paths. It left no script in the repository; its numbers below are quoted from its report, not
+re-run here.
 
 | Finding | Verdict | What the verifier did and found |
 |---|---|---|
@@ -1520,8 +1521,10 @@ Where each of the verifier's points was corrected:
 | Absolute runtime varies about threefold with load (391 s in the verification); lead with the shares | summary item 9 and section 8 lead with the shares; section 2, section 9 row 10 and the TST-11 row give the verifier's 391 s |
 | TST-03's MEDIUM is reasonable, but "a committed result shows it" should say these are degenerate cells | headline changed (summary item 2); severity kept |
 
-Severities are unchanged. No finding was refuted, and the verifier weakened the evidence for none; TST-02 stays HIGH
-because the two survivors it rests on, the test-label leaks M01 and M12, were among the five confirmed.
+Severities are unchanged. No finding was refuted. The verifier narrowed how two findings read without weakening their
+evidence: TST-02 is a list of bugs that pass, not a miss rate, and it stays HIGH because its severity comes from the
+two test-label leaks (M01, M12), both among the five survivors the verifier confirmed; TST-03's committed cases are
+degenerate cells, and it stays MEDIUM, which the verifier called reasonable.
 
 The verifier's overall recommendation was to merge with fixes: the main findings hold up, and the fixes it asked
 for were wording fixes. After the corrections the full suite passes (475 passed, 4 skipped, 44 xfailed: the one
