@@ -1,0 +1,126 @@
+{
+ "agent": "a14-performance",
+ "branch_head": "e509181c0168087aaaeb8f314b6ba335371fd402",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at e509181 through the sprint wrapper: 362 passed, 2 skipped, 33 xfailed in 122 s (exit 0), the same counts the specialist reported. `ruff check src tests`: All checks passed; `ruff check scripts/sprint/a14-performance` also clean. Mutation checks on the regression tests, each restored with `git checkout --` (worktree clean afterwards): (M1) making bench.run leave FRAUD_LOG_REQUESTS=0 behind fails both parametrisations of test_bench_leaves_request_logging_as_it_found_it; (M2) disabling `_log_to` fails the same test on `not log.exists()`; (M3) predict.py reverted to c94feb0 fails only test_score_with_matrix_returns_the_matrix_the_scores_came_from (AttributeError) and the three equality tests pass, as expected for a refactor rather than a bug fix; (M4) dropping the OOD override of the decision fails test_score_is_identical_to_the_shipped_version_for_every_bundle_shape; (M5) dropping the override of a caller-supplied decision column fails test_score_keeps_overriding_a_decision_column_the_caller_brought.",
+ "ownership_violations": [],
+ "findings": [
+  {
+   "id": "PERF-01",
+   "verdict": "confirmed",
+   "evidence": "Independent check (/private/tmp/claude-501/s/832164772425/scratchpad/a14/v_binning.py, own one-call replacement, not the specialist's shim), shipped configuration on the 210,000-row training split, OMP_NUM_THREADS=2, load 7-9: the bin mapper sees 189,000 weighted rows; stock fit 15.8 and 14.3 s with 11.4 and 10.6 s in the bin mapper (72-74%); one-call version 5.1 and 4.3 s with 0.47 and 0.52 s (3.1-3.3x). Thresholds equal on all features, n_iter 161 = 161, predict_proba on 45,000 test rows bit-identical, stock refit equals the shipped model. Installed scikit-learn 1.9.1 binning.py:96-100 is the per-rank list comprehension as cited; scikit-learn main already uses `_weighted_percentile_1d_sorted` in one call (fetched). CORRECTION: a stock fit makes 3,302 `_weighted_percentile` calls (13 of the 28 features x 254), not the 7,112 the document states; the other 15 features have at most 255 distinct values and take the midpoint path. The 62% pipeline share (417.2 of 671.6 s) and the paired step timings trace to steps_summary.json and steps/*_stock|_shim.json but were not re-run."
+  },
+  {
+   "id": "PERF-02",
+   "verdict": "partially_confirmed",
+   "evidence": "Rerun `fraud_detection.bench --repeats 30 --threads 1 2 8` at load 8-11: single /predict median 33.3 / 31.7 / 114.7 ms at OMP_NUM_THREADS 1 / 2 / 8, i.e. 3.4x (specialist 3.6x); the difference is in the boosted models (served model 1.2 / 1.3 / 8.6 ms, ensemble 7.0 / 7.5 / 69.7 ms). Thread scope confirmed by timing, not just the reported count (v_serving.py threads, OMP_NUM_THREADS=8, libomp): six models on one row take 66.7 ms; with threadpool_limits(1) set in the main thread 5.7 ms in the main thread but 54.0 ms in a worker thread, which still reports 8 threads. NOT confirmed: 'only the all-core setting reproduces the published 63 ms'. In the same rerun the parent process at 2 threads measured a 74.0 ms median (min 34.6, p95 103.5) for /predict under contention while its 2-thread child measured 31.7 ms, so load alone reaches that range. Absolute latencies were about 1.5x the specialist's (21 ms did not reproduce; the ratio did). Also: a limit set inside the worker thread does work (6.3 ms), so 'has to be the environment variable' is too strong; Linux/libgomp, the Docker target, is untested."
+  },
+  {
+   "id": "PERF-03",
+   "verdict": "confirmed",
+   "evidence": "My stage breakdown: ensemble 7.0 ms of 26.1 ms at 1 thread and 7.5 of 27.6 ms at 2 threads (27%), 69.7 of 100.5 ms at 8 threads. api.py:283 as cited. Tree counts (161 served, 907 in members) read from extras.json, not recounted."
+  },
+  {
+   "id": "PERF-04",
+   "verdict": "confirmed",
+   "evidence": "api.py:278-279 call predict.score then features.matrix again. Counting features.engineer calls through api._score: 2 without reasons, 3 with reasons. One matrix pass for one row: 2.94 ms. The strict xfail test_api_engineers_a_request_once xfails as intended."
+  },
+  {
+   "id": "PERF-05",
+   "verdict": "partially_confirmed",
+   "evidence": "One row: OOD check 6.9-7.1 ms against 1.2-1.3 ms for the model in my rerun (5-6x), same ratio as claimed. The 45,000-row share, the 96.5% bundle share and the compiled prototype's timings were not re-run (equality flags read from fast_paths.json only)."
+  },
+  {
+   "id": "PERF-06",
+   "verdict": "not_checked",
+   "evidence": "Timings and equality flags trace to fast_paths.json; not re-run. The small-data equality test passes in the suite."
+  },
+  {
+   "id": "PERF-07",
+   "verdict": "confirmed",
+   "evidence": "explain.py:67 builds shap.TreeExplainer inside attributions. Measured: explain_rows for one row 21.2 ms, of which the explainer build is 15.5 ms; shap_values with a cached explainer 0.24 ms and np.array_equal to the per-call result. api._score for one row: 22.9 ms without reasons, 39.4 ms with (adds 16.5 ms; specialist 19.9-23.7 ms)."
+  },
+  {
+   "id": "PERF-08",
+   "verdict": "not_checked",
+   "evidence": "Not re-run (a concurrency sweep at 8 OpenMP threads pushed the load average to 38 in the specialist's run). Numbers trace to bench_omp1_concurrency.json and bench_all_cores_inprocess_limit.json. The prose overstates them: see overstatements."
+  },
+  {
+   "id": "PERF-09",
+   "verdict": "partially_confirmed",
+   "evidence": "500 rows: the response loop timed on its own (iterrows + Scored construction) is 11.3 ms of a 39.1 ms call, matching 11.5-15.0 ms. Request log for 500 rows was 16-22 ms in my loaded rerun against the claimed 10.5 ms. For ONE row the loop is 0.06 ms, while bench.py reports 2-3 ms (7-10%) as 'response objects': that row is a remainder (predict.score frame handling and timing noise), not response objects; at 8 threads the remainder was 0.0 ms in the specialist's file and 79 ms in mine."
+  },
+  {
+   "id": "PERF-10",
+   "verdict": "not_checked",
+   "evidence": "Not re-run; numbers present in extras.json (monitor_endpoint). The 1.5 s figure is labelled as extrapolated."
+  },
+  {
+   "id": "PERF-11",
+   "verdict": "partially_confirmed",
+   "evidence": "`git show c94feb0:src/fraud_detection/bench.py`: each batch timed once (line 60-64), no machine/thread/load record, FRAUD_LOG_REQUESTS forced to 0. But 'cold' is wrong: line 52 makes a warm-up call and 100 single calls precede the batches. And the published batch table (155 / 1,481 / 6,084 rows/s) is close to the new benchmark's own 8-thread row (116 / 1,290 / 4,864), so single-shot timing is not what made it misleading; the thread setting is. The new bench.py does warm up, repeat, record the machine and sweep threads (ran it)."
+  },
+  {
+   "id": "PERF-12",
+   "verdict": "confirmed",
+   "evidence": "c94feb0 bench.py:48 sets the variable and never restores it. Re-introducing the leak in my worktree fails test_bench_leaves_request_logging_as_it_found_it for both starting states; restored afterwards."
+  },
+  {
+   "id": "PERF-13",
+   "verdict": "not_checked",
+   "evidence": "History timings (0.31 / 1.06 / 4.30 / 9.39 s) trace to extras.json; not re-run (memory budget). Note the 6M rows are the synthetic file tiled with fresh account names, so per-account depth does not grow with size (dest_max_prior_txns is 229 at every size)."
+  },
+  {
+   "id": "PERF-14",
+   "verdict": "partially_confirmed",
+   "evidence": "predict.score output unchanged: 64 exact frame comparisons against the function exec'd from `git show c94feb0` (4 bundle shapes x 8 frames incl. duplicate index, string index, pre-existing output columns, all-OOD rows, whole test split x 2 thresholds), input not mutated, empty frame raises the same error; legacy.py is a faithful copy. Memory, cold start and bundle-load figures not re-measured."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/predict.py",
+   "verdict": "correct",
+   "note": "Output-identical refactor that adds score_with_matrix (not a bug fix, not a methodology change; no measurable speed-up, as the specialist says). Verified equal to the c94feb0 function on 64 frame/bundle/threshold combinations. One latent fragility, not triggered today: line 44 `new[\"decision\"][is_ood] = \"review\"` writes into the numpy string array returned by calibration.decide. It is safe only because decide's np.where includes the literal \"review\" (dtype <U6, also true of the merged worktree-sprint version); a narrower array would be silently truncated to 'revie' (checked: numpy does this), where the old pandas .loc assignment could not. Prefer `np.where(is_ood, \"review\", decision)`."
+  },
+  {
+   "file": "src/fraud_detection/bench.py",
+   "verdict": "questionable",
+   "note": "A rewrite (104 -> 517 lines), within the specialist's mission and owned file; the PERF-12 fix (_logging restores the variable, _log_to keeps the benchmark off the real request log) is correct and mutation-tested. JSON keys consumed elsewhere (single.predict.p50_ms, batch[].per_row_ms) are kept and tests/test_api.py::test_bench_measures_latency still passes. Issues: (1) stage_breakdown labels the remainder of the call 'response objects' and its docstring says it is the per-row response loop; for one row the loop is 0.06 ms of the 2-3 ms so labelled, and write_report can list it among 'the largest steps'. (2) write_report still prints 'so reasons belong on the analyst's click, not in the hot path', which the specialist's own PERF-07 says does not follow. (3) The module docstring states as general fact that a run-time limit 'applies to the thread that sets it'; verified here only for libomp on macOS. (4) thread_sweep children ignore --no-stages. (5) Under load the parent run and its same-setting child disagreed 74 vs 32 ms, so the report's single 'load average when the run started' is not enough to read a number against."
+  },
+  {
+   "file": "tests/test_sprint_perf.py",
+   "verdict": "correct",
+   "note": "18 passing tests and 3 strict xfails behave as described; mutations of both owned files are caught. It imports prototypes from scripts/sprint/a14-performance/ by path, so the suite now depends on that directory staying in place."
+  },
+  {
+   "file": "scripts/sprint/a14-performance/binning_patch.py",
+   "verdict": "correct",
+   "note": "Faithful copy of scikit-learn 1.9.1's function with the single change claimed; refuses to install on an unchecked source hash. Its docstring repeats the wrong '7,112 times per fit' count."
+  }
+ ],
+ "overstatements": [
+  "docs/performance_audit.md:24 and :138 (and binning_patch.py:10): '7,112 sorts of a 189,000-element array per fit'. Measured: 3,302 calls per fit; only 13 of 28 features take the weighted-percentile path. The number is 28 x 254 arithmetic, not a measurement.",
+  "docs/performance_audit.md:34-39, :243-244, :390-392 and the report's claims_invalidated: the published 63 ms is attributed to the all-core setting because 'only the all-core setting reproduces a number in that range' / 'not by one or two threads'. A 2-thread run under contention gave a 74.0 ms median in verification. The attribution is plausible (Makefile and Dockerfile set no thread variable; the published spread is tight, p95 67 ms) but rests on that inference, not on exclusion.",
+  "'21 ms with one or two threads' is presented as the latency; it is this machine at load about 5. At load 8-11 the same settings gave 32-33 ms. Only the ratio (3.4-3.6x) reproduced.",
+  "docs/performance_audit.md:326: 'One OpenMP thread gives five times the throughput of the all-core default at every level of concurrency'. From its own table: 5.0x, 4.1x, 3.2x, 3.6x at 1 / 2 / 4 / 8 client threads, from two runs at different commits and loads.",
+  "docs/performance_audit.md:42-44, :249-255 and patch 2: 'A run-time limit does not fix it' / 'a fix has to be the environment variable'. True of a limit set in the main thread on macOS/libomp; a limit set inside the worker thread works (6.3 vs 54 ms), and Linux/libgomp, which the Docker image would use, was not measured.",
+  "PERF-11 and section 5: batches 'timed once, cold'. The old benchmark warmed up and ran 100 single calls first; and its batch table is close to the new benchmark's 8-thread row, so the 'SC' label on the invalidated batch-throughput table overstates what single-shot timing explains. Absolute batch throughput moved 2x between the specialist's run and mine at the same thread setting.",
+  "PERF-03 table and PERF-09: 'Response objects' for one row (2.1-2.9 ms, 10%) is a remainder, not the response loop (0.06 ms measured).",
+  "Header: 'load average 5 to 9'. Results in the document include a run at 12.7 and one that drove the load to 38; the report itself says 5 to 13.",
+  "Summary item 1 headline 'More than half of the pipeline's run time' combines a 2-thread profiled run of twelve steps (cProfile on) with baseline seconds from a different run for the other 23; it holds (about 53-56%) only at the wrapper's 2-thread setting, which `make` does not use. The body says so; the headline does not."
+ ],
+ "required_fixes": [
+  "docs/performance_audit.md:24, :138 and scripts/sprint/a14-performance/binning_patch.py:10: replace '7,112 sorts per fit instead of 28' with the measured 3,302 calls (13 of 28 features have more than 255 distinct values; the rest take the midpoint path).",
+  "docs/performance_audit.md summary item 2, 'PERF-02 in detail' and section 5: drop 'only the all-core setting reproduces' / 'not by one or two threads'. State that the published run used the default (no thread variable) and that 8 threads give 74-115 ms here, and add that a 2-thread run under contention also reached 74 ms, so the attribution is an inference. Lead with the ratio (3.4-3.6x in three runs), not with 21 ms.",
+  "docs/performance_audit.md:326: replace 'five times the throughput at every level of concurrency' with '3.2 to 5.0 times', and say the two rows come from different runs.",
+  "Scope the run-time-limit statement (doc lines 42-44, 249-255, patch 2, bench.py module docstring and thread_sweep docstring) to: a limit set in the main thread, macOS/libomp; a limit inside the handler thread works; Linux/libgomp untested. The OMP_NUM_THREADS recommendation stands.",
+  "src/fraud_detection/bench.py stage_breakdown and write_report: rename 'response objects' to what it is (remainder: frame handling, response loop, noise) or time the response loop directly, and correct the docstring; adjust the one-row row of the PERF-03 table accordingly.",
+  "PERF-11 and section 5: remove 'cold'; note that the published batch table is reproduced within noise by the new benchmark at 8 threads, and downgrade the strength label on the batch-throughput bullet from SC to directionally suggestive.",
+  "src/fraud_detection/bench.py write_report: stop emitting 'so reasons belong on the analyst's click, not in the hot path' unconditionally, or qualify it, since PERF-07 shows the cost is the per-call explainer.",
+  "Optional hardening in src/fraud_detection/predict.py:44: use `np.where(is_ood, \"review\", new[\"decision\"])` so a narrower string array from decide cannot be truncated silently.",
+  "Header of docs/performance_audit.md: state the real load range (5 to 13, with one run that reached 38)."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "Verified sprint/a14-performance at e509181 (fork point c94feb0; the three-dot diff against worktree-sprint is empty because the branch is already merged, so ownership was checked against c94feb0). No ownership violations: 69 files, all in the owned set. Suite 362 passed / 2 skipped / 33 xfailed, ruff clean, worktree left unchanged.\n\nThe two headline findings hold in substance. PERF-01 reproduced with an independent replacement: the shipped fit goes from 14.3-15.8 s to 4.3-5.1 s with bit-identical thresholds, iteration count (161) and test scores, and the stock refit equals the shipped model. PERF-02's ratio reproduced (33 / 32 / 115 ms at 1 / 2 / 8 threads, 3.4x), and a timing check confirms a main-thread limit does not reach a worker thread. PERF-04, PERF-07 and PERF-12 are confirmed directly; predict.score is exactly unchanged on 64 comparisons against the pre-change source.\n\nWhat does not hold as written: the '7,112 sorts per fit' figure is arithmetic, the measured count is 3,302; 'only the all-core setting reproduces the published 63 ms' is contradicted by a 2-thread run that measured 74 ms under load; absolute latencies moved about 1.5x with load, so 21 ms is not a stable number; 'five times the throughput at every level' is 3.2-5.0x; the benchmark's 'response objects' row is a remainder and is wrong for single rows; 'timed once, cold' misdescribes the old benchmark. Not re-run: the twelve-step profile, the paired pipeline steps, concurrency, history at scale, /monitor, cold start and the feature/OOD prototypes (numbers traced to committed files only). Everything is synthetic data on one loaded macOS laptop; Linux/libgomp is untested.\n\nRecommendation: merge with the wording and labelling fixes listed; no source change blocks the merge."
+}

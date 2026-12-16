@@ -1,0 +1,146 @@
+{
+ "agent": "a15-reproducibility",
+ "branch_head": "21acbc449bb6db7dc58e49c2739f0a7ecd41924d",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite ($PY -m pytest -q -p no:cacheprovider) at 21acbc4: 359 passed, 3 skipped, 34 xfailed in 145 s, exit 0, matching the specialist's counts. ruff check src tests: all checks passed (scripts/sprint/a15-reproducibility also clean). tests/test_sprint_repro.py::test_xgboost_fingerprint... is skipped here; run with xgboost made loadable (DYLD_FALLBACK_LIBRARY_PATH to scikit-learn's .dylibs) it passes. Revert checks, each restored with git checkout: lineage.py at base c94feb0 -> 12 tests of tests/test_sprint_repro.py fail, including both data-fingerprint tests; runlog.py at base -> the 3 run-log tests fail. Mutations: reading record arrays as raw bytes -> forest test and canonical-walk test fail; removing the execution-only skip -> 3 tests fail; dropping calibrator, conformal and ood from DECISION_KEYS -> nothing fails (test gap). Worktree left clean.",
+ "findings": [
+  {
+   "id": "REP-01",
+   "verdict": "confirmed",
+   "evidence": "Independent script on the baseline splits, xgboost loaded through scikit-learn's bundled OpenMP runtime, train.build_models candidate: validation PR-AUC 0.90998 (HGB tuned 0.88595 in models/metrics_val.json), test PR-AUC 0.88418, TP 53 / FP 43 / FN 5 at threshold 0.0702, and clone(model).fit without eval_set raises 'ValueError: Must have at least 1 validation dataset for early stopping.' All match. Not rerun: the 40-step xgboost quick start; '20 of 24 bullets' is traced to readme_bullets.json only, and 5 of those 20 (Fragility, Novelty, Time, Release gate, Explanations) also differ from the committed README without xgboost. One seed, one macOS machine, stand-in runtime; Linux untested, as the specialist says."
+  },
+  {
+   "id": "REP-02",
+   "verdict": "partially_confirmed",
+   "evidence": "Reran ws.py --plan train_only (fresh git-archive workspace, README order, no tuned parameters): HGB validation 0.8126, test PR-AUC 0.8547, precision 0.7385, recall 0.8276, threshold 0.2471, exactly as stated. The full 40-step literal run was not rerun; 0 identical / 3 timing / 27 substantive (after leaving out 2 benchmark reports) and lineage_strict rc 1 are traced to compare_literal_vs_committed_4e2fb2f.json and runs/literal/snapshot.json. The ws.py literal plan matches the README quick start. Caveat: the comparison is branch-head code against documents committed from 4e2fb2f code; the tuned order at the same head already differs in 15 of 30 documents, so the README order alone accounts for the other 12, not for all 30."
+  },
+  {
+   "id": "REP-03",
+   "verdict": "confirmed",
+   "evidence": "Baseline models/hist_gradient_boosting.joblib: legacy fingerprint d26f74f8446a19e3 on first load, 14d996807a2b53a1 on second, _bin_mapper.n_threads 2, estimator fingerprint 0fb7aed76a11d215. Setting n_threads to 8 on a fresh first load gives legacy 32dbb8fc4dbd2364, the value in the committed README, REPORT, MODEL_CARD and reports/lineage.md, while the estimator fingerprint stays 0fb7aed76a11d215. best.joblib decision fingerprint 3e71173464d3bebc. I did not read the owner's file in the main checkout, so 'both files' is confirmed through the mechanism, not by loading the second file."
+  },
+  {
+   "id": "REP-04",
+   "verdict": "confirmed",
+   "evidence": "Baseline random_forest.joblib in 3 fresh processes: 3 legacy fingerprints, 3 joblib.hash values, 1 estimator fingerprint (d1383c318ee7922c). Reading record arrays as raw bytes in lineage._feed makes test_forest_fingerprint_is_stable_although_its_pickle_is_not fail, consistent with the padding-byte explanation. rf_hash_mechanism.py not rerun."
+  },
+  {
+   "id": "REP-05",
+   "verdict": "confirmed",
+   "evidence": "Old code read (size and mtime hash). With lineage.py reverted to c94feb0 both test_data_fingerprint_survives_a_copy_and_a_new_modification_time and test_data_fingerprint_changes_when_one_byte_changes fail; they pass at head. The three example fingerprints were not regenerated."
+  },
+  {
+   "id": "REP-06",
+   "verdict": "confirmed",
+   "evidence": "Static, as claimed: uv.lock has 178 [[package]] entries with numpy 2.4.6/2.5.5, scipy 1.17.1/1.18.1, shap 0.51.0/0.54.1, xgboost 3.2.0/3.4.1, numba 0.53.1/0.68.1, llvmlite 0.36.0/0.50.0; Makefile:5, ci.yml:25 and Dockerfile:18 use 'uv pip install -e', none names the lock; requires-python >=3.11. Nothing installed; the 'cannot be built on Intel Mac' expectation is untested."
+  },
+  {
+   "id": "REP-07",
+   "verdict": "partially_confirmed",
+   "evidence": "benchmarks/results/benchmark-v1/manifest.json: commit 5bf4f3b, dirty true, started 2026-11-28T02:57:48Z; 964e886 (child of 5bf4f3b) committed 02:57:51Z, 3 s later. The 11-commit mapping (artifact_commits.py) was not rerun."
+  },
+  {
+   "id": "REP-08",
+   "verdict": "confirmed",
+   "evidence": "runlog.py reverted to base: the three run-log tests fail; at head they pass. train.py:158-163 saves best.joblib before calling record, so the best_model stamp names the model just produced."
+  },
+  {
+   "id": "REP-09",
+   "verdict": "partially_confirmed",
+   "evidence": "The last-digit difference in models/privacy.json sweep[3].train_loss is in compare_reproduce_final_vs_reproduce_xgb_present.json as stated. But the document's '8 distinct outputs, 89 of 45,000 rows' is not what the committed rf_determinism.json and the registry record say (6 distinct outputs, 18 rows); 8 and 89 exist only in the version of that file at commit 6aad858. Bound 2.2e-16 and one decision vector agree in both. Not rerun."
+  },
+  {
+   "id": "REP-10",
+   "verdict": "not_checked",
+   "evidence": "Not reproduced. Consistent side evidence only: run snapshots at head record estimator fingerprint 8ede32ddfdeafc99 against 0fb7aed76a11d215 for the baseline model."
+  },
+  {
+   "id": "REP-11",
+   "verdict": "confirmed",
+   "evidence": "test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_on ran (not skipped) and passed; shasum of data/raw/synthetic.csv starts ccd154d720c0020e31ea."
+  },
+  {
+   "id": "REP-12",
+   "verdict": "confirmed",
+   "evidence": "Static: Dockerfile:19 copies models/best.joblib; git ls-files models lists only models/.gitkeep; Dockerfile:18 installs from ranges. Image not built."
+  },
+  {
+   "id": "REP-13",
+   "verdict": "not_checked",
+   "evidence": "Not rerun (two 17-step runs). compare_hashseed_0_vs_123.json holds 44 identical / 4 timing / 3 substantive and 10 identical binary files, as the document says."
+  },
+  {
+   "id": "REP-14",
+   "verdict": "confirmed",
+   "evidence": "Independent grep of src: no global numpy generator calls, no stdlib random, no default_rng() without a seed, no hash(); 60 modules; seed_audit.json lists no unseeded site. Static only."
+  },
+  {
+   "id": "REP-15",
+   "verdict": "not_checked",
+   "evidence": "Not rerun. compare_threads_2_vs_8.json holds 42 / 4 / 5 as stated. The thread-count dependence of the legacy fingerprint alone is confirmed under REP-03."
+  },
+  {
+   "id": "REP-16",
+   "verdict": "partially_confirmed",
+   "evidence": "Seed 42 only: the golden test passes and the on-disk file matches ccd154d7. Run snapshots show the same synthetic.csv and test.parquet hashes in five full-size runs. The five-seed, two-environment check and the benchmark checksums were not rerun."
+  },
+  {
+   "id": "REP-17",
+   "verdict": "confirmed",
+   "evidence": "Snapshots: shap_summary.png 2bbb6cd1 / 2ee4ee8f / 7bed41f0 in tuned_first / reproduce_xgb_present / reproduce_final with identical shap_bar.png (149ffe1c) and equal estimator fingerprint. explain.py:119 passes no rng; installed shap _beeswarm.py uses np.random.shuffle and np.random.randn when rng is None. The strict xfail fails as expected, but it compares two calls in one process, which would differ even with a seeded global generator, so it is weaker than the claim it pins."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/lineage.py",
+   "verdict": "questionable",
+   "note": "data_fingerprint (SHA-256 of the three split files) is a correct, minimal bug fix. estimator_fingerprint, decision_fingerprint, file_sha256 and the 70-line canonical walk are a new feature, not a bug fix, but additive: model_fingerprint is unchanged, so /version and the documents behave as before, and no modelling or evaluation code is touched. Independent checks pass: same value at fit time and after reload for HGB, forest and LR pipeline; stable across processes for the forest; invariant to n_threads; the decision fingerprint moves when any of threshold, cost_threshold, review_band, calibrator, conformal, ood is nudged by 1e-9. Problems: (1) write_report prints 'Content identifiers, the same wherever and whenever they are computed' and '(content of the three splits)'; the data fingerprint hashes Parquet file bytes, which embed 'parquet-cpp-arrow version 26.0.1' and pandas 3.1.1, and the estimator fingerprint walks pickled state, so both change with library versions, and only one machine was tested. (2) _feed raises TypeError ('int' object is not iterable) for an object whose pickled state is a non-iterable scalar; audit() does not guard it, so fraud-lineage would crash on such an estimator. (3) Functions, lambdas and bound methods are hashed by qualified name only (two lambdas with different bodies, or one method bound to two objects, hash equal). (4) EXECUTION_ONLY keys are skipped in every dict at any depth, and 'verbose' and 'n_jobs' are hyperparameters, so the docstring's 'changes when any ... hyperparameter ... changes' is not true for them. (5) No test covers calibrator, conformal or ood in DECISION_KEYS: removing them leaves the suite green."
+  },
+  {
+   "file": "src/fraud_detection/runlog.py",
+   "verdict": "correct",
+   "note": "Adds git_dirty, data_fingerprint, tuned_params_on_disk, best_model and environment to each entry; fraud-runs prints old and new entries. Failures to read the model or parameters are recorded, not raised. Minor: tuned_params_on_disk is read when the entry is written, after training, while the module docstring says 'when the run started'; under --no-tuned the 'tuned yes' column describes the disk, not what was fitted (args are recorded); git_dirty ignores untracked files (documented). record() now loads best.joblib and hashes three files per call (about 0.05 s here)."
+  },
+  {
+   "file": "Makefile",
+   "verdict": "correct",
+   "note": "Additions only: a reproduce target built from 34 existing targets (all present), with TRAIN_ARGS and STRICT variables that already exist. Order equals ws.py's reproduce plan. Never executed through make by the specialist or by me. Under 'make -j' the grouped sub-makes could run studies in parallel; a .NOTPARALLEL line would rule that out."
+  },
+  {
+   "file": "tests/test_sprint_repro.py",
+   "verdict": "questionable",
+   "note": "20 tests, meaningful: they fail on revert and on two of three mutations. Gaps: decision-fingerprint coverage of calibrator, conformal and ood; the SHAP xfail compares two calls in one process; the xgboost test is skipped where xgboost cannot load (it passes when it can)."
+  },
+  {
+   "file": "pyproject.toml",
+   "verdict": "correct",
+   "note": "Not changed."
+  }
+ ],
+ "ownership_violations": [],
+ "overstatements": [
+  "Summary and REP-02 title: 'reproduces none of the 30 documents'. Measured with branch-head code against documents committed from 4e2fb2f code; the tuned order at the same head already misses 15 of 30, so the README order alone explains 12 documents, and the literal order was never run at 4e2fb2f. The split is disclosed later in the text but not in the headline.",
+  "Summary: 'not on most other machines'. One macOS arm64 machine was used, xgboost was enabled through a stand-in runtime, and Linux was not run; 'most' is unsupported.",
+  "Summary: 'Three conditions have to hold ... use Python 3.11 with the locked library versions'. The third condition is read from the lock; no other Python or library version was run, so its necessity is a hypothesis.",
+  "REP-01: '20 of the 24 README bullets' attributed to xgboost. Five of those bullets differ from the committed README without xgboost (sprint code changes); one run, one seed.",
+  "Section 7 step 3: the data fingerprint 'must be the same on any machine for the same code'. Untested off this machine, and the hashed Parquet bytes embed pyarrow 26.0.1 and pandas 3.1.1 version strings. The same overclaim is in the generated lineage report ('the same wherever and whenever they are computed').",
+  "Section 1 and 'Survived': 'a same-environment repeat of the whole pipeline moved no printed number' and 'matched the first run in ... every report'. The two runs are one pair, made at different commits (a2e3c4f, 020c985) with different recipes (34 and 35 steps), and four documents differ because of the added lineage pass. Section 4.4 says so; the summary does not.",
+  "REP-09: '8 distinct outputs ... 89 of 45,000 rows' cannot be traced to the committed rf_determinism.json or the registry record, which say 6 and 18.",
+  "Section 5 and the docstring: the estimator fingerprint is 'different when ... a hyperparameter ... changes' and 'the same for every load, process, hash seed'. Not true for the excluded names (verbose, n_jobs); tested for two or three hash seeds and three estimator types on one machine.",
+  "'The deployed decision rule was reproduced exactly from a clean tree' rests on decision-fingerprint equality with the owner's current models/best.joblib, read once by the specialist; I confirmed only the regenerated side (3e71173464d3bebc).",
+  "The per-run report copies that every compare_*.json was derived from (845 files) are not in git, so those counts can be re-derived only by rerunning about 20 minutes per run; the 22 / 8 baseline row rests on an orchestrator file outside the repository (it does list 8 differing files)."
+ ],
+ "required_fixes": [
+  "docs/reproducibility_audit.md, summary point 2 and REP-02: state the README-order effect separately from sprint code drift (at the same head, 12 identical documents become 0; 15 differ in either order), or run the literal order at 4e2fb2f code before saying 'none of 30'.",
+  "docs/reproducibility_audit.md, REP-01: say that 5 of the 20 differing bullets also differ without xgboost; replace 'not on most other machines' with what was tested (one Mac, stand-in OpenMP runtime, Linux not run); mark the Python 3.11 / locked-versions condition as untested.",
+  "src/fraud_detection/lineage.py write_report and docstrings, and section 7 step 3 of the document: remove 'the same wherever and whenever they are computed' and 'must be the same on any machine'. Say the data fingerprint is a hash of the Parquet files' bytes (which embed the pyarrow and pandas versions), that the estimator fingerprint is tied to the library versions, and that both were checked on one machine. Note that verbose and n_jobs are excluded hyperparameters.",
+  "docs/reproducibility_audit.md, REP-09 and section 4.5: reconcile '8 outputs, 89 rows' with the committed rf_determinism.json and registry record (6 outputs, 18 rows), for example by giving both runs.",
+  "docs/reproducibility_audit.md, summary point 8 and the 'Survived' table: say the full-size repeat is one pair of runs at different commits with one step added, and that four documents differ for that reason.",
+  "tests/test_sprint_repro.py: assert that decision_fingerprint changes when the calibrator, the conformal entry and the ood entry change (removing them from DECISION_KEYS currently passes the suite).",
+  "src/fraud_detection/lineage.py _feed: handle a pickled state that is not a dict, tuple, list or iterable (currently TypeError), or guard the two fingerprint calls in audit() the way runlog.best_model does.",
+  "Optional: add .NOTPARALLEL to the Makefile reproduce section, and make the SHAP xfail compare two fresh processes so it pins the claim it states."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The branch's numbers reproduce; the fixes needed are wording, one test gap and one untraceable figure. Verified at 21acbc4 in a clean detached worktree: 359 passed, 3 skipped, 34 xfailed; ruff clean; no ownership violations (62 files, all inside the owned paths; Makefile additions only; pyproject.toml untouched). The three-dot diff against worktree-sprint is empty because the branch is already merged, so ownership was checked against its fork point c94feb0.\n\nWhat I reproduced independently:\n- **REP-01 (xgboost flips model selection):** with xgboost loadable it scores 0.9100 on validation against 0.8859 for the tuned HGB. Test PR-AUC is 0.8842 with TP 53 / FP 43 / FN 5 at 0.0702, and refitting without a validation set raises the stated ValueError.\n- **REP-02 (README order):** a fresh workspace in README order gives 0.8547 / 0.7385 / 0.8276 at 0.2471. The full 40-step run was not rerun; its document counts are traced to the committed comparison files.\n- **REP-03 (fingerprint pair):** the baseline booster has legacy fingerprint d26f74f8446a19e3 with n_threads 2. Setting n_threads to 8 on a fresh load yields exactly the committed 32dbb8fc4dbd2364, and the content fingerprint stays 0fb7aed76a11d215.\n- **REP-04, REP-05, REP-08, REP-11, REP-17** are confirmed by process checks, revert checks, the golden test and the run snapshots.\n- **REP-06, REP-07, REP-12** hold as static readings.\n- **Not checked:** REP-10, REP-13 and REP-15 were not rerun.\n\nWhat needs fixing:\n- **Headlines stronger than the evidence:** \"none of 30 documents\" and \"20 of 24 bullets\" mix the README-order and xgboost effects with sprint code drift. \"Not on most other machines\" and the Python 3.11 condition rest on one Mac.\n- **\"Same on any machine\" is wrong for the data fingerprint:** it hashes Parquet bytes that embed pyarrow and pandas version strings, and the generated lineage report repeats the overclaim.\n- **REP-09 figure:** the document says 8 outputs and 89 rows; the committed result file and registry record say 6 and 18.\n- **Test gap:** dropping calibrator, conformal and ood from the decision fingerprint leaves the suite green, although the current code does respond to all six parts.\n- **Edge case:** `lineage._feed` raises TypeError on an object whose pickled state is a scalar, and `fraud-lineage` does not guard it.\n\nThe source changes are additive and touch no modelling or evaluation code. The data-fingerprint and run-log changes are bug fixes; the new content fingerprints are a feature, sound on the three estimator types tried. All results are synthetic PaySim-shaped data on one macOS arm64 machine. I did not read the owner's main checkout or run make, uv or docker."
+}

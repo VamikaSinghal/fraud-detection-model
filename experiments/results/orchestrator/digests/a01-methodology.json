@@ -1,0 +1,598 @@
+{
+ "slug": "a01-methodology",
+ "summary": "On SYNTHETIC PaySim-shaped data, about 40% of headline PR-AUC comes from the destination's balance after the transfer is booked. The data are fresh draws from the project's own generator: pool A (seeds 101-103) and the verifier's pool B (seeds 911-913), each 900,000 rows and 1,170 frauds. Without newbalanceDest, errorBalanceDest and deltaDest, fresh PR-AUC falls from 0.895 to 0.517 and recall from 0.92 to 0.56 (3 seeds; every paired 95% interval inside [-0.44, -0.32]; pool B 0.892-0.894 -> 0.496-0.499). So for an authorization-time auto-block the measured performance is about half (A01-01, HIGH, statistically convincing on this generator; not run on PaySim). Early stopping on about 27 hold-out frauds with patience 50 makes model quality depend on the seed: over nine seeds, fresh PR-AUC is 0.789-0.920 on one random split (split seed 0), and 0.873-0.912 on the shipped split. Patience 200 beat patience 50 in every paired run tried, across three splits and both pools: +0.090 [0.056, 0.124] on split seed 0 and +0.024 [0.008, 0.040] on the shipped split (A01-15, HIGH). Over six paired seeds the fresh-data tuning gain is +0.010 [-0.001, +0.020] on pool A and +0.014 [0.011, 0.018] on pool B, a seventh to a fifth of the published validation +0.073 (size directionally suggestive). The earlier +0.021 was the seed-42 pair, the largest of six. The release gate held all five identical-configuration seed retrains against the shipped champion. Three are indistinguishable from it and two are worse; this is one draw (LOW, corroborates STAT-01). No mule-exposure effect (-0.012 [-0.037, +0.013], bound about +/-0.03) or time-interleaving effect (-0.009 [-0.034, +0.014]) was detected, but both nulls are expected by construction on this generator (directionally suggestive). One float-level causality bug in the history prior amounts (at most 3.4e-7, no effect on the model) was fixed with three regression tests.",
+ "verification": {
+  "verified": true,
+  "recommendation": "merge_with_fixes. The verifier checked branch head 411350d; its verdict and the correction report are both present. All required fixes were applied on sprint/a01-methodology-fix (7a9b93a, 97f03e5, 3588a7c; 12cfdb6 is an empty completion commit) and merged into worktree-sprint at 94907c2. The optional fix, behavioural strict-xfail tests, was applied too. Suite at 411350d: 108 passed, 8 xfailed. After the fix: 678 passed, 4 skipped, 41 xfailed. ruff is clean. Three items were outside the correction agent's files and are left as orchestrator todos, still unapplied: the structured report JSON, the A01 entries in docs/autonomous_sprint_results.json, and a registry record for exp_tuning_gain_seeds.",
+  "confirmed": 7,
+  "partially_confirmed": 3,
+  "refuted": 0,
+  "not_reproducible": 0,
+  "not_checked": 6,
+  "main_corrections": [
+   "Tuning gain. Was: '+0.021 [0.012, 0.032], real, a third of the validation figure, statistically convincing'. Now: over six paired seeds, pool A +0.010 [-0.001, +0.020] (5/6 positive) and pool B +0.014 [0.011, 0.018] (6/6), a seventh to a fifth of the validation +0.073; size directionally suggestive. The verifier showed +0.021 is the seed-42 pair, the largest of six; new script exp_tuning_gain_seeds.py and tuning_gain_seeds.json.",
+   "A01-06. Was: 'the gate holds statistically identical challengers ... including the three that beat the champion ... statistically convincing (5 of 5)', MEDIUM, new. Now: held all five seed retrains; three are indistinguishable from the champion and two are worse on fresh data (seed 2 about -0.03, seed 3 about -0.02), so two holds are right; one draw; LOW, corroborates STAT-01 (0/120), not new. The verifier's evidence: on pool B the champion is first of six. 'Would hold almost anything' was removed as untested.",
+   "A01-15. Was: 'the same pipeline with another model seed produces models from 0.79 to 0.92; the shipped seed is a fair draw (fourth of six)'. Now: 0.79-0.92 is on one random split (split seed 0); the shipped split gives 0.873-0.912; the shipped model's rank carries no information (fourth on pool A, first on pool B). Paired intervals were added (+0.090 [0.056, 0.124]; +0.024 [0.008, 0.040]). The privacy sweep was removed from the affected retrains because it trains a random forest.",
+   "A01-03. Was: 'refutes AUD-08's impact; E06's gap is a confound; statistically convincing that it is small'. Now: no effect detected on this generator, with one bound used throughout (about +/-0.03), expected by construction. Pooled seen/unseen recall gaps are 0.026 (unexposed) and 0.063 (exposed), neither distinguishable from zero, so confound and memorization cannot be told apart; directionally suggestive.",
+   "A01-09. Was: 'statistically convincing that there is no time-interleaving advantage' / 'is test-set noise'. Now: consistent with test-set noise; directionally suggestive; the null is expected because the generator has no time dynamics.",
+   "A01-01. Was: 'nothing an authorizer can compute recovers it'. Now: 'the three sender-side reconstructions tried recover nothing; other decision-time features were not tried'. The verifier's pool-B numbers were added.",
+   "Untraceable numbers. Was: 'real PaySim writes the same signature'. Now: a weaker form, 49% vs 78% of frauds, per docs/dataset_research.md 7.1, and the size may not transfer (A16-04). PaySim turnover (1e12) is now marked 'not measured here'. The machine-load range and the 47-minute test-suite duration were removed.",
+   "A01-05b. Before, the fresh cost 83.6 and the fresh-optimal threshold 0.833 had no intervals. Now: 83.6 [75.8, 91.8], pool B 83.2 [75.0, 92.1]; threshold 0.833 [0.768, 0.861] on pool A and 0.731 [0.624, 0.833] on pool B.",
+   "Scope qualifier added: the calibration, conformal and OOD checks, and the A01-03/A01-09 nulls, hold only for same-distribution draws from this generator; no shift was tested.",
+   "Tests and provenance. The strict xfails for A01-10 used to check only that a column name existed; they now check selection behaviour. Section 8 now discloses that the registry records carry commit 04dc6db, not the commit each run used."
+  ]
+ },
+ "findings": [
+  {
+   "id": "A01-01",
+   "title": "About 40% of headline PR-AUC comes from the destination's booked (post-transaction) balance, which an authorization-time decision does not have",
+   "severity": "HIGH",
+   "strength": "statistically convincing (on this synthetic generator; replicated by the verifier on a second fresh pool); transfer to PaySim not measured",
+   "claim": "SYNTHETIC data, shipped split, 3 model seeds, threshold tuned on validation, fresh pool A (101-103; 900,000 rows, 1,170 frauds). Dropping newbalanceDest, errorBalanceDest and deltaDest takes fresh PR-AUC from 0.895 (0.873-0.908) to 0.517 (0.503-0.525) and recall from 0.918 to 0.558. Per-seed paired drops: -0.40 [-0.43, -0.37], -0.38 [-0.41, -0.35], -0.35 [-0.38, -0.32]; every paired 95% interval lies inside [-0.44, -0.32]. Verifier, pool B (911-913): 0.892-0.894 -> 0.496-0.499; recall 0.93/0.89 -> 0.50/0.53. Dropping all seven post-transaction columns gives 0.514. Adding the three sender-side reconstructions tried (expected balance, shortfall, would-empty flag) gives 0.522, so they recover nothing; other decision-time features were not tried. The rating is HIGH, not CRITICAL, because no document says when a decision is taken. For post-booking detection the full model is right. But MODEL_CARD.md:14 says 'auto-block only above the high band' and api.py:57 takes newbalanceDest from the caller, so for authorization-time blocking the measured performance is about half. PaySim was not run here. docs/dataset_research.md 7.1 reports a weaker signature on the open PaySim copy: 49% of frauds vs 0.1% of legitimate TRANSFER/CASH_OUT rows leave the destination balance unchanged, against 78% vs 2% on the generator.",
+   "evidence": "docs/deep_methodology_audit.md sections 1.1, 6.2, 11; experiments/results/a01-methodology/decision_time.json; scripts/sprint/a01-methodology/exp_decision_time.py; features.py:13-21, synth.py:74-75 (at the audited commit), api.py:57, MODEL_CARD.md:14",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "new as a decision-time-availability finding; related to AUD-20 (the generator writes the signature) and AUD-15 (the ledger writes newbalanceDest)"
+  },
+  {
+   "id": "A01-15",
+   "title": "Early stopping on about 27 hold-out frauds with patience 50 makes model quality depend on the model seed",
+   "severity": "HIGH",
+   "strength": "statistically convincing for the spread and the patience-200 gain on the splits studied; directionally suggestive on how often a split lands in the bad regime",
+   "claim": "HistGradientBoosting's random_state only chooses its early-stopping hold-out: 10% of training rows, about 27 of 273 frauds, patience 50 (train.py:55-57). SYNTHETIC data, fresh pool A. On split seed 0 (not the shipped split), nine model seeds give fresh PR-AUC 0.789-0.920 with 98-248 iterations (Spearman 0.93; validation tracks it, Spearman 0.97). On the shipped split, six seeds give 0.873-0.912. With patience 200: on split seed 0, five seeds give 0.904-0.923, a paired gain of +0.090 (t-interval over seeds [0.056, 0.124]). On the shipped split, six seeds give 0.919-0.923, a paired gain of +0.024 [0.008, 0.040]. The shipped seed goes 0.902 -> 0.919, while the 58-fraud test split shows 0.889 -> 0.887. A 25% hold-out with patience 50 did not help (0.827). The verifier found patience 200 won every paired run it tried on pools A and B, including split seed 7 (pool A 0.907, 0.895, 0.919 -> 0.925, 0.925, 0.926). The 0.79-0.92 regime appeared on one of the three splits studied; 27 other pipeline runs stayed within 0.876-0.923. The shipped model's rank carries no information (fourth of six on pool A, first on pool B). Every comparison that retrains the booster compares draws from this lottery: tuning trials, release gate, hardening, poisoning, feedback. The privacy leaf sweep is not affected because it trains a random forest.",
+   "evidence": "doc sections 1.2, 6.3, 8, 11; experiments/results/a01-methodology/model_seed_one_split.json, early_stopping_rules.json, early_stopping_shipped_split.json; exp_model_seed.py, exp_early_stop.py, exp_early_stop_shipped.py",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "new mechanism; related to the seed-variance evidence in AUD-16 and to AUD-17"
+  },
+  {
+   "id": "A01-06",
+   "title": "Release gate held all five seed retrains of the identical configuration (corroborates STAT-01)",
+   "severity": "LOW (was MEDIUM)",
+   "strength": "directionally suggestive as evidence about the gate (one draw); the five verdicts themselves reproduce",
+   "claim": "Five challengers differed from the shipped champion (seed 42) only in model seed (0-4). Run through release.measure/checks/decide on the test split, all five were held. On fresh SYNTHETIC data, three (seeds 0, 1, 4) are indistinguishable from the champion: on pool A they score 0.905, 0.908 and 0.912 vs 0.902 (margins +0.004 to +0.010, no interval); on pool B the champion (0.895) is first of six and these three trail by 0.001-0.002. Two are worse on both pools (seed 2 about -0.03, seed 3 about -0.02), so two holds are right. All five verdicts share one champion and one test split, so they are one draw and no false-hold rate can be estimated. The document names two mechanisms. The champion is the best of six seeds on test. One failing check of six is enough to hold, and the worst-FPR-disparity check (release.py:99-103: challenger <= max(champion, 1.25)) failed for all five. Whether the gate 'would hold almost anything' was not tested.",
+   "evidence": "doc sections 1.3, 6.6, 11; validation_optimism.json (release_gate_on_equivalent_challengers: 5 holds); tuning_gain_seeds.json (pool-B values); exp_optimism.py. The verifier reran seeds 0 and 4 and got the same verdicts and failed checks; 'three beat the champion' did not replicate on pool B.",
+   "verification": "partially_confirmed",
+   "new": false,
+   "known_id": "STAT-01 (docs/statistical_reliability_audit.md); extends AUD-33"
+  },
+  {
+   "id": "A01-05a",
+   "title": "Tuning gain on fresh data is about +0.01 to +0.015 over six paired seeds, a seventh to a fifth of the published validation gain; selection inflates the chosen trial's validation score",
+   "severity": "MEDIUM",
+   "strength": "directionally suggestive for the size; the sign is supported on pool B (6 of 6 seeds) and borderline on pool A (interval includes 0)",
+   "claim": "SYNTHETIC data, shipped split, default vs tuned configuration, model seeds 0-4 and 42. Fresh gain is +0.010 on pool A (t-interval over seeds [-0.001, +0.020], 5 of 6 positive) and +0.014 [0.011, 0.018] on pool B (6 of 6). The published validation gain is +0.073 (seed 42); the six-seed validation mean is +0.033 [-0.002, +0.068] and the six-seed test gain +0.032 [0.019, 0.045]. The first-reported +0.021 [0.012, 0.032] is the seed-42 pair, the largest of the six on both pools. In an exact replay of the 13 tuning trials, selection inflated the chosen trial's validation score by +0.028 (1.75 sd of the trial-to-trial gap). The chosen trial ranks 5th of 13 on fresh data (regret 0.010); rank agreement with fresh data is Spearman 0.72 for validation and 0.87 for test. AUD-16's 'not distinguishable from noise' is contradicted on pool B and borderline on pool A. 'Tuning raised test PR-AUC 0.855 -> 0.889' overstates the gain.",
+   "evidence": "doc sections 1.4, 6.5, 7, 11; experiments/results/a01-methodology/tuning_gain_seeds.json, from exp_tuning_gain_seeds.py, which was committed at 7a9b93a before it ran and reproduces the verifier's numbers exactly; validation_optimism.json",
+   "verification": "partially_confirmed",
+   "new": false,
+   "known_id": "AUD-16 (refines)"
+  },
+  {
+   "id": "A01-05b",
+   "title": "The validation-tuned cost threshold is mostly noise and its in-sample cost is optimistic",
+   "severity": "MEDIUM",
+   "strength": "the document gives no separate label (A01-05's 'directionally suggestive' refers to the gain size); the verifier confirmed it; treat the roughly 21% optimism as directionally suggestive (one validation draw)",
+   "claim": "SYNTHETIC data. The same configuration's validation-tuned threshold ranges 0.605-0.974 across six model seeds; 59 validation frauds decide it. At the shipped threshold 0.605, in-sample validation cost is 66 per 45,000 rows. Test cost is 89, and fresh cost is 83.6 [75.8, 91.8] on pool A and 83.2 [75.0, 92.1] on pool B. So 66 is below both intervals, about 21% optimistic. The fresh-optimal threshold is 0.833 [0.768, 0.861] on pool A (cost 75.9 [67.0, 84.2]) and 0.731 [0.624, 0.833] on pool B (cost 79.5 [70.7, 88.1]). At 0.605, recall/precision are 0.942/0.526 on pool A and 0.944/0.524 on pool B (verifier).",
+   "evidence": "doc sections 1.4, 6.5, 11; validation_optimism.json (threshold, seed_sweep_chosen_config); tuning_gain_seeds.json (shipped_model); evaluate.py:31-41,157",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "none (related: AUD-36 on the in-sample review band)"
+  },
+  {
+   "id": "A01-03",
+   "title": "Mule overlap is real; no exposure effect detected on this generator, where none is expected by construction",
+   "severity": "NOT AN ISSUE here",
+   "strength": "directionally suggestive (this generator only; three single-seed replicates)",
+   "claim": "SYNTHETIC data. In the shipped random split, 69% (40 of 58) of test frauds go to a destination that received a training fraud. All 178 fraud destinations are label-pure. Customers do not cross splits (11 of 45,000 test rows, 0 frauds). Paired design on three datasets (shipped file, fresh draws 101 and 102; one model seed each; 180 evaluation frauds): exposed model R minus never-exposed model G scores -0.012 [-0.037, +0.013] PR-AUC (pooled row bootstrap). Per dataset: +0.018, -0.028, -0.025. Destination-cluster bootstrap: -0.013 [-0.038, +0.012]. Recall: -0.040 [-0.079, -0.006], a threshold effect at similar PR-AUC. Once training randomness is counted, no bound tighter than about +/-0.03 is supported. The null is expected by construction: the features carry no account id, history is computed on the whole file whatever the split, and balances are drawn per row. E06's seen/unseen recall gap, pooled: G 110/116 vs 59/64 (gap 0.026), R 107/116 vs 55/64 (gap 0.063). Neither is distinguishable from zero, so confound and memorization cannot be told apart. AUD-08's impact is neither confirmed nor refuted for real data.",
+   "evidence": "doc sections 1.5, 6.4, 11; splits_overlap.json, splits_paired.json (recall_by_exposure); exp_splits.py --part overlap paired. The verifier did not rerun it (70 min). It traced the numbers and judged the design sound: R gets 3-18% more training frauds than G, which works against the null. It also required the downgrade from 'refuted / statistically convincing'.",
+   "verification": "not_checked",
+   "new": false,
+   "known_id": "AUD-08 (evidence E06, E08)"
+  },
+  {
+   "id": "A01-09",
+   "title": "'Temporal split 0.938 vs random 0.889' is consistent with test-set noise",
+   "severity": "LOW",
+   "strength": "directionally suggestive",
+   "claim": "SYNTHETIC data. The paired time-interleaving effect R - T is -0.009 [-0.034, +0.014]: 85 evaluation frauds over three datasets, single-seed replicates; per dataset -0.036, +0.011, -0.003. Unpaired temporal minus random is +0.177, -0.053, +0.043 on three datasets. There is no late-month advantage on 1,170 fresh frauds: by step tercile PR-AUC is 0.883, 0.916, 0.903, while fraud destination history grows 0.56 -> 1.83 -> 2.94. The README pair (53 and 58 test frauds) is consistent with noise. The null is expected because the generator has no time dynamics and draws fraud steps uniformly; it says nothing about real data.",
+   "evidence": "doc sections 1.5, 6.4; splits_paired.json, splits_unpaired.json, splits_gradient.json; exp_splits.py --part paired unpaired gradient; README.md:110. The verifier did not rerun it, traced the numbers and downgraded it from 'statistically convincing'.",
+   "verification": "not_checked",
+   "new": true,
+   "known_id": "none (README claim)"
+  },
+  {
+   "id": "A01-08",
+   "title": "Published bootstrap intervals cover test-row noise only",
+   "severity": "LOW",
+   "strength": "coverage directionally suggestive (20 runs, binomial SE about 5 points); PR-AUC unbiasedness statistically convincing",
+   "claim": "SYNTHETIC data, 20 independent pipeline replicates (seeds 201-220, 58-59 test frauds each). The published row bootstrap holds the model and threshold fixed. It covered the run's fresh-data PR-AUC 18/20 times and recall 20/20 times (conditional truth). Clustering by destination changes nothing, so E08 survives. PR-AUC at 58 frauds is unbiased: 100 chunks of 45,000 fresh rows give bias +0.0003, sd 0.030. The intervals omit two sources of error. One is the threshold's error: re-tuning on resampled validation widens the recall interval by 40% and the precision interval by 69%, and true precision varies across runs with sd 0.064 against test noise of 0.030. The other is the training lottery of A01-15.",
+   "evidence": "doc sections 1.6, 6.8; bootstrap_coverage.json, ap_small_sample_bias.json, split_seeds_shipped_file.json; exp_bootstrap.py, exp_ap_bias.py, exp_split_seeds.py; confidence.py:50-62. The verifier did not rerun it (30 min) and traced the numbers.",
+   "verification": "not_checked",
+   "new": true,
+   "known_id": "confirms E08 (AUD-08 evidence)"
+  },
+  {
+   "id": "A01-10",
+   "title": "Two report recommendations are chosen with test labels",
+   "severity": "LOW",
+   "strength": "code fact (confirmed by reading; pinned by behavioural strict xfails)",
+   "claim": "experiments.py:93 picks the weighting-study winner by test cost (w.sort_values('test_cost')). privacy.py:225-226 (140-141 at the audited commit) picks the leaf size by test PR-AUC and the test-based attack AUC. This makes the earlier audit's statement 'selection never touches test ... the weighting study chooses on validation' partly wrong: only the weighting study's threshold is chosen on validation. Census: 24 modules compute on test rows, 23 use test labels, and three make choices with them (release verdict, weighting winner, leaf size).",
+   "evidence": "doc sections 1.8, 6.10, 11; tests/test_sprint_methodology.py::test_weighting_study_recommendation_does_not_depend_on_test_results and ::test_privacy_leaf_recommendation_does_not_depend_on_test_results (strict xfail; rewritten in the correction to reverse only the test-derived columns and assert the recommendation is unchanged)",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "related to AUD-23 and AUD-33"
+  },
+  {
+   "id": "A01-12",
+   "title": "Latent: if xgboost loads, it early-stops on the validation split that then selects the model class and its threshold",
+   "severity": "LOW (latent)",
+   "strength": "code fact; latent (HAS_XGB is False here); effect not measured",
+   "claim": "train.py:88 passes the validation split as xgboost's eval_set. The model class is then chosen by validation PR-AUC (train.py:157) and its threshold tuned on the same split, which would bias selection towards xgboost.",
+   "evidence": "doc sections 5, 6.10, 9 (P8), 11; train.py:88,147,157",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "none (cross-link: reproducibility's xgboost selection flip)"
+  },
+  {
+   "id": "A01-13",
+   "title": "The feedback simulation tunes every labelling policy's threshold on fully labelled validation",
+   "severity": "LOW",
+   "strength": "code fact; effect not measured",
+   "claim": "feedback.py:104-108 tunes each policy's threshold on a validation split that has all labels, so the selective-label policies get an oracle validation split. P7 notes it could change the policy ranking, which AUD-17 already found to be within noise.",
+   "evidence": "doc sections 5, 6.10, 9 (P7), 11; feedback.py:104-108",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "related to AUD-17"
+  },
+  {
+   "id": "A01-07",
+   "title": "History prior amount was not exactly causal (fixed)",
+   "severity": "LOW",
+   "strength": "statistically convincing (exact tests)",
+   "claim": "prior_amount was the difference of two entries of one running sum over all accounts, so its last bits depended on other accounts' later rows. On the shipped SYNTHETIC file (300,000 rows), truncating after step 24 changed 2,299 of 9,532 earlier rows, by at most 7e-8. Across cut-offs, 750-53,093 rows changed, by at most 3.4e-7; counts were always exact. It is now summed within each account (sequence.py:43,51), giving 0 differences under truncation, future rewrite and label permutation. Retraining on the fixed values gives the same threshold, the same 161 iterations and bit-identical test scores. The verifier found 2,299 of 9,532 rows changed at step 24 and 44,141 at step 372 before the fix, 0 after, and 0 mismatches in a 400-row brute-force oracle.",
+   "evidence": "doc sections 1.7, 6.1, 11; history_causality_before_fix.json, history_causality.json, history_fix_effect.json; exp_history.py, exp_fix_effect.py; three regression tests in tests/test_sprint_methodology.py, all of which fail on the old code",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "refines the earlier audit's 'no future leakage in account history' (docs/independent_audit.md), which survives"
+  },
+  {
+   "id": "A01-11",
+   "title": "Conformal quantiles are fitted on the split that also selected the model; coverage still holds on fresh data",
+   "severity": "NOT AN ISSUE",
+   "strength": "statistically convincing on same-distribution draws from this generator; no shift tested",
+   "claim": "SYNTHETIC data, alpha 0.02. Coverage (legit/fraud) is 0.980/1.000 on validation (in-sample), 0.981/0.966 on test and 0.980/0.989 on 1,170 fresh frauds. The calibrator (Brier 0.00109 -> 0.00034 on fresh data), the review band (0.31% review) and the OOD cutoff (1.01% flagged) also generalise. Even before OOD routing, the calibrated band rule auto-blocks under half the frauds: 0.39 on validation, 0.45 on test, 0.46 on fresh data (AUD-09, AUD-36).",
+   "evidence": "doc sections 1.8, 6.5, 11; validation_optimism.json; exp_optimism.py. The verifier did not rerun it and traced the numbers.",
+   "verification": "not_checked",
+   "new": true,
+   "known_id": "follows the AUD-02/AUD-03 fixes"
+  },
+  {
+   "id": "A01-04",
+   "title": "No exact or near-duplicate fraud leakage between train and test",
+   "severity": "NOT AN ISSUE",
+   "strength": "statistically convincing per the document (section 7: 'convincing'); not checked by the verifier",
+   "claim": "SYNTHETIC shipped split. 1, 22 and 332 test rows duplicate a training row under three definitions: engineered vector with time, engineered vector without time, and raw content. None is a fraud and no labels disagree. The median distance to the nearest training fraud is 0.69 for test frauds vs 0.62 for fresh frauds (Mann-Whitney p = 0.08, KS p = 0.26), so there is no near-duplicate excess. This confirms E07 with stricter definitions.",
+   "evidence": "doc sections 6.9, 7; duplicates.json; exp_duplicates.py",
+   "verification": "not_checked",
+   "new": false,
+   "known_id": "E07 (earlier audit's 'no duplicate leakage')"
+  },
+  {
+   "id": "A01-02",
+   "title": "Near-duplicate leakage into the hardened model's early stopping (the specialist's own hypothesis): refuted",
+   "severity": "NOT AN ISSUE",
+   "strength": "directionally suggestive (three seeds; the document gives no separate label); the clean-traffic cost of hardening is labelled 'convincing' in section 7",
+   "claim": "SYNTHETIC data, seeds 42, 0, 1. A hold-out of whole fraud groups runs as long or longer than the random one (1000/772/790 iterations vs 1000/572/669) and is no better on fresh data (0.842/0.849/0.854 vs 0.845/0.864/0.856). So near-duplicates do not explain the hardened model's 1,000 rounds. Side results: hardening's clean-traffic cost is real on fresh data (hardened 0.845-0.864 vs four clean seeds 0.873-0.908; means 0.855 vs 0.897), so the gate's PR-AUC hold on the hardened model points the right way. The test margin the gate saw (-0.054) is seed-sensitive (-0.012 with seed 0). Hardening's gain on its own attack families holds on fresh data (small_amounts 0.25 -> 0.81, combined 0.57 -> 0.72), with AUD-14's in-distribution caveat.",
+   "evidence": "doc sections 1.9, 6.7; hardening_early_stopping.json; exp_hardening_es.py; adversarial.py:104-119. The verifier did not rerun it (27 min) and traced the summary.",
+   "verification": "not_checked",
+   "new": true,
+   "known_id": "related to AUD-14"
+  },
+  {
+   "id": "A01-14",
+   "title": "No temporal, same-step, label or customer leakage in the features",
+   "severity": "NOT AN ISSUE",
+   "strength": "statistically convincing (exact tests)",
+   "claim": "SYNTHETIC shipped file, after the A01-07 fix. Truncation at 7 cut-offs, future rewrite at 3, label permutation and a brute-force oracle (1,885 rows) all give 0 differences. Same-step rows never count as earlier (sequence.py:46). 4 fraud rows share a (destination, step) pair with another row, and a file-order tie rule would move 2. The file-position AUC for the label is 0.537 for seed 42 (a 2.5-sigma draw) and 0.497, 0.498, 0.487, 0.500, 0.526 for seeds 1-5. The generator writes no TRANSFER -> CASH_OUT chains, so the tie rule cannot be stressed here. 11 of 45,000 test rows, and 0 frauds, have an origin seen in training.",
+   "evidence": "doc sections 1.8, 6.1, 11; history_causality.json, splits_overlap.json; exp_history.py, exp_splits.py --part overlap. The verifier reran truncation at two cut-offs and a 400-row oracle. It did not rerun the future rewrite, label permutation on the shipped file, tie counts or file-order AUC.",
+   "verification": "partially_confirmed",
+   "new": false,
+   "known_id": "confirms the earlier audit (docs/independent_audit.md 'no future leakage in account history')"
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "'Balance-error features are the most load-bearing group (-0.408 PR-AUC when removed)' read as the model's backbone",
+   "where": "README.md:98; reports/ablation.md",
+   "evidence": "The number stands, but the load is the destination's booked (post-transaction) balance. Without it, fresh PR-AUC is 0.517 (about 0.50 on pool B), and the three sender-side reconstructions tried recover nothing (A01-01; decision_time.json). Statistically convincing on this generator."
+  },
+  {
+   "claim": "Headline metrics read as the performance of an authorization-time 'auto-block'",
+   "where": "MODEL_CARD.md:14 (intended use); src/fraud_detection/api.py:57 (caller supplies newbalanceDest)",
+   "evidence": "For authorization-time use the measured performance is about half (fresh PR-AUC 0.895 -> 0.517). No document says when decisions are taken, so this is unsupported rather than refuted (A01-01)."
+  },
+  {
+   "claim": "'Test PR-AUC 0.889' read as what this pipeline produces",
+   "where": "README.md",
+   "evidence": "On the shipped split, other model seeds give 0.873-0.912 on new data. On split seed 0, nine seeds give 0.79-0.92. The shipped model's rank carries no information: fourth of six on pool A, first on pool B (A01-15)."
+  },
+  {
+   "claim": "'Test PR-AUC across 5 training seeds 0.851-0.878'",
+   "where": "reports/confidence.md; MODEL_CARD.md:34",
+   "evidence": "True on the shipped split only. On split seed 0, nine seeds span 0.72-0.88 on test and 0.79-0.92 on fresh data (A01-15)."
+  },
+  {
+   "claim": "'Temporal split PR-AUC 0.9381 vs random 0.8887' as a time effect",
+   "where": "README.md:110",
+   "evidence": "Consistent with test-set noise: the paired effect is -0.009 [-0.034, +0.014] (85 frauds, single-seed replicates), and unpaired differences are +0.177, -0.053, +0.043. The generator has no time dynamics; directionally suggestive (A01-09)."
+  },
+  {
+   "claim": "'Tuning raised test PR-AUC 0.855 -> 0.889', and AUD-16's 'gain not distinguishable from noise'",
+   "where": "AUD-16 in docs/audit_findings.json; earlier reports",
+   "evidence": "Both are off. The fresh-data gain over six paired seeds is +0.010 [-0.001, +0.020] on pool A and +0.014 [0.011, 0.018] on pool B, about +0.01 to +0.015. The seed-42 pair (+0.021 fresh, +0.034 test) is the largest of six. Sign supported on pool B; size directionally suggestive (A01-05a)."
+  },
+  {
+   "claim": "Earlier audit: 'Selection never touches test ... the weighting study chooses on validation'",
+   "where": "docs/independent_audit.md:161-162",
+   "evidence": "The weighting-study winner is picked by test cost (experiments.py:93) and the privacy leaf size by test PR-AUC and a test-based attack AUC (privacy.py:225-226). Code fact, pinned by two strict xfails (A01-10)."
+  },
+  {
+   "claim": "AUD-08's impact: 'generalisation to a new mule ... is lower'",
+   "where": "AUD-08 in docs/audit_findings.json",
+   "evidence": "Not detected on this generator: R - G -0.012 [-0.037, +0.013], bound about +/-0.03. This is expected by construction. The claim is neither confirmed nor refuted for real data; directionally suggestive (A01-03)."
+  },
+  {
+   "claim": "Release-gate verdicts read as evidence about a challenger",
+   "where": "reports/release.md",
+   "evidence": "The gate held 5 of 5 seed retrains of the identical configuration. Three are indistinguishable from the champion and two are worse on fresh data. This is one draw and corroborates STAT-01 (A01-06; directionally suggestive)."
+  },
+  {
+   "claim": "Retrain-based comparisons of the booster read as comparisons of configurations (tuning trials, release gate, hardening, poisoning, feedback, weighting study)",
+   "where": "the corresponding reports",
+   "evidence": "Each retrain is one draw from the early-stopping lottery: seed spread 0.873-0.912 on the shipped split and 0.79-0.92 on split seed 0 (A01-15)."
+  }
+ ],
+ "survived": [
+  {
+   "claim": "Account history uses strictly earlier transactions only; no label or same-step leakage (README.md:98; earlier audit)",
+   "evidence": "Exact after the A01-07 fix: 0 column differences under truncation (7 cut-offs), future rewrite (3) and label permutation. Counts were always exact. The verifier confirmed this at two cut-offs and with a 400-row oracle (history_causality.json)."
+  },
+  {
+   "claim": "No duplicate leakage across splits (earlier audit, E07)",
+   "evidence": "1, 22 and 332 test rows are duplicated, depending on the definition; none is a fraud. Near-duplicate test p = 0.08 (duplicates.json). Not checked by the verifier."
+  },
+  {
+   "claim": "Customers (origin accounts) do not cross splits",
+   "evidence": "11 of 45,000 test rows and 0 of 58 test frauds have an origin seen in training (splits_overlap.json)."
+  },
+  {
+   "claim": "Model class, cost threshold, hyperparameters and segment thresholds are chosen on validation",
+   "evidence": "Section 6.10 traces every estimated quantity to its split. Only the release verdict, the weighting-study winner and the privacy leaf size use test labels."
+  },
+  {
+   "claim": "Calibration improves probability quality; the review band and OOD cutoff behave as designed",
+   "evidence": "Fresh same-generator data: Brier 0.00109 -> 0.00034, review 0.31%, OOD flags 1.01% (validation_optimism.json). Holds without shift; shift not tested. Not rerun by the verifier."
+  },
+  {
+   "claim": "Conformal coverage at alpha 0.02 (after the AUD-02/03 fixes)",
+   "evidence": "Fresh coverage: legit 0.980, fraud 0.989 (A01-11). Same-distribution only."
+  },
+  {
+   "claim": "HistGradientBoosting is the right model class among the three candidates",
+   "evidence": "Fresh PR-AUC: LR 0.354, RF 0.778, HGB 0.902; ranking robust (6.5). Measured on the default generator."
+  },
+  {
+   "claim": "Hardening costs clean PR-AUC and buys recall on its own attack families; the gate's PR-AUC hold on the hardened model points the right way",
+   "evidence": "Fresh means 0.855 vs 0.897, every hardened seed below every clean seed. small_amounts 0.25 -> 0.81, combined 0.57 -> 0.72. The gain is in-distribution only (AUD-14) (A01-02; hardening_early_stopping.json)."
+  },
+  {
+   "claim": "The published PR-AUC and recall intervals are honest for test-row noise, and destination clustering changes nothing (earlier audit, E08)",
+   "evidence": "Coverage 18/20 and 20/20 over 20 replicates. Cluster interval [0.804, 0.952] vs row interval [0.812, 0.950]. Directionally suggestive (A01-08)."
+  }
+ ],
+ "bugs": [
+  {
+   "what": "History prior amount was not exactly causal. It was computed as the difference of one running sum over all accounts, so a row's value depended, at float level (at most 3.4e-7), on other and later accounts' rows.",
+   "where": "src/fraud_detection/sequence.py (now a within-account cumulative sum, sequence.py:43,51)",
+   "status": "Fixed, with regression tests in tests/test_sprint_methodology.py: test_prior_amount_does_not_depend_on_other_accounts, test_engineered_features_are_bit_identical_after_truncating_the_future and test_history_ignores_labels_and_same_step_rows. The verifier confirmed all three fail on the old code.",
+   "evidence": "history_causality_before_fix.json vs history_causality.json; history_fix_effect.json shows the same threshold, 161 iterations and bit-identical test scores"
+  },
+  {
+   "what": "Weighting-study winner chosen by test cost",
+   "where": "src/fraud_detection/experiments.py:93 (best = w.sort_values('test_cost').iloc[0])",
+   "status": "Open, pinned by strict xfail tests/test_sprint_methodology.py::test_weighting_study_recommendation_does_not_depend_on_test_results (behavioural since the correction)",
+   "evidence": "A01-10; verifier confirmed"
+  },
+  {
+   "what": "Privacy leaf-size recommendation chosen by test PR-AUC and a test-based attack AUC",
+   "where": "src/fraud_detection/privacy.py:225-226 (write_report; 140-141 at the audited commit)",
+   "status": "Open, pinned by strict xfail tests/test_sprint_methodology.py::test_privacy_leaf_recommendation_does_not_depend_on_test_results. The final_checklist.md todo to choose on validation PR-AUC is not yet applied at the worktree-sprint HEAD.",
+   "evidence": "A01-10; verifier confirmed"
+  },
+  {
+   "what": "HistGradientBoosting early-stops on a random 10% of training rows (about 27 of 273 frauds) with patience 50, so the trained model's quality depends on the seed",
+   "where": "src/fraud_detection/train.py:55-57",
+   "status": "Open, documented only (proposal P2 not applied; no test)",
+   "evidence": "A01-15; model_seed_one_split.json, early_stopping_rules.json, early_stopping_shipped_split.json"
+  },
+  {
+   "what": "Latent: if xgboost loads, it early-stops on the validation split that then selects the model class and threshold",
+   "where": "src/fraud_detection/train.py:88,147,157",
+   "status": "Open, documented only (latent; HAS_XGB is False here)",
+   "evidence": "A01-12; verifier confirmed by code reading"
+  },
+  {
+   "what": "The feedback-loop simulation tunes every labelling policy's threshold on fully labelled validation, an oracle for the selective-label policies",
+   "where": "src/fraud_detection/feedback.py:104-108",
+   "status": "Open, documented only (effect not measured)",
+   "evidence": "A01-13"
+  },
+  {
+   "what": "Published claim: the model card's intended use is 'auto-block only above the high band', and /predict takes newbalanceDest from the caller, yet about 40% of PR-AUC comes from that post-transaction balance. No document states when a decision is taken.",
+   "where": "MODEL_CARD.md:14; src/fraud_detection/api.py:57",
+   "status": "Open, documented only (P1)",
+   "evidence": "A01-01; decision_time.json"
+  },
+  {
+   "what": "Published numbers that A01 reframes still appear without caveats: 'balance_errors (-0.408 PR-AUC when removed)', 'Temporal-split PR-AUC 0.9381 vs random-split 0.8887' and 'test PR-AUC across 5 training seeds 0.851-0.878'",
+   "where": "README.md:98, README.md:110, MODEL_CARD.md:34 (generated documents)",
+   "status": "Open, documented only (still present at the worktree-sprint HEAD)",
+   "evidence": "A01-01, A01-09, A01-15"
+  },
+  {
+   "what": "The earlier audit's 'Selection never touches test ... the weighting study chooses on validation' is partly wrong",
+   "where": "docs/independent_audit.md:161-162",
+   "status": "Open, documented only",
+   "evidence": "A01-10"
+  },
+  {
+   "what": "Defects in the sprint's own tests and scripts, found by the verifier. The original A01-10 strict xfails only asserted that a val_cost/val_pr_auc column existed, pinning a column name rather than selection behaviour. The exp_model_seed.py docstring said 'about 19 frauds' (it is about 27 of 273). The exp_optimism.py comment 'every hold is a false hold' was wrong for seeds 2 and 3.",
+   "where": "tests/test_sprint_methodology.py; scripts/sprint/a01-methodology/exp_model_seed.py, exp_optimism.py",
+   "status": "Fixed in the correction (97f03e5, 3588a7c). The xfails now reverse only the test-derived columns and assert the recommendation is unchanged; the fix report says a simulated fix makes both pass. Docstring and comment corrected.",
+   "evidence": "verdict code_review; a01-methodology.fix.json"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "Decision-time availability (exp_decision_time.py)",
+   "design": "Shipped split and configuration retrained on four column sets: full (28), no_dest_post (25), no_post (21), and no_post_recon (24, with three sender-side reconstructions). Threshold tuned on validation. Paired bootstrap against the full model on the same rows.",
+   "data": "synthetic: shipped split (58 test frauds) and fresh pool A (seeds 101-103); the verifier repeated it on pool B (911-913)",
+   "scale": "3 model seeds (0-2); 1,170 fresh frauds per pool; 1,000 test and 300 fresh bootstrap resamples",
+   "result": "Fresh PR-AUC: full 0.895, no_dest_post 0.517, no_post 0.514, no_post_recon 0.522. Recall 0.918 -> 0.558. Per-seed fresh drop for no_dest_post: -0.40 [-0.43, -0.37], -0.38 [-0.41, -0.35], -0.35 [-0.38, -0.32]. Verifier pool B: 0.892-0.894 -> 0.496-0.499.",
+   "uncertainty": "One split, three seeds; only three sender-side reconstructions tried; not run on PaySim",
+   "artifacts": "experiments/results/a01-methodology/decision_time.json (17.1 min)"
+  },
+  {
+   "name": "Early-stopping lottery and stopping rules (exp_model_seed.py, exp_early_stop.py, exp_early_stop_shipped.py)",
+   "design": "Split held fixed while only the model seed varies (it picks only the 10% early-stopping hold-out). Rules compared, paired by seed: patience 50 (shipped), patience 200, and a 25% hold-out.",
+   "data": "synthetic shipped file, split seed 0 and the shipped split, truth on fresh pool A; the verifier added pool B and split seed 7",
+   "scale": "9 seeds for the split-seed-0 lottery; 5 seeds per rule on split seed 0; 6 seeds (0-4, 42) on the shipped split; 1,170 fresh frauds",
+   "result": "Split seed 0: fresh 0.789-0.920, 98-248 iterations, Spearman 0.93. Rules on split seed 0: shipped 0.826 (0.802-0.861), patience 200 0.916 (0.904-0.923), 25% hold-out 0.827 (0.731-0.860); paired +0.090 [0.056, 0.124]. Shipped split: 0.873-0.912 (mean 0.898) -> 0.919-0.923 (mean 0.921); paired +0.024 [0.008, 0.040]. Seed 42 on the test split: 0.889 -> 0.887.",
+   "uncertainty": "Patience 200 was chosen after seeing split seed 0 on pool 101-103. The frequency of bad splits is not measured (none in 27 other runs). t-intervals over 5-6 seeds.",
+   "artifacts": "model_seed_one_split.json, early_stopping_rules.json, early_stopping_shipped_split.json (6.0, 10.8, 3.6 min)"
+  },
+  {
+   "name": "Validation optimism, threshold and gate replay (exp_optimism.py)",
+   "design": "Exact replay of tune.search, reproducing reports/tuning.md and tuned_params.json; all 13 trials scored on validation, test and fresh data. Threshold, calibrator, band, conformal and OOD checked on fresh data. Five seed-retrain challengers run through release.measure/checks/decide.",
+   "data": "synthetic: shipped split (59 validation and 58 test frauds) and fresh pool A (1,170 frauds)",
+   "scale": "13 trials; 6 seeds of the chosen configuration; 5 challengers",
+   "result": "Selection excess +0.028. Chosen trial 5th of 13 on fresh data (regret 0.010). Spearman 0.72 (val-fresh) and 0.87 (test-fresh). Threshold 0.605-0.974. Cost 66 (val), 89 (test), 83.6 (fresh) per 45,000 rows. Brier 0.00109 -> 0.00034 on fresh data. Conformal 0.980/0.989. OOD 1.01%. Model class: LR 0.354, RF 0.778, HGB 0.902. Gate: 5 of 5 held.",
+   "uncertainty": "One validation draw for the winner's curse. Its single-seed tuning gain (+0.021 [0.012, 0.032]) is superseded by the six-seed rerun.",
+   "artifacts": "experiments/results/a01-methodology/validation_optimism.json (22.7 min)"
+  },
+  {
+   "name": "Tuning gain over six paired seeds (exp_tuning_gain_seeds.py, added in the correction and committed at 7a9b93a before it ran)",
+   "design": "Default vs tuned configuration, model seeds 0-4 and 42, shipped split, paired by seed, with t-intervals over seeds. Also the shipped model's fresh cost and fresh-optimal threshold, with intervals.",
+   "data": "synthetic: fresh pools A (101-103) and B (911-913)",
+   "scale": "6 seeds x 2 configurations; 2 pools of 900,000 rows and 1,170 frauds",
+   "result": "Pool A +0.010 [-0.001, +0.020] (5/6 positive); pool B +0.014 [0.011, 0.018] (6/6). The seed-42 pair is the largest on both pools. Six-seed validation mean +0.033 [-0.002, +0.068]; test +0.032 [0.019, 0.045]. Fresh cost at 0.605: 83.6 [75.8, 91.8] on A and 83.2 [75.0, 92.1] on B. Fresh-optimal threshold: 0.833 [0.768, 0.861] on A and 0.731 [0.624, 0.833] on B.",
+   "uncertainty": "Six seeds, one tuning run. Row-bootstrap intervals of the mean, [0.004, 0.017] on A and [0.006, 0.021] on B, omit training randomness.",
+   "artifacts": "experiments/results/a01-methodology/tuning_gain_seeds.json (9.1 min, peak 0.61 GB); no registry record yet"
+  },
+  {
+   "name": "Account overlap and split designs (exp_splits.py --part overlap paired unpaired gradient)",
+   "design": "Overlap census in the shipped split. Paired destination-exposure (R vs G) and time-interleaving (R vs T) designs with matched training size. Unpaired random, destination-grouped and temporal splits. Step-tercile gradient.",
+   "data": "synthetic: shipped file and fresh draws 101 and 102; gradient on fresh pool A",
+   "scale": "3 datasets, one model seed each; 180 evaluation frauds for exposure and 85 for time",
+   "result": "40 of 58 test frauds (69%) go to a destination with a training fraud; 0 frauds have a seen origin. R - G -0.012 [-0.037, +0.013] (per dataset +0.018, -0.028, -0.025). R - T -0.009 [-0.034, +0.014]. Unpaired temporal - random: +0.177, -0.053, +0.043. Terciles: 0.883, 0.916, 0.903. Pooled seen/unseen recall: G 110/116 vs 59/64; R 107/116 vs 55/64.",
+   "uncertainty": "Single-seed replicates; bound about +/-0.03; nulls expected by construction; not rerun by the verifier (numbers traced)",
+   "artifacts": "splits_overlap.json, splits_paired.json, splits_unpaired.json, splits_gradient.json (79.8 min, of which the paired designs took 70.3)"
+  },
+  {
+   "name": "Bootstrap coverage, PR-AUC small-sample bias, split seeds (exp_bootstrap.py, exp_ap_bias.py, exp_split_seeds.py)",
+   "design": "Whole pipeline run on 20 independent datasets with three interval methods, checking coverage of the conditional and procedure truths on the fresh pool. Bias from 100 chunks of 45,000 fresh rows. Seven random splits of the shipped file with seed 42.",
+   "data": "synthetic: seeds 201-220; fresh pool A; shipped file",
+   "scale": "20 replicates (58-59 test frauds each); 100 chunks; 7 splits; 1,000 resamples",
+   "result": "Row bootstrap covered PR-AUC 18/20 and recall 20/20 (conditional). A re-tuned threshold widens the recall interval by 40% and the precision interval by 69%. Precision truth sd 0.064. Bias +0.0003 (sd 0.030). Seven splits: 0.869-0.924 (sd 0.023).",
+   "uncertainty": "Binomial SE about 5 points on coverage; the test-minus-truth offset -0.013 (sd 0.034) is not significant",
+   "artifacts": "bootstrap_coverage.json, ap_small_sample_bias.json, split_seeds_shipped_file.json (29.8, 0.3, 4.8 min)"
+  },
+  {
+   "name": "History causality and the fix (exp_history.py, exp_fix_effect.py)",
+   "design": "Features recomputed as the pipeline does on truncated and rewritten files, comparing every engineered column bit for bit. Also label permutation, a brute-force oracle, ties and file order, and a retrain on the fixed values.",
+   "data": "synthetic shipped CSV (300,000 rows, 390 frauds)",
+   "scale": "7 truncation cut-offs (9,532 to 299,591 rows), 3 rewrite cut-offs, oracle on 1,885 rows; file-order AUC for seeds 1-5 and 42",
+   "result": "Before the fix, dest_prior_amount differed in 750-53,093 rows per cut-off (2,299 of 9,532 at step 24), by at most 3.4e-7. After the fix: 0 differences. Retrain: same threshold, 161 iterations, bit-identical test scores. File-position AUC 0.537 (seed 42).",
+   "uncertainty": "Exact tests. The generator has no TRANSFER -> CASH_OUT chains, so the tie rule is not stressed.",
+   "artifacts": "history_causality.json, history_causality_before_fix.json, history_fix_effect.json (5.3 and 1.4 min)"
+  },
+  {
+   "name": "Hardening early stopping (exp_hardening_es.py)",
+   "design": "adversarial.harden with three early-stopping variants: random hold-out, fraud-group-disjoint hold-out, and a fixed 161 rounds",
+   "data": "synthetic: shipped split; fresh pool A",
+   "scale": "3 seeds (42, 0, 1)",
+   "result": "Grouped hold-out: 1000/772/790 iterations, fresh 0.842/0.849/0.854. Random hold-out: 1000/572/669 iterations, fresh 0.845/0.864/0.856. Hypothesis refuted. Hardened vs clean means: 0.855 vs 0.897. small_amounts 0.25 -> 0.81; combined 0.57 -> 0.72.",
+   "uncertainty": "Three seeds; not rerun by the verifier (summary traced)",
+   "artifacts": "hardening_early_stopping.json (26.8 min)"
+  },
+  {
+   "name": "Train-test duplicates (exp_duplicates.py)",
+   "design": "Exact duplicates under three definitions, plus nearest-training-fraud distances for test, fresh, validation and leave-one-out training frauds",
+   "data": "synthetic shipped split and fresh pool A",
+   "scale": "45,000 test rows; 58 test frauds",
+   "result": "1, 22 and 332 duplicated test rows by definition, 0 frauds. Median distance 0.69 (test) vs 0.62 (fresh); Mann-Whitney p = 0.08, KS p = 0.26.",
+   "uncertainty": "Near-duplicate metric uses content features only; not checked by the verifier",
+   "artifacts": "duplicates.json (0.1 min)"
+  },
+  {
+   "name": "Independent verification reruns (the verifier's own code, without common.py; not in the repository)",
+   "design": "Reran A01-01, A01-15, A01-06 (seeds 0 and 4), A01-07, the A01-05 thresholds and the six-seed tuning gain, adding fresh pool B (911-913) and split seed 7",
+   "data": "synthetic",
+   "scale": "Pools A and B, 1,170 frauds each; for A01-15, split seed 0 (seeds 0, 6, 42), the shipped split (seeds 2, 3) and split seed 7 (seeds 0-2)",
+   "result": "A01-01 on pool B: 0.892-0.894 -> 0.496-0.499. A01-15 on split seed 0, seeds 6/0/42: 0.789/0.802/0.920 (A) and 0.785/0.799/0.907 (B). Split seed 7: 0.907/0.895/0.919 -> 0.925/0.925/0.926 (A). A01-07: 2,299 of 9,532 rows changed at step 24 and 44,141 at step 372 before the fix, 0 after. Gate verdicts for seeds 0 and 4 reproduced.",
+   "uncertainty": "The verdict lists seven (split, seed) patience pairs but reports '8 of 8'",
+   "artifacts": ".claude/sprint/reports/a01-methodology.verdict.json; section 11 of the document"
+  }
+ ],
+ "open_issues": [
+  "Decision timing is undocumented. If scoring runs after booking, A01-01 is a documentation issue, not a performance one.",
+  "Everything is synthetic. The A01-03 and A01-09 nulls are expected by construction and do not transfer. A01-01's question transfers to PaySim but its size may not: the signature is weaker there and the balance-error ablation costs only -0.002 (A16-04). The calibration, conformal and OOD checks are same-distribution, with no shift tested.",
+  "Two things are not measured: how often a split lands in the bad early-stopping regime, and whether patience 200 is the best fix. Patience 200 was chosen after seeing split seed 0 on pool 101-103. A frozen evaluation should use draws other than 101-103, 201-220 and 911-913.",
+  "Not rerun by the verifier: A01-03 (70 min), A01-09, A01-08 (30 min), A01-11 and A01-02 (27 min), whose numbers were traced to the JSON, and A01-04, which was not traced. A01-14 was rerun only in part: the future rewrite, label permutation on the shipped file, tie counts and file-order AUC were not rerun.",
+  "The paired split designs (A01-03, A01-09) use one model seed per replicate. Given A01-15's training spread, their bound of about +/-0.03 is weak.",
+  "Provenance. All 14 registry records carry commit 04dc6db, not the commit each run used: eb8430f, or the uncommitted working tree for six scripts whose SHA-256 hashes match. The BRIEF asks for commit-before-run. There is still no registry record for exp_tuning_gain_seeds; worktree-sprint has 14 records.",
+  "Stale derived copies not yet updated by the orchestrator: .claude/sprint/reports/a01-methodology.report.json and experiments/results/orchestrator/agent_reports/a01-methodology.report.json still give A01-06 as MEDIUM, new, '3 that beat the champion', and A01-05a as '+0.021 ... a third'. The A01 entries in docs/autonomous_sprint_results.json carry the same claims.",
+  "The A01 document (sections 1.3, 6.6, 6.10) says STAT-01 shows the gate 'cannot promote an equivalent model'. The corrected statistics audit was merged at 396f7ce, after A01's 94907c2. It attributes the near-total hold to the shipped champion and its low threshold, not to the gate.",
+  "Count mismatch: the verdict and the document say patience 200 won '8 of 8' paired (split, seed) runs. Both list seven pairs: split seed 0, seeds 0 and 6; shipped split, seeds 2 and 3; split seed 7, seeds 0-2. The verifier's code is not in the repository, so the eighth cannot be traced. The direction is unaffected.",
+  "The document's synth.py line references (42, 59, 70-71, 74-75, 81, 84, 91) are from the audited commit. synth.py has since gained realism variants, so they no longer point at the cited code on worktree-sprint. For example, the 80% destination-unchanged draw is synth.py:74-75 at 411350d.",
+  "Not tested: the API serving path (AUD-25), the deployed three-way rule beyond its auto-block recall (AUD-09), and A01-13's effect on the policy ranking.",
+  "A01-10's two selections on test labels remain open in the code (experiments.py:93, privacy.py:225-226)."
+ ],
+ "cross_links": [
+  {
+   "area": "statistics",
+   "relation": "supports",
+   "note": "A01-06's five holds against the shipped champion corroborate STAT-01. A01-15's seed spread and A01-08 (row-bootstrap intervals omit threshold and training variability) support the statistics audit's reliability concerns. A01-08's 20-run recall coverage (binomial SE about 5 points) is too coarse to dispute that audit's larger-sample under-coverage finding."
+  },
+  {
+   "area": "statistics",
+   "relation": "contradicts",
+   "note": "The A01 document still cites STAT-01 as showing the gate 'cannot promote an equivalent model' (sections 1.3, 6.6, 6.10). The corrected statistics audit (merged after A01) limits the near-total hold to the shipped champion and its low threshold, 0.605, the bottom of A01-05b's 0.605-0.974 range, and reports promotions when a seed retrain is champion. A01-06's own runs used the shipped champion, so its data stay consistent; only the general wording conflicts."
+  },
+  {
+   "area": "data realism",
+   "relation": "supports",
+   "note": "Both find the headline rests on bookkeeping artifacts the generator writes. A01-01 puts about 40% of PR-AUC in the destination's booked balance (fresh 0.895 -> 0.517 without it). A01's 'booster is the right model class' was measured only on the default generator, and the data-realism audit reports that the ranking changes on its consistent variant."
+  },
+  {
+   "area": "datasets",
+   "relation": "qualifies",
+   "note": "A01-01's size may not transfer to the open PaySim copy. There the destination-unchanged signature is weaker (49% vs 78% of frauds), dropping the balance-error group costs -0.002 against -0.614 on the generator (A16-04), and the strongest signature, amount == oldbalanceOrg (A16-02), uses only pre-transaction columns. A01-01 was not run on PaySim."
+  },
+  {
+   "area": "red team",
+   "relation": "supports",
+   "note": "A01-01 shows newbalanceDest is written by the destination's ledger after the money moves. That is the same reason destination bookkeeping is outside a realistic attacker's control (AUD-15). A01-15 means every red-team comparison that retrains the booster, such as the hardened stacks, is a draw from the early-stopping lottery."
+  },
+  {
+   "area": "defenses",
+   "relation": "qualifies",
+   "note": "A01-02 confirms on fresh data that hardening costs clean PR-AUC (means 0.855 vs 0.897) and gains only on its own attack families (small_amounts 0.25 -> 0.81, combined 0.57 -> 0.72). That is consistent with the defenses audit's finding of no transfer to the held-out family. A01-15 adds that few-seed comparisons of retrained boosters (hardened, poisoned, sanitised) carry a large seed spread."
+  },
+  {
+   "area": "operations",
+   "relation": "qualifies",
+   "note": "Even before OOD routing, the calibrated band rule auto-blocks under half the frauds (0.39 on validation, 0.45 on test, 0.46 on fresh data). If blocking happens at authorization, A01-01 says measured performance is about half. Both bear on how operations costs the deployed rule."
+  },
+  {
+   "area": "calibration",
+   "relation": "supports",
+   "note": "The shipped isotonic calibrator, review band and conformal quantiles generalise to fresh same-distribution draws: Brier 0.00109 -> 0.00034, review 0.31%, coverage 0.980/0.989. A01 did not compare isotonic with Platt and tested no shift."
+  },
+  {
+   "area": "architecture",
+   "relation": "qualifies",
+   "note": "How much it matters that the README order evaluates an untuned model depends on the tuning gain. Over six seeds that gain is about +0.01 to +0.015 on fresh data, not the +0.034 test difference of the seed-42 pair."
+  },
+  {
+   "area": "reproducibility",
+   "relation": "supports",
+   "note": "A01-12 is a mechanism by which xgboost would be favoured whenever it loads: xgboost early-stops on the same validation split that then selects the model class. Separately, A01's 14 registry records carry commit 04dc6db rather than the commit each run used, which is disclosed."
+  },
+  {
+   "area": "privacy",
+   "relation": "qualifies",
+   "note": "The privacy leaf-size recommendation is chosen with test PR-AUC and a test-based attack AUC (A01-10, privacy.py:225-226, strict xfail; the orchestrator fix is still open). The leaf sweep trains a random forest, so A01-15 does not apply to it."
+  },
+  {
+   "area": "fairness",
+   "relation": "supports",
+   "note": "The release gate's worst-FPR-disparity check (release.py:99-103) failed for all five identical-configuration retrains, so it fires on noise between equivalent models. Worst-of-5 segment comparisons remain multiple comparisons (AUD-18)."
+  },
+  {
+   "area": "testing",
+   "relation": "supports",
+   "note": "Two examples of tests pinning claims rather than code paths (AUD-40). A01-07's three regression tests fail on the pre-fix code. The A01-10 strict xfails were rewritten to check selection behaviour instead of a column name, after the verifier flagged them."
+  },
+  {
+   "area": "baselines",
+   "relation": "qualifies",
+   "note": "The booster beats LR and RF on fresh data (0.902 vs 0.778 vs 0.354). But about 40% of its PR-AUC comes from post-transaction destination features, so baseline comparisons on the default generator inherit A01-01's caveat."
+  },
+  {
+   "area": "monitoring",
+   "relation": "qualifies",
+   "note": "A01's checks of the OOD cutoff (1.01% flagged on fresh data) and calibration cover the same distribution only. Behaviour under shift is the monitoring area's evidence, not A01's."
+  },
+  {
+   "area": "security",
+   "relation": "qualifies",
+   "note": "/predict accepts newbalanceDest from the caller (api.py:57). That input family carries about 40% of PR-AUC, and input bounds do not address who supplies it."
+  },
+  {
+   "area": "portfolio",
+   "relation": "qualifies",
+   "note": "Portfolio lines that quote test PR-AUC 0.889, 'tuning raised PR-AUC 0.855 -> 0.889' or temporal 0.938 vs random 0.889 need A01's caveats: seed spread 0.873-0.912 on the shipped split, dependence on post-transaction features, a tuning gain of about +0.01 to +0.015, and a temporal result consistent with noise."
+  }
+ ],
+ "wording": [
+  "Data labels. Every A01 number is SYNTHETIC, from the project's PaySim-shaped generator. 'Fresh draws' are new seeds of the same generator: pool A 101-103, pool B 911-913, coverage seeds 201-220. The document's 'real PaySim' statements cite docs/dataset_research.md on the open PaySim copy, which is itself simulator output. Call it 'the open PaySim copy' and say A01-01 was not run there.",
+  "Tuning gain. Use: 'over six paired seeds +0.010 [-0.001, +0.020] (pool 101-103) and +0.014 [0.011, 0.018] (pool 911-913), about +0.01 to +0.015, a seventh to a fifth of the validation +0.073; size directionally suggestive'. Never write '+0.021 [0.012, 0.032] ... a third of +0.073' or call the gain 'statistically convincing'. If +0.021 appears, call it the seed-42 pair, the largest of six.",
+  "Early stopping. Use: '0.79-0.92 (0.789-0.920) on one random split (split seed 0); 0.873-0.912 on the shipped split'. Never write 'the same pipeline with another model seed gives 0.79-0.92' without naming the split. Never call the shipped model 'a fair draw (fourth of six)': its rank carries no information (fourth on pool A, first on pool B). Do not list the privacy sweep among the affected retrains.",
+  "Patience 200. Use: 'beat patience 50 in every paired run on the three splits tried, on both pools'. It was chosen after seeing split seed 0 on pool 101-103, so do not call it validated on untouched draws or the best fix. Avoid the '8 of 8' count, which does not match the seven pairs listed.",
+  "Release gate (A01-06). It is LOW and not new; title: 'Release gate held all five seed retrains of the identical configuration (corroborates STAT-01)'. Use: 'three are indistinguishable from the champion and two are worse on fresh data (seed 2 about -0.03, seed 3 about -0.02), so two holds are right; one draw'. Never write 'three beat the champion', 'statistically identical challengers', 'statistically convincing 5 of 5' or 'would hold almost anything'. Scope it 'against the shipped champion', and do not repeat the document's 'STAT-01 shows the gate cannot promote an equivalent model'.",
+  "A01-01. Use: 'the three sender-side reconstructions tried recover nothing; other decision-time features were not tried'. Never write 'nothing an authorizer can compute recovers it'. 'About half' applies only to an authorization-time decision; the documents never say when decisions are taken, which is why it is HIGH, not CRITICAL. For PaySim, write 'a weaker form of the signature (49% vs 78% of frauds)', never 'the same signature'.",
+  "A01-03. Use: 'no exposure effect detected on this generator (bound about +/-0.03 PR-AUC), expected by construction; directionally suggestive; AUD-08's impact neither confirmed nor refuted for real data'. Never write 'refutes AUD-08', 'E06's gap is a confound' or 'statistically convincing that it is small'.",
+  "A01-09. Use: 'consistent with test-set noise; directionally suggestive; the generator has no time dynamics'. Never write 'is test-set noise' or 'statistically convincing'.",
+  "Calibration, review band, conformal coverage and OOD cutoff: always add 'on same-distribution fresh draws from this generator; no shift tested'.",
+  "Bootstrap intervals. Use: 'honest about test-row noise (coverage 18/20 PR-AUC, 20/20 recall over 20 runs; directionally suggestive)', and add that they omit threshold error and training randomness. STATUS.md rule: row-bootstrap intervals omit training-seed variance, which is large here.",
+  "A01-07. It is float-level (at most 3.4e-7) and had no effect on the model (bit-identical test scores). Do not present it as leakage that inflated results.",
+  "A01-10. Use: 'two report recommendations (weighting-study winner, privacy leaf size) are chosen with test labels'. The earlier audit's 'selection never touches test' is 'partly wrong', not wholly wrong."
+ ],
+ "next_tasks": [
+  "P1: decide and document the decision point. For authorization-time use, train and report the model without the seven post-transaction columns (POST_TRANSACTION in scripts/sprint/a01-methodology/common.py), move the booked-balance features to a post-booking second stage, and report both.",
+  "P2: raise HGB early-stopping patience (200 beat 50 on every split tried; a 25% hold-out did not help) and report each configuration as a mean over at least five seeds. Evaluate the frozen change once on draws other than 101-103, 201-220 and 911-913.",
+  "P3: tune with several seeds per trial and nested validation, or a separate tuning split. Expect about +0.01 to +0.015 on fresh data.",
+  "P5: gate on a dedicated gate set, against the champion configuration's seed mean, and require a margin beyond noise to hold as well as to promote (see STAT-01's P1). Reconcile the A01 document's STAT-01 wording with the corrected statistics audit.",
+  "P6 and the orchestrator todo: choose the weighting-study winner and the privacy leaf size on validation, then remove the two strict xfails in tests/test_sprint_methodology.py.",
+  "P4 and P9: report the procedure's uncertainty, with thresholds re-tuned on resampled validation and the pipeline repeated over seeds. Use fresh 900,000-row draws as the primary yardstick and keep the 58-fraud test split as a smoke test.",
+  "P7 and P8: label the feedback loop's validation split by the same policy as its training pool. If xgboost is enabled, early-stop on a split that is not the selection split.",
+  "P10: give the generator legitimate traffic into mule accounts, mule churn, time-varying fraud rates and linked TRANSFER -> CASH_OUT pairs. Then rerun A01-03 with several model seeds per replicate, and rerun the tie check.",
+  "Run A01-01's decision-time comparison on the open PaySim copy registered by the datasets area, to measure whether the size transfers.",
+  "Orchestrator: update the A01 report JSON and its agent_reports copy (A01-06 LOW, not new, new title; six-seed tuning gain; split qualifier for A01-15). Update the A01 entries in docs/autonomous_sprint_results.json. Add the registry record for exp_tuning_gain_seeds (commit 7a9b93a). Regenerate README.md:98 and :110 and MODEL_CARD.md:14 and :34 with A01's caveats."
+ ],
+ "files_changed": [
+  "src/fraud_detection/sequence.py",
+  "tests/test_sprint_methodology.py",
+  "docs/deep_methodology_audit.md",
+  "scripts/sprint/a01-methodology/common.py",
+  "scripts/sprint/a01-methodology/exp_history.py",
+  "scripts/sprint/a01-methodology/exp_decision_time.py",
+  "scripts/sprint/a01-methodology/exp_hardening_es.py",
+  "scripts/sprint/a01-methodology/exp_splits.py",
+  "scripts/sprint/a01-methodology/exp_optimism.py",
+  "scripts/sprint/a01-methodology/exp_duplicates.py",
+  "scripts/sprint/a01-methodology/exp_bootstrap.py",
+  "scripts/sprint/a01-methodology/exp_ap_bias.py",
+  "scripts/sprint/a01-methodology/exp_fix_effect.py",
+  "scripts/sprint/a01-methodology/exp_split_seeds.py",
+  "scripts/sprint/a01-methodology/exp_model_seed.py",
+  "scripts/sprint/a01-methodology/exp_early_stop.py",
+  "scripts/sprint/a01-methodology/exp_early_stop_shipped.py",
+  "scripts/sprint/a01-methodology/exp_tuning_gain_seeds.py",
+  "scripts/sprint/a01-methodology/record_results.py",
+  "scripts/sprint/a01-methodology/run_all.sh",
+  "experiments/results/a01-methodology/ (18 JSON files; tuning_gain_seeds.json added in the correction)",
+  "experiments/registry/a01-methodology/ (14 records, commit 8c00676)"
+ ]
+}

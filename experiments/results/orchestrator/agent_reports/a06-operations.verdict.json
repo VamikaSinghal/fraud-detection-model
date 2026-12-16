@@ -1,0 +1,142 @@
+{
+ "agent": "A06",
+ "branch_head": "a5afd4c5a9dce484fbce295805cc21941b56255d",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at a5afd4c: 655 passed, 4 skipped, 41 xfailed in 119 s (matches the report). tests/test_sprint_ops.py alone: 214 passed, 1 xfailed. ruff check src tests: All checks passed; ruff check scripts/sprint/a06-operations: All checks passed. `fraud_detection.tracking validate`: 167/167 records have complete provenance. Worktree left unmodified (git status clean after every temporary edit).",
+ "findings": [
+  {
+   "id": "OPS-01",
+   "verdict": "confirmed",
+   "evidence": "Independent check that does not import ops_sim (synth.generate + add_account_history + predict.score on months 1002 and 1005) gives exactly the stored composition: month 1002 auto-block 114 frauds / 13.89% of value, review 265 / 85.63%, allow 11 / 0.49%, 63 OOD frauds with p>=0.9, 2,721 OOD rows below the band with 0 frauds; month 1005 90 / 8.92%, 289 / 90.72%, 11 / 0.36%, 65. Summing static/composition.csv over the seven months gives 502 frauds and 8 legitimate rows flagged with p>=0.9, per-month 63-82, value auto-blocked 4.1-13.9%. Test split 12/43/3 is in the file. Holds for the one shipped bundle on this generator only (the doc says so)."
+  },
+  {
+   "id": "OPS-02",
+   "verdict": "confirmed",
+   "evidence": "Hand-written queue (no ops_sim) at 97 reviews/day, 90% flat analysts: risk-order results equal grid.csv.gz to the unit (month 1005 deployed_risk money 2,764,709 vs 2,764,710; count 673.3 vs 673.3). Arrival order with release, with my own within-hour jitter: loss share 21.6% / 21.4% (stored months 1002/1005 similar; 7-month mean 21.1%), model fallback 7.8% / 8.1%. My own day-block bootstrap from static/daily.csv.gz: FIFO+release / threshold 6.14 [3.59, 11.57] money, 1.94 [1.80, 2.09] count (doc: 6.14 [3.64, 11.69], 1.94 [1.80, 2.10]). Demand 120-125 reviews/day against 97."
+  },
+  {
+   "id": "OPS-03",
+   "verdict": "confirmed",
+   "evidence": "Solved the break-even by hand from my independent composition: deployed rule month 1002 a = 0.932, month 1005 a = 0.931 (doc mean 92.8% [92.3, 93.3]); band alone month 1002 a = 0.849 (doc 84.4% [83.4, 85.3]). T6_break_even.csv matches the doc table. Money break-even 96.9% has an interval reaching 100.3%, correctly labelled suggestive."
+  },
+  {
+   "id": "OPS-04",
+   "verdict": "confirmed",
+   "evidence": "Closed form re-derived: review cheapest for (1-a)/(1+9a) < p < a/(10-9a); a=0.9 gives [0.0110, 0.4737); upper edge 0.9 needs a = 9/9.1 = 0.989. Grid means for deployed_risk with model fallback: count 532 (0.5%), 683 (1%), 764 (unlimited); money 3.05M, 3.23M, 3.30M. Note the cost is not monotone below 0.5%: count 721 at 0.1% and 535 at 0.25%, money 3.30M at 0.1% and 0.25%, so 'more capacity raises cost' is true only from 0.5% upward (the summary says this; the finding row is looser)."
+  },
+  {
+   "id": "OPS-05",
+   "verdict": "partially_confirmed",
+   "evidence": "Recomputed from dynamic/d1_runs.csv: worst full window 868-4,941 for the nine bank-label runs, true labels 83/84/65, two-by-two late false declines as stated. Rerun of d1 seed 1 bank_delay30, oracle, bank_delay30_matured at this head is identical to dynamic_merged in every shared column. Two qualifications: (1) 'worst 28-day window' silently excludes the final 12-day window (analyze.py:375, window_start < 228); for the matured regime seed 0 that window has 59 false declines in 12 days (a rate of about 138 per 28 days, more than any full window), and in the second set the matured regime reaches 102 (seed 2), so 'at most 80 in any window' and 'never ran away' are stronger than the data. (2) The loop is produced by the audit's own refit design (the latest quarter of labelled rows fits calibrator, threshold, band and OOD cut-off); the doc discloses this and that the repository has no retraining job."
+  },
+  {
+   "id": "OPS-06",
+   "verdict": "partially_confirmed",
+   "evidence": "Numbers reproduce from raw files: flagged-only minus never retrained -31/-26/-30 points (second set -31/-26/-26), implicit negatives minus true labels -2/-3/+5 (-3/-3/-1). d1 seed 1 flagged_only and no_retrain reruns identical to dynamic_merged. But this is not a like-for-like test of feedback.py: the reversal is caused by the audit's refit recalibrating the OOD cut-off on the rows the rule itself flagged (ood.attach on a validation set dominated by flagged rows), a step feedback.py does not have, and the outcome is a stop rate under the three-way rule rather than recall at the raw threshold. 'feedback.py's ranking reverses' should read 'does not carry over to this refit design'. Three seeds."
+  },
+  {
+   "id": "OPS-07",
+   "verdict": "partially_confirmed",
+   "evidence": "Reproduced on novel month 3001 with my own script: 111 of 195 new-type frauds reach review (56.9%), 92% of their value; the threshold blocks 1. New sensitivity the doc does not report: the reach by count depends on the five-merchant pool. With 50 merchants or one merchant per fraud the share reaching review falls to 39.0% / 38.5% (value share 85.7% / 86.5%). 29.7% of the same frauds were already OOD-flagged before the transform, and their median amount is 21,869 against 664 for a legitimate PAYMENT, so the flag is reaching large amounts (the generator's fraud signature), as the doc concedes. The money conclusion survives the pool change; the '51-58% of the new type' figure does not."
+  },
+  {
+   "id": "OPS-08",
+   "verdict": "confirmed",
+   "evidence": "Independent queue: escalate-only / deployed money 0.60 (month 1002) and 0.68 (1005), stored per-month ratios 0.28-0.73, pooled 0.512; my bootstrap 0.512 [0.39, 0.62] money and 0.907 [0.898, 0.916] count. Adaptive: 8 of 9 in the first set and 9 of 9 in the second per REPLICATION.csv, but three of those differences are 40k-62k on costs of 2-4M from sampled verdicts, i.e. ties; 'not worse' is what is shown."
+  },
+  {
+   "id": "OPS-09",
+   "verdict": "partially_confirmed",
+   "evidence": "Pooled ratio reproduced (0.465 [0.32, 0.76] money; 0.562 [0.53, 0.60] count). The 'about half' is tail-driven: per-month expected-loss / threshold money ratios are 0.94, 0.79, 0.68, 0.81, 0.69, 0.25, 0.37, so in five of seven months the saving is 6-32% and the pooled 0.47 comes from months 1006 and 1007 where the threshold let large frauds through. Adaptive numbers match raw files (dearer than deployed with matured labels in 6 of 6)."
+  },
+  {
+   "id": "OPS-10",
+   "verdict": "confirmed",
+   "evidence": "Review share 1.24-1.31% per base month in composition.csv; grid costs identical from 2% capacity upward for the deployed rule."
+  },
+  {
+   "id": "OPS-11",
+   "verdict": "not_checked",
+   "evidence": "Read T10 text only; latency runs not reproduced."
+  },
+  {
+   "id": "OPS-12",
+   "verdict": "confirmed",
+   "evidence": "Recomputed from d2/d5 run files: threshold minus deployed 3,323/3,123/11,409 and 2,060/141/14,649 (true labels), 15,422/11,185/12,970 and 18,678/10,313/11,773 (matured); deployed cost 1.45M-6.09M; threshold loses 40-53% of value, deployed 7-17%. Reran d2 seed 0 threshold_matured, deployed_risk_matured, threshold_oracle, deployed_risk_oracle at this head: all four identical to dynamic_merged (18,374k, 2,913k, 6,794k, 3,471k). Holds inside the simulator for a four-pattern menu whose only unseen high-value pattern is one the isolation forest flags because of its amount; three seeds."
+  },
+  {
+   "id": "OPS-13",
+   "verdict": "not_checked",
+   "evidence": "Shares of frauds through (58/67/56%, 35/37/24%) agree with REPLICATION.csv; final-mix counts not recomputed."
+  },
+  {
+   "id": "OPS-14",
+   "verdict": "partially_confirmed",
+   "evidence": "Independent recomputation from d4_runs.csv reproduces every count and main effect in both sets: analysts 0.9 vs 0.75 money lower in 27/27 (-9,088k/-4,747k/-11,274k), capacity 1% vs 0.5% lower in 27/27 (-1,668k/-1,929k/-3,379k) with the new-type stop rate higher in 27/27, unlimited vs 1% cheaper in 7/27 (8/27 second set) and false declines never lower, label delay 60 vs 0 stop rate lower in 27/27 and money mixed. Three d4 seed 2 cells rerun identical to dynamic_merged. Qualifications: the 27 pairs are 9 configurations on the same 3 streams with common random numbers, not 27 independent pairs; with common analyst uniforms a 90% analyst's errors are a subset of a 75% analyst's on the same case, so the accuracy direction is largely built in; and 'accuracy outweighs capacity outweighs label delay' compares effects over level ranges the audit chose (75 to 90%, 0.5 to 1%, 0 to 60 days), so it is not a ranking of the factors in general."
+  },
+  {
+   "id": "OPS-15",
+   "verdict": "confirmed",
+   "evidence": "D4 worst-window automatic declines recomputed: 75% analysts with 30-day maturity 89-798 (second set 89-593), 60 days 34-371 (second set 3-378), 90% 16-73 / 13-38, true labels 19-55. Whole-deployment false declines at 75%, 1%, L=30: 2,222/1,358/1,882 against 901/852/874 with true labels. d6 values read from REPLICATION.csv, not rerun. Correctly labelled suggestive; the second-set lower bound of 3 at 60 days shows some runs do not degrade at all."
+  },
+  {
+   "id": "OPS-REPRO",
+   "verdict": "confirmed",
+   "evidence": "REPLICATION_runs.csv sums to 31 + 54 + 0 = 85 of 186. All 12 configurations I reran at this head (d2 seed 0 x4, d1 seed 1 x5, d4 seed 2 x3) are bit-identical to dynamic_merged and differ from dynamic where the specialist says they do. I isolated the seed 2 attribution the specialist left open: with only sequence.py reverted to f5f212e, d1 no_retrain seed 2 reproduces the first set exactly (threshold 0.8665, band [0.0091, 0.3636], 462 false declines, 5,556k); with only calibration.py reverted it reproduces the merged result (0.8382, [0.0227, 0.7273], 341, 5,741k). So sequence.add_history is the cause, shown rather than inferred. Registry artifact fingerprints match the committed files."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/ops_sim.py",
+   "verdict": "correct",
+   "note": "New module (allowed by ownership), no change to existing source. Its deployed-rule policy agrees with predict.score exactly on two fresh months and on the test split, and its risk-order costs agree with a hand-written queue to the unit. Seven mutations were each caught by the tests and the file restored: capacity ignored, OOD override removed, negatives labelled without maturity, matured training ignoring maturity, expected cost ignoring analyst misses, labels visible five days early, and (in predict.py) escalate-only. Minor: _band_decide does not mirror calibration.decide's NaN-to-review rule (no NaN arises here); fit_bundle hard-codes the tuned hyperparameters (they equal models/tuned_params.json today) and trains on a 10% negative sample, which the doc states. It is a methodology addition, not a bug fix; nothing in the deployed path changes."
+  },
+  {
+   "file": "tests/test_sprint_ops.py",
+   "verdict": "correct",
+   "note": "214 pass, 1 strict xfail. The xfail on predict.score flips to XPASS(strict) and fails when the override is made escalate-only, so it is sensitive. It pins a design proposal (the override is documented behaviour, 'novelty overrides either automatic decision'), not a defect, and its reason string cites predict.py:31-32, which is stale: after the merge the override is at predict.py:44-47."
+  },
+  {
+   "file": "src/fraud_detection/feedback.py, src/fraud_detection/policy.py",
+   "verdict": "correct",
+   "note": "Not modified, as reported."
+  },
+  {
+   "file": "scripts/sprint/a06-operations/analyze.py",
+   "verdict": "questionable",
+   "note": "peak_window_false_declines takes the maximum over windows starting before day 228 (lines 375 and 463), dropping the final 12-day window without rescaling or saying so in the document; for the matured regime that window holds the highest count of seed 0 in the first set."
+  },
+  {
+   "file": "experiments/registry/a06-operations/*.json",
+   "verdict": "questionable",
+   "note": "All six records carry commit b0c89db, which is where tables were regenerated, not where the first-set runs were made (f5f212e and earlier); at b0c89db 101 of 186 first-set runs do not reproduce. The notes field says so, so it is disclosed, but the recorded commit does not describe those runs as the brief asks. Artifact paths are absolute paths into the specialist's worktree."
+  }
+ ],
+ "ownership_violations": [],
+ "overstatements": [
+  "Summary verdict 'No, and the obvious fix is worse' and recommendation 7 are stated flatly, but rest on one constructed fraud pattern that the isolation forest flags because of its amount (median 21,869 against 664 for a legitimate PAYMENT; 30% of the same frauds were flagged before the transform). The condition is in the limits of 6.9, not in the headline.",
+  "OPS-07 '51-58% of the new type reaches review' depends on the five-merchant pool: with 50 merchants or one per fraud it is 39% on month 3001 (my check, one month). The doc mentions merchant history only as a time trend in the dynamic stream.",
+  "'The deployed rule costs about three times the plain threshold' is given without its interval in the summary's opening and in the report's answer (3.08 [1.83, 5.94]); per month the ratio is 7.6, 4.8, 8.2, 5.1, 4.6, 0.88, 2.2, so in one month of seven the threshold was the dearer rule. The doc never says so.",
+  "OPS-09 'costs about half of the plain threshold' is a pooled ratio driven by two months; in five of seven months the ratio is 0.68-0.94.",
+  "OPS-05 'training on rows at least 60 days old never ran away (53 to 80 in its worst window)' and 'at most 80 in any window with 90% analysts': the worst-window statistic excludes the final 12-day window (59 false declines in 12 days for seed 0), and the second set has 102. Section 6.11's list of what moved omits this row although REPLICATION.csv contains it (53/80/72 against 54/58/102).",
+  "OPS-14 'analyst accuracy outweighs capacity, and capacity outweighs label delay' and recommendation 5 'the largest factor' rank factors by effects over ranges the audit picked; the ranking is a property of those ranges and of the flat analyst model.",
+  "'27 of 27 paired cells' is used as the unit of evidence for 'convincing'; the pairs are nine configurations on the same three streams with common random numbers, and for analyst accuracy the direction is largely implied by construction. The independent sample size is three seeds.",
+  "OPS-06 and section 7 present the result as feedback.py's ranking reversing; the reversal comes from the audit's refit recalibrating the OOD cut-off on rule-selected rows, which feedback.py does not do.",
+  "OPS-05 is rated MEDIUM and 'convincing inside the simulator' for a loop that exists only in the audit's own refit design; the conditionality is disclosed but the severity is for a system the repository does not have.",
+  "OPS-08 'cheaper in 8 of 9 (9 of 9)' adaptive runs: three of the differences are 40k-62k on costs of 2-4M from sampled analyst verdicts, which is a tie, not a saving.",
+  "OPS-REPRO 'attributed by elimination': the elimination argument lists features.py, evaluate.py and training code as unchanged but the merge also changed synth.py and ood.py. The conclusion is nevertheless right (my isolation run confirms sequence.add_history)."
+ ],
+ "required_fixes": [
+  "Update the stale reference predict.py:31-32 to the current location of the override (predict.py:44-47 at this head) in the xfail reason in tests/test_sprint_ops.py and in the document (assumption A7, OPS-01 row, recommendation 1; also predict.py:25-32 in A2).",
+  "State in 6.8 and OPS-05 that the 'worst 28-day window' is over full windows only and excludes days 228-239; give the matured regime's excluded window (59 false declines in 12 days, seed 0, first set) and the second set's 102, and replace 'never ran away / at most 80 in any window' with what both sets show (up to about twice the true-label level in one seed of three, not a runaway). Add that row to the 'what moved' paragraph of 6.11.",
+  "Add the merchant-pool sensitivity to 6.7 and OPS-07 (reach by count falls from about 57% to about 39% with unshared merchants on month 3001, value reach 92% to 86%), or run it for the three novel months, and say that the flag is reaching the pattern through its amount.",
+  "Qualify the bold summary verdict and recommendation 7 in place: the reversal is shown for a menu whose only unseen high-value pattern is visible to the novelty detector; it is not shown for an ordinary-looking large fraud.",
+  "Give the interval with 'about three times' (3.08 [1.83, 5.94]) wherever it appears, and report the per-month ratios including month 1006, where the threshold cost more than the deployed rule; do the same for the expected-loss ratio (0.47 pooled, 0.68-0.94 in five months of seven).",
+  "Reword OPS-14 and recommendation 5: the ordering of the three factors holds for the level ranges chosen and the flat analyst model; say that the 27 pairs are nine configurations on three streams with common random numbers and that the accuracy direction is expected by construction.",
+  "Reword OPS-06 and the section 7 row from 'feedback.py's ranking reverses' to 'does not carry over to a refit that also recalibrates the OOD cut-off and band on rule-selected rows', since that step is the cause and feedback.py has no such step.",
+  "Replace 'attributed by elimination, not isolated' in 6.11, uncertainty 10 and the next-task list with the isolation result: reverting only sequence.py restores the first-set seed 2 model exactly (threshold 0.8665, band [0.0091, 0.3636]); reverting only calibration.py does not."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The numbers reproduce; the wording overstates in several places. Merge with fixes.\n\n**Checks.** Full suite 655 passed, 4 skipped, 41 xfailed; ruff clean on src, tests and the scripts. Ownership is clean: 162 files, all added, all in owned paths (the document, ops_sim.py, tests/test_sprint_ops.py, scripts, results, registry). feedback.py and policy.py are untouched. The branch merges cleanly into the current worktree-sprint, whose later commits touch nothing ops_sim uses.\n\n**What I reproduced.**\n- **Static study (OPS-01, 02, 03, 08):** a check that does not import ops_sim (predict.score plus a hand-written queue, months 1002 and 1005) matches the stored composition exactly and the risk-order costs to the unit. My own day-block bootstrap gives the same paired ratios.\n- **Dynamic study:** all 12 configurations I reran at this head are bit-identical to `dynamic_merged/`. Recomputing from the raw run files reproduces every OPS-05, 06, 12, 14 and 15 number I checked, in both sets.\n- **Closed form (OPS-04):** re-derived by hand; it is correct.\n- **Tests:** seven mutations (one in predict.py, six in ops_sim.py) were each caught, and every file was restored.\n\n**What I found that the report does not say.**\n- **Merchant pool:** the novelty review's reach on the new fraud type falls from 57% to 39% of frauds when the five shared merchants are replaced by unshared ones (month 3001 only). The value reach holds at about 86%, so the money conclusion survives.\n- **Excluded window:** \"worst 28-day window\" drops the final 12-day window. For the matured regime that window is the worst of seed 0 (59 false declines in 12 days), and the second set reaches 102, so \"never ran away, at most 80\" is too strong.\n- **Month 1006:** the plain threshold cost more than the deployed rule in that one month of seven. The \"three times\" and \"about half\" ratios are pooled and tail-driven.\n- **Seed 2 attribution:** I isolated it. Reverting only sequence.py restores the first-set model exactly; reverting only calibration.py does not. The specialist's inference was right.\n\n**Main overstatements.** The bold \"the obvious fix is worse\" rests on one constructed pattern that the novelty detector sees through its amount. \"Accuracy outweighs capacity outweighs label delay\" depends on the level ranges chosen. \"27 of 27\" is three seeds. \"feedback.py's ranking reverses\" is caused by a refit step feedback.py does not have.\n\nNo src bug fix is claimed and none was needed. The strict xfail pins a design proposal, and its file:line reference is stale after the merge. OPS-11 and OPS-13 were not checked.\n\nFiles: `/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-9/docs/operational_realism_audit.md`, `.../src/fraud_detection/ops_sim.py`, `.../tests/test_sprint_ops.py`, `.../scripts/sprint/a06-operations/analyze.py` (lines 375, 463). My check scripts and rerun outputs are in `/private/tmp/claude-501/s/832164772425/scratchpad/chk/` and `/private/tmp/claude-501/s/832164772425/scratchpad/dyn/`."
+}

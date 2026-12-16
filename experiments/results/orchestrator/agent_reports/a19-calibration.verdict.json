@@ -1,0 +1,140 @@
+{
+ "agent": "A19 Model calibration researcher (sprint/a19-calibration)",
+ "branch_head": "ba224bc63970403945ca8508c41da79ea6fd9e36",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at ba224bc: 367 passed, 3 skipped, 30 xfailed in 107 s (matches the specialist's count). tests/test_sprint_calibration.py: 24 tests. With src/fraud_detection/calibration.py reverted to the pre-branch version (c94feb0): exactly 4 fail (test_cal_b1_selective_table_scores_the_band_it_names, test_cal_b1_high_cost_ratio_band_is_not_silently_widened, test_cal_b2_decide_does_not_auto_allow_an_undefined_probability, test_cal_b3_report_prints_counts_as_integers), 20 pass; file restored with git checkout, worktree clean. ruff check src tests: All checks passed (scripts/sprint/a19-calibration also clean).",
+ "ownership_violations": [],
+ "findings": [
+  {
+   "id": "CAL-01",
+   "verdict": "partially_confirmed",
+   "evidence": "Independent replication without the specialist's lib.py (fresh seeds: 10 evaluation files, 3,000,000 rows, 3,900 frauds; 60 calibration sets of 59 frauds from 10 other files; Platt fitted with sklearn LogisticRegression, unsmoothed). Isotonic minus Platt, paired by pool file: cost of 'p >= 1/11' +3.9 [1.9, 5.9] per 45k (claimed +3.7 [2.7, 4.6]), worse in 63% of sets; Brier +4.7e-6 [1.8e-6, 7.5e-6] (claimed +6.9e-6); log loss +0.30e-3 [0.23e-3, 0.37e-3], worse in 60/60 (claimed +0.30e-3). So the numbers reproduce. But the log-loss gap is entirely the frauds isotonic maps to exactly 0, priced at the arbitrary 1e-6 clip: removing that term the gap is -0.02e-3 [-0.07e-3, +0.03e-3]; pricing zeros at a 1e-3 clip halves it to +0.14e-3. The '+21%, worse in 98% of sets' headline is CAL-04 counted a second time. Cost and Brier gaps are real but small (about 4% and 1-2%), and the cost is for a rule the served band never applies alone. E2 at sizes other than 59 was traced to experiments/results/a19-calibration/e2_small_sets_fits.csv (all quoted numbers match) but not re-run. 'Wins only from about 400' rests on tested sizes 100 and 390 with nothing in between."
+  },
+  {
+   "id": "CAL-02",
+   "verdict": "confirmed",
+   "evidence": "On 60 fresh 59-fraud sets: evaluate.tune_threshold and isotonic 'p >= 1/11' have identical in-sample cost in 60 of 60 (claimed 180/180); the algebra holds (cost of an upper set = const - 11 * sum(y - 1/11), which PAV level sets maximise). Tuned raw cut 5-95% [0.41, 0.97] (claimed [0.45, 0.98]); tuned minus Platt population cost +4.3 [2.1, 6.5] (claimed +5.0 [3.8, 6.3]); population minus validation cost of the tuned threshold +18.7 [12.6, 24.9] (claimed +14.3 [11.0, 17.6]); Platt rule +1.8 [-4.4, 7.9] (claimed -2.0 [-4.8, 0.9]). Shipped policy.json at ratio 10 gives the same recall/precision (0.9138/0.5761) as the tuned-threshold headline. One model held fixed, as stated."
+  },
+  {
+   "id": "CAL-03",
+   "verdict": "confirmed",
+   "evidence": "Served band [0.0091, 0.9) applied to 60 fresh isotonic refits, scored on 3,900 fresh frauds: frauds auto-blocked mean 0.55, 5-95% [0.34, 0.73], range 0.22-0.73 (claimed 0.54, [0.37, 0.72]); review rows per 45k mean 143, [69, 235], range 57-441 (claimed 140, [56, 284]). Repository band selection returned the shipped band in 13 of 60 sets (claimed 30 of 180). Committed CSV reproduces every quoted figure including precision of the p >= 0.9 region (mean 0.960, min 0.815, below 0.9 in 3.9%). Note '0.12% to 0.63%' is the 5th-95th percentile; the range in the CSV is 0.07% to 0.82%."
+  },
+  {
+   "id": "CAL-04",
+   "verdict": "confirmed",
+   "evidence": "Served calibrator's first non-zero knot is at raw 0.0104; 2 of 58 test frauds get exactly 0; on my fresh population 1.26% of 3,900 frauds get exactly 0 (claimed 0.95% [0.78, 1.13] on 11,700; a little above their interval, same order). Across 60 refits mean 1.8%, max 7.2% (claimed 1.5%, worst 10%). Attack shares (69.5% small_amounts, 58.6% split_transaction) match e4_adversarial.json; E4 was not re-run. The zeros change no served decision: the share of frauds below the band is identical for isotonic and Platt (71.2%)."
+  },
+  {
+   "id": "CAL-05",
+   "verdict": "partially_confirmed",
+   "evidence": "Served isotonic levels are 0, 0.0027, 0.0079, 0.0128, 0.1111, 0.28, 0.333, 0.4, 0.714, 0.8, 0.867, 1.0 (12 levels; no value between 0.0128 and 0.111). models/policy.json: recall 0.9138 and alert rate 0.204% at ratios 10, 20 and 50. E3 numbers match e3_prevalence.json (not re-run). The penalty relative to Platt is shown only at 5x (+15.6 [11.0, 20.3]) and 0.5x (+3.6); at 2x (-0.5 [-1.6, 0.4]) and 10x (-2.5 [-5.8, +0.2]) corrected isotonic ties or beats Platt. It is a property of this one fitted map, not replicated over calibration sets."
+  },
+  {
+   "id": "CAL-06",
+   "verdict": "not_checked",
+   "evidence": "E3 not re-run. Quoted regrets (19/62/46 at 5x, 102/202/166 at 10x, EM-corrected 1.8/1.8 and 8.0/3.2) match experiments/results/a19-calibration/e3_prevalence.json. Exact label shift by re-weighting only; the doc says so."
+  },
+  {
+   "id": "CAL-07",
+   "verdict": "confirmed",
+   "evidence": "Independent: label-free prior map (offset log(273/209727) = -6.644) on 3,900 fresh frauds gives E/O 0.490 (claimed 0.504 [0.499, 0.509]) and its 1/11 rule costs 121.7 vs 87.3 for isotonic, +34.4 (claimed +31.0 [27.6, 34.4]). E7 per-model E/O 0.60/0.37/0.56/0.54 matches e7_retrained.json (not re-run). Fitted bias offset -3.915 vs theoretical -6.644 matches e1_methods.json."
+  },
+  {
+   "id": "CAL-08",
+   "verdict": "not_checked",
+   "evidence": "E4 not re-run; table matches e4_adversarial.json. 'Isotonic fails hardest' is not supported on any decision metric in that file: realised cost isotonic vs Platt is 119/119, 157/157, 479/472, 1,398/1,460, 315/340, and the share allowed unseen is identical."
+  },
+  {
+   "id": "CAL-09",
+   "verdict": "confirmed",
+   "evidence": "Independent: step + 744 on 5 fresh files (1.5M rows, 1,950 frauds): E/O of the served isotonic falls by 0.112, 0.109, 0.109, 0.110, 0.111 (claimed -0.112 [-0.116, -0.108]); 17.1-17.2% of rows and 57-64% of frauds change score (claimed 17%, 61%); recall of the 1/11 rule -0.013 to -0.028 (claimed -0.020); cost change mixed sign, mean -1.9 (claimed -0.4 [-2.6, +1.9], a null). One model only, as stated."
+  },
+  {
+   "id": "CAL-10",
+   "verdict": "not_checked",
+   "evidence": "E6 not re-run; hour 18-23 0.912 [0.891, 0.930], new destination 1.095 [1.080, 1.110], Q2 0.306 match e6_segments.json. The attribution to hourOfDay splits 'fitted to noise' is an inference; no ablation tests it."
+  },
+  {
+   "id": "CAL-11",
+   "verdict": "confirmed",
+   "evidence": "Re-ran scripts/sprint/a19-calibration/e1_methods.py at ba224bc: output file identical to the committed one except runtime_s. Repository ECE: raw 0.00203, prior 0.00065, isotonic 0.00014, Platt 0.00016; top-1% equal-mass ECE 0.166 / 0.063 / 0.0140 / 0.0116."
+  },
+  {
+   "id": "CAL-12",
+   "verdict": "partially_confirmed",
+   "evidence": "Isotonic: on my fresh population realised 87.3 vs self-predicted 73.9, ratio 1.18 (claimed 1.146 [1.123, 1.171]); population Brier 0.000367 vs 0.000338 on test. The Platt half of the claim (0.908, 'not optimistic') depends on the fit variant: the specialist's smoothed-target Platt has a=0.803, b=-3.36 and predicts 89.0; an unsmoothed MLE Platt on the same validation split (a=0.846, b=-3.46) predicts 76.1 against a realised 86.3 on my population (ratio 1.13, optimistic like isotonic)."
+  },
+  {
+   "id": "CAL-B1",
+   "verdict": "confirmed",
+   "evidence": "Re-ran check_fix_b1.py: output identical to the committed JSON. Before the fix the table and the stored band disagree by 98.5 points of review rate at 1000:1 (table 1.34%, deployed 99.89%); zero at ratios 1-100 with the served calibrator. Post-fix bands at ratios 1-100 equal the pre-fix shipped models/policy.json bands, so no published number moves. 1000:1 is outside policy.RATIOS (max 100): a latent bug. Both regression tests fail on the old code."
+  },
+  {
+   "id": "CAL-B2",
+   "verdict": "confirmed",
+   "evidence": "Old decide() returns 'legit' for NaN (test fails on reverted file with 'legit' != 'review'); new code returns 'review'. Hardening only: no current caller passes NaN."
+  },
+  {
+   "id": "CAL-B3",
+   "verdict": "confirmed",
+   "evidence": "Regression test fails on the reverted file (counts printed as floats) and passes on the branch."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/calibration.py (selective_table, CAL-B1)",
+   "verdict": "correct",
+   "note": "Rounds lo/hi to four decimals before building the masks, so each table row describes the band main() stores and predict.py serves. Minimal (one line plus the dict keys), table format unchanged so uncertainty.py and policy.py lookups still work, full suite passes. A bug fix, not a methodology change: grid, selection rule and budget are untouched, and bands at ratios 1-100 are identical to the pre-fix shipped policy.json. Side effect worth knowing: at very high cost ratios the smallest lower-bound candidates collapse to 0.0 and are now rejected by the review budget rather than silently chosen."
+  },
+  {
+   "file": "src/fraud_detection/calibration.py (decide, CAL-B2)",
+   "verdict": "correct",
+   "note": "NaN probability now goes to 'review' instead of 'legit'. Two added lines, behaviour for finite inputs unchanged (asserted by test_three_way_shares_match_calibration_decide and the full suite)."
+  },
+  {
+   "file": "src/fraud_detection/calibration.py (write_report, CAL-B3)",
+   "verdict": "correct",
+   "note": "int() casts on counts only; cosmetic. Regenerating reports/calibration.md will change '29.0' to '29'."
+  },
+  {
+   "file": "tests/test_sprint_calibration.py",
+   "verdict": "correct",
+   "note": "Four regression tests each fail on the pre-fix file. test_results_files_carry_the_numbers_the_document_quotes ties the suite to committed result JSON files (skips if e1 is missing); acceptable, but a re-run of an experiment can now fail the suite."
+  },
+  {
+   "file": "scripts/sprint/a19-calibration/lib.py",
+   "verdict": "questionable",
+   "note": "Code is sound (cluster sums, oracle, PAV refit bit-identical to the served calibrator). Two analysis choices drive headline numbers and are not sensitivity-tested: log loss clip 1e-6 (produces the whole isotonic-vs-Platt log-loss gap) and Platt's smoothed targets (move the fit from a=0.846 to 0.803, which changes Platt's self-predicted cost from about 76 to 89 and its auto-block share under the served band from 0.43 to 0.33)."
+  }
+ ],
+ "overstatements": [
+  "Summary item 1 and CAL-01 'log loss +21%, worse in 98% of sets' and 'at 10 frauds its log loss is double': the gap is entirely the exact-zero frauds at the 1e-6 clip. Without that term isotonic and Platt are level (-0.02e-3 [-0.07e-3, +0.03e-3] on an independent replication); for the shipped draw (E1) isotonic would be better. The doc mentions clip dependence in Method but presents the figure as independent evidence beside CAL-04.",
+  "Findings table: 'isotonic is dominated by Platt / beta'. Not dominated: the doc's own E1 has isotonic best on top-1% reliability, Brier ties for the shipped draw, isotonic is worse on cost in only 63-65% of sets, and under the served band isotonic auto-blocks 54% of frauds at 0.96 precision against Platt's 33%.",
+  "The cost evidence is for the rule 'p >= 1/11', which the served band [0.0091, 0.9) never applies on its own (doc line 55). No experiment costs the served three-way decision under Platt vs isotonic, so 'isotonic is the weaker choice' is not shown for the deployed decision.",
+  "'Four retrained models agree in direction (E7)': true for log loss only (4/4, zero-driven). On cost isotonic minus Platt is -3.3, -0.9, +13.1, +4.6 (2 of 4), and Brier is mixed.",
+  "Summary item 5 'isotonic fails hardest' under attack: on realised cost isotonic is equal or cheaper than Platt under four of five attacks and the share of frauds allowed unseen is identical; the difference is p = 0 versus a tiny positive value that changes no served decision.",
+  "Summary item 4 'isotonic's plateaus limit the repair': measured at 5x (+15.6) and 0.5x (+3.6); at 2x and 10x corrected isotonic ties or beats Platt. One fitted map, no replication over calibration draws.",
+  "'Isotonic wins only from about 400 calibration frauds': sizes tested are 100 and 390 with nothing between, on 30 and 10 sets; the crossover is somewhere in (100, 390].",
+  "P1 'expected effect' lists only gains (log loss -18%, cost -3.7, review queue [56, 284] to [116, 165]) and omits that Platt cuts the auto-blocked share of frauds from 0.54 to 0.33 [0.12, 0.55] and sends 64% of frauds to review instead of 42%; these figures also move with the Platt variant (unsmoothed: 0.43, queue [91, 147]).",
+  "CAL-12 / E1 'Platt's own probabilities predict 89.0 for a rule that costs 80.9' and summary item 2 'not optimistic about itself': the self-predicted figure is specific to the smoothed-target fit; an MLE Platt is optimistic by about 13%. The in-sample-cost version of the claim does replicate.",
+  "'0.12% to 0.63%' is written as the range of the review share; it is the 5th-95th percentile (CSV range 0.07% to 0.82%).",
+  "'The committed models/policy.json': models/ is gitignored (only .gitkeep is tracked); the file is the baseline artifact.",
+  "Registry entries stamp commit 58efb16, but the E3-E6 and E8 result files were produced at or before bce7a32 and E7 at 891cdc2, each run once. Scripts and lib.py are unchanged between those commits and 58efb16, so the code matches, but the stamp is record time, not run time.",
+  "E6 'noise learned as signal' for the hour-of-day residual is an untested causal attribution.",
+  "All 'statistically convincing' labels are conditional on one shipped model and one generator (stated in Limits); training-seed variance is not in any interval and E7's four models do not support CAL-01 on cost."
+ ],
+ "required_fixes": [
+  "docs/calibration_research.md, summary item 1, CAL-01 row, E2 text: state that the log-loss gap is the exact-zero frauds priced at the 1e-6 clip (zero gap without them, about half at 1e-3); lead with cost (+3.7 to +3.9) and Brier; replace 'dominated' with 'worse on Brier and on the cost of the 1/11 rule'.",
+  "Same places: say the cost comparison is for 'p >= 1/11', which the served band does not apply alone, and that the served three-way decision was not costed for Platt vs isotonic.",
+  "Replace 'four retrained models agree in direction' with 'log loss 4 of 4, cost 2 of 4, Brier mixed'.",
+  "Summary item 5: drop 'isotonic fails hardest' or restrict it to 'emits exact zeros'; add that realised cost and the share allowed unseen are the same or better for isotonic.",
+  "Summary item 4 and CAL-05: say the plateau penalty was measured at 5x and 0.5x only and that corrected isotonic ties or beats Platt at 2x and 10x; one fitted map.",
+  "Replace 'wins only from about 400 frauds' with 'somewhere between 100 and 390 (no size tested in between)'.",
+  "P1: add the costs of switching to Platt under the served band (auto-blocked frauds 0.54 to 0.33, frauds reviewed 0.42 to 0.64) and note sensitivity to the Platt variant; qualify CAL-12's Platt ratio as specific to the smoothed-target fit.",
+  "Label 0.12%-0.63% as 5th-95th percentile; change 'committed models/policy.json' to 'the baseline artifact models/policy.json'; note in Reproduction that E3-E8 results were produced before 58efb16 with unchanged scripts."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The numbers reproduce and the code changes are sound; the document's wording is stronger than the evidence in several places, so the verdict is merge with fixes (documentation only).\n\nChecks run on the branch head ba224bc, worktree left clean:\n- **Tests and lint:** 367 passed, 3 skipped, 30 xfailed; ruff clean. Reverting `src/fraud_detection/calibration.py` makes exactly the four regression tests fail.\n- **Ownership:** no violations. Because the branch is already merged, `worktree-sprint...HEAD` is empty; I diffed against the branch point c94feb0 instead. Only `calibration.py` is modified; everything else is new files under the specialist's own paths (1.9 MB of results).\n- **Re-runs:** `e1_methods.py` and `check_fix_b1.py` reproduce the committed files exactly (E1 differs only in `runtime_s`).\n- **Independent replication:** my own script on fresh generator seeds (3,900 evaluation frauds, 60 calibration sets of 59 frauds, a different Platt implementation) confirms the main findings. E2 at other sizes, E3, E4, E6, E7 and E8 were traced to their result files but not re-run.\n\n| Finding | Specialist | Independent replication |\n|---|---|---|\n| CAL-01 isotonic minus Platt, cost of the 1/11 rule | +3.7 [2.7, 4.6] | +3.9 [1.9, 5.9] |\n| CAL-02 tuned threshold equals isotonic rule in-sample | 180 of 180 | 60 of 60 |\n| CAL-02 validation cost optimism of the tuned threshold | +14.3 [11.0, 17.6] | +18.7 [12.6, 24.9] |\n| CAL-03 frauds auto-blocked, 5\u201395% over refits | [0.37, 0.72] | [0.34, 0.73] |\n| CAL-03 shipped band re-selected | 30 of 180 | 13 of 60 |\n| CAL-07 label-free prior, expected/observed | 0.504 | 0.490 |\n| CAL-09 next-month drop in expected/observed | \u22120.112 | \u22120.109 to \u22120.112 in 5 of 5 files |\n\nWhat does not hold as written:\n- **The log-loss headline is double counting.** The \"+21%, worse in 98% of sets\" gap is entirely the roughly 1.5% of frauds isotonic maps to exactly zero, priced at an arbitrary 1e-6 clip. Without that term the two calibrators are level (\u22120.02e-3 [\u22120.07e-3, +0.03e-3]).\n- **\"Dominated\" is too strong.** The cost gap is about 4%, isotonic is worse in only about two thirds of sets, and the comparison is for a rule the served band never applies on its own. Under the served band Platt auto-blocks 33% of frauds against isotonic's 54%, which the recommendation omits.\n- **The retrained models do not agree on cost.** Isotonic is cheaper in 2 of the 4; only the zero-driven log loss agrees 4 of 4.\n- **\"Isotonic fails hardest\" under attack is unsupported.** Realised cost is equal or lower for isotonic under four of five attacks, and the share of frauds allowed unseen is identical.\n- **The plateau penalty is narrower than stated.** It appears at 5x and 0.5x prevalence only; at 2x and 10x corrected isotonic ties or beats Platt.\n- **Platt's \"not optimistic about itself\" depends on the fit variant.** An unsmoothed Platt fit is optimistic by about 13% on self-predicted cost; the in-sample version of the claim does replicate.\n\nThe three `calibration.py` fixes are correct, minimal bug fixes. The band fix changes no published number: post-fix bands at cost ratios 1\u2013100 equal the shipped `models/policy.json`, and the 98.5-point discrepancy appears only at 1000:1, outside the repository's sweep.\n\nFiles:\n- /Users/vamikasinghal/new_project/.claude/worktrees/wf_df18e895-615-2/docs/calibration_research.md\n- /Users/vamikasinghal/new_project/.claude/worktrees/wf_df18e895-615-2/src/fraud_detection/calibration.py\n- /private/tmp/claude-501/s/832164772425/scratchpad/verify_a19.py\n- /private/tmp/claude-501/s/832164772425/scratchpad/verify_a19.json"
+}

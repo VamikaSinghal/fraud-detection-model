@@ -1,0 +1,108 @@
+{
+ "agent": "Verifier for A17 research novelty analyst (sprint/a17-novelty @ 8cbd19a)",
+ "branch_head": "8cbd19a",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite `$PY -m pytest -q`: 111 passed, 7 xfailed, 3 warnings in 204.7 s. This matches the specialist's count exactly. `ruff check src tests scripts/sprint/a17-novelty`: all checks passed. Reproduction runs, with outputs kept in the scratchpad and the one tracked file I rewrote restored with git checkout:\n- calibration_by_construction.py on ULB seed 0 reproduced the committed JSON bit for bit: every Brier value, PR-AUC and bootstrap CI, and costs 247/229/247/208.\n- mi_low_fpr.py rewrote mi_low_fpr.json byte-identical.\n- main_pipeline_calibration.py reproduced every number; only runtime_s differed.\n- An independent C7 chi-square script (my own code) reproduced the sd, CI and verdicts for all 16 rows, with 5 verdicts changing.\n- Two key preprint citations (Singh et al. arXiv 2607.27143; Revelas et al. arXiv 2509.18739) exist with the stated titles and authors.",
+ "findings": [
+  {
+   "id": "A17-01",
+   "verdict": "partially_confirmed",
+   "evidence": "The numbers reproduce exactly: ULB seed 0 rerun matches bit for bit (A_raw 0.0015151, A_iso 0.0005343, A_corr 0.0010436, B3 raw 0.0004477 / iso 0.0004717), and N1b reproduces (label-free share 0.77, unweighted raw minus served isotonic +0.000004 [-0.000114, +0.000122]). The interpretation is selectively reported.\n(1) The script's own docstring names B2 as 'the comparator for does isotonic help a model that was not reweighted?'. For B2 and B, isotonic regression significantly improves Brier on every dataset and every seed (B2: ULB -0.000110 [-0.000228, -0.000006]; BAF -0.000302; Handbook -0.000183; synthetic -0.000578; B: all 8 runs exclude zero). That includes Handbook, where B still ranks reasonably (PR-AUC 0.677). The doc never reports these effects; only the post-hoc B3 supports 'without class weights, isotonic calibration stops helping'.\n(2) 'B3 raw beats A isotonic on ULB' is significant only on seed 0 (upper bound -0.000006). Seed 1 gives [-0.000139, +0.000014] and seed 2 gives [-0.000097, +0.000052].\n(3) In Brier, the metric C3 uses, isotonic beyond the label-free correction is significant in 8 of 8 dataset-seed runs. So C3 still holds on 4 of 4 datasets against a label-free baseline. The label-free share is 0.53 on ULB and 0.49 on synthetic, so the summary's 'largely' and 'mostly' are too strong for Brier on real data.\nThe N1b main-pipeline result, with no post-hoc model choice, does support the claim for the served model (one split, synthetic)."
+  },
+  {
+   "id": "A17-02",
+   "verdict": "confirmed",
+   "evidence": "ULB seed 0 rerun: costs tuned 247, 0.5 229, Bayes raw 247, calibrated 208; calibrated minus tuned CI [-1.63e-3, +7e-5] per row. Committed synthetic JSON: Bayes raw cost 710 on seeds 1 and 2 (flags nothing), as stated. The thresholds in report.py:118-121 and calibration.py decide() at lines 75-77 match. The wording overstates: 'the tuned threshold adds nothing over calibration' rests on non-significance. On Handbook (+71 [-14, +149]) and synthetic seed 0 (+23 [-8, +61]) the point estimates favour tuning."
+  },
+  {
+   "id": "A17-03",
+   "verdict": "confirmed",
+   "evidence": "ULB seed 0 rerun: observed change -0.000438, predicted -0.000466. Committed tables give the 0.19-1.06 ratio range. Caveat: the predicted sign is nearly guaranteed by the ordering rule (the rows nearest the threshold have the largest expected error), so '8 of 8 same sign' adds little evidence beyond the argument itself. The doc partly acknowledges this ('holds by design of the rule')."
+  },
+  {
+   "id": "A17-04",
+   "verdict": "confirmed",
+   "evidence": "Independent script on within.json: ULB temporal native PR-AUC [0.7551, 0.7925, 0.7563], sd 0.0213, chi-square 95% CI [0.0111, 0.1337], so the verdict is inconclusive. synthetic_paysim CI [0.0268, 0.3233] stays contradicted. 5 of 16 rows change verdict; only 1 of the 4 rows C7 reports changes, as the doc says. Seed sd / test half-width on ULB 0.0213/0.0944 = 0.23. report.py:126-129 uses the point sd while the docstring at 80-82 claims intervals: confirmed. The strict xfail test fails as expected under the current rule. An approximate calculation gives roughly 430-480 seeds needed, consistent with 480."
+  },
+  {
+   "id": "A17-05",
+   "verdict": "confirmed",
+   "evidence": "The mi_low_fpr.py rerun is byte-identical: RF AUC 0.766 [0.707, 0.820], TPR at 5% FPR 0.201 [0.102, 0.322]; HGB AUC 0.583 [0.515, 0.647], TPR at 5% FPR 0.051. privacy.py:45-63 does use balanced 58-vs-58 samples. One caveat is not disclosed: the served HGB uses early_stopping with an internal validation_fraction of 0.1, so about 10% of the 273 'members' were never fitted on. This biases the HGB leak estimate downward."
+  },
+  {
+   "id": "A17-06",
+   "verdict": "partially_confirmed",
+   "evidence": "verified_citations.json has 100 entries (99 verified, 1 unverified). I spot-checked the two closest preprints on arXiv: Singh, Srikantha and Lakhanpal 2026 (conformal plus cost-controlled abstention, fraud among the domains) and Revelas, Boldea and Werker 2025 (selection strategies for fraud). Both exist as cited. I cannot verify the blanket 'no component is novel' claim beyond that, and the doc itself flags its limited search coverage."
+  },
+  {
+   "id": "A17-07",
+   "verdict": "confirmed",
+   "evidence": "README.md:34, 48, 54, 228 and 232 and REPORT.md:303 contain the cited phrases ('ten times', privacy-safe request log, evasion-risk flag, evasion detector, targeted-audit remedy, 'usable attack signal'). AUD-11, AUD-13, AUD-17 and AUD-21 are open in docs/audit_findings.json."
+  },
+  {
+   "id": "A17-08",
+   "verdict": "partially_confirmed",
+   "evidence": "monitor.py:25 hard-codes PSI_WARN, PSI_ALERT = 0.10, 0.25, and AUD-32 is open. I did not read the Yurdakul and Naranjo paper."
+  },
+  {
+   "id": "A17-09",
+   "verdict": "not_checked",
+   "evidence": "README.md:48 states the per-class coverage guarantee. I did not verify whether conformal.py is ever evaluated on a temporal split."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/",
+   "verdict": "correct",
+   "note": "No src/ changes on the branch, so there are no regression tests to revert-check. The strict xfail test pins report.py's C7 rule without modifying it."
+  },
+  {
+   "file": "scripts/sprint/a17-novelty/calibration_by_construction.py",
+   "verdict": "correct",
+   "note": "Prior correction p = q/(q + r(1-q)) with r = n0/n1 is correct for balanced weights. The paired bootstrap shares resamples across contrasts. The frozen hash is checked, and the script reproduces the benchmark to 1e-11. Reporting gap: it computes B and B2 isotonic contrasts that summarize.py and the doc never show."
+  },
+  {
+   "file": "scripts/sprint/a17-novelty/seed_stability_uncertainty.py",
+   "verdict": "correct",
+   "note": "Standard chi-square sd interval; independently reproduced."
+  },
+  {
+   "file": "scripts/sprint/a17-novelty/mi_low_fpr.py",
+   "verdict": "correct",
+   "note": "TPR at FPR from roc_curve; members and non-members bootstrapped separately. Member labels include early-stopping holdout rows for HGB (minor, undisclosed)."
+  },
+  {
+   "file": "scripts/sprint/a17-novelty/main_pipeline_calibration.py",
+   "verdict": "correct",
+   "note": "Uses the bundle calibrator, clones the served params with class_weight=None, and fits isotonic on validation. Reproduces."
+  },
+  {
+   "file": "tests/test_sprint_novelty.py",
+   "verdict": "correct",
+   "note": "Tests the helpers on synthetic toy data plus a strict xfail for C7. 7 passed, 1 xfailed within the full run."
+  }
+ ],
+ "ownership_violations": [],
+ "overstatements": [
+  "Section 5.1 heading 'Without class weights, isotonic calibration stops helping' and the summary bullet: the pre-specified unweighted comparators B and B2 show isotonic significantly improving Brier on all 4 datasets and all seeds. Only the post-hoc B3 (l2=1.0) shows no gain, and the B and B2 isotonic effects are omitted from every table.",
+  "'Re-scored this way, C3 holds on 1 dataset, inconclusive on 2, contradicted on 1': this depends entirely on the post-hoc B3 choice. With B2 it would hold on 4 of 4.",
+  "'On ULB, B3's raw probabilities are already better calibrated than the benchmark model after isotonic regression': significant on seed 0 only (upper bound -0.000006); seeds 1 and 2 have CIs that include zero.",
+  "'C3 is largely / mostly a consequence of class-weighted training': in Brier (C3's metric) the label-free correction recovers 0.53 on ULB (real) and 0.49 on synthetic, and isotonic beyond label-free is significant in 8 of 8 runs, so C3 holds on 4 of 4 datasets against a label-free baseline.",
+  "'The tuned threshold adds nothing over calibration plus the Bayes rule': this is non-significance, not equivalence. Point estimates favour tuning on Handbook (+71) and synthetic seed 0 (+23).",
+  "Report JSON lists 'Robust everywhere, including on real data' and 'Calibration genuinely helps' under claims_invalidated. The literal claims survive (as the report's own claims_survived concedes); they are reinterpreted or weakened, not invalidated.",
+  "'Unweighted refit is as good as served isotonic' (N1b) rests on Brier. In log loss the point estimate favours isotonic by about 29% of the gain (+0.000532 [-0.000211, +0.001434]); one split, one seed.",
+  "C6 'statistically convincing for the sign argument': the predicted sign is near-guaranteed by the abstention ordering, so 8 of 8 agreement is weak evidence."
+ ],
+ "required_fixes": [
+  "docs/research_novelty_audit.md section 5.1 and experiments/results/a17-novelty/summary.md (summarize.py): add the B and B2 isotonic-minus-raw Brier CIs to the unweighted-comparator table. Example: ULB B2 -0.000110 [-0.000228, -0.000006], Handbook B -0.000143 [-0.000185, -0.000103]; significant on all 4 datasets and all seeds. State that the pre-specified comparator B2 shows isotonic helping.",
+  "Retitle 'Without class weights, isotonic calibration stops helping' to make it conditional on the one post-hoc regularized configuration (B3). Qualify 'C3 would hold on one dataset, inconclusive on two, contradicted on one' the same way, in section 1, section 5.1 and the report evidence.",
+  "Replace 'B3's raw probabilities are already better calibrated ... (0.000459 vs 0.000516)' with the per-seed result: significant on seed 0 only, CIs including zero on seeds 1 and 2.",
+  "In the summary (A17-01) and section 8, state that in Brier the isotonic gain beyond the label-free correction is significant in 8 of 8 dataset-seed runs (about half the gain on ULB and synthetic), so C3 survives a label-free baseline. Soften 'largely' and 'mostly' accordingly.",
+  "A17-02: change 'adds nothing over calibration' to 'is never significantly better than', and note the Handbook (+71) and synthetic seed 0 (+23) point estimates that favour tuning.",
+  "Report JSON claims_invalidated: move 'Robust everywhere' and 'Calibration genuinely helps' to a 'weakened / reinterpreted' category.",
+  "Section 5.3: disclose that the served HGB's early stopping (validation_fraction 0.1) means about 10% of the 273 'members' were not fitted on, which biases the booster's leak estimate downward."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "No ownership violations (all 43 changed paths are owned; no src/ changes) and no correctness bugs in the scripts. The tests (111 passed, 7 xfailed) and lint match the specialist's report. Every number I reran reproduces exactly: N1 on ULB seed 0 bit for bit, N1b, N3 byte-identical, and N2 with my own independent code. The two strongest findings stand: A17-04, the real-data C7 verdict is inconclusive (sd 0.0213, CI [0.011, 0.134]), and A17-05, the low-FPR membership metric (RF TPR 0.20 at 5% FPR). Two key preprint citations exist as cited. The weak point is A17-01's interpretation. The script names B2 as the pre-specified unweighted comparator, and B and B2 show isotonic regression significantly improving Brier on all 4 datasets and every seed. The doc omits these effects and rests 'without class weights, isotonic stops helping' on B3, a regularized variant chosen after B and B2 failed. B3's 'beats calibrated on ULB' is significant on 1 of 3 seeds. Also, isotonic beyond the label-free correction is significant in 8 of 8 runs, so 'C3 is largely by construction' is too strong for Brier on real data. The main-pipeline N1b result does support the claim for the served model. Fixes are wording and reporting completeness: add the B and B2 rows, soften the headlines, and use 'weakened' rather than 'invalidated'."
+}
