@@ -5,9 +5,12 @@ writes one registry record per result. Run it after the code that produced the r
 tree, so each record's commit describes that code; the scripts' own SHA-256 digests go into each record's config so
 the link can be checked later.
 
-Usage (from the worktree root): $PY scripts/sprint/a20-portfolio/record_results.py
+Usage (from the worktree root): $PY scripts/sprint/a20-portfolio/record_results.py [--ci-data CSV]
+--ci-data: the 60,000-row CSV a CI replica's smoke pipeline generated (BASE/ci/data/raw/synthetic.csv), to
+fingerprint the CI records' data; without it they carry no data fingerprint.
 """
 
+import argparse
 import hashlib
 import json
 import re
@@ -24,6 +27,7 @@ STUDY = "a20-portfolio"
 # baseline's); the processed splits are not fingerprinted, because the measurements used the clean copy's own
 DATA = ["data/raw/synthetic.csv"]
 SPLIT = "random 70/15/15 (stratified), test 45,000 rows / 58 frauds"
+CI_SPLIT = "the CI smoke run: 60,000 synthetic rows (synth --rows 60000), random 70/15/15 (stratified)"
 STEPS_FILES = {"literal_core": "literal_core.steps", "tune_first": "tune_first.steps", "quickstart": "quickstart.steps"}
 RUN_NOTES = {
     "literal_core": ("readme_quickstart_old_order_core",
@@ -63,7 +67,8 @@ def pytest_counts(log: Path) -> dict:
     return out
 
 
-def run_record(name: str, run: str, runs: dict, extra_config: dict, notes: str):
+def run_record(name: str, run: str, runs: dict, extra_config: dict, notes: str, split: str = SPLIT,
+               data_fingerprint: str | None = None):
     r = runs[run]
     metrics = {"steps": r["n_steps"], "steps_nonzero_exit": len(r["failed"]),
                "steps_nonzero_exit_after_reruns": len(r.get("failed_after_reruns", r["failed"])),
@@ -83,7 +88,8 @@ def run_record(name: str, run: str, runs: dict, extra_config: dict, notes: str):
     if not log.exists():
         log = RES / "runs" / run / "logs" / "test.out"
     metrics.update({f"pytest_{k}": v for k, v in pytest_counts(log).items()})
-    return tracking.record(name, study=STUDY, dataset="synthetic_paysim", data_paths=DATA, split=SPLIT, seeds=[42],
+    return tracking.record(name, study=STUDY, dataset="synthetic_paysim", data_paths=() if split != SPLIT else DATA,
+                           dataset_fingerprint=data_fingerprint, split=split, seeds=[42],
                            config={"code_commit": r["commit"], "failed_steps": r["failed"],
                                    "reruns": r.get("reruns", []), **extra_config},
                            model="hist_gradient_boosting", metrics=metrics, notes=notes,
@@ -91,24 +97,32 @@ def run_record(name: str, run: str, runs: dict, extra_config: dict, notes: str):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--ci-data", type=Path, help="the CI smoke run's 60,000-row synthetic CSV")
+    args = ap.parse_args()
+    ci_fp = tracking.file_fingerprint([args.ci_data]) if args.ci_data else None
     runs = json.loads((RES / "runs.json").read_text())
     written = []
     steps_sha = sha("run_steps.sh", "clean_copy.sh", "run_all.sh")
     for run in sorted(runs):
         commit = runs[run]["commit"]
+        split, fp, extra = SPLIT, None, {}
         if run in RUN_NOTES:
             name, notes = RUN_NOTES[run]
             steps_file = STEPS_FILES[run]
         elif run.startswith("ci_"):
             name = f"ci_workflow_on_clean_copy_{run.removeprefix('ci_')}"
             notes = (".github/workflows/ci.yml step by step on a clean copy of the commit; uv replaced by the shared "
-                     "virtualenv")
+                     "virtualenv; the test metrics are the smoke pipeline's, on 60,000 rows")
             steps_file = "ci_replica.steps"
+            split, fp = CI_SPLIT, ci_fp
+            if ci_fp:  # one deterministic draw: synth.py, data.py and sequence.py are identical at both CI commits
+                extra = {"data_fingerprint_from": "the 60,000-row CSV of the CI replica at 373d705"}
         else:
             continue
         written.append(run_record(name, run, runs, {"steps_file": steps_file,
                                                     "steps_file_sha256_at_commit": sha_at(commit, steps_file),
-                                                    "scripts": steps_sha}, notes))
+                                                    "scripts": steps_sha, **extra}, notes, split, fp))
 
     skew = json.loads((RES / "notebook_split_skew.json").read_text())
     sm = skew["shipped_model"]
