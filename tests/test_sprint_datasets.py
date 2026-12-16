@@ -1,8 +1,10 @@
 """SPRINT a16-datasets: the open PaySim copy and the Elliptic graph (registry, multi-file checksum lock, zip
-streaming loaders), regression tests for the loader fixes, and a pinned integration gap in benchmark/features.py.
+streaming loaders), regression tests for the loader fixes and for the integration gap in benchmark/features.py
+(A16-09, fixed by the orchestrator in 25574c3), the experiment helpers, and checks that the committed PaySim results
+support what docs/dataset_research.md says about them (per-seed gaps, the balance-column ablation's feature sets).
 
-Everything runs offline on small fake files written to a temporary folder; nothing here downloads data. The one test
-that touches real files only checks them against the committed lock file, and skips when they are absent."""
+Everything runs offline on small fake files or committed result files; nothing here downloads data. The one test
+that touches real data files only checks them against the committed lock file, and skips when they are absent."""
 
 import io
 import json

@@ -2,7 +2,7 @@
 
 Section 7.2 of docs/dataset_research.md: on PaySim, dropping the balance-error group of the main ablation
 (errorBalanceOrig, errorBalanceDest, deltaOrig, deltaDest, origEmptiedOut) costs almost nothing (PR-AUC 0.998), while
-dropping every balance column costs 0.85 (0.155). Five columns separate those two feature sets: amountToOrigBalance
+dropping every balance column costs 0.85 (0.154). Five columns separate those two feature sets: amountToOrigBalance
 and the four raw balances. The document explained the first result with "because amountToOrigBalance and the raw
 balances encode the same rule" (amount == oldbalanceOrg); the independent verification found that no ablation had
 isolated those columns, so the clause was untested. This script tests it with the data, split, model, seeds and
