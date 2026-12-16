@@ -531,7 +531,7 @@ checks (one machine, one set of library versions) and, for the second, cover the
 | Batch contamination by batch size (correction pass, original code) | `bash scripts/sprint/a13-security/at_commit.sh c23c827 scripts/sprint/a13-security/batch_contamination.py --trials 5 --batch N --out $PWD/experiments/results/a13-security/verification/batch_contamination_c23c827_bN.json`, N = 100, 300, 500, 999 | 5 batches per size (seeds 0-4) | `step=2**62-2` moved 28% / 78% / 94% / 98% of decisions; the 500-row run equals the first run batch for batch | Same as the first run; per-batch ranges in section 4. The verifier's 77% on 3 other 300-row batches agrees with the 300-row row |
 | Rounding residual (correction pass) | `at_commit.sh c23c827 .../residual_check.py --label c23c827 --out ...` and `$PY scripts/sprint/a13-security/residual_check.py --label head --out .../verification/residual_head.json` | 3 seeds × batches of 300 / 500 / 999 test rows × 1 / 50 / 500 rows of 1e15 (27 configurations; 21 fit through the API) | Original code: every row with a prior amount moved, by up to 0.12 / 7.2 / 58; 0 counts and 0 decisions changed. Corrected head: 0 changes of any kind | Exact comparison, deterministic. One dataset; the verifier's larger errors (0.17 / 10.2 / 71.5) came from 999 synthetic rows in which 672 rows' prior amounts moved, while these 999-row test batches have only 82 to 85 rows with any prior amount |
 | Pickle load at the corrected head (correction pass) | `$PY scripts/sprint/a13-security/pickle_load_demo.py --out .../verification/pickle_load_demo_head.json` | 1 | unpinned: payload ran, fingerprint and estimator hash unchanged; pinned: 503, payload did not run | Deterministic |
-| SHAP and `/monitor` cost at the corrected head (correction pass) | `dos_cost.py explain --rows 1000` five times; `dos_cost.py monitor --log-rows 100000 --last 100000` twice | 5 and 2 runs, load average 4 to 18 | 0.22-0.27 / 0.67-0.78 s CPU (plain / SHAP); 8.5 and 8.7 s CPU, 511.6 MB heap for `/monitor` | Timings on a shared machine; 2 OpenMP threads per process (the sprint wrapper's setting) |
+| SHAP and `/monitor` cost at the corrected head (correction pass) | `$PY scripts/sprint/a13-security/dos_cost.py explain --rows 1000 --out .../verification/dos_cost_explain_head.jsonl` five times; `dos_cost.py monitor --log-rows 100000 --last 100000 --out .../verification/dos_cost_monitor_head.jsonl` twice (each run appends one line) | 5 and 2 runs, load average 4 to 18 | 0.22-0.27 / 0.67-0.78 s CPU (plain / SHAP); 8.5 and 8.7 s CPU, 511.6 MB heap for `/monitor` | Timings on a shared machine; 2 OpenMP threads per process (the sprint wrapper's setting) |
 
 No experiment uses the test labels to choose anything, and no operating point was tuned. The batch experiment reads
 test rows without labels and compares decisions only.
@@ -638,7 +638,7 @@ branch, the three strict expected failures for `sequence.py` and `schema.py` are
 - The first timing figures come from a machine shared with many agents (load average 27-49, swap nearly full); the
   correction pass's reruns at load average 4 to 18 came out 9% to 46% lower in CPU time. Both are orders of
   magnitude.
-- SEC-09, SEC-11 to SEC-16 and the claims in section 5 were not checked by the independent verification (section 11).
+- SEC-09 to SEC-16 and the claims in section 5 were not checked by the independent verification (section 11).
 
 ## 10. Recommended next steps (proposals; not implemented)
 
