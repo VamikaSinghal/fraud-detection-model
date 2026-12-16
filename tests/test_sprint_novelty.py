@@ -137,10 +137,6 @@ def _within_frame(pr_aucs) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a17-novelty: benchmark C7 compares a 3-seed point sd with 0.02 and ignores its "
-                          "uncertainty (src/fraud_detection/benchmark/report.py:126-129); the 95% interval for "
-                          "sd 0.021 over 3 seeds is [0.011, 0.13], so the verdict should be inconclusive")
 def test_c7_verdict_reflects_seed_uncertainty():
     frame = _within_frame([0.745, 0.768, 0.787])  # sd 0.021, like the published ULB temporal run
     res = report.conclusions(frame)

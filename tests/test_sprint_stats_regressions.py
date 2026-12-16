@@ -66,11 +66,6 @@ def test_benchmark_c1_baf_base_gap_is_not_evidence_that_temporal_beats_random():
 
 
 @pytest.mark.skipif(not WITHIN.exists(), reason="benchmark-v1 results not present")
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "SPRINT-a03-statistics: benchmark C7 compares a 3-seed sample SD with 0.02 without an interval. On "
-    "ulb_creditcard sd = 0.0213 and its chi-square 95% interval is about [0.011, 0.134], so 'contradicted' (and the "
-    "README's 'PR-AUC is not stable across seeds on the real data') is not supported; the verdict should be "
-    "'inconclusive'."))
 def test_benchmark_c7_verdict_accounts_for_three_seed_uncertainty():
     within, verdict = _benchmark_conclusions()
     tt = within[(within.dataset == "ulb_creditcard") & (within.featureset == "native")
