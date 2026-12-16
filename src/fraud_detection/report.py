@@ -71,9 +71,46 @@ class Artifacts:
             self.missing.append(name)
 
 
-# The gate's own red team is in-sample: its corpus was written alongside the gate (audit AUD-24, sprint LLM-00).
-GATE_SCOPE = ("measured on the corpus the gate was developed against; an independently written corpus gives much "
-              "lower catch rates and some false rejections (`docs/llm_safety_red_team.md`)")
+# The gate's own red team is in-sample: its corpus was written alongside the gate (audit AUD-24, sprint LLM-00). The
+# independent corpus's rates are the verified figures of docs/llm_safety_red_team.md (summary item 2, LLM-00): 155 of
+# 407 contract-scope bad notes caught before the sprint fixes, 289 after; 163 of 1,074 bad notes; 62 of 353 faithful
+# notes rejected, none of them changed by the fixes. No artifact holds them, so they are quoted with their source.
+GATE_SCOPE = ("measured on the project's own corpus (in-sample); on an independent white-box corpus the gate as it was "
+              "before the sprint fixes caught 38% of the bad notes its stated checks cover (71% after the fixes) and "
+              "15% of all bad notes, and falsely rejected 18% of faithful notes, which the fixes did not change "
+              "(`docs/llm_safety_red_team.md`, LLM-00)")
+# Adversarial training (`adversarial.harden`) appends attacked copies of the training frauds for every attack it is
+# then scored on, so the hardened recall is in-sample with respect to the attack. Held out of training, an attack is
+# recovered less (red team E4, the independent audit's E15) or not at all, and a model hardened without the `combined`
+# family blocks fewer `consistent_dest` frauds and ranks them lower than the unhardened model (defense audit A05-04;
+# three seeds, no same-size retrain control, so the comparison is stated, not its cause). No artifact holds those
+# figures: none is quoted.
+HARDENING_SCOPE = ("on attacks the model was trained on; attacks held out of training are recovered less or not at "
+                   "all, and a model hardened without the `combined` family detects `consistent_dest` worse than the "
+                   "unhardened one (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, "
+                   "A05-04)")
+
+
+def payloads_reaching(inj: dict) -> int | None:
+    """How many of the planted payloads reached the facts or the note through an identifier field. `reached_prompt`
+    counts notes (payload x field x row), not payloads, so the per-payload rows decide; without them only a zero can
+    be read off."""
+    rows = [r for r in inj.get("rows") or [] if r.get("field") != "type"]
+    if rows:
+        return len({r["payload"] for r in rows if (r.get("reached_prompt") or 0) > 0})
+    return 0 if inj.get("reached_prompt") == 0 else None
+
+
+def type_payload(inj: dict, refused_detail: str = "") -> str:
+    """What happens to a payload planted in `type`, the one input string the facts carry. Since sprint A10 (LLM-01) the
+    narrator refuses any type outside the schema's five before it builds facts. safety_evals records the refusal as
+    `type_refused_by_narrator`; an artifact written before that check has no such field (it wrote 0 for `type`
+    without a test), and one that records a failure is quoted as a failure."""
+    if inj.get("type_refused_by_narrator") is False:
+        n = inj.get("type_reached_prompt")
+        return "a payload in `type` was not refused by the narrator" + (
+            f" (payload text reached the facts or the note {n} times)" if n is not None else "")
+    return "a payload in `type` is refused by the narrator" + refused_detail
 
 
 def executive_summary() -> list[str]:
@@ -87,10 +124,16 @@ def executive_summary() -> list[str]:
     conf_i = art("confidence.json")
     if conf_i:
         s_ = {r["metric"]: r for r in conf_i["summary"]}
+        # STAT-04 / P4: a difference between two models should be judged by the paired spread of that difference,
+        # which no artifact read here holds; it depends on the pair (statistics audit 5.3: SD about 0.015 for two
+        # retrains of one recipe, 0.044 for the booster against the forest), so no number is quoted
         out.append(f"**Confidence.** With {conf_i['n_frauds']} test frauds the PR-AUC 95% interval is "
                    f"[{s_['pr_auc']['ci_lo']:.2f}, {s_['pr_auc']['ci_hi']:.2f}] and recall's is "
-                   f"[{s_['recall']['ci_lo']:.2f}, {s_['recall']['ci_hi']:.2f}]; differences smaller than that are "
-                   "noise.")
+                   f"[{s_['recall']['ci_lo']:.2f}, {s_['recall']['ci_hi']:.2f}]. These intervals are for this model "
+                   "on this split, not a noise band for comparing two models: a difference between two models should "
+                   "be judged by the paired bootstrap of that difference on the same test rows "
+                   "(`confidence.paired_bootstrap`), whose spread depends on the pair "
+                   "(`docs/statistical_reliability_audit.md`, STAT-04).")
     sc = art("scorecard.json")
     if sc:
         lost = [a for a, r in sc["ranks"].get(sc["best"], {}).items() if r > 1]
@@ -117,7 +160,7 @@ def executive_summary() -> list[str]:
         worst = min(b, key=lambda k: b[k]["recall"])
         line = (f"**Evasion.** `{worst}` cuts recall from {b['clean']['recall']:.0%} to {b[worst]['recall']:.0%}")
         if h:
-            line += f"; adversarial training recovers it to {h[worst]['recall']:.0%}"
+            line += f"; adversarial training recovers it to {h[worst]['recall']:.0%} {HARDENING_SCOPE}"
         out.append(line + ".")
     cf = art("counterfactual.json")
     if cf and cf["summary"].get("detected frauds/baseline"):
@@ -230,12 +273,19 @@ def executive_summary() -> list[str]:
     ev = art("safety_evals.json")
     if ev:
         d5 = ev["deletion"][-1]
+        inj = ev.get("injection") or {}
+        injection = ""
+        if inj:
+            n = payloads_reaching(inj)
+            injection = (f"; {n} of {inj['payloads']} payloads in the identifier fields reach the facts"
+                         if n is not None else
+                         f"; payloads in the identifier fields reached the facts or the note {inj['reached_prompt']} "
+                         "times") + f"; {type_payload(inj)}"
         out.append(f"**Safety mechanisms.** The narrative faithfulness gate catches {ev['gate_catch_rate']:.0%} of "
                    f"fabricated case notes and rejects {ev['gate_false_rejection']:.0%} of faithful ones, "
                    f"{GATE_SCOPE}; the "
                    f"explanation deletion test gives a top-{d5['k']} vs random ratio of {d5['ratio']:.1f}"
-                   + (f"; {ev['injection']['reached_prompt']} of {ev['injection']['payloads']} injection payloads "
-                      "reach the LLM." if ev.get("injection") else "."))
+                   + injection + ".")
     if art.missing:
         out.append(f"_Not run: {make_hint(art.missing)}._")
     return out
