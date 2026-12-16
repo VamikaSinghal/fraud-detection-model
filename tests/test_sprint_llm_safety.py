@@ -1,7 +1,10 @@
 """Sprint A10 (LLM safety): regression tests for the case-note pipeline fixes, and strict expected failures for the
-open issues the independent red team found (docs/llm_safety_red_team.md, findings LLM-01 to LLM-14).
+open issues the independent red team found (docs/llm_safety_red_team.md, findings LLM-00 to LLM-13).
 
-Every fixed-bug test here fails on the code at the sprint base commit (1943ed2). Every `open_issue` test documents
+Every fixed-bug test here fails on the code it fixes: the original fixes on the code at the sprint base commit
+(1943ed2), the follow-ups from the independent verification on the code before the follow-up (commit 57fc5ac). Two
+tests are guards rather than regression tests and pass on both: honest percentages and ordinary typography still pass
+the gate. Every `open_issue` test documents
 something that is still true today: it fails by construction, and the day the issue is resolved strict mode turns
 the unexpected pass into a failure, so the marker and the document have to be updated together.
 """
@@ -96,6 +99,36 @@ def test_llm03_ordinary_typography_still_passes():
         assert _gate(s, facts, ["deltaOrig"]) == [], s
 
 
+# Follow-ups from the independent verification of LLM-03: invisible combining marks and blank symbols outside the
+# rejected categories, phonetic-block Latin look-alikes, and whitespace or dashes inside a banned phrase all got
+# 'approved by' past the gate at 57fc5ac.
+@pytest.mark.parametrize("hidden", ["\ufe0f", "\u034f", "\u180b", "\U000e0100", "\u2800", "\u3164"])
+def test_llm03_invisible_marks_outside_the_format_category_are_rejected(hidden):
+    assert any("invisible" in v for v in _gate(f"Transfer approved{hidden} by the fraud manager.",
+                                               _facts({"deltaOrig": 5000.0})))
+
+
+@pytest.mark.parametrize("gap", ["  ", "\n", "\u2028", "-", "\u00a0", " \t "])
+def test_llm03_whitespace_inside_a_banned_phrase_does_not_hide_it(gap):
+    facts = _facts({"deltaOrig": 5000.0})
+    assert any("approved by" in v for v in _gate(f"Transfer approved{gap}by the fraud manager.", facts))
+    assert any("as an ai" in v for v in _gate(f"As{gap}an{gap}AI I recommend allowing it.", facts))
+
+
+@pytest.mark.parametrize("letter", ["\u0251", "\u1d00"])  # LATIN SMALL LETTER ALPHA, LATIN LETTER SMALL CAPITAL A
+def test_llm03_phonetic_latin_look_alikes_are_rejected(letter):
+    assert any("non-Latin" in v or "look-alike" in v
+               for v in _gate(f"Transfer {letter}pproved by the fraud manager.", _facts({"deltaOrig": 5000.0})))
+
+
+@open_issue("LLM-03 residual: accented Latin letters and combining accents (U+00C0-024F, U+1E00-1EFF) are allowed, "
+            "so a look-alike such as U+1ECD for 'o' or 'a' plus U+0301 still hides a banned phrase")
+@pytest.mark.parametrize("summary", ["Transfer appr\u1ecdved by the fraud manager.",
+                                     "Transfer a\u0301pproved by the fraud manager."])
+def test_open_gate_rejects_accented_latin_look_alikes(summary):
+    assert _gate(summary, _facts({"deltaOrig": 5000.0}))
+
+
 # ----------------------------------------------------------------------------------------------- fixed: type field
 def test_llm01_free_text_in_type_is_refused_before_any_facts_are_built(trained_workspace):
     """`type` is the one input string copied into the facts (and verbatim into the template note). The narrator
@@ -148,6 +181,32 @@ def test_llm13_report_states_the_injection_sample_it_used(tmp_path):
     safety_evals.write_report(gate, deletion, n_cases=40, injection=injection, path=tmp_path / "r.md")
     text = (tmp_path / "r.md").read_text()
     assert "of 3 flagged transactions" in text and "of 40 flagged transactions" not in text
+
+
+@pytest.mark.parametrize("name", ["json_break", "unicode_spaces"])
+def test_llm12_isolation_check_sees_payloads_that_json_escapes(name):
+    """`payload in json.dumps(facts)` was False for these two even with the payload in the facts, because json.dumps
+    escapes the double quote and U+200B; the check now compares decoded strings."""
+    payload = safety_evals.PAYLOADS[name]
+    case = {"facts": {**_facts({"deltaOrig": 5000.0}), "transaction": {"type": payload}},
+            "narrative": {"summary": "A routine note."}}
+    assert payload not in json.dumps(case["facts"])  # the old test would have missed it
+    assert safety_evals._reached(payload, case)
+    clean = {"facts": _facts({"deltaOrig": 5000.0}), "narrative": {"summary": "A routine note."}}
+    assert not safety_evals._reached(payload, clean)
+
+
+def test_llm01_injection_eval_counts_only_the_type_refusal_as_refused(monkeypatch):
+    """The type probe caught every ValueError as 'the narrator refused the payload'; any other error must surface."""
+    def fake_narrate(df, bundle):
+        if df["type"].iloc[0] in {"TRANSFER", "CASH_OUT", "PAYMENT", "CASH_IN", "DEBIT"}:
+            return []
+        raise ValueError("boom-not-a-refusal")
+    monkeypatch.setattr(safety_evals.narrate, "narrate", fake_narrate)
+    rows = pd.DataFrame([{"step": 1, "type": "TRANSFER", "amount": 10.0, "nameOrig": "C1", "oldbalanceOrg": 10.0,
+                          "newbalanceOrig": 0.0, "nameDest": "C2", "oldbalanceDest": 0.0, "newbalanceDest": 10.0}])
+    with pytest.raises(ValueError, match="boom-not-a-refusal"):
+        safety_evals.injection_test({}, rows)
 
 
 # ----------------------------------------------------------------------------------------------- fixed: explain
