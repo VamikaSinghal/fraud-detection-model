@@ -86,8 +86,59 @@ def main():
         config={"threshold": "each model's validation cost threshold", "frauds_pooled": n}, metrics=metrics,
         notes=f"{NOTE}. Paired exact McNemar against hgb_tuned on the same attacked frauds.",
         artifacts=[OUT / "summary.json"]))
+    written += _record_posthoc()
     for p in written:
         print(f"recorded {p}")
+
+
+def _record_posthoc():
+    """POST HOC additions (written after the twelve cells were seen): the data-realism audit's identity rules
+    (rules_addendum.py) and the scorecard's constants (scorecard_sensitivity.py). Skipped if not computed."""
+    out = []
+    ra_path, sc_path = OUT / "rules_addendum.json", OUT / "scorecard_sensitivity.json"
+    if ra_path.exists():
+        ra = json.loads(ra_path.read_text())["pooled"]
+        metrics, ci = {}, {}
+        for rule, by_metric in ra["comparisons"].items():
+            for metric, r in by_metric.items():
+                metrics[f"{rule}-hgb_tuned|{metric}|mean"] = r["pooled"]["mean"]
+                metrics[f"{rule}-hgb_tuned|{metric}|p_holm"] = r["pooled"].get("p_holm_posthoc_family")
+                ci[f"{rule}-hgb_tuned|{metric}|pooled"] = r["pooled"]["ci95"]
+                ci[f"{rule}-hgb_tuned|{metric}|t_over_datasets"] = r["t_by_dataset"]["ci95"]
+        for rule, m in ra["alert_matched"].items():
+            for k in ("rule_caught", "reference_caught", "rule_test_alerts", "reference_test_alerts", "only_rule",
+                      "only_reference", "p_exact_mcnemar"):
+                metrics[f"alert_matched|{rule}|{k}"] = m[k]
+        for rule, by_attack in ra["evasion"].items():
+            for attack, e in by_attack.items():
+                metrics[f"evasion|{rule}|{attack}|rule_recall"] = e["rule_recall"]
+                metrics[f"evasion|{rule}|{attack}|p_exact_mcnemar"] = e["p_exact_mcnemar"]
+        out.append(tracking.record(
+            "posthoc_identity_rules_vs_hgb", study=STUDY, dataset="synthetic_paysim", data_paths=DATA, split=SPLIT,
+            seeds=SEEDS, model="hist_gradient_boosting vs R_dest / H1 (data-realism audit)",
+            config={"reference": "hgb_tuned", "alert_matched": "hgb_tuned threshold set on validation to raise as "
+                    "many validation alerts as the rule's top level", "cost": "10*FN + FP"},
+            metrics=metrics, ci=ci,
+            notes=f"POST HOC (rules found on the shipped file by DR-01/DR-02; out-of-sample on 2001-2003). {NOTE}",
+            artifacts=[ra_path]))
+    if sc_path.exists():
+        sc = json.loads(sc_path.read_text())["pooled_vs_hgb_tuned"]
+        metrics, ci = {}, {}
+        for subset, variants in sc.items():
+            for variant, by_metric in variants.items():
+                for metric in ("pr_auc", "cost_cost", "recall_fpr0.01"):
+                    r = by_metric[metric]
+                    metrics[f"{subset}|{variant}-hgb_tuned|{metric}|mean"] = r["pooled_bootstrap"]["mean"]
+                    ci[f"{subset}|{variant}-hgb_tuned|{metric}|pooled"] = r["pooled_bootstrap"]["ci95"]
+                    ci[f"{subset}|{variant}-hgb_tuned|{metric}|t_over_datasets"] = r["t_over_datasets"]["ci95"]
+        out.append(tracking.record(
+            "scorecard_sensitivity", study=STUDY, dataset="synthetic_paysim", data_paths=DATA, split=SPLIT,
+            seeds=SEEDS, model="red-flag scorecard variants vs hist_gradient_boosting",
+            config={"variants": sorted(next(iter(sc.values()))), "subsets": sorted(sc)}, metrics=metrics, ci=ci,
+            notes=f"POST HOC for the posthoc_* variants. half_or_more cut at 0.5 = the generator's partial-drain "
+                  f"lower bound (synth.py:152). {NOTE}",
+            artifacts=[sc_path]))
+    return out
 
 
 if __name__ == "__main__":
