@@ -93,6 +93,18 @@ PREDICATES: dict[str, Callable[[pd.DataFrame], np.ndarray]] = {
 # candidates for the cost-aware rule search: everything except exact complements of another predicate
 SEARCH_PREDICATES = tuple(p for p in PREDICATES if p != "origin_error")
 
+# Added AFTER the twelve cells had been computed, so that the "does the model beat a 2-3 rule heuristic" question is
+# asked of the strongest hand rules already published for this generator, not only of the folklore rules above: the
+# data-realism audit's zero-false-positive identity R_dest (DR-01: a FUNDED destination whose balance did not move)
+# and its hand rule H1 (TRANSFER/CASH_OUT, at least half of a funded balance, exact origin debit, destination
+# unchanged). Kept out of PREDICATES so the registered scorecard and cost-rule search are unchanged.
+POSTHOC_PREDICATES: dict[str, Callable[[pd.DataFrame], np.ndarray]] = {
+    "dest_funded_unchanged": lambda X: ((_col(X, "oldbalanceDest") > CENT)
+                                        & (np.abs(_col(X, "newbalanceDest") - _col(X, "oldbalanceDest")) <= CENT)),
+    "h1": lambda X: (PREDICATES["out_type"](X) & PREDICATES["half_or_more"](X) & PREDICATES["origin_consistent"](X)
+                     & PREDICATES["dest_unchanged"](X)),
+}
+
 
 def predicate_matrix(X: pd.DataFrame, names=tuple(PREDICATES)) -> np.ndarray:
     """Boolean matrix, one column per predicate."""
@@ -154,7 +166,9 @@ class RuleCount(_Fixed):
         self.gate = gate
 
     def _truth(self, X, name):
-        return e21_rule(X) if name == "e21" else PREDICATES[name](X)
+        if name == "e21":
+            return e21_rule(X)
+        return PREDICATES[name](X) if name in PREDICATES else POSTHOC_PREDICATES[name](X)
 
     def _score(self, X):
         if not self.rules:
@@ -400,8 +414,20 @@ REGISTRY: dict[str, Baseline] = _register(
 )
 
 
+# Post-hoc rule baselines (see POSTHOC_PREDICATES): not in REGISTRY, so the registered study is unchanged; scored by
+# scripts/sprint/a18-baselines/rules_addendum.py from the stored cells.
+POSTHOC: dict[str, Baseline] = _register(
+    Baseline("rule_dest_identity", "rule", "data-realism audit's R_dest: a funded destination whose balance did not "
+             "move (DR-01)", lambda s, t: RuleCount(rules=("dest_funded_unchanged",))),
+    Baseline("rule_h1", "rule", "data-realism audit's hand rule H1: TRANSFER/CASH_OUT, >= half of a funded balance, "
+             "exact origin debit, destination unchanged", lambda s, t: RuleCount(rules=("h1",))),
+    Baseline("heuristic_identity", "rule", "TRANSFER/CASH_OUT gate; count of {H1, R_dest} (3 score levels)",
+             lambda s, t: RuleCount(rules=("h1", "dest_funded_unchanged"), gate=("out_type",))),
+)
+
+
 def available(name: str) -> tuple[bool, str]:
-    b = REGISTRY[name]
+    b = REGISTRY.get(name) or POSTHOC[name]
     if b.requires == "xgboost":
         return xgboost_status()
     return True, "ok"
@@ -410,7 +436,7 @@ def available(name: str) -> tuple[bool, str]:
 def build(name: str, seed: int = config.SEED, tuned: dict | None = None):
     """An unfitted estimator for `name`. `tuned` is the HistGradientBoosting entry of models/tuned_params.json; the
     tuned variants refuse to build without it rather than silently training the untuned model."""
-    b = REGISTRY[name]
+    b = REGISTRY.get(name) or POSTHOC[name]
     ok, why = available(name)
     if not ok:
         raise RuntimeError(f"{name} unavailable: {why}")
