@@ -1,0 +1,19 @@
+{
+  "rows": 45000,
+  "history_mismatched_rows_by_column": {
+    "dest_prior_txns": 0,
+    "dest_prior_amount": 0,
+    "dest_prior_txns_24h": 0,
+    "orig_prior_txns": 0,
+    "orig_prior_amount": 0,
+    "orig_prior_txns_24h": 0
+  },
+  "stack_vs_predict_score_decision_mismatches": 0,
+  "stack_vs_predict_score_raw_max_abs_diff": 0.0,
+  "decision_counts": {
+    "legit": 44462,
+    "review": 526,
+    "fraud": 12
+  },
+  "seconds": 3.8
+}

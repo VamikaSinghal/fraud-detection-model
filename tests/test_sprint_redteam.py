@@ -14,7 +14,7 @@ from fraud_detection import adversarial, config, counterfactual, monitor, ood, s
 from fraud_detection.calibration import fit_calibrator
 from fraud_detection.features import engineer, matrix, to_matrix
 from fraud_detection.predict import score
-from fraud_detection.sequence import add_account_history
+from fraud_detection.sequence import add_account_history, history_columns
 
 
 @pytest.fixture(scope="module")
@@ -231,6 +231,14 @@ def test_split_pieces_count_earlier_pieces_and_never_overdraw(world):
     t = aa.legacy_txns(fr, adversarial.split_transaction(fr, np.random.default_rng(0)))
     reasons = aa.check(t, fr, ledger)
     assert not ({"overdraft", "destination_books", "origin_chain"} & set(reasons))
+    # The history against the feature store's own (the ledger with the original fraud removed and the earlier pieces
+    # added): the origin's columns must be exact. The destination's are documented as approximate (other accounts'
+    # transfers to the mule during the split are not seen), so they are not asserted here.
+    probe = t.copy()
+    probe["_group"] = (probe["fraud"].astype(np.int64) * 1_000_000 + probe["plan"].astype(np.int64)).to_numpy()
+    h = ledger.history(probe, group="_group")
+    for c in history_columns("orig"):
+        assert np.allclose(t[c].to_numpy(float), h[c].to_numpy(float), atol=0.01), c
 
 
 def test_amount_attacks_keep_the_banks_destination_booking(world):
