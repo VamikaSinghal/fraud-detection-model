@@ -31,6 +31,35 @@ _Synthetic PaySim-shaped data. Each run starts from `git archive` of the commit 
 
 Evaluated HGB on the test split: PR-AUC 0.6984, precision 0.2703, recall 0.9091 at threshold 0.0 (TP 10, FP 27).
 
+## ci_4ed7b3d (commit `4ed7b3de82`)
+
+20 steps, 0 non-zero exits (none); 373 s wall in total (at least 0 s of it waiting for a compute slot), 471.1 CPU seconds; largest peak memory 875.7 MB.
+
+| Step | Documented as | Exit | Wall s | CPU s | Peak MB |
+|---|---|---|---|---|---|
+| lint | `uv run ruff check src tests` | 0 | 0 | 0.1 | 32.0 |
+| pytest | `uv run pytest -q` | 0 | 291 | 362.9 | 875.7 |
+| benchmark-smoke | `uv run fraud-benchmark run benchmarks/configs/smoke.toml` | 0 | 21 | 32.9 | 251.5 |
+| synth | `uv run python -m fraud_detection.synth --rows 60000` | 0 | 0 | 0.7 | 134.5 |
+| data | `uv run python -m fraud_detection.data --input data/raw/synthetic.csv` | 0 | 2 | 1.7 | 227.9 |
+| train | `uv run fraud-train --models logistic_regression hist_gradient_boosting` | 0 | 6 | 8.9 | 262.8 |
+| evaluate | `uv run fraud-evaluate` | 0 | 7 | 14.8 | 257.8 |
+| attack | `uv run fraud-attack` | 0 | 2 | 2.5 | 240.9 |
+| calibrate | `uv run fraud-calibrate` | 0 | 3 | 2.8 | 236.9 |
+| drift | `uv run fraud-drift` | 0 | 6 | 9.9 | 284.5 |
+| explain | `uv run fraud-explain --global` | 0 | 13 | 12.0 | 289.6 |
+| ood | `uv run fraud-ood --trees 50` | 0 | 4 | 3.6 | 297.2 |
+| counterfactual | `uv run fraud-counterfactual --max-rows 20` | 0 | 3 | 3.2 | 249.3 |
+| scorecard | `uv run fraud-scorecard --cf-rows 10` | 0 | 3 | 3.3 | 287.5 |
+| confidence | `uv run fraud-confidence --boot 100 --no-seeds` | 0 | 2 | 2.7 | 240.6 |
+| lineage | `uv run fraud-lineage` | 0 | 2 | 1.7 | 190.3 |
+| model-card | `uv run fraud-model-card` | 0 | 2 | 1.8 | 211.5 |
+| threat-model | `uv run fraud-threat-model` | 0 | 2 | 1.8 | 210.5 |
+| report | `uv run fraud-report` | 0 | 2 | 1.8 | 210.7 |
+| site | `uv run fraud-site` | 0 | 2 | 2.0 | 215.0 |
+
+Evaluated HGB on the test split: PR-AUC 0.6984, precision 0.2703, recall 0.9091 at threshold 0.0 (TP 10, FP 27).
+
 ## ci_wip_373d705 (commit `373d705280`)
 
 20 steps, 1 non-zero exits (pytest); 537 s wall in total (at least 0 s of it waiting for a compute slot), 537.7 CPU seconds; largest peak memory 829.5 MB.

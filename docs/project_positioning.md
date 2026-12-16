@@ -27,9 +27,9 @@ agents throughout (load average 10 to 21 on 8 cores), so every timing below is a
    the code that writes them after the block was last regenerated (A20-10).
 2. **CI was red at `31ce390` (A20-01; fixed by the orchestrator in `ea1d1f0`).** On a clean copy of `31ce390` the CI
    test step gave 2 failed, 264 passed, 32 xfailed: two strict expected-failure markers in
-   `tests/test_sprint_defenses.py` passed because commit `9e70ce6` had fixed what they pinned. A run of
-   the same replica on this branch at `373d705` failed only three checks, all of them this branch's own tests
-   catching its unfinished state (712 passed, 4 skipped, 43 xfailed), and the rest of the workflow exited 0.
+   `tests/test_sprint_defenses.py` passed because commit `9e70ce6` had fixed what they pinned. On a clean copy of
+   this branch at `4ed7b3d` the whole workflow is green: lint, 718 passed, 4 skipped, 44 xfailed, and every smoke
+   step exits 0.
 3. **Running the features notebook silently changes every downstream number (A20-02, new).**
    `notebooks/02_features.ipynb` ends by rewriting `data/processed/{train,val,test}.parquet` with `data.split` alone:
    the same rows, but none of the six account-history columns `make splits` adds. Nothing fails afterwards, because
@@ -93,7 +93,7 @@ agents throughout (load average 10 to 21 on 8 cores), so every timing below is a
 
 ## 3. The README quick start, run literally
 
-Five clean-copy runs, each from `git archive` of the commit named, with the sprint wrapper in place of `make` and
+Six clean-copy runs, each from `git archive` of the commit named, with the sprint wrapper in place of `make` and
 `uv` (section 2). Every step's exit code, wall time, CPU time and peak memory is in
 `experiments/results/a20-portfolio/runs.md` (and `runs.json`); the logs stay in the git-ignored `runs/` folder.
 
@@ -104,11 +104,13 @@ Five clean-copy runs, each from `git archive` of the commit named, with the spri
 | `literal_core` | `0057372` | the old README's first four commands, in its order (train before tune) | 4 | none | 30 s | 464 MB | 0.8547 / 0.7385 / 0.8276 at 0.2471 (TP 48, FP 17) |
 | `ci_31ce390` | `31ce390` | `.github/workflows/ci.yml`: lint, tests, benchmark smoke, 60,000-row smoke pipeline | 20 | `pytest` 1: 2 failed, 264 passed, 32 xfailed | 302 s | 340 MB | smoke data only |
 | `ci_wip_373d705` | `373d705` | the same workflow on this branch mid-way | 20 | `pytest` 1: 3 failed, 712 passed, 4 skipped, 43 xfailed | 537 s | 830 MB | smoke data only |
+| `ci_4ed7b3d` | `4ed7b3d` | the same workflow on this branch, finished | 20 | none: 718 passed, 4 skipped, 44 xfailed | 373 s | 876 MB | smoke data only |
 
 The three failures at `373d705` were this branch's own checks failing on its unfinished state: two caught the
 placeholders and a reference to a folder that does not exist in this document, and one was a test of the
 quick-start order not yet updated for the "use what it built" block. Nothing else failed on a clean copy, and the
-rest of the workflow (the benchmark smoke run and the 18-step smoke pipeline) exited 0.
+rest of the workflow (the benchmark smoke run and the 17-step smoke pipeline) exited 0. At `4ed7b3d`, which
+differs from this branch's last commit only in this document and the run summaries, every step passes.
 
 **The corrected quick start, command by command** (`tune_first`; the machine's load average was 10 to 21):
 
@@ -128,7 +130,7 @@ rest of the workflow (the benchmark smoke run and the 18-step smoke pipeline) ex
 | `fraud-predict new.csv scored.csv` | 0 | 5 | 1,020 rows with 20 frauds (`make_sample_csv.py`: the README leaves `new.csv` to the reader); 18 flagged at the raw threshold; decisions 990 legit, 29 review, 1 fraud; 12 routed to review as out of distribution |
 | `make narrate INPUT=new.csv` | 0 | 6 | 30 template case notes (written to the git-ignored case-notes file under `reports`) |
 | `make monitor BATCH=new.csv` | 2 | 5 | verdict alert (below) |
-| `make serve` | 0 | 8 | every endpoint the README and API docs name answered: `/health`, `/version`, `/docs`, `/predict` with and without reasons, `/predict/batch`, and `/monitor` (200, because `make monitor` had written the reference) |
+| `make serve` | 0 | 8 | all five routes of `api.py` answered 200, plus the generated `/docs`: `/health`, `/version`, `/predict` with and without reasons, `/predict/batch`, and `/monitor` (because `make monitor` had written the reference) |
 | `make demo` | 1, then 0 | 1, then 182 | below |
 | `make runs` | 0 | 0 | one training run, its commit marked `*` (modified tree): A20-11 |
 
@@ -167,7 +169,7 @@ against 17). The 41 pipeline steps took 1,874 s here and 893 s in the baseline; 
 
 | ID | Severity | Finding | Evidence | Reproduction | Status |
 |---|---|---|---|---|---|
-| A20-01 | MEDIUM (at `31ce390`) | The CI test step was red at `31ce390`: strict expected-failure markers passed | Clean copy of `31ce390`: `2 failed, 264 passed, 32 xfailed`; the failures were `[XPASS(strict)]` for `test_report_summary_does_not_say_ood_catches_combined_attack` and `test_model_card_does_not_say_ood_catches_combined_attack` in `tests/test_sprint_defenses.py`, whose bug commit `9e70ce6` fixed. CI runs `pytest` before anything else (`.github/workflows/ci.yml`), so it failed there | `COMMIT=31ce390 bash scripts/sprint/a20-portfolio/run_all.sh DIR ci`; `runs.json` (`ci_31ce390`) | fixed by the orchestrator in `ea1d1f0`; the replica of this branch at `373d705` failed only on this branch's own unfinished-document checks (section 3) |
+| A20-01 | MEDIUM (at `31ce390`) | The CI test step was red at `31ce390`: strict expected-failure markers passed | Clean copy of `31ce390`: `2 failed, 264 passed, 32 xfailed`; the failures were `[XPASS(strict)]` for `test_report_summary_does_not_say_ood_catches_combined_attack` and `test_model_card_does_not_say_ood_catches_combined_attack` in `tests/test_sprint_defenses.py`, whose bug commit `9e70ce6` fixed. CI runs `pytest` before anything else (`.github/workflows/ci.yml`), so it failed there | `COMMIT=31ce390 bash scripts/sprint/a20-portfolio/run_all.sh DIR ci`; `runs.json` (`ci_31ce390`) | fixed by the orchestrator in `ea1d1f0`; the replica of this branch at `4ed7b3d` is green (section 3) |
 | A20-02 | MEDIUM | `notebooks/02_features.ipynb` rewrites `data/processed/` without account history; every later step silently uses different features | Same rows, none of the six history columns. Destination history differs on 43.4% of test rows and 56.9% of test frauds. Shipped model: PR-AUC 0.8887 to 0.8512, paired 95% interval of the difference [-0.0706, -0.0117]; recall 0.9138 to 0.8793 ([-0.0862, 0.0000]); the deployed rule blocks 8 frauds instead of 12 and reviews 428 legitimate rows instead of 483. Retrained on each version's splits (seeds 0 to 2): -0.049, -0.057, -0.044. Executed in a finished clean copy, the notebook rewrote all three files | `$PY scripts/sprint/a20-portfolio/notebook_split_skew.py --boot 1000 --retrain-seeds 0 1 2`; `test_notebook_02_writes_the_same_split_files_as_make_splits` (strict xfail) | open, new (notebooks not owned; no audit examined them: `docs/reproducibility_audit.md` says so) |
 | A20-03 | MEDIUM | The Docker image cannot serve `/monitor` and never returns `evasion_risk` | `Dockerfile` copies `models/best.joblib` only and `.dockerignore` drops `data` and the rest of `models/`. Replayed in-process with the real app and the merged head's artifacts: in the image layout `GET /monitor` answers 503 ("no monitoring reference; run fraud-monitor --reference") and that command fails there with `FileNotFoundError` (no `data/processed/val.parquet`); `/health` reports `ensemble: false` and `/predict` returns `evasion_risk: null`. In the repository layout: 200, and `evasion_risk` "low" | `$PY scripts/sprint/a20-portfolio/image_smoke.py`; `test_monitor_endpoint_works_in_the_docker_image_layout` (strict xfail) | open, new (Dockerfile not owned; ARC-03 covers the reference's missing model identity, not its absence from the image); README says so |
 | A20-04 | LOW | The README's hand-written text repeated eight claims the audits had invalidated | "privacy-safe request log" (AUD-21), "doubles as an evasion detector" (AUD-11), "moves the boundary ten times further away" (AUD-13), "rejects any note that cites a number or a signal not in the evidence" (AUD-24; 27.7% of 1,074 bad notes caught on A10's independent corpus, 71% of the kinds the gate claims to check), "fraud-train applies the winner" (ARC-04), "a strict mode for CI" (CI runs `fraud-lineage` without `--strict`), "Fraud detection on the PaySim mobile-money dataset" as the opening line (every artifact is synthetic), "106 tests" | `test_readme_hand_written_text_drops_claims_the_audits_contradict` (8 cases; fail on the old README) | fixed |
@@ -239,9 +241,9 @@ the three changes that would most improve the impression.
   (STAT-01). Four generated documents plus a site and a research dashboard restate the same numbers.
 - **Red flags.** The headline recall (0.91) is a raw threshold that is not deployed; the deployed rule blocks 12 of
   58 (AUD-09). Serving computes history from the request alone, so API recall is 0.845 (AUD-25). Early stopping on
-  about 27 held-out frauds makes the model seed matter: PR-AUC 0.873 to 0.912 by seed on the shipped split, and 0.79
-  to 0.92 on one of three other splits (A01-15, as corrected by the sprint verifier). The test split has steered many
-  decisions (AUD-23).
+  about 27 held-out frauds makes the model seed matter: PR-AUC on fresh data 0.873 to 0.912 by seed on the shipped
+  split, and 0.79 to 0.92 on another random split (A01-15, as corrected by the sprint verifier). The test split has
+  steered many decisions (AUD-23).
 - **Three changes.** (1) Make the deployed three-way decision the headline, with one review budget shared by the
   band and the OOD detector, chosen on validation (AUD-09, AUD-26). (2) Remove the train/serve skew (a history store
   or no history features, AUD-25) and the early-stopping seed sensitivity (patience 200 or fixed rounds, A01-15).
@@ -462,7 +464,7 @@ From the root of this worktree, with `PY=/Users/vamikasinghal/new_project/.claud
 ```bash
 bash $D/run_all.sh $B tune_first ci quickstart literal_core   # clean copies of HEAD; tables in runs/<name>/
 COMMIT=31ce390 bash $D/run_all.sh $B/old ci                   # the CI replica at 31ce390 (A20-01): rename runs/ci
-                                                             # to runs/ci_31ce390 (and a later one to ci_wip_<sha>)
+                                                             # to runs/ci_31ce390 (later ones to ci_<sha>)
 $PY $D/summarize.py                                          # -> experiments/results/a20-portfolio/runs.{json,md}
 bash $D/measure.sh $B                                        # in the finished tune_first copy: facts.py (deployed
                                                              # decision, signature, size at the sprint head),
