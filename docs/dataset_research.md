@@ -526,9 +526,10 @@ The flag scored on its own, with no model, has PR-AUC 0.989 on the same test win
   0.002 to 0.004 PR-AUC per seed, and the paired interval includes zero.
 - **`amountToOrigBalance` alone carries nearly all of it** (0.991). From the four raw balances alone the model
   reaches 0.920, 0.077 to 0.078 below the 21-column set on every seed: they carry most of the rule, not all of it.
-- *Statistically convincing* for this protocol: the per-seed values agree, though the intervals hold the seeds fixed.
-  Why the raw balances fall short (for instance, how well a tree approximates an equality between two columns) was
-  not tested.
+- *Statistically convincing* for this protocol: each conclusion holds on every seed, though the intervals hold the
+  seeds fixed. `amountToOrigBalance` alone varies most with the seed (0.982 to 0.996), and seed 0's difference,
+  +0.016, lies just outside its row interval. Why the raw balances fall short (for instance, how well a tree
+  approximates an equality between two columns) was not tested.
 
 ### 7.3 Does a model trained on the generator detect PaySim fraud, and the reverse?
 
@@ -635,8 +636,9 @@ second with "DID NOT RAISE ChecksumMismatch".
   - The main pipeline itself (random split, 28 features, all types, its tuned model) has not been run on PaySim.
 - **Intervals.**
   - PaySim intervals use a row bootstrap over a simulated test window with the three model seeds fixed: seed
-    variance is not in them. For the generator-to-PaySim transfer that variance dominates (section 7.3); for the
-    other PaySim comparisons every per-seed value falls inside the interval.
+    variance is not in them. For the generator-to-PaySim transfer that variance dominates (section 7.3). For the
+    other comparisons of `paysim_vs_generator.py` every per-seed value falls inside the interval; in the follow-up
+    ablation one does not (`amountToOrigBalance` only, seed 0: +0.016 against [+0.001, +0.015]).
   - For Elliptic, the step-block intervals (section 6.4) are the honest ones for claims about new periods; there are
     only 15 test steps.
   - Every Elliptic random-split result rests on one random partition (seed 0); partition-to-partition variance is in
