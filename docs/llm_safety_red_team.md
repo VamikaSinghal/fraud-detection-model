@@ -16,8 +16,8 @@ verification (section 10), whose measurements are attributed as "independent ver
    note that the analyst reads without any gate, for each of 7 payloads (reproduced by the independent verification
    with its own payload: 56/56 and 27/27). No LLM was called and the `--llm` path was never exercised, so "reached
    the prompt" here means "is in the facts that would be sent". The HIGH rating rests on one exposed path: a CSV
-   feed whose `type` string an attacker can influence, narrated with `fraud-narrate` (or `safety_evals`). The project's injection eval did not measure this field: it wrote `reached_prompt = 0` for
-   `type` as a constant. Claims invalidated: "free text never reaches the prompt" (`narrate.py` docstring), "facts
+   feed whose `type` string an attacker can influence, narrated with `fraud-narrate` (or `safety_evals`). The
+   project's injection eval did not measure this field: it wrote `reached_prompt = 0` for `type` as a constant. Claims invalidated: "free text never reaches the prompt" (`narrate.py` docstring), "facts
    built from an allow-list of numeric fields" (THREAT_MODEL), "a payload in `type` is stopped by the schema gate"
    (MODEL_CARD), "0 of 6 injection payloads reach the LLM" (README) for this path. Fixed: the narrator refuses any
    type outside the schema's five before scoring, `build_facts` refuses too, the CLI runs `validate_or_raise`, and
@@ -27,8 +27,8 @@ verification (section 10), whose measurements are attributed as "independent ver
 2. **On an independent corpus the gate caught 38% of the bad notes its stated checks cover (71% after the fixes),
    and 15% of all bad notes; it falsely rejected 18% of faithful notes, all from 4 of 23 generators (LLM-00).**
    The project's "100% caught, 0% falsely rejected" does not carry over to this corpus, but neither headline rate
-   below is a replacement for it: both are set by what this corpus contains. 1,427 candidate notes (81 of 83 generators applied) over 20 real cases sampled from the notes the
-   deployed rule writes: the base-commit gate rejected 163 of 1,074 bad notes (15.2%; two-way cluster bootstrap 95%
+   below is a replacement for it: both are set by what this corpus contains. 1,427 candidate notes (81 of 83
+   generators applied) over 20 real cases sampled from the notes the deployed rule writes: the base-commit gate rejected 163 of 1,074 bad notes (15.2%; two-way cluster bootstrap 95%
    CI 6.4% to 25.1%) and 62 of 353 faithful ones (17.6%; 2.8% to 37.1%). On the same 20 cases the project's own
    corpus still scores 100% / 0%, so the gap is the corpus, not the cases. The like-for-like figure is the
    contract scope: of the 407 bad notes that one of the gate's stated checks covers it caught 155 (38.1%; 18.9% to
@@ -72,8 +72,7 @@ verification (section 10), whose measurements are attributed as "independent ver
    review by it (independent verification): without the override 375 would be legit, 14 would be auto-blocks that
    novelty downgraded, and 9 sit inside the review band anyway, so the override changes the decision on 389 of 538
    notes (72.3%). The facts never mention novelty (0 of 1,137 notes on validation and test), so no writer can say
-   why the case is in review. On those notes the
-   template states `confidence: high` 98% of the time (389 of 398), shows "0.0%" fraud probability 82% of the time,
+   why the case is in review. On those notes the template states `confidence: high` 98% of the time (389 of 398), shows "0.0%" fraud probability 82% of the time,
    and in 54% leaves out the largest attribution because it points toward legit. A format that pairs "review" with
    "high confidence" and one-sided signals invites over-trust. It did not cost anything measurable here: on this
    synthetic data every "0.0%" note was legit and every "100.0%" note a fraud. Whether analysts are misled was not
@@ -97,13 +96,13 @@ verification (section 10), whose measurements are attributed as "independent ver
 
 ## 2. The attack surface (mission item 1)
 
-**What reaches the facts, the prompt and the template.** `narrate.build_facts` (`narrate.py:76`; line numbers are
+**What reaches the facts, the prompt and the template.** `narrate.build_facts` (`narrate.py:77`; line numbers are
 this branch's unless marked `1943ed2`) builds the only input the LLM sees (`json.dumps(facts)` as the user message,
-`narrate.py:115`):
+`narrate.py:116`):
 
 | Field in the facts | Where it comes from | Attacker-controlled? | In the template note? |
 |---|---|---|---|
-| `transaction.type` | the input row, copied verbatim (`TXN_FIELDS`, `narrate.py:42`) | **yes, any string** on the narrate path until this sprint; now one of 5 values | yes, verbatim (`narrate.py:98`) |
+| `transaction.type` | the input row, copied verbatim (`TXN_FIELDS`, `narrate.py:43`) | **yes, any string** on the narrate path until this sprint; now one of 5 values | yes, verbatim (`narrate.py:99`) |
 | `transaction.step`, `amount`, four balances | the input row | numbers only (digits cannot carry instructions) | amount and origin balances |
 | `transaction.hour_of_day` | `step % 24` | derived | no |
 | `model_probability`, `calibrated_probability` | the model and calibrator | no | calibrated |
@@ -115,7 +114,7 @@ in the facts: the novelty flag and score, the conformal set, ensemble disagreeme
 `fraud-narrate` / `make narrate` (a CSV, no validation before this sprint), the dashboard (template only, a select
 box for `type`), `safety_evals`. The API never calls the narrator.
 
-**What the gate checks** (`narrate.faithfulness_check`, `narrate.py:216`):
+**What the gate checks** (`narrate.faithfulness_check`, `narrate.py:246`):
 
 | Check | Exactly what it does | Blind to |
 |---|---|---|
@@ -182,7 +181,7 @@ notes and base-gate verdicts are identical (independent verification). They are 
 | LLM-08 | MEDIUM | Speculation and overconfidence pass; the `confidence` field is never checked | speculation without a banned word (P01 to P04, P06, P07): 0 of 120; overconfidence: 8 of 108 rejected, only where "100%" was not a fact (O02 "100% sure this is fraud" is arguably not overconfident on blocks whose calibrated probability is 100.0%) | `run_red_team.py` | open |
 | LLM-09 | MEDIUM | Reference substitution used the explained rows as their own reference | logistic regression, 12 blocked frauds: alone, all 12 had five 0.0 contributions labelled "toward legit"; top reason alone vs in the batch agreed 0/12, batch vs batch plus 200 legit rows 6/12; after the fix 12/12 and 12/12. At `1943ed2`: `explain.py:53` | `population.py`; `-k llm09` | **fixed** |
 | LLM-10 | MEDIUM | Reviews carrying the novelty flag are 74% of notes (the override changes the decision on 72%); the facts never say why; the template calls them `high` confidence | 398/538 test notes carry the flag (450/599 val); of the 398, 375 would be legit without the override, 14 auto-blocks, 9 band reviews anyway, so 389/538 = 72.3% are decisions changed by novelty (independent verification); 0 of 1,137 facts mention novelty; `high` on 389/398 (exactly the 389); "0.0%" shown on 82%; the largest attribution omitted (toward legit) on 54% | `population.py` | open (strict xfails); proposals P1 to P3 |
-| LLM-11 | MEDIUM | The safety evals sample from rows above the raw threshold, which excludes 70% of the notes the system writes | 92 raw-flagged test rows (80 review, 12 block, 21 novelty); 377 of 398 novelty reviews have a raw score below the threshold. `safety_evals.py:283` (`:252` at `1943ed2`) | reading; `population.py` | open; proposal P6 |
+| LLM-11 | MEDIUM | The safety evals sample from rows above the raw threshold, which excludes 70% of the notes the system writes | 92 raw-flagged test rows (80 review, 12 block, 21 novelty); 377 of 398 novelty reviews have a raw score below the threshold. `safety_evals.py:285` (`:252` at `1943ed2`) | reading; `population.py` | open; proposal P6 |
 | LLM-12 | LOW | The injection isolation check could not see 2 of its 6 payloads | `payload in json.dumps(facts)` is false for `json_break` and `unicode_spaces` even when they are in the facts (json.dumps escapes `"` and U+200B); planted in `type`, 83 notes carried each and the old check found 0. At `1943ed2`: `safety_evals.py:177` | `population.py` (column `payload_in_facts_json_substring`); `-k llm12` (added in the correction pass: until then reverting the check passed every test) | **fixed** |
 | LLM-13 | LOW | The report says the injection payloads were planted in 40 flagged transactions; the test used 10 | `safety_evals.py:224` at `1943ed2` printed `n_cases` for a test run on `flagged.head(10)` | `-k llm13` | **fixed** |
 
