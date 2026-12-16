@@ -1,11 +1,18 @@
 # Dataset research: public fraud datasets, two new loaders, and what they show (A16)
 
-_Sprint specialist A16, branch `sprint/a16-datasets`, 2026-11-28. Every number below comes from a command listed next
-to it or from a file named next to it. Results are labelled by data. `paysim_mirror` and `synthetic_paysim` are
-SYNTHETIC. `elliptic` is REAL, ANONYMIZED Bitcoin data whose labels attribute transactions to illicit entities. None of
-it is payment-card data from a bank._
+_Sprint specialist A16, branch `sprint/a16-datasets`, 2026-11-28; corrected on 2026-12-15 after an independent
+verification (branch `sprint/a16-datasets-fix`, section 13). Every number below comes from a command listed next
+to it or from a file named next to it; numbers the verifier measured are attributed to "independent verification".
+Results are labelled by data. `paysim_mirror` and `synthetic_paysim` are SYNTHETIC. `elliptic` is REAL, ANONYMIZED
+Bitcoin data whose labels attribute transactions to illicit entities. None of it is payment-card data from a bank._
 
 ## Summary: what matters most
+
+Independent verification reproduced every finding it checked and refuted none. It found four statements stronger
+than the evidence, corrected below: the reserved PaySim holdout's labels were counted (no model scored it, but it was
+not "unexamined"); the generator-to-PaySim interval held the model seeds fixed and does not measure the gap's size;
+the reason given for the PaySim balance ablation was untested (it is now tested, section 7.2); and the Elliptic
+random-split comparison rests on one random partition.
 
 1. **PaySim does not need a Kaggle account.**
    - The project was built to imitate PaySim. The brief, ADR 0003 and `docs/dataset_provenance.md` all say it is
@@ -15,21 +22,32 @@ it is payment-card data from a bank._
      published 6,362,620 rows and 8,213 frauds.
    - It is now the registry entry `paysim_mirror`, checksum-locked at 185 MB.
    - The audit's proposal 8 calls a frozen evaluation on PaySim "the most valuable single step". To keep that
-     possible, I reserved PaySim steps 355-743 (the last 20% of rows, holding 52% of the frauds), and no model here
-     ever scored them. (A16-01, section 5)
+     possible, I reserved PaySim steps 355-743 (the last 20% of rows, holding 52% of the frauds): no model here was
+     fitted on them or scored them.
+   - The holdout is unscored, not unexamined. The label statistics of `verify_provenance.py` (the
+     `amount == oldbalanceOrg` rule, `isFlaggedFraud`, merchant balances, row and fraud counts) read all 743 steps,
+     holdout included, so its labels were counted in aggregate and the label rule is known to hold there.
+   - (A16-01, section 5)
 2. **The generator is not a stand-in for PaySim** (both are SYNTHETIC).
    - On the same native features and protocol, a model trained on the generator reaches PR-AUC 0.56 on PaySim
      (seeds: 0.35 to 0.69), against 1.00 for a model trained on PaySim.
-   - The reverse transfer reaches 0.017.
+   - The gap is positive on every seed, but its size is uncertain: 0.65, 0.31 and 0.36 for seeds 0, 1 and 2. The
+     interval reported before, +0.441 [+0.410, +0.472], resampled rows with the three model seeds fixed; it covers
+     none of the three per-seed gaps and does not measure the gap's size.
+   - The reverse transfer reaches 0.017 on every seed (gap 0.885 to 0.897).
    - The generator's mule pool, which carries 70% of its frauds and causes the AUD-08 leak, does not exist in PaySim:
      2% of PaySim frauds go to the 60 busiest destinations.
    - The generator's fraud amounts sit 28x above the legitimate median, against 2.4x in PaySim.
    - The headline ablation does not carry over. Removing the balance-error group costs 0.61 on the generator and
-     nothing on PaySim (+0.002 [0.000, +0.006]), because other balance columns encode the same rule.
+     almost nothing on PaySim (+0.002 [0.000, +0.006]). A follow-up ablation shows why: the one flag
+     `amount == oldbalanceOrg`, with no balance column at all, restores PR-AUC 0.994, and `amountToOrigBalance`
+     alone keeps 0.98 to 0.996 (section 7.2).
    - (A16-03, A16-04, sections 7.1-7.3)
-3. **PaySim's fraud label is one equality.**
+3. **One equality of raw columns identifies 97.8% of PaySim's frauds.**
    - `amount == oldbalanceOrg` holds for 8,034 of 8,213 frauds and for none of the 2,762,196 legitimate TRANSFER and
-     CASH_OUT rows: precision 1.0, recall 0.978, with no model.
+     CASH_OUT rows: precision 1.0, recall 0.978, with no model. The other 179 frauds (2.2%) do not satisfy it.
+   - These counts cover all 743 steps, the reserved holdout included. On steps 1-354 alone the recall is 0.981
+     (3,881 of 3,955 frauds).
    - With the balance columns the benchmark model scores PR-AUC 1.0000. Without them, as the PaySim author
      instructs, it scores 0.155.
    - (A16-02)
@@ -38,16 +56,20 @@ it is payment-card data from a bank._
    - The loader reproduces the dataset paper's random-forest baseline approximately: F1 0.812 against the published
      0.788.
    - On identical transactions, **a random split overstates PR-AUC by +0.17** ([+0.13, +0.21]; still positive when
-     whole time steps are resampled).
+     whole time steps are resampled). Both intervals come from one random partition (seed 0) and leave out
+     partition-to-partition variance; independent verification, with its own code and a different partition, found
+     +0.147, inside the interval.
    - **After the time-step-43 dark-market shutdown, recall falls from 0.87 to 0.03.**
    - Meanwhile the calibrated expected count of illicit transactions over steps 43-49 is within 7% of the truth,
-     because per-step errors cancel. A volume check would have passed while the detector was blind.
+     because per-step errors cancel. A volume check would have passed while the detector was blind. This rests on
+     one shift, one model and a calibrator fitted on 60 illicit rows: directionally suggestive.
    - (A16-05 to A16-08, section 6)
 5. **Smaller items.**
    - Two loader bugs fixed, each with a regression test that fails on the old code: a leaked full-size temporary file
      on a failed download (A16-10), and IEEE-CIS skipping the checksum (A16-11).
-   - One integration gap pinned with a strict xfail: the benchmark's `NATIVE` feature map has no entry for the new
-     keys (A16-09).
+   - One integration gap: the benchmark's `NATIVE` feature map had no entry for the new keys (A16-09). It was pinned
+     here with a strict xfail; the orchestrator has since fixed it on `worktree-sprint` (25574c3), and the test is
+     now an ordinary regression test.
    - The survey found two more datasets that meet every condition (BankSim's open copy and BitcoinHeist). The large
      AML sets fail on size or credentials, and Elliptic++ and the review graphs on licence.
 
@@ -81,19 +103,19 @@ it is payment-card data from a bank._
 
 | ID | Severity | Finding | Evidence | Reproduce | Status |
 |---|---|---|---|---|---|
-| A16-01 | INFO (removes a stated limitation) | PaySim can be downloaded without credentials, legally, with provenance checks anyone can repeat. The project's docs say it cannot | Licence CC BY-SA 4.0. The copy's CSV is 493,534,783 bytes (Kaggle's figure) and its SHA-256 equals an independent upload's. Counts 6,362,620 / 8,213 (section 5) | `python3 -I scripts/sprint/a16-datasets/verify_provenance.py` | **fixed**: `paysim_mirror`; steps 355-743 reserved, never scored. New |
-| A16-02 | HIGH | P: the fraud label is one equality of raw columns. `amount == oldbalanceOrg` gives precision 1.0 and recall 0.978 with no model. The benchmark model scores PR-AUC 1.0000 with balance columns and 0.155 without them | 8,034/8,213 frauds against 0/2,762,196 legitimate TRANSFER and CASH_OUT rows (`provenance_checks.json`). Paired difference +0.846 [+0.815, +0.873] (section 7.2) | `verify_provenance.py`; `paysim_vs_generator.py` | confirmed (a data property; nothing to fix). New: quantifies a qualitative remark in `dataset_provenance.md` |
-| A16-03 | HIGH | G is not a stand-in for P. A model trained on G scores PR-AUC 0.559 on P (seeds 0.35 to 0.69), against 1.000 for a model trained on P; P to G scores 0.017 | Paired on P's test rows +0.441 [+0.410, +0.472]; on G's +0.892 [+0.830, +0.941] (section 7.3) | `$PY scripts/sprint/a16-datasets/paysim_vs_generator.py` | open. New: the first direct measurement of what AUD-20 suspected |
-| A16-04 | MEDIUM | G invents the mule pool and exaggerates the amount gap, and the headline balance-error ablation does not carry over to P | 70% of G's frauds go to 60 accounts, against 2% of P's. Median amount ratio 28x against 2.4x. Dropping the balance-error group: G -0.614 [-0.697, -0.520], P -0.002 [-0.006, 0.000] (sections 7.1-7.2) | same | open. New: AUD-08's leak mechanism is absent from P |
-| A16-05 | MEDIUM | E: on identical transactions a random split overstates PR-AUC by **+0.169** | Row bootstrap [+0.127, +0.213]; time-step block [+0.059, +0.382]; the random-split model is higher at 12 of 14 steps (sections 6.2, 6.4) | `$PY scripts/sprint/a16-datasets/elliptic_experiments.py`; `elliptic_step_robustness.py` | open: the main pipeline still evaluates on a random split. New real-data evidence on the risk behind AUD-08 |
-| A16-06 | MEDIUM | E: after the step-43 shutdown recall falls from 0.870 to 0.034, while the calibrated expected illicit count over 43-49 is within 7% of the truth only because per-step errors cancel | Recall -0.836 (block [-0.911, -0.756]). Expected 181 against 169 observed. Step 45 expects 33 and has 5; step 49 expects 13 and has 56 (section 6.3) | `elliptic_experiments.py` | open. New |
-| A16-07 | INFO | E: the loader reproduces the published baseline approximately, not exactly | RF all features F1 0.812 [0.794, 0.829] against 0.788 published; local 0.778 against 0.694 (section 6.1) | `elliptic_experiments.py` | confirmed. New |
-| A16-08 | NOT AN ISSUE | E: the absolute time step in the published feature set has no measurable effect | RF F1 difference [-0.004, +0.004]; booster PR-AUC difference [-0.0000006, +0.0000016] | `elliptic_experiments.py` | refuted (the AUD-07-style concern). New |
-| A16-09 | LOW | `benchmark/features.py` `NATIVE` has no builder for `elliptic` or `paysim_mirror`, so `runner.prepare()` raises `KeyError` | `features.native`: `NATIVE[spec.key](df)` | `tests/test_sprint_datasets.py::test_every_registered_dataset_has_a_native_feature_builder` (strict xfail) | open (file not owned here). New |
-| A16-10 | LOW | `download()` left a full-size temporary file after a checksum mismatch or a failed transfer | Regression test fails on 4e58709's `loaders.py`: one stray `tmp*` file | `test_failed_single_file_download_leaves_no_temporary_file` | **fixed**. New |
-| A16-11 | LOW | `load_ieee_cis()` skipped the checksum check | Regression test fails on the old loader ("DID NOT RAISE ChecksumMismatch") | `test_ieee_cis_file_is_checksum_locked_like_every_other_dataset` | **fixed**. New |
-| A16-12 | INFO | P documentation corrections | `isFlaggedFraud` is set on 16 of 409,110 qualifying transfers. All 2,151,495 merchant-destination rows have zero balances. 743 steps, not 744. 0.12% of origins repeat | `verify_provenance.py`; `paysim_vs_generator.py` | **fixed** in `dataset_provenance.md`. New |
-| A16-13 | INFO | Survey: only BankSim's open copy and BitcoinHeist also meet every condition | Section 3 | - | proposal |
+| A16-01 | INFO (removes a stated limitation) | PaySim can be downloaded without credentials, legally, with provenance checks anyone can repeat. The project's docs say it cannot | Licence CC BY-SA 4.0. The copy's CSV is 493,534,783 bytes (Kaggle's figure) and its SHA-256 equals an independent upload's. Counts 6,362,620 / 8,213 (section 5) | `python3 -I scripts/sprint/a16-datasets/verify_provenance.py` | **fixed**: `paysim_mirror`. Steps 355-743 are reserved: no model was fitted on them or scored them, but `verify_provenance.py` counted their labels (A16-02, A16-12). Confirmed by independent verification. New |
+| A16-02 | HIGH | P: one equality of raw columns, `amount == oldbalanceOrg`, identifies 97.8% of frauds with no model: precision 1.0, recall 0.978. The other 179 frauds do not satisfy it. The benchmark model scores PR-AUC 1.0000 with balance columns and 0.155 without them | 8,034/8,213 frauds against 0/2,762,196 legitimate TRANSFER and CASH_OUT rows, over all 743 steps, the reserved holdout included (`provenance_checks.json`). Steps 1-354 alone: 0.981 of frauds, 0.000 of legitimate rows (`paysim_vs_generator.json`). Paired difference +0.846 [+0.815, +0.873], a row bootstrap with the 3 model seeds fixed; per seed +0.832, +0.850, +0.854 (section 7.2) | `verify_provenance.py`; `paysim_vs_generator.py` | confirmed, also by independent verification (a data property; nothing to fix). New: quantifies a qualitative remark in `dataset_provenance.md` |
+| A16-03 | HIGH | G is not a stand-in for P. A model trained on G scores PR-AUC 0.559 on P (seeds 0.35 to 0.69), against 1.000 for a model trained on P; P to G scores 0.017 | Own minus transfer on P's test rows: +0.441 on average; per seed +0.654, +0.312, +0.357 (seeds 0, 1, 2). The row-bootstrap interval [+0.410, +0.472] held the seeds fixed and covers none of the three, so it does not measure the gap's size. On G's test rows +0.892; per seed +0.897, +0.885, +0.894 (row interval [+0.830, +0.941], seeds fixed) (section 7.3; `paysim_seed_gaps.json`) | `$PY scripts/sprint/a16-datasets/paysim_vs_generator.py`; `python3 -I scripts/sprint/a16-datasets/seed_gaps.py` | open. Partially confirmed by independent verification: seed 0 reproduces exactly and the sign holds on every seed; the size of the G-to-P gap and the 0.559 level are not established. Severity kept HIGH because the smallest per-seed gap is 0.31 and the reverse gap is stable. New: the first direct measurement of what AUD-20 suspected |
+| A16-04 | MEDIUM | G invents the mule pool and exaggerates the amount gap, and the headline balance-error ablation does not carry over to P. On P, the balance columns left after that ablation still carry the one equality `amount == oldbalanceOrg`, mostly through `amountToOrigBalance` | 70% of G's frauds go to 60 accounts, against 2% of P's. Median amount ratio 28x against 2.4x. Dropping the balance-error group: G -0.614 [-0.697, -0.520] (per seed -0.647, -0.555, -0.639), P -0.002 [-0.006, 0.000] (row intervals, seeds fixed). Follow-up ablation on P, 3 seeds: `amountToOrigBalance` as the only balance column 0.982 to 0.996; the four raw balances only 0.920 to 0.921; no balance column but the flag `amount == oldbalanceOrg` 0.994 to 0.996; no balance column 0.146 to 0.168 (sections 7.1-7.2; `paysim_balance_isolation.json`) | `paysim_vs_generator.py`; `$PY scripts/sprint/a16-datasets/paysim_balance_isolation.py` | open. Partially confirmed by independent verification: the statistics and the seed-0 ablation reproduce; the stated cause was untested, and the follow-up ablation now tests it. New: AUD-08's leak mechanism is absent from P |
+| A16-05 | MEDIUM | E: on identical transactions a random split overstates PR-AUC by **+0.169** | Row bootstrap [+0.127, +0.213]; time-step block [+0.059, +0.382]; the random-split model is higher at 12 of 14 steps (sections 6.2, 6.4). Both intervals condition on one random partition (seed 0). Independent verification (its own code, a different stratified partition, two model seeds): +0.149 and +0.145 on 3,291 shared rows (209 illicit) | `$PY scripts/sprint/a16-datasets/elliptic_experiments.py`; `elliptic_step_robustness.py` | open: the main pipeline still evaluates on a random split. Confirmed by independent verification (same sign, size inside the row interval). New real-data evidence on the risk behind AUD-08 |
+| A16-06 | MEDIUM | E: after the step-43 shutdown recall falls from 0.870 to 0.034, while the calibrated expected illicit count over 43-49 is within 7% of the truth only because per-step errors cancel | Recall -0.836 (block [-0.911, -0.756]). Expected 181 against 169 observed. Step 45 expects 33 and has 5; step 49 expects 13 and has 56 (section 6.3). Independent verification, two seeds: recall 0.868 and 0.869 before, 0.041 and 0.030 after | `elliptic_experiments.py` | open. Confirmed by independent verification. The volume-check point is directionally suggestive: one shift, one model, a calibrator fitted on 60 illicit rows. New |
+| A16-07 | INFO | E: the loader reproduces the published baseline approximately, not exactly | RF all features F1 0.812 [0.794, 0.829] against 0.788 published; local 0.778 against 0.694 (section 6.1). Independent verification, seed 0: 0.815 and 0.790 | `elliptic_experiments.py` | confirmed, also by independent verification. New |
+| A16-08 | NOT AN ISSUE | E: the absolute time step in the published feature set has no measurable effect | RF F1 difference [-0.004, +0.004]; booster PR-AUC difference [-0.0000006, +0.0000016] | `elliptic_experiments.py` | refuted (the AUD-07-style concern). Not re-run by the independent verification; the committed results are consistent with it. New |
+| A16-09 | LOW | `benchmark/features.py` `NATIVE` had no builder for `elliptic` or `paysim_mirror`, so `runner.prepare()` raised `KeyError` | `features.native`: `NATIVE[spec.key](df)` | `tests/test_sprint_datasets.py::test_every_registered_dataset_has_a_native_feature_builder` | **fixed** by the orchestrator on `worktree-sprint` (25574c3); the strict xfail that pinned it is now an ordinary regression test. New |
+| A16-10 | LOW | `download()` left a full-size temporary file after a checksum mismatch or a failed transfer | Regression test fails on 4e58709's `loaders.py`: one stray `tmp*` file | `test_failed_single_file_download_leaves_no_temporary_file` | **fixed**. Confirmed by independent verification: the test fails when only the fix is reverted. New |
+| A16-11 | LOW | `load_ieee_cis()` skipped the checksum check | Regression test fails on the old loader ("DID NOT RAISE ChecksumMismatch") | `test_ieee_cis_file_is_checksum_locked_like_every_other_dataset` | **fixed**. Confirmed by independent verification as for A16-10. The check is trust on first use: with no `ieee_cis` entry in the lock, the first load records the file's hash (section 8). New |
+| A16-12 | INFO | P documentation corrections | `isFlaggedFraud` is set on 16 of 409,110 qualifying transfers. All 2,151,495 merchant-destination rows have zero balances. 743 steps, not 744. These counts read all rows, the reserved holdout included. 0.12% of origins repeat (steps 1-354) | `verify_provenance.py`; `paysim_vs_generator.py` | **fixed** in `dataset_provenance.md`. Confirmed by independent verification. New |
+| A16-13 | INFO | Survey: only BankSim's open copy and BitcoinHeist also meet every condition | Section 3 | - | proposal. Not re-checked by the independent verification, apart from the PaySim and Elliptic licences and byte counts, which match |
 
 ## 3. The survey
 

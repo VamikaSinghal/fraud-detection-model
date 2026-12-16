@@ -342,6 +342,25 @@ def test_balance_isolation_sets_keep_exactly_the_balance_columns_they_name():
     assert fs["minus all balance columns"] == [c for c in native if c not in mod.pf.BALANCE_FEATURES]
 
 
+def test_committed_seed_gaps_match_the_committed_runs_and_bound_the_transfer_claim():
+    """docs/dataset_research.md (A16-03) reports the per-seed gaps behind each paired interval. They must be the ones
+    the committed runs give, their mean must be the committed point estimate (seed_gaps.py checks this), and the
+    document's reading of the generator-to-PaySim transfer must hold: positive on every seed, smallest gap above
+    0.3, and the row interval (seeds fixed) covering none of the per-seed gaps."""
+    import importlib.util
+
+    results = REPO / "experiments" / "results" / "a16-datasets"
+    spec = importlib.util.spec_from_file_location("a16_seed_gaps", REPO / "scripts/sprint/a16-datasets/seed_gaps.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    res = mod.seed_gaps(results / "paysim_vs_generator_runs.csv", results / "paysim_vs_generator.json")
+    assert res == json.loads((results / "paysim_seed_gaps.json").read_text())
+    t = res["comparisons"]["paysim: within - transfer from synthetic_paysim"]
+    lo, hi = t["committed_row_bootstrap_ci95_seeds_fixed"]
+    assert t["sign_holds_on_every_seed"] and t["gap_min"] > 0.3
+    assert not any(lo <= g <= hi for g in t["gap_per_seed"])
+
+
 def test_rule_flag_marks_the_kept_rows_whose_amount_equals_the_origin_balance():
     """prepare() keeps the amount of every row but the balances of the kept rows only; the flag must line them up."""
     mod = _isolation_module()
