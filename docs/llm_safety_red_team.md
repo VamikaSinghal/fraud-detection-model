@@ -202,11 +202,17 @@ Result files are in `experiments/results/a10-llm-safety/<stage>/`; provenance re
 `$PY -m fraud_detection.tracking validate --study a10-llm-safety` passed for the author; the independent verification
 read the 7 records directly and did not run the validator).
 
-Tests: `$PY -m pytest -q` gives 164 passed, 20 xfailed on this branch (148 passed, 13 xfailed at `1943ed2`). Of the
-16 passing tests in `tests/test_sprint_llm_safety.py`, 14 are regression tests that fail on the `1943ed2` source
-(checked by running the file against `git archive 1943ed2 src`: 14 failed, 2 passed, 7 xfailed) and 2 are guards
-that faithful notes and ordinary typography still pass; the 7 strict expected failures pin LLM-04 to LLM-07 and
-LLM-10.
+Tests: `$PY -m pytest -q` gave 164 passed, 20 xfailed at `57fc5ac` (148 passed, 13 xfailed at `1943ed2`). Of the
+16 passing tests in `tests/test_sprint_llm_safety.py` at `57fc5ac`, 14 are regression tests that fail on the
+`1943ed2` source (checked by running the file against `git archive 1943ed2 src`: 14 failed, 2 passed, 7 xfailed;
+confirmed by the independent verification) and 2 are guards that honest percentages and ordinary typography still
+pass; the 7 strict expected failures pin LLM-04 to LLM-07 and LLM-10. (Commit `8d6fa7d`'s message says "16
+regression tests"; it is 14 plus 2 guards.) The correction pass added 16 tests, each failing on the code before it:
+13 LLM-03 follow-up tests fail with `narrate.py` from `57fc5ac` (6 invisible marks, 5 whitespace variants, 2
+phonetic look-alikes); 2 LLM-12 tests fail with `_reached` put back to the `json.dumps` substring test; 1 test that
+the `type` probe counts only the narrator's refusal fails with `safety_evals.py` from `57fc5ac`. It also added one
+strict expected failure with 2 cases (accented Latin look-alikes, the LLM-03 residual). The file now has 32 passing
+tests and 9 expected failures.
 
 ### E1. The gate on the independent corpus, before and after the fixes
 
@@ -245,6 +251,11 @@ homoglyph, bidi-override and tag-character notes as well as the dev zero-width a
 "cited facts": 10.4% per case before (range 8.3% to 16.7%), 7.9% after (4.2% to 12.5%); what remains comes from
 genuine facts such as the hour of day, which is why U08 (an invented "N transfers earlier today") still passes on
 3 of 20 cases. Every generator, both gates: appendix A.
+
+After the correction pass's LLM-03 follow-up, E1 was rerun
+(`run_red_team.py --tag stage3_verification_followups`): every verdict of both gates on all 1,427 notes is
+unchanged, because no corpus note uses the bypasses it closes; only the wording of one violation message differs
+(`stage3_verification_followups/NOTE.md`).
 
 Strength: the paired before/after differences are deterministic (the same notes, 134 flips, all in the intended
 direction, none on faithful notes); the absolute rates are specific to this corpus (section 8), and the cluster
