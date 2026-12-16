@@ -1,7 +1,13 @@
 """Regression tests for statistics bugs found in the a03-statistics sprint audit.
 
-Fixed bugs (confidence.py, release.py) get an ordinary test that fails without the fix. Bugs in files this sprint
-does not own get a strict expected-failure test, so they start failing loudly on the day they are fixed.
+The one bug fixed in this sprint (confidence.py, STAT-11) gets an ordinary test that fails without the fix. Bugs in
+files this sprint does not own get a strict expected-failure test, so they start failing loudly on the day they are
+fixed (STAT-06, benchmark C7).
+
+The strict expected-failure test for benchmark C1 on baf_base was withdrawn after the independent verification:
+it asserted that the verdict should be 'contradicted', and that conclusion was refuted (the gap does not survive
+Holm or Benjamini-Hochberg across the four C1 tests, the two test sets differ in fraud prevalence, and ROC-AUC points
+the other way). An ordinary test now pins that evidence instead.
 """
 
 import json
@@ -30,18 +36,33 @@ C7 = "C7 PR-AUC is stable across seeds (sd < 0.02)"
 
 
 @pytest.mark.skipif(not WITHIN.exists(), reason="benchmark-v1 results not present")
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "SPRINT-a03-statistics: benchmark C1 is decided by whether two 95% intervals overlap (about alpha 0.006, "
-    "benchmark/report.py _unpaired). On baf_base a z-test of the difference (SE from the two interval widths) gives "
-    "p ~ 0.01 with temporal > random on all three seeds, so the verdict should be 'contradicted', not 'inconclusive'."))
-def test_benchmark_c1_verdict_uses_a_test_of_the_difference():
-    within, verdict = _benchmark_conclusions()
-    g = within[(within.dataset == "baf_base") & (within.featureset == "native") & (within.seed == 0)]
-    (rl, rh), (tl, th) = (g[g.split == s].pr_auc_ci95.iloc[0] for s in ("random", "temporal"))
-    d = g[g.split == "random"].pr_auc.iloc[0] - g[g.split == "temporal"].pr_auc.iloc[0]
-    se = np.hypot((rh - rl) / (2 * stats.Z975), (th - tl) / (2 * stats.Z975))
-    assert 2 * st.norm.sf(abs(d) / se) < 0.05 and d < 0  # the difference test is decisive...
-    assert verdict[("baf_base", C1)] == "contradicted"  # ...and the published verdict should say so
+def test_benchmark_c1_baf_base_gap_is_not_evidence_that_temporal_beats_random():
+    """STAT-05 as corrected after the independent verification. C1 decides by whether two 95% intervals overlap, a
+    test at about alpha 0.006; a z-test of the difference gives baf_base p ~ 0.013. That alone does not make the
+    published 'inconclusive' wrong: the gap fails Holm and BH across the four C1 tests, the temporal test set has a
+    higher fraud prevalence (PR-AUC rises with prevalence) while the prevalence-free ROC-AUC favours the random
+    split, and the benchmark's three seeds are scored on the same two test sets."""
+    from fraud_detection.benchmark import runner
+
+    within = pd.DataFrame(json.loads(WITHIN.read_text()))
+    nat = within[(within.featureset == "native") & within.pr_auc.notna()]
+    p = {}
+    for ds, g in nat.groupby("dataset", sort=False):
+        r0, t0 = (g[(g.split == s) & (g.seed == g.seed.min())] for s in ("random", "temporal"))
+        (rl, rh), (tl, th) = r0.pr_auc_ci95.iloc[0], t0.pr_auc_ci95.iloc[0]
+        se = np.hypot((rh - rl) / (2 * stats.Z975), (th - tl) / (2 * stats.Z975))
+        p[ds] = 2 * st.norm.sf(abs(r0.pr_auc.iloc[0] - t0.pr_auc.iloc[0]) / se)
+    assert 2 * st.norm.sf(stats.Z975 * np.sqrt(2)) < 0.006  # the non-overlap rule for equal widths
+    assert len(p) == 4 and p["baf_base"] < 0.05  # nominally significant on its own...
+    assert min(stats.holm(list(p.values()))) > 0.05  # ...but not after Holm across the four C1 tests
+    assert (stats.benjamini_hochberg(list(p.values())) > 0.05).all()  # ...nor after Benjamini-Hochberg
+    baf = nat[nat.dataset == "baf_base"]
+    r, t = (baf[baf.split == s].sort_values("seed") for s in ("random", "temporal"))
+    assert len(r) == len(t) == 3
+    assert (t.prevalence.to_numpy() > r.prevalence.to_numpy()).all()  # about 1.40% vs 1.10% fraud
+    assert (r.roc_auc.to_numpy() > t.roc_auc.to_numpy()).all()  # the prevalence-free metric favours random
+    assert runner.split_spec("random", {}).seed == 0  # frozen random split: seeds change only the model
+    assert r.n.nunique() == t.n.nunique() == 1 and r.frauds.nunique() == t.frauds.nunique() == 1
 
 
 @pytest.mark.skipif(not WITHIN.exists(), reason="benchmark-v1 results not present")
