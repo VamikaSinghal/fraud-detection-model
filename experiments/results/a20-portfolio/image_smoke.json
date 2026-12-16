@@ -1,6 +1,6 @@
 {
   "data": "synthetic PaySim-shaped (data/processed/test.parquet, first 20 rows)",
-  "model_files": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-15/models",
+  "model_files": "models",
   "image": {
     "GET /health": {
       "status": 200,
@@ -28,7 +28,7 @@
       "status": 503,
       "detail": "no monitoring reference; run fraud-monitor --reference"
     },
-    "fraud-monitor --reference (inside this layout)": "FileNotFoundError: /var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/tmp92t26ic9/image/data/processed/val.parquet"
+    "fraud-monitor --reference (inside this layout)": "FileNotFoundError: <tmp>/image/data/processed/val.parquet"
   },
   "repository": {
     "GET /health": {

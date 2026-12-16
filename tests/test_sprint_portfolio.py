@@ -163,9 +163,10 @@ DOCUMENT_TARGETS = {"datasheet", "lineage", "model-card", "threat-model", "repor
 
 
 def test_readme_quick_start_is_the_order_that_was_verified():
-    """The quick start's pipeline block, command by command, is what scripts/sprint/a20-portfolio/tune_first.steps
-    ran from a clean copy. That run expands `make trust` and the document regeneration into their steps and leaves out
-    `make setup` (uv) and `make test` (the suite runs in the CI replica)."""
+    """The quick start's two blocks (the pipeline, then "use what it built"), command by command, are what
+    scripts/sprint/a20-portfolio/tune_first.steps ran from a clean copy. That run expands `make trust` and the document
+    regeneration into their steps and leaves out `make setup` (uv), `make test` (the suite runs in the CI replica)
+    and `make docker` (no Docker here)."""
     ran = []
     for line in STEPS.read_text().splitlines():
         if not line or line.startswith("#"):
@@ -177,14 +178,14 @@ def test_readme_quick_start_is_the_order_that_was_verified():
         target = "documents" if len(words) > 1 else words[0]
         if not ran or ran[-1] != target:
             ran.append(target)
-    pipeline = section("Quick start").split("Then use what it built")[0]
     readme = []
-    for cmd in make_commands(pipeline):
+    for cmd in make_commands(section("Quick start")):
         if len(cmd) > 1 and set(cmd) <= DOCUMENT_TARGETS:
             readme.append("documents")
         else:
-            readme.extend(t for t in cmd if t not in ("setup", "test"))
+            readme.extend(t for t in cmd if t not in ("setup", "test", "docker"))
     assert readme == ran
+    assert "Then use what it built" in section("Quick start")
 
 
 def test_every_make_target_in_the_readme_exists():

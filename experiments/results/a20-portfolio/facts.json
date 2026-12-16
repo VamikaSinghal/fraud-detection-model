@@ -43,20 +43,22 @@
     "fires_on_legit": 0
   },
   "size": {
-    "src_modules": 58,
-    "src_lines": 12007,
-    "test_files": 26,
-    "test_lines": 4081,
-    "audit_and_sprint_test_files": 12,
-    "docs_markdown_files": 24,
-    "docs_lines": 6335,
+    "commit": "94907c2",
+    "src_modules": 59,
+    "src_top_level_modules": 49,
+    "src_lines": 14079,
+    "test_files": 36,
+    "test_lines": 7823,
+    "audit_and_sprint_test_files": 22,
+    "docs_markdown_files": 33,
+    "docs_lines": 13569,
     "top_level_document_lines": 1755,
     "reports_markdown_files": 27,
     "console_scripts": 39,
-    "makefile_targets": 51,
+    "makefile_targets": 52,
     "readme_lines": 234,
     "readme_table_rows": 33,
     "adr_files": 10,
-    "registry_records": 97
+    "registry_records": 167
   }
 }

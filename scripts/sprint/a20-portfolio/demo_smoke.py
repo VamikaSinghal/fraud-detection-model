@@ -34,7 +34,8 @@ def apptest() -> dict:
     from streamlit.testing.v1 import AppTest
 
     t0 = time.time()
-    app = AppTest.from_file(APP, default_timeout=180)
+    # AppTest resolves a relative path against the file that calls it (this script), not the working directory
+    app = AppTest.from_file(str(Path.cwd() / APP), default_timeout=180)
     app.run()
     out = {"seconds": round(time.time() - t0, 1), "exception": [str(e.value) for e in app.exception] or None}
     out["metrics"] = {m.label: m.value for m in app.metric}
