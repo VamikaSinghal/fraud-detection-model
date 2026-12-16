@@ -22,6 +22,7 @@ API's 1,000 rows, otherwise only features are compared (the CLI scorer has no ro
 
 import argparse
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -98,7 +99,8 @@ def main():
                               text=True).stdout.strip() or None
     except OSError:
         head = None
-    out = {"label": a.label, "src": str(src), "git_head_of_src": head, "data": config.data_source(),
+    # relative to the working directory: "src" both here and inside at_commit.sh's temporary export
+    out = {"label": a.label, "src": os.path.relpath(src), "git_head_of_src": head, "data": config.data_source(),
            "extra_row": {"amount": BIG, "oldbalanceOrg": BIG, "newbalanceDest": BIG, "accounts": "fresh, one each"},
            "comparison": "original rows only; exact inequality of engineered history features",
            "results": results}

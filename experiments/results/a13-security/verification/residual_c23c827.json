@@ -1,6 +1,6 @@
 {
   "label": "c23c827",
-  "src": "/private/tmp/claude-501/s/024551602395/scratchpad/a13-at-commit.yeoWiQ/src",
+  "src": "src",
   "git_head_of_src": null,
   "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
   "extra_row": {

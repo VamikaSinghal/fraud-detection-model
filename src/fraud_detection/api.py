@@ -60,8 +60,9 @@ MAX_BATCH = 1000
 # so an unbounded step or an infinite amount in one row silently rewrote the history features of the other rows in
 # the same batch. The bounds keep every engineered feature finite and the step far from int64 overflow; they did not
 # isolate rows: under that running sum an accepted 1e15 still moved other accounts' prior amounts by rounding (up to
-# about 72 with 500 such rows, no decision changed; independent verification). Only sequence.py could remove that,
-# and it now does: history sums run within each account (eb8430f) and the sort key uses the step's rank (e058de3).
+# about 72 with 500 such rows in the independent verification; no decision changed in the batches checked). Only
+# sequence.py could remove that, and it now does: history sums run within each account (eb8430f) and the sort key
+# uses the step's rank (e058de3).
 MAX_MONEY = 1e15  # above any real balance; 1,000 rows of it sum to 1e18, far from float overflow
 MAX_STEP = 10**9  # hours, about 114,000 years; 1,000 accounts * (1e9 + 2) stays far below 2**63
 DEFAULT_MAX_BODY_BYTES = 2 * 1024 * 1024  # a 1,000-row batch is about 0.2-0.3 MB of JSON
