@@ -34,7 +34,7 @@ def main():
     a = p.parse_args()
     root = Path.cwd()
     splits = [root / "data" / "processed" / f"{s}.parquet" for s in ("train", "val", "test")]
-    res = {"workspace": str(root), "notebooks": []}
+    res = {"workspace": root.name, "notebooks": []}
     with tempfile.TemporaryDirectory() as tmp:
         for name in NOTEBOOKS:
             nb = nbformat.read(root / "notebooks" / f"{name}.ipynb", as_version=4)
