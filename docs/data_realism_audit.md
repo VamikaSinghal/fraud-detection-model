@@ -4,7 +4,9 @@ _Specialist A02 (data scientist, data realism), branch `sprint/a02-data-realism`
 PaySim-shaped data** from `src/fraud_detection/synth.py` unless it is labelled **ULB (real anonymized)**. Real
 PaySim was not available and nothing was downloaded. Numbers come from `experiments/results/a02-data-realism/`
 (tables in `summary.md`, everything in `summary.json`), produced by the scripts in `scripts/sprint/a02-data-realism/`
-in the order of `run_all.sh`, and the headline experiments are recorded in `experiments/registry/a02-data-realism/`.
+in the order of `run_all.sh`, and the headline experiments are recorded in `experiments/registry/a02-data-realism/`
+(written in one batch after the runs by `record_results.py` from `summary.json`, so they carry the commit that holds
+the results, not a commit made before the runs).
 Every test split has 58 frauds, so one fraud is 1.7 recall points. Commands below use
 `PY=/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py` and
 `D=scripts/sprint/a02-data-realism`._
@@ -268,18 +270,22 @@ tree with identity bits flags 8 leaves and catches 0.759 (83% of the HGB's recal
 89% of its recall at 102% of its alerts (90% would need 48).
 
 **Rules under attack** (the five evasion attacks of `adversarial.py` applied to the 58 test frauds; `split_transaction`
-counts a fraud as caught if any piece is flagged):
+counts a fraud as caught if any piece is flagged). "Branch base" is `adversarial.py` at `af9bdc1`, as in the committed
+`e1_signatures_default_42.json`; "sprint" is the same command rerun after the verification on `worktree-sprint`
+(`e1_signatures_default_42_sprint_head.json`), where `partial_drain` and `small_amounts` keep the bank's destination
+booking and `split_transaction` counts earlier pieces in the history and never overdraws. Not re-run by the verifier.
 
-| Attack | HGB | R_dest | H1 |
-|---|---|---|---|
-| clean | 0.914 | 0.603 | 0.810 |
-| partial_drain | 0.862 | 0.603 | 0.810 |
-| consistent_dest | 0.776 | 0.000 | 0.000 |
-| small_amounts | **0.224** | **0.603** | 0.224 |
-| split_transaction | 0.603 | 0.603 | 0.603 |
-| combined | 0.552 | 0.000 | 0.000 |
+| Attack | HGB (branch base) | HGB (sprint) | R_dest (both) | H1 (both) |
+|---|---|---|---|---|
+| clean | 0.914 | 0.914 | 0.603 | 0.810 |
+| partial_drain | 0.862 | 0.914 | 0.603 | 0.810 |
+| consistent_dest | 0.776 | 0.776 | 0.000 | 0.000 |
+| small_amounts | **0.224** | **0.224** | **0.603** | 0.224 |
+| split_transaction | 0.603 | 0.741 | 0.603 | 0.603 |
+| combined | 0.552 | 0.552 | 0.000 | 0.000 |
 
-`small_amounts` leaves every destination balance alone, so the zero-false-positive identity still catches 60% of the
+With both versions of the attacks, `small_amounts` leaves the destination balance of an unchanged-destination fraud
+alone, so the zero-false-positive identity still catches 60% of the
 attacked frauds, while the booster falls to 22%: it learned to lean on amount size, which is redundant with the
 identity in the training data. `consistent_dest` is the mirror image. The published evasion results measure which of
 several redundant generator artifacts the booster happened to weight.
@@ -841,3 +847,48 @@ about fraud detection. All on synthetic data.
 8. **Evaluate attacks relative to the data.** An attack written against one generator's artifacts can make frauds
    easier on another (section 5.5). Define attacker capabilities on behaviour (amount, timing, splitting, choice of
    mule) and report recall changes as paired differences with intervals.
+
+## 12. Independent verification
+
+A verifier reproduced the key findings at `03cb46e` with its own scripts (a separately built pipeline, not this
+audit's `common.py`), on the shipped data and on three fresh default draws (seeds 1001-1003, 900,000 rows, 1,170
+frauds). The full suite (120 passed, 10 xfailed) and ruff passed, and the default generator output was confirmed
+byte-identical to the original source on five configurations, two of the verifier's choosing. All results remain on
+synthetic data. This document was corrected afterwards; the corrections are marked "independent verification" in
+the text.
+
+| Finding | Verdict | What the verifier found |
+|---|---|---|
+| Default output byte-identical | confirmed | sha256 equal on 5 configurations, including the shipped CSV |
+| DR-01 zero-false-positive identity | confirmed | 227 of 390 frauds, 0 of 299,610 legit; 671 alerts, all frauds, on 3 fresh draws |
+| DR-02 booster vs bookkeeping rules | partially confirmed | test-set numbers exact (p = 0.109), but "cannot be told apart" was a power artifact: on 1,170 fresh frauds booster recall 0.930 vs H1 0.794 (198 vs 39 discordant); identity + type model 0.859 vs 0.886, paired -0.027 [-0.047, -0.007] (about 97%) |
+| DR-03 half the headline is bookkeeping | confirmed | 0.8887 -> 0.4278 at seed 42, paired -0.457 [-0.584, -0.349]; -0.48 and -0.42 at two more training seeds |
+| DR-04 attacks and OOD on the variants | partially confirmed | seed-42 trust part bit-identical; `combined` at seeds 43/44 is one fraud; `partial_drain` underpowered; attacks were the branch-base version |
+| DR-06 temporal vs random unstable | partially confirmed | seed 42 bit-identical; per-seed intervals omit training-seed variance |
+| DR-07 two generator defects | confirmed | exact counts; drain fix -0.07 to -0.11 over four training seeds; it fixes both defects together |
+| DR-08 PSI blind to binary features | confirmed | PSI 0.0 on Bernoulli(0.1) vs (0.9); 9 of 22 monitorable inputs skipped (since fixed on `worktree-sprint`) |
+| DR-10 pure mules | confirmed | 178 fraud destinations, 0 legit rows to any of them; the `mule_legit_share` result was not re-run |
+| DR-11 post-transaction balances | partially confirmed | seed 42 reproduced (-0.421 default, -0.010 [-0.097, +0.063] consistent); "carry only bookkeeping" was stronger than intervals of +/-0.08 support |
+| DR-12 generator-seed spread | **refuted** | the seed moves generator, split and model together; generator 43 alone gives 0.894; model random state alone moves 0.752 to 0.852 |
+| DR-16 backbone moves to history | confirmed | seed 42: drop balance_errors -0.016 [-0.091, +0.051], drop history -0.208 [-0.323, -0.089] |
+| DR-05, DR-09, DR-13, DR-14, DR-15 | not checked | not re-run (resources); DR-13's committed JSON traces to the text; DR-15 rests on recalled figures |
+| Seeds 43/44 and `harder` | not checked | traced to the committed JSON, not re-run |
+
+Overstatements the verifier listed, and where they were corrected: DR-02 "cannot be told apart" (summary 1, findings
+table, sections 5.1, 5.3, 8); "generator seed alone" and "best of three draws" (summary 8, DR-12, sections 5.4, 5.5,
+8); the seed-43 "+0.147" (summary 1, section 5.3); "fixing the second defect alone" (summary 4, DR-07, section 5.11);
+"strengthens" PaySim's artifacts and "would not transfer to real fraud" (sections 5.6, 7, scorecard row 6; section 6
+now points to the real-PaySim measurement in `docs/dataset_research.md`); the row-order generalisation (section 5.13);
+`partial_drain` as an artifact and `combined` +1/+1 (summary 3, DR-04, sections 5.5, 8); DR-11's title; the model
+ranking from one seed (section 5.4); the uncommitted pre-registration (section 3); the "statistically convincing"
+rule applied to single-seed effects (section 3, section 5.11); recalled PaySim figures (section 6, "not measured
+here").
+
+Code change from the verification: `python -m fraud_detection.synth --realism <non-default>` now refuses to run
+without `--out`, so a variant cannot silently replace `data/raw/synthetic.csv`
+(`tests/test_sprint_data_realism.py::test_cli_refuses_to_write_a_variant_to_the_canonical_path`). The default output
+is unchanged (the byte-identity tests still pass).
+
+**Verifier's recommendation:** merge with fixes. The core results (the zero-false-positive identity, about half the
+headline being bookkeeping, the backbone moving to mule history, the generator defects, the PSI blind spot)
+reproduce; two headline framings (DR-02's "cannot be told apart" and DR-12's "generator seed alone") did not survive.
