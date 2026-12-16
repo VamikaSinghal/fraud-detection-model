@@ -109,8 +109,6 @@ def test_weighting_study_recommendation_does_not_depend_on_test_results(tmp_path
     assert picks[0] == picks[1], f"recommendation follows the test split: {picks}"
 
 
-@open_issue("privacy.py picks the recommended leaf size by TEST PR-AUC and the test-based attack AUC "
-            "(near_best / idxmin in write_report), so the recommendation changes when only test results change")
 def test_privacy_leaf_recommendation_does_not_depend_on_test_results(tmp_path):
     import re
 

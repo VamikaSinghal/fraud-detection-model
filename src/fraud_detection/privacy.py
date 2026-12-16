@@ -17,7 +17,9 @@ rates and the spread across data draws and training seeds are in `docs/privacy_d
 
 Every saved model is audited, and a utility-privacy sweep retrains the random forest with increasing minimum
 leaf size: bigger leaves average over more customers, so the attack should weaken while PR-AUC may fall. The
-report makes that trade explicit instead of leaving it to the default hyperparameters.
+report makes that trade explicit instead of leaving it to the default hyperparameters. The leaf size it recommends
+is chosen on the validation split (PR-AUC there, and the attack with validation rows as the non-members); the test
+figures are reported beside it and play no part in the choice.
 """
 
 import argparse
@@ -37,6 +39,8 @@ from fraud_detection.train import fit, load_split
 
 PRIVACY_PATH = config.ROOT / "reports" / "privacy.md"
 LEAVES = (1, 5, 20, 100)
+LEAF_TOL = 0.005  # leaf sizes within this much validation PR-AUC of the best count as equally useful
+VAL_COLS = ("val_pr_auc", "val_attack_auc_fraud")  # the sweep columns the recommended leaf size is chosen on
 
 
 def per_example_loss(model, X, y) -> np.ndarray:
@@ -123,22 +127,42 @@ def audit_models(names: list[str], X_tr, y_tr, X_te, y_te) -> pd.DataFrame:
 
 
 def leaf_sweep(X_tr, y_tr, X_val, y_val, X_te, y_te, leaves=LEAVES, seed: int = config.SEED) -> pd.DataFrame:
-    """Utility vs privacy for the random forest as the minimum leaf size grows."""
+    """Utility vs privacy for the random forest as the minimum leaf size grows. Each setting is measured on the
+    validation split (`val_pr_auc`, and `val_attack_auc_fraud`: the attack with validation rows as the non-members),
+    which is what `recommend_leaf` chooses on, and on the test split (`test_pr_auc`, `attack_auc_*`), which is only
+    reported. The forest is fitted on the training rows alone, so validation rows are non-members as test rows are."""
     from fraud_detection.train import build_models
 
     base = build_models(pos_weight=1.0, seed=seed)["random_forest"]
     rows = []
     for leaf in leaves:
         m = clone(base).set_params(min_samples_leaf=leaf, n_estimators=100)
-        fit(m, "random_forest", X_tr, y_tr, X_val, y_val)
+        val_pr = fit(m, "random_forest", X_tr, y_tr, X_val, y_val)["val_pr_auc"]
+        r_val = attack(m, X_tr, y_tr, X_val, y_val, seed, n_boot=0)  # for the choice only: no interval
         r = attack(m, X_tr, y_tr, X_te, y_te, seed)
         pr = float(average_precision_score(y_te, m.predict_proba(X_te)[:, 1]))
         rows.append({"min_samples_leaf": leaf, "test_pr_auc": pr, "attack_auc_all": r["auc_all"],
                      "attack_auc_fraud": r["auc_fraud"], "train_loss": r["train_loss"], "test_loss": r["test_loss"],
                      "attack_auc_fraud_lo": r.get("auc_lo_fraud", float("nan")),
-                     "attack_auc_fraud_hi": r.get("auc_hi_fraud", float("nan"))})
-        print(f"leaf {leaf}: PR-AUC {pr:.4f}, attack AUC fraud {r['auc_fraud']:.3f}")
+                     "attack_auc_fraud_hi": r.get("auc_hi_fraud", float("nan")),
+                     "val_pr_auc": val_pr, "val_attack_auc_fraud": r_val["auc_fraud"]})
+        print(f"leaf {leaf}: validation PR-AUC {val_pr:.4f}, attack AUC fraud {r_val['auc_fraud']:.3f}; "
+              f"test PR-AUC {pr:.4f}, attack AUC fraud {r['auc_fraud']:.3f}")
     return pd.DataFrame(rows)
+
+
+def recommend_leaf(sweep: pd.DataFrame, tol: float = LEAF_TOL) -> pd.Series | None:
+    """The row of a `leaf_sweep` table to recommend, chosen on the validation split only: among the leaf sizes
+    within `tol` validation PR-AUC of the best, the one with the lowest attack AUC against validation frauds. No test
+    column is read, so the recommendation cannot follow the test split. None when the validation figures are missing
+    (fewer than five validation frauds, or a table recorded without them)."""
+    if not set(VAL_COLS) <= set(sweep.columns):
+        return None
+    ok = sweep.dropna(subset=list(VAL_COLS))
+    if ok.empty:
+        return None
+    near = ok[ok.val_pr_auc >= ok.val_pr_auc.max() - tol]
+    return near.loc[near.val_attack_auc_fraud.idxmin()]
 
 
 def plot(models: pd.DataFrame, sweep: pd.DataFrame, path):
@@ -214,25 +238,41 @@ def write_report(models: pd.DataFrame, sweep: pd.DataFrame, path=None):
         L += ["", f"`{worst.model}` has the highest attack AUC on training frauds, {worst.auc_fraud:.3f} "
               f"(legitimate rows: {worst.auc_legit:.3f}); no intervals were computed, so no ranking is claimed."]
     if len(sweep):
+        sweep = sweep.reindex(columns=list(dict.fromkeys([*sweep.columns, *VAL_COLS])))  # absent: nan, no pick
         ci = "attack_auc_fraud_lo" in sweep.columns and sweep.attack_auc_fraud_lo.notna().all()
         L += ["", "## Random forest: leaf size as a privacy knob", "",
-              "| min_samples_leaf | Test PR-AUC | Attack AUC (all) | Attack AUC (frauds) | Train loss | Test loss |",
-              "|---|---|---|---|---|---|"]
-        L += [f"| {r.min_samples_leaf} | {r.test_pr_auc:.4f} | {r.attack_auc_all:.3f} | {r.attack_auc_fraud:.3f}"
+              "The validation columns choose the recommended leaf size: PR-AUC on the validation split, and the "
+              "attack with validation rows as the non-members (the forest is fitted without them). The test columns "
+              "are outcomes, reported here and not used to choose.", "",
+              "| min_samples_leaf | Validation PR-AUC | Validation attack AUC (frauds) | Test PR-AUC | "
+              "Test attack AUC (all) | Test attack AUC (frauds) | Train loss | Test loss |",
+              "|---|---|---|---|---|---|---|---|"]
+        L += [f"| {r.min_samples_leaf} | {r.val_pr_auc:.4f} | {r.val_attack_auc_fraud:.3f} | {r.test_pr_auc:.4f} | "
+              f"{r.attack_auc_all:.3f} | {r.attack_auc_fraud:.3f}"
               + (f" ({r.attack_auc_fraud_lo:.3f} to {r.attack_auc_fraud_hi:.3f})" if ci else "")
               + f" | {r.train_loss:.4f} | {r.test_loss:.4f} |" for r in sweep.itertuples()]
         first, last = sweep.iloc[0], sweep.iloc[-1]
-        near_best = sweep[sweep.test_pr_auc >= sweep.test_pr_auc.max() - 0.005]
-        pick = near_best.loc[near_best.attack_auc_fraud.idxmin()]
         lo, hi = int(first.min_samples_leaf), int(last.min_samples_leaf)
-        L += ["", f"Going from leaves of {lo} to {hi} moves the attack "
-              f"AUC on frauds {first.attack_auc_fraud:.3f} -> {last.attack_auc_fraud:.3f} and test PR-AUC "
-              f"{first.test_pr_auc:.4f} -> {last.test_pr_auc:.4f}. "
-              + (f"Larger leaves cost nothing in utility here: leaf size {int(pick.min_samples_leaf)} is within 0.005 "
-                 f"PR-AUC of the best setting with attack AUC {pick.attack_auc_fraud:.3f}."
-                 if last.test_pr_auc >= first.test_pr_auc - 0.005 else
-                 f"Utility falls with privacy; leaf size {int(pick.min_samples_leaf)} is the most private setting "
-                 "within 0.005 PR-AUC of the best. Whether the rest is worth paying is a policy question.")]
+        L += ["", f"Going from leaves of {lo} to {hi} moves the attack AUC against test frauds "
+              f"{first.attack_auc_fraud:.3f} -> {last.attack_auc_fraud:.3f} and test PR-AUC "
+              f"{first.test_pr_auc:.4f} -> {last.test_pr_auc:.4f}."]
+        pick = recommend_leaf(sweep)
+        if pick is None:
+            L += ["", "No leaf size is recommended: the validation figures it is chosen on are missing (fewer than "
+                  "five validation frauds, or a sweep recorded without them), and the test split is not used instead."]
+        else:
+            # "cheap": the largest leaf size is itself among the settings the recommendation counts as equally useful
+            k, best = int(pick.min_samples_leaf), sweep.val_pr_auc.max()
+            cheap = last.val_pr_auc >= best - LEAF_TOL
+            L += ["", (f"On validation, the largest leaves cost nothing in utility (leaf size {hi}: PR-AUC "
+                       f"{last.val_pr_auc:.4f}, within {LEAF_TOL} of the best, {best:.4f})" if cheap else
+                       f"On validation, the largest leaves cost utility (leaf size {hi}: PR-AUC {last.val_pr_auc:.4f} "
+                       f"against {best:.4f} for the best)")
+                  + f": leaf size {k} is the setting with the lowest attack AUC against validation frauds "
+                  f"({pick.val_attack_auc_fraud:.3f}) among those within {LEAF_TOL} PR-AUC of the best."
+                  + ("" if cheap else " Whether larger leaves are worth that cost is a policy question.")
+                  + f" The test split played no part in this choice; on it, leaf size {k} scores PR-AUC "
+                  f"{pick.test_pr_auc:.4f} and attack AUC {pick.attack_auc_fraud:.3f} against test frauds."]
     L += ["", "This attack is the weakest standard one (no shadow models), so these numbers are a lower bound on "
           "leakage. A model that passes it can still fail a stronger attack; one that fails it should not be exposed "
           "to untrusted queries without rate limits and without reconsidering its capacity. Attacks calibrated per "
