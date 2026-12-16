@@ -2,7 +2,7 @@
 not contain do better?
 
 Part 1 (constants). `half_or_more` (amount >= 0.5 * oldbalanceOrg) uses the lower end of the generator's
-partial-drain range (`synth.py:71`: U(0.5, 0.95)), so a rule writer who had not read the generator might have picked
+partial-drain range (`synth.py:152`: U(0.5, 0.95)), so a rule writer who had not read the generator might have picked
 another fraction. The scorecard is refitted on every cell (SYNTHETIC data, same splits as run_cell.py) with that
 predicate removed, with other cuts (0.25, 0.75, 0.9), without the round-number amount cuts, and without the
 destination-ledger flags.

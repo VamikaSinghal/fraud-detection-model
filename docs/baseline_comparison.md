@@ -14,24 +14,31 @@ about this generator. Code: `src/fraud_detection/baselines.py`, `scripts/sprint/
 
 ## 1. Summary
 
-The question was whether the shipped system's complexity (a tuned HistGradientBoosting on 28 engineered features,
+The question was whether the shipped system's complexity (a tuned HistGradientBoosting on the engineered features,
 account history included; "the HGB" below) buys anything over simple models. I trained 26 registered baselines on 12
 cells (4 datasets x 3 split designs: the project's random split, train-early/test-late, and a split in which every
 destination account lives in one split only), chose every operating point on validation, scored each test split once
 and compared every model with the HGB on the same resampled test rows. 676 test frauds in total, 40-75 per cell.
 
 1. **Against the folklore rules the HGB wins by a statistically convincing margin; against the best simple model
-   the margin at the deployed operating point is small.** Over 12 cells the HGB's test PR-AUC is 0.907 against 0.392
-   for the best 2-3 rule heuristic (`heuristic_3rule`) and its cost at the validation threshold (`10*FN + FP` per
-   ~45,000 test rows) is 75 against 158: -82 [-101, -65], every cell, every interval. But a points scorecard (a
-   logistic regression on 13 hand-written 0/1 red flags: no continuous input, no history, no tuning, fitted in 0.4 s)
-   costs 102: the HGB is cheaper by 27 [13, 40] pooled (10 of 12 cells), an interval that includes zero once the
-   variation between datasets is counted ([-58, +4] over the four datasets). At a 1% false-positive budget the
-   scorecard catches as many frauds as the HGB (0.983 vs 0.985, difference +0.002 [-0.008, 0.012]), and on the
-   project's own split it is the cheaper of the two (81 vs 89). What the complexity buys is ranking at the top of the
-   queue: precision of the first 25 alerts 0.98 against 0.71, PR-AUC +0.24 [0.21, 0.27] in every cell. PR-AUC, the
-   metric `train.py:157` selects by, therefore overstates how much the complexity changes the decision (A18-01).
-   POSTHOC_SUMMARY
+   its margin at the deployed operating point depends on the draw, and on the shipped file it is absent.** Over 12
+   cells the HGB's test PR-AUC is 0.907 against 0.392 for the best 2-3 rule heuristic (`heuristic_3rule`, which at
+   its operating point is exactly the data-realism audit's hand rule H1) and its cost at the validation threshold
+   (`10*FN + FP` per ~45,000 test rows) is 75 against 158: -82 [-101, -65], every cell, every interval. A points
+   scorecard (a logistic regression on 13 hand-written 0/1 red flags: no continuous input, no history, no tuning,
+   fitted in 0.4 s) costs 102 on average. On the three fresh draws the HGB is cheaper than it by 36 [21, 52] (9 of 9
+   cells; over the three datasets [15, 57]), but on the shipped file it is not (scorecard minus HGB -8, +10 and -2 on
+   its three designs; on the project's own split the scorecard is the cheaper, 81 vs 89), so over all four datasets
+   the interval includes zero ([-4, +58]). At a 1% false-positive budget the scorecard catches as many frauds as the
+   HGB on every dataset (0.983 vs 0.985, +0.002 [-0.008, 0.012]). What the complexity buys everywhere is ranking at
+   the top of the queue: precision of the first 25 alerts 0.98 against 0.71, PR-AUC +0.24 [0.21, 0.27] in every cell.
+   PR-AUC, the metric `train.py:157` selects by, overstates how much the complexity changes the decision (A18-01).
+   Post hoc, against the strongest published hand rules: at H1's alert budget the HGB catches 633 of 676 frauds
+   against H1's 546 (103 vs 16 discordant, p = 1e-16, 12 of 12 cells), so the data-realism audit's "the booster cannot
+   be told apart from the bookkeeping rules" (DR-02, 58 frauds) was a sample-size effect, as its verifier found on
+   fresh data. At the much smaller alert budget of the zero-false-positive identity R_dest (~33 alerts per test split)
+   the identity catches at least as many frauds as the HGB (391 vs 360 of 676, p = 0.03; fresh draws only 275 vs 257,
+   p = 0.15) (A18-12).
 2. **Tuning (AUD-16): real in PR-AUC, not shown in cost, and half of it is early stopping.** Tuned minus default:
    PR-AUC +0.028 [0.016, 0.041] (11 of 12 cells; dataset-level [0.014, 0.042]); cost -11 [-21, -0.5] pooled but
    [-24, +2] over datasets (Holm p = 0.15). Raising only the default's early-stopping patience from 50 to 200 gains
@@ -40,19 +47,21 @@ and compared every model with the HGB on the same resampled test rows. 676 test 
    (A18-03; refines AUD-16, A01-05 and A01-15).
 3. **History features matter; absolute time does not.** Without the six account-history counts and `destIsNew`
    the HGB loses 0.063 [0.047, 0.081] PR-AUC and costs 23 [12, 34] more, in all 12 cells and on every design,
-   including the destination-grouped split where no test destination was seen in training (-0.040 [0.018, 0.064]).
+   including the destination-grouped split where no test destination was seen in training (0.040 [0.018, 0.064]).
    Dropping `step` and `dayOfMonth` changes nothing measurable (+0.006 [-0.001, 0.012]; cost +3 [-5, +10]) (A18-04,
    A18-05). Without the balance-error features PR-AUC falls by 0.367 [0.333, 0.404] (per cell 0.23-0.54; the README's
    0.408 is the shipped split's).
 4. **The `small_amounts` evasion result does not depend on the model family; it depends on which signal the
    decision reads.** Every learned model loses most of its recall: HGB 0.93 -> 0.27, XGBoost 0.94 -> 0.33, random
-   forest 0.85 -> 0.19, the 13-flag scorecard 0.91 -> 0.24, the log-scaled logistic regression 0.64 -> 0.20 (676
-   attacked frauds pooled over 12 cells; relative losses 44-91% across nine learned models). The one-line rule
+   forest 0.85 -> 0.18, the 13-flag scorecard 0.91 -> 0.24, the log-scaled logistic regression 0.64 -> 0.20 (676
+   attacked frauds pooled over 12 cells; relative losses 44-91% across ten learned models). The one-line rule
    "TRANSFER/CASH_OUT and the destination's balance did not move" loses nothing (0.67 -> 0.67; 325 frauds only it
-   catches against 54 only the HGB catches), but it costs seven times as much on clean data. Under `consistent_dest`
-   and `combined` the order reverses: every rule that reads the destination's books falls to 0 while the learned
-   models keep 0.47-0.83. So "rules are more robust" and "models are more robust" are both true, each under one threat
-   model (A18-09; extends DR-05 from the booster to every family).
+   catches against 54 only the HGB catches), but it costs seven times as much on clean data; the zero-false-positive
+   identity R_dest (post hoc) also keeps all of its 0.58. Under `consistent_dest` the order reverses: every rule that
+   reads the destination's books falls to 0 while the other learned models keep 0.46-0.83 (0.26-0.56 under
+   `combined`; extra trees aside).
+   So "rules are more robust" and "models are more robust" are both true, each under one threat model (A18-09;
+   extends DR-05 from the booster to every family).
 5. **Model family: the shipped family is not clearly the best available one.** XGBoost early-stopped on 10% of its
    own training rows (not on validation, as `train.py:88` would) is cheaper than the HGB in 10 of 12 cells: -9 [-17,
    -1] pooled (Holm p = 0.026) but [-24, +6] over datasets, and fits in 5 s against 18 s. Directionally suggestive
@@ -69,10 +78,16 @@ and compared every model with the HGB on the same resampled test rows. 676 test 
    so `train.py`'s logistic regression was reported as "none" while keeping balanced weights, and its "cost" row
    crashed. Fixed, with three regression tests that fail on the unfixed module. One latent issue outside my files is
    pinned as a strict expected failure (A18-10: `evaluate.tune_threshold` cannot choose to flag nothing).
+8. **Post hoc: the scorecard owes part of its strength to the generator** (A18-13). Its `half_or_more` flag cuts at
+   exactly the generator's lower bound for partial drains (`synth.py:152`); cut at 0.25, 0.75 or 0.9 instead, or
+   dropped, the scorecard costs 38-51 units more than the HGB instead of 27, and the HGB's lead then holds at the
+   dataset level. Adding the data-realism audit's two identity flags instead closes most of the gap (cost +12 [0, 23],
+   PR-AUC -0.056 instead of -0.24).
 
-Strength: findings 1 (against the folklore rules), 3 and 4 are statistically convincing on this generator; the
-scorecard's cost gap, the XGBoost result and the cost side of tuning are directionally suggestive; nothing here is
-about real fraud.
+Strength: finding 1 against the folklore rules and H1, the PR-AUC side of finding 2, and findings 3 and 4 are
+statistically convincing on this generator; the scorecard's cost gap is convincing on the fresh draws and absent on
+the shipped file; the XGBoost result, the cost side of tuning, R_dest's edge at its tiny alert budget and everything
+post hoc are directionally suggestive; nothing here is about real fraud.
 
 ## 2. Method
 
@@ -112,7 +127,8 @@ FPR points: the lowest threshold whose validation false-positive rate is <= 0.1%
 tie-aware: a rule whose tie block overshoots flags nothing rather than exceeding the target; a coarse score can
 therefore realise a lower FPR than the target, e.g. the scorecard 0.55% at the 1% point against the HGB's 1.03%). The
 test split is scored once per model; reported: PR-AUC (average precision), cost and recall at the cost point, recall
-at each FPR point and the FPR it realises on test.
+at each FPR point and the FPR it realises on test, and the expected precision of the first k alerts of the test
+ranking (ties broken at random).
 
 **Uncertainty.** Within a cell, a paired row bootstrap of the test split (1,000 resamples, one weight vector per
 resample applied to every model) of each model's difference from `hgb_tuned`; thresholds stay at their validation
@@ -160,18 +176,19 @@ machine). Commands are in section 9.
 
 | ID | Severity | Finding | Evidence (12 cells, synthetic) | Reproduction | Status |
 |---|---|---|---|---|---|
-| A18-01 | MEDIUM | At the deployed operating point the HGB's advantage over a 13-flag points scorecard (no continuous inputs, no history, no tuning) is small and not shown at the dataset level; PR-AUC overstates what the complexity buys for the decision | cost 75 vs 102, HGB - scorecard -27 [-40, -13] pooled, [-58, +4] over datasets, 10/12 cells; recall at 1% FPR 0.985 vs 0.983 (+0.002 [-0.008, 0.012]); scorecard cheaper on the shipped split (81 vs 89); PR-AUC +0.24 [0.21, 0.27] in 12/12; precision of the first 25 alerts 0.98 vs 0.71; higher PR-AUC came with higher test cost in 62 of 431 model pairs (14%) | `summarise.py`, `tables.py` | open; new |
+| A18-01 | MEDIUM | On the shipped file a 13-flag points scorecard (no continuous inputs, no history, no tuning) costs no more than the HGB at the deployed operating point; on fresh draws the HGB is cheaper by about a third; at a 1% FPR budget the two have equal recall everywhere. PR-AUC overstates what the complexity buys for the decision | cost 75 vs 102 over 12 cells; HGB - scorecard on the fresh draws -36 [-52, -21] (9/9 cells, over datasets [-57, -15]); on the shipped file +8 / -10 / +2 (random / temporal / grouped; scorecard 81 vs 89 on the project's split); all 12: -27 [-40, -13] pooled, [-58, +4] over datasets; recall at 1% FPR 0.985 vs 0.983 (+0.002 [-0.008, 0.012]); PR-AUC +0.24 [0.21, 0.27] in 12/12; precision of the first 25 alerts 0.98 vs 0.71; higher PR-AUC came with higher test cost in 62 of 431 model pairs (14%) | `summarise.py`, `scorecard_sensitivity.py`, `tables.py` | open; new |
 | A18-02 | NOT AN ISSUE | The HGB beats every folklore rule heuristic and the cost-aware rule search | vs `heuristic_3rule`: PR-AUC +0.515 [0.484, 0.544], cost -82 [-101, -65] (over datasets [-99, -66]), recall at cost +0.125 [0.095, 0.156]; vs `cost_rule` cost -117; vs `heuristic_2rule` cost -188; 12/12 cells each | `summarise.py` | claim survives |
 | A18-03 | MEDIUM | Tuning gain is real in PR-AUC but not shown in cost, and half of it is early-stopping patience | tuned - default PR-AUC +0.028 [0.016, 0.041] (over datasets [0.014, 0.042]); cost -11 [-21, -0.5], over datasets [-24, +2], Holm 0.15; patience 200 alone +0.029 [0.020, 0.038]; tuning on top of patience 200 +0.015 [0.007, 0.024] | `summarise.py` (family "tuning") | open; refines AUD-16, A01-05, A01-15 |
 | A18-04 | NOT AN ISSUE | Account-history features add value on every design | PR-AUC +0.063 [0.047, 0.081] (over datasets [0.035, 0.092]); cost -23 [-34, -12] (over datasets [-34, -12]); 12/12 cells; grouped design +0.040 [0.018, 0.064] | `summarise.py` (family "features") | claim survives (README's -0.049 is one split) |
-| A18-05 | LOW | Absolute time (`step`, `dayOfMonth`) adds nothing measurable, also under the temporal split | PR-AUC +0.006 [-0.001, 0.012]; cost +3 [-5, +10]; recall at 1% FPR identical in 12/12 cells | `summarise.py` | confirms AUD-07 (E05) on 12 cells |
+| A18-05 | LOW | Absolute time (`step`, `dayOfMonth`) adds nothing measurable, and does not hurt on the temporal split, where test steps lie beyond every training step | PR-AUC +0.006 [-0.001, 0.012]; cost +3 [-5, +10]; recall at 1% FPR identical in 12/12 cells; temporal design PR-AUC +0.015 [0.000, 0.030] (over datasets [-0.006, 0.035]) | `summarise.py` | confirms AUD-07 (E05) on 12 cells |
 | A18-06 | LOW | XGBoost early-stopped on its own training rows is cheaper than the shipped HGB in 10 of 12 cells | HGB - XGBoost cost +9 [1, 17] pooled, Holm 0.026, over datasets [-6, +24]; PR-AUC -0.008 [-0.021, 0.004]; fit 5 s vs 18 s | `summarise.py` (family "families") | open; new; directionally suggestive |
 | A18-07 | LOW | With xgboost loadable, `fraud-train` ships xgboost on a validation score inflated by early stopping on validation | val PR-AUC 0.9100 vs 0.8859; test 0.8842 vs 0.8887, cost 93 vs 89 | `xgboost_selection.py` | confirms REP-01 / A01-12 |
 | A18-08 | LOW | `experiments.py` could not reweight a Pipeline: "none" kept balanced weights, "cost" crashed, a model without `class_weight` was mislabeled | three regression tests fail on the unfixed module (section 4.9) | `pytest tests/test_sprint_baselines.py` | **fixed** |
-| A18-09 | MEDIUM | `small_amounts` evasion holds for every learned family; what decides robustness is whether the decision reads the destination's books, and the ranking reverses under `consistent_dest` | small_amounts: HGB 0.93 -> 0.27, XGB 0.94 -> 0.33, RF 0.85 -> 0.19, scorecard 0.91 -> 0.24, LR 0.64 -> 0.20; destination rule 0.67 -> 0.67 (325 vs 54 discordant); consistent_dest: every destination rule 0, HGB 0.83 | `summarise.py` (evasion) | open; extends DR-05 |
+| A18-09 | MEDIUM | `small_amounts` evasion holds for every learned family; what decides robustness is whether the decision reads the destination's books, and the ranking reverses under `consistent_dest` | small_amounts: HGB 0.93 -> 0.27, XGB 0.94 -> 0.33, RF 0.85 -> 0.18, scorecard 0.91 -> 0.24, LR 0.64 -> 0.20; destination rule 0.67 -> 0.67 (325 vs 54 discordant); consistent_dest: every destination rule 0, HGB 0.83 | `summarise.py` (evasion) | open; extends DR-05 |
 | A18-10 | LOW | `evaluate.tune_threshold` never considers flagging nothing, so a constant or useless score flags every row | cost 5,000 instead of 100 on a constant score; no shipped model affected | strict xfail `test_tune_threshold_can_choose_to_flag_nothing` | open (`evaluate.py` not owned) |
 | A18-11 | NOT AN ISSUE | No split-design effect on the HGB across four datasets | temporal - random PR-AUC +0.023 [-0.052, 0.098], grouped - random +0.026 [-0.024, 0.077] | `summarise.py` (design effects) | confirms A01-03, A01-09 |
-POSTHOC_FINDINGS
+| A18-12 | LOW (post hoc) | Against the strongest published hand rules: the HGB clearly beats H1 at H1's alert budget, so DR-02's "cannot be told apart" was a sample-size effect; at the tiny alert budget of the zero-false-positive identity R_dest the identity is at least as good as the HGB | H1 (= `heuristic_3rule`'s top level): 546 vs 633 of 676 frauds at matched validation alerts (16 vs 103, p = 1e-16; fresh draws 10 vs 75, p = 2e-13; 12/12 cells); R_dest: 391 vs 360 (111 vs 80, p = 0.03; fresh draws 275 vs 257, p = 0.15; rule better in 8/12 cells) | `rules_addendum.py` | confirms the verifier's correction of DR-02; R_dest part new, directionally suggestive |
+| A18-13 | LOW (post hoc) | The scorecard owes part of its strength to a constant that matches the generator and all of it to the destination-ledger flags; with the two identity flags added it comes within 12 cost units of the HGB | `half_or_more` cut moved from 0.5 to 0.25 / 0.75 / 0.9: scorecard - HGB cost +42 / +38 / +51 instead of +27; flag removed +50; destination flags removed +407; plus the identity flags +12 [0, 23], PR-AUC -0.056 [-0.075, -0.037] | `scorecard_sensitivity.py` | new |
 
 ## 4. Results
 
@@ -180,7 +197,7 @@ POSTHOC_FINDINGS
 The registry's `hgb_tuned` on the shipped random split reproduces the shipped model bit for bit in what is published:
 test PR-AUC 0.8887, threshold 0.6053, precision 0.576, recall 0.914 (53 of 58), 161 boosting iterations, and
 `small_amounts` recall 0.224 (13 of 58) as in `models/robustness.json` (`summary.json`, "reproduction"). Cells: 12;
-test sets 40-75 frauds (676 in all) among ~43,000-45,000 rows; training sets 263-285 frauds. Every cell was computed
+test sets 40-75 frauds (676 in all) among 42,600-45,000 rows; training sets 263-285 frauds. Every cell was computed
 twice (before and after a machine restart, and the last four again after merging `worktree-sprint`); the two runs
 agree to 2.2e-16 in every number (`rerun_check.json`).
 
@@ -209,9 +226,10 @@ Means over the 12 cells (min-max over cells for PR-AUC; full table per design in
 | hgb_tuned_no_abs_time | 0.902 | 73 | 0.931 | 0.947 | 0.985 |
 
 Cost is `10*FN + FP` on one test split (~45,000 rows, ~56 frauds); flagging nothing costs 563. `rule_drain`,
-`rule_origin_error`, `rule_e21`, `random` and the class-weighted depth-3 tree flag nothing at their cost point (each
-costs more than flagging nothing would); `rule_origin_error` as folklore states it (`errorBalanceOrig != 0`) has
-PR-AUC 0.001 here because on this generator it is the *legitimate* rows whose origin books do not balance.
+`rule_origin_error`, `rule_e21`, `random` and the class-weighted depth-3 tree flag nothing at their cost point (on
+validation every threshold that flags something costs more than flagging nothing). `rule_origin_error` as folklore
+states it (`errorBalanceOrig != 0`) sits at the base rate (PR-AUC 0.001) because in this generator the fraud rows'
+origin books always balance (`synth.py:153`; the scorecard gives the flag a weight of -11.4).
 
 ### 4.2 Does the HGB beat simple rules? (A18-01, A18-02)
 
@@ -225,29 +243,35 @@ Paired differences, HGB minus baseline, all 12 cells (cost: negative = the HGB i
 | rule_scorecard | +0.242 [0.210, 0.274]; over datasets [0.204, 0.290] | -27 [-40, -13]; over datasets [-58, +4] | +0.027 [0.003, 0.049]; over datasets [-0.021, 0.075] | +0.043 [0.023, 0.065]; over datasets [-0.018, 0.103] | +0.002 [-0.008, 0.012] |
 
 Pooled bootstrap intervals unless marked; Holm-adjusted p < 0.01 for every heuristic comparison in every metric
-except the scorecard's recall at 1% FPR (p = 0.68); sign: the HGB is better in 12 of 12 cells for every heuristic
-and metric, and against the scorecard 12/12 in PR-AUC, 10/12 in cost, 6/4/2 (better/worse/tied) in recall at cost.
+except the scorecard's recall at cost (p = 0.028) and recall at 1% FPR (p = 0.68); sign: the HGB is better in 12 of
+12 cells for every heuristic and metric, and against the scorecard 12/12 in PR-AUC, 10/12 in cost, 6/4/2
+(better/worse/tied) in recall at cost.
 
 **The folklore heuristics lose clearly** (statistically convincing; A18-02). The best of them, the 3-rule count, is
 always used at its top level (all three flags), i.e. it is the cost-aware search's own rule plus "the origin's books
-balance": both catch the 80% of frauds that leave the destination unchanged and no others, at about twice the HGB's
-cost. Every single folklore rule alone is useless at the cost point, and the earlier audit's E21 rule (recall 0.93,
-precision 0.02 in E21) flags nothing at the cost point because its precision is too low to pay.
+balance": both catch the frauds that leave the destination unchanged (80% of them, `synth.py:155-156`) and no
+others, at about twice the HGB's cost. Single folklore rules are close to useless at the cost point: three of them,
+including the earlier audit's two-line E21 rule, flag nothing, and `rule_dest_unchanged` saves 27 of 563 cost
+units.
 
 **The scorecard is the honest simple baseline, and the HGB's lead over it is mostly ranking** (A18-01). Three
 readings of the same comparison:
 
 - *Ranking (PR-AUC, top of the queue)*: the HGB is far ahead in every cell. Expected precision of a k-alert queue
   (test split, ties broken at random, mean over 12 cells): first 10 alerts 0.99 vs 0.79, first 25 0.98 vs 0.71,
-  first 50 0.88 vs 0.66, first 100 0.53 vs 0.51, first 200 0.275 vs 0.274. Once the queue is long enough to hold every
-  fraud (~56 per test split) the two catch the same frauds.
+  first 50 0.88 vs 0.66, first 100 0.53 vs 0.51, first 200 0.275 vs 0.274. By 200 alerts, more than three times the
+  ~56 frauds of a test split, the two queues hold the same number of frauds.
 - *A generous alert budget (1% FPR)*: no difference (0.985 vs 0.983, +0.002 [-0.008, 0.012], 7 of 12 cells tied),
   and the scorecard realises only 0.55% test FPR at that point against the HGB's 1.03%.
 - *The deployed objective (cost at the validation threshold, 10:1)*: the HGB is cheaper on average by 27 per test
-  split, 35% of its own cost (75 vs 102); pooled interval [-40, -13] (Holm p < 0.01), but over datasets [-58, +4],
-  and the per-cell interval excludes zero in only 4 of 12 cells. Per design: random -25 [-48, -3], temporal -44
-  [-71, -21], grouped -10 [-30, +10]. On the shipped split (the cell every published number comes from) the scorecard
-  is cheaper, 81 vs 89, and on the shipped file's grouped split 78 vs 80.
+  split (75 vs 102); pooled interval [-40, -13] (Holm p < 0.01), but over the four datasets [-58, +4], and the
+  per-cell interval excludes zero in only 4 of 12 cells. The datasets disagree: on the three fresh draws the HGB is
+  cheaper in 9 of 9 cells, by 36 [21, 52] pooled and [15, 57] over the three datasets (`scorecard_sensitivity.json`,
+  "fresh_draws_only"; statistically convincing), while on the shipped file the scorecard is cheaper on the random
+  split (81 vs 89, the cell every published number comes from) and the grouped split (78 vs 80) and dearer on the
+  temporal one (59 vs 49). Per design over all four datasets: random -25 [-48, -3], temporal -44 [-71, -21], grouped
+  -10 [-30, +10]. The shipped file is a draw on which the scorecard's validation threshold happens to land well;
+  its PR-AUC there (0.635) is not unusual (range 0.556-0.789).
 
 At other cost ratios (thresholds re-chosen on validation for each, 500 paired draws per cell, pooled; `summary.json`
 "cost_ratio_sensitivity") the scorecard's excess is +20 [15, 24] at 2:1, +22 [14, 29] at 5:1, +27 [16, 39] at 10:1,
@@ -257,10 +281,54 @@ at 100:1).
 
 The general point: PR-AUC is what `train.py:157` selects on and what every README number leads with, but over 431
 (cell, model pair) combinations of nine main models the model with the higher test PR-AUC also had the higher test
-cost in 62 (14%). Strength: the PR-AUC and ranking gap is statistically convincing; that the cost gap is small and
-not established at the dataset level is directionally suggestive (four datasets).
+cost in 62 (14%). Strength: the PR-AUC and ranking gap is statistically convincing; the cost gap is convincing on the
+fresh draws and absent on the shipped file, so how much the HGB saves over the scorecard at the deployed point is a
+property of the draw (four datasets are too few to say more).
 
-POSTHOC_RULES
+### 4.2b POST HOC: the strongest published hand rules (A18-12)
+
+Added after the cells were seen, so that "does the HGB beat a 2-3 rule heuristic?" is also asked of the strongest
+rules already published for this generator: the data-realism audit's zero-false-positive identity R_dest (DR-01: a
+funded destination whose balance did not move) and its hand rule H1 (DR-02: TRANSFER/CASH_OUT, at least half of a
+funded balance, exact origin debit, destination unchanged), plus `heuristic_identity`, a TRANSFER/CASH_OUT-gated count
+of the two (three score levels). `rules_addendum.py` scores them on every cell against the stored HGB scores with
+the same bootstrap rows as the cells (checked) and the same attacked frauds.
+
+| Rule - HGB (12 cells) | PR-AUC | Cost | Recall @ cost | Recall @ FPR 0.1% |
+|---|---|---|---|---|
+| R_dest (`rule_dest_identity`) | -0.331 [-0.368, -0.295] | +163 [136, 189] | -0.357 [-0.395, -0.320] | -0.370 [-0.410, -0.333] |
+| H1 (`rule_h1`) | -0.519 [-0.549, -0.488] | +82 [65, 101] | -0.125 [-0.156, -0.095] | -0.490 [-0.516, -0.466] |
+| `heuristic_identity` | -0.220 [-0.251, -0.189] | +82 [65, 101] | -0.125 [-0.156, -0.095] | -0.240 [-0.275, -0.203] |
+
+Holm p (three post hoc rules, per metric) <= 0.006 everywhere; every cell has the same sign; the dataset-level
+intervals exclude zero too (`tables.md`).
+
+- **H1 is the registered `heuristic_3rule`.** At its operating point the 3-rule count always uses its top level,
+  which is H1's conjunction (the two have identical cost and recall in every cell); the registered study had already
+  asked its question of the strongest published hand rule, not of a straw man. H1 catches the 80% of frauds that
+  leave the destination unchanged and no others (on this generator every fraud's origin books balance and every
+  fraud sends at least half the balance).
+- **At H1's own alert budget the HGB is clearly better** (alert-matched: the HGB's threshold set on validation to
+  raise as many validation alerts as H1, about 90 per split): it catches 633 of 676 test frauds against H1's 546 with
+  1,133 against 1,138 test alerts; 103 frauds only the HGB catches against 16 only H1 catches (exact McNemar p = 1e-16;
+  HGB ahead in 12 of 12 cells; fresh draws alone 459 vs 394, 75 vs 10, p = 2e-13). On the shipped split alone this is
+  DR-02's 53 vs 47 (8 vs 2, p = 0.11), which the data-realism audit read as "cannot be told apart"; with twelve
+  times the frauds the difference is unmistakable, as the verifier's correction already found on 1,170 fresh frauds
+  (recall 0.930 vs 0.794). Statistically convincing.
+- **At R_dest's tiny alert budget the identity holds its own.** R_dest raises about 33 alerts per test split (0.07%
+  of traffic), all of them frauds. At the matched validation alert count the HGB catches 360 frauds with 374 test
+  alerts against R_dest's 391 with 391 (111 vs 80 discordant, p = 0.03; rule ahead in 8 of 12 cells; fresh draws,
+  where R_dest is an out-of-sample rule, 275 vs 257 with 275 vs 271 alerts, 79 vs 61, p = 0.15, ahead in 6 of 9).
+  Directionally suggestive: at the very top of the queue a zero-false-positive identity is at least as good as the
+  booster, whose first 25 alerts are 98% frauds (section 4.2), not 100%. (The match is on validation counts, so the
+  rule's test alert count adapts to how many identity frauds the test split holds and the HGB's does not.)
+- **Neither identity rule is a substitute at the deployed operating point**: R_dest alone costs 163 more than the HGB
+  (it misses the 42% of frauds without the identity), and at the cost point the 2-rule identity count reduces to H1
+  (+82). Its ranking is better than the scorecard's (PR-AUC 0.687 vs 0.661 on average) but its cost is not.
+- **Under attack** (676 frauds pooled, each rule at its validation cost threshold): R_dest keeps its 0.58 under
+  `partial_drain`, `small_amounts` and `split_transaction` (HGB 0.88, 0.27, 0.74) and falls to 0 under
+  `consistent_dest` and `combined`; `heuristic_identity` keeps 0.66 under `small_amounts` (HGB 0.27, p = 3e-57) and
+  0.77 under `split_transaction` (HGB 0.74, p = 0.24).
 
 ### 4.3 Does tuning matter? (AUD-16; A18-03)
 
@@ -282,7 +350,7 @@ Holm-adjusted p (tuning family, per metric): PR-AUC 0.008 for all four; cost 0.1
   noise" is wrong for PR-AUC and right for cost.
 - **Half of it is early stopping.** The default stops after 66-85 iterations with patience 50 and the tuned model
   after 116-289; raising the default's patience to 200 (216-235 iterations) buys as much PR-AUC as the random search
-  (+0.029 vs +0.028). The search's parameters (learning rate 0.05, 15 leaves) mostly make the model train longer
+  (+0.029 vs +0.028). Much of what the search's parameters (learning rate 0.05, 15 leaves) buy is longer training
   under the same noisy stopping rule (A01-15: the stopping split holds ~27 frauds). With patience 200 in both, the
   tuned parameters still add +0.015 (statistically convincing), about half the published gain.
 - **The shipped configuration is not the best in the registry.** `hgb_tuned_patience200` has the highest mean
@@ -298,16 +366,18 @@ HGB minus each family, all 12 cells, pooled [over datasets]:
 | xgboost | -0.008 [-0.021, 0.004] [-0.026, 0.009] | +9 [1, 17] [-6, +24] | 0.000 [-0.010, 0.010] | 4.9 (HGB 17.6) |
 | random_forest | +0.143 [0.119, 0.166] [0.069, 0.220] | -61 [-76, -48] [-98, -25] | +0.105 [0.081, 0.130] | 12 |
 | logreg_log | +0.420 [0.387, 0.458] | -249 [-272, -225] | +0.475 | 2.4 |
-| logreg_project | +0.560 [0.524, 0.597] | -296 [-326, -267] | +0.518 | 1.8 |
+| logreg_project | +0.560 [0.524, 0.597] | -296 [-326, -267] | +0.518 | 1.7 |
 | tree_depth6_unweighted | +0.364 [0.330, 0.397] | -170 [-194, -147] | +0.327 | 1.9 |
 | extra_trees | +0.712 [0.683, 0.739] | -388 [-421, -355] | +0.697 | 4.7 |
 
 - **XGBoost** with `train.py`'s settings but early-stopped on 10% of its training rows is cheaper than the shipped
-  HGB in 10 of 12 cells (by 3-35 cost units; per-cell interval excludes zero in 3) and dearer in 2 (d42_random +4,
+  HGB in 10 of 12 cells (by 2-35 cost units; per-cell interval excludes zero in 3) and dearer in 2 (d42_random +4,
   d2001_grouped +27). Pooled the HGB costs +9 [1, 17] more (Holm p = 0.026); over datasets [-6, +24]. Per design:
   random +13 [1, 26], temporal +13 [2, 25], grouped 0 [-16, +16]. Directionally suggestive that XGBoost is the
   better choice on this generator; PR-AUC and recall at FPR points are indistinguishable. Validation PR-AUC would
-  pick XGBoost over the HGB in 9 of 12 cells (`summary.json` "selection").
+  pick XGBoost over the HGB in 9 of 12 cells (`summary.json` "selection"). The advantage is confined to the deployed
+  10:1 ratio and below: XGBoost minus HGB cost is -2 [-5, +1] at 2:1, -9 [-18, -1] at 10:1, 0 [-13, +14] at 25:1 and
+  +59 [-3, +123] at 100:1 (`summary.json` "cost_ratio_sensitivity").
 - **Everything else is convincingly worse.** The random forest trails by 0.14 PR-AUC and 61 cost units in every
   cell. Linear models on these features are weak (the log-scaled one is better than `train.py`'s raw-scaled one by
   0.14 PR-AUC). Extra trees with the forest's settings collapse (PR-AUC 0.19): a plausible reason, not tested, is that
@@ -316,20 +386,21 @@ HGB minus each family, all 12 cells, pooled [over datasets]:
   (depth 3: PR-AUC 0.03; depth 6: 0.20), unweighted ones somewhat (0.19, 0.54).
 - **The project's own selection is sound among what it trains.** Among `train.py`'s three models here (logistic
   regression, random forest, HGB), validation PR-AUC and validation cost both choose the HGB in 12 of 12 cells and it
-  is also the cheapest of the three on test in all 12. Across all 26 baselines, validation PR-AUC and validation cost
-  pick the same model in 9 of 12 cells, and neither picks the test-cheapest model reliably (the oracle choice was
-  XGBoost in 5 cells, a patience-200 HGB in 4, the scorecard once and the untuned HGB once).
+  is also the cheapest of the three on test in all 12. With XGBoost added, each criterion picks it in 9 of 12 cells.
+  Across all 26 baselines they agree in 9 of 12 cells and never pick the shipped configuration: validation PR-AUC
+  picks XGBoost 5 times, a patience-200 HGB 6 times and the HGB without absolute time once; validation cost picks
+  the scorecard once. The cost-picked model's test cost minus the PR-AUC-picked one's: -2 [-7, +3] per cell.
 
 ### 4.5 Feature groups (A18-04, A18-05)
 
 The shipped configuration with one group removed, all 12 cells (HGB minus ablation; positive PR-AUC = the group
 helps):
 
-| Removed | PR-AUC | Cost | Cells (PR-AUC better with the group) | Grouped design only |
+| Removed | PR-AUC, pooled [over datasets] | Cost, pooled [over datasets] | Cells (PR-AUC better with the group) | PR-AUC by design: random / temporal / grouped (pooled) |
 |---|---|---|---|---|
-| history (6 `*_prior_*` counts, `destIsNew`) | +0.063 [0.047, 0.081] [0.035, 0.092] | -23 [-34, -12] [-34, -12] | 12 of 12 (per-cell interval excludes zero in 11) | +0.040 [0.018, 0.064]; cost -21 [-39, -3] |
-| balance errors (errorBalanceOrig/Dest, deltaOrig/Dest, origEmptiedOut) | +0.367 [0.333, 0.404] [0.258, 0.483] | -205 [-229, -182] | 12 of 12 | n/a |
-| absolute time (step, dayOfMonth) | +0.006 [-0.001, 0.012] [-0.002, 0.013] | +3 [-5, +10] | 9 of 12 (none excludes zero) | temporal: n/a (pooled all) |
+| history (6 `*_prior_*` counts, `destIsNew`) | +0.063 [0.047, 0.081] [0.035, 0.092] | -23 [-34, -12] [-34, -12] | 12 of 12 (per-cell interval excludes zero in 11) | +0.062 [0.038, 0.088] / +0.086 [0.052, 0.123] / +0.040 [0.018, 0.064] |
+| balance errors (errorBalanceOrig/Dest, deltaOrig/Dest, origEmptiedOut) | +0.367 [0.333, 0.404] [0.258, 0.483] | -205 [-229, -182] [-272, -138] | 12 of 12 | +0.355 / +0.341 / +0.406 |
+| absolute time (step, dayOfMonth) | +0.006 [-0.001, 0.012] [-0.002, 0.013] | +3 [-5, +10] [-10, +15] | 9 of 12 (none excludes zero) | +0.001 [-0.006, 0.009] / +0.015 [0.000, 0.030] / +0.001 [-0.006, 0.011] |
 
 - **History features matter** (statistically convincing; A18-04). They help in all three designs: random +0.062
   [0.038, 0.088], temporal +0.086 [0.052, 0.123], grouped +0.040 [0.018, 0.064]. The grouped result matters most:
@@ -337,10 +408,12 @@ helps):
   training split; it is what a destination's (or origin's) earlier activity says about the current transfer, which a
   feature store would know at decision time (the counts use strictly earlier steps only, A01-07, A01-14). The
   published single-split ablation (`models/ablation.json`, "drop history" -0.049) is in the same range.
-- **Absolute time adds nothing measurable** (A18-05), including on the temporal design where it could have hurt:
-  removing it changes PR-AUC by +0.006 [-0.001, 0.012] and cost by +3 [-5, +10], and leaves recall at 1% FPR identical
-  in every cell. This confirms AUD-07's E05 on 12 cells: dropping the features costs nothing (and removes a latent
-  train/serve skew).
+- **Absolute time adds nothing measurable** (A18-05): removing it changes PR-AUC by +0.006 [-0.001, 0.012] and cost
+  by +3 [-5, +10], and leaves recall at 1% FPR identical in every cell. On the temporal design, where every test step
+  (633-743) lies beyond every training step (1-521), it does not hurt either: with it PR-AUC is higher by 0.015
+  [0.000, 0.030] (4 of 4 datasets; over datasets [-0.006, 0.035]; cost +2 [-12, +15]), a small ranking help that is
+  highly uncertain. This confirms AUD-07's E05 on 12 cells: dropping the features costs nothing measurable (and
+  removes a latent train/serve skew).
 - **Balance-error features** carry most of the signal (-0.367, per cell 0.23-0.54). The README's "-0.408" is the
   shipped split's value and sits inside that range; the methodology audit's A01-01 caveat (much of the signal comes
   from the destination's booked balance, not available at authorisation time) applies to every model here, rules
@@ -352,8 +425,9 @@ Temporal and grouped cells minus the random cell of the same dataset (test sets 
 t-interval over 4 datasets): the HGB's PR-AUC +0.023 [-0.052, 0.098] (temporal) and +0.026 [-0.024, 0.077] (grouped);
 cost per test fraud -0.25 [-1.31, 0.81] and -0.09 [-0.53, 0.34]. No model in the design table shows a split-design
 effect in cost; one PR-AUC interval excludes zero (the scorecard on the temporal design, -0.063 [-0.116, -0.010]) among
-56 intervals, which is what chance gives. On this generator neither the destination overlap of the random split nor
-the interleaving of time inflates the HGB's numbers, confirming A01-03 and A01-09 with four datasets instead of one.
+56 intervals, fewer than the ~3 that chance alone would give. On this generator neither the destination overlap of
+the random split nor the interleaving of time inflates the HGB's numbers, confirming A01-03 and A01-09 with four
+datasets instead of one.
 (AUD-08's concern stays valid for real data, where mule reuse is a property of the world and not of a generator.)
 
 ### 4.7 Does a trust conclusion depend on the model family? (A18-09)
@@ -378,21 +452,24 @@ pooled over the 12 cells (the shipped split alone reproduces `models/robustness.
 - **`small_amounts` is not a property of the HGB.** Every learned model loses most of what it catches: the change
   in recall per cell is -0.66 [-0.70, -0.62] for the HGB, -0.61 for XGBoost, -0.66 for the random forest, -0.66 for
   the scorecard, -0.44 and -0.20 for the two logistic regressions (relative losses 44-91% across the nine learned
-  models; the random forest's and the scorecard's loss equals the HGB's to within 0.01). Against the HGB on the same
-  frauds the random forest catches fewer (5 vs 65 discordant, exact McNemar p = 2e-14), XGBoost more (43 vs 8, p = 7e-7).
+  models in the table and extra trees; the random forest's and the scorecard's loss equals the HGB's to within
+  0.01). Against the HGB on the same frauds the random forest catches fewer (5 vs 65 discordant, exact McNemar
+  p = 2e-14), XGBoost more (43 vs 8, p = 7e-7).
   The conclusion "capping the amount evades the model" therefore transfers across families (statistically
   convincing). Even the 3-rule heuristic loses 0.54 because one of its flags is "at least half the balance".
 - **What decides it is the signal, not the family.** The single rule "TRANSFER/CASH_OUT and the destination's
   balance did not move" ignores the amount, so it keeps its clean recall (0.67) and catches 325 attacked frauds the
   HGB misses against 54 the other way (p = 3e-48). DR-05 showed this for the booster against the zero-false-positive
-  identity; it holds for all nine learned models, including a logistic regression on 0/1 flags that *has* the
-  destination flag among its inputs: trained on frauds that are almost all large, every model learns to discount a
-  small transfer even when its destination's books are a fraud signature.
+  identity; it holds for every learned model here, including a logistic regression on 0/1 flags that *has* the
+  destination flag among its inputs. A plausible mechanism, not tested: every training fraud sends at least half of
+  the origin's balance (`synth.py:152`), so every model learns the drained share as a fraud signal, and a capped
+  transfer from a large balance breaks it even when the destination's books are a fraud signature.
 - **The robustness ranking reverses with the threat model.** Under `consistent_dest` and `combined` (the attacker
   makes the destination's books balance) every rule that reads the destination falls to 0, while the learned models
-  keep 0.47-0.83 and the HGB keeps 0.83 and 0.56. AUD-15 and the red-team audit note that a real sender cannot book the
-  destination's balance, so `consistent_dest` is an upper bound; under the three realistic attacks the rules hold up
-  at least as well as the HGB in relative terms (the 3-rule loses nothing under `partial_drain`, the HGB 0.06).
+  keep 0.46-0.83 under `consistent_dest` and 0.26-0.56 under `combined` (extra trees 0.28 and 0.07); the HGB keeps
+  0.83 and 0.56. AUD-15 and the red-team audit note that a real sender cannot book the destination's balance, so
+  `consistent_dest` is an upper bound; under the three realistic attacks the rules hold up at least as well as the
+  HGB in relative terms (the 3-rule loses nothing under `partial_drain`, the HGB 0.06).
 - **The no-history HGB** loses more under `combined` (0.32 vs 0.56, 18 vs 178 discordant): the history features are
   what keep the HGB working once the destination's books are made consistent.
 
@@ -430,37 +507,80 @@ parameter was reported under "none" and "balanced" with its own fixed weighting.
 model is the HGB); live for `fraud-experiments --model models/logistic_regression.joblib` or whenever a pipeline wins
 the selection. Fix (`experiments.py:28-55`): weighting and sample weights go to the pipeline's final step, and a
 model whose weighting cannot be set raises instead of being mislabeled. Regression tests
-(`tests/test_sprint_baselines.py`, last three) fail on the unfixed module: EXPERIMENTS_CHECK The shipped
+(`tests/test_sprint_baselines.py`, last three) pass on the fixed module and fail on the unfixed one (run against
+`worktree-sprint`'s `experiments.py` with the same test bodies: the "none" test fails its assertion that the
+pipeline's `logisticregression__class_weight` is None, the "cost" test raises `ValueError: Pipeline.fit does not
+accept the sample_weight parameter`, and the third fails with "DID NOT RAISE ValueError"). The shipped
 `experiments.json` is unaffected (its model is the HGB). Not fixed here, because it is already routed: the weighting
 study still names its "lowest cost" row by test cost (A01-10, AUD-35; a strict xfail in
 `tests/test_sprint_methodology.py` pins it), and with XGBoost as the served model `fraud-experiments` still exits 1
 (REP-01); after this fix it stops with a clear `ValueError` (XGBoost has no `class_weight`) instead of inside
 XGBoost's early stopping.
 
-SCORECARD_SENSITIVITY
+### 4.10 POST HOC: how much does the scorecard owe to the generator? (A18-13)
+
+`scorecard_sensitivity.py` refits the scorecard on every cell with one change at a time (same splits, thresholds on
+validation, paired with the stored HGB scores on the same bootstrap rows; the unchanged refit reproduces
+`run_cell.py`'s scorecard exactly in all 12 cells). Variant minus HGB, all 12 cells:
+
+| Variant | PR-AUC | Cost, pooled | Cost, over datasets | Cells where the HGB is cheaper | Recall @ FPR 1% |
+|---|---|---|---|---|---|
+| registry scorecard (13 flags) | -0.241 [-0.272, -0.210] | +27 [14, 40] | [-4, 58] | 10 | -0.002 [-0.012, 0.008] |
+| without `half_or_more` | -0.274 [-0.306, -0.242] | +50 [35, 64] | [31, 68] | 11 | -0.018 [-0.032, -0.005] |
+| `half_or_more` cut at 0.25 / 0.75 / 0.9 of the balance | -0.256 / -0.264 / -0.271 | +42 / +38 / +51 | [36, 49] / [14, 60] / [29, 73] | 12 / 12 / 11 | -0.004 / -0.012 / -0.013 |
+| without the three round-number amount cuts | -0.305 [-0.338, -0.273] | +16 [4, 27] | [1, 31] | 10 | -0.021 [-0.037, -0.007] |
+| without the destination-ledger flags | -0.787 [-0.809, -0.764] | +407 [373, 441] | [351, 462] | 12 | -0.489 [-0.527, -0.450] |
+| POST HOC: plus `dest_funded` and the R_dest identity flag | -0.056 [-0.075, -0.037] | +12 [0, 23] | [6, 18] | 8 | -0.001 [-0.011, 0.009] |
+| POST HOC: R_dest alone | -0.330 [-0.366, -0.295] | +162 [137, 189] | [124, 201] | 12 | -0.408 [-0.446, -0.371] |
+| POST HOC: ladder (R_dest 1, the three-flag rule 0.5) | -0.219 [-0.249, -0.189] | +82 [63, 100] | [66, 99] | 12 | -0.177 [-0.207, -0.148] |
+
+The fresh draws alone give the same picture (`scorecard_sensitivity.json`, "fresh_draws_only"): registry scorecard
++36 [21, 52], the other cuts +40 to +53, plus the identity flags +13 [-1, 27] (over the three datasets [2, 24]).
+
+- **A constant that matches the generator.** `half_or_more` cuts at 0.5 of the balance, exactly the lower end of the
+  generator's partial-drain range (`synth.py:152`, U(0.5, 0.95)). Of the four cuts tried, 0.5 is the best; at 0.25,
+  0.75 or 0.9 the scorecard costs 38-51 units more than the HGB instead of 27, and without the flag 50, with every
+  dataset-level interval above zero. "At least half" is a natural choice for someone who never read the generator,
+  but on data where the drained share is not sharply bounded at one half this flag would lose part of its value. So
+  part of the scorecard's near-parity at the deployed point (A18-01) is the generator's doing (directionally
+  suggestive: these are post hoc refits, and the cuts were not compared with one another directly).
+- **The destination-ledger flags are the scorecard.** Without them it is close to useless (+407). Almost every rule
+  result in this document rests on one fact of this generator: 80% of frauds leave the destination's balance unchanged.
+- **Ranking and cost disagree again.** Without the three round-number amount cuts (>= 1k, 10k, 100k) the scorecard
+  ranks worse (PR-AUC -0.305 instead of -0.241) but costs less (+16 instead of +27).
+- **Post hoc: the identity flags close most of the gap.** With `dest_funded` and the identity (a funded destination
+  whose balance did not move) as two more 0/1 inputs, the scorecard can rank the zero-false-positive identity rows
+  first, which is exactly where it lagged (section 4.2): PR-AUC within 0.056 [0.037, 0.075] of the HGB and cost
+  within 12 [0, 23] (HGB cheaper in 8 of 12 cells; over datasets [6, 18]). On the fresh draws, where the identity is an
+  out-of-sample rule, +13 [-1, 27] pooled and [2, 24] over datasets. A 15-flag logistic regression with no
+  continuous input, no history and no tuning therefore comes within about 16% of the shipped model's cost on this
+  generator, but the identity was found by looking at the shipped file (DR-01), so this is directionally suggestive
+  only.
 
 ## 5. Claims invalidated or weakened
 
 | Claim (where) | What the evidence says | Strength |
 |---|---|---|
 | AUD-16: "tuning gain is not distinguishable from noise" | Wrong for PR-AUC (+0.028 [0.016, 0.041], 11/12 cells, also over datasets); right for the deployed cost (-11, dataset-level interval includes 0); half the PR-AUC gain is early-stopping patience | convincing (PR-AUC); suggestive (cost) |
-| README: "Tuning ... hyperparameters come from a seeded random search" (implicitly: the tuned model is the better configuration) | Patience 200 alone matches the search; patience 200 plus the search beats the shipped configuration in PR-AUC (+0.016 pooled; not over datasets) | suggestive |
-| README "Model: `hist_gradient_boosting` wins on validation PR-AUC" read as "the HGB is the best model family" | True among the three models `train.py` trains here (12/12 cells); XGBoost early-stopped honestly is cheaper in 10/12 cells | suggestive |
-| "Test PR-AUC 0.889" read as the value the system adds | A 13-flag scorecard has PR-AUC 0.635 on the same split but a lower cost (81 vs 89) and equal recall at 1% FPR over 12 cells; the complexity buys top-of-queue precision | convincing (ranking gap); suggestive (cost gap) |
-| "small_amounts cuts recall 91% -> 22%" read as a weakness of this model | A property of every learned family tested (HGB, XGBoost, forest, scorecard, logistic regressions, trees) and not of a destination-books rule | convincing |
-POSTHOC_INVALIDATED
+| README:97: "Hyperparameters come from a seeded random search on the validation split" (implicitly: the tuned model is the better configuration) | Patience 200 alone matches the search; patience 200 plus the search beats the shipped configuration in PR-AUC (+0.016 pooled; not over datasets) | suggestive |
+| README:94: "`hist_gradient_boosting` wins on validation PR-AUC" read as "the HGB is the best model family" | True among the three models `train.py` trains here (12/12 cells); XGBoost early-stopped honestly is cheaper in 10/12 cells | suggestive |
+| README:94: test "PR-AUC 0.8887" read as the value the system adds | A 13-flag scorecard has PR-AUC 0.635 on the same split but a lower cost (81 vs 89) and equal recall at 1% FPR over 12 cells; the complexity buys top-of-queue precision | convincing (ranking gap); suggestive (cost gap) |
+| README:100: "`small_amounts` cuts recall from 91% to 22%" read as a weakness of this model | A property of every learned family tested (HGB, XGBoost, forest, scorecard, logistic regressions, trees) and not of a destination-books rule | convincing |
+| POST HOC. DR-02 (data-realism audit): the booster "cannot be told apart" from the bookkeeping rule H1 (47 vs 53 of 58 frauds, p = 0.11) | At H1's alert budget over 676 frauds: 633 vs 546 (103 vs 16 discordant, p = 1e-16), HGB ahead in 12 of 12 cells; a sample-size effect, as the verifier's correction (1,170 fresh frauds) already found | convincing |
+| `train.py:157` selects on validation PR-AUC (implicitly: the PR-AUC ranking is the decision ranking) | Validation PR-AUC and validation cost pick different models in 3 of 12 cells over all baselines; higher test PR-AUC came with higher test cost in 14% of model pairs; the scorecard trails by 0.24 PR-AUC in every cell, yet costs about the same on the shipped file (-8, +10, -2 by design) and 36 more on the fresh draws | suggestive |
 
 ## 6. Claims that survived
 
-- The HGB beats every folklore rule, the cost-aware rule search and every non-boosting family in PR-AUC, cost and
-  recall at both FPR points, in 12 of 12 cells (convincing; on this generator).
+- The HGB beats every folklore rule, the cost-aware rule search and every non-boosting family except the scorecard
+  in PR-AUC, cost and recall at cost in 12 of 12 cells, and is better or tied at both FPR points in every cell
+  (convincing; on this generator).
 - "Balance-error features are the most load-bearing group" (README): -0.367 [0.333, 0.404] on 12 cells; the published
   -0.408 is one of them.
 - Account history helps (README states only that it is leakage-safe; the ablation's -0.049 is one split): +0.063
   [0.047, 0.081], 12 of 12 cells, all designs.
 - AUD-07's "removing step and dayOfMonth costs nothing": confirmed on 12 cells, including the temporal design.
-- A01-03 and A01-09 ("the random split's mule overlap and time interleaving do not inflate performance on this
-  generator"): confirmed on four datasets.
+- A01-03 and A01-09 (the random split's mule overlap and its interleaving in time do not inflate performance on
+  this generator): confirmed on four datasets.
 - The shipped model reproduces exactly from the processed files and the tuned parameters.
 
 ## 7. Open uncertainties
@@ -468,16 +588,17 @@ POSTHOC_INVALIDATED
 - **Synthetic data.** Every comparison is on one generator that writes the folklore red flags into its frauds
   (AUD-20). The scorecard and the identity rules are strong *because* the generator is rule-shaped; on real data
   rules are usually much weaker, and the HGB's margin would be expected to grow. Nothing here was run on real PaySim
-  (the dataset specialist found `amount == oldbalanceOrg` alone at precision 1.0 / recall 0.978 on an open PaySim copy,
-  so "rules are strong" may hold there too, for a different rule).
+  (the dataset specialist found `amount == oldbalanceOrg` alone at precision 1.0 / recall 0.978 among TRANSFER and
+  CASH_OUT rows of the open PaySim release, `docs/dataset_provenance.md`, so "rules are strong" may hold there too,
+  for a different rule).
 - **Four datasets.** The dataset-level intervals have 3 degrees of freedom; cost gaps of 10-30 units per test split
   cannot be established or excluded with them. The pooled bootstrap is narrower but does not cover training-seed
   variance (A01-15, STAT-03), which is large for the HGB (seed-to-seed PR-AUC SD ~0.015).
 - **One model seed per dataset.** Each cell trains every model once; the patience and tuning effects are averages
   over 12 training runs, not over many seeds per cell.
-- **The scorecard's flags were written by someone who knew PaySim folklore**, and two of its constants match the
-  generator (`half_or_more` matches the 0.5 lower end of the partial-drain range). Section 4.10 measures how much
-  that matters.
+- **The scorecard's flags were written by someone who knew PaySim folklore and this generator**, and one of its
+  constants matches the generator (`half_or_more` cuts at the 0.5 lower end of the partial-drain range). Section
+  4.10 measures how much that matters; a rule writer without that knowledge might have done worse.
 - **Cost model.** All costs use `10*FN + FP` per transaction (no review cost, no amount weighting); the cost-ratio
   sweep covers 2:1-100:1 for six models only.
 - **Attacks.** The legacy `adversarial.py` attacks, applied once per cell; the adaptive red-team attacker was not run
@@ -496,7 +617,7 @@ POSTHOC_INVALIDATED
    unavailable.
 3. **Fix early stopping before tuning more** (A18-03, A01-15). Use a larger, stratified early-stopping hold-out or
    patience 200, then re-run the search with several seeds per trial; expect about +0.015 PR-AUC from the search
-   itself, not +0.07.
+   itself (section 4.3), not the +0.073 it reports on validation (A01-05).
 4. **Give XGBoost an honest early-stopping split instead of excluding it** (A18-06, A18-07, REP-01): early-stop on a
    slice of the training rows, record which candidates could load, and select on validation cost as well as PR-AUC.
 5. **Drop `step` and `dayOfMonth`** (AUD-07, A18-05): no measurable cost on 12 cells.
@@ -529,4 +650,5 @@ recalls) and, in the scratch directory named by `A18_SCRATCH` (default `runs/a18
 `<cell>.thresholds.json`. `summarise.py`, `scorecard_sensitivity.py` and `rules_addendum.py` need those files;
 rerunning a cell regenerates them deterministically (fixed data, split, model and bootstrap seeds). The fresh draws
 are regenerated from `synth.generate(300_000, 0.0013, seed)`. Timings on this shared machine: cells 104-417 s each,
-`summarise.py` 9 min, `scorecard_sensitivity.py` and `rules_addendum.py` RUNTIMES.
+`summarise.py` 9 min, `scorecard_sensitivity.py` 5.5 min, `rules_addendum.py` 2.6 min (`finish.sh` 26 min in all,
+peak resident memory 0.6 GB).
