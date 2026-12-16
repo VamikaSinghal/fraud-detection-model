@@ -19,9 +19,9 @@ retrain or the forward-in-time split); the intervals resample test rows with the
 verdict labels do not include training-seed variance (section 2).
 
 **If a review costs a quarter of a false block, the plain model with a validation-tuned threshold (B) is cheaper than
-the deployed system on clean data and cheaper than the full stack on clean data and under most attacks (not under
-`small_amounts`, where the full stack is cheaper). If reviews are free, as the repository implicitly assumes, the
-deployed system is slightly cheaper than B on clean data (-27 [-57, -1]). Only two things lower cost reliably:
+the deployed system on clean data, and cheaper than the full stack on clean data and under `partial_drain` and
+`consistent_dest` (not under `small_amounts`, where the full stack is cheaper, nor measurably under `combined`). If
+reviews are free, as the repository implicitly assumes, the deployed system is slightly cheaper than B on clean data (-27 [-57, -1]). Only two things lower cost reliably:
 sending intermediate scores to analysts (the review band, and the ensemble router, which reviews the same kind of
 rows), mainly under attack; and adversarial training, only against attacks it was trained on.** In order of
 importance:
@@ -34,7 +34,7 @@ importance:
    costs less than 0.05 [0.002, 0.10] of a false block; at the repository's implicit c_r = 0 (and a = 0.95) it is
    cheaper than B, -27 [-57, -1]. At c_r = 0.25 no analyst accuracy up to 100% makes it cheaper on any seed. On the
    forward-in-time split it costs more even when reviews are free (+23 [+4, +37] at c_r = 0).
-2. **The OOD override is the main reason, and at the default costs it paid in no condition tested.** It sends ~390
+2. **The OOD override is the main reason, and at c_r = 0.25 it paid in no condition tested.** It sends ~390
    legitimate transactions per test split (0.9% of traffic) to analysts, rescues 0.6 frauds per seed that the threshold
    would have allowed, and pulls 18 frauds per seed that the model had already blocked into review. Against B it costs
    +124 [+107, +140] on clean data; a score-only placebo that reviews the same number of validation rows nearest the
@@ -77,12 +77,12 @@ importance:
    where it puts reviews (intermediate scores), not what it knows.
 
 Is the simplest system as good? **On clean data at c_r = 0.25, B is better than everything deployed or stacked, and
-within noise of the band (at c_r = 0 the deployed rule and the band are cheaper than B); a band chosen for the cost of the whole decision (a proposal, section 4.10) is the only variant whose pooled
-cost is at or below B's in every condition (-20 [-33, -10] clean, 5/5 seeds; -60 [-91, -35] under `combined`).**
+within noise of the band (at c_r = 0 the deployed rule and the band are cheaper than B); a band chosen for the cost of
+the whole decision (a proposal, section 4.10) is the only variant whose pooled cost is at or below B's in every condition (-20 [-33, -10] clean, 5/5 seeds; -60 [-91, -35] under `combined`).**
 Under attack the band and hardening help; the deployed stack does not. What this evidence supports reliably, at
 c_r = 0.25, is the sign of the large effects (the OOD override and the conformal router cost more in every condition;
-the full stack costs more on clean data, under `partial_drain` and `consistent_dest` and on the forward-in-time split,
-but less under `small_amounts`; hardening only helps in distribution), not the size of the small ones: there are 58
+the full stack costs more on clean data, under `partial_drain` and `consistent_dest` and on the clean forward-in-time
+split, but less under `small_amounts`; hardening only helps in distribution), not the size of the small ones: there are 58
 test frauds and one fraud is 10 cost units.
 
 ## 2. Method
@@ -285,7 +285,7 @@ conformal router cost more under every attack, the segment caps under every atta
 Hardening helps on the attacks it was trained on and hurts
 on the family it was not (4.6). DEPLOYED is not cheaper than B under any attack (-1.3 [-49.1, +42.5] under
 `combined`, costlier under the other three): its band helps and its OOD override gives the gain back (+95 [+74, +114]
-vs the band alone under `combined`, every seed). FULL is not the most expensive system under attack: it is cheaper
+vs the band alone under `combined`, every seed). FULL does not cost more than B under every attack: it is cheaper
 than B under `small_amounts` on 5 of 5 seeds (-125.5 [-246.7, -17.9], Holm p 0.087), where its hardened model recovers
 the attacked frauds, and under `combined` it is not distinguishable from B (+60.7 [-13.8, +125.2], cheaper on 1 of 5
 seeds), with the segment caps, the OOD router and DEPLOYED+D8 costing more than it on the three seeds they share
@@ -524,7 +524,7 @@ disagreement (AUD-11, open).
 | Claim | What the evidence says | Strength |
 |---|---|---|
 | "OOD ... catches combined_attack" (README, REPORT, MODEL_CARD, THREAT_MODEL, ood.md) | attacked frauds are flagged less often than unattacked ones on every seed | convincing |
-| The OOD override is a safety net worth its review load | at the default costs it costs more than it saves in every condition; it loses to a same-volume placebo on clean data and under `combined` on every seed; it pays only with free reviews and near-perfect analysts | convincing |
+| The OOD override is a safety net worth its review load | at c_r = 0.25 it costs more than it saves in every condition; it loses to a same-volume placebo on clean data and under `combined` on every seed; it pays only with free reviews and near-perfect analysts | convincing |
 | "The review band pays only if analysts beat 85% accuracy" | true for the band alone with free review on seed 42 (0.77-0.85 over seeds); the deployed rule needs 0.89-0.94 with free review and no accuracy suffices at c_r = 0.25 | convincing for the deployed rule |
 | Adversarial training "recovers" recall (as robustness) | on `combined` the recovery is training on its components; with the family held out there is no recovery on any member, negative transfer to `consistent_dest`, a weaker loss on `combined` that is mostly a threshold shift, and no change on `partial_drain` | convincing for `consistent_dest` (-9.0 [-15.7, -3.0] blocked, cost +95 [+34, +162], AP intervals below 0 on 3/3 seeds); suggestive for `combined` (-5.0 [-9.7, -0.3] blocked with one seed a tie, Holm p 0.048; AP interval below 0 on 1 of 3 seeds; 31 vs 32 blocked at a common threshold on seed 42); none for `partial_drain` (+1.7, interval spans 0). Three seeds, no same-size retrain control |
 | "Capped thresholds move disparity 4.19 -> 2.84" (as a property of the policy) | seed 42 only; on 3 of 5 seeds the caps raise type disparity to the mechanical 2.84 | convincing that it is seed-specific (5 seeds) |
