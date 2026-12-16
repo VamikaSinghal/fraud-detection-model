@@ -1,6 +1,7 @@
 # Dataset provenance
 
-_Last checked 2026-11-28 (sections 2.1, 2.6 and 2.7 updated by the dataset research in `docs/dataset_research.md`).
+_Last checked 2026-11-28 (sections 2.1, 2.6 and 2.7 updated by the dataset research in `docs/dataset_research.md`;
+sections 1 and 2.1 corrected on 2026-12-15 after its independent verification).
 Sources are linked inline. Statements marked **unverified** were reported by secondary sources or could not be
 checked against a primary one. Being hosted on Kaggle, OpenML, Hugging Face or GitHub says nothing about whether data
 is real; each entry below states its nature from the original paper or page._
@@ -18,7 +19,7 @@ Every result in `REPORT.md`, `MODEL_CARD.md` and the trust-layer reports before 
 | Data-generating process | Legitimate rows: five types with fixed shares; log-normal amounts; 30% of origins start at a zero balance; balances updated consistently, except 25% of destination balances replaced by noise and 8% of TRANSFER and CASH_OUT origins drained. Fraud rows: TRANSFER or CASH_OUT; origin balance log-normal and never zero; 70% drain the account completely, 30% take 50-95%; 80% leave the destination balance unchanged; 70% go to a pool of 60 "mule" destination accounts. `step` is uniform over 1-743 for both classes. |
 | What it represents | The generator's own definition of fraud. A classifier that recovers that definition is measuring the generator. |
 | Temporal structure | None that matters: steps are drawn uniformly at random and independently for every row, so there is no seasonality, no trend, and no fraud campaign over time. A temporal split is technically possible but tests nothing about drift. |
-| Fraud patterns representative? | No evidence that they are. They copy the two PaySim artefacts the PaySim author warns about (balance arithmetic and destination balances), on purpose. Measured against PaySim itself (`docs/dataset_research.md`, section 7), the copy is loose. The mule pool is the generator's invention, the fraud-to-legitimate amount gap is 28x instead of 2.4x, and models do not transfer: one trained on the generator reaches PR-AUC 0.56 on PaySim, against 1.00 for one trained on PaySim. |
+| Fraud patterns representative? | No evidence that they are. They copy the two PaySim artefacts the PaySim author warns about (balance arithmetic and destination balances), on purpose. Measured against PaySim itself (`docs/dataset_research.md`, section 7), the copy is loose. The mule pool is the generator's invention, the fraud-to-legitimate amount gap is 28x instead of 2.4x, and models do not transfer: one trained on the generator reaches PR-AUC 0.35 to 0.69 on PaySim across three model seeds (mean 0.56, a level three seeds cannot pin down), against 1.00 for one trained on PaySim. |
 | Features available in deployment? | Amount, type and time: yes. Account history: only with a feature store (audit AUD-25). Balances before and after: depends on the ledger; the PaySim author says they should not be used (section 2.1). |
 | License | Same as this repository. |
 
@@ -47,8 +48,9 @@ real fraud until another dataset reproduces it.
   - The Kaggle author warns that the four balance columns "must not be used", because detected frauds were cancelled.
   - Merchant destinations (`M...`): all 2,151,495 such rows have both destination balances at zero.
   - `amount == oldbalanceOrg` holds for 8,034 of the 8,213 frauds (97.8%) and for none of the 2,762,196 legitimate
-    TRANSFER and CASH_OUT rows: one equality test is a rule with precision 1.0 and recall 0.978. This is leakage
-    from the simulator's injection rule (the fraudster empties the account).
+    TRANSFER and CASH_OUT rows, counted over all 743 steps: one equality test is a rule with precision 1.0 and
+    recall 0.978 (0.981 on steps 1-354). The other 179 frauds do not satisfy it. This is leakage from the
+    simulator's injection rule (the fraudster empties the account).
   - `isFlaggedFraud` is meant to flag transfers above 200,000. It is set on 16 rows, all of them frauds and TRANSFERs
     above 200,000, but 409,110 TRANSFERs exceed 200,000 (2,740 of them frauds): the rule is applied to 0.004% of the
     rows it describes.
@@ -77,9 +79,13 @@ real fraud until another dataset reproduces it.
     - It is not compared with Kaggle's own bytes, which needs an account.
     - Checks: `python3 -I scripts/sprint/a16-datasets/verify_provenance.py`, output in
       `experiments/results/a16-datasets/provenance_checks.json`.
-  - **A reserved holdout.** No model in the dataset research was fitted or scored on the last 20% of PaySim rows by
-    time. They are kept for the frozen evaluation that `docs/proposed_methodology_changes.md` (proposal 8) calls the
-    most valuable single step. Only the integrity counts above read them.
+  - **A reserved holdout.** No model in the dataset research was fitted on or scored on the last 20% of PaySim rows
+    by time (steps 355-743: 1,293,523 rows, 4,258 frauds). They are kept for the frozen evaluation that
+    `docs/proposed_methodology_changes.md` (proposal 8) calls the most valuable single step. They are unscored, not
+    unexamined: the counts and label statistics above (rows, frauds, types, steps, `amount == oldbalanceOrg`,
+    `isFlaggedFraud`, merchant balances) read every row, holdout included. Its labels have been counted in
+    aggregate, and the label rule is known to hold there: 4,153 of its 4,258 frauds (97.5%) and none of its
+    legitimate TRANSFER and CASH_OUT rows satisfy it (`docs/dataset_research.md`, section 7).
 - **Supports:**
   - temporal split: weakly;
   - grouped split and account history: no;
@@ -90,7 +96,9 @@ real fraud until another dataset reproduces it.
 
   The registry entry `paysim` reads the CSV once you place it in `data/raw/`; `paysim_mirror` downloads the verified
   copy. Both go through the same reader and give the same canonical frame (`tests/test_sprint_datasets.py`). The
-  benchmark's native feature builder has no entry for `paysim_mirror` yet (see `docs/dataset_research.md`, A16-09).
+  benchmark's native feature map has had an entry for `paysim_mirror` since commit 25574c3 (A16-09), but that
+  builder runs `features.engineer()`, which copies the 6.4M-row frame several times; see proposal 2 in
+  `docs/dataset_research.md` before adding the dataset to `benchmarks/configs/benchmark.toml`.
 
 ### 2.2 ULB / Worldline credit card fraud (Kaggle `mlg-ulb/creditcardfraud`, OpenML 1597)
 
