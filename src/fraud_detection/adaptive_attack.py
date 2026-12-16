@@ -4,7 +4,9 @@
 fraudster meets it: by choosing which transactions to send. A candidate attack is a `Plan` (how much to move, in how
 many pieces, how far apart, from when, to which mule, as which type); `realize()` turns it into the transactions the
 bank would record, with the ledger identities the bank enforces and the account history its feature store would
-compute; `check()` verifies that independently; a stack (`Stack`) returns the decision the deployed system would make.
+compute; `check()` verifies the result (its ledger-identity, destination-book and origin-chain rules are separate code
+from `realize()`, but its history rule calls the same `Ledger.history` that `with_history` uses); a stack (`Stack`)
+returns the decision the deployed system would make.
 
 Threat model. The attacker has taken over a victim's account (available balance B) and controls mule accounts. They
 know the model family and its hyperparameters, the feature engineering, the thresholds and review band, the ensemble,

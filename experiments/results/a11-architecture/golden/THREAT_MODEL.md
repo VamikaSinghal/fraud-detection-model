@@ -33,8 +33,8 @@ Assets: the customers' money and access to it; the customers' transaction data; 
 - **Capability assumed.** Holds a transaction and its label; can query scores (API or leaked model).
 - **Attack surface.** Memorised rare-class rows; unlimited scoring access.
 - **Measured.** Loss-threshold attack AUC on training frauds: `logistic_regression` 0.48, `random_forest` 0.75, `hist_gradient_boosting` 0.54 (0.5 = no leakage). Larger random-forest leaves move the attack AUC 0.74 -> 0.63.
-- **Mitigations in place.** Prefer the less leaky model class when accuracy is close (`reports/scorecard.md`). API keys; the request log stores features and scores, never identifiers.
-- **Residual risk.** The attack here is the weakest standard one; stronger attacks leak more. No formal differential-privacy guarantee.
+- **Mitigations in place.** Prefer the less leaky model class when accuracy is close (`reports/scorecard.md`). An API key, if `FRAUD_API_KEY` is set (the API is open otherwise).
+- **Residual risk.** The attack here is the weakest standard one; stronger attacks leak more. No formal differential-privacy guarantee. The request log is not anonymous: it keeps each request's features and score and its request id (the caller's own, if it sent one, which can carry an account id), and in the privacy audit 97.7% of 300 logged rows matched exactly one row of the 300,000-row synthetic ledger on (step, amount) (`docs/privacy_deep_audit.md`, P-12).
 
 ## Prompt injection and fabrication: the language model as a decision surface
 
