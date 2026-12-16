@@ -1,0 +1,68 @@
+{
+  "experiment_id": "a20-portfolio.notebook_02_split_skew.20261216T045611.7aeb6a6b85",
+  "study": "a20-portfolio",
+  "name": "notebook_02_split_skew",
+  "timestamp": "2026-12-16T04:56:11+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random 70/15/15 (stratified), test 45,000 rows / 58 frauds",
+  "seeds": [
+    42,
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "script": {
+      "notebook_split_skew.py": "47d3844864ecece9"
+    },
+    "boot": 1000,
+    "resampling": "rows, stratified by class, same rows in both arms"
+  },
+  "model": "hist_gradient_boosting (models/best.joblib; retrains with models/tuned_params.json)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "pr_auc_pipeline_splits": 0.8887,
+    "pr_auc_notebook_splits": 0.8512,
+    "pr_auc_diff": -0.0375,
+    "recall_pipeline_splits": 0.9138,
+    "recall_notebook_splits": 0.8793,
+    "auto_blocked_frauds_pipeline": 12,
+    "auto_blocked_frauds_notebook": 8,
+    "test_rows_dest_history_changed": 0.4338,
+    "test_frauds_dest_history_changed": 0.569,
+    "retrain_pr_auc_diff_mean": -0.0501
+  },
+  "ci": {
+    "pr_auc_diff": [
+      -0.0706,
+      -0.0117
+    ],
+    "recall_diff": [
+      -0.0862,
+      0.0
+    ]
+  },
+  "runtime_s": 122.9,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/notebook_split_skew.json",
+      "sha256": "645316e55a807b31c0ac6c2864fb1546ff3f9214de73ef2f4f0f9756f7e8f5e9"
+    }
+  ],
+  "notes": "notebooks/02_features.ipynb last cell vs data.main splits; same rows, no history columns"
+}

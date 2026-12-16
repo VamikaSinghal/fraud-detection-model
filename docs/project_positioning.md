@@ -470,7 +470,7 @@ bash $D/measure.sh $B                                        # in the finished t
                                                              # notebooks and lineage --strict (post_runs.sh), last
                                                              # because notebook 02 rewrites data/processed
 $PY -m pytest -q tests/test_sprint_portfolio.py
-$PY $D/record_results.py                                     # registry records (after committing the code)
+$PY $D/record_results.py --ci-data $B/ci/data/raw/synthetic.csv   # registry records, after committing the code
 ```
 
 Results: `experiments/results/a20-portfolio/`; registry: `experiments/registry/a20-portfolio/`
