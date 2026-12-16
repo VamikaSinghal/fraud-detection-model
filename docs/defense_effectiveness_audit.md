@@ -3,27 +3,37 @@
 _Sprint agent A05 (defense researcher), branch `sprint/a05-defenses`. Data: the synthetic PaySim-shaped dataset only
 (`synth.py`; 300,000 rows, 0.13% fraud). Nothing here is evidence about real fraud. Every number comes from a script
 in `scripts/sprint/a05-defenses/` and a result file in `experiments/results/a05-defenses/` (all generated tables:
-`tables.md`); commands are in section 10._
+`tables.md`); commands are in section 10. Corrected after independent verification (section 11): the full-stack
+claim, the negative-transfer claim and the dependence of the headline on the assumed review cost were narrowed to what
+the result files show._
 
 ## 1. Summary
 
 The question was whether each defense earns its place in the decision the system actually takes for a transaction
 (block, send to an analyst, allow), alone and in combination, when analysts are right 95% of the time and a review
-costs something (c_r = 0.25 of a false block; a missed fraud costs 10, a false block 1). Results are pooled over five
-training seeds (three where a part needed an ensemble, a leave-one-out model, a poisoned retrain or the
-forward-in-time split).
+costs something (c_r = 0.25 of a false block; a missed fraud costs 10, a false block 1). **c_r = 0.25 is my
+assumption, not a repository number**: the repository defines no review cost and `policy.py` treats a review as free
+(c_r = 0). Every cost comparison below is given at c_r = 0.25 unless stated, with the break-even c_r where it matters.
+Results are pooled over five training seeds (three where a part needed an ensemble, a leave-one-out model, a poisoned
+retrain or the forward-in-time split); the intervals resample test rows with the training seeds held fixed, so the
+verdict labels do not include training-seed variance (section 2).
 
-**The plain model with a validation-tuned threshold (B) is cheaper than the deployed system and far cheaper than the
-full stack. Only two things lower cost reliably: sending intermediate scores to analysts (the review band, and the
-ensemble router, which reviews the same kind of rows), mainly under attack; and adversarial training, only against
-attacks it was trained on.** In order of importance:
+**If a review costs a quarter of a false block, the plain model with a validation-tuned threshold (B) is cheaper than
+the deployed system on clean data and cheaper than the full stack on clean data and under most attacks (not under
+`small_amounts`, where the full stack is cheaper). If reviews are free, as the repository implicitly assumes, the
+deployed system is slightly cheaper than B on clean data (-27 [-57, -1]). Only two things lower cost reliably:
+sending intermediate scores to analysts (the review band, and the ensemble router, which reviews the same kind of
+rows), mainly under attack; and adversarial training, only against attacks it was trained on.** In order of
+importance:
 
-1. **The deployed decision costs more than the simplest system.** DEPLOYED (`predict.score`: isotonic calibration +
-   review band + OOD override) costs +104 [+72, +132] more than B on clean test data, every one of five seeds +97 to
-   +118 (convincing). Re-choosing every operating point on resampled validation data gives the same answer
-   (+115 [+90, +146], 3 seeds x 200 replicates). It beats B only if a review costs less than 0.05 [0.002, 0.10] of a
-   false block, and at c_r = 0.25 no analyst accuracy up to 100% makes it cheaper on any seed. On the forward-in-time
-   split it costs more even when reviews are free (+23 [+4, +37] at c_r = 0).
+1. **At c_r = 0.25 the deployed decision costs more than the simplest system; at c_r = 0 it costs less.** DEPLOYED
+   (`predict.score`: isotonic calibration + review band + OOD override) costs +104 [+72, +132] more than B on clean
+   test data at c_r = 0.25, every one of five seeds +97 to +118 (convincing at that c_r; independent verification
+   reproduced +118.15 on seed 42 and +110.85 on a seed-0 refit). Re-choosing every operating point on resampled
+   validation data gives the same answer (+115 [+90, +146], 3 seeds x 200 replicates). It beats B only if a review
+   costs less than 0.05 [0.002, 0.10] of a false block; at the repository's implicit c_r = 0 (and a = 0.95) it is
+   cheaper than B, -27 [-57, -1]. At c_r = 0.25 no analyst accuracy up to 100% makes it cheaper on any seed. On the
+   forward-in-time split it costs more even when reviews are free (+23 [+4, +37] at c_r = 0).
 2. **The OOD override is the main reason, and at the default costs it paid in no condition tested.** It sends ~390
    legitimate transactions per test split (0.9% of traffic) to analysts, rescues 0.6 frauds per seed that the threshold
    would have allowed, and pulls 18 frauds per seed that the model had already blocked into review. Against B it costs
@@ -37,11 +47,15 @@ attacks it was trained on.** In order of importance:
    gained, 2-3 lost on every seed); under `small_amounts` its flags fall from 18-19 to 3-4 frauds. The report compared
    attacked frauds with legitimate traffic. **Fixed in `ood.py`** (`shift_verdicts`, regression test); the same rule in
    `report.py`, `model_card.py` and `threat_model.py` is pinned by strict expected-failure tests.
-4. **Adversarial training does not transfer to the attack family it did not see, and makes that family worse.**
-   With `combined` and its two components held out, the hardened model blocks fewer `combined` frauds than the
-   undefended one (-5.0 [-9.7, -0.3] frauds; 3 seeds) and fewer `consistent_dest` frauds (-9.0 [-15.7, -3.0]), and the
-   threshold-free average precision drops too (consistent_dest -0.15 to -0.18 per seed, every interval below zero).
-   The published "recovery" on `combined` comes from training on its components. The prior audit held out
+4. **Adversarial training does not transfer to the held-out attack family; for one member of it, `consistent_dest`,
+   it makes detection worse.** With `combined` and its two components held out (3 seeds, no same-size retrain
+   control), the hardened model blocks fewer `consistent_dest` frauds than the undefended one (-9.0 [-15.7, -3.0];
+   3/3 seeds) and ranks them lower threshold-free (average precision -0.15 to -0.18 per seed, every interval below
+   zero). `combined` shows a weaker effect: -5.0 [-9.7, -0.3] blocked frauds (seeds -6 / -9 / 0, Holm p 0.048), only
+   one of three threshold-free intervals excludes 0, and on seed 42 most of the at-threshold loss is the hardened
+   model's higher threshold (0.869 against 0.605): at the base model's threshold it blocks 31 of 58 against 32
+   (independent verification). `partial_drain`, also held out, is unaffected (+1.7 blocked, interval spans 0). The
+   published "recovery" on `combined` comes from training on its components. The prior audit held out
    `small_amounts` and `split_transaction` only (E15); this extends AUD-14.
 5. **The review band's benefit is real under attack and narrower than it looks.** It saves 96
    [57, 143] under `combined` (convincing) but only 21 [-2, +49] on clean data (suggestive) and costs +40 [+21, +54]
@@ -62,12 +76,14 @@ attacks it was trained on.** In order of importance:
    same-volume placebo on clean data by 10 [3, 18] and lowers cost under `combined` by 87 [43, 140]. Its value is
    where it puts reviews (intermediate scores), not what it knows.
 
-Is the simplest system as good? **On clean data B is better than everything deployed or stacked, and within noise of
-the band; a band chosen for the cost of the whole decision (a proposal, section 4.10) is the only variant whose pooled
+Is the simplest system as good? **On clean data at c_r = 0.25, B is better than everything deployed or stacked, and
+within noise of the band (at c_r = 0 the deployed rule and the band are cheaper than B); a band chosen for the cost of the whole decision (a proposal, section 4.10) is the only variant whose pooled
 cost is at or below B's in every condition (-20 [-33, -10] clean, 5/5 seeds; -60 [-91, -35] under `combined`).**
-Under attack the band and hardening help; the deployed stack does not. What this evidence supports reliably is the
-sign of the large effects (the OOD override, the conformal router and the full stack cost more; hardening only helps
-in distribution), not the size of the small ones: there are 58 test frauds and one fraud is 10 cost units.
+Under attack the band and hardening help; the deployed stack does not. What this evidence supports reliably, at
+c_r = 0.25, is the sign of the large effects (the OOD override and the conformal router cost more in every condition;
+the full stack costs more on clean data, under `partial_drain` and `consistent_dest` and on the forward-in-time split,
+but less under `small_amounts`; hardening only helps in distribution), not the size of the small ones: there are 58
+test frauds and one fraud is 10 cost units.
 
 ## 2. Method
 
@@ -81,7 +97,7 @@ validate on 521-632, test on 633-743): 210,276 (285) / 45,014 (52) / 44,710 (53)
 **Models and seeds.** The deployed HistGradientBoosting configuration (`models/tuned_params.json`) refitted with
 `random_state` in {42, 0, 1, 2, 3}. Seed 42 *is* the deployed artifact: `models/best.joblib`, `ensemble.joblib`,
 `hardened.joblib`, `temporal.joblib` and the bundle's OOD detector are loaded, not refitted (a refit of seed 42
-reproduces `best.joblib` with max |dp| = 0 on test, and the seed-42 deployed decision reproduces the prior audit's
+reproduces `best.joblib` with max |dp| = 0 on test, recorded as `s42_refit_check` in `sanitiser_counts.json`, and the seed-42 deployed decision reproduces the prior audit's
 E01 exactly: 12 blocked / 43 reviewed / 3 allowed frauds, 526 reviews). Seeds 0-3 were fixed by rule before any result;
 the orchestrator's seed study puts their test PR-AUC at 0.872 / 0.878 / 0.851 / 0.861 against a 20-seed mean of 0.862.
 Five seeds have the base model, OOD forest, hardened model and gate; three (42, 0, 1) have the 5-member ensemble
@@ -130,6 +146,10 @@ interval of that average; it describes these seeds' average, so per-seed points 
 bootstrap p-values, Holm-adjusted within each family (single defenses, placebos, deployed comparisons, full-minus-one,
 proposal) and condition. Verdicts: **convincing** = Holm p < 0.05, interval excludes 0 and every seed agrees in sign;
 **suggestive** = every seed agrees but the interval or Holm p does not exclude chance; **uncertain** = seeds disagree.
+These labels rest on a test-row bootstrap with the training seeds held fixed (one set of row weights shared by every
+system and seed), so they do not carry training-seed variance, which is large here (fresh-data PR-AUC 0.79-0.92 in the
+orchestrator's seed study). With 3-5 seeds, "convincing" means "convincing for these seeds' average at the stated
+(a, c_r)", not "convincing for any retrain".
 The test-row bootstrap holds operating points fixed; `pipeline_bootstrap.py` adds the uncertainty of *choosing* them by
 resampling validation rows and re-choosing everything in each replicate (section 4.9).
 
@@ -139,10 +159,10 @@ Severity is about the deployment decision and the published claims. "New" = not 
 
 | ID | Finding | Severity | Evidence (synthetic data) | Reproduction | Status |
 |---|---|---|---|---|---|
-| A05-01 | The deployed decision (D2 + D3 + D6) costs more than the plain threshold B unless a review costs < ~5% of a false block | HIGH | +104 [+72, +132] clean, 5/5 seeds; pipeline bootstrap +115 [+90, +146]; break-even c_r 0.049 [0.002, 0.105]; never cheaper at c_r = 0.25 for any a <= 1; temporal +187 [+165, +206] | `ablation.py`, `pipeline_bootstrap.py` | open, new |
+| A05-01 | The deployed decision (D2 + D3 + D6) costs more than the plain threshold B unless a review costs < ~5% of a false block. c_r = 0.25 is the author's assumption; at the repository's implicit c_r = 0 the deployed decision is cheaper than B on clean data | HIGH if a review costs >= ~5% of a false block; reverses at c_r = 0 | +104 [+72, +132] clean at c_r = 0.25, 5/5 seeds; pipeline bootstrap +115 [+90, +146]; break-even c_r 0.049 [0.002, 0.105]; never cheaper at c_r = 0.25 for any a <= 1; at c_r = 0, a = 0.95: -27 [-57, -1] clean; temporal +187 [+165, +206] | `ablation.py`, `pipeline_bootstrap.py` | open, new; confirmed by independent verification |
 | A05-02 | At the default costs the OOD override (D6) never pays; a same-volume score placebo beats it on clean data and under the `combined` attack it is credited with catching (every seed), and ties it under `small_amounts` and on the forward-in-time split; inside the deployed rule it steals ~13 auto-blocks per seed | HIGH | vs B +124 [+107, +140] clean, +99 [+79, +119] combined, +148 [+134, +163] temporal; vs placebo +55 [+20, +93] clean, +214 [+143, +293] combined; allow-only variant -10.1 [-15.4, -5.4] vs DEPLOYED | `ablation.py` | open, new |
 | A05-03 | "OOD catches combined_attack" is false: attacked frauds are flagged less often than the same frauds unattacked (the report compared them with legitimate traffic) | MEDIUM | 17 vs 19, 16 vs 18, 15 vs 18 of 58 (seeds 42/0/1), 0 gained; small_amounts 3-4 vs 18-19 (McNemar p < 0.001); attacked-vs-legit OOD AUC 0.82-0.84 vs clean-fraud-vs-legit 0.88 | `signals_given_score.py`; `tests/test_sprint_defenses.py` | fixed in `ood.py`; open in report.py:90, model_card.py:173, threat_model.py:150 (strict xfail) |
-| A05-04 | Adversarial training does not transfer to the held-out attack family and lowers detection of it (negative transfer), at the threshold and threshold-free | HIGH | without the combined family: combined -5.0 [-9.7, -0.3] blocked frauds, cost +55 [+7, +103]; consistent_dest -9.0 [-15.7, -3.0], cost +95 [+34, +162]; AP delta on consistent_dest -0.17 / -0.18 / -0.15 (all CIs < 0) | `ablation.py`, `loao_ranking.py` | open, new (extends AUD-14) |
+| A05-04 | Adversarial training does not transfer to the held-out attack family; negative transfer to `consistent_dest` (at the threshold and threshold-free, 3/3 seeds); a weaker effect on `combined` that is mostly a threshold shift at the operating point; `partial_drain` unaffected | MEDIUM (3 seeds, no same-size retrain control) | without the combined family: consistent_dest -9.0 [-15.7, -3.0] blocked frauds, cost +95 [+34, +162], AP delta -0.17 / -0.18 / -0.15 (all CIs < 0); combined -5.0 [-9.7, -0.3] (seeds -6 / -9 / 0, Holm p 0.048), AP CI below 0 on 1 of 3 seeds, 31 vs 32 blocked at a common threshold on seed 42; partial_drain +1.7 (CI spans 0) | `ablation.py`, `loao_ranking.py` | open, new (extends AUD-14); partially confirmed by independent verification |
 | A05-05 | Inside the deployed three-way rule the hardened model costs more on clean data and does not help under `combined`; it helps a lot under `small_amounts` | MEDIUM | DEPLOYED+D7 vs DEPLOYED: +32 [-6, +73] clean (5/5 seeds positive), -23 [-63, +15] combined (seeds disagree), -286 [-396, -184] small_amounts | `ablation.py` | open, new |
 | A05-06 | The deployed band is one draw of an unstable choice, and auto-blocks only raw scores >= 0.999 | MEDIUM | 17-23 distinct bands per 200 validation resamples, deployed band in 10-22%; 12 isotonic levels, 0.867 -> 1.0 at raw 0.99903 (seed 42) | `pipeline_bootstrap.py`, `operating_points.json` | open, new (extends AUD-36) |
 | A05-07 | The band saves money only while a review is cheap, mostly by turning false blocks into reviews and moving ~22 blocked frauds per seed into review; it costs more on the forward-in-time split | MEDIUM | clean -21 [-49, +2], break-even c_r 0.45 [0.26, 0.69]; combined -96 [-143, -57]; temporal +40 [+21, +54] | `ablation.py` | open, new (quantifies AUD-36) |
@@ -151,7 +171,7 @@ Severity is about the deployment decision and the published claims. "New" = not 
 | A05-10 | Ensemble disagreement adds no information beyond the score, yet is a reasonable review router | MEDIUM | stacking d log-loss -1e-5 to -1e-4 (CIs span 0); matched AUC combined 0.47 / 0.62 / 0.50 (CIs span 0.5); vs placebo -9.6 [-17.7, -3.0] clean, +10.6 [-12, +40] combined | `signals_given_score.py`, `ablation.py` | confirmed_prior (AUD-11), new evidence |
 | A05-11 | D2 is decision-identical to D1 (two-way); D1 is a no-op inside the stack; D9 is a no-op inside the band system | LOW | B+D2 vs B -1.4 [-5.8, +1.4], identical decisions on the temporal split; FULL-D1 identical on every seed; FULL-D9 = FULL except 3-4 rows on one seed | `ablation.py` | NOT AN ISSUE (redundancy), new |
 | A05-12 | Segment caps (D9) cost +35 [+4, +72] and reduce type disparity only on the seeds where it starts high; on three of five seeds they raise it to 2.84, the ratio reached when every false block is on CASH_OUT | MEDIUM | per seed disparity B -> D9: 4.19 -> 2.84, 4.45 -> 2.69, 2.51 -> 2.84, 2.37 -> 2.84, 2.34 -> 2.84; 44,942 / 15,802 = 2.844 | `ablation.py` (`outcomes.csv` type_disparity) | open, new (the README's 4.19 -> 2.84 is seed 42) |
-| A05-13 | Every defense added to the stack adds review volume; the full stack is the most expensive system; removing D4 or D6 from it saves the most | MEDIUM | FULL vs B +252 [+205, +298] clean, +396 temporal; FULL-D6 -126 [-139, -115]; FULL-D4 -117 [-132, -101] | `ablation.py` | open, new |
+| A05-13 | Every defense added to the stack adds review volume; the full stack costs more than B on clean data, under `partial_drain` and `consistent_dest` and on the forward-in-time split, but is cheaper than B under `small_amounts` and indistinguishable from B under `combined`; removing D4 or D6 from it saves the most | MEDIUM | FULL vs B +252 [+205, +298] clean, +210 partial_drain, +216 consistent_dest, +396 temporal, +132 temporal + combined, +45 [-67, +153] temporal + small_amounts; -125.5 [-246.7, -17.9] small_amounts (5/5 seeds cheaper); +60.7 [-13.8, +125.2] combined (1/5 seeds cheaper); FULL-D6 -126 [-139, -115]; FULL-D4 -117 [-132, -101] | `ablation.py` (`deltas.csv`) | open, new; partially confirmed by independent verification (the earlier "most expensive system" wording was false) |
 | A05-14 | The sanitiser (D8) buys back nothing measurable under 1% poisoning and costs money when there is no poison | MEDIUM | poisoning raises B's cost +41 [+4, +85]; sanitiser +0.3 [-33, +36] (seeds -12 / +29 / -16); without poison DEPLOYED+D8 +26 [+8, +49] (3/3 seeds) | `ablation.py` (poisoned) | open, new (one dose, feature-space poison, AUD-34) |
 | A05-15 | The release gate (D10) holds the hardened model on all 5 seeds on test and on validation; the disparity check fails all 10 times | INFO | gate table (4.8); on validation the PR-AUC gap is outside noise on 3 seeds | `train_components.py --part gate` | confirmed_prior (release.json), new seeds |
 | A05-16 | Proposal: choose the band for the cost of the whole decision | proposal | vs B: -20 [-33, -10] clean (5/5 seeds), -60 [-91, -35] combined, -15 [-23, -9] small_amounts; pooled at or below B in every condition | `decisions.band_total_cost` | proposal |
@@ -265,7 +285,12 @@ conformal router cost more under every attack, the segment caps under every atta
 Hardening helps on the attacks it was trained on and hurts
 on the family it was not (4.6). DEPLOYED is not cheaper than B under any attack (-1.3 [-49.1, +42.5] under
 `combined`, costlier under the other three): its band helps and its OOD override gives the gain back (+95 [+74, +114]
-vs the band alone under `combined`, every seed).
+vs the band alone under `combined`, every seed). FULL is not the most expensive system under attack: it is cheaper
+than B under `small_amounts` on 5 of 5 seeds (-125.5 [-246.7, -17.9], Holm p 0.087), where its hardened model recovers
+the attacked frauds, and under `combined` it is not distinguishable from B (+60.7 [-13.8, +125.2], cheaper on 1 of 5
+seeds), with the segment caps, the OOD router and DEPLOYED+D8 costing more than it on the three seeds they share
+(independent verification, from `outcomes.csv`). It is never the single most expensive system on any seed in any
+condition, because one of the FULL-minus-one variants (FULL-D3, FULL-D7 or FULL-D2) always costs more.
 
 ### 4.3 Forward-in-time split
 
@@ -358,11 +383,17 @@ rows, per seed 42 / 0 / 1, paired bootstrap of the difference to the undefended 
 | consistent_dest | 0.758 / 0.735 / 0.735 | +0.03 / +0.04 / +0.04 (CIs span 0) | **-0.166 [-0.247, -0.082] / -0.184 [-0.273, -0.095] / -0.152 [-0.236, -0.074]** |
 
 Reading: hardening against attacks it has seen works (`small_amounts` 0.20 -> 0.78). Holding `small_amounts` out
-leaves part of it (0.45, as E15 found for seed 42). Holding the `combined` family out leaves nothing and opens a hole:
-the model trained on capped and split frauds ranks destination-consistent frauds *lower* than the undefended model
-does, at its threshold and in average precision, on every seed. The published recovery on `combined` (0.55 -> 0.66)
-is learned from its components, not robustness to a new attack, and hardening against one family can make another
-easier.
+leaves part of it (0.45, as E15 found for seed 42). Holding the `combined` family out leaves no benefit on any of its
+three members, and for one of them opens a hole: the model trained on capped and split frauds ranks
+destination-consistent frauds *lower* than the undefended model does, at its threshold and in average precision, on
+every seed. The other two members are weaker or null. On `combined` the at-threshold loss is -5.0 (seeds -6 / -9 / 0)
+and only seed 42's AP interval excludes 0; independent verification found that on seed 42 the family-held-out model
+blocks 31 of 58 `combined` frauds at the base model's threshold against the base model's 32, so most of the reported
+-6 there is the hardened model's higher validation threshold (0.869 against 0.605), not worse ranking. `partial_drain`
+is unchanged (+1.7 blocked, interval spans 0; seed 42 AP 0.831 -> 0.835). Three seeds and no same-size retrain control
+(a model refitted on 211,259 clean rows without attack copies) separate "trained on other attacks" from "trained on
+more rows". The published recovery on `combined` (0.55 -> 0.66) is learned from its components, not robustness to a
+new attack, and hardening against one family can make a related attack easier (here, `consistent_dest`).
 
 ### 4.7 Poisoning and the sanitiser (D8)
 
@@ -370,8 +401,10 @@ Three seeds; 2,100 label-flipped CASH_OUT copies (1% of training rows, `poison.c
 to the poisoned training set, and (as the cost of the defence) to the clean training set. The OOD detector and the
 ensemble stay trained on clean data (an approximation). On the poisoned training set the sanitiser removed 1,325 /
 1,362 / 1,346 of the 2,100 planted rows (seeds 42 / 0 / 1) and 173 / 196 / 185 genuine rows, 9 / 17 / 17 of them
-genuine frauds; on the clean training set it removed 81 / 96 / 125 genuine rows, 17 / 17 / 7 of them frauds (of 273)
-(`cache/s*_sanitised_*.json`).
+genuine frauds; on the clean training set it removed 81 / 96 / 125 genuine rows, 17 / 17 / 7 of them frauds (of 273).
+These counts were first read from the gitignored `cache/s*_sanitised_*.json`; they are now re-derived into the
+committed `sanitiser_counts.json` by `sanitiser_counts.py` (the same poison draw and `poison.sanitise` call, without
+the refit).
 
 | Comparison (pooled over 3 seeds) | delta cost [95% CI] | per seed (42 / 0 / 1) | verdict |
 |---|---|---|---|
@@ -390,7 +423,8 @@ would not make it look better. CASH_OUT (the targeted pattern) outcomes per syst
 ### 4.8 The release gate (D10)
 
 `release.measure` / `checks` / `decide`, champion = base, challenger = hardened, on the test split (as coded) and on
-validation (the AUD-33 proposal):
+validation (the AUD-33 proposal). Source: the "Release gate (D10)" section of the committed `tables.md`, which lists
+every check value per seed and split (generated from the gitignored `cache/s*_gate.json`, which is not committed):
 
 | seed | split | verdict | failed checks |
 |---|---|---|---|
@@ -463,6 +497,7 @@ fit the calibrator, which flatters it slightly (AUD-36).
 ## 5. Bug fixed, and the same bug in files I do not own
 
 **`ood.py`: the report credited the detector with catching an attack it flags less often than clean frauds.**
+(Independent verification: both regression tests fail with `ood.py` reverted to 2c9841a and pass with the fix.)
 `ood.write_report` called a shift "caught" when its flag rate was at least 5x the legitimate rate. For
 `combined_attack`, built from the test frauds, that compares attacked frauds with legitimate traffic, and frauds are
 flagged at ~33% before any attack. The fix (`ood.shift_verdicts`) also requires an evasion attack to be flagged more
@@ -470,7 +505,9 @@ often than the same frauds unattacked; the report says so in a sentence. The det
 unchanged; only the verdict text changes. Regression test:
 `tests/test_sprint_defenses.py::test_ood_report_does_not_credit_the_detector_with_an_attack_it_flags_less_than_clean_frauds`
 (on the original `ood.py`, `git show 2c9841a:src/fraud_detection/ood.py`, the "catches" line still lists
-`combined_attack`, so the test fails). `reports/ood.md` was not regenerated on this branch.
+`combined_attack`, so the test fails). `reports/ood.md` was not regenerated on this branch. The new rule is itself a
+point comparison: for an evasion attack it compares two flag rates of the same ~58 frauds without an interval, so one
+extra flagged fraud turns "missed" into "caught"; `shift_verdicts`' docstring now says so.
 
 **The same rule is copied in three files I do not own** and still tells README, REPORT, MODEL_CARD and THREAT_MODEL
 that the detector catches `combined_attack`: `report.executive_summary` (report.py:90), `model_card.build`
@@ -489,9 +526,9 @@ disagreement (AUD-11, open).
 | "OOD ... catches combined_attack" (README, REPORT, MODEL_CARD, THREAT_MODEL, ood.md) | attacked frauds are flagged less often than unattacked ones on every seed | convincing |
 | The OOD override is a safety net worth its review load | at the default costs it costs more than it saves in every condition; it loses to a same-volume placebo on clean data and under `combined` on every seed; it pays only with free reviews and near-perfect analysts | convincing |
 | "The review band pays only if analysts beat 85% accuracy" | true for the band alone with free review on seed 42 (0.77-0.85 over seeds); the deployed rule needs 0.89-0.94 with free review and no accuracy suffices at c_r = 0.25 | convincing for the deployed rule |
-| Adversarial training "recovers" recall (as robustness) | on `combined` the recovery is training on its components; held out, the family gets worse | convincing: cost +55 [+7, +103] on `combined` and +95 [+34, +162] on `consistent_dest`, 3/3 seeds each; blocked frauds -5.0 [-9.7, -0.3] (one seed a tie) and -9.0 [-15.7, -3.0]; AP lower on 3/3 seeds (all intervals below 0 for `consistent_dest`, one for `combined`) |
+| Adversarial training "recovers" recall (as robustness) | on `combined` the recovery is training on its components; with the family held out there is no recovery on any member, negative transfer to `consistent_dest`, a weaker loss on `combined` that is mostly a threshold shift, and no change on `partial_drain` | convincing for `consistent_dest` (-9.0 [-15.7, -3.0] blocked, cost +95 [+34, +162], AP intervals below 0 on 3/3 seeds); suggestive for `combined` (-5.0 [-9.7, -0.3] blocked with one seed a tie, Holm p 0.048; AP interval below 0 on 1 of 3 seeds; 31 vs 32 blocked at a common threshold on seed 42); none for `partial_drain` (+1.7, interval spans 0). Three seeds, no same-size retrain control |
 | "Capped thresholds move disparity 4.19 -> 2.84" (as a property of the policy) | seed 42 only; on 3 of 5 seeds the caps raise type disparity to the mechanical 2.84 | convincing that it is seed-specific (5 seeds) |
-| More defenses = safer | the full stack is the most expensive system in every condition tested | convincing |
+| More defenses = safer | at c_r = 0.25 the full stack costs more than B on clean data (+252 [+205, +298]), under `partial_drain` and `consistent_dest` (+210, +216) and on the forward-in-time split (clean +396, with `combined` +132; with `small_amounts` +45 [-67, +153], seeds agree but the interval spans 0); it is cheaper than B under `small_amounts` (-125.5 [-246.7, -17.9], 5/5 seeds) and not distinguishable from B under `combined` (+60.7 [-13.8, +125.2]). It is not the most expensive system in any condition (a FULL-minus-one variant always costs more) | convincing on clean data and the two single-component attacks; the claim is not invalidated under `small_amounts` or `combined` |
 
 ## 7. Claims that survived
 
@@ -514,6 +551,12 @@ disagreement (AUD-11, open).
 - **The analyst model is simple**: one accuracy for frauds and legitimate cases, no queue limit, no delay, no fraud
   completing before review. Those effects make review worse than modelled, never better, for c_r > 0.
 - **c_r is a business number** the repository does not have; conclusions are given with break-evens and ranges.
+  The default c_r = 0.25 is my assumption. The repository's own economics (`policy.py`) price a review at zero, and
+  at c_r = 0 the sign of the main comparison reverses: DEPLOYED is cheaper than B on clean data (-27 [-57, -1]), and
+  FULL is within noise of B (-6 [-52, +37]).
+- **Training-seed variance** is not in any interval: the bootstrap resamples test rows with the seeds held fixed.
+  Fresh-data PR-AUC varies 0.79-0.92 across draws in the orchestrator's seed study, so a "convincing" label on 3-5
+  seeds is a statement about these seeds.
 - **Poisoning** is one dose crafted in feature space from the defender's own frauds (AUD-34); the OOD detector and
   ensemble were not retrained on poisoned data.
 - **The forward-in-time split** has no ensemble and shares the absolute-time feature issue (AUD-07).
@@ -524,7 +567,14 @@ disagreement (AUD-11, open).
 
 ## 9. Recommendations (proposals; none is implemented in the pipeline)
 
-1. **Remove the OOD override from the decision path.** Keep the detector as a daily monitor of the flagged share (a
+These are drawn from synthetic data only, at an assumed review cost (c_r = 0.25); each should be re-checked on the
+deployment's own data and review cost before it is acted on. The OOD results in particular may not carry over in
+either direction: the sprint's dataset work records that the "frauds are novel" OOD result exists because of generator
+artifacts (STATUS.md).
+
+1. **Remove the OOD override from the decision path.** On this data it costs more than B on clean data even with free
+   reviews (break-even c_r -0.05 [-0.07, -0.02]); it pays only with free reviews and near-perfect analysts under
+   `combined` (a = 0.99, c_r = 0: -24 [-46, -6]). Keep the detector as a daily monitor of the flagged share (a
    currency rescale moves it from 0.9% to 87%, which is an incident to investigate, not 87% of traffic to review).
    If an override is kept, let it escalate only would-be allows (never worse than now, -10 on clean data).
 2. **Choose the review band for the cost of the whole decision**, with review cost and analyst accuracy stated
@@ -532,7 +582,9 @@ disagreement (AUD-11, open).
    band's stability over validation resamples.
 3. **Make the deployed decision with costed review the headline** (extends AUD-09): blocked / reviewed / allowed by
    class, review volume, and cost at a stated (a, c_r), next to the plain threshold.
-4. **Remove the conformal router and the dashboard's conformal decision** until an operating point is chosen for cost.
+4. **Remove the conformal router and the dashboard's conformal decision** until an operating point is chosen for cost
+   (on this synthetic data it costs more than B in every condition tested at c_r = 0.25, and on clean data also at
+   c_r = 0: +15.1 [+5.4, +21.4], `sensitivity.csv`).
 5. **Evaluate hardening only on attack families held out of training**, refit calibration and band on the hardened
    model before comparing deployed costs, and test for negative transfer to other families.
 6. **Do not present segment caps as a fairness fix** without an interval: the effect reverses across seeds.
@@ -552,9 +604,32 @@ $PY scripts/sprint/a05-defenses/loao_ranking.py              # 4.6, threshold-fr
 for s in 42 0 1; do $PY scripts/sprint/a05-defenses/pipeline_bootstrap.py --seed $s --reps 200; done
 $PY scripts/sprint/a05-defenses/pipeline_bootstrap.py --summarise
 $PY scripts/sprint/a05-defenses/summarise.py > experiments/results/a05-defenses/tables.md
+for s in 42 0 1; do $PY scripts/sprint/a05-defenses/sanitiser_counts.py --seed $s; done   # 4.7 counts, ~1 min/seed
+$PY scripts/sprint/a05-defenses/sanitiser_counts.py --seed 42 --refit-check                # seed 42 = best.joblib
 $PY -m pytest -q tests/test_sprint_defenses.py
 ```
 
 The score cache (`experiments/results/a05-defenses/cache/`, ~25 MB, gitignored) is regenerable; seed 42 loads the
 deployed artifacts instead of refitting them; `cache/run_all.log` has per-part timings (1-10 minutes per fit on the
 shared machine). Headline experiments are recorded in `experiments/registry/a05-defenses/`.
+
+## 11. Independent verification
+
+An independent verifier reproduced the key findings with its own code (not `decisions.py`) on seed 42 and a seed-0
+refit, traced the remaining numbers to the committed result files, and reran the full test suite (122 passed,
+9 xfailed). Nothing was refuted. Three statements were stronger than the evidence and have been corrected above: the
+full stack is not the most expensive system in every condition (A05-13, section 6); negative transfer is robust for
+`consistent_dest` only (A05-04, summary item 4, 4.6, section 6); and the headline depends on the assumed review cost
+c_r = 0.25 (summary, A05-01). The sanitiser counts in 4.7 now trace to a committed file, and the gate table in 4.8 to
+`tables.md`.
+
+| Verdict | Findings | What the verifier did |
+|---|---|---|
+| confirmed | A05-01, A05-02, A05-03 (and the strict xfails for report.py / model_card.py / threat_model.py), A05-12 | Reproduced to the cent on seed 42 and a seed-0 refit: DEPLOYED - B +118.15 / +110.85; OOD router +125.95 / +128.80; OOD flags 19 -> 17 (`combined`) and 19 -> 3 (`small_amounts`), none gained; type disparity 4.187 and 44,942 / 15,802 = 2.844. Caveat on A05-01: at c_r = 0 the sign reverses (-26.6 [-56.7, -1.1]) |
+| partially confirmed | A05-04, A05-07, A05-08, A05-13 | A05-04: numbers reproduce on an own seed-42 retrain, but the generalisation to the whole family was too strong (see 4.6). A05-07, A05-08: seed points reproduced; pooled intervals and the resampled-threshold spread traced, not re-run. A05-13: FULL vs B on clean and temporal traced; "most expensive in every condition" contradicted by `outcomes.csv` |
+| refuted | none | |
+| not checked | A05-05, A05-06, A05-09, A05-10, A05-11, A05-14, A05-15, A05-16 | Traced to `deltas.csv` / `tables.md` only, or not re-run (ensemble cache, poisoned retrains, gate and pipeline-bootstrap reruns). A05-11's FULL-D1 identity holds by construction in `ablation.py` |
+
+Code review: the `ood.py` change is reporting-only and correct (both regression tests fail on the reverted file);
+`decisions.py`, `ablation.py` and `train_components.py` match the verifier's own implementation. Overall
+recommendation: **merge with fixes** (the wording fixes above; done on `sprint/a05-defenses-fix`).
