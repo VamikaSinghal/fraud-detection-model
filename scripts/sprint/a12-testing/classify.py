@@ -714,6 +714,9 @@ L = {
         "scientific", "", "pin TST-07 (AUD-32 seen from the suite); private workspace copy"),
     "test_sprint_testing.py::test_runlog_test_does_not_depend_on_running_before_the_release_test": (
         "code_path", "", "pin TST-05 (new): an order dependence in test_trust.py; calls that test on a private log"),
+    # ------------------------------------------------------------------ test_sprint_testing_fix.py (correction pass)
+    "test_sprint_testing_fix.py::test_tst05_pin_reason_states_the_shuffled_runs_that_failed": (
+        "scientific", "", "result-file guard: the TST-05 pin's stated evidence against isolation.json, not code"),
 }
 CATEGORIES = ("code_path", "numerical", "scientific", "data", "statistical", "security", "integration")
 

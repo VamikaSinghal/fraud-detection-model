@@ -632,7 +632,8 @@ def test_replay_monitor_is_not_already_alerting_before_the_shift(trained_workspa
 @open_issue("TST-05: tests/test_trust.py::test_runlog_records_training reads the LAST line of the run log and expects "
             "a training run, but test_release_gate_compares_and_promotes (later in that file) appends a promotion "
             "record to the same log (release.py:186). In file order the first runs before the second; in any order "
-            "that puts it after, it fails with KeyError 'best' (seen in four of four shuffled runs)")
+            "that puts it after, it fails with KeyError 'best' (seen in three of the four shuffled runs: within_1, "
+            "within_2 and all_1 in experiments/results/a12-testing/isolation.json)")
 def test_runlog_test_does_not_depend_on_running_before_the_release_test(trained_workspace, tmp_path, monkeypatch):
     import importlib.util
 
