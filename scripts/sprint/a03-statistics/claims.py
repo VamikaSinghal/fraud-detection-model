@@ -143,8 +143,11 @@ def benchmark_verdicts() -> dict:
 
     C1 ('random split overstates PR-AUC vs temporal') is decided in benchmark/report.py by whether the two 95%
     intervals overlap, which for similar widths is a test at about alpha 0.006, not 0.05. Here: an unpaired z-test of
-    the difference, SE from each percentile interval's width (Altman and Bland). The two test sets overlap in rows, so
-    the true SE of the difference is smaller and these p-values are conservative.
+    the difference, SE from each percentile interval's width (Altman and Bland). The two PR-AUCs come from different
+    models evaluated on different test sets with different fraud prevalence; how the rows the test sets share affect
+    the SE was not measured. `verdict_by_difference_test` is nominal: it is not adjusted across the four C1 tests and
+    ignores the prevalence difference. Correction pass (corrections.py): after Holm or BH no C1 verdict changes, and
+    on baf_base ROC-AUC favours the random split, so the baf_base 'contradicted' here is not supported.
     C7 ('PR-AUC is stable across seeds (sd < 0.02)') compares a 3-seed sample SD with 0.02 without an interval;
     here the chi-square 95% interval for the SD (normal model, n - 1 df)."""
     path = config.ROOT / "benchmarks" / "results" / "benchmark-v1" / "within.json"

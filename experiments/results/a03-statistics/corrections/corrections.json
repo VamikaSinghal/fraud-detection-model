@@ -572,7 +572,18 @@
       ]
      }
     ],
-    "oracle_promotes": []
+    "oracle_promotes": [],
+    "worse_in_population": {
+     "challengers": [
+      "default_1",
+      "half_data_1",
+      "half_data_2",
+      "seed_2",
+      "planted_segment"
+     ],
+     "promoted": 0,
+     "decisions": 150
+    }
    },
    "seed_1": {
     "threshold": 0.9392961001530807,
@@ -759,7 +770,19 @@
     "oracle_promotes": [
      "more_data_1",
      "more_data_2"
-    ]
+    ],
+    "worse_in_population": {
+     "challengers": [
+      "default_1",
+      "half_data_1",
+      "half_data_2",
+      "seed_2",
+      "seed_3",
+      "planted_segment"
+     ],
+     "promoted": 12,
+     "decisions": 180
+    }
    },
    "seed_2": {
     "threshold": 0.9736057341969732,
@@ -932,7 +955,14 @@
      "seed_1",
      "seed_3",
      "planted_segment"
-    ]
+    ],
+    "worse_in_population": {
+     "challengers": [
+      "half_data_2"
+     ],
+     "promoted": 0,
+     "decisions": 30
+    }
    },
    "seed_3": {
     "threshold": 0.9621587872974658,
@@ -1112,7 +1142,16 @@
      "more_data_1",
      "more_data_2",
      "seed_1"
-    ]
+    ],
+    "worse_in_population": {
+     "challengers": [
+      "half_data_1",
+      "half_data_2",
+      "seed_2"
+     ],
+     "promoted": 4,
+     "decisions": 90
+    }
    },
    "seed_4": {
     "threshold": 0.852093341699427,
@@ -1298,7 +1337,19 @@
     "oracle_promotes": [
      "more_data_1",
      "more_data_2"
-    ]
+    ],
+    "worse_in_population": {
+     "challengers": [
+      "default_1",
+      "half_data_1",
+      "half_data_2",
+      "seed_2",
+      "seed_3",
+      "planted_segment"
+     ],
+     "promoted": 5,
+     "decisions": 180
+    }
    }
   },
   "population_cost_per_45k_rows": {

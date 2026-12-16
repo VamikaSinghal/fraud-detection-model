@@ -134,9 +134,15 @@ def gate_by_champion() -> dict:
                          "oracle": oracle, "oracle_failed": oracle_failed,
                          "promoted": k, "test_sets": n, "promote_rate": k / n,
                          "promote_rate_wilson95": list(stats.wilson_interval(k, n))})
+        # "worse": lower population PR-AUC by more than the gate's own tolerance AND a higher population cost
+        worse = [r for r in rows if r["population_delta_pr_auc"] < -release.TOLERANCE["pr_auc"]
+                 and r["population_delta_cost"] > 0]
         out[champ] = {"threshold": pop[champ]["threshold"], "population_pr_auc": pop[champ]["pr_auc"],
                       "population_cost": cost[champ], "challengers": rows,
-                      "oracle_promotes": [r["challenger"] for r in rows if r["oracle"] == "promote"]}
+                      "oracle_promotes": [r["challenger"] for r in rows if r["oracle"] == "promote"],
+                      "worse_in_population": {"challengers": [r["challenger"] for r in worse],
+                                              "promoted": int(sum(r["promoted"] for r in worse)),
+                                              "decisions": int(sum(r["test_sets"] for r in worse))}}
     return {"by_champion": out, "population_cost_per_45k_rows": cost, "test_sets": len(sets),
             "excluded_duplicates": DUPLICATES,
             "replay_reproduces_recorded_decisions": True}
@@ -190,8 +196,9 @@ def main() -> int:
               f"{np.round(sp['random']['roc_auc'], 4)} temporal {np.round(sp['temporal']['roc_auc'], 4)}")
     print(f"non-overlap alpha (equal widths) {res['c1']['non_overlap_rule_alpha_equal_widths']:.4f}")
     for champ, v in res["gate"]["by_champion"].items():
+        w = v["worse_in_population"]
         print(f"champion {champ:9s} thr {v['threshold']:.3f} cost {v['population_cost']:.1f}: oracle promotes "
-              f"{v['oracle_promotes'] or 'nothing'}")
+              f"{v['oracle_promotes'] or 'nothing'}; worse challengers promoted {w['promoted']}/{w['decisions']}")
         for r in v["challengers"]:
             if r["promoted"] or r["oracle"] == "promote":
                 print(f"    {r['challenger']:16s} {r['promoted']:2d}/{r['test_sets']} promoted, oracle {r['oracle']}, "
