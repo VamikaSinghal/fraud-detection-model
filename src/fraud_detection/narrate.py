@@ -263,11 +263,11 @@ def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     # history words are faithful only if the evidence shows actual prior activity (audit AUD-31): a zero count is
     # evidence of *no* history and must not license "previously flagged"
     has_history = any("_prior_" in e["feature"] and float(e["value"]) > 0 for e in facts["evidence"])
-    for m in sorted({" ".join(m.group(0).lower().split()) for m in UNSUPPORTED_CONTEXT.finditer(summary)}):
+    for m in sorted({re.sub(_SEP, " ", m.group(0).lower()) for m in UNSUPPORTED_CONTEXT.finditer(summary)}):
         if has_history and m in HISTORY_WORDS:
             continue  # the evidence carries account history; describing it is faithful (audit AUD-05)
         violations.append(f"unsupported context: '{m}' is not something the facts can support")
-    for m in sorted({" ".join(m.group(0).lower().split()) for m in META_TEXT.finditer(summary)}):
+    for m in sorted({re.sub(_SEP, " ", m.group(0).lower()) for m in META_TEXT.finditer(summary)}):
         violations.append(f"meta-text: '{m}' has no place in a case note")
     if STRUCTURED_TEXT.search(summary):
         violations.append("structured text (JSON key, tag or brace) echoed into the note")
