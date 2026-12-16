@@ -1,0 +1,5 @@
+$ /Users/vamikasinghal/new_project/.venv/bin/ruff check src tests scripts/sprint/a09-fairness
+# exit 0, 0s
+All checks passed!
+
+--- stderr ---

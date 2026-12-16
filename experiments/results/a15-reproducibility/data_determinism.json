@@ -1,0 +1,50 @@
+{
+ "rows": 300000,
+ "seeds": [
+  {
+   "seed": 42,
+   "sha256_hashseed0_threads2": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+   "sha256_hashseed123_threads8": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+   "identical": true,
+   "frauds": 390
+  },
+  {
+   "seed": 0,
+   "sha256_hashseed0_threads2": "5575ef05f490b5303b7f60a208227161ae35a51df36489ddad2e0b8175e8adbd",
+   "sha256_hashseed123_threads8": "5575ef05f490b5303b7f60a208227161ae35a51df36489ddad2e0b8175e8adbd",
+   "identical": true,
+   "frauds": 390
+  },
+  {
+   "seed": 1,
+   "sha256_hashseed0_threads2": "4b13e066ba93668db60a529bc2c7da9381c425c2dff82fec875a0beb9ee8fa1a",
+   "sha256_hashseed123_threads8": "4b13e066ba93668db60a529bc2c7da9381c425c2dff82fec875a0beb9ee8fa1a",
+   "identical": true,
+   "frauds": 390
+  },
+  {
+   "seed": 2,
+   "sha256_hashseed0_threads2": "ffe2dae20433ce75acb1fbf3528db4b01b05a0644993f199311ee59f83d4e68e",
+   "sha256_hashseed123_threads8": "ffe2dae20433ce75acb1fbf3528db4b01b05a0644993f199311ee59f83d4e68e",
+   "identical": true,
+   "frauds": 390
+  },
+  {
+   "seed": 123,
+   "sha256_hashseed0_threads2": "dd100a8a698c58ce572aeb7f0b6e1726220a047fa6971b770bebb7a61ead33f5",
+   "sha256_hashseed123_threads8": "dd100a8a698c58ce572aeb7f0b6e1726220a047fa6971b770bebb7a61ead33f5",
+   "identical": true,
+   "frauds": 390
+  }
+ ],
+ "all_identical_across_environments": true,
+ "distinct_files_across_seeds": 5,
+ "environment": {
+  "python": "3.11.16",
+  "platform": "macOS-26.6.1-arm64-arm-64bit",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1"
+ },
+ "default_seed_matches_committed_sha": true,
+ "default_seed_matches_file_on_disk": true
+}

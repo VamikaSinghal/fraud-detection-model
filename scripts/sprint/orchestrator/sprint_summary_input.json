@@ -1,0 +1,29 @@
+{
+  "status": "paused",
+  "paused": "2026-11-28, at the owner's request, to save usage; the sprint is not finished",
+  "not_done": [
+    "Six specialist reports are unfinished or unstarted: operations (A06, near complete, on sprint/a06-operations-r2), testing (A12, near complete, on sprint/a12-testing-r2), baselines (A18, draft, on sprint/a18-baselines-resume), portfolio (A20, draft, on sprint/a20-portfolio-resume); privacy (A08), calibration (A19), performance (A14) and reproducibility (A15) were never started",
+    "Independent verification is done for 6 of the 12 merged specialist branches (A01, A02, A04, A05, A10, A11); A03, A13, A16, A17, A07 and A09 are merged but unverified",
+    "The wording corrections the six verifiers required have not been applied to the six audited documents; until then prefer the verifier fields in this file over the documents where they disagree",
+    "The generated documents (README summary block, REPORT.md, MODEL_CARD.md, THREAT_MODEL.md, reports/*.md) have not been regenerated from the merged code, so they still show the pre-sprint numbers",
+    "docs/autonomous_research_synthesis.md and docs/autonomous_sprint_final_report.md are not written; docs/autonomous_sprint_status.md is the interim account"
+  ],
+  "orchestrator_findings": [
+    {"id": "ORC-01", "title": "The pipeline reproduces exactly from a clean checkout when tune runs before train", "evidence": "experiments/baseline/2026-11-28-4e2fb2f: synthetic CSV byte-identical, tuned parameters and test metrics identical; 893 s", "status": "confirmed"},
+    {"id": "ORC-02", "title": "Following the README order leaves the model card and report stale, and lineage --strict fails", "evidence": "baseline step lineage_strict exit 1; fixed order is to regenerate documents after release, feedback and poison", "status": "open"},
+    {"id": "ORC-03", "title": "The operating point does not move for false-negative : false-positive cost ratios from 10 to 50", "evidence": "experiments/results/orchestrator/cost_sweep.csv: threshold 0.6053 at 10, 20 and 50", "status": "confirmed"},
+    {"id": "ORC-04", "title": "Across 20 other training seeds the tuned model scores test PR-AUC 0.862 +/- 0.016 on the shipped split; tuned beats default on every seed there (+0.033 [0.025, 0.041])", "evidence": "experiments/results/orchestrator/seed_optimism.csv; the methodology verifier measured the tuning gain on fresh data at +0.010 [-0.001, +0.020] and +0.014 [0.011, 0.018], so the shipped-split gain is the optimistic one", "status": "confirmed, with the fresh-data correction"},
+    {"id": "ORC-05", "title": "Test PR-AUC on fresh draws is 0.41, 0.82, 0.98 and 1.00 at 0.05%, 0.13%, 0.5% and 2% fraud", "evidence": "experiments/results/orchestrator/prevalence_sweep.csv, three data seeds each", "status": "confirmed"},
+    {"id": "ORC-06", "title": "The cost-optimal threshold (1/11) lies inside the review band [0.009, 0.900), so the deployed rule auto-blocks only at calibrated probability 0.9 or more", "evidence": "models/calibration.json and calibration.decide", "status": "open"}
+  ],
+  "integration_fixes": [
+    "sequence.add_history: overflow-safe sort key (SEC-03b); features bit-identical on the 300k-row data",
+    "schema.validate rejects infinite money values (SEC-03c)",
+    "report, model card and threat model share ood.describe_shifts and no longer say the OOD detector catches the combined attack (A05-03b)",
+    "benchmark native feature builders for paysim_mirror and elliptic (A16-09)",
+    "fraud-counterfactual also runs the sender-only search and the summary leads with it (RT-06)",
+    "the faithfulness gate's rates are labelled in-sample in every generated document (LLM-00)",
+    "nine strict expected-failure tests turned into ordinary regression tests once their bugs were fixed"
+  ],
+  "merge_with_main": "main moved to e72611b during the sprint (defense framework and red-team packages from other sessions). A trial merge of worktree-sprint into main conflicts only in pyproject.toml ([project.scripts] entries added on both sides)."
+}

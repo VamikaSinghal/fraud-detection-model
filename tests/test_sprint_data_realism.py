@@ -146,9 +146,6 @@ def test_default_legit_drains_credit_the_destination_with_the_recorded_amount():
 # periods, yet its PSI is 0.0. Quantile bins collapse to fewer than three edges for any binary feature, and both the
 # drift report and the monitor reference then drop it: 9 of the 22 non-exempt model inputs, including all five
 # transaction-type dummies, are never monitored.
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a02-data-realism: drift.psi returns 0 for any binary feature (drift.py:29-31); "
-                          "a Bernoulli(0.1) -> Bernoulli(0.9) shift has two-bin PSI 3.5")
 def test_psi_sees_a_shift_in_a_binary_feature():
     from fraud_detection import drift
 
@@ -158,9 +155,6 @@ def test_psi_sees_a_shift_in_a_binary_feature():
     assert drift.psi(before, after) > 0.25
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a02-data-realism: monitor.build_reference silently drops binary features "
-                          "(monitor.py:43-45), so a change in the transaction-type mix is never checked")
 def test_monitor_reference_covers_binary_features():
     from sklearn.dummy import DummyClassifier
 

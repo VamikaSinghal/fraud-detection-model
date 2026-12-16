@@ -1,0 +1,67 @@
+{
+  "experiment_id": "a16-datasets.elliptic_step_block_intervals.20261128T102619.b7b6f036e1",
+  "study": "a16-datasets",
+  "name": "elliptic_step_block_intervals",
+  "timestamp": "2026-11-28T10:26:19+00:00",
+  "git": {
+    "commit": "5ff0acd0d96e6466961ef5c917bdc48a035f42f9",
+    "branch": "sprint/a16-datasets",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "elliptic (REAL, anonymized)",
+  "dataset_fingerprint": "55d51686098950abda2196663e6feedf5237b33e34a18a4c0dd3701bfac6d8ad",
+  "split": "as elliptic_benchmark_protocol; intervals resample whole test time steps",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting (benchmarks/configs/benchmark.toml [model])",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "steps_where_random_model_beats_temporal": 12,
+    "steps_compared": 14,
+    "pre_steps_with_recall_at_least_0.6": 8,
+    "post_steps_with_recall_at_most_0.15": 6
+  },
+  "ci": {
+    "temporal_all_pr_auc_step_block_ci95": [
+      0.5775936426592536,
+      0.8970402856928271
+    ],
+    "all_minus_local_pr_auc_step_block_ci95": [
+      0.010029016824650346,
+      0.03427008754247554
+    ],
+    "random_minus_temporal_same_rows_step_block_ci95": [
+      0.05939074255480863,
+      0.38210000460735805
+    ],
+    "recall_post_minus_pre_step_block_ci95": [
+      -0.9110777197418785,
+      -0.7561937064733771
+    ],
+    "pr_auc_post_minus_pre_step_block_ci95": [
+      -0.9249084644759586,
+      -0.802339478695924
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/elliptic_step_robustness.json",
+      "sha256": "2991bef85312be49d598f23faf9c74ab0b58a3fc21d6614e027a7d5481c4aa7a"
+    }
+  ],
+  "notes": "Block = one time step (one connected component). Models refit with the same seeds; PR-AUC asserted equal to elliptic_results.json."
+}

@@ -1,0 +1,212 @@
+{
+  "experiment_id": "a08-privacy.mi_worlds_api.20261212T031028.d9e903bac2",
+  "study": "a08-privacy",
+  "name": "mi_worlds_api",
+  "timestamp": "2026-12-12T03:10:28+00:00",
+  "git": {
+    "commit": "bb2cc95ed318c1aacb53a4d0b0442751fe076e24",
+    "branch": "sprint/a08-privacy-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": null,
+  "split": "random 70/15/15 per world (data seed = split seed = training seed)",
+  "seeds": [
+    42,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019,
+    1020
+  ],
+  "config": {
+    "rows_per_world": 300000,
+    "fraud_rate": 0.0013,
+    "variants": [
+      "hgb_lone"
+    ],
+    "bootstrap": {
+      "fraud": 400,
+      "legit": 100
+    },
+    "command": "$PY scripts/sprint/a08-privacy/run_worlds.py train --suite api ...; $PY scripts/sprint/a08-privacy/analyze_worlds.py --suite api"
+  },
+  "model": "hgb_lone",
+  "features": null,
+  "attack": "loss threshold; offline LiRA with fresh-draw shadow models",
+  "defense": null,
+  "metrics": {
+    "hgb_lone.fraud.loss_global.auc": 0.571321,
+    "hgb_lone.fraud.loss_global.tpr@0.001": 0.002198,
+    "hgb_lone.fraud.loss_global.tpr@0.01": 0.012821,
+    "hgb_lone.fraud.loss_global.tpr@0.05": 0.072894,
+    "hgb_lone.fraud.lira_offline.auc": 0.617307,
+    "hgb_lone.fraud.lira_offline.tpr@0.001": 0.014835,
+    "hgb_lone.fraud.lira_offline.tpr@0.01": 0.030037,
+    "hgb_lone.fraud.lira_offline.tpr@0.05": 0.107875,
+    "hgb_lone.fraud.shadow_classifier.auc": 0.628475,
+    "hgb_lone.fraud.shadow_classifier.tpr@0.001": 0.019048,
+    "hgb_lone.fraud.shadow_classifier.tpr@0.01": 0.044322,
+    "hgb_lone.fraud.shadow_classifier.tpr@0.05": 0.134982,
+    "hgb_lone.legit.loss_global.auc": 0.500097,
+    "hgb_lone.legit.loss_global.tpr@0.001": 0.001,
+    "hgb_lone.legit.loss_global.tpr@0.01": 0.01065,
+    "hgb_lone.legit.loss_global.tpr@0.05": 0.0504,
+    "hgb_lone.legit.lira_offline.auc": 0.501121,
+    "hgb_lone.legit.lira_offline.tpr@0.001": 0.00115,
+    "hgb_lone.legit.lira_offline.tpr@0.01": 0.0112,
+    "hgb_lone.legit.lira_offline.tpr@0.05": 0.05125,
+    "hgb_lone.legit.shadow_classifier.auc": 0.497894,
+    "hgb_lone.legit.shadow_classifier.tpr@0.001": 0.00065,
+    "hgb_lone.legit.shadow_classifier.tpr@0.01": 0.00825,
+    "hgb_lone.legit.shadow_classifier.tpr@0.05": 0.04915,
+    "hgb_lone.shipped_model.loss_global.auc": 0.552331,
+    "hgb_lone.shipped_model.lira_offline.auc": 0.674588,
+    "hgb_lone.delta_vs_hgb.lira_offline.auc": -0.026695,
+    "hgb_lone.delta_vs_hgb.pr_auc": 0.0
+  },
+  "ci": {
+    "hgb_lone.fraud.loss_global.auc": [
+      0.549326,
+      0.591863
+    ],
+    "hgb_lone.fraud.loss_global.tpr@0.001": [
+      0.000364,
+      0.007766
+    ],
+    "hgb_lone.fraud.loss_global.tpr@0.01": [
+      0.008205,
+      0.02613
+    ],
+    "hgb_lone.fraud.loss_global.tpr@0.05": [
+      0.053026,
+      0.093509
+    ],
+    "hgb_lone.fraud.lira_offline.auc": [
+      0.5903,
+      0.642048
+    ],
+    "hgb_lone.fraud.lira_offline.tpr@0.001": [
+      0.004555,
+      0.021686
+    ],
+    "hgb_lone.fraud.lira_offline.tpr@0.01": [
+      0.021166,
+      0.057991
+    ],
+    "hgb_lone.fraud.lira_offline.tpr@0.05": [
+      0.087769,
+      0.156084
+    ],
+    "hgb_lone.fraud.shadow_classifier.auc": [
+      0.604476,
+      0.651737
+    ],
+    "hgb_lone.fraud.shadow_classifier.tpr@0.001": [
+      0.002955,
+      0.031252
+    ],
+    "hgb_lone.fraud.shadow_classifier.tpr@0.01": [
+      0.028003,
+      0.07377
+    ],
+    "hgb_lone.fraud.shadow_classifier.tpr@0.05": [
+      0.107681,
+      0.168981
+    ],
+    "hgb_lone.legit.loss_global.auc": [
+      0.49507,
+      0.50522
+    ],
+    "hgb_lone.legit.loss_global.tpr@0.001": [
+      0.000298,
+      0.001884
+    ],
+    "hgb_lone.legit.loss_global.tpr@0.01": [
+      0.007135,
+      0.013118
+    ],
+    "hgb_lone.legit.loss_global.tpr@0.05": [
+      0.044681,
+      0.057162
+    ],
+    "hgb_lone.legit.lira_offline.auc": [
+      0.495441,
+      0.506799
+    ],
+    "hgb_lone.legit.lira_offline.tpr@0.001": [
+      0.000523,
+      0.002058
+    ],
+    "hgb_lone.legit.lira_offline.tpr@0.01": [
+      0.00764,
+      0.013313
+    ],
+    "hgb_lone.legit.lira_offline.tpr@0.05": [
+      0.047053,
+      0.058444
+    ],
+    "hgb_lone.legit.shadow_classifier.auc": [
+      0.490743,
+      0.503833
+    ],
+    "hgb_lone.legit.shadow_classifier.tpr@0.001": [
+      0.000198,
+      0.001545
+    ],
+    "hgb_lone.legit.shadow_classifier.tpr@0.01": [
+      0.005662,
+      0.011349
+    ],
+    "hgb_lone.legit.shadow_classifier.tpr@0.05": [
+      0.04184,
+      0.058574
+    ],
+    "hgb_lone.shipped_model.loss_global.auc": [
+      0.483812,
+      0.618337
+    ],
+    "hgb_lone.shipped_model.lira_offline.auc": [
+      0.617942,
+      0.729727
+    ],
+    "hgb_lone.delta_vs_hgb.lira_offline.auc": [
+      -0.049744,
+      -0.009269
+    ],
+    "hgb_lone.delta_vs_hgb.pr_auc": [
+      0.0,
+      0.0
+    ]
+  },
+  "runtime_s": 42.4,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-3/experiments/results/a08-privacy/worlds_api.json",
+      "sha256": "35320f84d0f970f95c3c22bc44e6c30e9213dd8f60deee1b283a1716176f77d6"
+    }
+  ],
+  "notes": "Score matrices were produced during the sprint session by run_worlds.py (the per-chunk commands are in docs/privacy_deep_audit.md) and are not committed (runs/ is gitignored); this record summarises the analysis output. Synthetic PaySim-shaped data."
+}

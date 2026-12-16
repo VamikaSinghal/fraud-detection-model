@@ -1,0 +1,192 @@
+{
+ "module": "experiments",
+ "args": [],
+ "exit_code": 0,
+ "profiled": true,
+ "wall_s": 41.1,
+ "cpu_s": 74.18,
+ "import_s": 1.53,
+ "peak_rss_mb": 391.1,
+ "project_functions": [
+  {
+   "function": "fraud_detection/experiments.py:117(main)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 41.102,
+   "share_of_wall": 1.0
+  },
+  {
+   "function": "fraud_detection/experiments.py:28(_fit)",
+   "calls": 8,
+   "own_s": 0.0,
+   "cum_s": 38.631,
+   "share_of_wall": 0.9398
+  },
+  {
+   "function": "fraud_detection/experiments.py:44(weighting_study)",
+   "calls": 1,
+   "own_s": 0.001,
+   "cum_s": 23.05,
+   "share_of_wall": 0.5608
+  },
+  {
+   "function": "fraud_detection/experiments.py:60(learning_curve)",
+   "calls": 1,
+   "own_s": 0.001,
+   "cum_s": 17.114,
+   "share_of_wall": 0.4164
+  },
+  {
+   "function": "fraud_detection/experiments.py:78(plot)",
+   "calls": 1,
+   "own_s": 0.0,
+   "cum_s": 0.649,
+   "share_of_wall": 0.0158
+  }
+ ],
+ "library_calls": [
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)",
+   "calls": 8,
+   "own_s": 0.154,
+   "cum_s": 38.627,
+   "share_of_wall": 0.9397
+  },
+  {
+   "function": "sklearn/base.py:913(fit_transform)",
+   "calls": 8,
+   "own_s": 0.0,
+   "cum_s": 25.848,
+   "share_of_wall": 0.6288
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/binning.py:212(fit)",
+   "calls": 8,
+   "own_s": 0.001,
+   "cum_s": 25.494,
+   "share_of_wall": 0.6202
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:2150(predict_proba)",
+   "calls": 16,
+   "own_s": 0.0,
+   "cum_s": 1.193,
+   "share_of_wall": 0.029
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)",
+   "calls": 2538,
+   "own_s": 1.07,
+   "cum_s": 1.071,
+   "share_of_wall": 0.026
+  }
+ ],
+ "top_own_time": [
+  {
+   "function": "~:0(<built-in method time.sleep>)",
+   "calls": 2031,
+   "own_s": 25.445,
+   "cum_s": 25.445,
+   "share_of_wall": 0.619
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/grower.py:402(_initialize_root)",
+   "calls": 1269,
+   "own_s": 5.578,
+   "cum_s": 5.673,
+   "share_of_wall": 0.138
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/grower.py:486(split_next)",
+   "calls": 17534,
+   "own_s": 4.491,
+   "cum_s": 4.807,
+   "share_of_wall": 0.117
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:49(predict)",
+   "calls": 2538,
+   "own_s": 1.07,
+   "cum_s": 1.071,
+   "share_of_wall": 0.026
+  },
+  {
+   "function": "sklearn/_loss/loss.py:179(loss)",
+   "calls": 2554,
+   "own_s": 0.807,
+   "cum_s": 0.808,
+   "share_of_wall": 0.0197
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/binning.py:312(transform)",
+   "calls": 16,
+   "own_s": 0.375,
+   "cum_s": 0.383,
+   "share_of_wall": 0.0093
+  },
+  {
+   "function": "sklearn/_loss/loss.py:336(gradient_hessian)",
+   "calls": 1269,
+   "own_s": 0.311,
+   "cum_s": 0.311,
+   "share_of_wall": 0.0076
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/grower.py:461(_compute_best_split_and_push)",
+   "calls": 32594,
+   "own_s": 0.24,
+   "cum_s": 0.253,
+   "share_of_wall": 0.0061
+  },
+  {
+   "function": "sklearn/utils/_indexing.py:32(_array_indexing)",
+   "calls": 46,
+   "own_s": 0.157,
+   "cum_s": 0.157,
+   "share_of_wall": 0.0038
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:393(fit)",
+   "calls": 8,
+   "own_s": 0.154,
+   "cum_s": 38.627,
+   "share_of_wall": 0.9397
+  },
+  {
+   "function": "sklearn/ensemble/_hist_gradient_boosting/predictor.py:85(predict_binned)",
+   "calls": 1269,
+   "own_s": 0.15,
+   "cum_s": 0.151,
+   "share_of_wall": 0.0037
+  },
+  {
+   "function": "/Users/vamikasinghal/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/lib/python3.11/re/_parser.py:178(getwidth)",
+   "calls": 847,
+   "own_s": 0.103,
+   "cum_s": 0.104,
+   "share_of_wall": 0.0025
+  },
+  {
+   "function": "pandas/core/internals/managers.py:1924(_interleave)",
+   "calls": 24,
+   "own_s": 0.096,
+   "cum_s": 0.097,
+   "share_of_wall": 0.0024
+  },
+  {
+   "function": "sklearn/model_selection/_split.py:2325(_iter_indices)",
+   "calls": 16,
+   "own_s": 0.095,
+   "cum_s": 0.143,
+   "share_of_wall": 0.0035
+  },
+  {
+   "function": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)",
+   "calls": 17420,
+   "own_s": 0.092,
+   "cum_s": 0.092,
+   "share_of_wall": 0.0022
+  }
+ ],
+ "function_calls": 3577030
+}

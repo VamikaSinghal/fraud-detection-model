@@ -1,0 +1,651 @@
+{
+  "experiment_id": "a06-operations.static_policy_comparison.20261212T060652.3742d62ced",
+  "study": "a06-operations",
+  "name": "static_policy_comparison",
+  "timestamp": "2026-12-12T06:06:52+00:00",
+  "git": {
+    "commit": "b0c89db3e3e59e59d37772eea5f3c7b6fe551ad6",
+    "branch": "sprint/a06-operations-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "fresh synth.generate months, seeds 1001-1007 (base), 2001-2003 (surge), 3001-3003 (novel); 300,000 rows each",
+  "split": "fresh months (never used for fitting or selection)",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007
+  ],
+  "config": {
+    "months": 7,
+    "quick": false,
+    "capacities": [
+      0.001,
+      0.0025,
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      null
+    ],
+    "accuracies": [
+      0.6,
+      0.75,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "cost_models": {
+      "count": {
+        "loss_fixed": 10.0,
+        "loss_frac": 0.0,
+        "loss_cap": null,
+        "decline_fixed": 1.0,
+        "decline_frac": 0.0,
+        "review": 0.0,
+        "friction": 0.0,
+        "wait": 0.0
+      },
+      "count_review025": {
+        "loss_fixed": 10.0,
+        "loss_frac": 0.0,
+        "loss_cap": null,
+        "decline_fixed": 1.0,
+        "decline_frac": 0.0,
+        "review": 0.25,
+        "friction": 0.0,
+        "wait": 0.0
+      },
+      "money": {
+        "loss_fixed": 0.0,
+        "loss_frac": 1.0,
+        "loss_cap": null,
+        "decline_fixed": 20.0,
+        "decline_frac": 0.02,
+        "review": 10.0,
+        "friction": 5.0,
+        "wait": 0.0
+      },
+      "money_cap10k": {
+        "loss_fixed": 0.0,
+        "loss_frac": 1.0,
+        "loss_cap": 10000.0,
+        "decline_fixed": 20.0,
+        "decline_frac": 0.02,
+        "review": 10.0,
+        "friction": 5.0,
+        "wait": 0.0
+      },
+      "money_decline4x": {
+        "loss_fixed": 0.0,
+        "loss_frac": 1.0,
+        "loss_cap": null,
+        "decline_fixed": 80.0,
+        "decline_frac": 0.08,
+        "review": 10.0,
+        "friction": 5.0,
+        "wait": 0.0
+      },
+      "money_review50": {
+        "loss_fixed": 0.0,
+        "loss_frac": 1.0,
+        "loss_cap": null,
+        "decline_fixed": 20.0,
+        "decline_frac": 0.02,
+        "review": 50.0,
+        "friction": 5.0,
+        "wait": 0.0
+      }
+    },
+    "reference": {
+      "capacity": 0.01,
+      "overflow": "allow",
+      "accuracy": 0.9
+    },
+    "runtime_s": 227.9
+  },
+  "model": "models/best.joblib (hist_gradient_boosting, deployed bundle)",
+  "features": null,
+  "attack": null,
+  "defense": "deployed rule and alternatives",
+  "metrics": {
+    "value_share_blocked_deployed": 0.08204008428379515,
+    "value_share_blocked_band_only": 0.5773424475475304,
+    "value_share_review_deployed": 0.913943406564174,
+    "ood_share_of_reviews": 0.7612823987459307,
+    "fraud_rate_ood_reviews": 0.036234796190363336,
+    "fraud_rate_band_reviews": 0.1960190447756114,
+    "reviews_per_day_deployed": 122.82488479262672,
+    "review_share_deployed": 0.012691904761904764,
+    "cost_ratio_money_base_deployed_fifo_allow_vs_threshold_allow": 6.143278133888993,
+    "cost_ratio_money_base_deployed_risk_allow_vs_threshold_allow": 3.0829338575068754,
+    "cost_ratio_money_base_deployed_risk_fallback_vs_threshold_allow": 3.0829338575068754,
+    "cost_ratio_money_base_deployed_fifo_allow_vs_deployed_risk_allow": 1.9926727000419573,
+    "cost_ratio_money_base_band_only_allow_vs_threshold_allow": 1.5392536757634374,
+    "cost_ratio_money_base_escalate_risk_fallback_vs_threshold_allow": 1.5772626566531094,
+    "cost_ratio_money_base_escalate_risk_fallback_vs_deployed_risk_fallback": 0.51161092957363,
+    "cost_ratio_money_base_expected_loss_fallback_vs_threshold_allow": 0.4651098949109861,
+    "cost_ratio_money_base_expected_loss_fallback_vs_deployed_fifo_allow": 0.07571037559657894,
+    "cost_ratio_money_base_topk_fallback_vs_threshold_allow": 1.3258350571259838,
+    "cost_ratio_money_base_threshold_cal_allow_vs_threshold_allow": 1.0002037655961837,
+    "cost_ratio_money_base_deployed_fifo_fallback_vs_deployed_fifo_allow": 0.45870544026051085,
+    "cost_ratio_money_surge_escalate_risk_fallback_vs_deployed_risk_fallback": 0.44580421327301756,
+    "cost_ratio_money_surge_deployed_risk_fallback_vs_threshold_allow": 3.6556848515115865,
+    "cost_ratio_money_surge_escalate_risk_fallback_vs_threshold_allow": 1.6297197092022107,
+    "cost_ratio_money_surge_expected_loss_fallback_vs_threshold_allow": 0.28176989105152844,
+    "cost_ratio_money_novel_escalate_risk_fallback_vs_deployed_risk_fallback": 0.8573687788969032,
+    "cost_ratio_money_novel_deployed_risk_fallback_vs_threshold_allow": 0.26691422079244664,
+    "cost_ratio_money_novel_escalate_risk_fallback_vs_threshold_allow": 0.22884391955103842,
+    "cost_ratio_money_novel_expected_loss_fallback_vs_threshold_allow": 0.9876027795159832,
+    "cost_ratio_count_base_deployed_fifo_allow_vs_threshold_allow": 1.9371504984196453,
+    "cost_ratio_count_base_deployed_risk_allow_vs_threshold_allow": 1.162776562120107,
+    "cost_ratio_count_base_deployed_risk_fallback_vs_threshold_allow": 1.162776562120107,
+    "cost_ratio_count_base_deployed_fifo_allow_vs_deployed_risk_allow": 1.6659696811291167,
+    "cost_ratio_count_base_band_only_allow_vs_threshold_allow": 0.7276440554339898,
+    "cost_ratio_count_base_escalate_risk_fallback_vs_threshold_allow": 1.0540967663505956,
+    "cost_ratio_count_base_escalate_risk_fallback_vs_deployed_risk_fallback": 0.9065342394145322,
+    "cost_ratio_count_base_expected_loss_fallback_vs_threshold_allow": 0.562168733284707,
+    "cost_ratio_count_base_expected_loss_fallback_vs_deployed_fifo_allow": 0.2902039535613429,
+    "cost_ratio_count_base_topk_fallback_vs_threshold_allow": 0.9391441769997568,
+    "cost_ratio_count_base_threshold_cal_allow_vs_threshold_allow": 1.0021881838074398,
+    "cost_ratio_count_base_deployed_fifo_fallback_vs_deployed_fifo_allow": 0.6253529965484781,
+    "cost_ratio_count_surge_escalate_risk_fallback_vs_deployed_risk_fallback": 0.7476947685359427,
+    "cost_ratio_count_surge_deployed_risk_fallback_vs_threshold_allow": 1.5481427530954117,
+    "cost_ratio_count_surge_escalate_risk_fallback_vs_threshold_allow": 1.157538237436271,
+    "cost_ratio_count_surge_expected_loss_fallback_vs_threshold_allow": 0.6577203204661325,
+    "cost_ratio_count_novel_escalate_risk_fallback_vs_deployed_risk_fallback": 0.982869927983779,
+    "cost_ratio_count_novel_deployed_risk_fallback_vs_threshold_allow": 0.6179003456221198,
+    "cost_ratio_count_novel_escalate_risk_fallback_vs_threshold_allow": 0.6073156682027651,
+    "cost_ratio_count_novel_expected_loss_fallback_vs_threshold_allow": 0.8720910138248849,
+    "cost_ratio_money_cap10k_base_deployed_fifo_allow_vs_threshold_allow": 3.384319292045982,
+    "cost_ratio_money_cap10k_base_deployed_risk_allow_vs_threshold_allow": 2.246718926346977,
+    "cost_ratio_money_cap10k_base_deployed_risk_fallback_vs_threshold_allow": 2.246718926346977,
+    "cost_ratio_money_cap10k_base_deployed_fifo_allow_vs_deployed_risk_allow": 1.506338533208812,
+    "cost_ratio_money_cap10k_base_band_only_allow_vs_threshold_allow": 0.9314423902425473,
+    "cost_ratio_money_cap10k_base_escalate_risk_fallback_vs_threshold_allow": 2.041196996403205,
+    "cost_ratio_money_cap10k_base_escalate_risk_fallback_vs_deployed_risk_fallback": 0.9085235240004241,
+    "cost_ratio_money_cap10k_base_expected_loss_fallback_vs_threshold_allow": 0.651071755181546,
+    "cost_ratio_money_cap10k_base_expected_loss_fallback_vs_deployed_fifo_allow": 0.19237893915970977,
+    "cost_ratio_money_cap10k_base_topk_fallback_vs_threshold_allow": 1.2231507828545127,
+    "cost_ratio_money_cap10k_base_threshold_cal_allow_vs_threshold_allow": 1.0007109123877855,
+    "cost_ratio_money_cap10k_base_deployed_fifo_fallback_vs_deployed_fifo_allow": 0.6451364203931576,
+    "cost_ratio_money_cap10k_surge_escalate_risk_fallback_vs_deployed_risk_fallback": 0.7110466041605814,
+    "cost_ratio_money_cap10k_surge_deployed_risk_fallback_vs_threshold_allow": 2.518862510075905,
+    "cost_ratio_money_cap10k_surge_escalate_risk_fallback_vs_threshold_allow": 1.7910286341368704,
+    "cost_ratio_money_cap10k_surge_expected_loss_fallback_vs_threshold_allow": 0.686672627064634,
+    "cost_ratio_money_cap10k_novel_escalate_risk_fallback_vs_deployed_risk_fallback": 0.9802361221967638,
+    "cost_ratio_money_cap10k_novel_deployed_risk_fallback_vs_threshold_allow": 0.6881369380940715,
+    "cost_ratio_money_cap10k_novel_escalate_risk_fallback_vs_threshold_allow": 0.674536683737687,
+    "cost_ratio_money_cap10k_novel_expected_loss_fallback_vs_threshold_allow": 0.9569997741543547,
+    "break_even_count_deployed_fifo_vs_threshold": 0.9278262711067499,
+    "break_even_count_deployed_fifo_vs_threshold_cal": 0.9276216183187375,
+    "break_even_count_band_only_vs_threshold": 0.8439042990782623,
+    "break_even_count_band_only_vs_threshold_cal": 0.843447017604741,
+    "break_even_count_escalate_risk_vs_threshold": 0.9188363038571258,
+    "break_even_count_escalate_risk_vs_threshold_cal": 0.9186048321496921,
+    "break_even_money_deployed_fifo_vs_threshold": 0.9690269894116195,
+    "break_even_money_deployed_fifo_vs_threshold_cal": 0.9690205706363872,
+    "break_even_money_band_only_vs_threshold": 0.953013697783244,
+    "break_even_money_band_only_vs_threshold_cal": 0.9529915003671985,
+    "break_even_money_escalate_risk_vs_threshold": 0.9484299528215544,
+    "break_even_money_escalate_risk_vs_threshold_cal": 0.9484139510928443,
+    "novel_executed_share_deployed_risk": 0.501331882403311,
+    "novel_executed_share_escalate_risk": 0.501331882403311,
+    "novel_executed_share_band_only": 0.9492025831311546,
+    "novel_executed_share_topk": 0.9411859569002425,
+    "novel_executed_share_expected_loss": 0.963186297829155,
+    "novel_executed_share_threshold": 0.9880865166579452,
+    "ref_money_total_deployed_fifo": 6433745.714285715,
+    "ref_money_loss_share_deployed_fifo": 0.2109167142857143,
+    "ref_money_total_deployed_risk": 3228702.8571428573,
+    "ref_money_loss_share_deployed_risk": 0.09541085714285713,
+    "ref_money_total_threshold": 1047282.8571428572,
+    "ref_money_loss_share_threshold": 0.03361591285714286,
+    "ref_money_total_expected_loss": 487101.0,
+    "ref_money_loss_share_expected_loss": 0.0051251442857142854,
+    "ref_money_total_escalate_risk": 1651838.5714285714,
+    "ref_money_loss_share_escalate_risk": 0.0458806,
+    "ref_money_total_band_only": 1612033.0,
+    "ref_money_loss_share_band_only": 0.05632254285714287
+  },
+  "ci": {
+    "value_share_blocked_deployed": [
+      0.053437493440339434,
+      0.11064267512725087
+    ],
+    "value_share_blocked_band_only": [
+      0.438406139106729,
+      0.7162787559883318
+    ],
+    "value_share_review_deployed": [
+      0.8850440402944464,
+      0.9428427728339017
+    ],
+    "ood_share_of_reviews": [
+      0.7550938615972811,
+      0.7674709358945804
+    ],
+    "fraud_rate_ood_reviews": [
+      0.03371630202833112,
+      0.03875329035239555
+    ],
+    "fraud_rate_band_reviews": [
+      0.18759975888740177,
+      0.20443833066382106
+    ],
+    "reviews_per_day_deployed": [
+      120.50802069235195,
+      125.14174889290149
+    ],
+    "review_share_deployed": [
+      0.012452495471543036,
+      0.01293131405226649
+    ],
+    "cost_ratio_money_base_deployed_fifo_allow_vs_threshold_allow": [
+      3.6396039087171754,
+      11.69392004257791
+    ],
+    "cost_ratio_money_base_deployed_risk_allow_vs_threshold_allow": [
+      1.8267172542481855,
+      5.943982360849536
+    ],
+    "cost_ratio_money_base_deployed_risk_fallback_vs_threshold_allow": [
+      1.8267172542481855,
+      5.943982360849536
+    ],
+    "cost_ratio_money_base_deployed_fifo_allow_vs_deployed_risk_allow": [
+      1.7003400618632905,
+      2.372769524316433
+    ],
+    "cost_ratio_money_base_band_only_allow_vs_threshold_allow": [
+      1.0455625461096292,
+      2.4500572154742195
+    ],
+    "cost_ratio_money_base_escalate_risk_fallback_vs_threshold_allow": [
+      1.027145862294122,
+      2.781048723628949
+    ],
+    "cost_ratio_money_base_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.3968268008288889,
+      0.6194094645674401
+    ],
+    "cost_ratio_money_base_expected_loss_fallback_vs_threshold_allow": [
+      0.3282082816978881,
+      0.7651453792658424
+    ],
+    "cost_ratio_money_base_expected_loss_fallback_vs_deployed_fifo_allow": [
+      0.058948081251595105,
+      0.09771380643043977
+    ],
+    "cost_ratio_money_base_topk_fallback_vs_threshold_allow": [
+      0.8631039028555595,
+      2.3316328630470773
+    ],
+    "cost_ratio_money_base_threshold_cal_allow_vs_threshold_allow": [
+      1.0000605561646223,
+      1.0004976314739684
+    ],
+    "cost_ratio_money_base_deployed_fifo_fallback_vs_deployed_fifo_allow": [
+      0.3683855409578505,
+      0.5567096731861395
+    ],
+    "cost_ratio_money_surge_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.3982587701794694,
+      0.4954247920700093
+    ],
+    "cost_ratio_money_surge_deployed_risk_fallback_vs_threshold_allow": [
+      1.8915143565336205,
+      8.210877462169321
+    ],
+    "cost_ratio_money_surge_escalate_risk_fallback_vs_threshold_allow": [
+      0.8726737470544796,
+      3.573147201728271
+    ],
+    "cost_ratio_money_surge_expected_loss_fallback_vs_threshold_allow": [
+      0.19667757279857873,
+      0.49318013183565357
+    ],
+    "cost_ratio_money_novel_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.804518891112817,
+      0.9029434705543213
+    ],
+    "cost_ratio_money_novel_deployed_risk_fallback_vs_threshold_allow": [
+      0.22215660150418068,
+      0.3316037571962893
+    ],
+    "cost_ratio_money_novel_escalate_risk_fallback_vs_threshold_allow": [
+      0.1925471968282357,
+      0.2795181907706118
+    ],
+    "cost_ratio_money_novel_expected_loss_fallback_vs_threshold_allow": [
+      0.961913670365524,
+      1.0062431466091033
+    ],
+    "cost_ratio_count_base_deployed_fifo_allow_vs_threshold_allow": [
+      1.794726685849663,
+      2.095590712673727
+    ],
+    "cost_ratio_count_base_deployed_risk_allow_vs_threshold_allow": [
+      1.1103351974736726,
+      1.2200831984866192
+    ],
+    "cost_ratio_count_base_deployed_risk_fallback_vs_threshold_allow": [
+      1.1103351974736726,
+      1.2200831984866192
+    ],
+    "cost_ratio_count_base_deployed_fifo_allow_vs_deployed_risk_allow": [
+      1.5763501912202593,
+      1.7588393541536884
+    ],
+    "cost_ratio_count_base_band_only_allow_vs_threshold_allow": [
+      0.689300559660471,
+      0.770542210658618
+    ],
+    "cost_ratio_count_base_escalate_risk_fallback_vs_threshold_allow": [
+      1.0059522195066024,
+      1.1059703188003265
+    ],
+    "cost_ratio_count_base_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.8974508378884963,
+      0.9153710984967104
+    ],
+    "cost_ratio_count_base_expected_loss_fallback_vs_threshold_allow": [
+      0.529015318900462,
+      0.59822014104807
+    ],
+    "cost_ratio_count_base_expected_loss_fallback_vs_deployed_fifo_allow": [
+      0.26434271462743575,
+      0.3173312161353549
+    ],
+    "cost_ratio_count_base_topk_fallback_vs_threshold_allow": [
+      0.8918862792545117,
+      0.9927607126950211
+    ],
+    "cost_ratio_count_base_threshold_cal_allow_vs_threshold_allow": [
+      1.0009191176470589,
+      1.0038170907244328
+    ],
+    "cost_ratio_count_base_deployed_fifo_fallback_vs_deployed_fifo_allow": [
+      0.5898331568055059,
+      0.661658924319394
+    ],
+    "cost_ratio_count_surge_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.7268565545377563,
+      0.7685876546985168
+    ],
+    "cost_ratio_count_surge_deployed_risk_fallback_vs_threshold_allow": [
+      1.4289853825070071,
+      1.675979891200855
+    ],
+    "cost_ratio_count_surge_escalate_risk_fallback_vs_threshold_allow": [
+      1.0702875342025329,
+      1.2479726346942264
+    ],
+    "cost_ratio_count_surge_expected_loss_fallback_vs_threshold_allow": [
+      0.6094585790750209,
+      0.7060128888126801
+    ],
+    "cost_ratio_count_novel_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.978553698598253,
+      0.9869519734904995
+    ],
+    "cost_ratio_count_novel_deployed_risk_fallback_vs_threshold_allow": [
+      0.5789521129214219,
+      0.6559019841542637
+    ],
+    "cost_ratio_count_novel_escalate_risk_fallback_vs_threshold_allow": [
+      0.5680205384357322,
+      0.6459406149585822
+    ],
+    "cost_ratio_count_novel_expected_loss_fallback_vs_threshold_allow": [
+      0.855809283216109,
+      0.8880828692620497
+    ],
+    "cost_ratio_money_cap10k_base_deployed_fifo_allow_vs_threshold_allow": [
+      3.0751152353503426,
+      3.767695913735354
+    ],
+    "cost_ratio_money_cap10k_base_deployed_risk_allow_vs_threshold_allow": [
+      2.072532086845664,
+      2.4499979653153194
+    ],
+    "cost_ratio_money_cap10k_base_deployed_risk_fallback_vs_threshold_allow": [
+      2.072532086845664,
+      2.4499979653153194
+    ],
+    "cost_ratio_money_cap10k_base_deployed_fifo_allow_vs_deployed_risk_allow": [
+      1.4311693817140163,
+      1.582811451432433
+    ],
+    "cost_ratio_money_cap10k_base_band_only_allow_vs_threshold_allow": [
+      0.8599179588539059,
+      1.0064510708035923
+    ],
+    "cost_ratio_money_cap10k_base_escalate_risk_fallback_vs_threshold_allow": [
+      1.886716081932932,
+      2.2284027720613735
+    ],
+    "cost_ratio_money_cap10k_base_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.8987668705599675,
+      0.9179594919198233
+    ],
+    "cost_ratio_money_cap10k_base_expected_loss_fallback_vs_threshold_allow": [
+      0.5987678388684194,
+      0.7032857923513542
+    ],
+    "cost_ratio_money_cap10k_base_expected_loss_fallback_vs_deployed_fifo_allow": [
+      0.17229290532455935,
+      0.21387285188948957
+    ],
+    "cost_ratio_money_cap10k_base_topk_fallback_vs_threshold_allow": [
+      1.12583404011188,
+      1.3402123759363913
+    ],
+    "cost_ratio_money_cap10k_base_threshold_cal_allow_vs_threshold_allow": [
+      1.0002349277200464,
+      1.0013039940616588
+    ],
+    "cost_ratio_money_cap10k_base_deployed_fifo_fallback_vs_deployed_fifo_allow": [
+      0.6097815966226751,
+      0.6819152003652148
+    ],
+    "cost_ratio_money_cap10k_surge_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.6893338497418817,
+      0.7337368662512926
+    ],
+    "cost_ratio_money_cap10k_surge_deployed_risk_fallback_vs_threshold_allow": [
+      2.26349534790074,
+      2.853310959327883
+    ],
+    "cost_ratio_money_cap10k_surge_escalate_risk_fallback_vs_threshold_allow": [
+      1.6073347563960032,
+      2.017067378133938
+    ],
+    "cost_ratio_money_cap10k_surge_expected_loss_fallback_vs_threshold_allow": [
+      0.6215086030575322,
+      0.762006788712315
+    ],
+    "cost_ratio_money_cap10k_novel_escalate_risk_fallback_vs_deployed_risk_fallback": [
+      0.9750213432722786,
+      0.9851787964303957
+    ],
+    "cost_ratio_money_cap10k_novel_deployed_risk_fallback_vs_threshold_allow": [
+      0.6340329072114451,
+      0.7441803831211077
+    ],
+    "cost_ratio_money_cap10k_novel_escalate_risk_fallback_vs_threshold_allow": [
+      0.6204585891310392,
+      0.7305078453598262
+    ],
+    "cost_ratio_money_cap10k_novel_expected_loss_fallback_vs_threshold_allow": [
+      0.9401399714160106,
+      0.971928974056422
+    ],
+    "break_even_count_deployed_fifo_vs_threshold": [
+      0.9228550846810669,
+      0.9327974575324328
+    ],
+    "break_even_count_deployed_fifo_vs_threshold_cal": [
+      0.9227045057359514,
+      0.9325387309015235
+    ],
+    "break_even_count_band_only_vs_threshold": [
+      0.8344309235404364,
+      0.8533776746160882
+    ],
+    "break_even_count_band_only_vs_threshold_cal": [
+      0.8340834457678901,
+      0.8528105894415918
+    ],
+    "break_even_count_escalate_risk_vs_threshold": [
+      0.9134746875075233,
+      0.9241979202067283
+    ],
+    "break_even_count_escalate_risk_vs_threshold_cal": [
+      0.913290128063196,
+      0.9239195362361883
+    ],
+    "break_even_money_deployed_fifo_vs_threshold": [
+      0.9349664037528502,
+      1.0030875750703887
+    ],
+    "break_even_money_deployed_fifo_vs_threshold_cal": [
+      0.9349634947534773,
+      1.0030776465192972
+    ],
+    "break_even_money_band_only_vs_threshold": [
+      0.9025720084286675,
+      1.0034553871378205
+    ],
+    "break_even_money_band_only_vs_threshold_cal": [
+      0.9025582703253365,
+      1.0034247304090604
+    ],
+    "break_even_money_escalate_risk_vs_threshold": [
+      0.9036733172744451,
+      0.9931865883686637
+    ],
+    "break_even_money_escalate_risk_vs_threshold_cal": [
+      0.9036653931816665,
+      0.9931625090040221
+    ],
+    "novel_executed_share_deployed_risk": [
+      0.4174790871393302,
+      0.5851846776672918
+    ],
+    "novel_executed_share_escalate_risk": [
+      0.4174790871393302,
+      0.5851846776672918
+    ],
+    "novel_executed_share_band_only": [
+      0.9380644147267173,
+      0.9603407515355918
+    ],
+    "novel_executed_share_topk": [
+      0.9335221788923941,
+      0.948849734908091
+    ],
+    "novel_executed_share_expected_loss": [
+      0.9412425810137908,
+      0.9851300146445192
+    ],
+    "novel_executed_share_threshold": [
+      0.9473582182793536,
+      1.0288148150365368
+    ],
+    "ref_money_total_deployed_fifo": [
+      4869545.038466336,
+      7997946.390105093
+    ],
+    "ref_money_loss_share_deployed_fifo": [
+      0.17471021789131105,
+      0.24712321068011753
+    ],
+    "ref_money_total_deployed_risk": [
+      2176148.782681143,
+      4281256.931604572
+    ],
+    "ref_money_loss_share_deployed_risk": [
+      0.09246992857094094,
+      0.09835178571477332
+    ],
+    "ref_money_total_threshold": [
+      151002.9935492077,
+      1943562.7207365066
+    ],
+    "ref_money_loss_share_threshold": [
+      -0.0036346425086233314,
+      0.07086646822290905
+    ],
+    "ref_money_total_expected_loss": [
+      361279.0960415497,
+      612922.9039584503
+    ],
+    "ref_money_loss_share_expected_loss": [
+      0.000662211182070333,
+      0.009588077389358237
+    ],
+    "ref_money_total_escalate_risk": [
+      1324193.9667720627,
+      1979483.17608508
+    ],
+    "ref_money_loss_share_escalate_risk": [
+      0.031027395578095918,
+      0.06073380442190408
+    ],
+    "ref_money_total_band_only": [
+      1002116.669783323,
+      2221949.330216677
+    ],
+    "ref_money_loss_share_band_only": [
+      0.033277212849606344,
+      0.07936787286467939
+    ]
+  },
+  "runtime_s": 227.9,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/static/grid.csv.gz",
+      "sha256": "c61a670109d956f8fcc18d6298e37fc87259b9f126cd2ffe75fd5d43cd188f96"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/static/composition.csv",
+      "sha256": "caa2db6bfa639bfb78390829ee5217066b87f8408f594bb282d56c9bba7fd42c"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/static/daily.csv.gz",
+      "sha256": "618ab42ef5070b27332eac1ff4dd44cba70a83b67b6b216110f8b0bbf970cb82"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/static/novel.csv",
+      "sha256": "c5aa9f952245d92887ad2f323560c05a963e52c565284d8f8913a15992ba3a4b"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/static/latency.csv",
+      "sha256": "dc822df7b883c33cbf65ae22d45becf6268a54f8517a8687c5dc1df222a30b08"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/summary/T3_paired.csv",
+      "sha256": "1d09dda803a78666628fba6abd3b903ce8af2eccb2c41bd94c8a02362d7d3eb9"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/summary/headline.json",
+      "sha256": "3b7734765e66d39f2852f6469f099f063f30bfa95ce686d8a509536c8424110c"
+    }
+  ],
+  "notes": "96 paired day-block bootstrap cost ratios are in summary/T3_paired.csv; expected costs over analyst verdicts; synthetic data only. Run on branch sprint/a06-operations-r2 (before the merge with worktree-sprint); a rerun at the merged head gave files with identical content (docs/operational_realism_audit.md, 6.11)"
+}

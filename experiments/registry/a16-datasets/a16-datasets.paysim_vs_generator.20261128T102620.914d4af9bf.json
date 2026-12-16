@@ -1,0 +1,141 @@
+{
+  "experiment_id": "a16-datasets.paysim_vs_generator.20261128T102620.914d4af9bf",
+  "study": "a16-datasets",
+  "name": "paysim_vs_generator",
+  "timestamp": "2026-11-28T10:26:20+00:00",
+  "git": {
+    "commit": "5ff0acd0d96e6466961ef5c917bdc48a035f42f9",
+    "branch": "sprint/a16-datasets",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "paysim_mirror and synthetic_paysim (both SYNTHETIC)",
+  "dataset_fingerprint": "454fbcfe7a38307766fa1cb48bd2aac1fd82a2d1036b542caab3d66e34ab606b",
+  "split": "temporal 60/10/10/20 of TRANSFER+CASH_OUT rows; PaySim train keeps all frauds + 20% of legit (sample seed 12345)",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting (benchmarks/configs/benchmark.toml [model])",
+  "features": "26 native (benchmark _native_paysim)",
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "paysim->paysim | minus all balance columns | within__pr_auc": 0.154461,
+    "paysim->paysim | minus all balance columns | within__recall": 0.434757,
+    "paysim->paysim | minus all balance columns | within__precision": 0.095577,
+    "paysim->paysim | minus balance errors | within__pr_auc": 0.998193,
+    "paysim->paysim | minus balance errors | within__recall": 1.0,
+    "paysim->paysim | minus balance errors | within__precision": 0.997046,
+    "paysim->paysim | native | within__pr_auc": 1.0,
+    "paysim->paysim | native | within__recall": 0.998221,
+    "paysim->paysim | native | within__precision": 1.0,
+    "paysim->synthetic_paysim | native | target-adapted__pr_auc": 0.017346,
+    "paysim->synthetic_paysim | native | target-adapted__recall": 0.704225,
+    "paysim->synthetic_paysim | native | target-adapted__precision": 0.022594,
+    "paysim->synthetic_paysim | native | zero-shot__pr_auc": 0.017346,
+    "paysim->synthetic_paysim | native | zero-shot__recall": 0.704225,
+    "paysim->synthetic_paysim | native | zero-shot__precision": 0.022594,
+    "synthetic_paysim->paysim | native | target-adapted__pr_auc": 0.559075,
+    "synthetic_paysim->paysim | native | target-adapted__recall": 0.566429,
+    "synthetic_paysim->paysim | native | target-adapted__precision": 0.775866,
+    "synthetic_paysim->paysim | native | zero-shot__pr_auc": 0.559075,
+    "synthetic_paysim->paysim | native | zero-shot__recall": 0.733689,
+    "synthetic_paysim->paysim | native | zero-shot__precision": 0.170224,
+    "synthetic_paysim->synthetic_paysim | minus all balance columns | within__pr_auc": 0.356411,
+    "synthetic_paysim->synthetic_paysim | minus all balance columns | within__recall": 0.507042,
+    "synthetic_paysim->synthetic_paysim | minus all balance columns | within__precision": 0.359,
+    "synthetic_paysim->synthetic_paysim | minus balance errors | within__pr_auc": 0.295583,
+    "synthetic_paysim->synthetic_paysim | minus balance errors | within__recall": 0.605634,
+    "synthetic_paysim->synthetic_paysim | minus balance errors | within__precision": 0.325708,
+    "synthetic_paysim->synthetic_paysim | native | within__pr_auc": 0.909474,
+    "synthetic_paysim->synthetic_paysim | native | within__recall": 0.877934,
+    "synthetic_paysim->synthetic_paysim | native | within__precision": 0.814232,
+    "signature__synthetic_paysim__rows": 300000,
+    "signature__synthetic_paysim__frauds": 390,
+    "signature__synthetic_paysim__fraud_rate": 0.0013,
+    "signature__synthetic_paysim__fraud_rate_transfer_cashout": 0.0030192301737218593,
+    "signature__synthetic_paysim__fraud_amount_median": 19860.455,
+    "signature__synthetic_paysim__legit_tc_amount_median": 700.565,
+    "signature__synthetic_paysim__fraud_amount_max": 1478451.64,
+    "signature__synthetic_paysim__fraud_amount_eq_10M": 0,
+    "signature__synthetic_paysim__fraud_to_top60_destinations": 0.6974358974358974,
+    "signature__synthetic_paysim__fraud_destinations_receiving_2plus_frauds": 0.3146067415730337,
+    "signature__synthetic_paysim__origins_seen_more_than_once": 0.00015335684805003433,
+    "signature__synthetic_paysim__steps": 743,
+    "signature__synthetic_paysim__step_max": 743,
+    "signature__synthetic_paysim__fraud_share_in_later_half_of_step_range": 0.49743589743589745,
+    "signature__synthetic_paysim__rows_share_in_later_half_of_step_range": 0.4992933333333333,
+    "signature__synthetic_paysim__fraud_per_step_cv": 1.328487248525086,
+    "signature__paysim__rows": 5069097,
+    "signature__paysim__frauds": 3955,
+    "signature__paysim__fraud_rate": 0.0007802178573422445,
+    "signature__paysim__fraud_rate_transfer_cashout": 0.0017832143396583713,
+    "signature__paysim__fraud_amount_median": 411566.7,
+    "signature__paysim__legit_tc_amount_median": 172162.295,
+    "signature__paysim__fraud_amount_max": 10000000.0,
+    "signature__paysim__fraud_amount_eq_10M": 86,
+    "signature__paysim__fraud_to_top60_destinations": 0.020986093552465234,
+    "signature__paysim__fraud_destinations_receiving_2plus_frauds": 0.005849440488301119,
+    "signature__paysim__origins_seen_more_than_once": 0.0011828721534237916,
+    "signature__paysim__steps": 354,
+    "signature__paysim__step_max": 354,
+    "signature__paysim__fraud_share_in_later_half_of_step_range": 0.49077117572692797,
+    "signature__paysim__rows_share_in_later_half_of_step_range": 0.6153999420409592,
+    "signature__paysim__fraud_per_step_cv": 0.4516746248575847
+  },
+  "ci": {
+    "synthetic_paysim: PR-AUC native (seed-avg)": [
+      0.876397614666327,
+      0.9396102349853658
+    ],
+    "synthetic_paysim: native - minus balance errors": [
+      0.5199997965775504,
+      0.6969800584300002
+    ],
+    "synthetic_paysim: native - minus all balance columns": [
+      0.433834211724172,
+      0.6595186051483496
+    ],
+    "paysim: PR-AUC native (seed-avg)": [
+      0.9999999999999999,
+      1.0
+    ],
+    "paysim: native - minus balance errors": [
+      0.0,
+      0.005563370645175136
+    ],
+    "paysim: native - minus all balance columns": [
+      0.8147338737356169,
+      0.8734671846096446
+    ],
+    "paysim: within - transfer from synthetic_paysim": [
+      0.4098419094094947,
+      0.4724221324183728
+    ],
+    "synthetic_paysim: within - transfer from paysim": [
+      0.8303405764809693,
+      0.9411878803035986
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/paysim_vs_generator.json",
+      "sha256": "22c8bdc5e34f382959b4fd65962077ebf5d754810cb03112247f03deb2d1a122"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/paysim_vs_generator_runs.csv",
+      "sha256": "a3ed032f01de6261934798cf334045161f91ac56d126862fcd8506a02b82371c"
+    }
+  ],
+  "notes": ""
+}

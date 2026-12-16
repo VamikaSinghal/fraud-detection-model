@@ -1,0 +1,440 @@
+{
+  "experiment_id": "a19-calibration.e1_calibrators_on_population.20261205T032838.1143a4afd0",
+  "study": "a19-calibration",
+  "name": "e1_calibrators_on_population",
+  "timestamp": "2026-12-05T03:28:38+00:00",
+  "git": {
+    "commit": "58efb16898974f15444993f00e0a9f47e778d437",
+    "branch": "sprint/a19-calibration",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (shipped splits + fresh files from synth.generate)",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "calibrators fitted on the shipped validation split or on pieces of 30 pool files; scored on 30 other files",
+  "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029
+  ],
+  "config": {
+    "eps_logloss": 1e-06,
+    "t_bayes": 0.09090909090909091,
+    "c_fn": 10.0,
+    "c_fp": 1.0,
+    "eval_seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027,
+      2028,
+      2029
+    ],
+    "fit": {
+      "split": "shipped validation",
+      "rows": 45000,
+      "frauds": 59,
+      "train_counts_n0_n1": [
+        209727,
+        273
+      ],
+      "isotonic_equals_served": true,
+      "tuned_raw_threshold": 0.6053428547829771,
+      "isotonic_knots": 24,
+      "isotonic_levels": 12
+    },
+    "rows": 9000000,
+    "frauds": 11700,
+    "n_boot": 1000
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": "probability calibration",
+  "metrics": {
+    "isotonic.brier": 0.00035900591672295164,
+    "isotonic.logloss": 0.0015270771469095784,
+    "isotonic.expected_over_observed": 1.0871643834936058,
+    "isotonic.cost_per_45k": 84.14999999999999,
+    "isotonic.expected_cost_per_45k": 73.46062849486758,
+    "isotonic.slope": 0.850820894162751,
+    "isotonic.share_frauds_p0": 0.009487179487179488,
+    "isotonic.ece_equal_mass_15_top1pct": 0.011584668032606505,
+    "isotonic.autoblock_recall": 0.431025641025641,
+    "platt.brier": 0.00035729305759620163,
+    "platt.logloss": 0.0014098057821760482,
+    "platt.expected_over_observed": 1.0644264173992368,
+    "platt.cost_per_45k": 80.86,
+    "platt.expected_cost_per_45k": 89.00924293222273,
+    "platt.slope": 1.0537178849061912,
+    "platt.share_frauds_p0": 0.0,
+    "platt.ece_equal_mass_15_top1pct": 0.014040694047911105,
+    "platt.autoblock_recall": 0.4395726495726496,
+    "beta.brier": 0.0003587603836851606,
+    "beta.logloss": 0.001408367356279624,
+    "beta.expected_over_observed": 1.0659953990881088,
+    "beta.cost_per_45k": 80.78,
+    "beta.expected_cost_per_45k": 90.90552628934388,
+    "beta.slope": 1.067588655351791,
+    "beta.share_frauds_p0": 0.0,
+    "beta.ece_equal_mass_15_top1pct": 0.015656879015041706,
+    "beta.autoblock_recall": 0.33632478632478635,
+    "prior.brier": 0.0005120034046783074,
+    "prior.logloss": 0.0021885981426503845,
+    "prior.expected_over_observed": 0.5038514469629054,
+    "prior.cost_per_45k": 115.125,
+    "prior.expected_cost_per_45k": 38.49906451715613,
+    "prior.slope": 0.8944543100608762,
+    "prior.share_frauds_p0": 0.0,
+    "prior.ece_equal_mass_15_top1pct": 0.0629721706174445,
+    "prior.autoblock_recall": 0.0,
+    "bias.brier": 0.00037372796977844344,
+    "bias.logloss": 0.0014547854991693362,
+    "bias.expected_over_observed": 1.0640007547283716,
+    "bias.cost_per_45k": 82.71,
+    "bias.expected_cost_per_45k": 49.02859635407101,
+    "bias.slope": 0.8458126248923565,
+    "bias.share_frauds_p0": 0.0,
+    "bias.ece_equal_mass_15_top1pct": 0.01927512646314173,
+    "bias.autoblock_recall": 0.657094017094017,
+    "raw.brier": 0.0010943276813439955,
+    "raw.logloss": 0.004625461796827963,
+    "raw.expected_over_observed": 2.5631868811167875,
+    "raw.cost_per_45k": 165.855,
+    "raw.expected_cost_per_45k": 351.5517694283834,
+    "raw.slope": 0.8458146572829722,
+    "raw.share_frauds_p0": 0.0,
+    "raw.ece_equal_mass_15_top1pct": 0.16606751456927904,
+    "raw.autoblock_recall": 0.8927350427350428,
+    "platt_minus_isotonic.brier": -1.7128591267500065e-06,
+    "platt_minus_isotonic.logloss": -0.00011727136473353023,
+    "platt_minus_isotonic.cost_per_45k": -3.289999999999992,
+    "beta_minus_isotonic.brier": -2.4553303779105244e-07,
+    "beta_minus_isotonic.logloss": -0.00011870979062995435,
+    "beta_minus_isotonic.cost_per_45k": -3.3699999999999903,
+    "prior_minus_isotonic.brier": 0.00015299748795535574,
+    "prior_minus_isotonic.logloss": 0.0006615209957408061,
+    "prior_minus_isotonic.cost_per_45k": 30.97500000000001,
+    "test.isotonic.brier": 0.0003384394284903691,
+    "oracle_cost_per_45k": 80.47
+  },
+  "ci": {
+    "isotonic.brier": [
+      0.0003507610190994176,
+      0.00036753331172361027
+    ],
+    "isotonic.logloss": [
+      0.0014875127552940843,
+      0.0015702161202079583
+    ],
+    "isotonic.expected_over_observed": [
+      1.0796934583538673,
+      1.095078274851635
+    ],
+    "isotonic.cost_per_45k": [
+      82.19412500000001,
+      86.340875
+    ],
+    "isotonic.expected_cost_per_45k": [
+      72.85276968211906,
+      74.06489319388484
+    ],
+    "isotonic.slope": [
+      0.8378120010724738,
+      0.8641646506030836
+    ],
+    "isotonic.share_frauds_p0": [
+      0.0077777777777777776,
+      0.011284188034188033
+    ],
+    "isotonic.ece_equal_mass_15_top1pct": [
+      0.010682226076621082,
+      0.012604440967184927
+    ],
+    "isotonic.autoblock_recall": [
+      0.41999786324786326,
+      0.4411111111111111
+    ],
+    "platt.brier": [
+      0.0003484148201597282,
+      0.0003662141777654079
+    ],
+    "platt.logloss": [
+      0.00137685112825282,
+      0.0014438710064027447
+    ],
+    "platt.expected_over_observed": [
+      1.0570031098098118,
+      1.0724687891708857
+    ],
+    "platt.cost_per_45k": [
+      78.47925000000001,
+      83.5955
+    ],
+    "platt.expected_cost_per_45k": [
+      88.42096486154576,
+      89.57086301134157
+    ],
+    "platt.slope": [
+      1.0448977551922176,
+      1.061076668567818
+    ],
+    "platt.share_frauds_p0": [
+      0.0,
+      0.0
+    ],
+    "platt.ece_equal_mass_15_top1pct": [
+      0.013046245246076458,
+      0.01521922293286622
+    ],
+    "platt.autoblock_recall": [
+      0.42828846153846156,
+      0.4495747863247863
+    ],
+    "beta.brier": [
+      0.00035020822602585224,
+      0.0003674399953535138
+    ],
+    "beta.logloss": [
+      0.0013767271919119346,
+      0.0014416753569666339
+    ],
+    "beta.expected_over_observed": [
+      1.0589694790913713,
+      1.0737485310680024
+    ],
+    "beta.cost_per_45k": [
+      78.225,
+      83.42575
+    ],
+    "beta.expected_cost_per_45k": [
+      90.28824086951622,
+      91.52861604830629
+    ],
+    "beta.slope": [
+      1.0576571159025685,
+      1.0761755827772934
+    ],
+    "beta.share_frauds_p0": [
+      0.0,
+      0.0
+    ],
+    "beta.ece_equal_mass_15_top1pct": [
+      0.014840212655952967,
+      0.01680358657414942
+    ],
+    "beta.autoblock_recall": [
+      0.32709188034188036,
+      0.34470299145299144
+    ],
+    "prior.brier": [
+      0.0005037325043567794,
+      0.0005209279007835976
+    ],
+    "prior.logloss": [
+      0.0021369179569918836,
+      0.0022450832307660553
+    ],
+    "prior.expected_over_observed": [
+      0.49891428167995294,
+      0.5089405175979048
+    ],
+    "prior.cost_per_45k": [
+      110.863125,
+      119.20675
+    ],
+    "prior.expected_cost_per_45k": [
+      38.0603039904431,
+      38.95057401694217
+    ],
+    "prior.slope": [
+      0.8878930976750884,
+      0.9000518242148003
+    ],
+    "prior.share_frauds_p0": [
+      0.0,
+      0.0
+    ],
+    "prior.ece_equal_mass_15_top1pct": [
+      0.06219953930164247,
+      0.06369561760312366
+    ],
+    "prior.autoblock_recall": [
+      0.0,
+      0.0
+    ],
+    "bias.brier": [
+      0.00036413023166386946,
+      0.0003835743784514224
+    ],
+    "bias.logloss": [
+      0.0014154324719377535,
+      0.0014959387500967135
+    ],
+    "bias.expected_over_observed": [
+      1.055877381903778,
+      1.0723987192075701
+    ],
+    "bias.cost_per_45k": [
+      80.13975,
+      85.270375
+    ],
+    "bias.expected_cost_per_45k": [
+      48.54230180431996,
+      49.511118897811755
+    ],
+    "bias.slope": [
+      0.8387329932516165,
+      0.8517191501980506
+    ],
+    "bias.share_frauds_p0": [
+      0.0,
+      0.0
+    ],
+    "bias.ece_equal_mass_15_top1pct": [
+      0.018075292567624968,
+      0.02036436272422604
+    ],
+    "bias.autoblock_recall": [
+      0.6475192307692308,
+      0.6666666666666666
+    ],
+    "raw.brier": [
+      0.0010807080373896772,
+      0.001108002575007209
+    ],
+    "raw.logloss": [
+      0.004567831198415231,
+      0.00468638343523507
+    ],
+    "raw.expected_over_observed": [
+      2.5507050711823043,
+      2.5754952643723477
+    ],
+    "raw.cost_per_45k": [
+      164.12475,
+      167.61012499999998
+    ],
+    "raw.expected_cost_per_45k": [
+      350.0270950090383,
+      352.9822711967731
+    ],
+    "raw.slope": [
+      0.838734078043304,
+      0.8517216029738401
+    ],
+    "raw.share_frauds_p0": [
+      0.0,
+      0.0
+    ],
+    "raw.ece_equal_mass_15_top1pct": [
+      0.16477538373601236,
+      0.16726250612400315
+    ],
+    "raw.autoblock_recall": [
+      0.8872628205128205,
+      0.8978653846153847
+    ],
+    "platt_minus_isotonic.brier": [
+      -3.865576090660487e-06,
+      5.131745694670738e-07
+    ],
+    "platt_minus_isotonic.logloss": [
+      -0.0001348116105242398,
+      -0.00010045747526039078
+    ],
+    "platt_minus_isotonic.cost_per_45k": [
+      -4.745125000000004,
+      -1.8596249999999999
+    ],
+    "beta_minus_isotonic.brier": [
+      -2.377057218856866e-06,
+      1.971166466029472e-06
+    ],
+    "beta_minus_isotonic.logloss": [
+      -0.00013625807137200165,
+      -0.00010173306149941157
+    ],
+    "beta_minus_isotonic.cost_per_45k": [
+      -4.4857499999999995,
+      -2.284874999999997
+    ],
+    "prior_minus_isotonic.brier": [
+      0.00014822858946076203,
+      0.00015748128927899706
+    ],
+    "prior_minus_isotonic.logloss": [
+      0.0006316155047435103,
+      0.0006898390125343679
+    ],
+    "prior_minus_isotonic.cost_per_45k": [
+      27.554625000000005,
+      34.440124999999995
+    ]
+  },
+  "runtime_s": 116.8855550289154,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-2/experiments/results/a19-calibration/e1_methods.json",
+      "sha256": "7679fdb9801e57bf22142f5ebb33ffa7855d98540449068b613661dd851e145f"
+    }
+  ],
+  "notes": "Calibrators fitted once on the shipped validation split (59 frauds); cluster bootstrap over files."
+}

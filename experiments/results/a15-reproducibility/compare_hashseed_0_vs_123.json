@@ -1,0 +1,200 @@
+{
+ "a": "core_h0",
+ "b": "core_h123",
+ "only_in_a": [],
+ "only_in_b": [],
+ "identical": [
+  "DATASHEET.md",
+  "README.md",
+  "THREAT_MODEL.md",
+  "models/calibration.json",
+  "models/conformal.json",
+  "models/counterfactual.json",
+  "models/datasheet.json",
+  "models/drift.json",
+  "models/fairness.json",
+  "models/ood.json",
+  "models/policy.json",
+  "models/replay.json",
+  "models/robustness.json",
+  "models/safety_evals.json",
+  "models/stability.json",
+  "models/test_metrics.json",
+  "models/threshold_policy.json",
+  "models/thresholds.json",
+  "models/tuned_params.json",
+  "reports/ablation.md",
+  "reports/bench.md",
+  "reports/benchmark_datasets.md",
+  "reports/benchmark_transfer.md",
+  "reports/calibration.md",
+  "reports/confidence.md",
+  "reports/conformal.md",
+  "reports/counterfactual.md",
+  "reports/drift.md",
+  "reports/experiments.md",
+  "reports/fairness.md",
+  "reports/feedback.md",
+  "reports/ood.md",
+  "reports/poison.md",
+  "reports/policy.md",
+  "reports/privacy.md",
+  "reports/release.md",
+  "reports/replay.md",
+  "reports/results.md",
+  "reports/robustness.md",
+  "reports/safety_evals.md",
+  "reports/scorecard.md",
+  "reports/stability.md",
+  "reports/threshold_policy.md",
+  "reports/uncertainty.md"
+ ],
+ "timing_only": [
+  "models/metrics_val.json",
+  "reports/lineage.md",
+  "reports/tuning.md",
+  "runs/runs.jsonl"
+ ],
+ "substantive": {
+  "MODEL_CARD.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-- Artifact lineage: model fingerprint `5e47222a133ab2dd`, data fingerprint `09f2f59f62cf9823`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-lineage --strict` fails when any",
+    "+- Artifact lineage: model fingerprint `5e47222a133ab2dd`, data fingerprint `c47ff8d0d133f81b`; stale artifacts at card time: ablation, uncertainty, experiments, privacy, release, feedback, poison, scorecard, confidence. `fraud-lineage --strict` fails when any"
+   ]
+  },
+  "REPORT.md": {
+   "differing_lines": 36,
+   "substantive_lines": 2,
+   "examples": [
+    "-",
+    "+"
+   ]
+  },
+  "models/lineage.json": {
+   "differing_values": 18,
+   "substantive_values": 1,
+   "examples": [
+    {
+     "path": "/data/fingerprint",
+     "a": "09f2f59f62cf9823",
+     "b": "c47ff8d0d133f81b"
+    }
+   ]
+  }
+ },
+ "binary_files_identical": {
+  "data/processed/test.parquet": true,
+  "data/processed/train.parquet": true,
+  "data/processed/val.parquet": true,
+  "data/raw/synthetic.csv": true,
+  "models/best.joblib": true,
+  "models/hardened.joblib": true,
+  "models/hist_gradient_boosting.joblib": true,
+  "models/logistic_regression.joblib": true,
+  "models/random_forest.joblib": true,
+  "models/temporal.joblib": true
+ },
+ "figures": {
+  "compared": 16,
+  "identical": 16,
+  "different": []
+ },
+ "models": {
+  "best.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    0.005090257743786525,
+    0.005090257743786525
+   ]
+  },
+  "hardened.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    0.7751661256240523,
+    0.7751661256240523
+   ]
+  },
+  "hist_gradient_boosting.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "logistic_regression.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "random_forest.joblib": {
+   "predictions_bit_identical": false,
+   "estimator_joblib_hash_equal": false,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    null,
+    null
+   ]
+  },
+  "temporal.joblib": {
+   "predictions_bit_identical": true,
+   "estimator_joblib_hash_equal": true,
+   "pickle_fingerprint_equal": null,
+   "estimator_fingerprint_equal": null,
+   "decision_fingerprint_equal": null,
+   "threshold": [
+    0.021206451455800107,
+    0.021206451455800107
+   ]
+  }
+ },
+ "env": {
+  "a": {
+   "PYTHONHASHSEED": "0",
+   "OMP_NUM_THREADS": "2",
+   "LOKY_MAX_CPU_COUNT": "2",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "b": {
+   "PYTHONHASHSEED": "123",
+   "OMP_NUM_THREADS": "2",
+   "LOKY_MAX_CPU_COUNT": "2",
+   "OPENBLAS_NUM_THREADS": "2"
+  },
+  "xgboost": [
+   false,
+   false
+  ]
+ },
+ "failed_steps": {
+  "a": [],
+  "b": []
+ },
+ "summary": {
+  "files_compared": 51,
+  "identical": 44,
+  "timing_only": 4,
+  "substantive": 3
+ }
+}

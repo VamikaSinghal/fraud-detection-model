@@ -93,8 +93,9 @@ def _native_raw(df: pd.DataFrame) -> pd.DataFrame:
     return X
 
 
-NATIVE = {"synthetic_paysim": _native_paysim, "paysim": _native_paysim, "handbook_sim": _native_handbook,
-          "ulb_creditcard": _native_raw, "baf_base": _native_raw, "ieee_cis": _native_raw}
+NATIVE = {"synthetic_paysim": _native_paysim, "paysim": _native_paysim, "paysim_mirror": _native_paysim,
+          "handbook_sim": _native_handbook, "ulb_creditcard": _native_raw, "baf_base": _native_raw,
+          "ieee_cis": _native_raw, "elliptic": _native_raw}
 
 
 def native(df: pd.DataFrame, spec: DatasetSpec) -> tuple[pd.DataFrame, FeatureSchema]:

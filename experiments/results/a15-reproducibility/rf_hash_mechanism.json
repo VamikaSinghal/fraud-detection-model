@@ -1,0 +1,60 @@
+{
+ "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "model": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/models/random_forest.joblib",
+ "processes": [
+  {
+   "node_table_raw_bytes": "90332a957dbd",
+   "node_table_field_by_field": "d9ed4eec8354",
+   "values": "6f151d38c23b",
+   "tree_scalars_and_wrapper_attrs": "39a5a73ff826",
+   "forest_attrs": "c8e019549a2d",
+   "node_itemsize": 64,
+   "padding_bytes_per_node": 7,
+   "trees": 150,
+   "nodes_total": 31122,
+   "pickle_sha": "7dbf725ea1ce",
+   "joblib_hash": "dcb5ddd8135d"
+  },
+  {
+   "node_table_raw_bytes": "8ad944775517",
+   "node_table_field_by_field": "d9ed4eec8354",
+   "values": "6f151d38c23b",
+   "tree_scalars_and_wrapper_attrs": "39a5a73ff826",
+   "forest_attrs": "c8e019549a2d",
+   "node_itemsize": 64,
+   "padding_bytes_per_node": 7,
+   "trees": 150,
+   "nodes_total": 31122,
+   "pickle_sha": "366571a1780e",
+   "joblib_hash": "fc5b95b11de1"
+  },
+  {
+   "node_table_raw_bytes": "8dc30d70e55c",
+   "node_table_field_by_field": "d9ed4eec8354",
+   "values": "6f151d38c23b",
+   "tree_scalars_and_wrapper_attrs": "39a5a73ff826",
+   "forest_attrs": "c8e019549a2d",
+   "node_itemsize": 64,
+   "padding_bytes_per_node": 7,
+   "trees": 150,
+   "nodes_total": 31122,
+   "pickle_sha": "f111186d0d98",
+   "joblib_hash": "b307d94810ed"
+  }
+ ],
+ "pieces_that_change": [
+  "joblib_hash",
+  "node_table_raw_bytes",
+  "pickle_sha"
+ ],
+ "pieces_that_do_not": [
+  "forest_attrs",
+  "node_itemsize",
+  "node_table_field_by_field",
+  "nodes_total",
+  "padding_bytes_per_node",
+  "tree_scalars_and_wrapper_attrs",
+  "trees",
+  "values"
+ ]
+}

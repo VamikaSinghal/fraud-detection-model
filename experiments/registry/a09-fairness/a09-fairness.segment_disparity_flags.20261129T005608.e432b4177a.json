@@ -1,0 +1,180 @@
+{
+  "experiment_id": "a09-fairness.segment_disparity_flags.20261129T005608.e432b4177a",
+  "study": "a09-fairness",
+  "name": "segment_disparity_flags",
+  "timestamp": "2026-11-29T00:56:08+00:00",
+  "git": {
+    "commit": "c4df1cf79b54f0aa3f9e42004652c9b9ce94f70b",
+    "branch": "sprint/a09-fairness-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "shipped test (58 frauds) + 2.4M-row fresh pool",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201,
+    202,
+    203,
+    204,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "bootstrap": "stratified legit-row multinomial, B=4000, worst group re-chosen per resample",
+    "binom_test": "conditional exact one-sided test of ratio <= 1.25 per group, Holm within segment",
+    "bins": "fitted on shipped training split"
+  },
+  "model": "hist_gradient_boosting (models/best.joblib = m0; replicates m1-m4)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "type_test_ratio": 4.186882802310416,
+    "amount_band_test_ratio": 4.037424073816479,
+    "origin_balance_test_ratio": 1.5467905696093616,
+    "destination_test_ratio": 1.5339613625503448,
+    "hour_band_test_ratio": 1.4381374256574828,
+    "amount_tertiles_test_ratio": 2.394793068655105,
+    "amount_deciles_test_ratio": 6.315737699158571,
+    "amount_log10_test_ratio": 8.169137611760563,
+    "origin_tertiles_test_ratio": 1.7613434839265945,
+    "origin_nonempty_only_test_ratio": 1.0820168645672001,
+    "type_fraud_bearing_only_test_ratio": 1.8054779206260483,
+    "hour_2_test_ratio": 1.181432486861746,
+    "hour_6_test_ratio": 1.6892255754196053,
+    "hour_24_test_ratio": 3.697408473879062,
+    "new_destination_test_ratio": 1.5633935249273825,
+    "type_population_ratio": 4.65467856924047,
+    "amount_band_population_ratio": 4.169965114351387,
+    "origin_balance_population_ratio": 1.6691454088795625,
+    "destination_population_ratio": 1.5394259201693516,
+    "hour_band_population_ratio": 1.1647223184651,
+    "amount_tertiles_population_ratio": 2.7390139613589843,
+    "amount_deciles_population_ratio": 6.487082427889705,
+    "amount_log10_population_ratio": 17.4679012358675,
+    "origin_tertiles_population_ratio": 1.7303294818040855,
+    "origin_nonempty_only_population_ratio": 1.1690619642374367,
+    "type_fraud_bearing_only_population_ratio": 2.0015653832549747,
+    "hour_2_population_ratio": 1.0194324979214233,
+    "hour_6_population_ratio": 1.1859468114546383,
+    "hour_24_population_ratio": 1.2811545255206014,
+    "new_destination_population_ratio": 1.396659893946308,
+    "type_flag_binom_holm": true,
+    "amount_band_flag_binom_holm": true,
+    "origin_balance_flag_binom_holm": false,
+    "destination_flag_binom_holm": true,
+    "hour_band_flag_binom_holm": false,
+    "amount_tertiles_flag_binom_holm": true,
+    "amount_deciles_flag_binom_holm": true,
+    "amount_log10_flag_binom_holm": true,
+    "origin_tertiles_flag_binom_holm": false,
+    "origin_nonempty_only_flag_binom_holm": false,
+    "type_fraud_bearing_only_flag_binom_holm": false,
+    "hour_2_flag_binom_holm": false,
+    "hour_6_flag_binom_holm": false,
+    "hour_24_flag_binom_holm": false,
+    "new_destination_flag_binom_holm": true,
+    "flags_of_five_m0_flag_point": 5,
+    "flags_of_five_m0_flag_boot_lo": 4,
+    "flags_of_five_m0_flag_binom_holm": 3,
+    "flags_of_five_m1_flag_point": 5,
+    "flags_of_five_m1_flag_boot_lo": 5,
+    "flags_of_five_m1_flag_binom_holm": 2,
+    "flags_of_five_m2_flag_point": 5,
+    "flags_of_five_m2_flag_boot_lo": 4,
+    "flags_of_five_m2_flag_binom_holm": 3,
+    "flags_of_five_m3_flag_point": 5,
+    "flags_of_five_m3_flag_boot_lo": 4,
+    "flags_of_five_m3_flag_binom_holm": 3,
+    "flags_of_five_m4_flag_point": 5,
+    "flags_of_five_m4_flag_boot_lo": 5,
+    "flags_of_five_m4_flag_binom_holm": 4
+  },
+  "ci": {
+    "type_test_ratio_bootstrap_worst_group_reselected": [
+      2.4314565522686746,
+      6.144792754689346
+    ],
+    "amount_band_test_ratio_bootstrap_worst_group_reselected": [
+      3.326518312448544,
+      4.639312680710338
+    ],
+    "origin_balance_test_ratio_bootstrap_worst_group_reselected": [
+      1.4360278694746953,
+      2.0207614067241724
+    ],
+    "destination_test_ratio_bootstrap_worst_group_reselected": [
+      1.5235079803911766,
+      1.5439754912972465
+    ],
+    "hour_band_test_ratio_bootstrap_worst_group_reselected": [
+      1.1361354781860098,
+      2.0559761238681964
+    ],
+    "amount_tertiles_test_ratio_bootstrap_worst_group_reselected": [
+      1.979161783141126,
+      2.7563785182211515
+    ],
+    "amount_deciles_test_ratio_bootstrap_worst_group_reselected": [
+      4.748216520577279,
+      7.877371803090398
+    ],
+    "amount_log10_test_ratio_bootstrap_worst_group_reselected": [
+      5.10353677942935,
+      11.464104827349752
+    ],
+    "origin_tertiles_test_ratio_bootstrap_worst_group_reselected": [
+      1.527089641593676,
+      2.451309255778208
+    ],
+    "origin_nonempty_only_test_ratio_bootstrap_worst_group_reselected": [
+      1.003765958327798,
+      1.401631518687704
+    ],
+    "type_fraud_bearing_only_test_ratio_bootstrap_worst_group_reselected": [
+      1.0463625194080775,
+      2.6529656217071116
+    ],
+    "hour_2_test_ratio_bootstrap_worst_group_reselected": [
+      1.0051867477095189,
+      1.4911592290627977
+    ],
+    "hour_6_test_ratio_bootstrap_worst_group_reselected": [
+      1.258996598057524,
+      2.5376637705926903
+    ],
+    "hour_24_test_ratio_bootstrap_worst_group_reselected": [
+      2.644818769510889,
+      6.688007290001917
+    ],
+    "new_destination_test_ratio_bootstrap_worst_group_reselected": [
+      1.355127758073803,
+      1.7392927486437026
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/segments/disparity.csv",
+      "sha256": "862e6a42a107a9cfc515f70aa261813588b5f35ad1804e144d9787af7a43ff2e"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh 300k-row files processed as fraud-data does (common.processed); pool = seeds 101-108 (2.4M rows), validation draws = seeds 201-204, replicates m1-m4 = data seeds 1-4 with the shipped recipe and tuned parameters; segment bins fitted on the shipped training split"
+}

@@ -1,0 +1,3 @@
+cube_cell,d1_config,rows,columns,identical
+cap0.01_acc0.9_L0,oracle,21,10,True
+capinf_acc0.9_L0,oracle_unlimited,21,10,True

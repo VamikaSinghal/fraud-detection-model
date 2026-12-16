@@ -1,0 +1,177 @@
+{
+ "agent": "A11 software architect (a11-architecture)",
+ "branch_head": "63a7e9bd06be39f6d137ea51046b61fbd88f7fee",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 63a7e9b in a clean detached worktree: `$PY -m pytest -q -p no:cacheprovider` -> 125 passed, 12 xfailed, 3 warnings in 148 s (matches the specialist's 125 / 12). `ruff check src tests`: All checks passed (scripts/sprint/a11-architecture also clean). Revert checks were run on scratch copies of the tree (outside the worktree, through the same $PY wrapper) so the worktree was never modified: with all 9 src files at the pre-change commit 2c9841a, tests/test_sprint_architecture.py (strict-xfail tests deselected) gives 11 failed, 7 passed; with only scorecard.py reverted the NaN-rank test fails (IntCastingNaNError) and the unchanged-ranks test passes; with only dashboard.py reverted the import test fails ('calls 1'). Not completed: a `--runxfail` run of the 6 strict-xfail tests and an in-memory document build from the baseline models/ were queued for over 15 minutes behind 39 competing wrapper processes and never got a compute slot.",
+ "ownership_violations": [],
+ "findings": [
+  {
+   "id": "ARC-01",
+   "verdict": "confirmed",
+   "evidence": "Ran scripts/sprint/a11-architecture/missing_artifacts.py against the pre-change source (scratch copy with the 9 src files from 2c9841a) and against the branch. Output is identical to the committed missing_artifacts_before.json and missing_artifacts_after.json: silent 15 of 24 (model card), 21 of 25 (README summary), 7 of 11 (threat model) before, 0 after; clean `make all` scenario 1 of 5, 1 of 6, 0 of 3 before, 5/5, 6/6, 3/3 after. The three test_every_missing_artifact_is_named... tests (a second, independent definition: the count of the `make <target>` hint must rise) fail on the old source and pass on the branch. The 4 golden tests pass on BOTH sources, so the byte-identical claim for a complete artifact set holds. All PRODUCERS values are real Makefile targets."
+  },
+  {
+   "id": "ARC-02",
+   "verdict": "confirmed",
+   "evidence": "Makefile:126 trust list has no poison, feedback or release. Old-source run prints 'run `make trust`' hints: 2 for the threat model in the make-all scenario; branch prints 0. test_threat_model_points_at_the_target_that_produces_the_artifact fails on the old source, passes on the branch."
+  },
+  {
+   "id": "ARC-03",
+   "verdict": "partially_confirmed",
+   "evidence": "Mechanism confirmed by reading: monitor.build_reference (monitor.py:37-50) returns no model identity; monitor.check_features scores with the current bundle but uses ref['threshold'], ref['alert_rate'] and ref['score_hist']; replay.py:194 and api.py:223 reuse an existing file; it is absent from lineage.MODEL_ARTIFACTS and release.REFIT_AFTER_PROMOTION. But the statement 'no make goal writes it' (report evidence, doc ARC-03 and ARC-14) is false: Makefile:41-42 is `monitor: uv run fraud-monitor --reference $(BATCH)`, which rebuilds the reference on every call. The specialist's own artifact_flow.json says 'never written by this goal; written_outside_goal_by: [monitor]', i.e. only the trust/all/real chains omit it. 'fraud-monitor keeps an existing one' is true only for the bare CLI without --reference. No stale-reference verdict change was measured; the xfail only asserts a missing key. The baseline models/ has no monitor_reference.json, so replay currently builds a fresh one in memory."
+  },
+  {
+   "id": "ARC-04",
+   "verdict": "confirmed",
+   "evidence": "Re-ran `$PY scripts/sprint/a11-architecture/readme_order.py` (22.6 s): output identical to the committed readme_order.json: PR-AUC 0.8547, ROC 0.9985, precision 0.7385, recall 0.8276, threshold 0.2471, TP/FP/FN 48/17/10 vs documented 0.8887, 0.9846, 0.5761, 0.9138, 0.6053, 53/39/5. Independent sources agree: experiments/results/orchestrator/seed_optimism.csv row `42,default` has test PR-AUC 0.85468 and validation 0.8126; baseline/steps.tsv shows the baseline ran synth, splits, tune, train, evaluate (tune first). Code: train.py:134-139 applies tuned_params.json only if present; tune.py writes only the params file and report; Makefile:157 `real: data splits train tune evaluate ...`; README.md:62-63. Caveats: one seed, 58 test frauds, HGB only (RF 0.726 and LR 0.318 validation PR-AUC cannot win selection); true on a clean checkout only (models/ is gitignored, a kept tuned_params.json changes the outcome, which the doc says); for the README it depends on reading the quick-start list literally, whereas `make real` is unambiguous."
+  },
+  {
+   "id": "ARC-05",
+   "verdict": "confirmed",
+   "evidence": "tune.py:113-115 on the branch: `existing = json.loads(...)`, `PARAMS_PATH.write_text(json.dumps({**existing, **chosen}))`, and `chosen` gets an entry only when the best trial is not 'default'. The strict xfail test passed as xfail in my full-suite run. Not isolated which of its two asserts fires (the --runxfail run never got a slot); code reading says the second."
+  },
+  {
+   "id": "ARC-06",
+   "verdict": "partially_confirmed",
+   "evidence": "Mechanism confirmed by reading: config.py:26-30 data_source() is `RAW_CSV.exists()`; datasheet.py:55 on this branch (the doc cites :51, the pre-change line) uses the same test; tests/conftest.py has no RAW_CSV patch. The single-assert strict xfail passed as xfail. The consequence stated in the doc ('make real would stamp leftover synthetic ablation, experiments and release numbers as PaySim') is a prediction that was never run (no real PaySim), and it omits two mitigations visible in the code: reports/<name>.md embedded in REPORT.md keep the stamp written when they were generated, and lineage flags artifacts older than the model as stale in the card and summary."
+  },
+  {
+   "id": "ARC-07",
+   "verdict": "confirmed",
+   "evidence": "Independent regex count of module-level `NAME = config.X / ...` bindings: 37 plus the lineage.DOCS dict = 38 in 34 modules at 2c9841a, 29 + 1 = 30 in 27 modules at HEAD, matching the doc. test_outputs_follow_config_root_when_the_module_runs fails on the old source and passes on the branch."
+  },
+  {
+   "id": "ARC-08",
+   "verdict": "confirmed",
+   "evidence": "With only scorecard.py reverted, test_scorecard_rank_survives_an_axis_that_could_not_be_measured fails with pandas IntCastingNaNError; on the branch it passes and test_scorecard_rank_is_unchanged_without_missing_values passes on both. The old write_report and plot already rendered non-finite values as '-', so only rank() could not handle NaN. Whether a NaN axis occurs in a real fraud-scorecard run was not demonstrated by either of us."
+  },
+  {
+   "id": "ARC-09",
+   "verdict": "confirmed",
+   "evidence": "With only dashboard.py reverted the import probe prints 'calls 1' (returncode 0); on the branch 'calls 0'. tests/test_dashboard.py (AppTest.from_file, asserts on rendered metrics and expanders) still passes in the full suite, so the `__main__` guard does not stop Streamlit running the app."
+  },
+  {
+   "id": "ARC-10",
+   "verdict": "partially_confirmed",
+   "evidence": "Import chain confirmed by reading: api.py:33 imports monitor; monitor.py:19,21 imports drift.EXPECTED_SHIFT and train.load_split; drift.py:13-22 imports matplotlib.pyplot, evaluate and train.fit; ood.py:37 imports adversarial.ATTACKS. The strict xfail passed as xfail in the full suite. The module counts (12 after import, 15 after first score) were not re-run."
+  },
+  {
+   "id": "ARC-11",
+   "verdict": "not_checked",
+   "evidence": "Only spot-checked: load_split appears in 15 src modules including train; api._score calls score() then matrix() (api.py:163-164). The 45,000-row score-equivalence probe (max difference 3.3e-16) was not re-run."
+  },
+  {
+   "id": "ARC-12",
+   "verdict": "partially_confirmed",
+   "evidence": "config.TRAIN_FRAC is referenced nowhere in src, tests or scripts outside its definition (grep). The disparity-literal and OOD-rule duplication counts were not re-derived."
+  },
+  {
+   "id": "ARC-13",
+   "verdict": "confirmed",
+   "evidence": "`git grep -l model_card 2c9841a -- tests` returns nothing (exit 1); the branch adds golden and missing-artifact tests that call model_card.build."
+  },
+  {
+   "id": "ARC-14",
+   "verdict": "partially_confirmed",
+   "evidence": "Makefile:126 and :144 confirm trust/all never run ablation, experiments, release, feedback, poison or tune, and Makefile:157 runs trust (documents) before feedback and poison while echoing that the documents are regenerated. The part 'replay reads monitor_reference.json, which no goal writes' is wrong as worded: `make monitor` writes it (see ARC-03)."
+  },
+  {
+   "id": "ARC-15",
+   "verdict": "confirmed",
+   "evidence": "`grep -rn 'get(\"threshold\", 0.5)' src` gives 16 sites in 14 files; train.py:158 overwrites best.joblib with the bare bundle. Marked by the specialist as a prior finding (AUD-39 mechanism), not new."
+  },
+  {
+   "id": "ARC-16",
+   "verdict": "confirmed",
+   "evidence": "Independent check that is cleaner than the specialist's: after my full-suite run in an untouched detached worktree, an mtime scan against a marker taken before the suite started found only 49 files under .hypothesis/ (a tool cache created in the repository root); `git status` is clean. So no file outside tool caches was written. The specialist's two audit runs were contaminated by their own concurrent edits (79 created in the base run; 20 created and 7 modified in the branch run, and the registry entry records modified: 7), and write_audit.py's SKIP_DIRS excludes .hypothesis, so 'wrote nothing' really means 'nothing outside caches, after attributing the changed files by path'."
+  },
+  {
+   "id": "ARC-17",
+   "verdict": "not_checked",
+   "evidence": "The ECE-equivalence probe was not re-run."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/config.py",
+   "verdict": "correct",
+   "note": "16 lines added, 0 removed or renamed: under_root() and shown(). shown() falls back to the full path instead of raising in relative_to. test_config_path_helpers_follow_root fails on the old source (AttributeError: an API-existence failure, not a behavioural one)."
+  },
+  {
+   "file": "src/fraud_detection/report.py",
+   "verdict": "correct",
+   "note": "Artifacts loader replaces the private _load; PRODUCERS is derived from lineage.MODEL_ARTIFACTS plus 6 untracked files, and every value is a real Makefile target. Golden tests pass on both old and new source, so text is unchanged when nothing is missing. Intended behaviour change: the summary's '_Not run_' line now names every absent artifact (it named three), so after a plain `make all` the README block will gain a line listing ablation, experiments, tune, release, feedback and poison. Adds a module-level import of lineage (joblib) to the document generators; no cycle (lineage imports only config). Documentation-only change, not methodology."
+  },
+  {
+   "file": "src/fraud_detection/model_card.py",
+   "verdict": "correct",
+   "note": "Uses the shared loader; inserts one 'Missing artifacts' line at L[4:4], which is directly after the title and date lines (checked against the list head at model_card.py:39-40). Removes the unused thresholds.json load. Golden test unchanged on old and new source."
+  },
+  {
+   "file": "src/fraud_detection/threat_model.py",
+   "verdict": "correct",
+   "note": "Each section gets its own Artifacts instance and names its own producing target; the generic 'run `make trust`' remains only when a section has no measurement and nothing missing. sections() dicts gain a 'missing' key; the only caller is build()."
+  },
+  {
+   "file": "src/fraud_detection/scorecard.py",
+   "verdict": "correct",
+   "note": "rank() uses na_option='bottom' and drops an axis with no measured value; write_report skips an axis absent from ranks. Ranks without NaN are unchanged (test passes on old and new). Ranking an unmeasured value last is a small presentation choice (the cell shows '- (3)'), stated in the docstring; it replaces a crash, so it is a bug fix rather than a methodology change."
+  },
+  {
+   "file": "src/fraud_detection/dashboard.py",
+   "verdict": "correct",
+   "note": "`if __name__ == '__main__': main()`. Verified both ways: the import probe goes from 1 set_page_config call to 0, and the existing AppTest-based test still renders the app."
+  },
+  {
+   "file": "src/fraud_detection/datasheet.py",
+   "verdict": "correct",
+   "note": "Output path resolved at call time; a patched DATASHEET_PATH still wins (tests/test_trust.py:567 passes)."
+  },
+  {
+   "file": "src/fraud_detection/site.py",
+   "verdict": "correct",
+   "note": "Call-time paths; --out default becomes None and resolves to the same file. No behaviour change when ROOT is not moved."
+  },
+  {
+   "file": "src/fraud_detection/stability.py",
+   "verdict": "correct",
+   "note": "Call-time report path only."
+  },
+  {
+   "file": "src/fraud_detection/report.py, model_card.py, threat_model.py, datasheet.py, site.py, scorecard.py, stability.py (the *_PATH constants)",
+   "verdict": "questionable",
+   "note": "The eight public *_PATH constants are now None until assigned. Nothing in src, tests or scripts reads them unpatched (grep), so nothing breaks today, but any outside code that did `report.REPORT_PATH.read_text()` now gets an AttributeError on None. Acceptable; worth one line in the doc or a module __getattr__ if these are considered public."
+  },
+  {
+   "file": "tests/test_sprint_architecture.py",
+   "verdict": "questionable",
+   "note": "Regression tests are real: 11 fail on the pre-change source. Two weaknesses. (1) The open_issue helper claims a crash cannot be mistaken for the documented issue, but the two subprocess tests assert `res.returncode == 0` with a plain assert, so an import crash raises AssertionError and would also satisfy the strict xfail in test_serving_does_not_import_the_training_or_plotting_stack. (2) Three of the 11 'fails without the fix' tests fail only because a new function does not exist (default paths, config helpers, PRODUCERS), which shows the API is new, not that behaviour was wrong."
+  }
+ ],
+ "overstatements": [
+  "ARC-03 and ARC-14: 'no `make` goal writes monitor_reference.json'. False as worded: Makefile:41-42 `make monitor` runs `fraud-monitor --reference`, which rebuilds it every time. Only the trust / all / real chains omit it, which is what the specialist's own artifact_flow.json records.",
+  "Summary item 3: '`fraud-monitor` keeps an existing one' is true for the bare CLI only; the documented make target always passes --reference. The MEDIUM severity rests on code reading; no wrong monitoring verdict from a stale reference was produced.",
+  "E1 / ARC-16 / Tests: 'wrote **nothing** into the repository', '0 files'. The suite creates .hypothesis/ (49 files in my run) in the repository root and write_audit.py skips that directory and other caches; both of the specialist's audit runs also recorded their own concurrent edits (registry metric modified: 7 for the branch run) and reach 0 only by attributing those files by path. The conclusion survives my clean re-check, but it should read 'no file outside tool caches'.",
+  "Method and Tests: 'against the pre-change source: 10 failed, 7 passed'. I get 11 failed, 7 passed (the dashboard import test also fails there); the doc counts that one separately, so 10 + 7 does not add up to the 18 non-xfail tests.",
+  "Claims-invalidated row for the README comment 'fraud-train applies the winner': the sentence is literally true (train applies the file on its next run). What is wrong is the documented order, which never trains again. The row presents a true statement as invalidated.",
+  "Summary item 2 headline 'The documented pipeline evaluates a model nobody tuned' holds on a clean checkout and for a literal top-to-bottom reading of the README list; `make real` is the unambiguous case. The size (0.8547 vs 0.8887) is one seed on 58 test frauds and inside the model's own PR-AUC interval, which the doc does say in E5 but not in the summary or the commit subject.",
+  "ARC-06 / Summary item 4: 'it would ... stamp every leftover synthetic artifact it never re-runs as PaySim' is an untested prediction (real PaySim is unavailable) stated without the two mitigations in the code: embedded reports keep the stamp from when they were written, and lineage lists stale artifacts in the card and summary.",
+  "E5: 'peak RSS 410 MB' cannot be traced to readme_order.json, the registry entry or any other committed file.",
+  "ARC-06 cites datasheet.py:51; on this branch the line is 55 (shifted by the specialist's own edit).",
+  "'Dead code is almost absent' / 'Unreferenced definitions: 1' comes from name-based resolution that counts any matching string constant as a reference, which can only under-count dead code; the doc's open-uncertainties section covers the artifact graph and complexity but not this.",
+  "E4 timings (10.6 s import, 2.9 s first score) are labelled as not performance numbers, which is right; the 12 / 15 module counts and E3's 3.3e-16 were not re-run by me and should be treated as the specialist's measurement only."
+ ],
+ "required_fixes": [
+  "docs/architecture_review.md, ARC-03 and ARC-14 (and the same text in the report JSON): replace 'no `make` goal writes it' with 'none of `make trust`, `make all` or `make real` writes it; `make monitor` rebuilds it with --reference', and say that 'keeps an existing one' applies to `fraud-monitor` without --reference, to `fraud-replay` and to `/monitor`. State that the impact was not measured.",
+  "docs/architecture_review.md, E1, ARC-16 and Tests: say 'no file outside tool caches (.hypothesis, __pycache__, which write_audit.py skips)' and that both audit runs overlapped with the reviewer's own edits, attributed by path.",
+  "docs/architecture_review.md, Method and Tests: correct '10 failed, 7 passed' to '11 failed, 7 passed' on the pre-change source.",
+  "docs/architecture_review.md, Claims invalidated: reword the README row so the invalidated claim is the documented order (train, evaluate, tune with no retrain; `make real`), not the sentence 'fraud-train applies the winner'.",
+  "docs/architecture_review.md, Summary items 2 and 4: add 'on a clean checkout; one seed, 58 test frauds' to item 2, and mark the `make real` stamping scenario in item 4 and ARC-06 as an untested prediction, noting the per-report stamps and the lineage stale list.",
+  "docs/architecture_review.md, E5: remove 'peak RSS 410 MB' or record where it was measured; update the datasheet.py:51 citation to :55.",
+  "tests/test_sprint_architecture.py: in the two subprocess tests replace `assert res.returncode == 0` with a non-assertion failure (for example `if res.returncode: raise RuntimeError(res.stderr[-2000:])`) so a crashed import cannot satisfy the strict xfail in test_serving_does_not_import_the_training_or_plotting_stack.",
+  "Optional, not blocking: note in the doc that the *_PATH constants are now None until assigned, and add the name-based-resolution caveat to the dead-code claim."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The branch stands up. Tests and lint are clean (125 passed, 12 xfailed; ruff clean), there are no ownership violations (9 owned src files, config.py additions only, everything else under the specialist's own doc, test, scripts and experiments paths), and the two headline findings reproduce exactly.\n\nBecause the branch is already merged into worktree-sprint, `git diff worktree-sprint...HEAD` is empty; I diffed the two specialist commits against their parent 2c9841a instead.\n\n- **ARC-04 (untuned model in the documented order):** re-running readme_order.py gives output identical to the committed file (PR-AUC 0.8547, precision 0.7385, recall 0.8276 at threshold 0.2471, against 0.8887 / 0.5761 / 0.9138 at 0.6053). The orchestrator's seed-42 default row (0.85468) and the baseline step order (tune before train) agree independently. It is one seed on 58 test frauds and applies to a clean checkout.\n- **ARC-01 (documents dropped missing artifacts silently):** the 15 of 24, 21 of 25 and 7 of 11 counts reproduce on the pre-change source and go to 0 on the branch. The golden tests pass on both sources, so text is unchanged when every artifact is present.\n- **Code fixes:** all nine src changes are correct, small, and bug fixes or refactors of document generation, not methodology. Eleven regression tests fail on the pre-change source; reverting scorecard.py or dashboard.py alone fails exactly its own test. I ran the reverts on scratch copies, so the worktree was never modified.\n- **ARC-16 (suite writes nothing to the repo):** my clean run confirms it for everything outside tool caches; the suite does create `.hypothesis/` in the repository root.\n\nThe fixes needed are wording in docs/architecture_review.md plus one test hardening; none blocks the code.\n\n- **Wrong as written:** \"no make goal writes monitor_reference.json\" (ARC-03, ARC-14). `make monitor` rebuilds it with `--reference` on every call; only the trust / all / real chains omit it. The stale-reference risk for `fraud-replay` and `/monitor` is real by code reading, but no wrong verdict was measured.\n- **Overstated:** the write audit's \"nothing\" excludes caches and overlapped with the specialist's own edits; \"10 failed, 7 passed\" is 11 failed; the `make real` mis-stamping scenario is an untested prediction; the README sentence \"fraud-train applies the winner\" is true, and the defect is the order.\n- **Test weakness:** the subprocess xfail tests would also be satisfied by an import crash.\n\nNot checked: the input-path equivalence probe (ARC-11), the ECE probe (ARC-17), the serving module counts, and which assert fires in the two-assert xfail tests. A `--runxfail` run queued for over 15 minutes and never got a compute slot."
+}

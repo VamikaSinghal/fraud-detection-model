@@ -1,0 +1,7 @@
+segment,fraud_free_groups_in_pool,legit_share_fraud_free,floor_ratio,clearable_without_flagging_fraud_free,groups_never_flagged_in_pool,floor_if_those_stay_unflagged
+type,CASH_IN; DEBIT; PAYMENT,0.5699884850305397,2.325519120275234,False,CASH_IN; DEBIT; PAYMENT,2.325519120275234
+amount_band,,0.0,1.0,True,q1 smallest,1.2493575676704076
+origin_balance,empty,0.2996061546677347,1.427768114560747,False,empty,1.427768114560747
+destination,merchant,0.3504071960214946,1.5394259201693519,False,merchant,1.5394259201693519
+hour_band,,0.0,1.0,True,,1.0
+type (shipped test): false positives to add on fraud-free types to clear the line,currently 39 FPs,,92.0,,,

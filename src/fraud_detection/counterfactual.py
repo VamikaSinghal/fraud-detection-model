@@ -186,6 +186,9 @@ def search(bundle: dict, rows: pd.DataFrame, threshold: float, max_steps: int = 
     return out
 
 
+REALISTIC_KEY = "detected frauds/baseline (realistic)"  # the same search with sender-only actions
+
+
 def summarise(res: pd.DataFrame) -> dict:
     ok = res[res.flipped]
     fields = ok["fields"].value_counts()
@@ -240,6 +243,14 @@ def write_report(summary: dict, examples: dict, threshold: float, path=None):
     tp = summary.get("detected frauds/baseline"); hard = summary.get("detected frauds/hardened")
     fp = summary.get("false positives/baseline"); fs = summary.get("detected frauds/full stack")
     L += ["", "## Fragility of true positives", ""]
+    real = summary.get(REALISTIC_KEY)
+    if tp and real:
+        L += [f"**Read this first.** The unrestricted search below may rewrite how the destination's bank books the "
+              f"transfer, which a sender cannot do. Restricted to what a sender controls (an amount within the "
+              f"available balance with the bank's booking kept, and a delay of up to a day), "
+              f"{real['fragile_share']:.0%} of the caught frauds can be hidden within {FRAGILE:.0%} relative change "
+              f"and {real['flip_rate']:.0%} at any distance. The unrestricted figure, {tp['fragile_share']:.0%}, is "
+              "an upper bound on a capability no real attacker has; quote the realistic one.", ""]
     if tp:
         L.append(f"{tp['fragile_share']:.0%} of the frauds the baseline model catches can be hidden by edits totalling "
                  f"no more than {FRAGILE:.0%} relative change, and {tp['single_edit_share']:.0%} by editing a single "
@@ -330,6 +341,12 @@ def main():
             summary[key] = summarise(res); examples[key] = _example(res, rows_m); results[key] = res
             print(f"  flipped {res.flipped.mean():.0%}, fragile {summary[key]['fragile_share']:.0%}, "
                   f"fields {summary[key]['fields']}")
+            if set_name == "detected frauds" and model_name == "baseline":
+                print(f"{set_name} / realistic: searching {len(rows_m)} rows with sender-only actions")
+                res_r = search(b, rows_m, t, a.max_steps, a.grid, realistic=True)
+                summary[REALISTIC_KEY] = summarise(res_r); examples[REALISTIC_KEY] = _example(res_r, rows_m)
+                results[REALISTIC_KEY] = res_r
+                print(f"  flipped {res_r.flipped.mean():.0%}, fragile {summary[REALISTIC_KEY]['fragile_share']:.0%}")
             if set_name == "detected frauds" and model_name == "baseline" and ("calibrator" in b or "ood" in b):
                 print(f"{set_name} / full stack: searching {len(rows_m)} rows against the review band and OOD flag")
                 res_fs = search(b, rows_m, t, a.max_steps, a.grid, full_stack=True)

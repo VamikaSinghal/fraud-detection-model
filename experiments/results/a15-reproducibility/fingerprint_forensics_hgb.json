@@ -1,0 +1,46 @@
+{
+  "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "a": "models/hist_gradient_boosting.joblib",
+  "b": "/Users/vamikasinghal/new_project/models/hist_gradient_boosting.joblib",
+  "a_file": {
+    "bytes": 324300,
+    "sha256": "be82b531958ce8fd135681c46841dc7745abe497514ce087bd497e566318f1fa",
+    "pickle_fingerprint": "d26f74f8446a19e3",
+    "joblib_hash": "717e60b3ac65d891013b6337c8878ce2",
+    "pickle_len": 308601,
+    "estimator_fingerprint": "0fb7aed76a11d215",
+    "decision_fingerprint": "ffd65f715ab457f4",
+    "pickle_fingerprint_second_load": "14d996807a2b53a1"
+  },
+  "b_file": {
+    "bytes": 324300,
+    "sha256": "2781829786d116dd6075363e08e0c39d467b2343301af868b91f522df19fb678",
+    "pickle_fingerprint": "32dbb8fc4dbd2364",
+    "joblib_hash": "bd0e9b6127f420530f6a9fa4bbdf734b",
+    "pickle_len": 308601,
+    "estimator_fingerprint": "0fb7aed76a11d215",
+    "decision_fingerprint": "ffd65f715ab457f4",
+    "pickle_fingerprint_second_load": "80b9cce964809f0f"
+  },
+  "files_byte_identical": false,
+  "estimator_types": [
+    "HistGradientBoostingClassifier",
+    "HistGradientBoostingClassifier"
+  ],
+  "test_rows": 45000,
+  "predictions_bit_identical": true,
+  "predictions_max_abs_diff": 0.0,
+  "estimator_attribute_differences": [
+    {
+      "attribute": "_bin_mapper.n_threads",
+      "a": "2",
+      "b": "8"
+    }
+  ],
+  "estimator_fingerprint_equal": true,
+  "estimator_params_equal": true,
+  "param_differences": {},
+  "bundle_keys_a_only": [],
+  "bundle_keys_b_only": [],
+  "bundle_key_differences": []
+}

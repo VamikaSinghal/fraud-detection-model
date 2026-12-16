@@ -1,0 +1,443 @@
+{
+ "modules": 60,
+ "sites": 60,
+ "by_kind": {
+  "random_state argument": {
+   "sites": 31,
+   "seeded": 31
+  },
+  "numpy generator": {
+   "sites": 28,
+   "seeded": 28
+  },
+  "cv splitter": {
+   "sites": 1,
+   "seeded": 1
+  }
+ },
+ "unseeded": [],
+ "all": [
+  {
+   "file": "src/fraud_detection/ablation.py",
+   "line": 111,
+   "kind": "random_state argument",
+   "call": "X_tr.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/adaptive_attack.py",
+   "line": 827,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/adaptive_attack.py",
+   "line": 872,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/adversarial.py",
+   "line": 128,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/adversarial.py",
+   "line": 143,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/adversarial.py",
+   "line": 146,
+   "kind": "random_state argument",
+   "call": "sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/bench.py",
+   "line": 23,
+   "kind": "random_state argument",
+   "call": "sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/benchmark/handbook.py",
+   "line": 31,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/benchmark/loaders.py",
+   "line": 201,
+   "kind": "random_state argument",
+   "call": "raw.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/benchmark/metrics.py",
+   "line": 88,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/benchmark/runner.py",
+   "line": 61,
+   "kind": "random_state argument",
+   "call": "HistGradientBoostingClassifier",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/benchmark/runner.py",
+   "line": 92,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/benchmark/runner.py",
+   "line": 253,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/benchmark/splits.py",
+   "line": 77,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/confidence.py",
+   "line": 53,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/confidence.py",
+   "line": 78,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/confidence.py",
+   "line": 165,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/counterfactual.py",
+   "line": 324,
+   "kind": "random_state argument",
+   "call": "rows.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/dashboard.py",
+   "line": 170,
+   "kind": "numpy generator",
+   "call": "random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/data.py",
+   "line": 27,
+   "kind": "random_state argument",
+   "call": "train_test_split",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/data.py",
+   "line": 31,
+   "kind": "random_state argument",
+   "call": "train_test_split",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/evaluate.py",
+   "line": 70,
+   "kind": "random_state argument",
+   "call": "permutation_importance",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/evaluate.py",
+   "line": 69,
+   "kind": "random_state argument",
+   "call": "X.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/experiments.py",
+   "line": 65,
+   "kind": "random_state argument",
+   "call": "g.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/explain.py",
+   "line": 58,
+   "kind": "random_state argument",
+   "call": "train.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/explain.py",
+   "line": 105,
+   "kind": "random_state argument",
+   "call": "sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/feedback.py",
+   "line": 55,
+   "kind": "random_state argument",
+   "call": "frauds.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/feedback.py",
+   "line": 90,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/feedback.py",
+   "line": 227,
+   "kind": "random_state argument",
+   "call": "train.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/ood.py",
+   "line": 49,
+   "kind": "random_state argument",
+   "call": "IsolationForest",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/ood.py",
+   "line": 288,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/ood.py",
+   "line": 300,
+   "kind": "random_state argument",
+   "call": "legit.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/poison.py",
+   "line": 68,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/poison.py",
+   "line": 58,
+   "kind": "cv splitter",
+   "call": "KFold",
+   "seeded": true,
+   "note": "shuffle=True"
+  },
+  {
+   "file": "src/fraud_detection/poison.py",
+   "line": 177,
+   "kind": "random_state argument",
+   "call": "X_tr.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/privacy.py",
+   "line": 47,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/privacy.py",
+   "line": 173,
+   "kind": "random_state argument",
+   "call": "X_tr.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/replay.py",
+   "line": 80,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/safety_evals.py",
+   "line": 102,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/safety_evals.py",
+   "line": 121,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/safety_evals.py",
+   "line": 291,
+   "kind": "random_state argument",
+   "call": "sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/scorecard.py",
+   "line": 68,
+   "kind": "random_state argument",
+   "call": "caught.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/stability.py",
+   "line": 141,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/stability.py",
+   "line": 152,
+   "kind": "random_state argument",
+   "call": "rows.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/stability.py",
+   "line": 158,
+   "kind": "random_state argument",
+   "call": "sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/synth.py",
+   "line": 116,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/synth.py",
+   "line": 176,
+   "kind": "random_state argument",
+   "call": "sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/synth.py",
+   "line": 173,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/synth.py",
+   "line": 173,
+   "kind": "numpy generator",
+   "call": "np.random.SeedSequence",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/train.py",
+   "line": 101,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/train.py",
+   "line": 42,
+   "kind": "random_state argument",
+   "call": "RandomForestClassifier",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/train.py",
+   "line": 50,
+   "kind": "random_state argument",
+   "call": "HistGradientBoostingClassifier",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/train.py",
+   "line": 62,
+   "kind": "random_state argument",
+   "call": "XGBClassifier",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/train.py",
+   "line": 105,
+   "kind": "random_state argument",
+   "call": "XGBClassifier",
+   "seeded": true,
+   "note": "seed may arrive through **kwargs"
+  },
+  {
+   "file": "src/fraud_detection/train.py",
+   "line": 125,
+   "kind": "random_state argument",
+   "call": "X_tr.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/tune.py",
+   "line": 51,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/tune.py",
+   "line": 98,
+   "kind": "random_state argument",
+   "call": "X_tr.sample",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/uncertainty.py",
+   "line": 33,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/uncertainty.py",
+   "line": 52,
+   "kind": "numpy generator",
+   "call": "np.random.default_rng",
+   "seeded": true
+  },
+  {
+   "file": "src/fraud_detection/uncertainty.py",
+   "line": 54,
+   "kind": "random_state argument",
+   "call": "sample",
+   "seeded": true
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+  "experiment_id": "a16-datasets.elliptic_benchmark_protocol.20261128T102619.8d0c48c337",
+  "study": "a16-datasets",
+  "name": "elliptic_benchmark_protocol",
+  "timestamp": "2026-11-28T10:26:19+00:00",
+  "git": {
+    "commit": "5ff0acd0d96e6466961ef5c917bdc48a035f42f9",
+    "branch": "sprint/a16-datasets",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "elliptic (REAL, anonymized)",
+  "dataset_fingerprint": "55d51686098950abda2196663e6feedf5237b33e34a18a4c0dd3701bfac6d8ad",
+  "split": "temporal: train 1-30, val 31-32, cal 33-34, test 35-49; random: stratified 60/10/10/20 seed 0",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting (benchmarks/configs/benchmark.toml [model])",
+  "features": "165 native (time step excluded); local 93",
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "temporal / all__pr_auc": 0.7917675992440177,
+    "temporal / local__pr_auc": 0.7715583646835767,
+    "temporal / all + time step__pr_auc": 0.7917681435094671,
+    "random / all__pr_auc": 0.9822536644370295,
+    "random / local__pr_auc": 0.9750500823974603,
+    "temporal / all__recall": 0.7393044013542628,
+    "temporal / local__recall": 0.7694675284702986,
+    "temporal / all + time step__recall": 0.7393044013542628,
+    "random / all__recall": 0.967032967032967,
+    "random / local__recall": 0.9586080586080586,
+    "paired_same_rows__pr_auc_random_model": 0.951765644543852,
+    "paired_same_rows__pr_auc_temporal_model": 0.7832504279909777
+  },
+  "ci": {
+    "random_minus_temporal_same_rows_pr_auc": [
+      0.1273424097984845,
+      0.21273804501698773
+    ],
+    "all_minus_local_pr_auc": [
+      0.014984226081366517,
+      0.025621724986757268
+    ],
+    "with_minus_without_time_step_pr_auc": [
+      -6.126833983155499e-07,
+      1.6388352083840372e-06
+    ],
+    "brier_cal_minus_raw": [
+      -0.011147613730470707,
+      -0.009510504236188341
+    ],
+    "temporal / all__pr_auc": [
+      0.7708841478475252,
+      0.8117116243374406
+    ],
+    "temporal / local__pr_auc": [
+      0.7504496017047463,
+      0.7928359205576347
+    ],
+    "temporal / all + time step__pr_auc": [
+      0.7708843567587387,
+      0.8117121436640445
+    ],
+    "random / all__pr_auc": [
+      0.9768878540324253,
+      0.9871966825413404
+    ],
+    "random / local__pr_auc": [
+      0.9683128644888833,
+      0.9812602978012236
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-11/experiments/results/a16-datasets/elliptic_results.json",
+      "sha256": "a26698ac227e73c77c762f7f996609045cbb83bb13d7f461b95cc9aebae367a1"
+    }
+  ],
+  "notes": ""
+}

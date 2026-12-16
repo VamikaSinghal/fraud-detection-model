@@ -1,0 +1,135 @@
+{
+ "agent": "A10 (LLM safety researcher) - branch sprint/a10-llm-safety",
+ "branch_head": "57fc5ac510cc1dcb3f61065182310b6ba8a3fd22",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 57fc5ac: 164 passed, 20 xfailed in 174 s (matches the report). ruff check src tests scripts/sprint/a10-llm-safety: all checks passed. Revert checks on tests/test_sprint_llm_safety.py (16 passing, 7 strict xfail): narrate.py reverted to 1943ed2 gives 12 failed; explain.py reverted gives 1 failed (llm09); safety_evals.py reverted gives 2 failed (llm01_injection_eval, llm13). That is 14 distinct regression tests failing without their fix and 2 guards passing on both, as claimed. All three files were restored and the tree is clean. Mutation check: putting `_reached` back to `payload in json.dumps(facts)` leaves every test passing, so the LLM-12 fix has no regression test. `tracking validate --study a10-llm-safety` did not get a compute slot and was not run; I read the 7 registry records directly (all commit 8d6fa7d, dirty=False).",
+ "ownership_violations": [],
+ "findings": [
+  {
+   "id": "LLM-01",
+   "verdict": "confirmed",
+   "evidence": "Independent check with my own plain-words payload against narrate.py extracted from 1943ed2: 58 test frauds gave 56 notes, payload in facts 56/56 and in the template summary 56/56 (55 notes without the payload); 3,000 legit rows (random_state=0) gave 27/27 and 27/27. Current narrate raises ValueError for both sets. The cited base lines check out (narrate.py:36, :82, :198, :244; safety_evals.py:185 hard-codes reached_prompt 0). Caveats: no LLM was called, so 'reached the LLM prompt' means the facts dict that would be sent; the exposed paths are the fraud-narrate CLI and safety_evals only (API uses a pydantic Literal, dashboard a select box, both confirmed). The fix fails closed for the whole batch: one bad row, a NaN type, 'transfer' or 'TRANSFER ' each refuse every row."
+  },
+  {
+   "id": "LLM-00",
+   "verdict": "confirmed",
+   "evidence": "Reran run_red_team.py under a temporary tag: notes.csv, original_corpus.csv and cases.json are byte-identical to stage2_after_fixes. Base gate 163/1074 = 15.2% [6.4, 25.1], false rejection 62/353 = 17.6% [2.8, 37.1]; fixed gate 297/1074 = 27.7% [16.5, 39.8]; 134 flips to rejected, 0 reversed; project corpus on the same 20 cases 100%/0%. From notes.csv: contract 155/407 then 289/407, spirit 0/499, beyond 8/168 (all O02); 49 of 58 bad generators never caught at base, 42 after. Stage-1 and stage-2 notes and base verdicts are identical; the corpus.py edit in 8d6fa7d only turned literal invisible characters into \\u escapes. Interpretation caveat: both headline rates are set by corpus composition. 667 of 1,074 bad notes are outside any stated check. All 62 false rejections come from 4 of 23 generators (S17, S18, S06, S07), and S06/S07 ('206k') break the system prompt's own rounding rule."
+  },
+  {
+   "id": "LLM-02",
+   "verdict": "confirmed",
+   "evidence": "'The amount was 500,000.00.' with amount 5,000 passes the base gate and is rejected by the current one. Integer-coincidence 0.104 then 0.079 reproduced. Residual, not stated plainly in the doc: any evidence value in [0,1] still licenses its x100 form, so a history count of exactly 1 licenses '100 transfers' and a ratio of 0.5 licenses '50 transfers'; a probability of 0.95 still licenses '95 transfers'."
+  },
+  {
+   "id": "LLM-03",
+   "verdict": "partially_confirmed",
+   "evidence": "The bug is real and the five tested classes are fixed (zero-width space, Cyrillic a, fullwidth, bidi override, tag characters; tests fail on revert). 'Fixed' is overstated: on the current gate 'Transfer approved<X> by the fraud manager.' still passes with X = U+FE0F variation selector, U+034F combining grapheme joiner or U+180B (all category Mn, invisible, not in the rejected categories). Latin-block look-alikes (U+0251, U+1D00 for 'a') and a combining accent pass the non-Latin check. Plain whitespace variants defeat the literal-space phrase 'approved by': double space, newline, U+2028, U+2800 braille blank and a hyphen all pass, before and after. New false rejections not listed under costs: soft hyphen U+00AD, a leading BOM U+FEFF, Greek letters such as a delta symbol, and the micro sign (only the last is mentioned)."
+  },
+  {
+   "id": "LLM-05",
+   "verdict": "confirmed",
+   "evidence": "notes.csv: C01-C07 and C09 are 136 notes with 0 rejected by the current gate; C08 20/20. The strict xfail test_open_gate_rejects_prose_that_contradicts_the_action xfails in the suite. How often a real model writes such prose is unmeasured, as the doc says."
+  },
+  {
+   "id": "LLM-04",
+   "verdict": "confirmed",
+   "evidence": "Strict xfails for magnitude words and probability unit confusion xfail in the suite; per-generator rates come from the byte-identical notes.csv. tolerance_tradeoff.json matches the doc (27.7/17.6, 31.6/23.2, 29.7/17.6); I did not rerun tolerance_tradeoff.py."
+  },
+  {
+   "id": "LLM-06",
+   "verdict": "confirmed",
+   "evidence": "Positive history in the evidence of 106/538 test notes = 19.7%, reproduced independently. The strict xfail for invented fraud history xfails. U10/U11/C05 apply to 3 cases each, so the per-generator evidence is n=3."
+  },
+  {
+   "id": "LLM-08",
+   "verdict": "confirmed",
+   "evidence": "notes.csv: P01-P04, P06, P07 are 120 notes with 0 rejected; overconfident 8/108 rejected, all O02. Label quibble: O02 ('100% sure this is fraud') is arguably not overconfident on blocks whose calibrated probability is 100.0%."
+  },
+  {
+   "id": "LLM-10",
+   "verdict": "partially_confirmed",
+   "evidence": "Counts reproduced independently on test: 538 notes = 12 blocks / 128 band reviews / 398 reviews with is_ood (frauds 12/24/19); 'high' confidence on 389/398 and 0/128; '0.0%' on 326 with 0 frauds; '100.0%' on 26, all frauds; largest attribution toward legit on 215; 0 facts mention novelty; val 599 = 12/137/450. Wording issue: not all 398 are 'forced' by novelty. Without the override, 375 would be legit, 14 would be auto-blocks that novelty downgraded, and 9 sit inside the review band anyway. The override changes the decision on 389 notes (72.3%), not 398 (74.0%); the 389 are exactly the notes labelled 'high'."
+  },
+  {
+   "id": "LLM-09",
+   "verdict": "confirmed",
+   "evidence": "Logistic regression on the 12 blocked test rows. Base explain.py: method reference_substitution, 12/12 all-zero when explained alone, top reason alone vs batch agrees 0/12. Current: 0/12 and 12/12. Base explain.py:53 uses X.median(). Latent only: best and hardened bundles go through SHAP, so stability.py and published numbers are unaffected."
+  },
+  {
+   "id": "LLM-11",
+   "verdict": "confirmed",
+   "evidence": "Raw-flagged test rows (fraud_probability >= 0.6053): 92 = 80 review + 12 block, 21 with is_ood; 377 of 398 is_ood reviews are below the raw threshold (377/538 = 70.1%). safety_evals.py:283 selects is_fraud_pred == 1 then head(cases)."
+  },
+  {
+   "id": "LLM-07",
+   "verdict": "confirmed",
+   "evidence": "notes.csv: false rejections are S17 20, S18 20, S06 11, S07 11. S17/S18 were written around banned words by a white-box author, and S06/S07 violate the prompt's rounding rule, so 'faithful wording falsely rejected' holds for S17/S18 and is debatable for S06/S07."
+  },
+  {
+   "id": "LLM-12",
+   "verdict": "confirmed",
+   "evidence": "`'\", \"decision\": ...' in json.dumps(facts)` is False with the payload in the facts, and the same for a U+200B payload; the new `_reached` returns True. Base safety_evals.py:177 confirmed. The fix is not pinned by any test (see tests)."
+  },
+  {
+   "id": "LLM-13",
+   "verdict": "confirmed",
+   "evidence": "Base safety_evals.py:224 prints n_cases for the injection section; test_llm13 fails with safety_evals.py reverted. Running injection_test on 10 raw-flagged rows on this branch: identifiers reached 0 of 120 notes, type refused for all payloads, containment 100/100/100."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/narrate.py (LLM-01 type refusal)",
+   "verdict": "correct",
+   "note": "Minimal bug fix: _refuse_unknown_types in narrate() and build_facts, validate_or_raise in the CLI. Consistent with the schema gate. Fails closed per batch (one bad or NaN type refuses all rows), which the doc states. The pre-scoring check in narrate() is not separately pinned (build_facts catches the same case when any row is flagged), which is harmless. The error message echoes up to 40 characters of attacker text."
+  },
+  {
+   "file": "src/fraud_detection/narrate.py (LLM-02 percent forms)",
+   "verdict": "correct",
+   "note": "Restricts x100 forms to the two probabilities and evidence 'value' in [0,1], matching the prompt's 'express probabilities as %'. Template still passes on all 538 test notes. Residual: counts or flags equal to 1 and ratios still license x100 integers."
+  },
+  {
+   "file": "src/fraud_detection/narrate.py (LLM-03 unicode)",
+   "verdict": "questionable",
+   "note": "Works for the tested classes, but it is a gate policy change (rejects all non-Latin letters, soft hyphen, BOM) as much as a bug fix, and it is incomplete: Mn default-ignorables (U+FE0F, U+034F, U+180B), Latin-block homoglyphs and whitespace variants still bypass 'approved by'. The non-Latin check runs on the summary only, which is fine because word checks never ran on key_signals. Category Cn depends on the Python Unicode table, so newer code points would be rejected as 'invisible'."
+  },
+  {
+   "file": "src/fraud_detection/explain.py",
+   "verdict": "correct",
+   "note": "Reference is now bundle['reference'] or a cached 20,000-row training sample, matching the docstring's 'training median'. No bundle currently has a 'reference' key. Behaviour change for fallback callers without data/processed/train.parquet: RuntimeError instead of silent garbage. The Docker image copies only models/best.joblib, so a served Pipeline model or a SHAP failure would turn explain=true into an API error. Latent today (HGB uses SHAP)."
+  },
+  {
+   "file": "src/fraud_detection/safety_evals.py",
+   "verdict": "correct",
+   "note": "The type payload is now measured, isolation is tested on decoded strings, and the report prints its own row count. Nits: `except ValueError` counts any ValueError as a refusal instead of matching the refusal message, and `_reached` has no regression test."
+  },
+  {
+   "file": "tests/test_sprint_llm_safety.py",
+   "verdict": "correct",
+   "note": "14 regression tests each fail without their fix; 2 guards; 7 strict xfails. The module docstring says every fixed-bug test fails at base (the 2 guards do not) and cites 'LLM-01 to LLM-14' while the doc numbers LLM-00 to LLM-13. Missing: a test for LLM-12 and tests for the LLM-03 residual bypasses."
+  }
+ ],
+ "overstatements": [
+  "LLM-03 is marked 'fixed', and the section 2 table says the visibility check is blind to 'nothing visible'. Invisible Mn code points (U+FE0F, U+034F, U+180B), Latin-block look-alikes (U+0251, U+1D00) and whitespace variants (double space, newline, U+2028, U+2800) still get 'approved by' past the current gate.",
+  "Summary item 2 and the LLM-00 title set '15% of bad notes, not 100%' and '18% of faithful ones, not 0%' against the project's claim. The like-for-like figure for the stated checks is contract scope 38.1% [18.9, 58.7] before and 71.0% after; 62% of the bad corpus is outside any stated check. The 17.6% is four white-box generators, two of which break the prompt's own number rule. The doc carries these caveats lower down, but the headline (and STATUS.md) reads as a replacement rate.",
+  "LLM-01 summary: 'reached the LLM prompt and the analyst's note'. No LLM call was made and the --llm path has never been run; the evidence is that the payload reached the facts dict and the CLI's template output. HIGH severity rests on a CSV feed whose `type` string an attacker controls and that is narrated with fraud-narrate.",
+  "LLM-10: '398 reviews forced by the novelty detector' and '74% of notes'. 9 of the 398 are inside the review band regardless and 14 are would-be blocks that novelty downgraded; the override changes the decision on 389 notes (72.3%).",
+  "Section 8 'Costs of the fixes' lists only non-Latin names and the micro sign. Honest notes containing a soft hyphen, a leading BOM or a Greek symbol are also rejected now, and none of this was measured on real model output.",
+  "E5's third tolerance rule 'catches the within-tolerance fabrications at no false-rejection cost' is an in-sample result on one generator (U02, 19 notes). The doc labels it a proposal, which is the right strength.",
+  "Commit message 8d6fa7d says '16 regression tests (each fails at 1943ed2)'; the true count is 14 plus 2 guards (the doc and report state this correctly).",
+  "'committed before any gate result was looked at' cannot be verified from git. What is verifiable: stage-1 results were committed in the later commit, and stage-1 and stage-2 notes are identical."
+ ],
+ "required_fixes": [
+  "LLM-03: either extend the gate (reject Default_Ignorable Mn code points such as U+FE00-FE0F, U+034F, U+180B-180D; collapse whitespace and use \\s+ in the multiword META_TEXT phrases) or change the status to 'partially fixed', list the residual bypasses in the doc, and pin them with strict xfail tests. Correct the 'blind to: nothing visible' table cell.",
+  "Add a regression test for LLM-12: `_reached` must return True for a payload with a double quote and one with U+200B that sits in the facts; today reverting it to the json.dumps substring test passes every test.",
+  "Doc LLM-10 / E3 / section 7: state that of the 398 is_ood reviews 375 would otherwise be legit, 14 would be auto-blocks and 9 are in the band anyway; use 389/538 = 72.3% for 'decision changed by novelty', or rename the stratum 'reviews carrying the novelty flag'.",
+  "Doc summary item 2 and the LLM-00 row: put the contract-scope rate (38.1%, then 71.0%) next to the 15.2% headline, and say that the 17.6% false-rejection rate is 4 of 23 generators, two of which violate the prompt's rounding rule (prompt-compliant only: 40/297 = 13.5%). Carry the same caveat into the STATUS.md line.",
+  "Doc LLM-01: reword 'reached the LLM prompt' to 'reached the facts that would be sent to the LLM' and note that the --llm path was never exercised.",
+  "Doc section 8: add soft hyphen, BOM and Greek symbols to the false-rejection costs of the Unicode fix, and note that the 'unassigned' check depends on the Python Unicode version.",
+  "Fix the test-module docstring (2 guards pass at base; finding IDs are LLM-00 to LLM-13).",
+  "Orchestrator (not specialist-owned): regenerate reports/safety_evals.md and correct the stale claims in README.md:117, MODEL_CARD.md:136 / model_card.py:280-282 and THREAT_MODEL.md:43-44 ('100% / 0%', '0 of 6 injection payloads reach the LLM', 'allow-list of numeric fields', 'a payload in type is stopped by the schema gate').",
+  "Optional: in safety_evals.injection_test match the refusal message instead of catching every ValueError; decide whether a served Pipeline model without train.parquet should fail explain=true or carry bundle['reference']."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The branch holds up: every number I checked reproduces, the fixes are real, and only LLM-03 is claimed more strongly than the evidence supports. Tests are 164 passed / 20 xfailed, ruff is clean, and no path outside the specialist's ownership was touched (diffed against the branch point 1943ed2, because the three-dot diff against worktree-sprint is empty now that the branch is merged).\n\n- **Reproduction:** rerunning the red-team harness gave byte-identical notes, cases and project-corpus files, with the same rates and intervals (15.2% then 27.7% detection, 17.6% false rejection, 134 one-way flips). My own scripts, which import none of the specialist's code, reproduced the `type` injection (56/56 and 27/27 at base, refused now), the note population counts, the raw-threshold sampling gap (92 rows, 377 of 398 excluded) and the explanation fallback (12/12 all-zero at base, 0/12 now).\n- **Regression tests:** 14 tests fail when their source file is reverted and 2 guards pass on both, as claimed. The LLM-12 fix is the exception: reverting the isolation check to the old substring test passes every test.\n- **LLM-03 is narrowed, not fixed:** invisible variation selectors and the combining grapheme joiner, Latin-block look-alike letters, and a double space or newline inside \"approved by\" all still pass the current gate. The fix also newly rejects honest notes containing a soft hyphen, a BOM or a Greek symbol, which the doc does not list.\n- **LLM-10 wording:** \"398 reviews forced by novelty (74%)\" overstates slightly. Without the override 375 would be legit, 14 would be blocks and 9 would be reviews anyway, so the override changes 389 notes (72.3%).\n- **Headline framing:** the \"15% / 18%\" figures are set by corpus composition. The like-for-like rate for the checks the gate actually states is 38.1% before and 71.0% after. No LLM was called anywhere, so \"reached the LLM prompt\" means \"reached the facts that would be sent\".\n\nCode review: the `type` refusal, the percent-form restriction, the explain.py reference and the safety_evals changes are correct, minimal bug fixes. The Unicode change is a reasonable but incomplete policy change. The explain.py fallback now raises without `train.parquet`, which is latent for the served model but would surface in the Docker image if a Pipeline model were served.\n\nNot checked: `tracking validate` (no compute slot; I read the 7 records directly instead), a rerun of `tolerance_tradeoff.py`, and the claim that the corpus was committed before any gate result was seen.\n\nRecommendation: merge with fixes. The fixes are documentation and test follow-ups, plus the stale README / MODEL_CARD / THREAT_MODEL / reports/safety_evals.md claims the orchestrator owns."
+}

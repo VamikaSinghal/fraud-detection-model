@@ -1,0 +1,782 @@
+{
+  "experiment_id": "a19-calibration.e6_segment_calibration.20261205T032839.f24e706198",
+  "study": "a19-calibration",
+  "name": "e6_segment_calibration",
+  "timestamp": "2026-12-05T03:28:39+00:00",
+  "git": {
+    "commit": "58efb16898974f15444993f00e0a9f47e778d437",
+    "branch": "sprint/a19-calibration",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (shipped splits + fresh files from synth.generate)",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "calibrators fitted on the shipped validation split or on pieces of 30 pool files; scored on 30 other files",
+  "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    3000,
+    3001,
+    3002,
+    3003,
+    3004,
+    3005,
+    3006,
+    3007,
+    3008,
+    3009,
+    3010,
+    3011,
+    3012,
+    3013,
+    3014,
+    3015,
+    3016,
+    3017,
+    3018,
+    3019,
+    3020,
+    3021,
+    3022,
+    3023,
+    3024,
+    3025,
+    3026,
+    3027,
+    3028,
+    3029
+  ],
+  "config": {
+    "n_boot": 2000,
+    "min_frauds_tested": 30,
+    "amount_edges": [
+      169.5,
+      447.4,
+      1039.2279999999998,
+      2750.0780000000004
+    ],
+    "balance_median": 3529.225
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": "probability calibration",
+  "metrics": {
+    "shipped_isotonic.overall_expected_over_observed": 1.0871643834936058,
+    "shipped_isotonic.groups_tested": 21,
+    "shipped_isotonic.groups_holm_significant": 21,
+    "shipped_isotonic.type.CASH_OUT": 1.135745878410486,
+    "shipped_isotonic.type.TRANSFER": 1.038519312456893,
+    "shipped_isotonic.amount_quintile.Q2": 0.30684953044635055,
+    "shipped_isotonic.amount_quintile.Q3": 1.2684795154436124,
+    "shipped_isotonic.amount_quintile.Q4": 1.085663966214594,
+    "shipped_isotonic.amount_quintile.Q5": 1.0916914673509672,
+    "shipped_isotonic.week_block.steps_0-167": 1.077427546188805,
+    "shipped_isotonic.week_block.168-335": 1.0870120247522024,
+    "shipped_isotonic.week_block.336-503": 1.0997736599709367,
+    "shipped_isotonic.week_block.504-743": 1.0853328973343568,
+    "shipped_isotonic.hour.00-05": 1.0711750018775572,
+    "shipped_isotonic.hour.06-11": 1.1349000472465707,
+    "shipped_isotonic.hour.12-17": 1.1614683766416263,
+    "shipped_isotonic.hour.18-23": 0.976262087150792,
+    "shipped_isotonic.dest_history.new_destination": 1.2244294996157918,
+    "shipped_isotonic.dest_history.1-2_prior": 0.9695953849647491,
+    "shipped_isotonic.dest_history.3+_prior": 0.9762854874417777,
+    "shipped_isotonic.origin_emptied.no": 1.137432778530418,
+    "shipped_isotonic.origin_emptied.yes": 1.0663927710499757,
+    "shipped_isotonic.origin_balance.at_or_below_train_median": 1.0274829706192043,
+    "shipped_isotonic.origin_balance.above_train_median": 1.0960890357234105,
+    "shipped_platt.overall_expected_over_observed": 1.0644264173992368,
+    "shipped_platt.groups_tested": 21,
+    "shipped_platt.groups_holm_significant": 19,
+    "shipped_platt.type.CASH_OUT": 1.0999843156240754,
+    "shipped_platt.type.TRANSFER": 0.9953731604427367,
+    "shipped_platt.amount_quintile.Q2": 0.8928599484842098,
+    "shipped_platt.amount_quintile.Q3": 1.4136625770045768,
+    "shipped_platt.amount_quintile.Q4": 1.113001021956398,
+    "shipped_platt.amount_quintile.Q5": 1.0484210887971284,
+    "shipped_platt.week_block.steps_0-167": 1.061002876960689,
+    "shipped_platt.week_block.168-335": 1.066669298136455,
+    "shipped_platt.week_block.336-503": 1.075618857859118,
+    "shipped_platt.week_block.504-743": 1.0574753980352258,
+    "shipped_platt.hour.00-05": 1.0602990119231128,
+    "shipped_platt.hour.06-11": 1.1158945324918983,
+    "shipped_platt.hour.12-17": 1.1342902199570424,
+    "shipped_platt.hour.18-23": 0.942339698762974,
+    "shipped_platt.dest_history.new_destination": 1.2009357925946915,
+    "shipped_platt.dest_history.1-2_prior": 0.9345599858842369,
+    "shipped_platt.dest_history.3+_prior": 0.9674021392617239,
+    "shipped_platt.origin_emptied.no": 1.1319698979481219,
+    "shipped_platt.origin_emptied.yes": 1.0365164950707242,
+    "shipped_platt.origin_balance.at_or_below_train_median": 1.0933943909226993,
+    "shipped_platt.origin_balance.above_train_median": 1.0600945982114318,
+    "shipped_beta.overall_expected_over_observed": 1.0659953990881088,
+    "shipped_beta.groups_tested": 21,
+    "shipped_beta.groups_holm_significant": 20,
+    "shipped_beta.type.CASH_OUT": 1.1105110484025458,
+    "shipped_beta.type.TRANSFER": 0.9966723110169774,
+    "shipped_beta.amount_quintile.Q2": 0.7454865422803891,
+    "shipped_beta.amount_quintile.Q3": 1.4101989334369858,
+    "shipped_beta.amount_quintile.Q4": 1.11835181210747,
+    "shipped_beta.amount_quintile.Q5": 1.0527699618867747,
+    "shipped_beta.week_block.steps_0-167": 1.062758988045067,
+    "shipped_beta.week_block.168-335": 1.0679400750921302,
+    "shipped_beta.week_block.336-503": 1.0776070695086377,
+    "shipped_beta.week_block.504-743": 1.0588350882149566,
+    "shipped_beta.hour.00-05": 1.0590891127298976,
+    "shipped_beta.hour.06-11": 1.118038931179993,
+    "shipped_beta.hour.12-17": 1.1379953396985252,
+    "shipped_beta.hour.18-23": 0.9438770032892869,
+    "shipped_beta.dest_history.new_destination": 1.2149166454349452,
+    "shipped_beta.dest_history.1-2_prior": 0.9320742731203856,
+    "shipped_beta.dest_history.3+_prior": 0.952216847578684,
+    "shipped_beta.origin_emptied.no": 1.1486763632603203,
+    "shipped_beta.origin_emptied.yes": 1.0318304542368897,
+    "shipped_beta.origin_balance.at_or_below_train_median": 1.0926373988203528,
+    "shipped_beta.origin_balance.above_train_median": 1.0620114018799014,
+    "large_isotonic.overall_expected_over_observed": 1.008791571197605,
+    "large_isotonic.groups_tested": 21,
+    "large_isotonic.groups_holm_significant": 14,
+    "large_isotonic.type.CASH_OUT": 1.0361260551443583,
+    "large_isotonic.type.TRANSFER": 0.9753763869355364,
+    "large_isotonic.amount_quintile.Q2": 0.3064856480168875,
+    "large_isotonic.amount_quintile.Q3": 1.1153432087591462,
+    "large_isotonic.amount_quintile.Q4": 0.9684363694411385,
+    "large_isotonic.amount_quintile.Q5": 1.0178189005911071,
+    "large_isotonic.week_block.steps_0-167": 0.9825938171829558,
+    "large_isotonic.week_block.168-335": 1.0028329081629805,
+    "large_isotonic.week_block.336-503": 1.0256066858834574,
+    "large_isotonic.week_block.504-743": 1.0196430853670833,
+    "large_isotonic.hour.00-05": 1.002956653837338,
+    "large_isotonic.hour.06-11": 1.0489855363901452,
+    "large_isotonic.hour.12-17": 1.067609631809048,
+    "large_isotonic.hour.18-23": 0.9116517007546412,
+    "large_isotonic.dest_history.new_destination": 1.0947460684573702,
+    "large_isotonic.dest_history.1-2_prior": 0.9193771995556098,
+    "large_isotonic.dest_history.3+_prior": 0.9555187109692095,
+    "large_isotonic.origin_emptied.no": 1.019253555928479,
+    "large_isotonic.origin_emptied.yes": 1.0044685310080392,
+    "large_isotonic.origin_balance.at_or_below_train_median": 0.92198955223758,
+    "large_isotonic.origin_balance.above_train_median": 1.0217717905794328,
+    "large_platt.overall_expected_over_observed": 1.0095266841543624,
+    "large_platt.groups_tested": 21,
+    "large_platt.groups_holm_significant": 12,
+    "large_platt.type.CASH_OUT": 1.037111190837936,
+    "large_platt.type.TRANSFER": 0.9639955160016624,
+    "large_platt.amount_quintile.Q2": 0.5686853187848739,
+    "large_platt.amount_quintile.Q3": 1.1708942264955504,
+    "large_platt.amount_quintile.Q4": 1.0027184336207862,
+    "large_platt.amount_quintile.Q5": 1.008790241384483,
+    "large_platt.week_block.steps_0-167": 1.0037597719558857,
+    "large_platt.week_block.168-335": 1.0120000733507395,
+    "large_platt.week_block.336-503": 1.0202570780840248,
+    "large_platt.week_block.504-743": 1.0043661352087834,
+    "large_platt.hour.00-05": 1.0074351610490413,
+    "large_platt.hour.06-11": 1.0587888744713065,
+    "large_platt.hour.12-17": 1.0754162915933267,
+    "large_platt.hour.18-23": 0.8918257782591432,
+    "large_platt.dest_history.new_destination": 1.1177350545837716,
+    "large_platt.dest_history.1-2_prior": 0.905992186418989,
+    "large_platt.dest_history.3+_prior": 0.9332229466154127,
+    "large_platt.origin_emptied.no": 1.0170600492713386,
+    "large_platt.origin_emptied.yes": 1.0064137910403141,
+    "large_platt.origin_balance.at_or_below_train_median": 0.9631100666674122,
+    "large_platt.origin_balance.above_train_median": 1.0164677424954949,
+    "large_beta.overall_expected_over_observed": 1.0093448624634331,
+    "large_beta.groups_tested": 21,
+    "large_beta.groups_holm_significant": 13,
+    "large_beta.type.CASH_OUT": 1.0422572604993507,
+    "large_beta.type.TRANSFER": 0.9638177072509413,
+    "large_beta.amount_quintile.Q2": 0.4788976040759243,
+    "large_beta.amount_quintile.Q3": 1.1661234136784686,
+    "large_beta.amount_quintile.Q4": 1.004728690070946,
+    "large_beta.amount_quintile.Q5": 1.0103236919558243,
+    "large_beta.week_block.steps_0-167": 1.0040354990468239,
+    "large_beta.week_block.168-335": 1.0117805296130582,
+    "large_beta.week_block.336-503": 1.0202598289478346,
+    "large_beta.week_block.504-743": 1.0037642349616285,
+    "large_beta.hour.00-05": 1.0053468599496038,
+    "large_beta.hour.06-11": 1.0591818491397056,
+    "large_beta.hour.12-17": 1.076946211289861,
+    "large_beta.hour.18-23": 0.8911788067893995,
+    "large_beta.dest_history.new_destination": 1.1252892520366065,
+    "large_beta.dest_history.1-2_prior": 0.9033459170553598,
+    "large_beta.dest_history.3+_prior": 0.9225343948363711,
+    "large_beta.origin_emptied.no": 1.0265371249957191,
+    "large_beta.origin_emptied.yes": 1.0022407762096668,
+    "large_beta.origin_balance.at_or_below_train_median": 0.961293696347732,
+    "large_beta.origin_balance.above_train_median": 1.0165303483004007
+  },
+  "ci": {
+    "shipped_isotonic.overall_expected_over_observed": [
+      1.0800039916396635,
+      1.0945365470519706
+    ],
+    "shipped_isotonic.type.CASH_OUT": [
+      1.118996606288174,
+      1.1525586930765899
+    ],
+    "shipped_isotonic.type.TRANSFER": [
+      1.0264133692228472,
+      1.0510789426781402
+    ],
+    "shipped_isotonic.amount_quintile.Q2": [
+      0.256267050646079,
+      0.3715852684040735
+    ],
+    "shipped_isotonic.amount_quintile.Q3": [
+      1.2007223231137139,
+      1.3526094670693558
+    ],
+    "shipped_isotonic.amount_quintile.Q4": [
+      1.0440643409359205,
+      1.1347217215450467
+    ],
+    "shipped_isotonic.amount_quintile.Q5": [
+      1.082820854610091,
+      1.1009062390830109
+    ],
+    "shipped_isotonic.week_block.steps_0-167": [
+      1.0507826325819167,
+      1.1037346785572304
+    ],
+    "shipped_isotonic.week_block.168-335": [
+      1.0675553139776908,
+      1.1065105205104158
+    ],
+    "shipped_isotonic.week_block.336-503": [
+      1.0807502528674937,
+      1.1193919303207125
+    ],
+    "shipped_isotonic.week_block.504-743": [
+      1.0687349087442322,
+      1.1016135228826744
+    ],
+    "shipped_isotonic.hour.00-05": [
+      1.0473295984669468,
+      1.0933661767484173
+    ],
+    "shipped_isotonic.hour.06-11": [
+      1.1126436142120153,
+      1.1582482254881938
+    ],
+    "shipped_isotonic.hour.12-17": [
+      1.1385048658035077,
+      1.1871637423285875
+    ],
+    "shipped_isotonic.hour.18-23": [
+      0.9547788783168074,
+      0.9958434699504776
+    ],
+    "shipped_isotonic.dest_history.new_destination": [
+      1.2081887455491864,
+      1.241574749040785
+    ],
+    "shipped_isotonic.dest_history.1-2_prior": [
+      0.959283831330445,
+      0.9804369824685277
+    ],
+    "shipped_isotonic.dest_history.3+_prior": [
+      0.9676214096147464,
+      0.9847947921418518
+    ],
+    "shipped_isotonic.origin_emptied.no": [
+      1.1195270511980668,
+      1.1555351735231643
+    ],
+    "shipped_isotonic.origin_emptied.yes": [
+      1.0579544510246615,
+      1.0747351179457914
+    ],
+    "shipped_isotonic.origin_balance.at_or_below_train_median": [
+      1.0003933393593172,
+      1.0545371005864457
+    ],
+    "shipped_isotonic.origin_balance.above_train_median": [
+      1.0870299297956902,
+      1.1050997217525333
+    ],
+    "shipped_platt.overall_expected_over_observed": [
+      1.0573111589709054,
+      1.071614401075324
+    ],
+    "shipped_platt.type.CASH_OUT": [
+      1.083709266242145,
+      1.11589107518168
+    ],
+    "shipped_platt.type.TRANSFER": [
+      0.9837090439428764,
+      1.0074832467946562
+    ],
+    "shipped_platt.amount_quintile.Q2": [
+      0.7717135503030532,
+      1.0759134253740525
+    ],
+    "shipped_platt.amount_quintile.Q3": [
+      1.337486317664797,
+      1.5035672516212903
+    ],
+    "shipped_platt.amount_quintile.Q4": [
+      1.0735976732066554,
+      1.16048537185507
+    ],
+    "shipped_platt.amount_quintile.Q5": [
+      1.0394167392408102,
+      1.0571608741420258
+    ],
+    "shipped_platt.week_block.steps_0-167": [
+      1.0364736648956263,
+      1.0861208991834277
+    ],
+    "shipped_platt.week_block.168-335": [
+      1.046913888161894,
+      1.0872519611790616
+    ],
+    "shipped_platt.week_block.336-503": [
+      1.0576707129129208,
+      1.0939671309345949
+    ],
+    "shipped_platt.week_block.504-743": [
+      1.0408321263255738,
+      1.0736345894405384
+    ],
+    "shipped_platt.hour.00-05": [
+      1.0361831423652155,
+      1.0827461904917253
+    ],
+    "shipped_platt.hour.06-11": [
+      1.0943875549305746,
+      1.13938496149539
+    ],
+    "shipped_platt.hour.12-17": [
+      1.1130703140137717,
+      1.1588997902984346
+    ],
+    "shipped_platt.hour.18-23": [
+      0.9216645588136457,
+      0.9619866494753931
+    ],
+    "shipped_platt.dest_history.new_destination": [
+      1.1839296160274178,
+      1.2186337873209934
+    ],
+    "shipped_platt.dest_history.1-2_prior": [
+      0.9249193954817528,
+      0.9441909001088871
+    ],
+    "shipped_platt.dest_history.3+_prior": [
+      0.9590892828539502,
+      0.9757458966876992
+    ],
+    "shipped_platt.origin_emptied.no": [
+      1.114595854824463,
+      1.1503362577839487
+    ],
+    "shipped_platt.origin_emptied.yes": [
+      1.027703019432191,
+      1.0453565799253157
+    ],
+    "shipped_platt.origin_balance.at_or_below_train_median": [
+      1.067774193857387,
+      1.120551235145079
+    ],
+    "shipped_platt.origin_balance.above_train_median": [
+      1.0509586023824893,
+      1.0691465422012383
+    ],
+    "shipped_beta.overall_expected_over_observed": [
+      1.059099564516891,
+      1.0730549499759692
+    ],
+    "shipped_beta.type.CASH_OUT": [
+      1.0941200098436223,
+      1.1267156389879929
+    ],
+    "shipped_beta.type.TRANSFER": [
+      0.9849831233634052,
+      1.0087136779895185
+    ],
+    "shipped_beta.amount_quintile.Q2": [
+      0.6449587675860375,
+      0.8974179759137366
+    ],
+    "shipped_beta.amount_quintile.Q3": [
+      1.3337149513061028,
+      1.5005048226657
+    ],
+    "shipped_beta.amount_quintile.Q4": [
+      1.078614497667883,
+      1.166159502112293
+    ],
+    "shipped_beta.amount_quintile.Q5": [
+      1.0438508630565462,
+      1.061423368867676
+    ],
+    "shipped_beta.week_block.steps_0-167": [
+      1.0382176837967227,
+      1.087712874672899
+    ],
+    "shipped_beta.week_block.168-335": [
+      1.0481939289172704,
+      1.0887125089310068
+    ],
+    "shipped_beta.week_block.336-503": [
+      1.059139877248057,
+      1.0963151290606665
+    ],
+    "shipped_beta.week_block.504-743": [
+      1.0424272771314012,
+      1.0746104591902064
+    ],
+    "shipped_beta.hour.00-05": [
+      1.0349891392210602,
+      1.0815783148746745
+    ],
+    "shipped_beta.hour.06-11": [
+      1.096677832168755,
+      1.1415101900726092
+    ],
+    "shipped_beta.hour.12-17": [
+      1.1163543306307229,
+      1.1631714370341395
+    ],
+    "shipped_beta.hour.18-23": [
+      0.9233494534449724,
+      0.9630441757777704
+    ],
+    "shipped_beta.dest_history.new_destination": [
+      1.1979057437782168,
+      1.2326747656672128
+    ],
+    "shipped_beta.dest_history.1-2_prior": [
+      0.9226468805403166,
+      0.941680435846754
+    ],
+    "shipped_beta.dest_history.3+_prior": [
+      0.9439785196073139,
+      0.9605713066321383
+    ],
+    "shipped_beta.origin_emptied.no": [
+      1.1311660468333535,
+      1.1671117491555945
+    ],
+    "shipped_beta.origin_emptied.yes": [
+      1.0232155083164658,
+      1.0403295321298376
+    ],
+    "shipped_beta.origin_balance.at_or_below_train_median": [
+      1.0671074115262578,
+      1.11979855431068
+    ],
+    "shipped_beta.origin_balance.above_train_median": [
+      1.0529773997748528,
+      1.0708974843370382
+    ],
+    "large_isotonic.overall_expected_over_observed": [
+      1.0017131971561597,
+      1.015972415736978
+    ],
+    "large_isotonic.type.CASH_OUT": [
+      1.0213768373168142,
+      1.050644400137258
+    ],
+    "large_isotonic.type.TRANSFER": [
+      0.96433235273607,
+      0.9865477203785652
+    ],
+    "large_isotonic.amount_quintile.Q2": [
+      0.25979491037098223,
+      0.367927945639632
+    ],
+    "large_isotonic.amount_quintile.Q3": [
+      1.0580878507161018,
+      1.1846908902976152
+    ],
+    "large_isotonic.amount_quintile.Q4": [
+      0.933027037838593,
+      1.0101008755276466
+    ],
+    "large_isotonic.amount_quintile.Q5": [
+      1.0092644348810749,
+      1.0263919041570408
+    ],
+    "large_isotonic.week_block.steps_0-167": [
+      0.9585899331710835,
+      1.0063922427287897
+    ],
+    "large_isotonic.week_block.168-335": [
+      0.9848751695047039,
+      1.0202977026823727
+    ],
+    "large_isotonic.week_block.336-503": [
+      1.009215269592509,
+      1.0422215364731031
+    ],
+    "large_isotonic.week_block.504-743": [
+      1.0040784579785373,
+      1.0349408620048104
+    ],
+    "large_isotonic.hour.00-05": [
+      0.9819068700467778,
+      1.0231788602423093
+    ],
+    "large_isotonic.hour.06-11": [
+      1.029405211161556,
+      1.0694149965368092
+    ],
+    "large_isotonic.hour.12-17": [
+      1.0485554052141948,
+      1.089425954015509
+    ],
+    "large_isotonic.hour.18-23": [
+      0.8911888514725876,
+      0.9304414431371165
+    ],
+    "large_isotonic.dest_history.new_destination": [
+      1.079850486969084,
+      1.109821700631278
+    ],
+    "large_isotonic.dest_history.1-2_prior": [
+      0.9093119430987557,
+      0.9297592956104529
+    ],
+    "large_isotonic.dest_history.3+_prior": [
+      0.9469363812928381,
+      0.9639237552383443
+    ],
+    "large_isotonic.origin_emptied.no": [
+      1.0023688653735132,
+      1.035661686659994
+    ],
+    "large_isotonic.origin_emptied.yes": [
+      0.9962819836930259,
+      1.0127234187185221
+    ],
+    "large_isotonic.origin_balance.at_or_below_train_median": [
+      0.8994270234641106,
+      0.9448145472012096
+    ],
+    "large_isotonic.origin_balance.above_train_median": [
+      1.0131036018316597,
+      1.0302940157981948
+    ],
+    "large_platt.overall_expected_over_observed": [
+      1.0024406449439764,
+      1.016663784017443
+    ],
+    "large_platt.type.CASH_OUT": [
+      1.0221347672358603,
+      1.0517183918846125
+    ],
+    "large_platt.type.TRANSFER": [
+      0.9528343151688728,
+      0.975430471396306
+    ],
+    "large_platt.amount_quintile.Q2": [
+      0.48889811991756876,
+      0.6830926099721697
+    ],
+    "large_platt.amount_quintile.Q3": [
+      1.108531873870713,
+      1.2437554178970103
+    ],
+    "large_platt.amount_quintile.Q4": [
+      0.9671384149451209,
+      1.044744369363395
+    ],
+    "large_platt.amount_quintile.Q5": [
+      1.0000467605662906,
+      1.017546930480229
+    ],
+    "large_platt.week_block.steps_0-167": [
+      0.98038359313175,
+      1.0274871993339434
+    ],
+    "large_platt.week_block.168-335": [
+      0.9930077800114553,
+      1.0307368510665118
+    ],
+    "large_platt.week_block.336-503": [
+      1.0034488459788862,
+      1.037376052080175
+    ],
+    "large_platt.week_block.504-743": [
+      0.9883976358629005,
+      1.0200674009414683
+    ],
+    "large_platt.hour.00-05": [
+      0.9852200390651901,
+      1.0284640094930855
+    ],
+    "large_platt.hour.06-11": [
+      1.0387207568163153,
+      1.0808978818463544
+    ],
+    "large_platt.hour.12-17": [
+      1.0557705675690534,
+      1.0979850145231895
+    ],
+    "large_platt.hour.18-23": [
+      0.8718505907681727,
+      0.9107288555118893
+    ],
+    "large_platt.dest_history.new_destination": [
+      1.1021714454424913,
+      1.13421030408049
+    ],
+    "large_platt.dest_history.1-2_prior": [
+      0.8964407472350795,
+      0.9156149381440131
+    ],
+    "large_platt.dest_history.3+_prior": [
+      0.9253454116921164,
+      0.9411502215561148
+    ],
+    "large_platt.origin_emptied.no": [
+      1.0003891196727892,
+      1.0338688957825952
+    ],
+    "large_platt.origin_emptied.yes": [
+      0.997759177773091,
+      1.0150566484525927
+    ],
+    "large_platt.origin_balance.at_or_below_train_median": [
+      0.9405256873254336,
+      0.9864845701536883
+    ],
+    "large_platt.origin_balance.above_train_median": [
+      1.0075864023139702,
+      1.0253953887657081
+    ],
+    "large_beta.overall_expected_over_observed": [
+      1.0023308743188881,
+      1.0163693409094374
+    ],
+    "large_beta.type.CASH_OUT": [
+      1.0270608637019745,
+      1.0572149253829703
+    ],
+    "large_beta.type.TRANSFER": [
+      0.952683989656434,
+      0.9753210742474993
+    ],
+    "large_beta.amount_quintile.Q2": [
+      0.41006057295824794,
+      0.5735439138517744
+    ],
+    "large_beta.amount_quintile.Q3": [
+      1.1032260075941624,
+      1.2394670237208174
+    ],
+    "large_beta.amount_quintile.Q4": [
+      0.968740888111776,
+      1.0470002646306646
+    ],
+    "large_beta.amount_quintile.Q5": [
+      1.0016342336988087,
+      1.0188472346528428
+    ],
+    "large_beta.week_block.steps_0-167": [
+      0.9808427291032525,
+      1.027576493790441
+    ],
+    "large_beta.week_block.168-335": [
+      0.9926125187001115,
+      1.0309705743507749
+    ],
+    "large_beta.week_block.336-503": [
+      1.0033414406256802,
+      1.0375688631513755
+    ],
+    "large_beta.week_block.504-743": [
+      0.9878562699310588,
+      1.0193593004623862
+    ],
+    "large_beta.hour.00-05": [
+      0.9827680938132839,
+      1.0264990868250978
+    ],
+    "large_beta.hour.06-11": [
+      1.0389666731874998,
+      1.0814030132055348
+    ],
+    "large_beta.hour.12-17": [
+      1.0571506890606686,
+      1.0997194619254065
+    ],
+    "large_beta.hour.18-23": [
+      0.8713194404774164,
+      0.9097695843101975
+    ],
+    "large_beta.dest_history.new_destination": [
+      1.1094670960134476,
+      1.1418383577496853
+    ],
+    "large_beta.dest_history.1-2_prior": [
+      0.8937458935246978,
+      0.9127484115684613
+    ],
+    "large_beta.dest_history.3+_prior": [
+      0.9146660421805977,
+      0.9304271440886203
+    ],
+    "large_beta.origin_emptied.no": [
+      1.0099312517587755,
+      1.0432864399407578
+    ],
+    "large_beta.origin_emptied.yes": [
+      0.993667908483721,
+      1.0107466790826416
+    ],
+    "large_beta.origin_balance.at_or_below_train_median": [
+      0.9387158470233344,
+      0.9846889987449371
+    ],
+    "large_beta.origin_balance.above_train_median": [
+      1.0076990666863317,
+      1.0254033974302732
+    ]
+  },
+  "runtime_s": 201.007630109787,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-2/experiments/results/a19-calibration/e6_segments.json",
+      "sha256": "9dc21d7e99e214ac5286170a6a2a321807957d2a689a44238ec5837d00184ffc"
+    }
+  ],
+  "notes": "Expected / observed frauds per segment group; Holm across groups."
+}

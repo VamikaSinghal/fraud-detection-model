@@ -1,0 +1,578 @@
+{
+  "threshold": 0.6053428547829771,
+  "segment_edges_train": {
+    "amount_band": [
+      169.5,
+      447.4,
+      1039.2279999999998,
+      2750.0780000000004
+    ],
+    "origin_balance": 8167.36
+  },
+  "edges_by_split": {
+    "val": {
+      "amount_band": [
+        168.24600000000007,
+        445.91200000000003,
+        1021.9199999999998,
+        2756.0800000000017
+      ],
+      "origin_balance": 8090.3
+    },
+    "test": {
+      "amount_band": [
+        167.53600000000003,
+        446.02,
+        1030.1039999999998,
+        2712.658000000002
+      ],
+      "origin_balance": 8107.955
+    }
+  },
+  "test_rows_changing_amount_band": {
+    "test_bins_vs_train_bins": 301,
+    "test_bins_vs_validation_bins": 234
+  },
+  "test_rows_changing_origin_group": 60,
+  "audit_summary": {
+    "committed_report": [
+      {
+        "segment": "type",
+        "fpr_worst_group": "TRANSFER",
+        "fpr_worst": 0.0036333147009502517,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 4.186882802310416,
+        "flag": true
+      },
+      {
+        "segment": "amount_band",
+        "fpr_worst_group": "q5 largest",
+        "fpr_worst": 0.0034652358596020567,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 3.993195641082965,
+        "flag": true
+      },
+      {
+        "segment": "origin_balance",
+        "fpr_worst_group": "high",
+        "fpr_worst": 0.0013371537726838587,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.5408811500502047,
+        "flag": true
+      },
+      {
+        "segment": "destination",
+        "fpr_worst_group": "customer",
+        "fpr_worst": 0.001331148883882859,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.5339613625503448,
+        "flag": true
+      },
+      {
+        "segment": "hour_band",
+        "fpr_worst_group": "afternoon 12-17",
+        "fpr_worst": 0.0012479942948832234,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.4381374256574828,
+        "flag": true
+      }
+    ],
+    "per_frame_bins_now": [
+      {
+        "segment": "type",
+        "fpr_worst_group": "TRANSFER",
+        "fpr_worst": 0.0036333147009502517,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 4.186882802310416,
+        "flag": true
+      },
+      {
+        "segment": "amount_band",
+        "fpr_worst_group": "q5 largest",
+        "fpr_worst": 0.0034652358596020567,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 3.993195641082965,
+        "flag": true
+      },
+      {
+        "segment": "origin_balance",
+        "fpr_worst_group": "high",
+        "fpr_worst": 0.0013371537726838587,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.5408811500502047,
+        "flag": true
+      },
+      {
+        "segment": "destination",
+        "fpr_worst_group": "customer",
+        "fpr_worst": 0.001331148883882859,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.5339613625503448,
+        "flag": true
+      },
+      {
+        "segment": "hour_band",
+        "fpr_worst_group": "afternoon 12-17",
+        "fpr_worst": 0.0012479942948832234,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.4381374256574828,
+        "flag": true
+      }
+    ],
+    "train_bins_now": [
+      {
+        "segment": "type",
+        "fpr_worst_group": "TRANSFER",
+        "fpr_worst": 0.0036333147009502517,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 4.186882802310416,
+        "flag": true
+      },
+      {
+        "segment": "amount_band",
+        "fpr_worst_group": "q5 largest",
+        "fpr_worst": 0.003503616636528029,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 4.037424073816479,
+        "flag": true
+      },
+      {
+        "segment": "origin_balance",
+        "fpr_worst_group": "high",
+        "fpr_worst": 0.0013422818791946308,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.5467905696093616,
+        "flag": true
+      },
+      {
+        "segment": "destination",
+        "fpr_worst_group": "customer",
+        "fpr_worst": 0.001331148883882859,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.5339613625503448,
+        "flag": true
+      },
+      {
+        "segment": "hour_band",
+        "fpr_worst_group": "afternoon 12-17",
+        "fpr_worst": 0.0012479942948832234,
+        "fpr_overall": 0.0008677851452983846,
+        "disparity_ratio": 1.4381374256574828,
+        "flag": true
+      }
+    ]
+  },
+  "parity_verdicts_now": {
+    "about right": 10,
+    "too few frauds": 9
+  },
+  "parity_verdicts_committed": {
+    "about right": 13,
+    "overstates": 5,
+    "understates": 1
+  },
+  "parity_now": [
+    {
+      "segment": "type",
+      "group": "CASH_OUT",
+      "n": 15834,
+      "mean_predicted": 0.0020899069647169763,
+      "observed": 0.0020209675382089174,
+      "observed_frauds": 32,
+      "expected_frauds": 33.0915868793286,
+      "ece": 0.0004345496383224007,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "type",
+      "group": "CASH_IN",
+      "n": 9918,
+      "mean_predicted": 0.0,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 0.0,
+      "ece": 0.0,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "type",
+      "group": "PAYMENT",
+      "n": 15221,
+      "mean_predicted": 3.532188480403065e-07,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 0.005376344086021506,
+      "ece": 3.532188480403065e-07,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "type",
+      "group": "TRANSFER",
+      "n": 3604,
+      "mean_predicted": 0.007320041494080462,
+      "observed": 0.007214206437291898,
+      "observed_frauds": 26,
+      "expected_frauds": 26.381429544665984,
+      "ece": 0.0010000635251959792,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "type",
+      "group": "DEBIT",
+      "n": 423,
+      "mean_predicted": 0.0,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 0.0,
+      "ece": 0.0,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "amount_band",
+      "group": "q3",
+      "n": 9062,
+      "mean_predicted": 0.00020384127879410257,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 1.8472096684321575,
+      "ece": 0.0002038412787941026,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "amount_band",
+      "group": "q1 smallest",
+      "n": 9084,
+      "mean_predicted": 2.959238268395809e-07,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 0.002688172043010753,
+      "ece": 2.959238268395809e-07,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "amount_band",
+      "group": "q5 largest",
+      "n": 8902,
+      "mean_predicted": 0.006272481706759428,
+      "observed": 0.006066052572455628,
+      "observed_frauds": 54,
+      "expected_frauds": 55.83763215357243,
+      "ece": 0.0007816127121308696,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "amount_band",
+      "group": "q4",
+      "n": 9007,
+      "mean_predicted": 0.00019558941737780612,
+      "observed": 0.00044409903408460086,
+      "observed_frauds": 4,
+      "expected_frauds": 1.7616738823218996,
+      "ece": 0.00027318178526705033,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "amount_band",
+      "group": "q2",
+      "n": 8945,
+      "mean_predicted": 3.2631516725675527e-06,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 0.029188891711116757,
+      "ece": 3.2631516725675527e-06,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "origin_balance",
+      "group": "low",
+      "n": 15808,
+      "mean_predicted": 0.0009096679760589749,
+      "observed": 0.0009488866396761133,
+      "observed_frauds": 15,
+      "expected_frauds": 14.380031365540276,
+      "ece": 0.0002697629731088163,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "origin_balance",
+      "group": "empty",
+      "n": 13504,
+      "mean_predicted": 0.0,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 0.0,
+      "ece": 0.0,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "origin_balance",
+      "group": "high",
+      "n": 15688,
+      "mean_predicted": 0.0028747043219365335,
+      "observed": 0.002740948495665477,
+      "observed_frauds": 43,
+      "expected_frauds": 45.098361402540334,
+      "ece": 0.0004897216403240692,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "destination",
+      "group": "customer",
+      "n": 29356,
+      "mean_predicted": 0.002025923709769539,
+      "observed": 0.001975746014443385,
+      "observed_frauds": 58,
+      "expected_frauds": 59.473016423994586,
+      "ece": 0.00023498571828193502,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "destination",
+      "group": "merchant",
+      "n": 15644,
+      "mean_predicted": 3.4366812107015505e-07,
+      "observed": 0.0,
+      "observed_frauds": 0,
+      "expected_frauds": 0.005376344086021506,
+      "ece": 3.4366812107015505e-07,
+      "over_or_under": "too few frauds"
+    },
+    {
+      "segment": "hour_band",
+      "group": "evening 18-23",
+      "n": 11234,
+      "mean_predicted": 0.001492647152543098,
+      "observed": 0.0016022787965105929,
+      "observed_frauds": 18,
+      "expected_frauds": 16.768398111669164,
+      "ece": 0.0001689753030975167,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "hour_band",
+      "group": "morning 6-11",
+      "n": 11280,
+      "mean_predicted": 0.0008906551872861926,
+      "observed": 0.0007092198581560284,
+      "observed_frauds": 8,
+      "expected_frauds": 10.046590512588253,
+      "ece": 0.0002641776459150341,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "hour_band",
+      "group": "afternoon 12-17",
+      "n": 11231,
+      "mean_predicted": 0.0013708253651378735,
+      "observed": 0.0011575104621137922,
+      "observed_frauds": 13,
+      "expected_frauds": 15.395739675863458,
+      "ece": 0.0003279520349045639,
+      "over_or_under": "about right"
+    },
+    {
+      "segment": "hour_band",
+      "group": "night 0-5",
+      "n": 11255,
+      "mean_predicted": 0.0015342216319822067,
+      "observed": 0.0016881386050644157,
+      "observed_frauds": 19,
+      "expected_frauds": 17.267664467959737,
+      "ece": 0.00047490306039437384,
+      "over_or_under": "about right"
+    }
+  ],
+  "capped_fpr_on_validation": {
+    "global_validation_fpr": 0.0008010502659041855,
+    "by_type": [
+      {
+        "type": "CASH_IN",
+        "legit_rows": 9850,
+        "false_positives_allowed": 7,
+        "flagged_at_old_cap": 42,
+        "flagged_at_new_cap": 4,
+        "old_cap": 0.000180259422791532,
+        "new_cap": 0.00018025942279153203,
+        "flagged_at_global_threshold": 0
+      },
+      {
+        "type": "CASH_OUT",
+        "legit_rows": 15725,
+        "false_positives_allowed": 12,
+        "flagged_at_old_cap": 13,
+        "flagged_at_new_cap": 12,
+        "old_cap": 0.8887308435555308,
+        "new_cap": 0.8887308435555309,
+        "flagged_at_global_threshold": 23
+      },
+      {
+        "type": "DEBIT",
+        "legit_rows": 467,
+        "false_positives_allowed": 0,
+        "flagged_at_old_cap": 1,
+        "flagged_at_new_cap": 0,
+        "old_cap": 0.004635791749061514,
+        "new_cap": 0.004635791749061515,
+        "flagged_at_global_threshold": 0
+      },
+      {
+        "type": "PAYMENT",
+        "legit_rows": 15245,
+        "false_positives_allowed": 12,
+        "flagged_at_old_cap": 13,
+        "flagged_at_new_cap": 11,
+        "old_cap": 0.00587022443474373,
+        "new_cap": 0.005870224434743731,
+        "flagged_at_global_threshold": 0
+      },
+      {
+        "type": "TRANSFER",
+        "legit_rows": 3654,
+        "false_positives_allowed": 2,
+        "flagged_at_old_cap": 3,
+        "flagged_at_new_cap": 2,
+        "old_cap": 0.9926941433693361,
+        "new_cap": 0.9926941433693363,
+        "flagged_at_global_threshold": 13
+      }
+    ]
+  },
+  "threshold_policy_committed_report": [
+    {
+      "policy": "global",
+      "test_cost": 89.0,
+      "precision": 0.5760869565217391,
+      "recall": 0.9137931034482759,
+      "fp": 39,
+      "fn": 5,
+      "disparity_ratio": 4.186882802310416,
+      "worst_group": "TRANSFER"
+    },
+    {
+      "policy": "capped_fpr",
+      "test_cost": 124.0,
+      "precision": 0.7704918032786885,
+      "recall": 0.8103448275862069,
+      "fp": 14,
+      "fn": 11,
+      "disparity_ratio": 2.8440703708391344,
+      "worst_group": "CASH_OUT"
+    },
+    {
+      "policy": "per_segment_cost",
+      "test_cost": 80.0,
+      "precision": 0.6385542168674698,
+      "recall": 0.9137931034482759,
+      "fp": 30,
+      "fn": 5,
+      "disparity_ratio": 5.44294764300354,
+      "worst_group": "TRANSFER"
+    }
+  ],
+  "threshold_policy_now[type]": {
+    "results": [
+      {
+        "policy": "global",
+        "test_cost": 89.0,
+        "precision": 0.5760869565217391,
+        "recall": 0.9137931034482759,
+        "fp": 39,
+        "fn": 5,
+        "disparity_ratio": 4.186882802310416,
+        "worst_group": "TRANSFER"
+      },
+      {
+        "policy": "capped_fpr",
+        "test_cost": 124.0,
+        "precision": 0.7704918032786885,
+        "recall": 0.8103448275862069,
+        "fp": 14,
+        "fn": 11,
+        "disparity_ratio": 2.8440703708391344,
+        "worst_group": "CASH_OUT"
+      },
+      {
+        "policy": "per_segment_cost",
+        "test_cost": 80.0,
+        "precision": 0.6385542168674698,
+        "recall": 0.9137931034482759,
+        "fp": 30,
+        "fn": 5,
+        "disparity_ratio": 5.44294764300354,
+        "worst_group": "TRANSFER"
+      }
+    ],
+    "policies": {
+      "global": {
+        "__all__": 0.6053428547829771
+      },
+      "capped_fpr": {
+        "CASH_IN": 0.6053428547829771,
+        "CASH_OUT": 0.8887308435555309,
+        "DEBIT": 0.6053428547829771,
+        "PAYMENT": 0.6053428547829771,
+        "TRANSFER": 0.9926941433693363
+      },
+      "per_segment_cost": {
+        "CASH_IN": 0.6053428547829771,
+        "CASH_OUT": 0.798270741683181,
+        "DEBIT": 0.6053428547829771,
+        "PAYMENT": 0.6053428547829771,
+        "TRANSFER": 0.6053428547829771
+      }
+    }
+  },
+  "threshold_policy_now[amount_band]": {
+    "results": [
+      {
+        "policy": "global",
+        "test_cost": 89.0,
+        "precision": 0.5760869565217391,
+        "recall": 0.9137931034482759,
+        "fp": 39,
+        "fn": 5,
+        "disparity_ratio": 4.037424073816479,
+        "worst_group": "q5 largest"
+      },
+      {
+        "policy": "capped_fpr",
+        "test_cost": 106.0,
+        "precision": 0.7538461538461538,
+        "recall": 0.8448275862068966,
+        "fp": 16,
+        "fn": 9,
+        "disparity_ratio": 2.539669981916817,
+        "worst_group": "q5 largest"
+      },
+      {
+        "policy": "per_segment_cost",
+        "test_cost": 88.0,
+        "precision": 0.5824175824175825,
+        "recall": 0.9137931034482759,
+        "fp": 38,
+        "fn": 5,
+        "disparity_ratio": 4.143672075759017,
+        "worst_group": "q5 largest"
+      }
+    ],
+    "policies": {
+      "global": {
+        "__all__": 0.6053428547829771
+      },
+      "capped_fpr": {
+        "q1 smallest": 0.6053428547829771,
+        "q2": 0.6053428547829771,
+        "q3": 0.6053428547829771,
+        "q4": 0.6053428547829771,
+        "q5 largest": 0.9881987753223276
+      },
+      "per_segment_cost": {
+        "q1 smallest": 0.6053428547829771,
+        "q2": 0.6053428547829771,
+        "q3": 0.6053428547829771,
+        "q4": 0.8360440846151413,
+        "q5 largest": 0.6053428547829771
+      }
+    }
+  }
+}
