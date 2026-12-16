@@ -114,9 +114,12 @@ def _privacy(priv) -> dict:
             "surface": "Memorised rare-class rows; unlimited scoring access.",
             "measured": m,
             "mitigations": ["Prefer the less leaky model class when accuracy is close (`reports/scorecard.md`).",
-                            "API keys; the request log stores features and scores, never identifiers."],
+                            "An API key, if `FRAUD_API_KEY` is set (the API is open otherwise)."],
             "residual": "The attack here is the weakest standard one; stronger attacks leak more. No formal "
-                        "differential-privacy guarantee."}
+                        "differential-privacy guarantee. The request log is not anonymous: it keeps each request's "
+                        "features and score and its request id (the caller's own, if it sent one, which can carry an "
+                        "account id), and in the privacy audit 97.7% of 300 logged rows matched exactly one row of the "
+                        "300,000-row synthetic ledger on (step, amount) (`docs/privacy_deep_audit.md`, P-12)."}
 
 
 def _llm(ev) -> dict:
