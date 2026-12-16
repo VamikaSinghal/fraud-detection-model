@@ -15,6 +15,9 @@ Reads committed files only; it fits nothing, loads no model and takes a few seco
   the worst-group ratio recomputed without them.
 - `coverage/summary.json`: how often 57 or 58 of 58 frauds are caught at the true recall (the cases in which the
   project's percentile interval for recall misses).
+- `seed_variance/summary.json`: the population PR-AUC SD of each seed family and its chi-square interval, recomputed
+  from the stored per-run values (the verifier traced the values but did not recompute the SD). This checks the
+  arithmetic, not the fits.
 
     $PY scripts/sprint/a03-statistics/corrections.py
     # -> experiments/results/a03-statistics/corrections/corrections.json
@@ -182,9 +185,22 @@ def recall_boundary() -> dict:
             "p_58_caught": float(p ** n)}
 
 
+def seed_sd_recheck() -> dict:
+    summary = json.loads((RESULTS / "seed_variance" / "summary.json").read_text())["metrics"]["pr_auc"]
+    out = {}
+    for family in ("train", "split", "data"):
+        v = np.asarray(summary[family]["population_values"])
+        sd, k = float(np.std(v, ddof=1)), len(v) - 1
+        ci = [sd * float(np.sqrt(k / st.chi2.ppf(0.975, k))), sd * float(np.sqrt(k / st.chi2.ppf(0.025, k)))]
+        rec = summary[family]["population"]
+        assert abs(sd - rec["sd"]) < 1e-12 and np.allclose(ci, rec["ci95"], rtol=1e-9), family
+        out[family] = {"runs": len(v), "population_pr_auc_sd": sd, "chi2_ci95": ci}
+    return out
+
+
 def main() -> int:
     res = {"c1": c1_recheck(), "gate": gate_by_champion(), "fairness": fairness_without_zero_groups(),
-           "recall_boundary": recall_boundary()}
+           "recall_boundary": recall_boundary(), "seed_sd": seed_sd_recheck()}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1) + "\n")
     c1 = res["c1"]["datasets"]
@@ -207,6 +223,9 @@ def main() -> int:
         print(f"fairness {seg:15s} published {v['published_ratio']:.2f} without {v['zero_fraud_zero_fp_groups']}: "
               f"{v['ratio_without_them']:.2f}")
     print("recall boundary", res["recall_boundary"])
+    for family, v in res["seed_sd"].items():
+        print(f"seed family {family:5s} ({v['runs']} runs): population PR-AUC SD {v['population_pr_auc_sd']:.4f} "
+              f"[{v['chi2_ci95'][0]:.4f}, {v['chi2_ci95'][1]:.4f}]")
     print(f"wrote {OUT.relative_to(config.ROOT)}")
     return 0
 
