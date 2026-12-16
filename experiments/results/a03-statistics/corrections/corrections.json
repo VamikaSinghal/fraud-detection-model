@@ -1,0 +1,1451 @@
+{
+ "c1": {
+  "datasets": {
+   "synthetic_paysim": {
+    "random_minus_temporal_seed0": -0.12939549979999998,
+    "se_unpaired": 0.06367070380479982,
+    "p_unpaired": 0.04212722196446795,
+    "intervals_overlap": true,
+    "splits": {
+     "random": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       60001,
+       60001,
+       60001
+      ],
+      "test_frauds": [
+       78,
+       78,
+       78
+      ],
+      "prevalence": [
+       0.0012999783,
+       0.0012999783,
+       0.0012999783
+      ],
+      "pr_auc": [
+       0.7695728062,
+       0.8195858855,
+       0.7846941386
+      ],
+      "roc_auc": [
+       0.9807715842,
+       0.9946297535,
+       0.9947763091
+      ],
+      "pr_auc_over_prevalence": [
+       591.9889633542346,
+       630.4612050062682,
+       603.6209516728088
+      ],
+      "same_test_set_every_seed": true
+     },
+     "temporal": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       60117,
+       60117,
+       60117
+      ],
+      "test_frauds": [
+       71,
+       71,
+       71
+      ],
+      "prevalence": [
+       0.0011810303,
+       0.0011810303,
+       0.0011810303
+      ],
+      "pr_auc": [
+       0.898968306,
+       0.8368540429,
+       0.7968851598
+      ],
+      "roc_auc": [
+       0.9876017588,
+       0.9726126636,
+       0.9885486854
+      ],
+      "pr_auc_over_prevalence": [
+       761.1729402708805,
+       708.5796553229837,
+       674.7372694841106
+      ],
+      "same_test_set_every_seed": true
+     }
+    },
+    "roc_auc_random_minus_temporal_by_seed": [
+     -0.006830174600000016,
+     0.022017089900000064,
+     0.006227623700000073
+    ],
+    "p_holm_4": 0.12638166589340386,
+    "p_bh_4": 0.0842544439289359,
+    "verdict_after_holm": "inconclusive"
+   },
+   "handbook_sim": {
+    "random_minus_temporal_seed0": -0.015372212199999957,
+    "se_unpaired": 0.010606270785453073,
+    "p_unpaired": 0.14723950550262394,
+    "intervals_overlap": true,
+    "splits": {
+     "random": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       358642,
+       358642,
+       358642
+      ],
+      "test_frauds": [
+       3017,
+       3017,
+       3017
+      ],
+      "prevalence": [
+       0.0084122886,
+       0.0084122886,
+       0.0084122886
+      ],
+      "pr_auc": [
+       0.7471115051,
+       0.7464352715,
+       0.7498773795
+      ],
+      "roc_auc": [
+       0.906196594,
+       0.908378597,
+       0.9078285763
+      ],
+      "pr_auc_over_prevalence": [
+       88.81192034947541,
+       88.73153394903737,
+       89.14071011543756
+      ],
+      "same_test_set_every_seed": true
+     },
+     "temporal": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       358641,
+       358641,
+       358641
+      ],
+      "test_frauds": [
+       3073,
+       3073,
+       3073
+      ],
+      "prevalence": [
+       0.008568457,
+       0.008568457,
+       0.008568457
+      ],
+      "pr_auc": [
+       0.7624837173,
+       0.762848808,
+       0.7611961107
+      ],
+      "roc_auc": [
+       0.9091192838,
+       0.9059975634,
+       0.9093302492
+      ],
+      "pr_auc_over_prevalence": [
+       88.98728409327373,
+       89.02989277999528,
+       88.83701122617526
+      ],
+      "same_test_set_every_seed": true
+     }
+    },
+    "roc_auc_random_minus_temporal_by_seed": [
+     -0.002922689799999989,
+     0.002381033599999971,
+     -0.0015016729000000284
+    ],
+    "p_holm_4": 0.29447901100524787,
+    "p_bh_4": 0.19631934067016524,
+    "verdict_after_holm": "inconclusive"
+   },
+   "ulb_creditcard": {
+    "random_minus_temporal_seed0": -0.03168799010000001,
+    "se_unpaired": 0.06780804499171576,
+    "p_unpaired": 0.6402716402631882,
+    "intervals_overlap": true,
+    "splits": {
+     "random": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       56963,
+       56963,
+       56963
+      ],
+      "test_frauds": [
+       99,
+       99,
+       99
+      ],
+      "prevalence": [
+       0.0017379703,
+       0.0017379703,
+       0.0017379703
+      ],
+      "pr_auc": [
+       0.7233666925,
+       0.7219254419,
+       0.7223910739
+      ],
+      "roc_auc": [
+       0.9401316556,
+       0.9530516369,
+       0.952986001
+      ],
+      "pr_auc_over_prevalence": [
+       416.2134948451075,
+       415.38422256122556,
+       415.6521396827092
+      ],
+      "same_test_set_every_seed": true
+     },
+     "temporal": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       56962,
+       56962,
+       56962
+      ],
+      "test_frauds": [
+       75,
+       75,
+       75
+      ],
+      "prevalence": [
+       0.0013166673,
+       0.0013166673,
+       0.0013166673
+      ],
+      "pr_auc": [
+       0.7550546826,
+       0.7925188305,
+       0.7563475145
+      ],
+      "roc_auc": [
+       0.9599126924,
+       0.9640166177,
+       0.9507946162
+      ],
+      "pr_auc_over_prevalence": [
+       573.4589767665681,
+       601.9127462951348,
+       574.4408739398328
+      ],
+      "same_test_set_every_seed": true
+     }
+    },
+    "roc_auc_random_minus_temporal_by_seed": [
+     -0.019781036799999985,
+     -0.010964980799999968,
+     0.002191384799999918
+    ],
+    "p_holm_4": 0.6402716402631882,
+    "p_bh_4": 0.6402716402631882,
+    "verdict_after_holm": "inconclusive"
+   },
+   "baf_base": {
+    "random_minus_temporal_seed0": -0.02378874419999999,
+    "se_unpaired": 0.00955612950128824,
+    "p_unpaired": 0.012796963002141453,
+    "intervals_overlap": true,
+    "splits": {
+     "random": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       200001,
+       200001,
+       200001
+      ],
+      "test_frauds": [
+       2206,
+       2206,
+       2206
+      ],
+      "prevalence": [
+       0.0110299449,
+       0.0110299449,
+       0.0110299449
+      ],
+      "pr_auc": [
+       0.1613468888,
+       0.1665691983,
+       0.1660507142
+      ],
+      "roc_auc": [
+       0.8942592169,
+       0.8953160682,
+       0.8942760343
+      ],
+      "pr_auc_over_prevalence": [
+       14.628077498374449,
+       15.101544006806417,
+       15.054537053943035
+      ],
+      "same_test_set_every_seed": true
+     },
+     "temporal": {
+      "seeds": [
+       0,
+       1,
+       2
+      ],
+      "test_rows": [
+       205011,
+       205011,
+       205011
+      ],
+      "test_frauds": [
+       2878,
+       2878,
+       2878
+      ],
+      "prevalence": [
+       0.0140382711,
+       0.0140382711,
+       0.0140382711
+      ],
+      "pr_auc": [
+       0.185135633,
+       0.1879885261,
+       0.1913955911
+      ],
+      "roc_auc": [
+       0.8889411848,
+       0.8889054282,
+       0.8909633055
+      ],
+      "pr_auc_over_prevalence": [
+       13.187922621041276,
+       13.39114516031821,
+       13.633843493733357
+      ],
+      "same_test_set_every_seed": true
+     }
+    },
+    "roc_auc_random_minus_temporal_by_seed": [
+     0.005318032100000036,
+     0.006410640000000023,
+     0.0033127287999999977
+    ],
+    "p_holm_4": 0.051187852008565814,
+    "p_bh_4": 0.051187852008565814,
+    "verdict_after_holm": "inconclusive"
+   }
+  },
+  "family": [
+   "synthetic_paysim",
+   "handbook_sim",
+   "ulb_creditcard",
+   "baf_base"
+  ],
+  "non_overlap_rule_alpha_equal_widths": 0.005574596680784405,
+  "random_split_seed": 0,
+  "note": "Benchmark seeds change only the model's random_state (runner.make_model); the random split is frozen at seed 0 and the temporal split is fixed by time, so seeds 1 and 2 reuse seed 0's test sets. The two PR-AUCs come from different models evaluated on different test sets."
+ },
+ "gate": {
+  "by_champion": {
+   "champion": {
+    "threshold": 0.6053428547829771,
+    "population_pr_auc": 0.908496914939926,
+    "population_cost": 81.78750000000002,
+    "challengers": [
+     {
+      "challenger": "default_1",
+      "threshold": 0.1230250157323298,
+      "population_delta_pr_auc": -0.014774011015002864,
+      "population_delta_cost": 10.537499999999994,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "half_data_1",
+      "threshold": 0.8656349543157368,
+      "population_delta_pr_auc": -0.03559708314113741,
+      "population_delta_cost": 6.974999999999952,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "half_data_2",
+      "threshold": 0.831711423042097,
+      "population_delta_pr_auc": -0.13332737291707353,
+      "population_delta_cost": 36.97500000000001,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "more_data_1",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": 0.014137543913885775,
+      "population_delta_cost": -13.200000000000017,
+      "oracle": "hold",
+      "oracle_failed": [
+       "recall under combined attack"
+      ],
+      "promoted": 7,
+      "test_sets": 30,
+      "promote_rate": 0.23333333333333334,
+      "promote_rate_wilson95": [
+       0.11792388144489496,
+       0.40928326158122164
+      ]
+     },
+     {
+      "challenger": "more_data_2",
+      "threshold": 0.941177927499154,
+      "population_delta_pr_auc": 0.004780413026723496,
+      "population_delta_cost": -17.212500000000006,
+      "oracle": "hold",
+      "oracle_failed": [
+       "recall under combined attack"
+      ],
+      "promoted": 1,
+      "test_sets": 30,
+      "promote_rate": 0.03333333333333333,
+      "promote_rate_wilson95": [
+       0.005908590381612455,
+       0.16670390991409173
+      ]
+     },
+     {
+      "challenger": "seed_1",
+      "threshold": 0.9392961001530807,
+      "population_delta_pr_auc": 0.00181466818553222,
+      "population_delta_cost": -6.52500000000002,
+      "oracle": "hold",
+      "oracle_failed": [
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "seed_2",
+      "threshold": 0.9736057341969732,
+      "population_delta_pr_auc": -0.0300688738528172,
+      "population_delta_cost": 12.59999999999998,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "seed_3",
+      "threshold": 0.9621587872974658,
+      "population_delta_pr_auc": -0.01923382730873968,
+      "population_delta_cost": -0.22500000000002274,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "seed_4",
+      "threshold": 0.852093341699427,
+      "population_delta_pr_auc": 0.003090425902636751,
+      "population_delta_cost": -4.612499999999983,
+      "oracle": "hold",
+      "oracle_failed": [
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "planted_segment",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": -0.00969175698546021,
+      "population_delta_cost": 9.974999999999952,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     }
+    ],
+    "oracle_promotes": []
+   },
+   "seed_1": {
+    "threshold": 0.9392961001530807,
+    "population_pr_auc": 0.9103115831254582,
+    "population_cost": 75.2625,
+    "challengers": [
+     {
+      "challenger": "champion",
+      "threshold": 0.6053428547829771,
+      "population_delta_pr_auc": -0.00181466818553222,
+      "population_delta_cost": 6.52500000000002,
+      "oracle": "hold",
+      "oracle_failed": [
+       "worst FPR disparity"
+      ],
+      "promoted": 13,
+      "test_sets": 30,
+      "promote_rate": 0.43333333333333335,
+      "promote_rate_wilson95": [
+       0.2737748557646652,
+       0.6080269299918639
+      ]
+     },
+     {
+      "challenger": "default_1",
+      "threshold": 0.1230250157323298,
+      "population_delta_pr_auc": -0.016588679200535084,
+      "population_delta_cost": 17.062500000000014,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold"
+      ],
+      "promoted": 5,
+      "test_sets": 30,
+      "promote_rate": 0.16666666666666666,
+      "promote_rate_wilson95": [
+       0.0733654237184855,
+       0.3356435050641603
+      ]
+     },
+     {
+      "challenger": "half_data_1",
+      "threshold": 0.8656349543157368,
+      "population_delta_pr_auc": -0.03741175132666963,
+      "population_delta_cost": 13.499999999999972,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall under combined attack"
+      ],
+      "promoted": 2,
+      "test_sets": 30,
+      "promote_rate": 0.06666666666666667,
+      "promote_rate_wilson95": [
+       0.018477023791270378,
+       0.2132345836261692
+      ]
+     },
+     {
+      "challenger": "half_data_2",
+      "threshold": 0.831711423042097,
+      "population_delta_pr_auc": -0.13514204110260575,
+      "population_delta_cost": 43.50000000000003,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "more_data_1",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": 0.012322875728353555,
+      "population_delta_cost": -6.674999999999997,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 26,
+      "test_sets": 30,
+      "promote_rate": 0.8666666666666667,
+      "promote_rate_wilson95": [
+       0.703186733179637,
+       0.9469034451594526
+      ]
+     },
+     {
+      "challenger": "more_data_2",
+      "threshold": 0.941177927499154,
+      "population_delta_pr_auc": 0.0029657448411912757,
+      "population_delta_cost": -10.687499999999986,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 19,
+      "test_sets": 30,
+      "promote_rate": 0.6333333333333333,
+      "promote_rate_wilson95": [
+       0.4551356365479487,
+       0.7812607919389929
+      ]
+     },
+     {
+      "challenger": "seed_2",
+      "threshold": 0.9736057341969732,
+      "population_delta_pr_auc": -0.03188354203834942,
+      "population_delta_cost": 19.125,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack",
+       "worst FPR disparity"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "seed_3",
+      "threshold": 0.9621587872974658,
+      "population_delta_pr_auc": -0.0210484954942719,
+      "population_delta_cost": 6.299999999999997,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall under combined attack",
+       "worst FPR disparity"
+      ],
+      "promoted": 2,
+      "test_sets": 30,
+      "promote_rate": 0.06666666666666667,
+      "promote_rate_wilson95": [
+       0.018477023791270378,
+       0.2132345836261692
+      ]
+     },
+     {
+      "challenger": "seed_4",
+      "threshold": 0.852093341699427,
+      "population_delta_pr_auc": 0.001275757717104531,
+      "population_delta_cost": 1.912500000000037,
+      "oracle": "hold",
+      "oracle_failed": [
+       "worst FPR disparity"
+      ],
+      "promoted": 14,
+      "test_sets": 30,
+      "promote_rate": 0.4666666666666667,
+      "promote_rate_wilson95": [
+       0.30232388907699753,
+       0.638577003801267
+      ]
+     },
+     {
+      "challenger": "planted_segment",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": -0.01150642517099243,
+      "population_delta_cost": 16.49999999999997,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "worst FPR disparity"
+      ],
+      "promoted": 3,
+      "test_sets": 30,
+      "promote_rate": 0.1,
+      "promote_rate_wilson95": [
+       0.03459988874733419,
+       0.25621082579184085
+      ]
+     }
+    ],
+    "oracle_promotes": [
+     "more_data_1",
+     "more_data_2"
+    ]
+   },
+   "seed_2": {
+    "threshold": 0.9736057341969732,
+    "population_pr_auc": 0.8784280410871088,
+    "population_cost": 94.3875,
+    "challengers": [
+     {
+      "challenger": "champion",
+      "threshold": 0.6053428547829771,
+      "population_delta_pr_auc": 0.0300688738528172,
+      "population_delta_cost": -12.59999999999998,
+      "oracle": "hold",
+      "oracle_failed": [
+       "worst FPR disparity"
+      ],
+      "promoted": 17,
+      "test_sets": 30,
+      "promote_rate": 0.5666666666666667,
+      "promote_rate_wilson95": [
+       0.3919730700081361,
+       0.7262251442353347
+      ]
+     },
+     {
+      "challenger": "default_1",
+      "threshold": 0.1230250157323298,
+      "population_delta_pr_auc": 0.015294862837814338,
+      "population_delta_cost": -2.062499999999986,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 11,
+      "test_sets": 30,
+      "promote_rate": 0.36666666666666664,
+      "promote_rate_wilson95": [
+       0.21873920806100708,
+       0.5448643634520511
+      ]
+     },
+     {
+      "challenger": "half_data_1",
+      "threshold": 0.8656349543157368,
+      "population_delta_pr_auc": -0.005528209288320207,
+      "population_delta_cost": -5.625000000000028,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC"
+      ],
+      "promoted": 10,
+      "test_sets": 30,
+      "promote_rate": 0.3333333333333333,
+      "promote_rate_wilson95": [
+       0.19230498083676134,
+       0.5121994835545616
+      ]
+     },
+     {
+      "challenger": "half_data_2",
+      "threshold": 0.831711423042097,
+      "population_delta_pr_auc": -0.10325849906425633,
+      "population_delta_cost": 24.37500000000003,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "more_data_1",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": 0.04420641776670298,
+      "population_delta_cost": -25.799999999999997,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 28,
+      "test_sets": 30,
+      "promote_rate": 0.9333333333333333,
+      "promote_rate_wilson95": [
+       0.7867654163738308,
+       0.9815229762087295
+      ]
+     },
+     {
+      "challenger": "more_data_2",
+      "threshold": 0.941177927499154,
+      "population_delta_pr_auc": 0.0348492868795407,
+      "population_delta_cost": -29.812499999999986,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 27,
+      "test_sets": 30,
+      "promote_rate": 0.9,
+      "promote_rate_wilson95": [
+       0.7437891742081593,
+       0.9654001112526658
+      ]
+     },
+     {
+      "challenger": "seed_1",
+      "threshold": 0.9392961001530807,
+      "population_delta_pr_auc": 0.03188354203834942,
+      "population_delta_cost": -19.125,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 13,
+      "test_sets": 30,
+      "promote_rate": 0.43333333333333335,
+      "promote_rate_wilson95": [
+       0.2737748557646652,
+       0.6080269299918639
+      ]
+     },
+     {
+      "challenger": "seed_3",
+      "threshold": 0.9621587872974658,
+      "population_delta_pr_auc": 0.01083504654407752,
+      "population_delta_cost": -12.825000000000003,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 13,
+      "test_sets": 30,
+      "promote_rate": 0.43333333333333335,
+      "promote_rate_wilson95": [
+       0.2737748557646652,
+       0.6080269299918639
+      ]
+     },
+     {
+      "challenger": "seed_4",
+      "threshold": 0.852093341699427,
+      "population_delta_pr_auc": 0.03315929975545395,
+      "population_delta_cost": -17.212499999999963,
+      "oracle": "hold",
+      "oracle_failed": [
+       "worst FPR disparity"
+      ],
+      "promoted": 14,
+      "test_sets": 30,
+      "promote_rate": 0.4666666666666667,
+      "promote_rate_wilson95": [
+       0.30232388907699753,
+       0.638577003801267
+      ]
+     },
+     {
+      "challenger": "planted_segment",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": 0.020377116867356992,
+      "population_delta_cost": -2.6250000000000284,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 8,
+      "test_sets": 30,
+      "promote_rate": 0.26666666666666666,
+      "promote_rate_wilson95": [
+       0.14182663319596317,
+       0.4444796169518888
+      ]
+     }
+    ],
+    "oracle_promotes": [
+     "default_1",
+     "more_data_1",
+     "more_data_2",
+     "seed_1",
+     "seed_3",
+     "planted_segment"
+    ]
+   },
+   "seed_3": {
+    "threshold": 0.9621587872974658,
+    "population_pr_auc": 0.8892630876311863,
+    "population_cost": 81.5625,
+    "challengers": [
+     {
+      "challenger": "champion",
+      "threshold": 0.6053428547829771,
+      "population_delta_pr_auc": 0.01923382730873968,
+      "population_delta_cost": 0.22500000000002274,
+      "oracle": "hold",
+      "oracle_failed": [
+       "worst FPR disparity"
+      ],
+      "promoted": 19,
+      "test_sets": 30,
+      "promote_rate": 0.6333333333333333,
+      "promote_rate_wilson95": [
+       0.4551356365479487,
+       0.7812607919389929
+      ]
+     },
+     {
+      "challenger": "default_1",
+      "threshold": 0.1230250157323298,
+      "population_delta_pr_auc": 0.004459816293736818,
+      "population_delta_cost": 10.762500000000017,
+      "oracle": "hold",
+      "oracle_failed": [
+       "recall at own threshold"
+      ],
+      "promoted": 7,
+      "test_sets": 30,
+      "promote_rate": 0.23333333333333334,
+      "promote_rate_wilson95": [
+       0.11792388144489496,
+       0.40928326158122164
+      ]
+     },
+     {
+      "challenger": "half_data_1",
+      "threshold": 0.8656349543157368,
+      "population_delta_pr_auc": -0.016363255832397727,
+      "population_delta_cost": 7.199999999999974,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall under combined attack"
+      ],
+      "promoted": 4,
+      "test_sets": 30,
+      "promote_rate": 0.13333333333333333,
+      "promote_rate_wilson95": [
+       0.053096554840547455,
+       0.296813266820363
+      ]
+     },
+     {
+      "challenger": "half_data_2",
+      "threshold": 0.831711423042097,
+      "population_delta_pr_auc": -0.11409354560833385,
+      "population_delta_cost": 37.20000000000003,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "more_data_1",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": 0.03337137122262546,
+      "population_delta_cost": -12.974999999999994,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 24,
+      "test_sets": 30,
+      "promote_rate": 0.8,
+      "promote_rate_wilson95": [
+       0.6269430358685175,
+       0.9049489282271013
+      ]
+     },
+     {
+      "challenger": "more_data_2",
+      "threshold": 0.941177927499154,
+      "population_delta_pr_auc": 0.024014240335463177,
+      "population_delta_cost": -16.987499999999983,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 20,
+      "test_sets": 30,
+      "promote_rate": 0.6666666666666666,
+      "promote_rate_wilson95": [
+       0.4878005164454384,
+       0.8076950191632386
+      ]
+     },
+     {
+      "challenger": "seed_1",
+      "threshold": 0.9392961001530807,
+      "population_delta_pr_auc": 0.0210484954942719,
+      "population_delta_cost": -6.299999999999997,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 8,
+      "test_sets": 30,
+      "promote_rate": 0.26666666666666666,
+      "promote_rate_wilson95": [
+       0.14182663319596317,
+       0.4444796169518888
+      ]
+     },
+     {
+      "challenger": "seed_2",
+      "threshold": 0.9736057341969732,
+      "population_delta_pr_auc": -0.01083504654407752,
+      "population_delta_cost": 12.825000000000003,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack",
+       "worst FPR disparity"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "seed_4",
+      "threshold": 0.852093341699427,
+      "population_delta_pr_auc": 0.022324253211376432,
+      "population_delta_cost": -4.38749999999996,
+      "oracle": "hold",
+      "oracle_failed": [
+       "worst FPR disparity"
+      ],
+      "promoted": 14,
+      "test_sets": 30,
+      "promote_rate": 0.4666666666666667,
+      "promote_rate_wilson95": [
+       0.30232388907699753,
+       0.638577003801267
+      ]
+     },
+     {
+      "challenger": "planted_segment",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": 0.009542070323279472,
+      "population_delta_cost": 10.199999999999974,
+      "oracle": "hold",
+      "oracle_failed": [
+       "recall at own threshold"
+      ],
+      "promoted": 6,
+      "test_sets": 30,
+      "promote_rate": 0.2,
+      "promote_rate_wilson95": [
+       0.0950510717728987,
+       0.3730569641314825
+      ]
+     }
+    ],
+    "oracle_promotes": [
+     "more_data_1",
+     "more_data_2",
+     "seed_1"
+    ]
+   },
+   "seed_4": {
+    "threshold": 0.852093341699427,
+    "population_pr_auc": 0.9115873408425628,
+    "population_cost": 77.17500000000004,
+    "challengers": [
+     {
+      "challenger": "champion",
+      "threshold": 0.6053428547829771,
+      "population_delta_pr_auc": -0.003090425902636751,
+      "population_delta_cost": 4.612499999999983,
+      "oracle": "hold",
+      "oracle_failed": [
+       "worst FPR disparity"
+      ],
+      "promoted": 11,
+      "test_sets": 30,
+      "promote_rate": 0.36666666666666664,
+      "promote_rate_wilson95": [
+       0.21873920806100708,
+       0.5448643634520511
+      ]
+     },
+     {
+      "challenger": "default_1",
+      "threshold": 0.1230250157323298,
+      "population_delta_pr_auc": -0.017864436917639614,
+      "population_delta_cost": 15.149999999999977,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 3,
+      "test_sets": 30,
+      "promote_rate": 0.1,
+      "promote_rate_wilson95": [
+       0.03459988874733419,
+       0.25621082579184085
+      ]
+     },
+     {
+      "challenger": "half_data_1",
+      "threshold": 0.8656349543157368,
+      "population_delta_pr_auc": -0.03868750904377416,
+      "population_delta_cost": 11.587499999999935,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "half_data_2",
+      "threshold": 0.831711423042097,
+      "population_delta_pr_auc": -0.13641779881971028,
+      "population_delta_cost": 41.58749999999999,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "more_data_1",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": 0.011047118011249024,
+      "population_delta_cost": -8.587500000000034,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 24,
+      "test_sets": 30,
+      "promote_rate": 0.8,
+      "promote_rate_wilson95": [
+       0.6269430358685175,
+       0.9049489282271013
+      ]
+     },
+     {
+      "challenger": "more_data_2",
+      "threshold": 0.941177927499154,
+      "population_delta_pr_auc": 0.0016899871240867448,
+      "population_delta_cost": -12.600000000000023,
+      "oracle": "promote",
+      "oracle_failed": [],
+      "promoted": 14,
+      "test_sets": 30,
+      "promote_rate": 0.4666666666666667,
+      "promote_rate_wilson95": [
+       0.30232388907699753,
+       0.638577003801267
+      ]
+     },
+     {
+      "challenger": "seed_1",
+      "threshold": 0.9392961001530807,
+      "population_delta_pr_auc": -0.001275757717104531,
+      "population_delta_cost": -1.912500000000037,
+      "oracle": "hold",
+      "oracle_failed": [
+       "recall under combined attack"
+      ],
+      "promoted": 6,
+      "test_sets": 30,
+      "promote_rate": 0.2,
+      "promote_rate_wilson95": [
+       0.0950510717728987,
+       0.3730569641314825
+      ]
+     },
+     {
+      "challenger": "seed_2",
+      "threshold": 0.9736057341969732,
+      "population_delta_pr_auc": -0.03315929975545395,
+      "population_delta_cost": 17.212499999999963,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold",
+       "recall under combined attack"
+      ],
+      "promoted": 0,
+      "test_sets": 30,
+      "promote_rate": 0.0,
+      "promote_rate_wilson95": [
+       0.0,
+       0.11351339317396876
+      ]
+     },
+     {
+      "challenger": "seed_3",
+      "threshold": 0.9621587872974658,
+      "population_delta_pr_auc": -0.022324253211376432,
+      "population_delta_cost": 4.38749999999996,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall under combined attack"
+      ],
+      "promoted": 1,
+      "test_sets": 30,
+      "promote_rate": 0.03333333333333333,
+      "promote_rate_wilson95": [
+       0.005908590381612455,
+       0.16670390991409173
+      ]
+     },
+     {
+      "challenger": "planted_segment",
+      "threshold": 0.9145360521855396,
+      "population_delta_pr_auc": -0.01278218288809696,
+      "population_delta_cost": 14.587499999999935,
+      "oracle": "hold",
+      "oracle_failed": [
+       "test PR-AUC",
+       "recall at own threshold"
+      ],
+      "promoted": 1,
+      "test_sets": 30,
+      "promote_rate": 0.03333333333333333,
+      "promote_rate_wilson95": [
+       0.005908590381612455,
+       0.16670390991409173
+      ]
+     }
+    ],
+    "oracle_promotes": [
+     "more_data_1",
+     "more_data_2"
+    ]
+   }
+  },
+  "population_cost_per_45k_rows": {
+   "champion": 81.78750000000002,
+   "default_1": 92.32500000000002,
+   "half_data_1": 88.76249999999997,
+   "half_data_2": 118.76250000000003,
+   "more_data_1": 68.5875,
+   "more_data_2": 64.57500000000002,
+   "seed_1": 75.2625,
+   "seed_2": 94.3875,
+   "seed_3": 81.5625,
+   "seed_4": 77.17500000000004,
+   "planted_segment": 91.76249999999997
+  },
+  "test_sets": 30,
+  "excluded_duplicates": {
+   "planted_later": "more_data_1"
+  },
+  "replay_reproduces_recorded_decisions": true
+ },
+ "fairness": {
+  "threshold": 0.6053428547829771,
+  "segments": {
+   "type": {
+    "published_ratio": 4.186882802310416,
+    "worst_group": "TRANSFER",
+    "zero_fraud_zero_fp_groups": [
+     "CASH_IN",
+     "PAYMENT",
+     "DEBIT"
+    ],
+    "their_share_of_negatives": 0.5687775354901874,
+    "ratio_without_them": 1.8054779206260483,
+    "fraud_carrying_groups": {
+     "CASH_OUT": {
+      "frauds": 32,
+      "fp": 26,
+      "negatives": 15802
+     },
+     "TRANSFER": {
+      "frauds": 26,
+      "fp": 13,
+      "negatives": 3578
+     }
+    },
+    "worst_over_best_fraud_carrying": 2.208216880939072
+   },
+   "amount_band": {
+    "published_ratio": 3.993195641082965,
+    "worst_group": "q5 largest",
+    "zero_fraud_zero_fp_groups": [
+     "q1 smallest",
+     "q2"
+    ],
+    "their_share_of_negatives": 0.40053847180810825,
+    "ratio_without_them": 2.393767161372795,
+    "fraud_carrying_groups": {
+     "q5 largest": {
+      "frauds": 54,
+      "fp": 31,
+      "negatives": 8946
+     },
+     "q4": {
+      "frauds": 4,
+      "fp": 2,
+      "negatives": 8996
+     }
+    },
+    "worst_over_best_fraud_carrying": 15.586630896490052
+   },
+   "origin_balance": {
+    "published_ratio": 1.5408811500502047,
+    "worst_group": "high",
+    "zero_fraud_zero_fp_groups": [
+     "empty"
+    ],
+    "their_share_of_negatives": 0.30047616928485604,
+    "ratio_without_them": 1.0778830847598757,
+    "fraud_carrying_groups": {
+     "low": {
+      "frauds": 15,
+      "fp": 18,
+      "negatives": 15733
+     },
+     "high": {
+      "frauds": 43,
+      "fp": 21,
+      "negatives": 15705
+     }
+    },
+    "worst_over_best_fraud_carrying": 1.168746683646397
+   },
+   "destination": {
+    "published_ratio": 1.5339613625503448,
+    "worst_group": "customer",
+    "zero_fraud_zero_fp_groups": [
+     "merchant"
+    ],
+    "their_share_of_negatives": 0.3480930977704597,
+    "ratio_without_them": 1.0,
+    "fraud_carrying_groups": {
+     "customer": {
+      "frauds": 58,
+      "fp": 39,
+      "negatives": 29298
+     }
+    },
+    "worst_over_best_fraud_carrying": null
+   },
+   "hour_band": {
+    "published_ratio": 1.4381374256574828,
+    "worst_group": "afternoon 12-17",
+    "zero_fraud_zero_fp_groups": [],
+    "their_share_of_negatives": 0.0,
+    "ratio_without_them": 1.4381374256574828,
+    "fraud_carrying_groups": {
+     "evening 18-23": {
+      "frauds": 18,
+      "fp": 9,
+      "negatives": 11216
+     },
+     "morning 6-11": {
+      "frauds": 8,
+      "fp": 7,
+      "negatives": 11272
+     },
+     "afternoon 12-17": {
+      "frauds": 13,
+      "fp": 14,
+      "negatives": 11218
+     },
+     "night 0-5": {
+      "frauds": 19,
+      "fp": 9,
+      "negatives": 11236
+     }
+    },
+    "worst_over_best_fraud_carrying": 2.009627384560528
+   }
+  },
+  "note": "Point values from the shipped test split's counts; no interval was computed for the ratios without the zero groups."
+ },
+ "recall_boundary": {
+  "true_recall": 0.9383760683760684,
+  "frauds": 58,
+  "p_57_or_58_caught": 0.12020098162691728,
+  "p_58_caught": 0.02499548416163654
+ }
+}
