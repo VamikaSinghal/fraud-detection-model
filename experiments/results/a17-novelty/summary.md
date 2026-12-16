@@ -13,14 +13,28 @@ Means over the seeds run; intervals are paired bootstraps over test rows for the
 | `handbook_sim` | SYNTHETIC | 3073 | 1 | 0.039991 | 0.003158 | 0.003013 | 1.00 / 1.00 | -0.000146 [-0.000183, -0.000108] | -0.00020 [-0.00048, +0.00006] |
 | `synthetic_paysim` | SYNTHETIC | 71 | 3 | 0.001376 | 0.000858 | 0.000322 | 0.49 / 0.87 | -0.000237 [-0.000304, -0.000170] | -0.00065 [-0.00101, -0.00030] |
 
-Unweighted comparators (same configuration, class_weight=None). B: the benchmark's early stopping. B2: no early stopping. B3: early stopping and l2_regularization=1.0 (one untuned diagnostic setting).
+Unweighted comparators (same configuration, class_weight=None). B: the benchmark's early stopping. B2: no early stopping (the comparator the calibration script names for 'does isotonic help a model that was not reweighted?'). B3: early stopping and l2_regularization=1.0 (one untuned diagnostic setting, added after B and B2 had been seen on test). Intervals are the first seed's; (k of n) counts the seeds whose interval excludes zero. B2 is deterministic, so its seeds repeat one model (only the bootstrap resamples differ).
 
-| Dataset | PR-AUC test A / B / B2 / B3 | PR-AUC validation A / B3 | Brier B3 raw | Brier B3 isotonic | B3 isotonic - raw [95% CI] | B3 raw - A isotonic [95% CI] |
+| Dataset | PR-AUC test A / B / B2 / B3 | PR-AUC validation A / B3 | B isotonic - raw [95% CI] | B2 isotonic - raw [95% CI] | Brier B3 raw | Brier B3 isotonic | B3 isotonic - raw [95% CI] | B3 raw - A isotonic [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| `ulb_creditcard` | 0.768 / 0.369 / 0.344 / 0.771 | 0.646 / 0.633 | -0.000950 [-0.001188, -0.000709] (3 of 3) | -0.000110 [-0.000228, -0.000006] (3 of 3) | 0.000459 | 0.000469 | +0.000024 [-0.000015, +0.000069] (0 of 3) | -0.000087 [-0.000174, -0.000006] (1 of 3) |
+| `baf_base` | 0.185 / 0.153 / 0.148 / 0.178 | 0.173 / 0.165 | -0.000222 [-0.000286, -0.000163] (1 of 1) | -0.000302 [-0.000373, -0.000233] (1 of 1) | 0.012639 | 0.012557 | -0.000082 [-0.000106, -0.000056] (1 of 1) | +0.000137 [+0.000072, +0.000195] (1 of 1) |
+| `handbook_sim` | 0.762 / 0.677 / 0.591 / 0.718 | 0.739 / 0.715 | -0.000143 [-0.000185, -0.000103] (1 of 1) | -0.000183 [-0.000231, -0.000139] (1 of 1) | 0.003698 | 0.003699 | +0.000001 [-0.000013, +0.000014] (0 of 1) | +0.000685 [+0.000602, +0.000766] (1 of 1) |
+| `synthetic_paysim` | 0.844 / 0.203 / 0.016 / 0.922 | 0.870 / 0.919 | -0.002248 [-0.002544, -0.001943] (3 of 3) | -0.000578 [-0.000793, -0.000362] (3 of 3) | 0.000214 | 0.000232 | +0.000052 [+0.000022, +0.000089] (1 of 3) | -0.000070 [-0.000149, +0.000006] (2 of 3) |
+
+Brier contrasts run by run (paired 95% intervals; * marks an interval that excludes zero; negative means the first-named variant has the lower Brier).
+
+| Dataset | Seed | isotonic beyond label-free (A_iso - A_corr) [95% CI] | B isotonic - raw [95% CI] | B2 isotonic - raw [95% CI] | B3 isotonic - raw [95% CI] | B3 raw - A isotonic [95% CI] |
 |---|---|---|---|---|---|---|
-| `ulb_creditcard` | 0.768 / 0.369 / 0.344 / 0.771 | 0.646 / 0.633 | 0.000459 | 0.000469 | +0.000024 [-0.000015, +0.000069] | -0.000087 [-0.000174, -0.000006] |
-| `baf_base` | 0.185 / 0.153 / 0.148 / 0.178 | 0.173 / 0.165 | 0.012639 | 0.012557 | -0.000082 [-0.000106, -0.000056] | +0.000137 [+0.000072, +0.000195] |
-| `handbook_sim` | 0.762 / 0.677 / 0.591 / 0.718 | 0.739 / 0.715 | 0.003698 | 0.003699 | +0.000001 [-0.000013, +0.000014] | +0.000685 [+0.000602, +0.000766] |
-| `synthetic_paysim` | 0.844 / 0.203 / 0.016 / 0.922 | 0.870 / 0.919 | 0.000214 | 0.000232 | +0.000052 [+0.000022, +0.000089] | -0.000070 [-0.000149, +0.000006] |
+| `ulb_creditcard` | 0 | -0.000509 [-0.000711, -0.000316] * | -0.000950 [-0.001188, -0.000709] * | -0.000110 [-0.000228, -0.000006] * | +0.000024 [-0.000015, +0.000069] | -0.000087 [-0.000174, -0.000006] * |
+| `ulb_creditcard` | 1 | -0.000448 [-0.000609, -0.000296] * | -0.001155 [-0.001457, -0.000868] * | -0.000110 [-0.000227, -0.000001] * | +0.000016 [-0.000009, +0.000044] | -0.000057 [-0.000139, +0.000014] |
+| `ulb_creditcard` | 2 | -0.000561 [-0.000775, -0.000365] * | -0.000745 [-0.000921, -0.000577] * | -0.000110 [-0.000228, -0.000005] * | -0.000010 [-0.000069, +0.000038] | -0.000027 [-0.000097, +0.000052] |
+| `baf_base` | 0 | -0.000407 [-0.000483, -0.000320] * | -0.000222 [-0.000286, -0.000163] * | -0.000302 [-0.000373, -0.000233] * | -0.000082 [-0.000106, -0.000056] * | +0.000137 [+0.000072, +0.000195] * |
+| `handbook_sim` | 0 | -0.000146 [-0.000183, -0.000108] * | -0.000143 [-0.000185, -0.000103] * | -0.000183 [-0.000231, -0.000139] * | +0.000001 [-0.000013, +0.000014] | +0.000685 [+0.000602, +0.000766] * |
+| `synthetic_paysim` | 0 | -0.000237 [-0.000304, -0.000170] * | -0.002248 [-0.002544, -0.001943] * | -0.000578 [-0.000793, -0.000362] * | +0.000052 [+0.000022, +0.000089] * | -0.000070 [-0.000149, +0.000006] |
+| `synthetic_paysim` | 1 | -0.000741 [-0.000968, -0.000516] * | -0.001334 [-0.001633, -0.001049] * | -0.000578 [-0.000793, -0.000369] * | +0.000006 [-0.000022, +0.000038] | -0.000093 [-0.000187, -0.000008] * |
+| `synthetic_paysim` | 2 | -0.000631 [-0.000868, -0.000418] * | -0.002011 [-0.002394, -0.001654] * | -0.000578 [-0.000785, -0.000371] * | -0.000002 [-0.000039, +0.000031] | -0.000160 [-0.000272, -0.000058] * |
+| runs excluding zero | | 8 of 8 | 8 of 8 | 8 of 8 | 2 of 8 | 5 of 8 |
 
 C5: total test cost (10 x FN + 1 x FP) of the benchmark model under four thresholds; intervals for totals, first seed.
 
@@ -30,6 +44,19 @@ C5: total test cost (10 x FN + 1 x FP) of the benchmark model under four thresho
 | `baf_base` | 0.911 | 0.877 | 37426 | 23219 | 24868 | 22574 | -14207 [-14949, -13392] | +1649 [+1333, +1982] | -645 [-897, -398] |
 | `handbook_sim` | 0.924 | 0.847 | 11772 | 8780 | 8889 | 8851 | -2992 [-3249, -2744] | +109 [-48, +306] | +71 [-14, +149] |
 | `synthetic_paysim` | 0.987 | 0.963, 0.984, 0.982 | 144 | 134 | 512 | 125 | +10 [-32, +59] | -4 [-8, -1] | +23 [-8, +61] |
+
+C5 run by run: the calibrated p >= 1/11 rule against the validation-tuned raw threshold (total cost; * marks an interval that excludes zero).
+
+| Dataset | Seed | tuned threshold | cost tuned | cost calibrated p >= 1/11 | calibrated - tuned [95% CI] |
+|---|---|---|---|---|---|
+| `ulb_creditcard` | 0 | 0.977 | 247 | 208 | -39 [-93, +4] |
+| `ulb_creditcard` | 1 | 0.790 | 201 | 216 | +15 [-16, +57] |
+| `ulb_creditcard` | 2 | 0.944 | 237 | 220 | -17 [-48, +5] |
+| `baf_base` | 0 | 0.877 | 23219 | 22574 | -645 [-897, -398] * |
+| `handbook_sim` | 0 | 0.847 | 8780 | 8851 | +71 [-14, +149] |
+| `synthetic_paysim` | 0 | 0.963 | 121 | 144 | +23 [-8, +61] |
+| `synthetic_paysim` | 1 | 0.984 | 137 | 104 | -33 [-76, -1] * |
+| `synthetic_paysim` | 2 | 0.982 | 145 | 128 | -17 [-64, +18] |
 
 C6: selective risk (error rate) at 100% and 95% coverage for the isotonic-calibrated benchmark model, observed on test and predicted from the calibrated probabilities with no labels.
 
@@ -75,6 +102,8 @@ Reproduction check against the benchmark's recorded values (largest absolute dif
 | logloss: unweighted_raw - isotonic | +0.000532 [-0.000211, +0.001434] |
 
 PR-AUC served 0.8887, unweighted refit 0.8519; label-free share of the isotonic gain: Brier 0.77, log loss 0.69.
+
+Unweighted refit raw minus served isotonic, as a share of the isotonic gain (positive favours the served isotonic model): brier +0.01 [-0.18, +0.19]; logloss +0.21 [-0.08, +0.57].
 
 ### N2. C7 (temporal split, native features, 3 seeds)
 

@@ -9,9 +9,15 @@ risk reduction can be predicted from calibrated probabilities without labels.
 N2 (scripts/sprint/a17-novelty/seed_stability_uncertainty.py) asks whether C7 ("PR-AUC is stable across seeds")
 has the evidence behind its verdicts. The strict expected-failure test pins the verdict rule in
 src/fraud_detection/benchmark/report.py, which this branch does not own.
+
+The summary-table tests (scripts/sprint/a17-novelty/summarize.py) pin the corrections made after independent
+verification: the tables must show what isotonic regression does for the pre-specified unweighted comparators B and
+B2 (not only the post-hoc B3), which contrasts are significant on one seed only, the C5 runs where tuning is ahead,
+and the N1b gap in log loss as well as Brier.
 """
 
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +41,7 @@ def _load(name: str):
 calib = _load("calibration_by_construction")
 seeds = _load("seed_stability_uncertainty")
 mi = _load("mi_low_fpr")
+summ = _load("summarize")
 
 
 # ------------------------------------------------------------------------------------------------ N1 helpers
@@ -89,6 +96,53 @@ def test_paired_bootstrap_is_paired():
                                  n_boot=200, seed=0)
     assert out["same"]["ci95"] == [0.0, 0.0] and not out["same"]["excludes_zero"]
     assert out["shift"]["ci95"][0] == pytest.approx(0.1) and out["shift"]["excludes_zero"]
+
+
+# ------------------------------------------------------------------------------------------------ N1 summary tables
+def test_significance_counts_count_intervals_that_exclude_zero():
+    toy = {"1": {"paired_bootstrap": {"k": {"delta": -1.0, "ci95": [-2.0, 0.5], "excludes_zero": False}}},
+           "0": {"paired_bootstrap": {"k": {"delta": -1.0, "ci95": [-2.0, -0.5], "excludes_zero": True}}}}
+    assert summ.n_sig(toy, "k") == "1 of 2"
+    runs = {"a": {"meta": {}, "seeds": toy}, "b": {"meta": {}, "seeds": {"0": toy["0"]}}}
+    assert summ.significance_counts(runs, ["k"]) == {"k": (2, 3)}
+    assert summ.ci_sig(toy["0"]["paired_bootstrap"]["k"], fmt="+.1f") == "-1.0 [-2.0, -0.5] *"
+    assert summ.ci_sig(toy["1"]["paired_bootstrap"]["k"], fmt="+.1f") == "-1.0 [-2.0, +0.5]"
+
+
+def test_unweighted_table_shows_isotonic_for_the_prespecified_comparators():
+    """Independent verification: isotonic regression improves Brier for B and B2, the pre-specified unweighted
+    comparators, on every dataset and seed; the table used to show only the post-hoc B3."""
+    table = "\n".join(summ.unweighted_rows(summ.load_n1()))
+    assert "| B isotonic - raw [95% CI] | B2 isotonic - raw [95% CI] |" in table
+    assert "-0.000110 [-0.000228, -0.000006] (3 of 3)" in table  # ulb_creditcard, B2, seed 0
+    assert "-0.000143 [-0.000185, -0.000103] (1 of 1)" in table  # handbook_sim, B
+
+
+def test_per_run_table_shows_which_contrasts_hold_on_one_seed_only():
+    """'B3's raw Brier beats the calibrated benchmark model on ULB' holds on seed 0 only; isotonic regression beyond
+    the label-free correction, and on B and B2, holds in every run."""
+    rows = summ.per_run_rows(summ.load_n1())
+    ulb = [r for r in rows if r.startswith("| `ulb_creditcard`")]
+    last = [r.rstrip(" |").rsplit("|", 1)[-1].strip() for r in ulb]
+    assert [cell.endswith("*") for cell in last] == [True, False, False]
+    assert rows[-1].startswith("| runs excluding zero |")
+    assert "| 8 of 8 | 8 of 8 | 8 of 8 | 2 of 8 | 5 of 8 |" in rows[-1]
+
+
+def test_c5_per_seed_table_shows_the_runs_where_tuning_is_ahead():
+    rows = "\n".join(summ.c5_per_seed_rows(summ.load_n1()))
+    assert "| `handbook_sim` | 0 | 0.847 | 8780 | 8851 | +71 [-14, +149] |" in rows
+    assert "| `synthetic_paysim` | 0 | 0.963 | 121 | 144 | +23 [-8, +61] |" in rows
+    assert "| `ulb_creditcard` | 1 | 0.790 | 201 | 216 | +15 [-16, +57] |" in rows
+    assert "| `synthetic_paysim` | 1 | 0.984 | 137 | 104 | -33 [-76, -1] * |" in rows
+
+
+def test_n1b_gap_is_reported_for_log_loss_as_well_as_brier():
+    """'The unweighted refit is as good as the served model after isotonic regression' rests on Brier; in log loss
+    the point estimate favours the served isotonic model by about a fifth of the isotonic gain."""
+    r = json.loads((REPO / "experiments" / "results" / "a17-novelty" / "main_pipeline_calibration.json").read_text())
+    line = summ.n1b_gap_line(r)
+    assert "brier +0.01 [-0.18, +0.19]" in line and "logloss +0.21 [-0.08, +0.57]" in line
 
 
 # ------------------------------------------------------------------------------------------------ N3 helper
