@@ -173,6 +173,23 @@ def test_e21_rule_matches_the_earlier_audit_definition(tiny):
     assert (baselines.e21_rule(X_va) == expected).all()
 
 
+def test_posthoc_rules_match_the_data_realism_audit_definitions(tiny):
+    """R_dest (DR-01) and H1 as docs/data_realism_audit.md writes them on the raw columns."""
+    parts, (_, (X_va, _), _), _ = tiny
+    va = parts[1]
+    r_dest = ((va.oldbalanceDest > 0) & (va.newbalanceDest == va.oldbalanceDest)).to_numpy()
+    h1 = (va.type.astype(str).isin(["TRANSFER", "CASH_OUT"]) & (va.oldbalanceOrg > 0)
+          & (va.amount >= 0.5 * va.oldbalanceOrg) & (va.newbalanceOrig + va.amount - va.oldbalanceOrg).abs().le(0.005)
+          & (va.newbalanceDest == va.oldbalanceDest) & (va.amount > 0)).to_numpy()
+    assert r_dest.any() and h1.any()
+    assert (baselines.POSTHOC_PREDICATES["dest_funded_unchanged"](X_va) == r_dest).all()
+    assert (baselines.POSTHOC_PREDICATES["h1"](X_va) == h1).all()
+    s = baselines.build("heuristic_identity").fit(X_va, None).predict_proba(X_va)[:, 1]
+    out = va.type.astype(str).isin(["TRANSFER", "CASH_OUT"]).to_numpy()
+    assert np.array_equal(s, out * (h1.astype(float) + r_dest) / 2)
+    assert "rule_dest_identity" not in baselines.REGISTRY  # post hoc: the registered study is unchanged
+
+
 # ------------------------------------------------------------------------------------------------ estimators
 def test_signed_log1p_is_monotone_and_keeps_linear_columns():
     X = pd.DataFrame({"amount": [-1e6, -1.0, 0.0, 1.0, 1e6], "step": [1.0, 2.0, 3.0, 4.0, 5.0]})
