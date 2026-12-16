@@ -1,0 +1,96 @@
+{
+ "a": "../../../runs/a18-baselines-scratch/cells_before_restart",
+ "b": "../../../experiments/results/a18-baselines/cells",
+ "tolerance": 0.0,
+ "cells": {
+  "d2001_grouped": {
+   "status": "identical",
+   "fields_different": 0,
+   "largest_numeric_difference": 0.0,
+   "examples": []
+  },
+  "d2001_random": {
+   "status": "different",
+   "fields_different": 1,
+   "largest_numeric_difference": 1.1102230246251565e-16,
+   "examples": [
+    "/models/extra_trees/thresholds/fpr0.01: 0.7444941317129942 vs 0.7444941317129941"
+   ]
+  },
+  "d2001_temporal": {
+   "status": "different",
+   "fields_different": 1,
+   "largest_numeric_difference": 1.1102230246251565e-16,
+   "examples": [
+    "/models/extra_trees/thresholds/fpr0.001: 0.8847441513401019 vs 0.884744151340102"
+   ]
+  },
+  "d2002_grouped": {
+   "status": "identical",
+   "fields_different": 0,
+   "largest_numeric_difference": 0.0,
+   "examples": []
+  },
+  "d2002_random": {
+   "status": "different",
+   "fields_different": 1,
+   "largest_numeric_difference": 1.1102230246251565e-16,
+   "examples": [
+    "/models/extra_trees/thresholds/fpr0.001: 0.8874421585301493 vs 0.8874421585301494"
+   ]
+  },
+  "d2002_temporal": {
+   "status": "identical",
+   "fields_different": 0,
+   "largest_numeric_difference": 0.0,
+   "examples": []
+  },
+  "d2003_grouped": {
+   "status": "identical",
+   "fields_different": 0,
+   "largest_numeric_difference": 0.0,
+   "examples": []
+  },
+  "d2003_random": {
+   "status": "identical",
+   "fields_different": 0,
+   "largest_numeric_difference": 0.0,
+   "examples": []
+  },
+  "d2003_temporal": {
+   "status": "identical",
+   "fields_different": 0,
+   "largest_numeric_difference": 0.0,
+   "examples": []
+  },
+  "d42_grouped": {
+   "status": "different",
+   "fields_different": 4,
+   "largest_numeric_difference": 2.220446049250313e-16,
+   "examples": [
+    "/models/extra_trees/thresholds/fpr0.001: 0.9014351481037401 vs 0.9014351481037403",
+    "/models/extra_trees/thresholds/fpr0.01: 0.7282564123868156 vs 0.7282564123868158",
+    "/models/random_forest/thresholds/cost: 0.49014107357823844 vs 0.49014107357823833",
+    "/models/random_forest/thresholds/fpr0.01: 0.27839882145322653 vs 0.2783988214532266"
+   ]
+  },
+  "d42_random": {
+   "status": "different",
+   "fields_different": 1,
+   "largest_numeric_difference": 2.220446049250313e-16,
+   "examples": [
+    "/models/extra_trees/thresholds/cost: 0.8698210091166503 vs 0.8698210091166501"
+   ]
+  },
+  "d42_temporal": {
+   "status": "different",
+   "fields_different": 1,
+   "largest_numeric_difference": 5.551115123125783e-17,
+   "examples": [
+    "/models/random_forest/thresholds/cost: 0.35849243558735 vs 0.35849243558735006"
+   ]
+  }
+ },
+ "identical_cells": 6,
+ "compared_cells": 12
+}
