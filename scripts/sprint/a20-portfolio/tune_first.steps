@@ -33,8 +33,8 @@ trust.threat-model	make trust: threat-model	$PY -m fraud_detection.threat_model
 trust.report	make trust: report	$PY -m fraud_detection.report
 trust.site	make trust: site	$PY -m fraud_detection.site
 release	make release CHALLENGER=models/hardened.joblib	$PY -m fraud_detection.release models/hardened.joblib
-# make feedback and make poison are left out of this run: the literal run executes the same two commands, and on
-# the shared machine (load average ~25 on 8 cores during this sprint) each takes longer than the 10-minute budget.
+feedback	make feedback	$PY -m fraud_detection.feedback
+poison	make poison	$PY -m fraud_detection.poison
 bench	make bench	$PY -m fraud_detection.bench
 docs.datasheet	make datasheet lineage model-card threat-model report site: datasheet	$PY -m fraud_detection.datasheet
 docs.lineage	make datasheet lineage model-card threat-model report site: lineage	$PY -m fraud_detection.lineage

@@ -164,8 +164,8 @@ DOCUMENT_TARGETS = {"datasheet", "lineage", "model-card", "threat-model", "repor
 
 def test_readme_quick_start_is_the_order_that_was_verified():
     """The quick start's pipeline block, command by command, is what scripts/sprint/a20-portfolio/tune_first.steps
-    ran from a clean copy. That run expands `make trust` and the document regeneration into their steps, and leaves
-    out `make feedback` and `make poison` (run in the literal-order check instead) and `make setup` / `make test`."""
+    ran from a clean copy. That run expands `make trust` and the document regeneration into their steps and leaves out
+    `make setup` (uv) and `make test` (the suite runs in the CI replica)."""
     ran = []
     for line in STEPS.read_text().splitlines():
         if not line or line.startswith("#"):
@@ -183,7 +183,7 @@ def test_readme_quick_start_is_the_order_that_was_verified():
         if len(cmd) > 1 and set(cmd) <= DOCUMENT_TARGETS:
             readme.append("documents")
         else:
-            readme.extend(t for t in cmd if t not in ("setup", "test", "feedback", "poison"))
+            readme.extend(t for t in cmd if t not in ("setup", "test"))
     assert readme == ran
 
 
@@ -207,7 +207,7 @@ def test_every_python_module_named_in_the_guides_exists():
 
 
 # ------------------------------------------------------------------------------------------------ the literal runs
-STEP_LISTS = ["ci_replica", "readme_literal", "tune_first", "quickstart"]
+STEP_LISTS = ["ci_replica", "readme_literal", "literal_core", "tune_first", "quickstart"]
 
 
 def make_recipe(target: str, variables: dict[str, str]) -> list[str]:

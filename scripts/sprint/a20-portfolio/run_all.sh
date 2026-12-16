@@ -3,6 +3,7 @@
 # time on a shared machine):
 #   ci            .github/workflows/ci.yml on a fresh copy (lint, tests, benchmark smoke, 60k-row smoke pipeline)
 #   literal       the README quick start of commit 31ce390 in that README's order (300k rows)
+#   literal_core  only its first four commands (synth, splits, train, evaluate): which model gets evaluated
 #   tune_first    this branch's README quick start (the order that reproduces the published headline)
 #   quickstart    docs/QUICKSTART.md
 # Each run gets its own clean copy of COMMIT (default HEAD; set COMMIT=31ce390 to repeat the recorded runs) under
@@ -26,6 +27,7 @@ for name in $NAMES; do
   case $name in
     ci) steps=$HERE/ci_replica.steps ;;
     literal) steps=$HERE/readme_literal.steps ;;
+    literal_core) steps=$HERE/literal_core.steps ;;
     tune_first) steps=$HERE/tune_first.steps ;;
     quickstart) steps=$HERE/quickstart.steps ;;
     *) echo "unknown run $name" >&2; exit 2 ;;
