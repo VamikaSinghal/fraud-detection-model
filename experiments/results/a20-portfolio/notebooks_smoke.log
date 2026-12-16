@@ -1,0 +1,54 @@
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+01_eda: ok=True 4.6s rewrote=[]
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+02_features: ok=True 8.0s rewrote=['test.parquet', 'train.parquet', 'val.parquet']
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+03_modeling: ok=True 50.9s rewrote=[]
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+04_trust: ok=True 11.5s rewrote=[]
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+05_trust_layer: ok=True 2.5s rewrote=[]
+{
+  "workspace": "<scratch>/a20-runs/tune_first",
+  "notebooks": [
+    {
+      "notebook": "01_eda",
+      "code_cells": 7,
+      "ok": true,
+      "seconds": 4.6,
+      "rewrote_processed_splits": []
+    },
+    {
+      "notebook": "02_features",
+      "code_cells": 7,
+      "ok": true,
+      "seconds": 8.0,
+      "rewrote_processed_splits": [
+        "test.parquet",
+        "train.parquet",
+        "val.parquet"
+      ]
+    },
+    {
+      "notebook": "03_modeling",
+      "code_cells": 7,
+      "ok": true,
+      "seconds": 50.9,
+      "rewrote_processed_splits": []
+    },
+    {
+      "notebook": "04_trust",
+      "code_cells": 11,
+      "ok": true,
+      "seconds": 11.5,
+      "rewrote_processed_splits": []
+    },
+    {
+      "notebook": "05_trust_layer",
+      "code_cells": 11,
+      "ok": true,
+      "seconds": 2.5,
+      "rewrote_processed_splits": []
+    }
+  ]
+}

@@ -12,7 +12,8 @@ the model-level recall suggests (step 5). Read the numbers as "the pipeline work
 "this catches 91% of fraud".
 
 Every command and output below was run from a clean copy of the repository (the sprint branch at `1431b4c` plus
-this guide; `scripts/sprint/a20-portfolio/quickstart.steps`). The check ran the command each `make` target runs, in
+this guide; `scripts/sprint/a20-portfolio/quickstart.steps`); the sprint commits merged since change no output shown
+here, and the README's full quick start gave the same test metrics at `c598b08`. The check ran the command each `make` target runs, in
 a shared virtualenv instead of `uv`; `make` and `uv` themselves were not run. The data and all seeds are fixed, so
 on the same library versions your numbers should match to the last digit; with other versions of scikit-learn or
 numpy they may not (`docs/reproducibility_audit.md`). Lines marked `...` are shortened. The eight steps took 2.5

@@ -1,0 +1,39 @@
+{
+  "workspace": "tune_first clean copy (git archive of c598b08 in a throwaway repository), inspected after the run and the notebooks",
+  "run_log_entries": [
+    {
+      "time": "2026-12-16T04:05:20+00:00",
+      "git_sha": "fc989b7",
+      "git_dirty": true,
+      "data_fingerprint": "f898d7356c993eb5"
+    }
+  ],
+  "tracked_files_differing_from_commit": [
+    "DATASHEET.md",
+    "MODEL_CARD.md",
+    "README.md",
+    "REPORT.md",
+    "THREAT_MODEL.md",
+    "reports/bench.md",
+    "reports/calibration.md",
+    "reports/counterfactual.md",
+    "reports/drift.md",
+    "reports/fairness.md",
+    "reports/lineage.md",
+    "reports/ood.md",
+    "reports/privacy.md",
+    "reports/release.md",
+    "reports/robustness.md",
+    "reports/safety_evals.md",
+    "reports/scorecard.md",
+    "reports/stability.md",
+    "reports/tuning.md",
+    "reports/uncertainty.md"
+  ],
+  "n_tracked_files_differing": 20,
+  "reports_tuning_md_numstat": {
+    "added": 13,
+    "deleted": 13
+  },
+  "note": "make tune rewrites reports/tuning.md (Seconds column) before make train writes the run-log entry"
+}

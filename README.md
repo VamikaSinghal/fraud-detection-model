@@ -102,7 +102,7 @@ control experiment limits what a module shows, the row says so.
 
 Five minutes on synthetic data, with the output to expect at each step: [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
-The full pipeline from a fresh clone, in the order that reproduces the summary below (no Kaggle account needed):
+The full pipeline from a fresh clone, in the order that reproduces the published model numbers (no Kaggle account needed):
 
 ```bash
 make setup                                   # uv venv (Python 3.11) + all extras
@@ -137,7 +137,11 @@ runs, so `make tune` comes first; trained before tuning, the evaluated model is 
 0.855 instead of 0.889; audit ARC-04). And `make trust` writes the documents before `release`, `feedback`, `poison`
 and `bench` have run, so they are regenerated at the end, or `make lineage STRICT=1` fails. Every command above except
 `make setup` and `make docker` was checked from a clean copy of the repository by running the command its `make`
-target runs (not `make` or `uv` themselves, which the check could not use); results, timings and what was not run are in
+target runs (not `make` or `uv` themselves, which the check could not use). The test metrics come out exactly as
+published and the strict lineage check passes, but 8 of the 24 bullets in the summary below come out different,
+because the code that writes them changed after the block was last regenerated. `make monitor` exits 2 when its
+verdict is an alert, and a raw batch such as `new.csv` alerts on its account-history features alone, because history
+is computed within the batch (AUD-32). Results, timings and what was not run are in
 [docs/project_positioning.md](docs/project_positioning.md#3-the-readme-quick-start-run-literally).
 
 With a Kaggle account, `make data && make splits` (needs `~/.kaggle/kaggle.json`) replaces the synthetic data

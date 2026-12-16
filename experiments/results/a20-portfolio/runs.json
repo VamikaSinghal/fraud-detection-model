@@ -1,0 +1,1315 @@
+{
+  "ci_31ce390": {
+    "commit": "31ce390c8a9851c878165bc3cd907c22ba3e5456",
+    "steps": [
+      {
+        "step": "lint",
+        "documented": "uv run ruff check src tests",
+        "command": "/Users/vamikasinghal/new_project/.venv/bin/ruff check src tests",
+        "exit": 0,
+        "seconds": 1,
+        "peak_rss_bytes": "30457856",
+        "peak_rss_mb": 29.0,
+        "cpu_seconds": 0.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "pytest",
+        "documented": "uv run pytest -q",
+        "command": "$PY -m pytest -q -p no:cacheprovider",
+        "exit": 1,
+        "seconds": 206,
+        "peak_rss_bytes": "356614144",
+        "peak_rss_mb": 340.1,
+        "cpu_seconds": 259.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "benchmark-smoke",
+        "documented": "uv run fraud-benchmark run benchmarks/configs/smoke.toml",
+        "command": "$PY -m fraud_detection.benchmark.cli run benchmarks/configs/smoke.toml",
+        "exit": 0,
+        "seconds": 26,
+        "peak_rss_bytes": "259080192",
+        "peak_rss_mb": 247.1,
+        "cpu_seconds": 36.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "synth",
+        "documented": "uv run python -m fraud_detection.synth --rows 60000",
+        "command": "$PY -m fraud_detection.synth --rows 60000",
+        "exit": 0,
+        "seconds": 1,
+        "peak_rss_bytes": "139722752",
+        "peak_rss_mb": 133.2,
+        "cpu_seconds": 0.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "data",
+        "documented": "uv run python -m fraud_detection.data --input data/raw/synthetic.csv",
+        "command": "$PY -m fraud_detection.data --input data/raw/synthetic.csv",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "247201792",
+        "peak_rss_mb": 235.8,
+        "cpu_seconds": 1.9,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "train",
+        "documented": "uv run fraud-train --models logistic_regression hist_gradient_boosting",
+        "command": "$PY -m fraud_detection.train --models logistic_regression hist_gradient_boosting",
+        "exit": 0,
+        "seconds": 7,
+        "peak_rss_bytes": "256786432",
+        "peak_rss_mb": 244.9,
+        "cpu_seconds": 10.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "evaluate",
+        "documented": "uv run fraud-evaluate",
+        "command": "$PY -m fraud_detection.evaluate",
+        "exit": 0,
+        "seconds": 11,
+        "peak_rss_bytes": "236322816",
+        "peak_rss_mb": 225.4,
+        "cpu_seconds": 34.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "attack",
+        "documented": "uv run fraud-attack",
+        "command": "$PY -m fraud_detection.adversarial",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "255098880",
+        "peak_rss_mb": 243.3,
+        "cpu_seconds": 3.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "calibrate",
+        "documented": "uv run fraud-calibrate",
+        "command": "$PY -m fraud_detection.calibration",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "255328256",
+        "peak_rss_mb": 243.5,
+        "cpu_seconds": 3.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "drift",
+        "documented": "uv run fraud-drift",
+        "command": "$PY -m fraud_detection.drift",
+        "exit": 0,
+        "seconds": 7,
+        "peak_rss_bytes": "301432832",
+        "peak_rss_mb": 287.5,
+        "cpu_seconds": 11.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "explain",
+        "documented": "uv run fraud-explain --global",
+        "command": "$PY -m fraud_detection.explain --global",
+        "exit": 0,
+        "seconds": 13,
+        "peak_rss_bytes": "289849344",
+        "peak_rss_mb": 276.4,
+        "cpu_seconds": 12.9,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "ood",
+        "documented": "uv run fraud-ood --trees 50",
+        "command": "$PY -m fraud_detection.ood --trees 50",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "288194560",
+        "peak_rss_mb": 274.8,
+        "cpu_seconds": 3.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "counterfactual",
+        "documented": "uv run fraud-counterfactual --max-rows 20",
+        "command": "$PY -m fraud_detection.counterfactual --max-rows 20",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "243662848",
+        "peak_rss_mb": 232.4,
+        "cpu_seconds": 3.3,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "scorecard",
+        "documented": "uv run fraud-scorecard --cf-rows 10",
+        "command": "$PY -m fraud_detection.scorecard --cf-rows 10",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "297009152",
+        "peak_rss_mb": 283.2,
+        "cpu_seconds": 3.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "confidence",
+        "documented": "uv run fraud-confidence --boot 100 --no-seeds",
+        "command": "$PY -m fraud_detection.confidence --boot 100 --no-seeds",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "252641280",
+        "peak_rss_mb": 240.9,
+        "cpu_seconds": 2.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "lineage",
+        "documented": "uv run fraud-lineage",
+        "command": "$PY -m fraud_detection.lineage",
+        "exit": 0,
+        "seconds": 1,
+        "peak_rss_bytes": "193249280",
+        "peak_rss_mb": 184.3,
+        "cpu_seconds": 1.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "model-card",
+        "documented": "uv run fraud-model-card",
+        "command": "$PY -m fraud_detection.model_card",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "208650240",
+        "peak_rss_mb": 199.0,
+        "cpu_seconds": 2.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "threat-model",
+        "documented": "uv run fraud-threat-model",
+        "command": "$PY -m fraud_detection.threat_model",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "212926464",
+        "peak_rss_mb": 203.1,
+        "cpu_seconds": 1.9,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "report",
+        "documented": "uv run fraud-report",
+        "command": "$PY -m fraud_detection.report",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "208453632",
+        "peak_rss_mb": 198.8,
+        "cpu_seconds": 2.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "site",
+        "documented": "uv run fraud-site",
+        "command": "$PY -m fraud_detection.site",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "215056384",
+        "peak_rss_mb": 205.1,
+        "cpu_seconds": 2.2,
+        "slot_wait_seconds_at_least": 0
+      }
+    ],
+    "n_steps": 20,
+    "reruns": [],
+    "failed_after_reruns": [
+      "pytest"
+    ],
+    "failed": [
+      "pytest"
+    ],
+    "total_seconds": 302,
+    "total_cpu_seconds": 397.9,
+    "total_slot_wait_seconds_at_least": 0,
+    "max_peak_rss_mb": 340.1,
+    "test_metrics_hgb": {
+      "threshold": 0.0,
+      "pr_auc": 0.6984,
+      "roc_auc": 0.9963,
+      "precision": 0.2703,
+      "recall": 0.9091,
+      "f1": 0.4167,
+      "accuracy": 0.996889,
+      "tp": 10,
+      "fp": 27,
+      "fn": 1,
+      "tn": 8962
+    },
+    "readme_summary_vs_committed": null
+  },
+  "ci_wip_373d705": {
+    "commit": "373d705280ecc53ec31fdd1ca731b37a341162d4",
+    "steps": [
+      {
+        "step": "lint",
+        "documented": "uv run ruff check src tests",
+        "command": "/Users/vamikasinghal/new_project/.venv/bin/ruff check src tests",
+        "exit": 0,
+        "seconds": 0,
+        "peak_rss_bytes": "33013760",
+        "peak_rss_mb": 31.5,
+        "cpu_seconds": 0.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "pytest",
+        "documented": "uv run pytest -q",
+        "command": "$PY -m pytest -q -p no:cacheprovider",
+        "exit": 1,
+        "seconds": 386,
+        "peak_rss_bytes": "869777408",
+        "peak_rss_mb": 829.5,
+        "cpu_seconds": 399.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "benchmark-smoke",
+        "documented": "uv run fraud-benchmark run benchmarks/configs/smoke.toml",
+        "command": "$PY -m fraud_detection.benchmark.cli run benchmarks/configs/smoke.toml",
+        "exit": 0,
+        "seconds": 33,
+        "peak_rss_bytes": "237207552",
+        "peak_rss_mb": 226.2,
+        "cpu_seconds": 37.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "synth",
+        "documented": "uv run python -m fraud_detection.synth --rows 60000",
+        "command": "$PY -m fraud_detection.synth --rows 60000",
+        "exit": 0,
+        "seconds": 1,
+        "peak_rss_bytes": "139739136",
+        "peak_rss_mb": 133.3,
+        "cpu_seconds": 0.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "data",
+        "documented": "uv run python -m fraud_detection.data --input data/raw/synthetic.csv",
+        "command": "$PY -m fraud_detection.data --input data/raw/synthetic.csv",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "208879616",
+        "peak_rss_mb": 199.2,
+        "cpu_seconds": 2.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "train",
+        "documented": "uv run fraud-train --models logistic_regression hist_gradient_boosting",
+        "command": "$PY -m fraud_detection.train --models logistic_regression hist_gradient_boosting",
+        "exit": 0,
+        "seconds": 12,
+        "peak_rss_bytes": "206782464",
+        "peak_rss_mb": 197.2,
+        "cpu_seconds": 11.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "evaluate",
+        "documented": "uv run fraud-evaluate",
+        "command": "$PY -m fraud_detection.evaluate",
+        "exit": 0,
+        "seconds": 17,
+        "peak_rss_bytes": "230866944",
+        "peak_rss_mb": 220.2,
+        "cpu_seconds": 19.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "attack",
+        "documented": "uv run fraud-attack",
+        "command": "$PY -m fraud_detection.adversarial",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "235143168",
+        "peak_rss_mb": 224.2,
+        "cpu_seconds": 3.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "calibrate",
+        "documented": "uv run fraud-calibrate",
+        "command": "$PY -m fraud_detection.calibration",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "236470272",
+        "peak_rss_mb": 225.5,
+        "cpu_seconds": 3.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "drift",
+        "documented": "uv run fraud-drift",
+        "command": "$PY -m fraud_detection.drift",
+        "exit": 0,
+        "seconds": 14,
+        "peak_rss_bytes": "270254080",
+        "peak_rss_mb": 257.7,
+        "cpu_seconds": 12.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "explain",
+        "documented": "uv run fraud-explain --global",
+        "command": "$PY -m fraud_detection.explain --global",
+        "exit": 0,
+        "seconds": 21,
+        "peak_rss_bytes": "270417920",
+        "peak_rss_mb": 257.9,
+        "cpu_seconds": 15.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "ood",
+        "documented": "uv run fraud-ood --trees 50",
+        "command": "$PY -m fraud_detection.ood --trees 50",
+        "exit": 0,
+        "seconds": 11,
+        "peak_rss_bytes": "256016384",
+        "peak_rss_mb": 244.2,
+        "cpu_seconds": 5.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "counterfactual",
+        "documented": "uv run fraud-counterfactual --max-rows 20",
+        "command": "$PY -m fraud_detection.counterfactual --max-rows 20",
+        "exit": 0,
+        "seconds": 6,
+        "peak_rss_bytes": "248037376",
+        "peak_rss_mb": 236.5,
+        "cpu_seconds": 4.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "scorecard",
+        "documented": "uv run fraud-scorecard --cf-rows 10",
+        "command": "$PY -m fraud_detection.scorecard --cf-rows 10",
+        "exit": 0,
+        "seconds": 8,
+        "peak_rss_bytes": "276807680",
+        "peak_rss_mb": 264.0,
+        "cpu_seconds": 7.0,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "confidence",
+        "documented": "uv run fraud-confidence --boot 100 --no-seeds",
+        "command": "$PY -m fraud_detection.confidence --boot 100 --no-seeds",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "246562816",
+        "peak_rss_mb": 235.1,
+        "cpu_seconds": 3.3,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "lineage",
+        "documented": "uv run fraud-lineage",
+        "command": "$PY -m fraud_detection.lineage",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "193724416",
+        "peak_rss_mb": 184.8,
+        "cpu_seconds": 2.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "model-card",
+        "documented": "uv run fraud-model-card",
+        "command": "$PY -m fraud_detection.model_card",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "214794240",
+        "peak_rss_mb": 204.8,
+        "cpu_seconds": 2.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "threat-model",
+        "documented": "uv run fraud-threat-model",
+        "command": "$PY -m fraud_detection.threat_model",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "215154688",
+        "peak_rss_mb": 205.2,
+        "cpu_seconds": 2.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "report",
+        "documented": "uv run fraud-report",
+        "command": "$PY -m fraud_detection.report",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "216039424",
+        "peak_rss_mb": 206.0,
+        "cpu_seconds": 2.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "site",
+        "documented": "uv run fraud-site",
+        "command": "$PY -m fraud_detection.site",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "214712320",
+        "peak_rss_mb": 204.8,
+        "cpu_seconds": 2.6,
+        "slot_wait_seconds_at_least": 0
+      }
+    ],
+    "n_steps": 20,
+    "reruns": [],
+    "failed_after_reruns": [
+      "pytest"
+    ],
+    "failed": [
+      "pytest"
+    ],
+    "total_seconds": 537,
+    "total_cpu_seconds": 537.7,
+    "total_slot_wait_seconds_at_least": 0,
+    "max_peak_rss_mb": 829.5,
+    "test_metrics_hgb": {
+      "threshold": 0.0,
+      "pr_auc": 0.6984,
+      "roc_auc": 0.9963,
+      "precision": 0.2703,
+      "recall": 0.9091,
+      "f1": 0.4167,
+      "accuracy": 0.996889,
+      "tp": 10,
+      "fp": 27,
+      "fn": 1,
+      "tn": 8962
+    },
+    "readme_summary_vs_committed": null
+  },
+  "literal_core": {
+    "commit": "005737253bc8d71a1c522beada1df58469aedbe1",
+    "steps": [
+      {
+        "step": "synth",
+        "documented": "make synth",
+        "command": "$PY -m fraud_detection.synth --rows 300000",
+        "exit": 0,
+        "seconds": 1,
+        "peak_rss_bytes": "260014080",
+        "peak_rss_mb": 248.0,
+        "cpu_seconds": 1.3,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "splits",
+        "documented": "make splits INPUT=data/raw/synthetic.csv",
+        "command": "$PY -m fraud_detection.data --input data/raw/synthetic.csv",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "436158464",
+        "peak_rss_mb": 416.0,
+        "cpu_seconds": 1.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "train",
+        "documented": "make train",
+        "command": "$PY -m fraud_detection.train",
+        "exit": 0,
+        "seconds": 20,
+        "peak_rss_bytes": "486686720",
+        "peak_rss_mb": 464.1,
+        "cpu_seconds": 34.3,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "evaluate",
+        "documented": "make evaluate",
+        "command": "$PY -m fraud_detection.evaluate",
+        "exit": 0,
+        "seconds": 7,
+        "peak_rss_bytes": "346914816",
+        "peak_rss_mb": 330.8,
+        "cpu_seconds": 16.4,
+        "slot_wait_seconds_at_least": 0
+      }
+    ],
+    "n_steps": 4,
+    "reruns": [],
+    "failed_after_reruns": [],
+    "failed": [],
+    "total_seconds": 30,
+    "total_cpu_seconds": 53.8,
+    "total_slot_wait_seconds_at_least": 0,
+    "max_peak_rss_mb": 464.1,
+    "test_metrics_hgb": {
+      "threshold": 0.2471,
+      "pr_auc": 0.8547,
+      "roc_auc": 0.9985,
+      "precision": 0.7385,
+      "recall": 0.8276,
+      "f1": 0.7805,
+      "accuracy": 0.9994,
+      "tp": 48,
+      "fp": 17,
+      "fn": 10,
+      "tn": 44925
+    },
+    "readme_summary_vs_committed": null
+  },
+  "quickstart": {
+    "commit": "005737253bc8d71a1c522beada1df58469aedbe1",
+    "steps": [
+      {
+        "step": "synth",
+        "documented": "make synth",
+        "command": "$PY -m fraud_detection.synth --rows 300000",
+        "exit": 0,
+        "seconds": 1,
+        "peak_rss_bytes": "262537216",
+        "peak_rss_mb": 250.4,
+        "cpu_seconds": 1.3,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "splits",
+        "documented": "make splits INPUT=data/raw/synthetic.csv",
+        "command": "$PY -m fraud_detection.data --input data/raw/synthetic.csv",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "464977920",
+        "peak_rss_mb": 443.4,
+        "cpu_seconds": 1.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "tune",
+        "documented": "make tune",
+        "command": "$PY -m fraud_detection.tune",
+        "exit": 0,
+        "seconds": 112,
+        "peak_rss_bytes": "466878464",
+        "peak_rss_mb": 445.2,
+        "cpu_seconds": 195.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "train",
+        "documented": "make train",
+        "command": "$PY -m fraud_detection.train",
+        "exit": 0,
+        "seconds": 20,
+        "peak_rss_bytes": "446726144",
+        "peak_rss_mb": 426.0,
+        "cpu_seconds": 35.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "evaluate",
+        "documented": "make evaluate",
+        "command": "$PY -m fraud_detection.evaluate",
+        "exit": 0,
+        "seconds": 9,
+        "peak_rss_bytes": "356450304",
+        "peak_rss_mb": 339.9,
+        "cpu_seconds": 24.0,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "calibrate",
+        "documented": "make calibrate",
+        "command": "$PY -m fraud_detection.calibration",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "273514496",
+        "peak_rss_mb": 260.8,
+        "cpu_seconds": 2.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "predict",
+        "documented": "head -n 2001 data/raw/synthetic.csv > sample.csv && fraud-predict sample.csv scored.csv",
+        "command": "head -n 2001 data/raw/synthetic.csv > sample.csv && $PY -m fraud_detection.predict sample.csv scored.csv",
+        "exit": 0,
+        "seconds": 1,
+        "peak_rss_bytes": "230244352",
+        "peak_rss_mb": 219.6,
+        "cpu_seconds": 1.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "serve",
+        "documented": "make serve (then curl /health and POST /predict)",
+        "command": "$PY $A20/serve_smoke.py --csv none --out serve_smoke.json",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "306806784",
+        "peak_rss_mb": 292.6,
+        "cpu_seconds": 2.4,
+        "slot_wait_seconds_at_least": 0
+      }
+    ],
+    "n_steps": 8,
+    "reruns": [],
+    "failed_after_reruns": [],
+    "failed": [],
+    "total_seconds": 150,
+    "total_cpu_seconds": 264.7,
+    "total_slot_wait_seconds_at_least": 0,
+    "max_peak_rss_mb": 445.2,
+    "test_metrics_hgb": {
+      "threshold": 0.6053,
+      "pr_auc": 0.8887,
+      "roc_auc": 0.9846,
+      "precision": 0.5761,
+      "recall": 0.9138,
+      "f1": 0.7067,
+      "accuracy": 0.999022,
+      "tp": 53,
+      "fp": 39,
+      "fn": 5,
+      "tn": 44903
+    },
+    "readme_summary_vs_committed": null
+  },
+  "tune_first": {
+    "commit": "c598b08d37eb41e2e5844bfbc68cc7ebe1a9699c",
+    "steps": [
+      {
+        "step": "synth",
+        "documented": "make synth",
+        "command": "$PY -m fraud_detection.synth --rows 300000",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "238616576",
+        "peak_rss_mb": 227.6,
+        "cpu_seconds": 2.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "splits",
+        "documented": "make splits INPUT=data/raw/synthetic.csv",
+        "command": "$PY -m fraud_detection.data --input data/raw/synthetic.csv",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "416858112",
+        "peak_rss_mb": 397.5,
+        "cpu_seconds": 3.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "tune",
+        "documented": "make tune",
+        "command": "$PY -m fraud_detection.tune",
+        "exit": 0,
+        "seconds": 235,
+        "peak_rss_bytes": "303267840",
+        "peak_rss_mb": 289.2,
+        "cpu_seconds": 319.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "train",
+        "documented": "make train",
+        "command": "$PY -m fraud_detection.train",
+        "exit": 0,
+        "seconds": 37,
+        "peak_rss_bytes": "499449856",
+        "peak_rss_mb": 476.3,
+        "cpu_seconds": 56.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "evaluate",
+        "documented": "make evaluate",
+        "command": "$PY -m fraud_detection.evaluate",
+        "exit": 0,
+        "seconds": 19,
+        "peak_rss_bytes": "269778944",
+        "peak_rss_mb": 257.3,
+        "cpu_seconds": 34.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "ablation",
+        "documented": "make ablation",
+        "command": "$PY -m fraud_detection.ablation",
+        "exit": 0,
+        "seconds": 181,
+        "peak_rss_bytes": "386547712",
+        "peak_rss_mb": 368.6,
+        "cpu_seconds": 245.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "experiments",
+        "documented": "make experiments",
+        "command": "$PY -m fraud_detection.experiments",
+        "exit": 0,
+        "seconds": 87,
+        "peak_rss_bytes": "373735424",
+        "peak_rss_mb": 356.4,
+        "cpu_seconds": 125.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.attack",
+        "documented": "make trust: attack",
+        "command": "$PY -m fraud_detection.adversarial --harden",
+        "exit": 0,
+        "seconds": 39,
+        "peak_rss_bytes": "523452416",
+        "peak_rss_mb": 499.2,
+        "cpu_seconds": 62.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.calibrate",
+        "documented": "make trust: calibrate",
+        "command": "$PY -m fraud_detection.calibration",
+        "exit": 0,
+        "seconds": 6,
+        "peak_rss_bytes": "253198336",
+        "peak_rss_mb": 241.5,
+        "cpu_seconds": 4.9,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.drift",
+        "documented": "make trust: drift",
+        "command": "$PY -m fraud_detection.drift",
+        "exit": 0,
+        "seconds": 26,
+        "peak_rss_bytes": "374210560",
+        "peak_rss_mb": 356.9,
+        "cpu_seconds": 34.0,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.explain",
+        "documented": "make trust: explain",
+        "command": "$PY -m fraud_detection.explain --global",
+        "exit": 0,
+        "seconds": 10,
+        "peak_rss_bytes": "247840768",
+        "peak_rss_mb": 236.4,
+        "cpu_seconds": 8.0,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.fairness",
+        "documented": "make trust: fairness",
+        "command": "$PY -m fraud_detection.fairness",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "273235968",
+        "peak_rss_mb": 260.6,
+        "cpu_seconds": 4.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.conformal",
+        "documented": "make trust: conformal",
+        "command": "$PY -m fraud_detection.conformal",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "286064640",
+        "peak_rss_mb": 272.8,
+        "cpu_seconds": 4.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.safety-evals",
+        "documented": "make trust: safety-evals",
+        "command": "$PY -m fraud_detection.safety_evals",
+        "exit": 0,
+        "seconds": 16,
+        "peak_rss_bytes": "234536960",
+        "peak_rss_mb": 223.7,
+        "cpu_seconds": 9.9,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.stability",
+        "documented": "make trust: stability",
+        "command": "$PY -m fraud_detection.stability",
+        "exit": 0,
+        "seconds": 8,
+        "peak_rss_bytes": "261570560",
+        "peak_rss_mb": 249.5,
+        "cpu_seconds": 6.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.uncertainty",
+        "documented": "make trust: uncertainty",
+        "command": "$PY -m fraud_detection.uncertainty",
+        "exit": 0,
+        "seconds": 151,
+        "peak_rss_bytes": "392544256",
+        "peak_rss_mb": 374.4,
+        "cpu_seconds": 180.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.ood",
+        "documented": "make trust: ood",
+        "command": "$PY -m fraud_detection.ood",
+        "exit": 0,
+        "seconds": 17,
+        "peak_rss_bytes": "333791232",
+        "peak_rss_mb": 318.3,
+        "cpu_seconds": 13.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.counterfactual",
+        "documented": "make trust: counterfactual",
+        "command": "$PY -m fraud_detection.counterfactual",
+        "exit": 0,
+        "seconds": 7,
+        "peak_rss_bytes": "287637504",
+        "peak_rss_mb": 274.3,
+        "cpu_seconds": 6.0,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.privacy",
+        "documented": "make trust: privacy",
+        "command": "$PY -m fraud_detection.privacy",
+        "exit": 0,
+        "seconds": 90,
+        "peak_rss_bytes": "432979968",
+        "peak_rss_mb": 412.9,
+        "cpu_seconds": 121.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.replay",
+        "documented": "make trust: replay",
+        "command": "$PY -m fraud_detection.replay",
+        "exit": 0,
+        "seconds": 35,
+        "peak_rss_bytes": "189022208",
+        "peak_rss_mb": 180.3,
+        "cpu_seconds": 20.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.thresholds",
+        "documented": "make trust: thresholds",
+        "command": "$PY -m fraud_detection.thresholds",
+        "exit": 0,
+        "seconds": 13,
+        "peak_rss_bytes": "232308736",
+        "peak_rss_mb": 221.5,
+        "cpu_seconds": 5.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.policy",
+        "documented": "make trust: policy",
+        "command": "$PY -m fraud_detection.policy",
+        "exit": 0,
+        "seconds": 12,
+        "peak_rss_bytes": "219021312",
+        "peak_rss_mb": 208.9,
+        "cpu_seconds": 5.9,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.scorecard",
+        "documented": "make trust: scorecard",
+        "command": "$PY -m fraud_detection.scorecard",
+        "exit": 0,
+        "seconds": 18,
+        "peak_rss_bytes": "390299648",
+        "peak_rss_mb": 372.2,
+        "cpu_seconds": 14.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.confidence",
+        "documented": "make trust: confidence",
+        "command": "$PY -m fraud_detection.confidence",
+        "exit": 0,
+        "seconds": 129,
+        "peak_rss_bytes": "270155776",
+        "peak_rss_mb": 257.6,
+        "cpu_seconds": 154.3,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.datasheet",
+        "documented": "make trust: datasheet",
+        "command": "$PY -m fraud_detection.datasheet",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "288112640",
+        "peak_rss_mb": 274.8,
+        "cpu_seconds": 3.0,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.lineage",
+        "documented": "make trust: lineage",
+        "command": "$PY -m fraud_detection.lineage",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "190300160",
+        "peak_rss_mb": 181.5,
+        "cpu_seconds": 3.3,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.model-card",
+        "documented": "make trust: model-card",
+        "command": "$PY -m fraud_detection.model_card",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "206323712",
+        "peak_rss_mb": 196.8,
+        "cpu_seconds": 3.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.threat-model",
+        "documented": "make trust: threat-model",
+        "command": "$PY -m fraud_detection.threat_model",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "208060416",
+        "peak_rss_mb": 198.4,
+        "cpu_seconds": 3.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.report",
+        "documented": "make trust: report",
+        "command": "$PY -m fraud_detection.report",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "205324288",
+        "peak_rss_mb": 195.8,
+        "cpu_seconds": 3.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "trust.site",
+        "documented": "make trust: site",
+        "command": "$PY -m fraud_detection.site",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "226754560",
+        "peak_rss_mb": 216.2,
+        "cpu_seconds": 3.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "release",
+        "documented": "make release CHALLENGER=models/hardened.joblib",
+        "command": "$PY -m fraud_detection.release models/hardened.joblib",
+        "exit": 0,
+        "seconds": 10,
+        "peak_rss_bytes": "264896512",
+        "peak_rss_mb": 252.6,
+        "cpu_seconds": 10.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "feedback",
+        "documented": "make feedback",
+        "command": "$PY -m fraud_detection.feedback",
+        "exit": 0,
+        "seconds": 272,
+        "peak_rss_bytes": "320831488",
+        "peak_rss_mb": 306.0,
+        "cpu_seconds": 333.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "poison",
+        "documented": "make poison",
+        "command": "$PY -m fraud_detection.poison",
+        "exit": 0,
+        "seconds": 340,
+        "peak_rss_bytes": "427884544",
+        "peak_rss_mb": 408.1,
+        "cpu_seconds": 478.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "bench",
+        "documented": "make bench",
+        "command": "$PY -m fraud_detection.bench",
+        "exit": 0,
+        "seconds": 49,
+        "peak_rss_bytes": "283197440",
+        "peak_rss_mb": 270.1,
+        "cpu_seconds": 37.5,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "docs.datasheet",
+        "documented": "make datasheet lineage model-card threat-model report site: datasheet",
+        "command": "$PY -m fraud_detection.datasheet",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "313081856",
+        "peak_rss_mb": 298.6,
+        "cpu_seconds": 2.2,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "docs.lineage",
+        "documented": "make datasheet lineage model-card threat-model report site: lineage",
+        "command": "$PY -m fraud_detection.lineage",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "206995456",
+        "peak_rss_mb": 197.4,
+        "cpu_seconds": 2.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "docs.model-card",
+        "documented": "make datasheet lineage model-card threat-model report site: model-card",
+        "command": "$PY -m fraud_detection.model_card",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "210255872",
+        "peak_rss_mb": 200.5,
+        "cpu_seconds": 2.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "docs.threat-model",
+        "documented": "make datasheet lineage model-card threat-model report site: threat-model",
+        "command": "$PY -m fraud_detection.threat_model",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "206602240",
+        "peak_rss_mb": 197.0,
+        "cpu_seconds": 2.8,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "docs.report",
+        "documented": "make datasheet lineage model-card threat-model report site: report",
+        "command": "$PY -m fraud_detection.report",
+        "exit": 0,
+        "seconds": 4,
+        "peak_rss_bytes": "203964416",
+        "peak_rss_mb": 194.5,
+        "cpu_seconds": 2.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "docs.site",
+        "documented": "make datasheet lineage model-card threat-model report site: site",
+        "command": "$PY -m fraud_detection.site",
+        "exit": 0,
+        "seconds": 3,
+        "peak_rss_bytes": "232914944",
+        "peak_rss_mb": 222.1,
+        "cpu_seconds": 2.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "lineage-strict",
+        "documented": "make lineage STRICT=1",
+        "command": "$PY -m fraud_detection.lineage --strict",
+        "exit": 0,
+        "seconds": 2,
+        "peak_rss_bytes": "207110144",
+        "peak_rss_mb": 197.5,
+        "cpu_seconds": 2.1,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "predict",
+        "documented": "fraud-predict new.csv scored.csv",
+        "command": "$PY $A20/make_sample_csv.py new.csv && $PY -m fraud_detection.predict new.csv scored.csv",
+        "exit": 0,
+        "seconds": 5,
+        "peak_rss_bytes": "230752256",
+        "peak_rss_mb": 220.1,
+        "cpu_seconds": 3.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "narrate",
+        "documented": "make narrate INPUT=new.csv",
+        "command": "$PY -m fraud_detection.narrate new.csv --out reports/case_notes.json",
+        "exit": 0,
+        "seconds": 6,
+        "peak_rss_bytes": "287899648",
+        "peak_rss_mb": 274.6,
+        "cpu_seconds": 3.7,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "monitor",
+        "documented": "make monitor BATCH=new.csv",
+        "command": "$PY -m fraud_detection.monitor --reference new.csv",
+        "exit": 2,
+        "seconds": 5,
+        "peak_rss_bytes": "242057216",
+        "peak_rss_mb": 230.8,
+        "cpu_seconds": 3.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "serve",
+        "documented": "make serve",
+        "command": "$PY $A20/serve_smoke.py --csv new.csv --out serve_smoke.json",
+        "exit": 0,
+        "seconds": 8,
+        "peak_rss_bytes": "276774912",
+        "peak_rss_mb": 264.0,
+        "cpu_seconds": 6.6,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "demo",
+        "documented": "make demo",
+        "command": "$PY $A20/demo_smoke.py --out demo_smoke.json",
+        "exit": 1,
+        "seconds": 1,
+        "peak_rss_bytes": "61587456",
+        "peak_rss_mb": 58.7,
+        "cpu_seconds": 0.4,
+        "slot_wait_seconds_at_least": 0
+      },
+      {
+        "step": "runs",
+        "documented": "make runs",
+        "command": "$PY -m fraud_detection.runlog",
+        "exit": 0,
+        "seconds": 0,
+        "peak_rss_bytes": "23625728",
+        "peak_rss_mb": 22.5,
+        "cpu_seconds": 0.1,
+        "slot_wait_seconds_at_least": 0
+      }
+    ],
+    "n_steps": 47,
+    "reruns": [
+      {
+        "step": "demo",
+        "exit": 0,
+        "seconds": 182,
+        "peak_rss_bytes": "327434240",
+        "reason": "the check script, not the project, failed the first time: AppTest resolved the relative app path against the script folder; fixed in demo_smoke.py and re-run in the same finished copy while the notebooks ran there (the dashboard reads no processed split, so notebook 02 rewriting them does not touch it); the wall time includes about 170 s waiting for a compute slot (7 s of CPU)"
+      }
+    ],
+    "failed_after_reruns": [
+      "monitor"
+    ],
+    "failed": [
+      "monitor",
+      "demo"
+    ],
+    "total_seconds": 1899,
+    "total_cpu_seconds": 2358.6,
+    "total_slot_wait_seconds_at_least": 0,
+    "max_peak_rss_mb": 499.2,
+    "test_metrics_hgb": {
+      "threshold": 0.6053,
+      "pr_auc": 0.8887,
+      "roc_auc": 0.9846,
+      "precision": 0.5761,
+      "recall": 0.9138,
+      "f1": 0.7067,
+      "accuracy": 0.999022,
+      "tp": 53,
+      "fp": 39,
+      "fn": 5,
+      "tn": 44903
+    },
+    "readme_summary_vs_committed": {
+      "committed_bullets": 24,
+      "regenerated_bullets": 24,
+      "data_line_identical": true,
+      "identical": [
+        "Calibration.",
+        "Confidence.",
+        "Conformal.",
+        "Evasion.",
+        "Features.",
+        "Feedback loop.",
+        "Model.",
+        "Poisoning.",
+        "Policy.",
+        "Scorecard.",
+        "Segments.",
+        "Thresholds.",
+        "Time to detect.",
+        "Training.",
+        "Tuning.",
+        "Uncertainty."
+      ],
+      "changed": [
+        "Explanations.",
+        "Fragility.",
+        "Lineage.",
+        "Novelty.",
+        "Privacy.",
+        "Release gate.",
+        "Safety mechanisms.",
+        "Time."
+      ],
+      "only_committed": [],
+      "only_regenerated": [],
+      "changed_text": {
+        "Explanations.": {
+          "committed": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 18% of the time.",
+          "regenerated": "Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 17% of the time."
+        },
+        "Fragility.": {
+          "committed": "49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).",
+          "regenerated": "With edits a sender can actually make (amount within the balance, a delay), 2% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 49% and is an upper bound, not a realistic risk."
+        },
+        "Lineage.": {
+          "committed": "Model fingerprint `32dbb8fc4dbd2364`; every artifact postdates the current model and data.",
+          "regenerated": "Model fingerprint `311e9a1710b77be5`; every artifact postdates the current model and data."
+        },
+        "Novelty.": {
+          "committed": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100, combined_attack and misses far_future, payment_to_customer, corrupted_balances.",
+          "regenerated": "The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion."
+        },
+        "Privacy.": {
+          "committed": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.538.",
+          "regenerated": "Membership inference identifies training frauds with AUC 0.751 for `random_forest` (0.5 = none); the served `hist_gradient_boosting` scores 0.548."
+        },
+        "Release gate.": {
+          "committed": "`models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).",
+          "regenerated": "`models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8501 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 6.2803 vs champion 4.1869)."
+        },
+        "Safety mechanisms.": {
+          "committed": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones; the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.",
+          "regenerated": "The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM."
+        },
+        "Time.": {
+          "committed": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.015.",
+          "regenerated": "Temporal-split PR-AUC 0.9381 vs random-split 0.8887; largest feature PSI 0.022."
+        }
+      }
+    }
+  }
+}

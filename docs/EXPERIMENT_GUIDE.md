@@ -59,8 +59,9 @@ which fails if a document predates an artifact. The full order is in the README 
 
 Some modules retrain models many times: `fraud-tune`, `fraud-ablation`, `fraud-uncertainty`, `fraud-feedback` and
 `fraud-poison` took 75 to 203 seconds each in the sprint baseline run on a shared 8-core machine
-(`experiments/baseline/2026-11-28-4e2fb2f/README.md`); on a saturated machine `fraud-tune`, `fraud-ablation` and
-`fraud-experiments` took four to six times as long (`docs/project_positioning.md`, section 3).
+(`experiments/baseline/2026-11-28-4e2fb2f/README.md`). On a more heavily loaded machine (load average 10 to 21) the
+same modules took 1.5 to 2.5 times as long, for example `fraud-tune` 235 s and `fraud-poison` 340 s, and
+`fraud-privacy` five times as long (`docs/project_positioning.md`, section 3).
 
 ## 3. Recording an experiment
 
@@ -97,6 +98,13 @@ The id has the form `<study>.<name>.<UTC time>.<content hash>`. Workflow:
 2. Run it and call `tracking.record` (from a clean tree the record says `"dirty": false`).
 3. Keep larger tables next to it under `experiments/results/<study>/` and commit both.
 
+"Clean" means that no tracked file differs from the commit, and the pipeline itself rewrites tracked files: the five
+documents and more than half of `reports/` (`make tune` rewrites `reports/tuning.md` before `make train` starts). So
+in a tree where the pipeline has run, both a registry record and the run log's entry for each training run say the
+tree was dirty (`make runs` marks the commit with `*`), although the code is exactly the commit (A20-11 in
+`docs/project_positioning.md`). Run experiments in a separate clone, or restore the generated files first with
+`git checkout -- README.md REPORT.md MODEL_CARD.md THREAT_MODEL.md DATASHEET.md reports`.
+
 ### Reading the registry
 
 `fraud-registry` (or `python -m fraud_detection.tracking`) has four subcommands:
@@ -111,8 +119,9 @@ fraud-registry validate [--study S]      # exit 1 if any record lacks the requir
 
 `validate` requires `experiment_id`, `study`, `name`, `timestamp`, `git` (with a commit), `dataset` and `metrics`,
 and rejects unknown fields. It warns, without failing, when a record was made from a dirty working tree (the commit
-does not fully describe the code that ran) or has no data fingerprint. On the sprint branch at `1431b4c` it prints
-`167/167 records have complete provenance` (with four warnings) before this study's records are added.
+does not fully describe the code that ran) or has no data fingerprint. On the sprint branch at `94907c2` it prints 19
+warnings (18 records without a data fingerprint, one made from a dirty tree) and then
+`167/167 records have complete provenance`, before this study's records are added.
 
 `compare` only lines up records that use the same metric name, so agree on names within a study (`pr_auc`,
 `recall`, `precision`, `cost`); different studies here use different names, and

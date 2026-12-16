@@ -1,5 +1,5 @@
 """Sprint A20 (portfolio and product): claim-level tests for the README's hand-written sections and the new guides,
-plus strict expected-failures for two product bugs in files this branch does not own.
+plus strict expected-failures for three product bugs in files this branch does not own.
 
 The README tests read only tracked files (README.md, Makefile, pyproject.toml, reports/*.md, benchmark results and
 registry records), so they behave the same on a fresh clone and in CI. Each test that guards a README fix fails on
@@ -9,6 +9,7 @@ the README as it was at commit 31ce390.
 import json
 import re
 import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -457,3 +458,28 @@ def test_notebook_02_writes_the_same_split_files_as_make_splits(trained_workspac
         exec(code, {"df": data.load_raw(raw), "config": config})  # noqa: S102 - the repository's own notebook cell
         written = pd.read_parquet(tmp_path / "processed" / "test.parquet")
         assert list(written.columns) == list(expected.columns)
+
+
+@strict_xfail("runlog.git_dirty (and tracking.git_state) call the tree dirty when any tracked file differs, and the "
+              "pipeline itself rewrites tracked files: `make tune` rewrites reports/tuning.md, whose Seconds column "
+              "changes on every run, before `make train` writes its run-log entry. So every run of the documented "
+              "quick start from a fresh clone is logged as modified code (`make runs` shows the commit with a `*`); "
+              "ignore the files the pipeline writes, or stop committing them (A20-11)")
+def test_run_log_does_not_call_a_fresh_clone_dirty_because_the_pipeline_rewrote_a_report(tmp_path, monkeypatch):
+    from fraud_detection import runlog
+
+    repo = tmp_path / "clone"
+    (repo / "src").mkdir(parents=True)
+    (repo / "reports").mkdir()
+    (repo / "src" / "model.py").write_text("ALPHA = 1\n")
+    (repo / "reports" / "tuning.md").write_text("| Trial | Val PR-AUC | Seconds |\n| 7 | 0.8859 | 6.4 |\n")
+    git = ["git", "-C", str(repo), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+           "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run([*git, "add", "."], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "fresh clone"], check=True)
+    monkeypatch.setattr(config, "ROOT", repo)
+    assert runlog.git_dirty() is False  # nothing has run yet
+    # what `make tune` does to the clone before `make train` records the run: same code, new timings
+    (repo / "reports" / "tuning.md").write_text("| Trial | Val PR-AUC | Seconds |\n| 7 | 0.8859 | 12.9 |\n")
+    assert runlog.git_dirty() is False, "the code that ran is exactly the commit; only a generated report changed"
