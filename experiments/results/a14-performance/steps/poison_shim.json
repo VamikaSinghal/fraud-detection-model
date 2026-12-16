@@ -1,0 +1,11 @@
+{
+ "module": "poison",
+ "args": [],
+ "exit_code": 0,
+ "profiled": false,
+ "shim": true,
+ "wall_s": 48.39,
+ "cpu_s": 94.84,
+ "import_s": 1.86,
+ "peak_rss_mb": 490.1
+}

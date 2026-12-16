@@ -1,0 +1,96 @@
+{
+  "variant": "default",
+  "seed": 42,
+  "part": "trust",
+  "data": "synthetic PaySim-shaped",
+  "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+  "hgb": {
+    "pr_auc": 0.8886999600131764,
+    "roc_auc": 0.9846495636521555,
+    "threshold": 0.6053428547829771,
+    "recall": 0.9137931034482759,
+    "precision": 0.5760869565217391,
+    "alert_rate": 0.0020444444444444447,
+    "tp": 53,
+    "alerts": 92,
+    "n_frauds": 58,
+    "val_pr_auc": 0.8859459320982958,
+    "val_alert_rate": 0.0020444444444444447,
+    "n_features": 28
+  },
+  "evasion": {
+    "clean": {
+      "n": 58,
+      "recall": 0.9137931034482759
+    },
+    "partial_drain": {
+      "n": 58,
+      "recall": 0.8620689655172413
+    },
+    "consistent_dest": {
+      "n": 58,
+      "recall": 0.7758620689655172
+    },
+    "small_amounts": {
+      "n": 58,
+      "recall": 0.22413793103448276
+    },
+    "split_transaction": {
+      "n": 58,
+      "recall": 0.603448275862069
+    },
+    "combined": {
+      "n": 58,
+      "recall": 0.5517241379310345
+    }
+  },
+  "ood": {
+    "test_flag_rate": 0.008844444444444445,
+    "fraud_rate_flagged": 0.04773869346733668,
+    "fraud_rate_unflagged": 0.0008744002511098157,
+    "frauds_flagged": 19,
+    "flag_rates": {
+      "test legit": 0.00935,
+      "test fraud": 0.3275862068965517,
+      "currency_x100": 0.87305,
+      "far_future": 0.0144,
+      "payment_to_customer": 0.01075,
+      "corrupted_balances": 0.04235,
+      "combined_attack": 0.27586206896551724
+    },
+    "caught_5x": [
+      "currency_x100",
+      "combined_attack"
+    ]
+  },
+  "temporal": {
+    "random": {
+      "pr_auc": 0.8886999600131764,
+      "pr_auc_ci95": [
+        0.8171937275759915,
+        0.9469353869500899
+      ],
+      "recall": 0.9137931034482759,
+      "n_frauds": 58
+    },
+    "temporal": {
+      "pr_auc": 0.9276138075095658,
+      "pr_auc_ci95": [
+        0.8643276623699975,
+        0.9768773618121095
+      ],
+      "recall": 0.9245283018867925,
+      "n_frauds": 53,
+      "test_steps_from": 633
+    },
+    "gap_temporal_minus_random": 0.038913847496389375,
+    "random_no_history": 0.8399089662801493,
+    "temporal_no_history": 0.9048297749616238,
+    "gap_no_history": 0.06492080868147443,
+    "temporal_test_frauds_with_dest_history": 0.6792452830188679,
+    "random_test_frauds_with_dest_history": 0.5689655172413793
+  },
+  "seconds": 276.2,
+  "rows": 300000,
+  "fraud_rate": 0.0013
+}

@@ -1,0 +1,172 @@
+{
+  "data": "synthetic PaySim-shaped, default generator, seed 42",
+  "n_early": 210276,
+  "n_late": 44710,
+  "univariate_early_vs_late": {
+    "destIsNew": {
+      "auc_early_vs_late": 0.4633223463142767,
+      "early_mean": 0.5750775171679127,
+      "late_mean": 0.5017222097964661,
+      "drift_psi": 0.0
+    },
+    "hourOfDay": {
+      "auc_early_vs_late": 0.529907656294813,
+      "early_mean": 11.405709638760486,
+      "late_mean": 12.118698277790203,
+      "drift_psi": 0.014779299796264222
+    },
+    "amountToOrigBalance": {
+      "auc_early_vs_late": 0.5023048002318998,
+      "early_mean": 681.9190094277744,
+      "late_mean": 664.3511247056715,
+      "drift_psi": 0.00025033757020288247
+    },
+    "newbalanceOrig": {
+      "auc_early_vs_late": 0.49782367875697203,
+      "early_mean": 16628.885808080806,
+      "late_mean": 16381.331950570342,
+      "drift_psi": 0.00012186106122328766
+    },
+    "dest_prior_txns_24h": {
+      "auc_early_vs_late": 0.5021443151885001,
+      "early_mean": 1.8979293880423824,
+      "late_mean": 1.9381793782151644,
+      "drift_psi": 0.0001619983975261324
+    },
+    "oldbalanceOrg": {
+      "auc_early_vs_late": 0.49786618979801467,
+      "early_mean": 17578.934233959175,
+      "late_mean": 17428.417707224336,
+      "drift_psi": 0.00016502618908310717
+    },
+    "amount": {
+      "auc_early_vs_late": 0.5020200462993756,
+      "early_mean": 2941.1128454031846,
+      "late_mean": 3063.114679937374,
+      "drift_psi": 0.00021499133829171201
+    },
+    "logAmount": {
+      "auc_early_vs_late": 0.5020200462993756,
+      "early_mean": 6.494174725344895,
+      "late_mean": 6.503311920307839,
+      "drift_psi": 0.00021499133829171201
+    },
+    "errorBalanceDest": {
+      "auc_early_vs_late": 0.5015459767931124,
+      "early_mean": 104.05780540813026,
+      "late_mean": 329.79873674793106,
+      "drift_psi": 0.0001903508803421048
+    },
+    "type_CASH_IN": {
+      "auc_early_vs_late": 0.49891422515663225,
+      "early_mean": 0.21925944948543818,
+      "late_mean": 0.21708789979870274,
+      "drift_psi": 0.0
+    },
+    "deltaOrig": {
+      "auc_early_vs_late": 0.5009659136301075,
+      "early_mean": 950.0484258783692,
+      "late_mean": 1047.0857566539923,
+      "drift_psi": 0.00028825188785080156
+    },
+    "type_TRANSFER": {
+      "auc_early_vs_late": 0.5007804556569225,
+      "early_mean": 0.0806130989746809,
+      "late_mean": 0.08217401028852606,
+      "drift_psi": 0.0
+    },
+    "type_CASH_OUT": {
+      "auc_early_vs_late": 0.5007377886823201,
+      "early_mean": 0.3501683501683502,
+      "late_mean": 0.3516439275329904,
+      "drift_psi": 0.0
+    },
+    "oldbalanceDest": {
+      "auc_early_vs_late": 0.4995016891008257,
+      "early_mean": 11292.149424280471,
+      "late_mean": 11215.480418698276,
+      "drift_psi": 1.1489860731846094e-05
+    },
+    "destIsMerchant": {
+      "auc_early_vs_late": 0.49956753050412506,
+      "early_mean": 0.34995910137153075,
+      "late_mean": 0.3490941623797808,
+      "drift_psi": 0.0
+    },
+    "type_DEBIT": {
+      "auc_early_vs_late": 0.49968737374141564,
+      "early_mean": 0.010153322300214956,
+      "late_mean": 0.009528069783046298,
+      "drift_psi": 0.0
+    },
+    "origEmptiedOut": {
+      "auc_early_vs_late": 0.5003087391944584,
+      "early_mean": 0.09032414540889117,
+      "late_mean": 0.0909416237978081,
+      "drift_psi": 0.0
+    },
+    "errorBalanceOrig": {
+      "auc_early_vs_late": 0.49972067986274743,
+      "early_mean": 1991.064419524815,
+      "late_mean": 2016.0289232833818,
+      "drift_psi": 9.987820768739489e-05
+    },
+    "newbalanceDest": {
+      "auc_early_vs_late": 0.50022517300637,
+      "early_mean": 14129.204464275525,
+      "late_mean": 13948.796361887718,
+      "drift_psi": 9.112217008220522e-05
+    },
+    "deltaDest": {
+      "auc_early_vs_late": 0.5001782220603577,
+      "early_mean": 2837.055039995054,
+      "late_mean": 2733.3159431894437,
+      "drift_psi": 6.298366097767974e-05
+    },
+    "type_PAYMENT": {
+      "auc_early_vs_late": 0.49988015676270936,
+      "early_mean": 0.3398057790713158,
+      "late_mean": 0.33956609259673454,
+      "drift_psi": 0.0
+    },
+    "orig_prior_txns_24h": {
+      "auc_early_vs_late": 0.5000104772248102,
+      "early_mean": 2.377827236584299e-05,
+      "late_mean": 4.473272198613286e-05,
+      "drift_psi": 0.0
+    }
+  },
+  "model_features": 28,
+  "exempt_by_design": [
+    "step",
+    "dest_prior_txns",
+    "dest_prior_amount",
+    "orig_prior_txns",
+    "orig_prior_amount",
+    "dayOfMonth"
+  ],
+  "psi_blind_on_validation": [
+    "orig_prior_txns_24h",
+    "origEmptiedOut",
+    "destIsMerchant",
+    "destIsNew",
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+  ],
+  "n_psi_blind": 9,
+  "n_monitorable": 22,
+  "binary_psi_demo": {
+    "0.1_vs_0.9": {
+      "drift_psi": 0.0,
+      "two_bin_psi": 3.5353578812944306
+    },
+    "transfer_share_0.08_vs_0.5": {
+      "drift_psi": 0.0,
+      "two_bin_psi": 1.0496263585383132
+    }
+  },
+  "seconds": 2.6
+}

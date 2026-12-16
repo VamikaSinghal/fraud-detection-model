@@ -1,0 +1,582 @@
+{
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "bootstrap": 500,
+ "subsample": {
+  "legit_train_share": 0.2,
+  "seed": 12345
+ },
+ "data": "both SYNTHETIC: synthetic_paysim (this project's generator) and paysim_mirror (PaySim, Kaggle)",
+ "signature": {
+  "synthetic_paysim": {
+   "rows": 300000,
+   "frauds": 390,
+   "fraud_rate": 0.0013,
+   "fraud_rate_transfer_cashout": 0.0030192301737218593,
+   "fraud_types": {
+    "CASH_OUT": 194,
+    "TRANSFER": 196
+   },
+   "type_shares": {
+    "CASH_IN": 0.21979333333333334,
+    "CASH_OUT": 0.3499,
+    "DEBIT": 0.00999,
+    "PAYMENT": 0.33964333333333335,
+    "TRANSFER": 0.08067333333333333
+   },
+   "fraud_amount_median": 19860.455,
+   "legit_tc_amount_median": 700.565,
+   "fraud_amount_max": 1478451.64,
+   "fraud_amount_eq_10M": 0,
+   "amount_eq_oldbalance": {
+    "fraud": 0.7,
+    "legit_tc": 0.0803839045829386
+   },
+   "origin_emptied": {
+    "fraud": 0.7,
+    "legit_tc": 0.1381248932304204
+   },
+   "origin_balance_zero_before": {
+    "fraud": 0.0,
+    "legit_tc": 0.3004301843425323
+   },
+   "error_orig_zero": {
+    "fraud": 1.0,
+    "legit_tc": 0.6418288270099859
+   },
+   "error_dest_zero": {
+    "fraud": 0.2230769230769231,
+    "legit_tc": 0.6910360143498315
+   },
+   "dest_balances_both_zero": {
+    "fraud": 0.19487179487179487,
+    "legit_tc": 0.022083831591371464
+   },
+   "dest_balance_unchanged": {
+    "fraud": 0.7769230769230769,
+    "legit_tc": 0.022083831591371464
+   },
+   "fraud_to_top60_destinations": 0.6974358974358974,
+   "fraud_destinations_receiving_2plus_frauds": 0.3146067415730337,
+   "origins_seen_more_than_once": 0.00015335684805003433,
+   "steps": 743,
+   "step_max": 743,
+   "fraud_share_in_later_half_of_step_range": 0.49743589743589745,
+   "rows_share_in_later_half_of_step_range": 0.4992933333333333,
+   "fraud_per_step_cv": 1.328487248525086
+  },
+  "paysim": {
+   "rows": 5069097,
+   "frauds": 3955,
+   "fraud_rate": 0.0007802178573422445,
+   "fraud_rate_transfer_cashout": 0.0017832143396583713,
+   "fraud_types": {
+    "CASH_OUT": 1987,
+    "TRANSFER": 1968
+   },
+   "type_shares": {
+    "CASH_IN": 0.21945032813536614,
+    "CASH_OUT": 0.35448088683250684,
+    "DEBIT": 0.006356556207150899,
+    "PAYMENT": 0.3366585804138291,
+    "TRANSFER": 0.083053648411147
+   },
+   "fraud_amount_median": 411566.7,
+   "legit_tc_amount_median": 172162.295,
+   "fraud_amount_max": 10000000.0,
+   "fraud_amount_eq_10M": 86,
+   "amount_eq_oldbalance": {
+    "fraud": 0.9812895069532238,
+    "legit_tc": 0.0
+   },
+   "origin_emptied": {
+    "fraud": 0.9807838179519596,
+    "legit_tc": 0.4242363197000836
+   },
+   "origin_balance_zero_before": {
+    "fraud": 0.007079646017699115,
+    "legit_tc": 0.47729442851012893
+   },
+   "error_orig_zero": {
+    "fraud": 0.9919089759797725,
+    "legit_tc": 0.09340680683845615
+   },
+   "error_dest_zero": {
+    "fraud": 0.41997471554993676,
+    "legit_tc": 0.7577610153797512
+   },
+   "dest_balances_both_zero": {
+    "fraud": 0.49127686472819215,
+    "legit_tc": 0.0007380473813771765
+   },
+   "dest_balance_unchanged": {
+    "fraud": 0.4915297092288243,
+    "legit_tc": 0.0007380473813771765
+   },
+   "fraud_to_top60_destinations": 0.020986093552465234,
+   "fraud_destinations_receiving_2plus_frauds": 0.005849440488301119,
+   "origins_seen_more_than_once": 0.0011828721534237916,
+   "steps": 354,
+   "step_max": 354,
+   "fraud_share_in_later_half_of_step_range": 0.49077117572692797,
+   "rows_share_in_later_half_of_step_range": 0.6153999420409592,
+   "fraud_per_step_cv": 0.4516746248575847
+  }
+ },
+ "self_check": "synthetic_paysim: array-path features equal benchmark.features.native exactly",
+ "reserved_holdout": {
+  "rule": "rows at or after the 0.8 quantile of step (file order is time order)",
+  "from_step": 355,
+  "rows": 1293523,
+  "frauds": 4258,
+  "used_rows": 5069097,
+  "total_rows": 6362620
+ },
+ "splits": {
+  "synthetic_paysim": {
+   "describe": {
+    "train": {
+     "rows": 77423,
+     "frauds": 243,
+     "time_range": [
+      3600.0,
+      1598400.0
+     ],
+     "row_hash": "24314c9ffe6d9bd0"
+    },
+    "val": {
+     "rows": 12993,
+     "frauds": 42,
+     "time_range": [
+      1602000.0,
+      1868400.0
+     ],
+     "row_hash": "83a27a2d986a0c53"
+    },
+    "cal": {
+     "rows": 12811,
+     "frauds": 34,
+     "time_range": [
+      1872000.0,
+      2138400.0
+     ],
+     "row_hash": "aca4b791f27e4739"
+    },
+    "test": {
+     "rows": 25945,
+     "frauds": 71,
+     "time_range": [
+      2142000.0,
+      2674800.0
+     ],
+     "row_hash": "f50bc3db0aef609f"
+    },
+    "dropped_rows": 0
+   },
+   "rows_tc": 129172
+  },
+  "paysim": {
+   "describe": {
+    "train": {
+     "rows": 1330741,
+     "frauds": 2635,
+     "time_range": [
+      3600.0,
+      838800.0
+     ],
+     "row_hash": "db166d54a28fb4e0"
+    },
+    "val": {
+     "rows": 202767,
+     "frauds": 268,
+     "time_range": [
+      842400.0,
+      928800.0
+     ],
+     "row_hash": "0a5b55a1e3602818"
+    },
+    "cal": {
+     "rows": 232865,
+     "frauds": 490,
+     "time_range": [
+      932400.0,
+      1076400.0
+     ],
+     "row_hash": "baf266b1237b446d"
+    },
+    "test": {
+     "rows": 451532,
+     "frauds": 562,
+     "time_range": [
+      1080000.0,
+      1274400.0
+     ],
+     "row_hash": "f0d462ac51833ecf"
+    },
+    "dropped_rows": 0
+   },
+   "rows_tc": 2217905,
+   "train_rows_used": 268256,
+   "train_frauds": 2635
+  }
+ },
+ "summary": [
+  {
+   "train": "paysim",
+   "eval": "paysim",
+   "features": "minus all balance columns",
+   "mode": "within",
+   "pr_auc_mean": 0.154461,
+   "pr_auc_std": 0.011649,
+   "roc_auc_mean": 0.926856,
+   "roc_auc_std": 0.000996,
+   "precision_mean": 0.095577,
+   "precision_std": 0.002115,
+   "recall_mean": 0.434757,
+   "recall_std": 0.006249,
+   "f1_mean": 0.156691,
+   "f1_std": 0.00281,
+   "threshold_mean": 0.966067,
+   "threshold_std": 0.002781,
+   "fp_per_1000_mean": 5.122561,
+   "fp_per_1000_std": 0.15441,
+   "brier_raw_mean": 0.062474,
+   "brier_raw_std": 0.000912,
+   "brier_cal_mean": 0.002252,
+   "brier_cal_std": 0.000175,
+   "prevalence_mean": 0.001245,
+   "prevalence_std": 0.0,
+   "n_mean": 451532.0,
+   "n_std": 0.0,
+   "frauds_mean": 562.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "paysim",
+   "eval": "paysim",
+   "features": "minus balance errors",
+   "mode": "within",
+   "pr_auc_mean": 0.998193,
+   "pr_auc_std": 2e-05,
+   "roc_auc_mean": 0.999999,
+   "roc_auc_std": 0.0,
+   "precision_mean": 0.997046,
+   "precision_std": 0.00204,
+   "recall_mean": 1.0,
+   "recall_std": 0.0,
+   "f1_mean": 0.99852,
+   "f1_std": 0.001024,
+   "threshold_mean": 0.974747,
+   "threshold_std": 0.010739,
+   "fp_per_1000_mean": 0.003691,
+   "fp_per_1000_std": 0.002557,
+   "brier_raw_mean": 5.4e-05,
+   "brier_raw_std": 3.8e-05,
+   "brier_cal_mean": 4e-06,
+   "brier_cal_std": 3e-06,
+   "prevalence_mean": 0.001245,
+   "prevalence_std": 0.0,
+   "n_mean": 451532.0,
+   "n_std": 0.0,
+   "frauds_mean": 562.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "paysim",
+   "eval": "paysim",
+   "features": "native",
+   "mode": "within",
+   "pr_auc_mean": 1.0,
+   "pr_auc_std": 0.0,
+   "roc_auc_mean": 1.0,
+   "roc_auc_std": 0.0,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "recall_mean": 0.998221,
+   "recall_std": 0.0,
+   "f1_mean": 0.99911,
+   "f1_std": 0.0,
+   "threshold_mean": 0.997883,
+   "threshold_std": 0.000955,
+   "fp_per_1000_mean": 0.0,
+   "fp_per_1000_std": 0.0,
+   "brier_raw_mean": 4.4e-05,
+   "brier_raw_std": 2.3e-05,
+   "brier_cal_mean": 1e-06,
+   "brier_cal_std": 2e-06,
+   "prevalence_mean": 0.001245,
+   "prevalence_std": 0.0,
+   "n_mean": 451532.0,
+   "n_std": 0.0,
+   "frauds_mean": 562.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "paysim",
+   "eval": "synthetic_paysim",
+   "features": "native",
+   "mode": "target-adapted",
+   "pr_auc_mean": 0.017346,
+   "pr_auc_std": 0.000121,
+   "roc_auc_mean": 0.797495,
+   "roc_auc_std": 0.013727,
+   "precision_mean": 0.022594,
+   "precision_std": 0.0,
+   "recall_mean": 0.704225,
+   "recall_std": 0.0,
+   "f1_mean": 0.043783,
+   "f1_std": 0.0,
+   "threshold_mean": 0.998846,
+   "threshold_std": 0.00092,
+   "fp_per_1000_mean": 83.368664,
+   "fp_per_1000_std": 0.0,
+   "brier_raw_mean": 0.084158,
+   "brier_raw_std": 0.000184,
+   "brier_cal_mean": 0.002693,
+   "brier_cal_std": 0.0,
+   "prevalence_mean": 0.002737,
+   "prevalence_std": 0.0,
+   "n_mean": 25945.0,
+   "n_std": 0.0,
+   "frauds_mean": 71.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "paysim",
+   "eval": "synthetic_paysim",
+   "features": "native",
+   "mode": "zero-shot",
+   "pr_auc_mean": 0.017346,
+   "pr_auc_std": 0.000121,
+   "roc_auc_mean": 0.797495,
+   "roc_auc_std": 0.013727,
+   "precision_mean": 0.022594,
+   "precision_std": 0.0,
+   "recall_mean": 0.704225,
+   "recall_std": 0.0,
+   "f1_mean": 0.043783,
+   "f1_std": 0.0,
+   "threshold_mean": 0.997883,
+   "threshold_std": 0.000955,
+   "fp_per_1000_mean": 83.368664,
+   "fp_per_1000_std": 0.0,
+   "brier_raw_mean": 0.084158,
+   "brier_raw_std": 0.000184,
+   "brier_cal_mean": 0.084179,
+   "brier_cal_std": 1e-06,
+   "prevalence_mean": 0.002737,
+   "prevalence_std": 0.0,
+   "n_mean": 25945.0,
+   "n_std": 0.0,
+   "frauds_mean": 71.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "synthetic_paysim",
+   "eval": "paysim",
+   "features": "native",
+   "mode": "target-adapted",
+   "pr_auc_mean": 0.559075,
+   "pr_auc_std": 0.185553,
+   "roc_auc_mean": 0.972708,
+   "roc_auc_std": 0.009908,
+   "precision_mean": 0.775866,
+   "precision_std": 0.36371,
+   "recall_mean": 0.566429,
+   "recall_std": 0.154316,
+   "f1_mean": 0.648425,
+   "f1_std": 0.239506,
+   "threshold_mean": 0.989269,
+   "threshold_std": 0.009763,
+   "fp_per_1000_mean": 0.300459,
+   "fp_per_1000_std": 0.499411,
+   "brier_raw_mean": 0.019742,
+   "brier_raw_std": 0.005477,
+   "brier_cal_mean": 0.000578,
+   "brier_cal_std": 0.000257,
+   "prevalence_mean": 0.001245,
+   "prevalence_std": 0.0,
+   "n_mean": 451532.0,
+   "n_std": 0.0,
+   "frauds_mean": 562.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "synthetic_paysim",
+   "eval": "paysim",
+   "features": "native",
+   "mode": "zero-shot",
+   "pr_auc_mean": 0.559075,
+   "pr_auc_std": 0.185553,
+   "roc_auc_mean": 0.972708,
+   "roc_auc_std": 0.009908,
+   "precision_mean": 0.170224,
+   "precision_std": 0.209744,
+   "recall_mean": 0.733689,
+   "recall_std": 0.085785,
+   "f1_mean": 0.232938,
+   "f1_std": 0.244468,
+   "threshold_mean": 0.894302,
+   "threshold_std": 0.071413,
+   "fp_per_1000_mean": 13.198031,
+   "fp_per_1000_std": 11.683784,
+   "brier_raw_mean": 0.019742,
+   "brier_raw_std": 0.005477,
+   "brier_cal_mean": 0.002297,
+   "brier_cal_std": 0.002756,
+   "prevalence_mean": 0.001245,
+   "prevalence_std": 0.0,
+   "n_mean": 451532.0,
+   "n_std": 0.0,
+   "frauds_mean": 562.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "synthetic_paysim",
+   "eval": "synthetic_paysim",
+   "features": "minus all balance columns",
+   "mode": "within",
+   "pr_auc_mean": 0.356411,
+   "pr_auc_std": 0.069856,
+   "roc_auc_mean": 0.953517,
+   "roc_auc_std": 0.00418,
+   "precision_mean": 0.359,
+   "precision_std": 0.112804,
+   "recall_mean": 0.507042,
+   "recall_std": 0.028169,
+   "f1_mean": 0.414562,
+   "f1_std": 0.082142,
+   "threshold_mean": 0.952786,
+   "threshold_std": 0.021683,
+   "fp_per_1000_mean": 2.72371,
+   "fp_per_1000_std": 1.215381,
+   "brier_raw_mean": 0.05392,
+   "brier_raw_std": 0.012828,
+   "brier_cal_mean": 0.002178,
+   "brier_cal_std": 0.000152,
+   "prevalence_mean": 0.002737,
+   "prevalence_std": 0.0,
+   "n_mean": 25945.0,
+   "n_std": 0.0,
+   "frauds_mean": 71.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "synthetic_paysim",
+   "eval": "synthetic_paysim",
+   "features": "minus balance errors",
+   "mode": "within",
+   "pr_auc_mean": 0.295583,
+   "pr_auc_std": 0.044629,
+   "roc_auc_mean": 0.974774,
+   "roc_auc_std": 0.012669,
+   "precision_mean": 0.325708,
+   "precision_std": 0.073921,
+   "recall_mean": 0.605634,
+   "recall_std": 0.092358,
+   "f1_mean": 0.415619,
+   "f1_std": 0.056521,
+   "threshold_mean": 0.955334,
+   "threshold_std": 0.023893,
+   "fp_per_1000_mean": 3.738678,
+   "fp_per_1000_std": 1.907395,
+   "brier_raw_mean": 0.019758,
+   "brier_raw_std": 0.003214,
+   "brier_cal_mean": 0.002245,
+   "brier_cal_std": 2.2e-05,
+   "prevalence_mean": 0.002737,
+   "prevalence_std": 0.0,
+   "n_mean": 25945.0,
+   "n_std": 0.0,
+   "frauds_mean": 71.0,
+   "frauds_std": 0.0
+  },
+  {
+   "train": "synthetic_paysim",
+   "eval": "synthetic_paysim",
+   "features": "native",
+   "mode": "within",
+   "pr_auc_mean": 0.909474,
+   "pr_auc_std": 0.006551,
+   "roc_auc_mean": 0.985214,
+   "roc_auc_std": 0.011308,
+   "precision_mean": 0.814232,
+   "precision_std": 0.042545,
+   "recall_mean": 0.877934,
+   "recall_std": 0.008132,
+   "f1_mean": 0.844627,
+   "f1_std": 0.02645,
+   "threshold_mean": 0.894302,
+   "threshold_std": 0.071413,
+   "fp_per_1000_mean": 0.552451,
+   "fp_per_1000_std": 0.145922,
+   "brier_raw_mean": 0.001914,
+   "brier_raw_std": 0.000919,
+   "brier_cal_mean": 0.000524,
+   "brier_cal_std": 4.8e-05,
+   "prevalence_mean": 0.002737,
+   "prevalence_std": 0.0,
+   "n_mean": 25945.0,
+   "n_std": 0.0,
+   "frauds_mean": 71.0,
+   "frauds_std": 0.0
+  }
+ ],
+ "intervals": {
+  "synthetic_paysim: PR-AUC native (seed-avg)": [
+   0.876397614666327,
+   0.9396102349853658
+  ],
+  "synthetic_paysim: native - minus balance errors": {
+   "a_minus_b": 0.6138906876952627,
+   "ci95": [
+    0.5199997965775504,
+    0.6969800584300002
+   ]
+  },
+  "synthetic_paysim: native - minus all balance columns": {
+   "a_minus_b": 0.553062568041197,
+   "ci95": [
+    0.433834211724172,
+    0.6595186051483496
+   ]
+  },
+  "paysim: PR-AUC native (seed-avg)": [
+   0.9999999999999999,
+   1.0
+  ],
+  "paysim: native - minus balance errors": {
+   "a_minus_b": 0.0018067861505483007,
+   "ci95": [
+    0.0,
+    0.005563370645175136
+   ]
+  },
+  "paysim: native - minus all balance columns": {
+   "a_minus_b": 0.8455392573366944,
+   "ci95": [
+    0.8147338737356169,
+    0.8734671846096446
+   ]
+  },
+  "paysim: within - transfer from synthetic_paysim": {
+   "a_minus_b": 0.4409254434932831,
+   "ci95": [
+    0.4098419094094947,
+    0.4724221324183728
+   ]
+  },
+  "synthetic_paysim: within - transfer from paysim": {
+   "a_minus_b": 0.8921277859767307,
+   "ci95": [
+    0.8303405764809693,
+    0.9411878803035986
+   ]
+  }
+ },
+ "peak_rss_mb": 1164,
+ "runtime_s": 228.9
+}

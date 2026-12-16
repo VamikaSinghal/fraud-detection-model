@@ -1,0 +1,5 @@
+file_reverted_to_f5f212e,config,seed,first_model_threshold,first_model_band,false_declines,money_cost_k,identical_to_first_set,identical_to_second_set
+src/fraud_detection/sequence.py,no_retrain,2,0.8665,"[0.0091, 0.3636]",462,5556,True,False
+src/fraud_detection/calibration.py,no_retrain,2,0.8382,"[0.0227, 0.7273]",341,5741,False,True
+"nothing (first set, commit f5f212e)",no_retrain,2,0.8665,"[0.0091, 0.3636]",462,5556,True,False
+"nothing (second set, merged head)",no_retrain,2,0.8382,"[0.0227, 0.7273]",341,5741,False,True

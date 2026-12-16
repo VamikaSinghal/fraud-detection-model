@@ -1,0 +1,316 @@
+{
+ "agent": "A02 (Data scientist: data realism)",
+ "branch": "sprint/a02-data-realism",
+ "commits": [
+  "03cb46e Provenance records for the data realism audit: twelve registry entries (...), all stamped with the clean commit 4f85d4b that produced them",
+  "4f85d4b Data realism audit: what makes fraud detectable in the synthetic data, and which conclusions survive without it",
+  "1ec4cca Generator realism variants and a data-realism experiment harness"
+ ],
+ "investigated": "I read synth.py line by line and documented the generating process. I added a keyword-only realism option to synth.generate. The default CSV stays byte-identical (sha256 ccd154d7...636d before and after); every variant makes the default draws, then edits rows with a separate random stream, so variants of one seed are paired. I built an in-memory harness that reproduces the shipped splits and test PR-AUC 0.8887 exactly. On SYNTHETIC PaySim-shaped data (3 generator seeds, 58 test frauds each) I measured signature rules, shallow trees, a simulator detector, decision-time and data-card models, adversarial validation, time and entity realism, a real-anonymized ULB reference, and the frozen pipeline on 'consistent' (bookkeeping recorded the same way for both classes, behaviour unchanged) and 'harder' (every class-specific identity removed). Across variants I compared test PR-AUC, the feature-ablation ranking and the trust findings (evasion, OOD, temporal vs random), plus one-knob attribution, untuned model classes and row-order sensitivity. Decision rules were fixed before any variant result was seen.",
+ "discoveries": [
+  {
+   "id": "DR-01",
+   "title": "A two-column bookkeeping identity is a zero-false-positive fraud signature in the shipped data",
+   "severity": "HIGH",
+   "evidence": "oldbalanceDest > 0 and newbalanceDest == oldbalanceDest: 227 of 390 frauds, 0 of 299,610 legit rows (whole file); test: 35 alerts, all fraud. Cause synth.py:44-48,75 at af9bdc1. e4_time_entities.json bookkeeping.default; e1_signatures_default_42.json",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e4_time_entities.py; $PY scripts/sprint/a02-data-realism/e1_signatures.py --variant default --seed 42"
+  },
+  {
+   "id": "DR-02",
+   "title": "The shipped booster cannot be told apart from bookkeeping rules",
+   "severity": "HIGH",
+   "evidence": "Hand rule H1 from the generator's constants: 47/58 test frauds in 94 alerts vs HGB 53/58 in 92; discordant 8 vs 2, exact McNemar p=0.11. A booster on 9 identity bits + type: 0.828/0.903/0.841 vs full 0.889/0.752/0.847; paired CIs [-0.153,+0.004], [+0.046,+0.273], [-0.082,+0.081]",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e1_signatures.py; $PY scripts/sprint/a02-data-realism/e6_sweep.py --variant default --seed 43 --part core"
+  },
+  {
+   "id": "DR-03",
+   "title": "About half the headline PR-AUC is class-specific bookkeeping",
+   "severity": "HIGH",
+   "evidence": "Mean test PR-AUC: default 0.829, consistent 0.368, harder 0.081. Paired consistent-default -0.461 [-0.583,-0.332], -0.419 [-0.560,-0.268], -0.504 [-0.628,-0.386]. Untuned HGB 0.855->0.447, RF 0.745->0.196, LR 0.345->0.373 (seed 42), so not a tuning artifact",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant consistent --seed 42 --part core; $PY scripts/sprint/a02-data-realism/e9_model_classes.py; $PY scripts/sprint/a02-data-realism/summarize.py"
+  },
+  {
+   "id": "DR-16",
+   "title": "'Balance arithmetic is the backbone' does not survive; without the bookkeeping identity the backbone becomes mule history, the generator's other artifact",
+   "severity": "MEDIUM",
+   "evidence": "Drop balance_errors: default -0.408/-0.277/-0.395 (CIs below 0); consistent -0.016/+0.029/-0.017 and harder -0.018/+0.003/+0.025 (CIs contain 0). Drop history on consistent: -0.208/-0.239/-0.184, all CIs below 0, top group on test and validation at every seed",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant consistent --seed 42 --part ablation"
+  },
+  {
+   "id": "DR-04",
+   "title": "Three of five evasion attacks, and the OOD 'frauds are novel' result, work only against generator artifacts",
+   "severity": "MEDIUM",
+   "evidence": "On consistent, consistent_dest, partial_drain and combined never lower recall; combined raises it at all 3 seeds (+8,+1,+1 frauds). OOD fraud lift 55/29/35x on default, 5.5/5.8/4.9x on harder; combined_attack flagged 0.02/0.02/0.00 on harder (5x line never reached). currency_x100 caught everywhere (0.87-0.88)",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant consistent --seed 42 --part trust (and harder, seeds 43/44)"
+  },
+  {
+   "id": "DR-05",
+   "title": "small_amounts measures a shortcut the booster chose among redundant artifacts",
+   "severity": "MEDIUM",
+   "evidence": "Under small_amounts the booster drops 0.914->0.224 while the zero-FP identity rule stays 0.603->0.603 (seed 42). The loss survives on consistent (relative loss 0.73-0.86 vs 0.61-0.77) and is inconclusive on harder (4-6 frauds caught clean)",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e1_signatures.py (recall_under_attack)"
+  },
+  {
+   "id": "DR-06",
+   "title": "'Temporal split beats random split' is not a stable property",
+   "severity": "MEDIUM",
+   "evidence": "Temporal minus random: default +0.04/+0.20/+0.06; consistent -0.21/+0.29/+0.11, with non-overlapping intervals in opposite directions at seeds 42 and 43 (0.22 [0.15,0.31] vs 0.43 [0.31,0.56]; 0.62 [0.49,0.74] vs 0.33 [0.20,0.47]); harder -0.06/+0.04/+0.02. Late-window frauds have more mule history in every run (68-77% vs 50-57%)",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant consistent --seed 43 --part trust"
+  },
+  {
+   "id": "DR-07",
+   "title": "The default generator writes zero-amount legit transfers and inconsistent legit drains",
+   "severity": "MEDIUM",
+   "evidence": "3,129 zero-amount legit rows (1.04%). 7,223 funded legit drains, 0% credit the destination by the recorded amount vs 73.2% of other legit TRANSFER/CASH_OUT (synth.py:45,49-51 at af9bdc1). Fixing it alone lowers test PR-AUC 0.090 [0.041,0.151] (paired, seed 42). Fixing it would change the default output, so it is pinned by 2 strict xfails; Realism(consistent_drains=True) is the fix",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY -m pytest tests/test_sprint_data_realism.py --runxfail -k 'zero_amount or recorded_amount'; $PY scripts/sprint/a02-data-realism/e6_sweep.py --variant k_drains --seed 42 --part pr"
+  },
+  {
+   "id": "DR-08",
+   "title": "drift.psi and monitor.build_reference ignore every binary feature: 9 of 22 monitored inputs, including all five type dummies, are never checked",
+   "severity": "MEDIUM",
+   "evidence": "drift.psi returns 0.0 for Bernoulli(0.1) vs Bernoulli(0.9) (two-bin PSI 3.54) and for a TRANSFER share 8%->50% (1.05); monitor.build_reference drops the same features (drift.py:29-31, monitor.py:43-45). destIsNew moves 57.5%->50.2% early vs late with PSI 0.0. Pinned by 2 strict xfails",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e10_drift_blindspot.py; $PY -m pytest tests/test_sprint_data_realism.py --runxfail -k 'psi or monitor'"
+  },
+  {
+   "id": "DR-09",
+   "title": "The generator has no time structure, so a temporal split cannot test drift",
+   "severity": "MEDIUM",
+   "evidence": "Hour chi2 p=0.57, day p=0.44, step KS p=0.64, daily counts Poisson. Early-vs-late adversarial AUC on stationary features 0.555 (residual from destIsNew and the hourOfDay window boundary) vs 0.909 on ULB (real anonymized); early vs late frauds 0.53 vs 0.86. Random split exchangeable on both (0.499, 0.502)",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e2_adversarial_validation.py; $PY scripts/sprint/a02-data-realism/e4_time_entities.py"
+  },
+  {
+   "id": "DR-10",
+   "title": "Mules are pure, so destination history is a mule lookup",
+   "severity": "MEDIUM",
+   "evidence": "Among rows with destination history, 100% of frauds and 0% of legit go to a destination with an earlier fraud; 0 of 178 fraud destinations ever receive legit money. My mule_legit_share knob does not fix this: it makes harder easier (+0.135 [+0.034,+0.263])",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e4_time_entities.py"
+  },
+  {
+   "id": "DR-11",
+   "title": "The post-transaction balance columns carry only bookkeeping artifacts",
+   "severity": "MEDIUM",
+   "evidence": "Decision-time model (no post-transaction balances) minus full: -0.42/-0.32/-0.46 on default (all CIs below 0); -0.01/+0.05/+0.03 on consistent and -0.02/0.00/+0.03 on harder (none below 0). Data-card compliant (no balances) 0.33 mean on default",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --part core (all variants, seeds)"
+  },
+  {
+   "id": "DR-12",
+   "title": "The default headline moves 0.14 with the generator seed alone; the shipped draw is the best of three",
+   "severity": "LOW",
+   "evidence": "Default test PR-AUC 0.889/0.752/0.847; OOD lift 55/29/35x",
+   "status": "confirmed_prior",
+   "new": false,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant default --seed 43 --part core"
+  },
+  {
+   "id": "DR-13",
+   "title": "The shipped temporal PR-AUC 0.9381 depends on row order alone",
+   "severity": "LOW",
+   "evidence": "Same rows, features and hyperparameters: drift.py order 0.9381 (reproduced exactly), generator order 0.928, five permutations 0.892-0.940 (HGB positional early-stopping split)",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e7_temporal_row_order.py"
+  },
+  {
+   "id": "DR-14",
+   "title": "'A shallow tree gets most of the way' is not a marker of synthetic data",
+   "severity": "NOT_AN_ISSUE",
+   "evidence": "Depth-3 tree share of booster PR-AUC: 0.24 on synthetic default vs 0.93 on ULB real anonymized (3 seeds). ULB has a 14.4% zero-FP single-threshold region (V18); the synthetic signature is an exact two-column equality covering 58%",
+   "status": "refuted",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a02-data-realism/e5_real_reference.py; $PY scripts/sprint/a02-data-realism/e8_pure_regions.py"
+  },
+  {
+   "id": "DR-15",
+   "title": "dataset_provenance.md's 'only 0.15% of accounts repeat, so no history' probably holds for origin ids only",
+   "severity": "LOW",
+   "evidence": "Matches the origin-id duplication I recall for the Kaggle file. Destination ids are reported to repeat far more (about 2.7M unique in 6.36M rows; recalled, unverified, no download)",
+   "status": "open",
+   "new": true,
+   "reproduction": "needs real PaySim"
+  },
+  {
+   "id": "DR-P1",
+   "title": "Proposal: report every headline next to its realism='consistent' value",
+   "severity": "INFO",
+   "evidence": "The variant shares rows, labels, split and fraud behaviour with the default and changes only how balances are recorded; headline(default) minus headline(consistent) directly estimates the bookkeeping share",
+   "status": "proposal",
+   "new": true,
+   "reproduction": "synth.generate(..., realism='consistent'); scripts/sprint/a02-data-realism/e6_sweep.py"
+  }
+ ],
+ "files_modified": [
+  "src/fraud_detection/synth.py",
+  "tests/test_sprint_data_realism.py",
+  "docs/data_realism_audit.md",
+  "scripts/sprint/a02-data-realism/common.py",
+  "scripts/sprint/a02-data-realism/repro_check.py",
+  "scripts/sprint/a02-data-realism/e1_signatures.py",
+  "scripts/sprint/a02-data-realism/e2_adversarial_validation.py",
+  "scripts/sprint/a02-data-realism/e4_time_entities.py",
+  "scripts/sprint/a02-data-realism/e5_real_reference.py",
+  "scripts/sprint/a02-data-realism/e6_sweep.py",
+  "scripts/sprint/a02-data-realism/e7_temporal_row_order.py",
+  "scripts/sprint/a02-data-realism/e8_pure_regions.py",
+  "scripts/sprint/a02-data-realism/e9_model_classes.py",
+  "scripts/sprint/a02-data-realism/e10_drift_blindspot.py",
+  "scripts/sprint/a02-data-realism/summarize.py",
+  "scripts/sprint/a02-data-realism/record_results.py",
+  "scripts/sprint/a02-data-realism/run_all.sh",
+  "experiments/results/a02-data-realism/ (summary.md, summary.json, e1/e2/e4/e5/e7/e8/e9/e10 JSON, repro_check.json, sweep/*.json, scores/*.npz)",
+  "experiments/registry/a02-data-realism/ (12 records)"
+ ],
+ "tests_run": "$PY -m pytest -q -p no:cacheprovider (the full suite, run before each of the three commits). The new file tests/test_sprint_data_realism.py has 16 tests: byte-identical default output for 3 sizes against hashes from the original code, variant validity and pairing, removed identities, rejection of invalid options. It also has 4 strict xfails: two default-generator defects and two PSI blind spots.",
+ "tests_status": "120 passed, 10 xfailed (baseline 100 passed, 6 xfailed; plus the tracking tests from af9bdc1; plus 16 passed and 4 strict xfails in tests/test_sprint_data_realism.py)",
+ "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-6/docs/data_realism_audit.md",
+ "bugs_fixed": [],
+ "claims_invalidated": [
+  "Test PR-AUC 0.8887 describes the model's skill. About half is bookkeeping: 0.368 mean on the consistent variant, with the paired drop significant at every seed. The shipped 0.889 is the best of three generator draws.",
+  "Removing balance-error features costs 0.408 PR-AUC, so balance arithmetic is the backbone. The number reproduces on default (0.28-0.41), but it costs nothing on consistent/harder, where mule history becomes the backbone.",
+  "consistent_dest, partial_drain and combined attacks cut recall. On consistent they never lower recall, and combined raises it at every seed.",
+  "OOD-flagged rows are about 50x as likely to be fraud and the detector catches combined_attack. That holds only while frauds are behaviourally extreme: about 5x and never caught on harder.",
+  "Temporal split PR-AUC 0.9381 vs random 0.8887. The ordering is unstable across seeds on both variants, the generator has no drift, and 0.938 moves 0.892-0.940 with row order alone.",
+  "The model ranking (booster >> forest >> logistic regression) is generator-specific. On consistent, logistic regression (0.373) beats the forest (0.196), and the booster's lead shrinks from +0.51 to +0.07."
+ ],
+ "claims_survived": [
+  "small_amounts cuts recall sharply (relative loss 0.73-0.86 on consistent vs 0.61-0.77 on default). The defensible reading is that this model depends on fraud amounts being large.",
+  "split_transaction cuts recall (relative loss 0.24-0.55 on consistent vs 0.29-0.37 on default).",
+  "The OOD detector catches a currency x100 shift (0.87-0.88 flagged on every variant and seed).",
+  "The random split is exchangeable (adversarial AUC 0.499 default, 0.501 harder, 0.502 ULB).",
+  "Absolute time features are harmless on this generator (AUD-07 latent): hour/day/step tests are null, and the time-only model sits at the base rate."
+ ],
+ "experiments": [
+  {
+   "name": "repro_check",
+   "command": "$PY scripts/sprint/a02-data-realism/repro_check.py",
+   "result": "Default CSV sha256 ccd154d7...636d, byte-identical to before the change. In-memory train/val/test equal data/processed parquet. HGB test PR-AUC 0.8887, recall 0.9138, precision 0.5761, threshold 0.6053, as shipped.",
+   "results_path": "experiments/results/a02-data-realism/repro_check.json"
+  },
+  {
+   "name": "E1 signatures, shallow trees, hand rule, rules under attack (default, seed 42)",
+   "command": "$PY scripts/sprint/a02-data-realism/e1_signatures.py --variant default --seed 42",
+   "result": "R_dest is 35 alerts, precision 1.000, recall 0.603. H1 gets 47/58 in 94 alerts vs HGB 53/58 in 92 (McNemar p=0.11). Depth-1/2/3 trees reach 5/17/27% of HGB PR-AUC, 5/21/57% with identity bits. Under small_amounts: HGB 0.224, R_dest 0.603.",
+   "results_path": "experiments/results/a02-data-realism/e1_signatures_default_42.json",
+   "uncertainty": "58 test frauds, seed 42 only. No rule tuned on any split; H1 written from the code after viewing class-level shares on the full file."
+  },
+  {
+   "name": "E6 core: PR-AUC by variant, simulator detector, decision-time and data-card models",
+   "command": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant {default,consistent,harder} --seed {42,43,44} --part core",
+   "result": "Mean PR-AUC 0.829 / 0.368 / 0.081. Paired consistent-default -0.46/-0.42/-0.50 (all CIs exclude 0). S2+type reaches 0.93/1.20/0.99 of full on default. Decision-time minus full is -0.42/-0.32/-0.46 on default and about 0 on the variants.",
+   "results_path": "experiments/results/a02-data-realism/sweep/, summary.md",
+   "uncertainty": "Bootstrap CIs per seed (500 resamples; paired 300-1000). 3 generator seeds. Frozen hyperparameters (E9 checks untuned ones at seed 42)."
+  },
+  {
+   "name": "E6 trust: evasion, OOD, temporal vs random by variant",
+   "command": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant {default,consistent,harder} --seed {42,43,44} --part trust",
+   "result": "small_amounts survives consistent. consistent_dest, partial_drain and combined are artifacts. OOD lift 55/29/35 default vs 5.5/5.8/4.9 harder. Temporal minus random: default +0.04/+0.20/+0.06, consistent -0.21/+0.29/+0.11.",
+   "results_path": "experiments/results/a02-data-realism/sweep/*_trust.json",
+   "uncertainty": "Recall on 58 frauds; on harder clean recall is 4-6 frauds, so evasion there is inconclusive. Temporal test windows hold 53-71 frauds."
+  },
+  {
+   "name": "E6 ablation by variant",
+   "command": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant {default,consistent,harder} --seed {42,43,44} --part ablation",
+   "result": "Drop balance_errors: default -0.41/-0.28/-0.40; consistent and harder about 0. Drop history on consistent -0.21/-0.24/-0.18 (all CIs below 0). Default seed 42 reproduces models/ablation.json.",
+   "results_path": "experiments/results/a02-data-realism/sweep/*_ablation.json",
+   "uncertainty": "Paired 300-resample CIs. On harder no group is clearly load-bearing."
+  },
+  {
+   "name": "E6 pr: one knob at a time (seed 42)",
+   "command": "$PY scripts/sprint/a02-data-realism/e6_sweep.py --variant <knob> --seed 42 --part pr",
+   "result": "dest_credit -0.058 (n.s.); dest_noise -0.171; drain fix -0.090; more drains -0.178; zero-balance frauds -0.044; balance noise -0.227; fraud balance/amounts n.s. The three consistent mechanisms together cost -0.461, more than the sum of their single effects (-0.32). The mule_legit knob backfires on harder (+0.135).",
+   "results_path": "experiments/results/a02-data-realism/sweep/k_*_42_pr.json",
+   "uncertainty": "Single seed, paired 1000-resample CIs."
+  },
+  {
+   "name": "E9 untuned model classes",
+   "command": "$PY scripts/sprint/a02-data-realism/e9_model_classes.py",
+   "result": "Seed 42, default / consistent / harder. LR 0.345 / 0.373 / 0.046. RF 0.745 / 0.196 / 0.030. Untuned HGB 0.855 / 0.447 / 0.087. The default column matches the shipped numbers.",
+   "results_path": "experiments/results/a02-data-realism/e9_model_classes.json",
+   "uncertainty": "Seed 42 only."
+  },
+  {
+   "name": "E2 adversarial validation (synthetic + ULB real anonymized)",
+   "command": "$PY scripts/sprint/a02-data-realism/e2_adversarial_validation.py",
+   "result": "Random split AUC 0.499 / 0.501 / 0.502. Temporal, stationary features: 0.555 synthetic vs 0.909 ULB. Frauds only: 0.53 vs 0.86.",
+   "results_path": "experiments/results/a02-data-realism/e2_adversarial_validation.json",
+   "uncertainty": "5-fold OOF AUC, fold sd 0.002-0.006 (0.03-0.07 for fraud-only sets of about 53 per side); subsampled to 40k rows per side."
+  },
+  {
+   "name": "E4 time, entities, bookkeeping profile",
+   "command": "$PY scripts/sprint/a02-data-realism/e4_time_entities.py",
+   "result": "Hour p=0.57, day p=0.44, KS p=0.64. 46 repeated origins. 178 fraud destinations, 0 receive legit money. Among rows with history, the destination had an earlier fraud for 100% of frauds and 0% of legit. 3,129 zero-amount legit rows.",
+   "results_path": "experiments/results/a02-data-realism/e4_time_entities.json",
+   "uncertainty": "Descriptive, full file, exact counts."
+  },
+  {
+   "name": "E5 ULB reference",
+   "command": "$PY scripts/sprint/a02-data-realism/e5_real_reference.py",
+   "result": "HGB PR-AUC 0.772 / 0.757 / 0.716. Depth-1/2/3 tree shares 0.69 / 0.82 / 0.93 (synthetic default 0.04 / 0.14 / 0.24).",
+   "results_path": "experiments/results/a02-data-realism/e5_real_reference.json",
+   "uncertainty": "74 test frauds per split, 3 split seeds."
+  },
+  {
+   "name": "E8 zero-FP regions",
+   "command": "$PY scripts/sprint/a02-data-realism/e8_pure_regions.py",
+   "result": "ULB: V18 isolates 14.4% of frauds with no legit row. Synthetic default: 0% by any single threshold but 58% by the two-column identity; harder 0%.",
+   "results_path": "experiments/results/a02-data-realism/e8_pure_regions.json",
+   "uncertainty": "Two-feature regions not searched on ULB."
+  },
+  {
+   "name": "E7 temporal row order",
+   "command": "$PY scripts/sprint/a02-data-realism/e7_temporal_row_order.py",
+   "result": "drift.py order 0.9381 (shipped, exact), generator order 0.9276, permutations 0.892-0.940.",
+   "results_path": "experiments/results/a02-data-realism/e7_temporal_row_order.json",
+   "uncertainty": "5 permutations."
+  },
+  {
+   "name": "E10 drift blind spot",
+   "command": "$PY scripts/sprint/a02-data-realism/e10_drift_blindspot.py",
+   "result": "9 of 22 monitorable features are PSI-blind (all type dummies, destIsMerchant, destIsNew, origEmptiedOut, orig_prior_txns_24h). Bernoulli 0.1 vs 0.9: drift.psi 0.0 vs true 3.54.",
+   "results_path": "experiments/results/a02-data-realism/e10_drift_blindspot.json",
+   "uncertainty": "Deterministic."
+  }
+ ],
+ "lint_status": "ruff check src tests: All checks passed. ruff check --line-length 120 scripts/sprint/a02-data-realism: All checks passed.",
+ "next_tasks": [
+  "Owner decision: fix the two default-generator defects (Realism(consistent_drains=True)), regenerate all artifacts once, and convert the 2 strict xfails into ordinary tests",
+  "Route DR-08 to the owner of drift.py/monitor.py: bin low-cardinality features by value; the 2 strict xfails will then pass",
+  "Report every headline next to its realism='consistent' value, and stop presenting balance-arithmetic results as findings about fraud; use a decision-time model as the honest default",
+  "Build a proper imperfect-mule option (mules drawn from ordinary, already-active legit accounts) and re-measure the history features (my mule_legit_share knob backfired)",
+  "Give the generator time structure (daily legit cycle, slow drift) before citing temporal-vs-random as evidence about drift",
+  "Run the frozen pipeline once on real PaySim (credentials needed) and check the four PaySim unknowns: mule reuse, mules with legit inflow, funded-unchanged destinations in fraud, hour profile"
+ ],
+ "remaining_uncertainties": [
+  "All PaySim comparisons rest on the data card, the provenance doc and figures I recall but could not verify (type counts, destination-id reuse, hour profile); nothing was downloaded",
+  "harder is a stress test free of class-specific bookkeeping, not a calibrated model of real fraud; consistent is the clean single intervention",
+  "58 test frauds per seed; evasion recalls on harder (4-6 frauds caught clean) are noise",
+  "Hyperparameters frozen as tuned on default. E9 checks untuned classes at seed 42 only; a booster re-tuned on consistent was not run",
+  "The attacks were designed against the default generator's artifacts; on the variants their numbers describe those attacks, not a realistic adversary",
+  "Row order alone moves single HGB runs by up to about 0.05 (E7), a noise source the bootstrap does not cover",
+  "Hand rule H1 was written from the code after I had seen class-level identity shares on the full file (no threshold tuned on any split)",
+  "Two-feature zero-FP regions were not searched on ULB, so the exactness contrast with ULB is qualitative"
+ ]
+}

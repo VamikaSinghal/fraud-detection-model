@@ -1,0 +1,71 @@
+{
+ "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "model": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-7/models/random_forest.joblib",
+ "estimator": "RandomForestClassifier",
+ "saved_n_jobs": {
+  "repeats": 8,
+  "distinct_outputs": 4,
+  "max_abs_difference": 2.220446049250313e-16,
+  "rows_that_differ": 73,
+  "pr_auc_4dp": [
+   0.7451
+  ],
+  "distinct_decision_vectors": 1,
+  "min_distance_to_threshold": 0.0005152286355661895
+ },
+ "test_rows": 45000,
+ "test_frauds": 58,
+ "threshold": 0.5419561998856337,
+ "OMP_NUM_THREADS": "2",
+ "LOKY_MAX_CPU_COUNT": "2",
+ "cpu_count": 8,
+ "n_jobs_1": {
+  "repeats": 8,
+  "distinct_outputs": 1,
+  "max_abs_difference": 0.0,
+  "rows_that_differ": 0,
+  "pr_auc_4dp": [
+   0.7451
+  ],
+  "distinct_decision_vectors": 1,
+  "min_distance_to_threshold": 0.0005152286355661895
+ },
+ "fresh_processes": [
+  {
+   "PYTHONHASHSEED": "0",
+   "joblib_hash": "2fafde37260be479f39e3c23ac2f71cb",
+   "pickle_fingerprint": "2e63f9db9c95416f",
+   "estimator_fingerprint": "d1383c318ee7922c",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  },
+  {
+   "PYTHONHASHSEED": "0",
+   "joblib_hash": "9d14ded4cd288cbfabddde0daf2222fa",
+   "pickle_fingerprint": "e43f123f2090c7b7",
+   "estimator_fingerprint": "d1383c318ee7922c",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  },
+  {
+   "PYTHONHASHSEED": "123",
+   "joblib_hash": "a1cff2842bd4a36e62848d185045c931",
+   "pickle_fingerprint": "43faba54324f7bac",
+   "estimator_fingerprint": "d1383c318ee7922c",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  },
+  {
+   "PYTHONHASHSEED": "123",
+   "joblib_hash": "9027d7ba5812e309f6e08885d551b16f",
+   "pickle_fingerprint": "28c519b3b25dadb6",
+   "estimator_fingerprint": "d1383c318ee7922c",
+   "pred_sha_n_jobs_1": "f8cd2490b9acc696"
+  }
+ ],
+ "joblib_hash_distinct_values": 4,
+ "joblib_hash_same_within_hashseed": false,
+ "pickle_fingerprint_distinct_values": 4,
+ "pickle_fingerprint_same_within_hashseed": false,
+ "estimator_fingerprint_distinct_values": 1,
+ "estimator_fingerprint_same_within_hashseed": true,
+ "pred_sha_n_jobs_1_distinct_values": 1,
+ "pred_sha_n_jobs_1_same_within_hashseed": true
+}

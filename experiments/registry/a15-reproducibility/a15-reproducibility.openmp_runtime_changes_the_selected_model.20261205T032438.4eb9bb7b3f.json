@@ -1,0 +1,79 @@
+{
+  "experiment_id": "a15-reproducibility.openmp_runtime_changes_the_selected_model.20261205T032438.4eb9bb7b3f",
+  "study": "a15-reproducibility",
+  "name": "openmp_runtime_changes_the_selected_model",
+  "timestamp": "2026-12-05T03:24:38+00:00",
+  "git": {
+    "commit": "241a1e7d33642692710d1096ed48708525c87b76",
+    "branch": "sprint/a15-reproducibility",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random 70/15/15 (stratified), seed 42",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "rows": 300000,
+    "plan": "tune, train, evaluate",
+    "how": "DYLD_FALLBACK_LIBRARY_PATH -> scikit-learn's bundled libomp; nothing installed"
+  },
+  "model": "xgboost vs hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "with_xgboost": {
+      "best": "xgboost",
+      "pr_auc": 0.8842,
+      "precision": 0.5521,
+      "recall": 0.9138,
+      "threshold": 0.0702,
+      "tp": 53,
+      "fp": 43,
+      "fn": 5
+    },
+    "without_xgboost": {
+      "best": "hist_gradient_boosting",
+      "pr_auc": 0.8887,
+      "precision": 0.5761,
+      "recall": 0.9138,
+      "threshold": 0.6053,
+      "tp": 53,
+      "fp": 39,
+      "fn": 5
+    },
+    "val_pr_auc": {
+      "logistic_regression": 0.3177474184201864,
+      "random_forest": 0.7262897884246582,
+      "hist_gradient_boosting": 0.8859459320982958,
+      "xgboost": 0.9099838815664613
+    },
+    "quick_start_failed_steps_with_xgboost": [
+      "experiments",
+      "lineage_strict"
+    ],
+    "readme_bullets_differing_from_committed": 20
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/runs/xgb_tune_train_eval/snapshot.json",
+      "sha256": "7311afaf1e46f1e88d6d0dff871e9d2fb2bff4a889467ad3a0293048cbd4adc0"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/runs/xgb_train_only/snapshot.json",
+      "sha256": "8967bca09e8f33c19c7bcce2c2a6fd5acd9ddbce28abb4c76bd9244c38c5d9d8"
+    }
+  ],
+  "notes": "Single training seed, 58 validation and 58 test frauds: the two models are not statistically distinguishable; the point is that the deterministic selection, and so every downstream report, changes with a system library. Tested on macOS arm64 only."
+}

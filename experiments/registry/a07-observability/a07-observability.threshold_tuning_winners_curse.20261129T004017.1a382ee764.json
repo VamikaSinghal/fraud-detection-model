@@ -1,0 +1,71 @@
+{
+  "experiment_id": "a07-observability.threshold_tuning_winners_curse.20261129T004017.1a382ee764",
+  "study": "a07-observability",
+  "name": "threshold_tuning_winners_curse",
+  "timestamp": "2026-11-29T00:40:17+00:00",
+  "git": {
+    "commit": "9e977c81dba819d587f4c5431a53436b624cc9e2",
+    "branch": "sprint/a07-observability-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": null,
+  "split": "fresh worlds 8001-8004, each split 70/15/15 (stratified, seed 42) as fraud-data does",
+  "seeds": [
+    8001,
+    8002,
+    8003,
+    8004
+  ],
+  "config": {
+    "threshold": "evaluate.tune_threshold on each world's validation split",
+    "fresh": "next world in the list, day 0 out",
+    "pre_specified_test": "exploratory (the hypothesis was formed on this batch)"
+  },
+  "model": "hist_gradient_boosting (clone of the shipped estimator, retrained per world)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "validation_fp": 92,
+    "test_fp": 127,
+    "fresh_fp": 819,
+    "validation_fp_expected_at_fresh_rate": 126.7713983760282,
+    "test_fp_expected_at_fresh_rate": 126.77421921664981,
+    "validation_to_fresh_ratio": 0.7257157464423514,
+    "test_to_fresh_ratio": 1.0017809676505627,
+    "validation_to_test_ratio": 0.7244094488188977,
+    "poisson_p_validation_low_fresh_rate_exact": 0.0007271586664743494,
+    "poisson_p_test_low_fresh_rate_exact": 0.5315634936414039,
+    "validation_vs_test_exact_p_low": 0.01069263321494283,
+    "models_with_validation_fp_below_test": 4,
+    "validation_fn": 12,
+    "test_fn": 20,
+    "validation_vs_test_fn_exact_p_low": 0.09894378757122042,
+    "models_with_validation_cost_below_test": 4,
+    "mean_cost_validation": 53.0,
+    "mean_cost_test": 81.75,
+    "validation_vs_fresh_stratified_p_low": 0.0017048534089000775,
+    "test_vs_fresh_stratified_p_low": 0.5074438134074994
+  },
+  "ci": {},
+  "runtime_s": 209.54357481002808,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-2/experiments/results/a07-observability/same_world_check.json",
+      "sha256": "5cfa94bbc57ca75214e840e3c443c33c585dcec81cdc1f0053550a2c39792460"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-2/experiments/results/a07-observability/same_world_summary.json",
+      "sha256": "87e704d6d71ba5a98f736587d10964ad6d4b717571767c90e6df1a5cf90f883b"
+    }
+  ],
+  "notes": "Tests OBS-03's mechanism: are held-out test rows of the training world easier than fresh worlds (same-world advantage), or is only the split the threshold was tuned on low (winner's curse)?"
+}

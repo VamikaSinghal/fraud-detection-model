@@ -1,0 +1,11 @@
+{
+ "module": "confidence",
+ "args": [],
+ "exit_code": 0,
+ "profiled": false,
+ "shim": false,
+ "wall_s": 50.81,
+ "cpu_s": 89.44,
+ "import_s": 1.72,
+ "peak_rss_mb": 360.6
+}

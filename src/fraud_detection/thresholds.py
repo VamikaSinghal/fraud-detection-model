@@ -21,7 +21,7 @@ import pandas as pd
 
 from fraud_detection import config
 from fraud_detection.evaluate import tune_threshold
-from fraud_detection.fairness import SEGMENTS, audit
+from fraud_detection.fairness import SEGMENTS, audit, fit_edges
 from fraud_detection.features import proba
 
 THRESHOLDS_PATH = config.ROOT / "reports" / "threshold_policy.md"
@@ -32,15 +32,30 @@ def _scores(bundle, df):
 
 
 def threshold_for_fpr(p_legit: np.ndarray, target_fpr: float) -> float:
-    """Smallest threshold whose FPR on these legit scores is <= target."""
-    if len(p_legit) == 0 or target_fpr <= 0:
-        return 1.0
-    return float(np.quantile(p_legit, 1 - target_fpr, method="higher"))
+    """Smallest threshold t such that the share of these legit scores with p >= t is <= target.
+
+    At most k = floor(target * n) legit rows may be flagged, so t must lie just above the (k+1)-th largest score.
+    (`np.quantile(p, 1 - target, method="higher")`, used before, flagged 1 + floor(target * (n - 1)) rows, one more
+    than allowed for almost every n: 11 of 101 at a 10% target, and 3 of 3,654 validation TRANSFERs where 2 were
+    allowed.) With no legit scores every threshold meets the target, so the smallest one, 0.0, is returned (it used to
+    be 1.0, which made a capped group that had no legit validation rows unflaggable)."""
+    p_legit = np.asarray(p_legit, dtype=float)
+    if len(p_legit) == 0:
+        return 0.0
+    k = int(np.floor(max(target_fpr, 0.0) * len(p_legit) + 1e-9))  # false positives allowed
+    if k >= len(p_legit):
+        return float(p_legit.min())
+    kth = np.sort(p_legit)[::-1][k]  # the largest score that must not be flagged
+    return float(np.nextafter(kth, np.inf))
 
 
-def policies(val: pd.DataFrame, p_val: np.ndarray, segment: str) -> dict:
+def policies(val: pd.DataFrame, p_val: np.ndarray, segment: str, edges: dict | None = None) -> dict:
+    """Thresholds of each policy, chosen on validation. The segment's cut points (`edges`, from `fairness.fit_edges`;
+    by default fitted on `val` itself) are returned under "_edges" so `evaluate` groups test rows by the same bins
+    the thresholds were chosen on (audit AUD-37)."""
+    edges = fit_edges(val) if edges is None else edges
     y = val[config.TARGET].to_numpy()
-    groups = SEGMENTS[segment](val).astype(str).to_numpy()
+    groups = SEGMENTS[segment](val, edges).astype(str).to_numpy()
     global_thr, _ = tune_threshold(y, p_val)
     global_fpr = float(((p_val >= global_thr) & (y == 0)).mean() / max((y == 0).mean(), 1e-9))
     cap, cost = {}, {}
@@ -49,25 +64,34 @@ def policies(val: pd.DataFrame, p_val: np.ndarray, segment: str) -> dict:
         cap[g] = max(global_thr, threshold_for_fpr(p_val[m & (y == 0)], global_fpr))
         cost[g] = tune_threshold(y[m], p_val[m])[0] if (y[m] == 1).sum() >= 5 else global_thr
     return {"global": {"__all__": global_thr}, "capped_fpr": cap, "per_segment_cost": cost,
-            "_global_fpr": global_fpr}
+            "_global_fpr": global_fpr, "_edges": edges}
 
 
-def apply(policy: dict, groups: np.ndarray, p: np.ndarray) -> np.ndarray:
+def apply(policy: dict, groups: np.ndarray, p: np.ndarray, default: float | None = None) -> np.ndarray:
+    """Flags under a policy. A group the policy has no threshold for gets `default` (the global threshold); without a
+    default it is an error. It used to get 1.0, so transactions of a group absent from validation were never flagged
+    whatever their score."""
     if "__all__" in policy:
         return (p >= policy["__all__"]).astype(int)
-    thr = np.array([policy.get(g, 1.0) for g in groups])
+    groups = np.asarray(groups)
+    unseen = sorted({str(g) for g in pd.unique(groups)} - set(policy))
+    if unseen and default is None:
+        raise ValueError(f"policy has no threshold for group(s) {unseen} and no default was given")
+    thr = np.array([policy.get(g, default) for g in groups], dtype=float)
     return (p >= thr).astype(int)
 
 
 def evaluate(test: pd.DataFrame, p_te: np.ndarray, segment: str, pols: dict) -> pd.DataFrame:
     y = test[config.TARGET].to_numpy()
-    groups = SEGMENTS[segment](test).astype(str).to_numpy()
+    edges = pols.get("_edges")
+    groups = SEGMENTS[segment](test, edges).astype(str).to_numpy()
+    default = pols["global"]["__all__"]
     rows = []
     for name in ("global", "capped_fpr", "per_segment_cost"):
-        pred = apply(pols[name], groups, p_te)
+        pred = apply(pols[name], groups, p_te, default=default)
         tp = int(((pred == 1) & (y == 1)).sum()); fp = int(((pred == 1) & (y == 0)).sum())
         fn = int(((pred == 0) & (y == 1)).sum())
-        _, summary = audit(test, pred)
+        _, summary = audit(test, pred, edges=edges)
         seg = summary[summary.segment == segment]
         rows.append({"policy": name, "test_cost": config.COST_FALSE_NEGATIVE * fn + config.COST_FALSE_POSITIVE * fp,
                      "precision": tp / max(tp + fp, 1), "recall": tp / max(tp + fn, 1), "fp": fp, "fn": fn,
@@ -105,13 +129,14 @@ def main():
     bundle = joblib.load(a.model)
     val = pd.read_parquet(config.PROCESSED_DIR / "val.parquet").reset_index(drop=True)
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
-    pols = policies(val, _scores(bundle, val), a.segment)
+    edges = fit_edges(pd.read_parquet(config.PROCESSED_DIR / "train.parquet", columns=["amount", "oldbalanceOrg"]))
+    pols = policies(val, _scores(bundle, val), a.segment, edges=edges)
     res = evaluate(test, _scores(bundle, test), a.segment, pols)
     print(res.round(4).to_string(index=False))
     write_report(res, pols, a.segment)
     (config.MODELS_DIR / "threshold_policy.json").write_text(json.dumps(
         {"segment": a.segment, "policies": {k: v for k, v in pols.items() if not k.startswith("_")},
-         "results": res.to_dict(orient="records")}, indent=2))
+         "segment_edges": {"fitted_on": "train", **edges}, "results": res.to_dict(orient="records")}, indent=2))
     print(f"wrote {THRESHOLDS_PATH.relative_to(config.ROOT)}")
 
 

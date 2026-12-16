@@ -8,7 +8,7 @@ place, so the card is honest about what was run.
 from datetime import date
 
 from fraud_detection import config
-from fraud_detection.report import Artifacts, make_hint
+from fraud_detection.report import GATE_SCOPE, Artifacts, make_hint
 
 CARD_PATH = None  # output file; None means <config.ROOT>/MODEL_CARD.md, looked up when main() runs
 
@@ -271,7 +271,8 @@ def build() -> str:
         L += [f"- Narrative gate red team: catches {evals['gate_catch_rate']:.0%} of adversarial case notes "
               f"(invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, "
               f"unsupported context), rejects {evals['gate_false_rejection']:.0%} of faithful ones"
-              + (f"; remaining holes: {', '.join(evals['holes'])}." if evals["holes"] else "."),
+              + (f"; remaining holes: {', '.join(evals['holes'])}." if evals["holes"] else ".")
+              + f" These rates are {GATE_SCOPE}.",
               f"- Explanation deletion test: replacing the top-{d5['k']} attributed features with legitimate-traffic "
               f"medians drops fraud log-odds {d5['ratio']:.1f}x more than replacing {d5['k']} random features."]
         inj = evals.get("injection") or {}

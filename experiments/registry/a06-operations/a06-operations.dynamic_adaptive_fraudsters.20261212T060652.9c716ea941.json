@@ -1,0 +1,639 @@
+{
+  "experiment_id": "a06-operations.dynamic_adaptive_fraudsters.20261212T060652.9c716ea941",
+  "study": "a06-operations",
+  "name": "dynamic_adaptive_fraudsters",
+  "timestamp": "2026-12-12T06:06:52+00:00",
+  "git": {
+    "commit": "b0c89db3e3e59e59d37772eea5f3c7b6fe551ad6",
+    "branch": "sprint/a06-operations-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ops_sim.base_stream: 240 days x 2,000 rows/day, synth.generate months with seeds 10000*(seed+1)+m",
+  "split": "time-ordered stream; retrain every 14 days on labels known that day",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "scenario": {
+      "days": 240,
+      "warmup": 60,
+      "rows_per_day": 2000,
+      "fraud_rate": 0.0013,
+      "seed": 0,
+      "novel_start": null,
+      "novel_share": 0.5,
+      "novel_kind": "merchant_collusion",
+      "prevalence_start": null,
+      "prevalence_factor": 1.0,
+      "adaptive": true,
+      "adapt_eta": 4.0,
+      "adapt_explore": 0.05,
+      "adapt_init": -5.0,
+      "adapt_objective": "success"
+    },
+    "operation": {
+      "policy": "deployed_risk",
+      "capacity_share": 0.01,
+      "tpr": 0.9,
+      "tnr": 0.9,
+      "overflow": "fallback",
+      "audit_rate": 0.0,
+      "retrain_every": 14,
+      "train_on": "known",
+      "window": null,
+      "val_frac": 0.25,
+      "neg_sample": 0.1
+    },
+    "labels": {
+      "regime": "realistic",
+      "delay": 30,
+      "report_rate": 0.9,
+      "maturity": 60,
+      "complaint_rate": 0.3,
+      "complaint_delay": 2,
+      "confirm_window": 7,
+      "confirm_declines": true
+    },
+    "window_days": 28,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "part": "d2"
+  },
+  "model": "hist_gradient_boosting (refitted)",
+  "features": null,
+  "attack": "fraud mix re-weighted every 14 days towards the archetypes that got through (exponential weights, eta 4, 5% exploration)",
+  "defense": null,
+  "metrics": {
+    "d2_late_loss_share_deployed_risk_oracle": 0.09971417256356936,
+    "d2_late_executed_share_deployed_risk_oracle": 0.3177139383551082,
+    "d2_late_money_cost_deployed_risk_oracle": 1144676.7476000001,
+    "d2_late_count_cost_deployed_risk_oracle": 988.6666666666666,
+    "d2_late_loss_share_threshold_oracle": 0.1722150209474159,
+    "d2_late_executed_share_threshold_oracle": 0.4269026436630486,
+    "d2_late_money_cost_threshold_oracle": 2664388.0982000004,
+    "d2_late_count_cost_threshold_oracle": 1601.6666666666667,
+    "d2_late_loss_share_expected_loss_oracle": 0.07499389787967432,
+    "d2_late_executed_share_expected_loss_oracle": 0.27700563403600525,
+    "d2_late_money_cost_expected_loss_oracle": 927621.0311333332,
+    "d2_late_count_cost_expected_loss_oracle": 1313.3333333333333,
+    "d2_late_loss_share_deployed_risk_matured": 0.18651040977416514,
+    "d2_late_executed_share_deployed_risk_matured": 0.5466366217209863,
+    "d2_late_money_cost_deployed_risk_matured": 1466186.2844,
+    "d2_late_count_cost_deployed_risk_matured": 1659.3333333333333,
+    "d2_late_loss_share_threshold_matured": 0.5431874069202394,
+    "d2_late_executed_share_threshold_matured": 0.6975145152310507,
+    "d2_late_money_cost_threshold_matured": 9194591.977933334,
+    "d2_late_count_cost_threshold_matured": 2577.0,
+    "d2_late_loss_share_expected_loss_matured": 0.1400764199283712,
+    "d2_late_executed_share_expected_loss_matured": 0.40629754884535535,
+    "d2_late_money_cost_expected_loss_matured": 2527132.4080000003,
+    "d2_late_count_cost_expected_loss_matured": 2925.3333333333335,
+    "d2_late_loss_share_deployed_risk_no_retrain": 0.3385307020970059,
+    "d2_late_executed_share_deployed_risk_no_retrain": 0.7676514867459749,
+    "d2_late_money_cost_deployed_risk_no_retrain": 1348868.9123333332,
+    "d2_late_count_cost_deployed_risk_no_retrain": 2152.6666666666665,
+    "d2_late_loss_share_escalate_risk_oracle": 0.08861799418518884,
+    "d2_late_executed_share_escalate_risk_oracle": 0.3327281330093479,
+    "d2_late_money_cost_escalate_risk_oracle": 911212.2745333333,
+    "d2_late_count_cost_escalate_risk_oracle": 1087.6666666666667,
+    "d2_late_loss_share_escalate_risk_matured": 0.20430138270221154,
+    "d2_late_executed_share_escalate_risk_matured": 0.5623846532170492,
+    "d2_late_money_cost_escalate_risk_matured": 1274746.4928666668,
+    "d2_late_count_cost_escalate_risk_matured": 1692.0,
+    "d2_whole_money_cost_k_deployed_risk_oracle_minus_threshold_oracle": -5951.0,
+    "d2_whole_count_cost_deployed_risk_oracle_minus_threshold_oracle": -898.0,
+    "d2_whole_loss_share_deployed_risk_oracle_minus_threshold_oracle": -0.161,
+    "d2_whole_money_cost_k_expected_loss_oracle_minus_threshold_oracle": -6675.0,
+    "d2_whole_count_cost_expected_loss_oracle_minus_threshold_oracle": -500.0,
+    "d2_whole_loss_share_expected_loss_oracle_minus_threshold_oracle": -0.194,
+    "d2_whole_money_cost_k_deployed_risk_matured_minus_threshold_matured": -13192.0,
+    "d2_whole_count_cost_deployed_risk_matured_minus_threshold_matured": -1207.0,
+    "d2_whole_loss_share_deployed_risk_matured_minus_threshold_matured": -0.343,
+    "d2_whole_money_cost_k_expected_loss_matured_minus_threshold_matured": -10937.0,
+    "d2_whole_count_cost_expected_loss_matured_minus_threshold_matured": 163.0,
+    "d2_whole_loss_share_expected_loss_matured_minus_threshold_matured": -0.318,
+    "d2_whole_money_cost_k_deployed_risk_oracle_minus_deployed_risk_no_retrain": -271.0,
+    "d2_whole_count_cost_deployed_risk_oracle_minus_deployed_risk_no_retrain": -1232.0,
+    "d2_whole_loss_share_deployed_risk_oracle_minus_deployed_risk_no_retrain": -0.05,
+    "d2_whole_money_cost_k_deployed_risk_matured_minus_deployed_risk_no_retrain": 62.0,
+    "d2_whole_count_cost_deployed_risk_matured_minus_deployed_risk_no_retrain": -465.0,
+    "d2_whole_loss_share_deployed_risk_matured_minus_deployed_risk_no_retrain": -0.018,
+    "d2_whole_money_cost_k_deployed_risk_matured_minus_deployed_risk_oracle": 333.0,
+    "d2_whole_count_cost_deployed_risk_matured_minus_deployed_risk_oracle": 767.0,
+    "d2_whole_loss_share_deployed_risk_matured_minus_deployed_risk_oracle": 0.032,
+    "d2_whole_money_cost_k_threshold_matured_minus_threshold_oracle": 7574.0,
+    "d2_whole_count_cost_threshold_matured_minus_threshold_oracle": 1076.0,
+    "d2_whole_loss_share_threshold_matured_minus_threshold_oracle": 0.213,
+    "d2_whole_money_cost_k_expected_loss_matured_minus_expected_loss_oracle": 3311.0,
+    "d2_whole_count_cost_expected_loss_matured_minus_expected_loss_oracle": 1739.0,
+    "d2_whole_loss_share_expected_loss_matured_minus_expected_loss_oracle": 0.088,
+    "d2_whole_money_cost_k_expected_loss_oracle_minus_deployed_risk_oracle": -723.0,
+    "d2_whole_count_cost_expected_loss_oracle_minus_deployed_risk_oracle": 398.0,
+    "d2_whole_loss_share_expected_loss_oracle_minus_deployed_risk_oracle": -0.032,
+    "d2_whole_money_cost_k_expected_loss_matured_minus_deployed_risk_matured": 2255.0,
+    "d2_whole_count_cost_expected_loss_matured_minus_deployed_risk_matured": 1370.0,
+    "d2_whole_loss_share_expected_loss_matured_minus_deployed_risk_matured": 0.024,
+    "d2_whole_money_cost_k_escalate_risk_oracle_minus_deployed_risk_oracle": -714.0,
+    "d2_whole_count_cost_escalate_risk_oracle_minus_deployed_risk_oracle": 100.0,
+    "d2_whole_loss_share_escalate_risk_oracle_minus_deployed_risk_oracle": -0.022,
+    "d2_whole_money_cost_k_escalate_risk_matured_minus_deployed_risk_matured": -309.0,
+    "d2_whole_count_cost_escalate_risk_matured_minus_deployed_risk_matured": 22.0,
+    "d2_whole_loss_share_escalate_risk_matured_minus_deployed_risk_matured": -0.005,
+    "d2_whole_money_cost_k_escalate_risk_oracle_minus_threshold_oracle": -6665.0,
+    "d2_whole_count_cost_escalate_risk_oracle_minus_threshold_oracle": -798.0,
+    "d2_whole_loss_share_escalate_risk_oracle_minus_threshold_oracle": -0.183,
+    "d2_whole_money_cost_k_escalate_risk_matured_minus_threshold_matured": -13501.0,
+    "d2_whole_count_cost_escalate_risk_matured_minus_threshold_matured": -1184.0,
+    "d2_whole_loss_share_escalate_risk_matured_minus_threshold_matured": -0.348,
+    "d2_whole_money_cost_k_deployed_risk_matured": 3340.123861933334,
+    "d2_whole_loss_share_deployed_risk_matured": 0.13588279214831409,
+    "d2_whole_executed_share_deployed_risk_matured": 0.49213692757348015,
+    "d2_whole_money_cost_k_deployed_risk_no_retrain": 3277.953099733333,
+    "d2_whole_loss_share_deployed_risk_no_retrain": 0.1540367486165404,
+    "d2_whole_executed_share_deployed_risk_no_retrain": 0.6019466977764462,
+    "d2_whole_money_cost_k_deployed_risk_oracle": 3007.2061758666664,
+    "d2_whole_loss_share_deployed_risk_oracle": 0.10427115347835404,
+    "d2_whole_executed_share_deployed_risk_oracle": 0.3453402745473891,
+    "d2_whole_money_cost_k_escalate_risk_matured": 3031.1099873999997,
+    "d2_whole_loss_share_escalate_risk_matured": 0.13071457568808967,
+    "d2_whole_executed_share_escalate_risk_matured": 0.49781737413924726,
+    "d2_whole_money_cost_k_escalate_risk_oracle": 2293.6278285333337,
+    "d2_whole_loss_share_escalate_risk_oracle": 0.0825908576743209,
+    "d2_whole_executed_share_escalate_risk_oracle": 0.3526722025479856,
+    "d2_whole_money_cost_k_expected_loss_matured": 5595.054376799999,
+    "d2_whole_loss_share_expected_loss_matured": 0.1601485120409967,
+    "d2_whole_executed_share_expected_loss_matured": 0.4058305000139561,
+    "d2_whole_money_cost_k_expected_loss_oracle": 2283.8793636,
+    "d2_whole_loss_share_expected_loss_oracle": 0.07190401608463405,
+    "d2_whole_executed_share_expected_loss_oracle": 0.28120920831235635,
+    "d2_whole_money_cost_k_threshold_matured": 16532.16629026667,
+    "d2_whole_loss_share_threshold_matured": 0.47855061610466737,
+    "d2_whole_executed_share_threshold_matured": 0.6236502411500792,
+    "d2_whole_money_cost_k_threshold_oracle": 8958.5432456,
+    "d2_whole_loss_share_threshold_oracle": 0.26558807108789756,
+    "d2_whole_executed_share_threshold_oracle": 0.44766975278990273
+  },
+  "ci": {
+    "d2_late_loss_share_deployed_risk_oracle": [
+      0.03556446279128099,
+      0.16386388233585775
+    ],
+    "d2_late_executed_share_deployed_risk_oracle": [
+      0.12738528182639797,
+      0.5080425948838184
+    ],
+    "d2_late_money_cost_deployed_risk_oracle": [
+      -384891.28453504364,
+      2674244.7797350436
+    ],
+    "d2_late_count_cost_deployed_risk_oracle": [
+      440.99269893698283,
+      1536.3406343963504
+    ],
+    "d2_late_loss_share_threshold_oracle": [
+      -0.0024272678957258653,
+      0.3468573097905576
+    ],
+    "d2_late_executed_share_threshold_oracle": [
+      0.18935978761158045,
+      0.6644454997145167
+    ],
+    "d2_late_money_cost_threshold_oracle": [
+      823679.4998153104,
+      4505096.69658469
+    ],
+    "d2_late_count_cost_threshold_oracle": [
+      1202.327847019124,
+      2001.0054863142095
+    ],
+    "d2_late_loss_share_expected_loss_oracle": [
+      0.009636499579311883,
+      0.14035129618003678
+    ],
+    "d2_late_executed_share_expected_loss_oracle": [
+      0.1298899587477509,
+      0.4241213093242596
+    ],
+    "d2_late_money_cost_expected_loss_oracle": [
+      -175063.1948579317,
+      2030305.2571245981
+    ],
+    "d2_late_count_cost_expected_loss_oracle": [
+      588.8490035100141,
+      2037.8176631566525
+    ],
+    "d2_late_loss_share_deployed_risk_matured": [
+      -0.02701112956029697,
+      0.40003194910862727
+    ],
+    "d2_late_executed_share_deployed_risk_matured": [
+      0.24868341674260874,
+      0.8445898266993638
+    ],
+    "d2_late_money_cost_deployed_risk_matured": [
+      283655.3382798198,
+      2648717.2305201804
+    ],
+    "d2_late_count_cost_deployed_risk_matured": [
+      943.1415964439695,
+      2375.5250702226967
+    ],
+    "d2_late_loss_share_threshold_matured": [
+      0.3775630808971454,
+      0.7088117329433333
+    ],
+    "d2_late_executed_share_threshold_matured": [
+      0.44458466312593137,
+      0.95044436733617
+    ],
+    "d2_late_money_cost_threshold_matured": [
+      7920546.094290008,
+      10468637.86157666
+    ],
+    "d2_late_count_cost_threshold_matured": [
+      1910.6025671856635,
+      3243.3974328143368
+    ],
+    "d2_late_loss_share_expected_loss_matured": [
+      -0.1132815742372906,
+      0.393434414094033
+    ],
+    "d2_late_executed_share_expected_loss_matured": [
+      0.033223725122098924,
+      0.7793713725686118
+    ],
+    "d2_late_money_cost_expected_loss_matured": [
+      -842099.948234247,
+      5896364.764234248
+    ],
+    "d2_late_count_cost_expected_loss_matured": [
+      1674.046922909373,
+      4176.619743757294
+    ],
+    "d2_late_loss_share_deployed_risk_no_retrain": [
+      0.08727191892929681,
+      0.589789485264715
+    ],
+    "d2_late_executed_share_deployed_risk_no_retrain": [
+      0.6840878357750746,
+      0.8512151377168753
+    ],
+    "d2_late_money_cost_deployed_risk_no_retrain": [
+      785704.2243940908,
+      1912033.6002725754
+    ],
+    "d2_late_count_cost_deployed_risk_no_retrain": [
+      1899.646133283721,
+      2405.687200049612
+    ],
+    "d2_late_loss_share_escalate_risk_oracle": [
+      0.0007705278037888341,
+      0.17646546056658885
+    ],
+    "d2_late_executed_share_escalate_risk_oracle": [
+      0.19992061084162707,
+      0.46553565517706874
+    ],
+    "d2_late_money_cost_escalate_risk_oracle": [
+      169844.64657933486,
+      1652579.9024873315
+    ],
+    "d2_late_count_cost_escalate_risk_oracle": [
+      900.3763014268047,
+      1274.9570319065288
+    ],
+    "d2_late_loss_share_escalate_risk_matured": [
+      -0.04488415274406671,
+      0.4534869181484898
+    ],
+    "d2_late_executed_share_escalate_risk_matured": [
+      0.22444271598241006,
+      0.9003265904516884
+    ],
+    "d2_late_money_cost_escalate_risk_matured": [
+      634884.2342315302,
+      1914608.7515018033
+    ],
+    "d2_late_count_cost_escalate_risk_matured": [
+      800.0630987017997,
+      2583.9369012982
+    ],
+    "d2_whole_money_cost_k_deployed_risk_oracle_minus_threshold_oracle": [
+      -17695.0,
+      5792.0
+    ],
+    "d2_whole_count_cost_deployed_risk_oracle_minus_threshold_oracle": [
+      -1467.0,
+      -329.0
+    ],
+    "d2_whole_loss_share_deployed_risk_oracle_minus_threshold_oracle": [
+      -0.548,
+      0.225
+    ],
+    "d2_whole_money_cost_k_expected_loss_oracle_minus_threshold_oracle": [
+      -18174.0,
+      4825.0
+    ],
+    "d2_whole_count_cost_expected_loss_oracle_minus_threshold_oracle": [
+      -981.0,
+      -19.0
+    ],
+    "d2_whole_loss_share_expected_loss_oracle_minus_threshold_oracle": [
+      -0.55,
+      0.162
+    ],
+    "d2_whole_money_cost_k_deployed_risk_matured_minus_threshold_matured": [
+      -18477.0,
+      -7907.0
+    ],
+    "d2_whole_count_cost_deployed_risk_matured_minus_threshold_matured": [
+      -2637.0,
+      223.0
+    ],
+    "d2_whole_loss_share_deployed_risk_matured_minus_threshold_matured": [
+      -0.424,
+      -0.261
+    ],
+    "d2_whole_money_cost_k_expected_loss_matured_minus_threshold_matured": [
+      -17677.0,
+      -4198.0
+    ],
+    "d2_whole_count_cost_expected_loss_matured_minus_threshold_matured": [
+      -395.0,
+      721.0
+    ],
+    "d2_whole_loss_share_expected_loss_matured_minus_threshold_matured": [
+      -0.428,
+      -0.208
+    ],
+    "d2_whole_money_cost_k_deployed_risk_oracle_minus_deployed_risk_no_retrain": [
+      -2819.0,
+      2278.0
+    ],
+    "d2_whole_count_cost_deployed_risk_oracle_minus_deployed_risk_no_retrain": [
+      -1934.0,
+      -531.0
+    ],
+    "d2_whole_loss_share_deployed_risk_oracle_minus_deployed_risk_no_retrain": [
+      -0.128,
+      0.029
+    ],
+    "d2_whole_money_cost_k_deployed_risk_matured_minus_deployed_risk_no_retrain": [
+      -1464.0,
+      1588.0
+    ],
+    "d2_whole_count_cost_deployed_risk_matured_minus_deployed_risk_no_retrain": [
+      -967.0,
+      36.0
+    ],
+    "d2_whole_loss_share_deployed_risk_matured_minus_deployed_risk_no_retrain": [
+      -0.07,
+      0.033
+    ],
+    "d2_whole_money_cost_k_deployed_risk_matured_minus_deployed_risk_oracle": [
+      -1560.0,
+      2226.0
+    ],
+    "d2_whole_count_cost_deployed_risk_matured_minus_deployed_risk_oracle": [
+      170.0,
+      1364.0
+    ],
+    "d2_whole_loss_share_deployed_risk_matured_minus_deployed_risk_oracle": [
+      -0.055,
+      0.118
+    ],
+    "d2_whole_money_cost_k_threshold_matured_minus_threshold_oracle": [
+      -3923.0,
+      19070.0
+    ],
+    "d2_whole_count_cost_threshold_matured_minus_threshold_oracle": [
+      673.0,
+      1479.0
+    ],
+    "d2_whole_loss_share_threshold_matured_minus_threshold_oracle": [
+      -0.121,
+      0.547
+    ],
+    "d2_whole_money_cost_k_expected_loss_matured_minus_expected_loss_oracle": [
+      2265.0,
+      4357.0
+    ],
+    "d2_whole_count_cost_expected_loss_matured_minus_expected_loss_oracle": [
+      1471.0,
+      2006.0
+    ],
+    "d2_whole_loss_share_expected_loss_matured_minus_expected_loss_oracle": [
+      -0.022,
+      0.199
+    ],
+    "d2_whole_money_cost_k_expected_loss_oracle_minus_deployed_risk_oracle": [
+      -2633.0,
+      1187.0
+    ],
+    "d2_whole_count_cost_expected_loss_oracle_minus_deployed_risk_oracle": [
+      -349.0,
+      1145.0
+    ],
+    "d2_whole_loss_share_expected_loss_oracle_minus_deployed_risk_oracle": [
+      -0.065,
+      -0.0
+    ],
+    "d2_whole_money_cost_k_expected_loss_matured_minus_deployed_risk_matured": [
+      697.0,
+      3813.0
+    ],
+    "d2_whole_count_cost_expected_loss_matured_minus_deployed_risk_matured": [
+      -45.0,
+      2784.0
+    ],
+    "d2_whole_loss_share_expected_loss_matured_minus_deployed_risk_matured": [
+      -0.023,
+      0.071
+    ],
+    "d2_whole_money_cost_k_escalate_risk_oracle_minus_deployed_risk_oracle": [
+      -2262.0,
+      835.0
+    ],
+    "d2_whole_count_cost_escalate_risk_oracle_minus_deployed_risk_oracle": [
+      -450.0,
+      649.0
+    ],
+    "d2_whole_loss_share_escalate_risk_oracle_minus_deployed_risk_oracle": [
+      -0.066,
+      0.022
+    ],
+    "d2_whole_money_cost_k_escalate_risk_matured_minus_deployed_risk_matured": [
+      -1345.0,
+      727.0
+    ],
+    "d2_whole_count_cost_escalate_risk_matured_minus_deployed_risk_matured": [
+      -245.0,
+      290.0
+    ],
+    "d2_whole_loss_share_escalate_risk_matured_minus_deployed_risk_matured": [
+      -0.01,
+      0.0
+    ],
+    "d2_whole_money_cost_k_escalate_risk_oracle_minus_threshold_oracle": [
+      -19727.0,
+      6397.0
+    ],
+    "d2_whole_count_cost_escalate_risk_oracle_minus_threshold_oracle": [
+      -841.0,
+      -755.0
+    ],
+    "d2_whole_loss_share_escalate_risk_oracle_minus_threshold_oracle": [
+      -0.614,
+      0.248
+    ],
+    "d2_whole_money_cost_k_escalate_risk_matured_minus_threshold_matured": [
+      -18864.0,
+      -8138.0
+    ],
+    "d2_whole_count_cost_escalate_risk_matured_minus_threshold_matured": [
+      -2728.0,
+      360.0
+    ],
+    "d2_whole_loss_share_escalate_risk_matured_minus_threshold_matured": [
+      -0.425,
+      -0.271
+    ],
+    "d2_whole_money_cost_k_deployed_risk_matured": [
+      -510.33375603802824,
+      7190.581479904697
+    ],
+    "d2_whole_loss_share_deployed_risk_matured": [
+      -0.008059933737416397,
+      0.27982551803404454
+    ],
+    "d2_whole_executed_share_deployed_risk_matured": [
+      0.30282051758688405,
+      0.6814533375600762
+    ],
+    "d2_whole_money_cost_k_deployed_risk_no_retrain": [
+      584.5077249966239,
+      5971.398474470043
+    ],
+    "d2_whole_loss_share_deployed_risk_no_retrain": [
+      0.024481587235954116,
+      0.2835919099971267
+    ],
+    "d2_whole_executed_share_deployed_risk_no_retrain": [
+      0.4628352121607163,
+      0.741058183392176
+    ],
+    "d2_whole_money_cost_k_deployed_risk_oracle": [
+      -432.8568526414765,
+      6447.269204374809
+    ],
+    "d2_whole_loss_share_deployed_risk_oracle": [
+      0.046841876141830975,
+      0.16170043081487712
+    ],
+    "d2_whole_executed_share_deployed_risk_oracle": [
+      0.26642367215568896,
+      0.4242568769390892
+    ],
+    "d2_whole_money_cost_k_escalate_risk_matured": [
+      178.04169165239227,
+      5884.178283147607
+    ],
+    "d2_whole_loss_share_escalate_risk_matured": [
+      -0.010099861176074032,
+      0.27152901255225337
+    ],
+    "d2_whole_executed_share_escalate_risk_matured": [
+      0.2885968033141274,
+      0.7070379449643671
+    ],
+    "d2_whole_money_cost_k_escalate_risk_oracle": [
+      340.53853614509103,
+      4246.717120921577
+    ],
+    "d2_whole_loss_share_escalate_risk_oracle": [
+      0.020521410406106715,
+      0.14466030494253507
+    ],
+    "d2_whole_executed_share_escalate_risk_oracle": [
+      0.31261106528301214,
+      0.39273333981295905
+    ],
+    "d2_whole_money_cost_k_expected_loss_matured": [
+      2404.620632106679,
+      8785.48812149332
+    ],
+    "d2_whole_loss_share_expected_loss_matured": [
+      0.01806566100516524,
+      0.3022313630768282
+    ],
+    "d2_whole_executed_share_expected_loss_matured": [
+      0.26228019589837026,
+      0.5493808041295419
+    ],
+    "d2_whole_money_cost_k_expected_loss_oracle": [
+      -579.1899117681955,
+      5146.948638968195
+    ],
+    "d2_whole_loss_share_expected_loss_oracle": [
+      0.0074687994940484115,
+      0.1363392326752197
+    ],
+    "d2_whole_executed_share_expected_loss_oracle": [
+      0.19226979154725743,
+      0.3701486250774553
+    ],
+    "d2_whole_money_cost_k_threshold_matured": [
+      9362.77978937764,
+      23701.552791155696
+    ],
+    "d2_whole_loss_share_threshold_matured": [
+      0.3867676322834578,
+      0.570333599925877
+    ],
+    "d2_whole_executed_share_threshold_matured": [
+      0.5941729294504966,
+      0.6531275528496617
+    ],
+    "d2_whole_money_cost_k_threshold_oracle": [
+      -5401.357942886298,
+      23318.444434086297
+    ],
+    "d2_whole_loss_share_threshold_oracle": [
+      -0.14051494652431318,
+      0.6716910887001083
+    ],
+    "d2_whole_executed_share_threshold_oracle": [
+      0.28769723666687047,
+      0.607642268912935
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d2_runs.csv",
+      "sha256": "4462c9d40d1169e4f6f9be40847544f4833f3f0742a5365e7d7989bc61857132"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d2_retrains.csv",
+      "sha256": "5374b323c00ce0d1402366045d57d6b3a275e24bbc978fb7ac1b30e90dbd48f4"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d2_mix.csv",
+      "sha256": "4d06771b098fe37fa06e5ebf6344c9c1d4b44dea2fa4ac5c14873cc569c71451"
+    }
+  ],
+  "notes": "adaptive fraudsters; four policies under instant and matured bank labels, and the deployed rule never retrained; three seeds, so every interval is a range; synthetic data only. These runs were made on branch sprint/a06-operations-r2 (commit f5f212e and earlier), before the merge with worktree-sprint; the commit recorded here is where the tables were regenerated. At the merged head 85 of 186 reruns are identical; the second set is recorded as dynamic_second_set_merged_head (docs/operational_realism_audit.md, 6.11)"
+}

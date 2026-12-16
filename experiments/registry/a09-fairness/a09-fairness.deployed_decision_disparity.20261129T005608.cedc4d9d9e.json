@@ -1,0 +1,163 @@
+{
+  "experiment_id": "a09-fairness.deployed_decision_disparity.20261129T005608.cedc4d9d9e",
+  "study": "a09-fairness",
+  "name": "deployed_decision_disparity",
+  "timestamp": "2026-11-29T00:56:08+00:00",
+  "git": {
+    "commit": "c4df1cf79b54f0aa3f9e42004652c9b9ce94f70b",
+    "branch": "sprint/a09-fairness-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "shipped test + 2.4M-row fresh pool, legitimate rows",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201,
+    202,
+    203,
+    204,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "events": {
+      "held": "reviewed or blocked",
+      "held_by_score": "held without the OOD flag",
+      "ood_forced": "flagged out-of-distribution"
+    }
+  },
+  "model": "hist_gradient_boosting (models/best.joblib = m0; replicates m1-m4)",
+  "features": null,
+  "attack": null,
+  "defense": "deployed three-way decision (calibrated probability, review band, OOD override)",
+  "metrics": {
+    "type|held_population_ratio": 10.382785068229913,
+    "type|held_by_score_population_ratio": 4.021989806593067,
+    "type|ood_forced_population_ratio": 13.133188615834879,
+    "amount_band|held_population_ratio": 3.7691652359003354,
+    "amount_band|held_by_score_population_ratio": 4.095496335867478,
+    "amount_band|ood_forced_population_ratio": 3.68272000861832,
+    "origin_balance|held_population_ratio": 1.4112774444404648,
+    "origin_balance|held_by_score_population_ratio": 1.4619247785589482,
+    "origin_balance|ood_forced_population_ratio": 1.3978609471788146,
+    "destination|held_population_ratio": 1.0379105424522723,
+    "destination|held_by_score_population_ratio": 1.5394259201693516,
+    "destination|ood_forced_population_ratio": 1.3128534233168954,
+    "hour_band|held_population_ratio": 1.1076241464535663,
+    "hour_band|held_by_score_population_ratio": 1.0474568741544532,
+    "hour_band|ood_forced_population_ratio": 1.1235624788079133,
+    "type|held_test_ratio": 10.998536530451425,
+    "type|held_by_score_test_ratio": 3.9855903598916456,
+    "type|ood_forced_test_ratio": 14.016604602132025,
+    "amount_band|held_test_ratio": 3.838424610350469,
+    "amount_band|held_by_score_test_ratio": 4.2979030463207675,
+    "amount_band|ood_forced_test_ratio": 3.7123408178942396,
+    "origin_balance|held_test_ratio": 1.3143831134243407,
+    "origin_balance|held_by_score_test_ratio": 1.5596576379993083,
+    "origin_balance|ood_forced_test_ratio": 1.3188240740506505,
+    "destination|held_test_ratio": 1.0349198232092631,
+    "destination|held_by_score_test_ratio": 1.5339613625503448,
+    "destination|ood_forced_test_ratio": 1.3189083762798788,
+    "hour_band|held_test_ratio": 1.2278038176754296,
+    "hour_band|held_by_score_test_ratio": 1.4640794743772632,
+    "hour_band|ood_forced_test_ratio": 1.16296828127176,
+    "type|held_population_rate_CASH_IN": 0.007480382284205126,
+    "type|held_population_rate_CASH_OUT": 0.01112532594426964,
+    "type|held_population_rate_DEBIT": 0.12180998469619887,
+    "type|held_population_rate_PAYMENT": 0.008927225094304695,
+    "type|held_population_rate_TRANSFER": 0.02409243159051722,
+    "held_population_rate_overall": 0.011731918160275025,
+    "ood_forced_share_of_held_legit": 0.7905761024182076
+  },
+  "ci": {
+    "type|held_test_ratio_bootstrap_worst_group_reselected": [
+      8.348298842484468,
+      13.754519110578071
+    ],
+    "type|held_by_score_test_ratio_bootstrap_worst_group_reselected": [
+      2.8728516806784743,
+      5.129477495072615
+    ],
+    "type|ood_forced_test_ratio_bootstrap_worst_group_reselected": [
+      10.660315413952675,
+      17.568292685801456
+    ],
+    "amount_band|held_test_ratio_bootstrap_worst_group_reselected": [
+      3.63914329054354,
+      4.034023211435262
+    ],
+    "amount_band|held_by_score_test_ratio_bootstrap_worst_group_reselected": [
+      3.9507143554319257,
+      4.642423160443226
+    ],
+    "amount_band|ood_forced_test_ratio_bootstrap_worst_group_reselected": [
+      3.477488027358428,
+      3.945819511205655
+    ],
+    "origin_balance|held_test_ratio_bootstrap_worst_group_reselected": [
+      1.1802102061594677,
+      1.4436104315465264
+    ],
+    "origin_balance|held_by_score_test_ratio_bootstrap_worst_group_reselected": [
+      1.4362114773312686,
+      1.8311154769129596
+    ],
+    "origin_balance|ood_forced_test_ratio_bootstrap_worst_group_reselected": [
+      1.183215388504475,
+      1.4635376885712736
+    ],
+    "destination|held_test_ratio_bootstrap_worst_group_reselected": [
+      1.0014113753300002,
+      1.16177126721065
+    ],
+    "destination|held_by_score_test_ratio_bootstrap_worst_group_reselected": [
+      1.5234563360966218,
+      1.54461227029835
+    ],
+    "destination|ood_forced_test_ratio_bootstrap_worst_group_reselected": [
+      1.174290503521551,
+      1.4569887209607624
+    ],
+    "hour_band|held_test_ratio_bootstrap_worst_group_reselected": [
+      1.0831306848681155,
+      1.3919065684458418
+    ],
+    "hour_band|held_by_score_test_ratio_bootstrap_worst_group_reselected": [
+      1.1406541223869457,
+      1.8546457256801148
+    ],
+    "hour_band|ood_forced_test_ratio_bootstrap_worst_group_reselected": [
+      1.0570129141402178,
+      1.3524667646393893
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/segments/deployed_disparity.csv",
+      "sha256": "00e893afe790241c757e7d9733382f4f0631ea611e8886f4da422614896c74f9"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/segments/group_rates.csv",
+      "sha256": "108ed42bf42bcc8767f18c971bac4e7c18963ab323831c145c15f4efdc10447f"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh 300k-row files processed as fraud-data does (common.processed); pool = seeds 101-108 (2.4M rows), validation draws = seeds 201-204, replicates m1-m4 = data seeds 1-4 with the shipped recipe and tuned parameters; segment bins fitted on the shipped training split"
+}

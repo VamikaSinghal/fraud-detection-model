@@ -1,0 +1,60 @@
+{
+  "experiment_id": "a15-reproducibility.pythonhashseed_0_vs_123.20261205T032438.e29693e654",
+  "study": "a15-reproducibility",
+  "name": "pythonhashseed_0_vs_123",
+  "timestamp": "2026-12-05T03:24:38+00:00",
+  "git": {
+    "commit": "241a1e7d33642692710d1096ed48708525c87b76",
+    "branch": "sprint/a15-reproducibility",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random 70/15/15 (stratified), seed 42",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "rows": 100000,
+    "plan": "core (17 steps)",
+    "PYTHONHASHSEED": [
+      0,
+      123
+    ]
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "files_compared": 51,
+    "identical": 44,
+    "timing_only": 4,
+    "substantive": 3,
+    "data_and_model_files_identical": 10,
+    "data_and_model_files_compared": 10,
+    "figures_identical": 16,
+    "figures_compared": 16,
+    "substantive_files": [
+      "MODEL_CARD.md",
+      "REPORT.md",
+      "models/lineage.json"
+    ]
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-4/experiments/results/a15-reproducibility/compare_hashseed_0_vs_123.json",
+      "sha256": "7e43a6d436ca2d95b9b5796789779e4a1b8808df9c6dab3ca99daf9e679ae881"
+    }
+  ],
+  "notes": "The files flagged substantive differ only in the size+mtime data fingerprint (fixed afterwards) and the seconds column of the tuning table. 100,000-row synthetic file, 20 test frauds."
+}

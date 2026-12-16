@@ -156,3 +156,31 @@ benchmark-smoke:
 # the whole pipeline on the real PaySim file (needs ~/.kaggle/kaggle.json); hours, not minutes, on 6M rows
 real: data splits train tune evaluate trust replay feedback poison
 	@echo "real-data run complete; REPORT.md, MODEL_CARD.md and THREAT_MODEL.md are regenerated"
+
+# ---- reproduce the committed synthetic-data numbers (docs/reproducibility_audit.md) ----------------------------
+# One order that regenerates every report from an empty checkout, about 20 minutes. It differs from the quick start
+# in three ways, each of which changes the numbers otherwise:
+# - tune runs BEFORE train (fraud-train applies models/tuned_params.json only if it exists when training starts);
+# - the candidate models are named, so a machine where xgboost can load (Linux, or macOS with libomp) trains the
+#   same three models as one where it cannot; without this xgboost wins validation and becomes models/best.joblib;
+# - the documents are written after every study they quote (and after a first lineage pass, which they also
+#   quote), so the closing strict lineage check passes.
+# The steps must run one after another: they read and rewrite the same files (calibrate, conformal and ood each
+# rewrite models/best.joblib), and the grouped lines below hand several goals to one sub-make, which `make -j` would
+# otherwise run at the same time. GNU make before 4.4 has no per-target form of .NOTPARALLEL, so this line makes
+# every target of this Makefile, and the sub-makes that re-read it, serial under -j. Added after independent
+# verification of the audit; like the rest of this target it was checked by reading, not by running make.
+.NOTPARALLEL:
+.PHONY: reproduce
+REPRODUCE_MODELS = logistic_regression random_forest hist_gradient_boosting
+reproduce:
+	$(MAKE) synth
+	$(MAKE) splits INPUT=data/raw/synthetic.csv
+	$(MAKE) tune
+	$(MAKE) train TRAIN_ARGS="--models $(REPRODUCE_MODELS)"
+	$(MAKE) evaluate ablation experiments
+	$(MAKE) attack calibrate drift explain fairness conformal safety-evals stability uncertainty ood
+	$(MAKE) counterfactual privacy replay thresholds policy scorecard confidence datasheet
+	$(MAKE) release feedback poison bench
+	$(MAKE) lineage model-card threat-model report site
+	$(MAKE) lineage STRICT=1

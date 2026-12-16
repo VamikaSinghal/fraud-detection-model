@@ -1,0 +1,928 @@
+{
+  "experiment_id": "a19-calibration.e2_calibration_set_size.20261205T032839.ef9b37d177",
+  "study": "a19-calibration",
+  "name": "e2_calibration_set_size",
+  "timestamp": "2026-12-05T03:28:39+00:00",
+  "git": {
+    "commit": "58efb16898974f15444993f00e0a9f47e778d437",
+    "branch": "sprint/a19-calibration",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (shipped splits + fresh files from synth.generate)",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "calibrators fitted on the shipped validation split or on pieces of 30 pool files; scored on 30 other files",
+  "seeds": [
+    3000,
+    3001,
+    3002,
+    3003,
+    3004,
+    3005,
+    3006,
+    3007,
+    3008,
+    3009,
+    3010,
+    3011,
+    3012,
+    3013,
+    3014,
+    3015,
+    3016,
+    3017,
+    3018,
+    3019,
+    3020,
+    3021,
+    3022,
+    3023,
+    3024,
+    3025,
+    3026,
+    3027,
+    3028,
+    3029,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029
+  ],
+  "config": {
+    "sizes": {
+      "10": 6,
+      "30": 6,
+      "59": 6,
+      "100": 3,
+      "390": 1,
+      "1170": "3 files pooled"
+    },
+    "pool_seeds": [
+      3000,
+      3001,
+      3002,
+      3003,
+      3004,
+      3005,
+      3006,
+      3007,
+      3008,
+      3009,
+      3010,
+      3011,
+      3012,
+      3013,
+      3014,
+      3015,
+      3016,
+      3017,
+      3018,
+      3019,
+      3020,
+      3021,
+      3022,
+      3023,
+      3024,
+      3025,
+      3026,
+      3027,
+      3028,
+      3029
+    ],
+    "eval_seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027,
+      2028,
+      2029
+    ],
+    "review_budget": 0.005,
+    "shipped_band": [
+      0.0091,
+      0.9
+    ],
+    "probes": [
+      0.5,
+      0.6053,
+      0.9,
+      0.99,
+      0.999,
+      0.9995
+    ]
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": "probability calibration",
+  "metrics": {
+    "n10.isotonic.brier.mean": 0.00042071663668775267,
+    "n10.isotonic.brier.sd": 6.472827751344768e-05,
+    "n10.isotonic.logloss.mean": 0.0032001938108292115,
+    "n10.isotonic.logloss.sd": 0.0014905700572087608,
+    "n10.isotonic.cost_per_45k.mean": 98.87830555555556,
+    "n10.isotonic.cost_per_45k.sd": 23.802859231354507,
+    "n10.isotonic.share_frauds_p0.mean": 0.06992402659069327,
+    "n10.isotonic.share_frauds_p0.sd": 0.06546458597141133,
+    "n10.isotonic.autoblock_recall.mean": 0.6345636277302944,
+    "n10.isotonic.autoblock_recall.sd": 0.1580151256429392,
+    "n10.isotonic.raw_cut_bayes.mean": 0.7496066332385456,
+    "n10.isotonic.raw_cut_bayes.sd": 0.24721467964078792,
+    "n10.platt.brier.mean": 0.00036591615915812904,
+    "n10.platt.brier.sd": 1.504581651049752e-05,
+    "n10.platt.logloss.mean": 0.001533154600318965,
+    "n10.platt.logloss.sd": 6.902890274788547e-05,
+    "n10.platt.cost_per_45k.mean": 82.57705555555555,
+    "n10.platt.cost_per_45k.sd": 1.927246406659028,
+    "n10.platt.share_frauds_p0.mean": 0.0,
+    "n10.platt.share_frauds_p0.sd": 0.0,
+    "n10.platt.autoblock_recall.mean": 0.1148670465337132,
+    "n10.platt.autoblock_recall.sd": 0.17892005904379116,
+    "n10.platt.raw_cut_bayes.mean": 0.7929093695493691,
+    "n10.platt.raw_cut_bayes.sd": 0.07532790014866082,
+    "n10.beta.brier.mean": 0.00037138275034897557,
+    "n10.beta.brier.sd": 2.3669280654325084e-05,
+    "n10.beta.logloss.mean": 0.0016217878283860028,
+    "n10.beta.logloss.sd": 0.0001534728253863151,
+    "n10.beta.cost_per_45k.mean": 89.16211111111112,
+    "n10.beta.cost_per_45k.sd": 9.471984034606011,
+    "n10.beta.share_frauds_p0.mean": 0.0,
+    "n10.beta.share_frauds_p0.sd": 0.0,
+    "n10.beta.autoblock_recall.mean": 0.2311832858499525,
+    "n10.beta.autoblock_recall.sd": 0.24260181228845745,
+    "n10.beta.raw_cut_bayes.mean": 0.8161415994087062,
+    "n10.beta.raw_cut_bayes.sd": 0.15119723078597117,
+    "n30.isotonic.brier.mean": 0.0003734272478523989,
+    "n30.isotonic.brier.sd": 1.8717237679851932e-05,
+    "n30.isotonic.logloss.mean": 0.0020285218827363056,
+    "n30.isotonic.logloss.sd": 0.0004006037155799355,
+    "n30.isotonic.cost_per_45k.mean": 90.14158333333333,
+    "n30.isotonic.cost_per_45k.sd": 10.760950930895968,
+    "n30.isotonic.share_frauds_p0.mean": 0.027348528015194686,
+    "n30.isotonic.share_frauds_p0.sd": 0.0242197594115707,
+    "n30.isotonic.autoblock_recall.mean": 0.571079772079772,
+    "n30.isotonic.autoblock_recall.sd": 0.11503785503418469,
+    "n30.isotonic.raw_cut_bayes.mean": 0.7631012533667563,
+    "n30.isotonic.raw_cut_bayes.sd": 0.19454917446894898,
+    "n30.platt.brier.mean": 0.0003563886711062074,
+    "n30.platt.brier.sd": 6.966714705844801e-06,
+    "n30.platt.logloss.mean": 0.0014338668800284616,
+    "n30.platt.logloss.sd": 2.9005288342874213e-05,
+    "n30.platt.cost_per_45k.mean": 82.46652777777778,
+    "n30.platt.cost_per_45k.sd": 1.6549997972305084,
+    "n30.platt.share_frauds_p0.mean": 0.0,
+    "n30.platt.share_frauds_p0.sd": 0.0,
+    "n30.platt.autoblock_recall.mean": 0.24622459639126307,
+    "n30.platt.autoblock_recall.sd": 0.17471071293779147,
+    "n30.platt.raw_cut_bayes.mean": 0.8144133617468122,
+    "n30.platt.raw_cut_bayes.sd": 0.04772883615122373,
+    "n30.beta.brier.mean": 0.0003582593874196622,
+    "n30.beta.brier.sd": 8.342378431932478e-06,
+    "n30.beta.logloss.mean": 0.001455346115880298,
+    "n30.beta.logloss.sd": 5.699120733747302e-05,
+    "n30.beta.cost_per_45k.mean": 84.52133333333333,
+    "n30.beta.cost_per_45k.sd": 4.617159172783157,
+    "n30.beta.share_frauds_p0.mean": 0.0,
+    "n30.beta.share_frauds_p0.sd": 0.0,
+    "n30.beta.autoblock_recall.mean": 0.26745868945868945,
+    "n30.beta.autoblock_recall.sd": 0.19906391934890444,
+    "n30.beta.raw_cut_bayes.mean": 0.8129576058777167,
+    "n30.beta.raw_cut_bayes.sd": 0.09404278394507215,
+    "n59.isotonic.brier.mean": 0.00036160686261582794,
+    "n59.isotonic.brier.sd": 1.021893744009736e-05,
+    "n59.isotonic.logloss.mean": 0.001712795561095316,
+    "n59.isotonic.logloss.sd": 0.00024291469663917435,
+    "n59.isotonic.cost_per_45k.mean": 86.25166666666667,
+    "n59.isotonic.cost_per_45k.sd": 6.591475809858919,
+    "n59.isotonic.share_frauds_p0.mean": 0.014849952516619183,
+    "n59.isotonic.share_frauds_p0.sd": 0.015218892126083893,
+    "n59.isotonic.autoblock_recall.mean": 0.5399392212725546,
+    "n59.isotonic.autoblock_recall.sd": 0.10994976042959645,
+    "n59.isotonic.raw_cut_bayes.mean": 0.7724606884104029,
+    "n59.isotonic.raw_cut_bayes.sd": 0.15172474408729125,
+    "n59.platt.brier.mean": 0.0003547240916202516,
+    "n59.platt.brier.sd": 5.513331722294611e-06,
+    "n59.platt.logloss.mean": 0.0014130769514122707,
+    "n59.platt.logloss.sd": 1.603898854068147e-05,
+    "n59.platt.cost_per_45k.mean": 82.57647222222222,
+    "n59.platt.cost_per_45k.sd": 1.3533754302077474,
+    "n59.platt.share_frauds_p0.mean": 0.0,
+    "n59.platt.share_frauds_p0.sd": 0.0,
+    "n59.platt.autoblock_recall.mean": 0.3277454890788224,
+    "n59.platt.autoblock_recall.sd": 0.13535436098958945,
+    "n59.platt.raw_cut_bayes.mean": 0.8228962339424558,
+    "n59.platt.raw_cut_bayes.sd": 0.03881792059790685,
+    "n59.beta.brier.mean": 0.00035581273802067105,
+    "n59.beta.brier.sd": 5.999100673224953e-06,
+    "n59.beta.logloss.mean": 0.0014194117073030273,
+    "n59.beta.logloss.sd": 1.867007151780872e-05,
+    "n59.beta.cost_per_45k.mean": 83.30369444444445,
+    "n59.beta.cost_per_45k.sd": 2.5692371302108103,
+    "n59.beta.share_frauds_p0.mean": 0.0,
+    "n59.beta.share_frauds_p0.sd": 0.0,
+    "n59.beta.autoblock_recall.mean": 0.31097103513770186,
+    "n59.beta.autoblock_recall.sd": 0.16331517091140976,
+    "n59.beta.raw_cut_bayes.mean": 0.8114927469469415,
+    "n59.beta.raw_cut_bayes.sd": 0.07457492308217663,
+    "n100.isotonic.brier.mean": 0.0003558272700497346,
+    "n100.isotonic.brier.sd": 5.550349083369294e-06,
+    "n100.isotonic.logloss.mean": 0.0015571858326896442,
+    "n100.isotonic.logloss.sd": 0.00015334764621407256,
+    "n100.isotonic.cost_per_45k.mean": 84.61433333333332,
+    "n100.isotonic.cost_per_45k.sd": 5.192107677507417,
+    "n100.isotonic.share_frauds_p0.mean": 0.00900664767331434,
+    "n100.isotonic.share_frauds_p0.sd": 0.008681592636935442,
+    "n100.isotonic.autoblock_recall.mean": 0.5261652421652422,
+    "n100.isotonic.autoblock_recall.sd": 0.10278367865602835,
+    "n100.isotonic.raw_cut_bayes.mean": 0.7551022580024095,
+    "n100.isotonic.raw_cut_bayes.sd": 0.1262791649622123,
+    "n100.platt.brier.mean": 0.00035462193868776375,
+    "n100.platt.brier.sd": 4.6115691786794354e-06,
+    "n100.platt.logloss.mean": 0.001406215334104067,
+    "n100.platt.logloss.sd": 1.034098116675756e-05,
+    "n100.platt.cost_per_45k.mean": 82.45866666666666,
+    "n100.platt.cost_per_45k.sd": 1.1116315067240465,
+    "n100.platt.share_frauds_p0.mean": 0.0,
+    "n100.platt.share_frauds_p0.sd": 0.0,
+    "n100.platt.autoblock_recall.mean": 0.36911301044634376,
+    "n100.platt.autoblock_recall.sd": 0.10792013143004284,
+    "n100.platt.raw_cut_bayes.mean": 0.8234517997869942,
+    "n100.platt.raw_cut_bayes.sd": 0.031082910227419727,
+    "n100.beta.brier.mean": 0.0003556972775457717,
+    "n100.beta.brier.sd": 5.18942083758293e-06,
+    "n100.beta.logloss.mean": 0.0014080686938484765,
+    "n100.beta.logloss.sd": 1.2138499874473447e-05,
+    "n100.beta.cost_per_45k.mean": 82.37722222222222,
+    "n100.beta.cost_per_45k.sd": 1.6788675140813534,
+    "n100.beta.share_frauds_p0.mean": 0.0,
+    "n100.beta.share_frauds_p0.sd": 0.0,
+    "n100.beta.autoblock_recall.mean": 0.32410066476733146,
+    "n100.beta.autoblock_recall.sd": 0.1355410921765141,
+    "n100.beta.raw_cut_bayes.mean": 0.8014549530573447,
+    "n100.beta.raw_cut_bayes.sd": 0.0623327596118439,
+    "n390.isotonic.brier.mean": 0.00034759884074703234,
+    "n390.isotonic.brier.sd": 1.7697041635264523e-06,
+    "n390.isotonic.logloss.mean": 0.0013837615228817315,
+    "n390.isotonic.logloss.sd": 1.8463411412164328e-05,
+    "n390.isotonic.cost_per_45k.mean": 82.5941666666667,
+    "n390.isotonic.cost_per_45k.sd": 2.7135757308625905,
+    "n390.isotonic.share_frauds_p0.mean": 0.002495726495726496,
+    "n390.isotonic.share_frauds_p0.sd": 0.0020902574861883117,
+    "n390.isotonic.autoblock_recall.mean": 0.4958774928774929,
+    "n390.isotonic.autoblock_recall.sd": 0.0752601492252382,
+    "n390.isotonic.raw_cut_bayes.mean": 0.7590026401442262,
+    "n390.isotonic.raw_cut_bayes.sd": 0.08822381419710518,
+    "n390.platt.brier.mean": 0.00035391692669901534,
+    "n390.platt.brier.sd": 2.024765495739296e-06,
+    "n390.platt.logloss.mean": 0.0013976158818057923,
+    "n390.platt.logloss.sd": 2.533458537784859e-06,
+    "n390.platt.cost_per_45k.mean": 82.55983333333332,
+    "n390.platt.cost_per_45k.sd": 0.5452039848143735,
+    "n390.platt.share_frauds_p0.mean": 0.0,
+    "n390.platt.share_frauds_p0.sd": 0.0,
+    "n390.platt.autoblock_recall.mean": 0.40821652421652416,
+    "n390.platt.autoblock_recall.sd": 0.05366832725677097,
+    "n390.platt.raw_cut_bayes.mean": 0.8313200552515699,
+    "n390.platt.raw_cut_bayes.sd": 0.013983939454803824,
+    "n390.beta.brier.mean": 0.0003546143034612192,
+    "n390.beta.brier.sd": 2.084446645569184e-06,
+    "n390.beta.logloss.mean": 0.0013958313278099428,
+    "n390.beta.logloss.sd": 2.85857062262474e-06,
+    "n390.beta.cost_per_45k.mean": 81.78,
+    "n390.beta.cost_per_45k.sd": 0.8542005740396427,
+    "n390.beta.share_frauds_p0.mean": 0.0,
+    "n390.beta.share_frauds_p0.sd": 0.0,
+    "n390.beta.autoblock_recall.mean": 0.349045584045584,
+    "n390.beta.autoblock_recall.sd": 0.08068397948929722,
+    "n390.beta.raw_cut_bayes.mean": 0.8046496056078026,
+    "n390.beta.raw_cut_bayes.sd": 0.031404565467547094,
+    "n1170.isotonic.brier.mean": 0.00034478171104052713,
+    "n1170.isotonic.brier.sd": 8.5350398261567e-07,
+    "n1170.isotonic.logloss.mean": 0.0013507777426181775,
+    "n1170.isotonic.logloss.sd": 1.2202585680687057e-05,
+    "n1170.isotonic.cost_per_45k.mean": 81.5495,
+    "n1170.isotonic.cost_per_45k.sd": 0.652995022951937,
+    "n1170.isotonic.share_frauds_p0.mean": 0.0011282051282051281,
+    "n1170.isotonic.share_frauds_p0.sd": 0.0014731300878002395,
+    "n1170.isotonic.autoblock_recall.mean": 0.5165555555555555,
+    "n1170.isotonic.autoblock_recall.sd": 0.0394050784146976,
+    "n1170.isotonic.raw_cut_bayes.mean": 0.7656265301629942,
+    "n1170.isotonic.raw_cut_bayes.sd": 0.05932874258704733,
+    "n1170.platt.brier.mean": 0.000353929013348346,
+    "n1170.platt.brier.sd": 1.3371544539331397e-06,
+    "n1170.platt.logloss.mean": 0.0013962327043365223,
+    "n1170.platt.logloss.sd": 8.30967963225766e-07,
+    "n1170.platt.cost_per_45k.mean": 82.5885,
+    "n1170.platt.cost_per_45k.sd": 0.3257730123192479,
+    "n1170.platt.share_frauds_p0.mean": 0.0,
+    "n1170.platt.share_frauds_p0.sd": 0.0,
+    "n1170.platt.autoblock_recall.mean": 0.41968376068376073,
+    "n1170.platt.autoblock_recall.sd": 0.03933106062763529,
+    "n1170.platt.raw_cut_bayes.mean": 0.8324839593765786,
+    "n1170.platt.raw_cut_bayes.sd": 0.009063907181631213,
+    "n1170.beta.brier.mean": 0.00035449151049791626,
+    "n1170.beta.brier.sd": 1.3088728890734802e-06,
+    "n1170.beta.logloss.mean": 0.0013933424997001817,
+    "n1170.beta.logloss.sd": 1.1015617168801373e-06,
+    "n1170.beta.cost_per_45k.mean": 81.6495,
+    "n1170.beta.cost_per_45k.sd": 0.6868424127847688,
+    "n1170.beta.share_frauds_p0.mean": 0.0,
+    "n1170.beta.share_frauds_p0.sd": 0.0,
+    "n1170.beta.autoblock_recall.mean": 0.35162393162393163,
+    "n1170.beta.autoblock_recall.sd": 0.051272316264970925,
+    "n1170.beta.raw_cut_bayes.mean": 0.8041683597622921,
+    "n1170.beta.raw_cut_bayes.sd": 0.019253092748419198,
+    "n10.isotonic_minus_platt.brier": 5.480047752962368e-05,
+    "n10.isotonic_minus_platt.logloss": 0.001667039210510246,
+    "n10.isotonic_minus_platt.cost_per_45k": 16.301249999999996,
+    "n30.isotonic_minus_platt.brier": 1.70385767461915e-05,
+    "n30.isotonic_minus_platt.logloss": 0.0005946550027078441,
+    "n30.isotonic_minus_platt.cost_per_45k": 7.675055555555557,
+    "n59.isotonic_minus_platt.brier": 6.882770995576352e-06,
+    "n59.isotonic_minus_platt.logloss": 0.0002997186096830457,
+    "n59.isotonic_minus_platt.cost_per_45k": 3.675194444444445,
+    "n100.isotonic_minus_platt.brier": 1.2053313619708034e-06,
+    "n100.isotonic_minus_platt.logloss": 0.00015097049858557736,
+    "n100.isotonic_minus_platt.cost_per_45k": 2.155666666666665,
+    "n390.isotonic_minus_platt.brier": -6.318085951983011e-06,
+    "n390.isotonic_minus_platt.logloss": -1.3854358924060656e-05,
+    "n390.isotonic_minus_platt.cost_per_45k": 0.03433333333333385,
+    "n1170.isotonic_minus_platt.brier": -9.147302307818814e-06,
+    "n1170.isotonic_minus_platt.logloss": -4.5454961718344523e-05,
+    "n1170.isotonic_minus_platt.cost_per_45k": -1.0390000000000044
+  },
+  "ci": {
+    "n10.isotonic.brier.p05_p95": [
+      0.0003638219717167707,
+      0.0005283849757419544
+    ],
+    "n10.isotonic.logloss.p05_p95": [
+      0.0018286603685975734,
+      0.0061147867050039256
+    ],
+    "n10.isotonic.cost_per_45k.p05_p95": [
+      80.91925,
+      139.55849999999998
+    ],
+    "n10.isotonic.share_frauds_p0.p05_p95": [
+      0.0035042735042735045,
+      0.18935897435897422
+    ],
+    "n10.isotonic.autoblock_recall.p05_p95": [
+      0.332025641025641,
+      0.8405512820512819
+    ],
+    "n10.isotonic.raw_cut_bayes.p05_p95": [
+      0.24817932051738958,
+      0.9929857279394543
+    ],
+    "n10.platt.brier.p05_p95": [
+      0.0003530856638689045,
+      0.0003968269748521506
+    ],
+    "n10.platt.logloss.p05_p95": [
+      0.0014516999742383164,
+      0.001652018363756266
+    ],
+    "n10.platt.cost_per_45k.p05_p95": [
+      80.66449999999999,
+      86.09725
+    ],
+    "n10.platt.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n10.platt.autoblock_recall.p05_p95": [
+      0.0,
+      0.49950854700854685
+    ],
+    "n10.platt.raw_cut_bayes.p05_p95": [
+      0.6546275352081788,
+      0.8867661225529301
+    ],
+    "n10.beta.brier.p05_p95": [
+      0.0003506761273994681,
+      0.00041612905397957564
+    ],
+    "n10.beta.logloss.p05_p95": [
+      0.0014834823259527448,
+      0.001992769117081401
+    ],
+    "n10.beta.cost_per_45k.p05_p95": [
+      80.88175,
+      108.99749999999995
+    ],
+    "n10.beta.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n10.beta.autoblock_recall.p05_p95": [
+      0.0,
+      0.6619059829059829
+    ],
+    "n10.beta.raw_cut_bayes.p05_p95": [
+      0.5248155511538901,
+      0.9818892438409617
+    ],
+    "n30.isotonic.brier.p05_p95": [
+      0.00035453600841583354,
+      0.00040192444192467644
+    ],
+    "n30.isotonic.logloss.p05_p95": [
+      0.0015417393531365266,
+      0.002810243372488568
+    ],
+    "n30.isotonic.cost_per_45k.p05_p95": [
+      80.80225,
+      110.66874999999995
+    ],
+    "n30.isotonic.share_frauds_p0.p05_p95": [
+      0.001777777777777778,
+      0.06754273504273503
+    ],
+    "n30.isotonic.autoblock_recall.p05_p95": [
+      0.3641153846153846,
+      0.7396282051282049
+    ],
+    "n30.isotonic.raw_cut_bayes.p05_p95": [
+      0.37921443385077547,
+      0.977327787845598
+    ],
+    "n30.platt.brier.p05_p95": [
+      0.00035110907658820654,
+      0.00036669233219797367
+    ],
+    "n30.platt.logloss.p05_p95": [
+      0.0014005213152113432,
+      0.0014898905519156115
+    ],
+    "n30.platt.cost_per_45k.p05_p95": [
+      80.7,
+      86.00475
+    ],
+    "n30.platt.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n30.platt.autoblock_recall.p05_p95": [
+      0.0,
+      0.5342393162393161
+    ],
+    "n30.platt.raw_cut_bayes.p05_p95": [
+      0.7333009422676,
+      0.8831177741295752
+    ],
+    "n30.beta.brier.p05_p95": [
+      0.00035076231113940153,
+      0.00037643515321362375
+    ],
+    "n30.beta.logloss.p05_p95": [
+      0.001407853329764303,
+      0.0015394241595071904
+    ],
+    "n30.beta.cost_per_45k.p05_p95": [
+      80.684,
+      94.60224999999998
+    ],
+    "n30.beta.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n30.beta.autoblock_recall.p05_p95": [
+      0.0,
+      0.5964957264957265
+    ],
+    "n30.beta.raw_cut_bayes.p05_p95": [
+      0.6322960432483777,
+      0.9460246004769709
+    ],
+    "n59.isotonic.brier.p05_p95": [
+      0.0003509603656795715,
+      0.0003778678318367482
+    ],
+    "n59.isotonic.logloss.p05_p95": [
+      0.001438449575374832,
+      0.0021530628977014053
+    ],
+    "n59.isotonic.cost_per_45k.p05_p95": [
+      80.71425,
+      98.24249999999998
+    ],
+    "n59.isotonic.share_frauds_p0.p05_p95": [
+      0.0009273504273504276,
+      0.04376068376068376
+    ],
+    "n59.isotonic.autoblock_recall.p05_p95": [
+      0.3706666666666667,
+      0.7167051282051281
+    ],
+    "n59.isotonic.raw_cut_bayes.p05_p95": [
+      0.44548641982461923,
+      0.9581947768887646
+    ],
+    "n59.platt.brier.p05_p95": [
+      0.0003507015878036609,
+      0.0003668182064537414
+    ],
+    "n59.platt.logloss.p05_p95": [
+      0.0013960339235859352,
+      0.0014423905678198426
+    ],
+    "n59.platt.cost_per_45k.p05_p95": [
+      80.70925000000001,
+      85.1665
+    ],
+    "n59.platt.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n59.platt.autoblock_recall.p05_p95": [
+      0.11631623931623931,
+      0.55308547008547
+    ],
+    "n59.platt.raw_cut_bayes.p05_p95": [
+      0.7491832335845362,
+      0.8775893882775354
+    ],
+    "n59.beta.brier.p05_p95": [
+      0.0003504681773221157,
+      0.00036857279198661345
+    ],
+    "n59.beta.logloss.p05_p95": [
+      0.0013961333412308874,
+      0.0014583300352723706
+    ],
+    "n59.beta.cost_per_45k.p05_p95": [
+      80.75925000000001,
+      89.0175
+    ],
+    "n59.beta.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n59.beta.autoblock_recall.p05_p95": [
+      0.0,
+      0.5555085470085469
+    ],
+    "n59.beta.raw_cut_bayes.p05_p95": [
+      0.6643121376780626,
+      0.9120930443685028
+    ],
+    "n100.isotonic.brier.p05_p95": [
+      0.00034784175065795685,
+      0.0003662954326531138
+    ],
+    "n100.isotonic.logloss.p05_p95": [
+      0.001410144478628058,
+      0.0018913565705903684
+    ],
+    "n100.isotonic.cost_per_45k.p05_p95": [
+      80.8345,
+      96.22075
+    ],
+    "n100.isotonic.share_frauds_p0.p05_p95": [
+      0.00032478632478632487,
+      0.027042735042735036
+    ],
+    "n100.isotonic.autoblock_recall.p05_p95": [
+      0.3400854700854701,
+      0.6959914529914529
+    ],
+    "n100.isotonic.raw_cut_bayes.p05_p95": [
+      0.5394900456651214,
+      0.9518897720684383
+    ],
+    "n100.platt.brier.p05_p95": [
+      0.0003506892338409137,
+      0.0003640597596610371
+    ],
+    "n100.platt.logloss.p05_p95": [
+      0.0013954638122937735,
+      0.0014265654318489644
+    ],
+    "n100.platt.cost_per_45k.p05_p95": [
+      80.78925000000001,
+      84.311
+    ],
+    "n100.platt.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n100.platt.autoblock_recall.p05_p95": [
+      0.1940769230769231,
+      0.5416666666666666
+    ],
+    "n100.platt.raw_cut_bayes.p05_p95": [
+      0.7628541113226457,
+      0.8671892303950238
+    ],
+    "n100.beta.brier.p05_p95": [
+      0.00035056912295759144,
+      0.00036481230804306757
+    ],
+    "n100.beta.logloss.p05_p95": [
+      0.0013933756586405194,
+      0.0014320620914811432
+    ],
+    "n100.beta.cost_per_45k.p05_p95": [
+      80.67075,
+      85.8625
+    ],
+    "n100.beta.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n100.beta.autoblock_recall.p05_p95": [
+      0.0984017094017094,
+      0.5412435897435898
+    ],
+    "n100.beta.raw_cut_bayes.p05_p95": [
+      0.718091702787637,
+      0.887080246393631
+    ],
+    "n390.isotonic.brier.p05_p95": [
+      0.00034548347750112913,
+      0.0003510325977362271
+    ],
+    "n390.isotonic.logloss.p05_p95": [
+      0.0013581602326227275,
+      0.001417937506501596
+    ],
+    "n390.isotonic.cost_per_45k.p05_p95": [
+      80.904,
+      85.38675
+    ],
+    "n390.isotonic.share_frauds_p0.p05_p95": [
+      8.547008547008547e-05,
+      0.005277777777777776
+    ],
+    "n390.isotonic.autoblock_recall.p05_p95": [
+      0.39005982905982906,
+      0.6139658119658119
+    ],
+    "n390.isotonic.raw_cut_bayes.p05_p95": [
+      0.6168268968257142,
+      0.8786743901026515
+    ],
+    "n390.platt.brier.p05_p95": [
+      0.00035157278801750544,
+      0.00035793951427967493
+    ],
+    "n390.platt.logloss.p05_p95": [
+      0.0013952418791167867,
+      0.0014027395732642135
+    ],
+    "n390.platt.cost_per_45k.p05_p95": [
+      81.88025,
+      83.4945
+    ],
+    "n390.platt.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n390.platt.autoblock_recall.p05_p95": [
+      0.34615384615384615,
+      0.49683760683760686
+    ],
+    "n390.platt.raw_cut_bayes.p05_p95": [
+      0.8093358512085045,
+      0.8511138952476027
+    ],
+    "n390.beta.brier.p05_p95": [
+      0.00035186879389982053,
+      0.00035864074847322336
+    ],
+    "n390.beta.logloss.p05_p95": [
+      0.0013925332302018787,
+      0.0014008736431910533
+    ],
+    "n390.beta.cost_per_45k.p05_p95": [
+      80.6585,
+      83.06825
+    ],
+    "n390.beta.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n390.beta.autoblock_recall.p05_p95": [
+      0.21708119658119657,
+      0.4756367521367521
+    ],
+    "n390.beta.raw_cut_bayes.p05_p95": [
+      0.7501274466881122,
+      0.843982284128734
+    ],
+    "n1170.isotonic.brier.p05_p95": [
+      0.00034383813618810144,
+      0.0003459991876035784
+    ],
+    "n1170.isotonic.logloss.p05_p95": [
+      0.0013408026690655166,
+      0.001370517862596979
+    ],
+    "n1170.isotonic.cost_per_45k.p05_p95": [
+      81.02225,
+      82.563
+    ],
+    "n1170.isotonic.share_frauds_p0.p05_p95": [
+      3.846153846153846e-05,
+      0.003688034188034187
+    ],
+    "n1170.isotonic.autoblock_recall.p05_p95": [
+      0.47066239316239317,
+      0.5701153846153846
+    ],
+    "n1170.isotonic.raw_cut_bayes.p05_p95": [
+      0.6899599946741879,
+      0.835154648850691
+    ],
+    "n1170.platt.brier.p05_p95": [
+      0.00035245827913531295,
+      0.00035603598071442773
+    ],
+    "n1170.platt.logloss.p05_p95": [
+      0.0013954278841542514,
+      0.0013972885569498244
+    ],
+    "n1170.platt.cost_per_45k.p05_p95": [
+      82.2515,
+      83.03475
+    ],
+    "n1170.platt.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n1170.platt.autoblock_recall.p05_p95": [
+      0.3726153846153846,
+      0.46994017094017093
+    ],
+    "n1170.platt.raw_cut_bayes.p05_p95": [
+      0.8211006461723278,
+      0.845526528103384
+    ],
+    "n1170.beta.brier.p05_p95": [
+      0.0003528384791785837,
+      0.0003564244506828386
+    ],
+    "n1170.beta.logloss.p05_p95": [
+      0.0013922205413473237,
+      0.0013948943156389436
+    ],
+    "n1170.beta.cost_per_45k.p05_p95": [
+      80.716,
+      82.559
+    ],
+    "n1170.beta.share_frauds_p0.p05_p95": [
+      0.0,
+      0.0
+    ],
+    "n1170.beta.autoblock_recall.p05_p95": [
+      0.27053418803418805,
+      0.3938974358974359
+    ],
+    "n1170.beta.raw_cut_bayes.p05_p95": [
+      0.7764694549416691,
+      0.830454854571263
+    ],
+    "n10.isotonic_minus_platt.brier": [
+      4.489443791682881e-05,
+      6.558617609750403e-05
+    ],
+    "n10.isotonic_minus_platt.logloss": [
+      0.0014200052831205758,
+      0.0019281704918055966
+    ],
+    "n10.isotonic_minus_platt.cost_per_45k": [
+      13.306560416666663,
+      19.517360416666666
+    ],
+    "n30.isotonic_minus_platt.brier": [
+      1.4979580910179724e-05,
+      1.899018971554163e-05
+    ],
+    "n30.isotonic_minus_platt.logloss": [
+      0.0005455587870495948,
+      0.0006408358880572801
+    ],
+    "n30.isotonic_minus_platt.cost_per_45k": [
+      6.288452083333335,
+      9.112199305555556
+    ],
+    "n59.isotonic_minus_platt.brier": [
+      5.461970668157371e-06,
+      8.330372011621677e-06
+    ],
+    "n59.isotonic_minus_platt.logloss": [
+      0.0002673827401394604,
+      0.00033234900266266356
+    ],
+    "n59.isotonic_minus_platt.cost_per_45k": [
+      2.6830541666666674,
+      4.626849305555556
+    ],
+    "n100.isotonic_minus_platt.brier": [
+      1.6271057647535005e-07,
+      2.24182143572359e-06
+    ],
+    "n100.isotonic_minus_platt.logloss": [
+      0.00012044883917051649,
+      0.00018055755822560127
+    ],
+    "n100.isotonic_minus_platt.cost_per_45k": [
+      1.0834388888888862,
+      3.3911583333333306
+    ],
+    "n390.isotonic_minus_platt.brier": [
+      -6.97794787763872e-06,
+      -5.6675309235178615e-06
+    ],
+    "n390.isotonic_minus_platt.logloss": [
+      -1.9640848678565336e-05,
+      -6.902347264834739e-06
+    ],
+    "n390.isotonic_minus_platt.cost_per_45k": [
+      -0.7512416666666661,
+      1.0961458333333334
+    ],
+    "n1170.isotonic_minus_platt.brier": [
+      -1.0025754075838479e-05,
+      -8.175198139606116e-06
+    ],
+    "n1170.isotonic_minus_platt.logloss": [
+      -5.13065687969677e-05,
+      -3.779179245417593e-05
+    ],
+    "n1170.isotonic_minus_platt.cost_per_45k": [
+      -1.3880500000000024,
+      -0.6494625000000035
+    ]
+  },
+  "runtime_s": 1048.077838897705,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-2/experiments/results/a19-calibration/e2_small_sets.json",
+      "sha256": "5769c790916743896c5757443dd4f5d1f56f17d6d019a821b6bc7e2826fae817"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_1c53834a-d88-2/experiments/results/a19-calibration/e2_small_sets_fits.csv",
+      "sha256": "4bd0a5fc5b13fbd744ddace981c77c7cd6b143a5572946b7d283318c66ef643a"
+    }
+  ],
+  "notes": "Spread across calibration sets is calibrator variance for the one shipped model. Intervals named p05_p95 are percentiles across calibration sets, not confidence intervals."
+}

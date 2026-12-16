@@ -1,0 +1,6 @@
+seed-42 in-memory pipeline vs data/processed/test.parquet: {"ok": true, "rows": [45000, 45000], "same_labels": true, "differing_columns": {"dest_prior_amount": [19578, 1.550689922773816e-08], "orig_prior_amount": [6, 6.744513853745574e-10]}, "max_abs_score_gap": 0.0, "flags_changed": 0}
+seed 1: train 210,000 rows (273 frauds), val frauds 59, test frauds 58, n_iter 252, threshold 0.7804, 13s
+seed 2: train 210,000 rows (273 frauds), val frauds 59, test frauds 58, n_iter 203, threshold 0.2930, 24s
+seed 3: train 210,000 rows (273 frauds), val frauds 59, test frauds 58, n_iter 181, threshold 0.8856, 34s
+seed 4: train 210,000 rows (273 frauds), val frauds 59, test frauds 58, n_iter 134, threshold 0.9575, 46s
+exit 0

@@ -1,0 +1,47 @@
+{
+  "experiment_id": "a10-llm-safety.explain_reference_substitution.20261128T101431.9756e5b819",
+  "study": "a10-llm-safety",
+  "name": "explain_reference_substitution",
+  "timestamp": "2026-11-28T10:14:31+00:00",
+  "git": {
+    "commit": "8d6fa7d9e004464d28dfd2431cf83d8dd61bfa01",
+    "branch": "sprint/a10-llm-safety",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "random 70/15/15 (test split)",
+  "seeds": [],
+  "config": {},
+  "model": "logistic_regression",
+  "features": null,
+  "attack": null,
+  "defense": "explain.attributions fallback",
+  "metrics": {
+    "baseline_single_row_all_zero": 12,
+    "baseline_single_row_said_toward_legit": 12,
+    "baseline_top_reason_same_alone_vs_batch": 0,
+    "baseline_top_reason_same_batch_vs_padded": 6,
+    "current_single_row_all_zero": 0,
+    "current_single_row_said_toward_legit": 0,
+    "current_top_reason_same_alone_vs_batch": 12,
+    "current_top_reason_same_batch_vs_padded": 12,
+    "rows": 12
+  },
+  "ci": {},
+  "runtime_s": 5.4,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-9/experiments/results/a10-llm-safety/stage2_after_fixes/population.json",
+      "sha256": "dab5724aef554375017fbe15a4589318f38f04590d96af4cffa4cce6d14c1fea"
+    }
+  ],
+  "notes": ""
+}

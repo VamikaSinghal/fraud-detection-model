@@ -1,0 +1,147 @@
+{
+  "experiment_id": "a02-data-realism.hand_rule_vs_hgb.20261128T102224.9b11e3c9e5",
+  "study": "a02-data-realism",
+  "name": "hand_rule_vs_hgb",
+  "timestamp": "2026-11-28T10:22:24+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random stratified 70/15/15 (shipped split)",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "rule": "H1, written from synth.py's constants: TRANSFER/CASH_OUT, oldbalanceOrg > 0, amount >= 0.5 oldbalanceOrg, exact origin debit, destination balance unchanged"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "hand_rule_vs_hgb": {
+      "h1_alerts": 94,
+      "h1_tp": 47,
+      "hgb_alerts_at_threshold": 92,
+      "hgb_tp_at_threshold": 53,
+      "hgb_tp_at_h1_alert_count": 53,
+      "frauds_both": 45,
+      "frauds_only_hgb": 8,
+      "frauds_only_h1": 2,
+      "frauds_neither": 3,
+      "legit_alerts_both": 24,
+      "h1_recall_share_of_hgb": 0.8867924528301887,
+      "mcnemar_exact_p": 0.109375
+    },
+    "recall_under_attack": {
+      "clean": {
+        "hgb": 0.9137931034482759,
+        "R_dest": 0.603448275862069,
+        "H1": 0.8103448275862069
+      },
+      "partial_drain": {
+        "hgb": 0.8620689655172413,
+        "R_dest": 0.603448275862069,
+        "H1": 0.8103448275862069
+      },
+      "consistent_dest": {
+        "hgb": 0.7758620689655172,
+        "R_dest": 0.0,
+        "H1": 0.0
+      },
+      "small_amounts": {
+        "hgb": 0.22413793103448276,
+        "R_dest": 0.603448275862069,
+        "H1": 0.22413793103448276
+      },
+      "split_transaction": {
+        "hgb": 0.603448275862069,
+        "R_dest": 0.603448275862069,
+        "H1": 0.603448275862069
+      },
+      "combined": {
+        "hgb": 0.5517241379310345,
+        "R_dest": 0.0,
+        "H1": 0.0
+      }
+    },
+    "trees": [
+      {
+        "depth": 1,
+        "test_pr_auc": 0.0458130404225895,
+        "share_of_hgb_pr_auc": 0.051550627302729086
+      },
+      {
+        "depth": 2,
+        "test_pr_auc": 0.14821855016106378,
+        "share_of_hgb_pr_auc": 0.16678131746384484
+      },
+      {
+        "depth": 3,
+        "test_pr_auc": 0.23974836794287716,
+        "share_of_hgb_pr_auc": 0.269774253100363
+      },
+      {
+        "depth": 4,
+        "test_pr_auc": 0.3505695040786584,
+        "share_of_hgb_pr_auc": 0.3944745356728278
+      },
+      {
+        "depth": 5,
+        "test_pr_auc": 0.537098947117346,
+        "share_of_hgb_pr_auc": 0.6043647702081393
+      },
+      {
+        "depth": 6,
+        "test_pr_auc": 0.6459313020359347,
+        "share_of_hgb_pr_auc": 0.726827198266508
+      }
+    ],
+    "trees_with_identity_bits": [
+      {
+        "depth": 1,
+        "test_pr_auc": 0.0458130404225895,
+        "share_of_hgb_pr_auc": 0.051550627302729086
+      },
+      {
+        "depth": 2,
+        "test_pr_auc": 0.1910006716316398,
+        "share_of_hgb_pr_auc": 0.21492143605903608
+      },
+      {
+        "depth": 3,
+        "test_pr_auc": 0.5038389182212618,
+        "share_of_hgb_pr_auc": 0.5669392831004421
+      },
+      {
+        "depth": 4,
+        "test_pr_auc": 0.7129805100656226,
+        "share_of_hgb_pr_auc": 0.8022735930527684
+      },
+      {
+        "depth": 5,
+        "test_pr_auc": 0.7464850623388541,
+        "share_of_hgb_pr_auc": 0.839974227440931
+      },
+      {
+        "depth": 6,
+        "test_pr_auc": 0.7402444923050582,
+        "share_of_hgb_pr_auc": 0.8329520936335846
+      }
+    ]
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

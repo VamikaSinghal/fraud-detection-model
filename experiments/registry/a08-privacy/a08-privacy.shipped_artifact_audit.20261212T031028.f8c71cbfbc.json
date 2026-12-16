@@ -1,0 +1,81 @@
+{
+  "experiment_id": "a08-privacy.shipped_artifact_audit.20261212T031028.f8c71cbfbc",
+  "study": "a08-privacy",
+  "name": "shipped_artifact_audit",
+  "timestamp": "2026-12-12T03:10:28+00:00",
+  "git": {
+    "commit": "bb2cc95ed318c1aacb53a4d0b0442751fe076e24",
+    "branch": "sprint/a08-privacy-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "e7378b35e044e8d75dc7d3db2105a9694a6e7792a4e4efa58e29101a5bfae7f4",
+  "split": "random 70/15/15",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "command": "$PY scripts/sprint/a08-privacy/shipped_audit.py"
+  },
+  "model": "lr,rf,hgb,hardened,ensemble",
+  "features": null,
+  "attack": "loss threshold",
+  "defense": null,
+  "metrics": {
+    "published.auc_fraud.logistic_regression": 0.482164,
+    "published.auc_fraud.random_forest": 0.750892,
+    "published.auc_fraud.hist_gradient_boosting": 0.537753,
+    "all_members.auc_fraud.logistic_regression": 0.497605,
+    "subsample_sd.logistic_regression": 0.03109,
+    "all_members.auc_fraud.random_forest": 0.766225,
+    "subsample_sd.random_forest": 0.024197,
+    "all_members.auc_fraud.hist_gradient_boosting": 0.583466,
+    "subsample_sd.hist_gradient_boosting": 0.028213,
+    "advantage_null.mean": 0.107224,
+    "advantage_null.p95": 0.224138,
+    "booster_es.fit_vs_nonmembers.auc": 0.589292,
+    "booster_es.held_vs_nonmembers.auc": 0.530389,
+    "ensemble_members.in_vs_oob.auc": 0.640376
+  },
+  "ci": {
+    "all_members.auc_fraud.logistic_regression": [
+      0.434737,
+      0.565984
+    ],
+    "all_members.auc_fraud.random_forest": [
+      0.711411,
+      0.820734
+    ],
+    "all_members.auc_fraud.hist_gradient_boosting": [
+      0.518672,
+      0.651989
+    ],
+    "booster_es.fit_vs_nonmembers.auc": [
+      0.523539,
+      0.653816
+    ],
+    "booster_es.held_vs_nonmembers.auc": [
+      0.412623,
+      0.65053
+    ],
+    "ensemble_members.in_vs_oob.auc": [
+      0.590209,
+      0.696047
+    ]
+  },
+  "runtime_s": 560.4,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-3/experiments/results/a08-privacy/shipped_audit.json",
+      "sha256": "ce9b318399f925f94c96d8e7fd4d96819629244de97c5828949fd4fe17449abc"
+    }
+  ],
+  "notes": "Synthetic PaySim-shaped data; shipped models/*.joblib."
+}

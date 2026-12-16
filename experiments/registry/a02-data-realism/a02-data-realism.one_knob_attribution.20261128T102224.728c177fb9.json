@@ -1,0 +1,210 @@
+{
+  "experiment_id": "a02-data-realism.one_knob_attribution.20261128T102224.728c177fb9",
+  "study": "a02-data-realism",
+  "name": "one_knob_attribution",
+  "timestamp": "2026-11-28T10:22:24+00:00",
+  "git": {
+    "commit": "4f85d4bd391e53ea492e1c894e644bc1e07e12d8",
+    "branch": "sprint/a02-data-realism",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+  "split": "random stratified 70/15/15",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "rows": 300000,
+    "fraud_rate": 0.0013,
+    "model": "HistGradientBoosting, models/tuned_params.json",
+    "threshold": "cost 10*FN + FP, tuned on validation",
+    "csv_sha256_seed42": {
+      "default": "ccd154d720c0020e31ea15027f707cb1a696ae60da4a7d6f1c07cc709c98636d",
+      "consistent": "2110c7d6b340e524d4d969111f79da2e33351fd3e6b3db86220cd8473b446cdd",
+      "harder": "83d0efa7721e6687702030350cfa104b88f0bd145a521b191f1ad539aced3257"
+    },
+    "realism": {
+      "default": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+      "consistent": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)",
+      "harder": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.25, fraud_balance='legit_like', fraud_full_drain=0.4, fraud_partial_low=0.1, zero_balance_frauds=0.22, balance_noise=0.3, mule_legit_share=0.0)"
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "k_dest_credit": {
+      "pr_auc": 0.8307048072381941,
+      "pr_auc_ci95": [
+        0.7332792988099021,
+        0.90890014182633
+      ],
+      "recall": 0.7758620689655172,
+      "paired_delta_vs_default": {
+        "delta": -0.05799515277498246,
+        "ci95": [
+          -0.12978894826584012,
+          0.013900148902710921
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=True, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)"
+    },
+    "k_dest_noise": {
+      "pr_auc": 0.7175562767365053,
+      "pr_auc_ci95": [
+        0.6008231195735505,
+        0.8096966690210134
+      ],
+      "recall": 0.7758620689655172,
+      "paired_delta_vs_default": {
+        "delta": -0.17114368327667095,
+        "ci95": [
+          -0.2611427340805144,
+          -0.09947220438460219
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=True, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)"
+    },
+    "k_drains": {
+      "pr_auc": 0.7989881798406917,
+      "pr_auc_ci95": [
+        0.7019467773788273,
+        0.8820535065134376
+      ],
+      "recall": 0.8448275862068966,
+      "paired_delta_vs_default": {
+        "delta": -0.0897117801724846,
+        "ci95": [
+          -0.15066311744673544,
+          -0.041345975869471197
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=True, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)"
+    },
+    "k_more_drains": {
+      "pr_auc": 0.7109640418123818,
+      "pr_auc_ci95": [
+        0.5918059376568896,
+        0.8101829142861613
+      ],
+      "recall": 0.7241379310344828,
+      "paired_delta_vs_default": {
+        "delta": -0.17773591820079437,
+        "ci95": [
+          -0.2647272762652435,
+          -0.09907947956933254
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=True, legit_drain_rate=0.25, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)"
+    },
+    "k_fraud_balance": {
+      "pr_auc": 0.9008950387986341,
+      "pr_auc_ci95": [
+        0.8337086780539225,
+        0.957046359860194
+      ],
+      "recall": 0.896551724137931,
+      "paired_delta_vs_default": {
+        "delta": 0.01219507878545778,
+        "ci95": [
+          -0.021065522669621934,
+          0.05162096016533681
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='legit_like', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)"
+    },
+    "k_fraud_amounts": {
+      "pr_auc": 0.8642464288541822,
+      "pr_auc_ci95": [
+        0.7816826698968179,
+        0.9332464323890267
+      ],
+      "recall": 0.8620689655172413,
+      "paired_delta_vs_default": {
+        "delta": -0.02445353115899407,
+        "ci95": [
+          -0.08820650691581841,
+          0.029808023861606782
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.4, fraud_partial_low=0.1, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.0)"
+    },
+    "k_zero_balance": {
+      "pr_auc": 0.8449635899882567,
+      "pr_auc_ci95": [
+        0.754539763431421,
+        0.9204266061963902
+      ],
+      "recall": 0.8448275862068966,
+      "paired_delta_vs_default": {
+        "delta": -0.04373637002491959,
+        "ci95": [
+          -0.08777809208836027,
+          -0.00864067383241952
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.22, balance_noise=0.0, mule_legit_share=0.0)"
+    },
+    "k_balance_noise": {
+      "pr_auc": 0.6619541192463079,
+      "pr_auc_ci95": [
+        0.5411725713963654,
+        0.765137558244531
+      ],
+      "recall": 0.6724137931034483,
+      "paired_delta_vs_default": {
+        "delta": -0.22674584076686843,
+        "ci95": [
+          -0.3384474332112356,
+          -0.12414186366248356
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.3, mule_legit_share=0.0)"
+    },
+    "k_mule_legit": {
+      "pr_auc": 0.8852261783782981,
+      "pr_auc_ci95": [
+        0.8076644070059631,
+        0.9454452879737335
+      ],
+      "recall": 0.896551724137931,
+      "paired_delta_vs_default": {
+        "delta": -0.0034737816348782147,
+        "ci95": [
+          -0.016978596291045672,
+          0.010486902763108728
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=False, fraud_dest_noise=False, consistent_drains=False, legit_drain_rate=0.08, fraud_balance='default', fraud_full_drain=0.7, fraud_partial_low=0.5, zero_balance_frauds=0.0, balance_noise=0.0, mule_legit_share=0.002)"
+    },
+    "harder_mule_legit": {
+      "pr_auc": 0.28208945218564146,
+      "pr_auc_ci95": [
+        0.17610185575825915,
+        0.4102040864341869
+      ],
+      "recall": 0.39655172413793105,
+      "paired_delta_vs_default": {
+        "delta": -0.6066105078275348,
+        "ci95": [
+          -0.7251384274409536,
+          -0.47465032392689016
+        ]
+      },
+      "realism": "Realism(fraud_dest_credit=True, fraud_dest_noise=True, consistent_drains=True, legit_drain_rate=0.25, fraud_balance='legit_like', fraud_full_drain=0.4, fraud_partial_low=0.1, zero_balance_frauds=0.22, balance_noise=0.3, mule_legit_share=0.002)"
+    }
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [],
+  "notes": ""
+}

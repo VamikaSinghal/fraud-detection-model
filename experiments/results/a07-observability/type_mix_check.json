@@ -1,0 +1,1568 @@
+{
+ "alpha_per_signal": 0.01,
+ "sizes": {
+  "1000": {
+   "type_mix_chi2": {
+    "threshold": 13.273816211169185,
+    "calibration_windows": 2304,
+    "null_median": 3.4685109804705663,
+    "held_out_false_alarms": {
+     "rate": 0.009837962962962963,
+     "ci95": [
+      0.005787037037037037,
+      0.015046296296296295
+     ],
+     "windows": 1728,
+     "worlds": 18,
+     "hits": 17
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.003472222222222222,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_combined": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.001736111111111111,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_slow_drift": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.003472222222222222,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_small_amounts": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.001736111111111111,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.003472222222222222,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_split": {
+      "rate": 0.010416666666666666,
+      "ci95": [
+       0.005208333333333333,
+       0.015625
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 6
+     },
+     "calendar_next_month": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.003472222222222222,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "fraud_volume_x2": {
+      "rate": 0.005208333333333333,
+      "ci95": [
+       0.001736111111111111,
+       0.008680555555555556
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x3": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.001736111111111111,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "fraud_volume_x5": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.003472222222222222,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "legit_daytime_profile": {
+      "rate": 0.019097222222222224,
+      "ci95": [
+       0.012152777777777778,
+       0.026041666666666668
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 11
+     },
+     "legit_inflation_20": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.003472222222222222,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "legit_new_merchants": {
+      "rate": 0.8958333333333334,
+      "ci95": [
+       0.8611111111111112,
+       0.9322916666666666
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 516
+     },
+     "legit_scale_x2": {
+      "rate": 0.010416666666666666,
+      "ci95": [
+       0.003472222222222222,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 6
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 3.469400137832677,
+     "adv_combined": 3.4686431166393503,
+     "adv_slow_drift": 3.4755691521028904,
+     "adv_small_amounts": 3.4686431166393503,
+     "adv_small_amounts_decoys": 3.483934326510934,
+     "adv_split": 3.4331128404943865,
+     "calendar_next_month": 3.4343788473006733,
+     "fraud_volume_x2": 3.4245913667501977,
+     "fraud_volume_x3": 3.3633643198924847,
+     "fraud_volume_x5": 3.3523451889997373,
+     "legit_daytime_profile": 3.5289893041497136,
+     "legit_inflation_20": 3.4343788473006733,
+     "legit_new_merchants": 22.656056777166906,
+     "legit_scale_x2": 3.221956351795024
+    }
+   },
+   "binary_flags_chi2": {
+    "threshold": 57.25945235912671,
+    "calibration_windows": 2304,
+    "null_median": 8.201598438444318,
+    "held_out_false_alarms": {
+     "rate": 0.005787037037037037,
+     "ci95": [
+      0.0023148148148148147,
+      0.009837962962962963
+     ],
+     "windows": 1728,
+     "worlds": 18,
+     "hits": 10
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_combined": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_slow_drift": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_small_amounts": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.001736111111111111,
+       0.019097222222222224
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_split": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "calendar_next_month": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "fraud_volume_x2": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "fraud_volume_x3": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "fraud_volume_x5": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "legit_daytime_profile": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.003472222222222222,
+       0.013888888888888888
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "legit_inflation_20": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "legit_new_merchants": {
+      "rate": 0.234375,
+      "ci95": [
+       0.203125,
+       0.2604166666666667
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 135
+     },
+     "legit_scale_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 0
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 7.944037368228759,
+     "adv_combined": 7.976569819817938,
+     "adv_slow_drift": 7.883901492504318,
+     "adv_small_amounts": 7.961018846440684,
+     "adv_small_amounts_decoys": 8.029148814785433,
+     "adv_split": 8.196193065684614,
+     "calendar_next_month": 7.911413095995804,
+     "fraud_volume_x2": 7.941895946897981,
+     "fraud_volume_x3": 8.27507875201713,
+     "fraud_volume_x5": 8.339558688481088,
+     "legit_daytime_profile": 8.213525937714966,
+     "legit_inflation_20": 7.911413095995804,
+     "legit_new_merchants": 40.49822552667957,
+     "legit_scale_x2": 13.900073408034768
+    }
+   },
+   "pooled_categorical_chi2": {
+    "threshold": 61.297202677968926,
+    "calibration_windows": 2304,
+    "null_median": 12.437977771249866,
+    "held_out_false_alarms": {
+     "rate": 0.005208333333333333,
+     "ci95": [
+      0.001736111111111111,
+      0.010416666666666666
+     ],
+     "windows": 1728,
+     "worlds": 18,
+     "hits": 9
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_combined": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_slow_drift": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_small_amounts": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.010416666666666666,
+      "ci95": [
+       0.001736111111111111,
+       0.024305555555555556
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 6
+     },
+     "adv_split": {
+      "rate": 0.008680555555555556,
+      "ci95": [
+       0.0,
+       0.022569444444444444
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 5
+     },
+     "calendar_next_month": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "fraud_volume_x2": {
+      "rate": 0.005208333333333333,
+      "ci95": [
+       0.0,
+       0.015625
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x3": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "fraud_volume_x5": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "legit_daytime_profile": {
+      "rate": 0.010416666666666666,
+      "ci95": [
+       0.003472222222222222,
+       0.017361111111111112
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 6
+     },
+     "legit_inflation_20": {
+      "rate": 0.006944444444444444,
+      "ci95": [
+       0.0,
+       0.020833333333333332
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 4
+     },
+     "legit_new_merchants": {
+      "rate": 0.5347222222222222,
+      "ci95": [
+       0.5034722222222222,
+       0.5608072916666664
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 308
+     },
+     "legit_scale_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 576,
+      "worlds": 6,
+      "hits": 0
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 12.131535700548124,
+     "adv_combined": 12.214098011389016,
+     "adv_slow_drift": 12.072638366613967,
+     "adv_small_amounts": 12.202455620319949,
+     "adv_small_amounts_decoys": 12.372632216749487,
+     "adv_split": 12.828089962535586,
+     "calendar_next_month": 12.134612368777354,
+     "fraud_volume_x2": 12.392466239470524,
+     "fraud_volume_x3": 12.482980680188025,
+     "fraud_volume_x5": 12.335388876602003,
+     "legit_daytime_profile": 12.650227138557195,
+     "legit_inflation_20": 12.134612368777354,
+     "legit_new_merchants": 63.87907093039482,
+     "legit_scale_x2": 17.881248159681356
+    }
+   }
+  },
+  "10000": {
+   "type_mix_chi2": {
+    "threshold": 14.951118483950577,
+    "calibration_windows": 696,
+    "null_median": 3.546301068908182,
+    "held_out_false_alarms": {
+     "rate": 0.017241379310344827,
+     "ci95": [
+      0.009578544061302681,
+      0.02681992337164751
+     ],
+     "windows": 522,
+     "worlds": 18,
+     "hits": 9
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_combined": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_slow_drift": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_small_amounts": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "adv_split": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "calendar_next_month": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "fraud_volume_x2": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "fraud_volume_x3": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "fraud_volume_x5": {
+      "rate": 0.034482758620689655,
+      "ci95": [
+       0.011494252873563218,
+       0.05747126436781609
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 6
+     },
+     "legit_daytime_profile": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "legit_inflation_20": {
+      "rate": 0.028735632183908046,
+      "ci95": [
+       0.011494252873563218,
+       0.04597701149425287
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 5
+     },
+     "legit_new_merchants": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 174
+     },
+     "legit_scale_x2": {
+      "rate": 0.005747126436781609,
+      "ci95": [
+       0.0,
+       0.017241379310344827
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 1
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 3.3173461719291897,
+     "adv_combined": 3.300938296467689,
+     "adv_slow_drift": 3.3173461719291897,
+     "adv_small_amounts": 3.300938296467689,
+     "adv_small_amounts_decoys": 3.322778445660682,
+     "adv_split": 3.3059268531971293,
+     "calendar_next_month": 3.3258783607317506,
+     "fraud_volume_x2": 3.2777890139100663,
+     "fraud_volume_x3": 3.190838586893408,
+     "fraud_volume_x5": 3.4370700346159166,
+     "legit_daytime_profile": 3.6321548345527335,
+     "legit_inflation_20": 3.3258783607317506,
+     "legit_new_merchants": 201.68076773189273,
+     "legit_scale_x2": 4.35725196543316
+    }
+   },
+   "binary_flags_chi2": {
+    "threshold": 444.2864180596293,
+    "calibration_windows": 696,
+    "null_median": 68.0981068648486,
+    "held_out_false_alarms": {
+     "rate": 0.011494252873563218,
+     "ci95": [
+      0.0038314176245210726,
+      0.019157088122605363
+     ],
+     "windows": 522,
+     "worlds": 18,
+     "hits": 6
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_combined": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_slow_drift": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_small_amounts": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_split": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "calendar_next_month": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x2": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x3": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x5": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "legit_daytime_profile": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "legit_inflation_20": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "legit_new_merchants": {
+      "rate": 0.4367816091954023,
+      "ci95": [
+       0.40804597701149425,
+       0.45977011494252873
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 76
+     },
+     "legit_scale_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 72.97553444891247,
+     "adv_combined": 73.23607957895791,
+     "adv_slow_drift": 72.82354421250528,
+     "adv_small_amounts": 72.97553444891247,
+     "adv_small_amounts_decoys": 73.32240453679589,
+     "adv_split": 76.56809809261884,
+     "calendar_next_month": 72.5170874566671,
+     "fraud_volume_x2": 73.25100299557434,
+     "fraud_volume_x3": 73.03275670127033,
+     "fraud_volume_x5": 75.67002539013691,
+     "legit_daytime_profile": 69.9514503788392,
+     "legit_inflation_20": 72.5170874566671,
+     "legit_new_merchants": 418.5093872749288,
+     "legit_scale_x2": 140.1861657694348
+    }
+   },
+   "pooled_categorical_chi2": {
+    "threshold": 446.8486132507157,
+    "calibration_windows": 696,
+    "null_median": 71.75028267360301,
+    "held_out_false_alarms": {
+     "rate": 0.011494252873563218,
+     "ci95": [
+      0.0038314176245210726,
+      0.019157088122605363
+     ],
+     "windows": 522,
+     "worlds": 18,
+     "hits": 6
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_combined": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_slow_drift": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_small_amounts": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "adv_split": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "calendar_next_month": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x2": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x3": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "fraud_volume_x5": {
+      "rate": 0.011494252873563218,
+      "ci95": [
+       0.0,
+       0.022988505747126436
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 2
+     },
+     "legit_daytime_profile": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "legit_inflation_20": {
+      "rate": 0.017241379310344827,
+      "ci95": [
+       0.005747126436781609,
+       0.028735632183908046
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 3
+     },
+     "legit_new_merchants": {
+      "rate": 0.7873563218390804,
+      "ci95": [
+       0.7528735632183908,
+       0.8218390804597702
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 137
+     },
+     "legit_scale_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 174,
+      "worlds": 6,
+      "hits": 0
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 76.43671928091393,
+     "adv_combined": 76.5892449298668,
+     "adv_slow_drift": 76.45606105912691,
+     "adv_small_amounts": 76.54326637750584,
+     "adv_small_amounts_decoys": 76.41700749078177,
+     "adv_split": 79.46939109783182,
+     "calendar_next_month": 76.44100258127943,
+     "fraud_volume_x2": 77.57862377769993,
+     "fraud_volume_x3": 75.75376735650568,
+     "fraud_volume_x5": 78.49662505857212,
+     "legit_daytime_profile": 73.6177183153691,
+     "legit_inflation_20": 76.44100258127943,
+     "legit_new_merchants": 610.4740945405442,
+     "legit_scale_x2": 144.04934964184713
+    }
+   }
+  },
+  "45000": {
+   "type_mix_chi2": {
+    "threshold": 20.767436855162078,
+    "calibration_windows": 408,
+    "null_median": 5.273622403090313,
+    "held_out_false_alarms": {
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "windows": 306,
+     "worlds": 18,
+     "hits": 0
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "adv_combined": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "adv_slow_drift": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "adv_small_amounts": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "adv_split": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "calendar_next_month": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "fraud_volume_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "fraud_volume_x3": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "fraud_volume_x5": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "legit_daytime_profile": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "legit_inflation_20": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "legit_new_merchants": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "legit_scale_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 5.0559932603248825,
+     "adv_combined": 5.0559932603248825,
+     "adv_slow_drift": 5.0559932603248825,
+     "adv_small_amounts": 5.0559932603248825,
+     "adv_small_amounts_decoys": 4.474480136586659,
+     "adv_split": 4.141072133571004,
+     "calendar_next_month": 5.0559932603248825,
+     "fraud_volume_x2": 4.17312409846146,
+     "fraud_volume_x3": 4.400343597177811,
+     "fraud_volume_x5": 4.605242719737794,
+     "legit_daytime_profile": 4.641455137599535,
+     "legit_inflation_20": 5.0559932603248825,
+     "legit_new_merchants": 910.5435724714137,
+     "legit_scale_x2": 5.560335292102105
+    }
+   },
+   "binary_flags_chi2": {
+    "threshold": 1001.1406424292197,
+    "calibration_windows": 408,
+    "null_median": 237.35231654523932,
+    "held_out_false_alarms": {
+     "rate": 0.00980392156862745,
+     "ci95": [
+      0.0,
+      0.0196078431372549
+     ],
+     "windows": 306,
+     "worlds": 18,
+     "hits": 3
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_combined": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_slow_drift": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_small_amounts": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.00980392156862745,
+      "ci95": [
+       0.0,
+       0.029411764705882353
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 1
+     },
+     "adv_split": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "calendar_next_month": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "fraud_volume_x2": {
+      "rate": 0.00980392156862745,
+      "ci95": [
+       0.0,
+       0.029411764705882353
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 1
+     },
+     "fraud_volume_x3": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "fraud_volume_x5": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "legit_daytime_profile": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "legit_inflation_20": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "legit_new_merchants": {
+      "rate": 0.8333333333333334,
+      "ci95": [
+       0.803921568627451,
+       0.8627450980392157
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 85
+     },
+     "legit_scale_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 253.97956828162108,
+     "adv_combined": 254.48407156711642,
+     "adv_slow_drift": 254.01276385945374,
+     "adv_small_amounts": 254.4176804114511,
+     "adv_small_amounts_decoys": 254.824239251597,
+     "adv_split": 265.92806506938723,
+     "calendar_next_month": 254.1365780106441,
+     "fraud_volume_x2": 252.5336701431682,
+     "fraud_volume_x3": 256.1550727690382,
+     "fraud_volume_x5": 269.75742405565296,
+     "legit_daytime_profile": 256.30380526349035,
+     "legit_inflation_20": 254.1365780106441,
+     "legit_new_merchants": 1865.249648254746,
+     "legit_scale_x2": 602.678693562792
+    }
+   },
+   "pooled_categorical_chi2": {
+    "threshold": 1005.9995144037138,
+    "calibration_windows": 408,
+    "null_median": 242.51053237475782,
+    "held_out_false_alarms": {
+     "rate": 0.00980392156862745,
+     "ci95": [
+      0.0,
+      0.0196078431372549
+     ],
+     "windows": 306,
+     "worlds": 18,
+     "hits": 3
+    },
+    "power": {
+     "adv_change_day15": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_combined": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_slow_drift": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_small_amounts": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "adv_small_amounts_decoys": {
+      "rate": 0.00980392156862745,
+      "ci95": [
+       0.0,
+       0.029411764705882353
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 1
+     },
+     "adv_split": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "calendar_next_month": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "fraud_volume_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "fraud_volume_x3": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "fraud_volume_x5": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "legit_daytime_profile": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     },
+     "legit_inflation_20": {
+      "rate": 0.0196078431372549,
+      "ci95": [
+       0.0,
+       0.0392156862745098
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 2
+     },
+     "legit_new_merchants": {
+      "rate": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 102
+     },
+     "legit_scale_x2": {
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "windows": 102,
+      "worlds": 6,
+      "hits": 0
+     }
+    },
+    "scenario_median": {
+     "adv_change_day15": 257.3636354688225,
+     "adv_combined": 257.88200697779894,
+     "adv_slow_drift": 257.39683104665517,
+     "adv_small_amounts": 257.8156158221336,
+     "adv_small_amounts_decoys": 258.0656745065519,
+     "adv_split": 269.7955373839838,
+     "calendar_next_month": 257.65279962393015,
+     "fraud_volume_x2": 256.20063411338907,
+     "fraud_volume_x3": 260.4194336547348,
+     "fraud_volume_x5": 273.7378268946209,
+     "legit_daytime_profile": 259.8776962461742,
+     "legit_inflation_20": 257.65279962393015,
+     "legit_new_merchants": 2744.1221055673527,
+     "legit_scale_x2": 606.8458511916144
+    }
+   }
+  }
+ }
+}

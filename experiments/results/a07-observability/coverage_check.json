@@ -1,0 +1,2706 @@
+{
+ "added_inputs": [
+  "orig_prior_txns_24h",
+  "origEmptiedOut",
+  "destIsMerchant",
+  "destIsNew",
+  "type_CASH_IN",
+  "type_CASH_OUT",
+  "type_DEBIT",
+  "type_PAYMENT",
+  "type_TRANSFER"
+ ],
+ "reference_share_nonzero": {
+  "orig_prior_txns_24h": 2.2222222222222223e-05,
+  "origEmptiedOut": 0.09135555555555555,
+  "destIsMerchant": 0.34915555555555555,
+  "destIsNew": 0.5564222222222223,
+  "type_CASH_IN": 0.21888888888888888,
+  "type_CASH_OUT": 0.35015555555555555,
+  "type_DEBIT": 0.010377777777777777,
+  "type_PAYMENT": 0.3387777777777778,
+  "type_TRANSFER": 0.0818
+ },
+ "monitored_inputs_after_fix": 22,
+ "model_inputs": 28,
+ "null_seeds": [
+  7001,
+  7002,
+  7003,
+  7004,
+  7005,
+  7006,
+  7007,
+  7008,
+  7009,
+  7010,
+  7011,
+  7012,
+  6001,
+  6002,
+  6003,
+  6004,
+  6005,
+  6006
+ ],
+ "scenario_seeds": [
+  6001,
+  6002,
+  6003,
+  6004,
+  6005,
+  6006
+ ],
+ "psi_lines": [
+  0.1,
+  0.25
+ ],
+ "by_scenario_and_size": {
+  "adv_change_day15@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00035501177066556524,
+     "max": 0.01231233040934007,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005518266932572994,
+     "max": 0.011047888462921068,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.010124160434072913,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.011342310136506883,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_change_day15@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05262287250612567,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.9853321933378134e-05,
+     "max": 0.0008779357200530408,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.651199578454227e-05,
+     "max": 0.0012052939575338947,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006985821119917671,
+     "max": 0.05262287250612567,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.904596549252588e-05,
+     "max": 0.0010146121536020497,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.9321366644879006e-05,
+     "max": 0.0015423480404673632,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.9154777910145036e-05,
+     "max": 0.0009590859993609502,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 4.357628489301105e-05,
+     "max": 0.0010354776971069988,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_change_day15@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02310829576699398,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 9.518718487418559e-06,
+     "max": 0.00026601262703433113,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.4242904131664856e-05,
+     "max": 0.00014634782928080997,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.0056331673053836556,
+     "max": 0.02310829576699398,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.258574096910235e-05,
+     "max": 0.00015152755091632036,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.337754772293477e-05,
+     "max": 0.0001383350476742438,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.0994616663679112e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.9657832289690263e-05,
+     "max": 0.0001647939285681295,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.5787018311769598e-05,
+     "max": 0.00021793080152735617,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_combined@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00035501177066556524,
+     "max": 0.01231233040934007,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005518266932572994,
+     "max": 0.011047888462921068,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004848172037672852,
+     "max": 0.010124160434072913,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.011342310136506883,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_combined@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05262287250612567,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.818630315183919e-05,
+     "max": 0.0010824896592212525,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.651199578454227e-05,
+     "max": 0.0011906029592946839,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006985821119917671,
+     "max": 0.05262287250612567,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.904596549252588e-05,
+     "max": 0.0010146121536020497,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.904896986376993e-05,
+     "max": 0.0015423480404673632,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.9154777910145036e-05,
+     "max": 0.0009458994231389102,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 4.357628489301105e-05,
+     "max": 0.0010354776971069988,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_combined@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02310829576699398,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.210652804652017e-05,
+     "max": 0.000289715142053376,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.4242904131664856e-05,
+     "max": 0.00014634782928080997,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.0056331673053836556,
+     "max": 0.02310829576699398,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.2400101595638745e-05,
+     "max": 0.00015152755091632036,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.337754772293477e-05,
+     "max": 0.0001383350476742438,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.0994616663679112e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.9657832289690263e-05,
+     "max": 0.0001647939285681295,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.5787018311769598e-05,
+     "max": 0.00021793080152735617,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_slow_drift@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00035501177066556524,
+     "max": 0.01231233040934007,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005518266932572994,
+     "max": 0.011047888462921068,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.010124160434072913,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.011342310136506883,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_slow_drift@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05262287250612567,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.581835114919067e-05,
+     "max": 0.000943630399347737,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.651199578454227e-05,
+     "max": 0.0011906029592946839,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006985821119917671,
+     "max": 0.05262287250612567,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.904596549252588e-05,
+     "max": 0.0010146121536020497,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.9321366644879006e-05,
+     "max": 0.0015423480404673632,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.9154777910145036e-05,
+     "max": 0.0009458994231389102,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 4.357628489301105e-05,
+     "max": 0.0010354776971069988,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_slow_drift@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02310829576699398,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.0745504590648334e-05,
+     "max": 0.00025581049223054276,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.4242904131664856e-05,
+     "max": 0.00014634782928080997,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.0056331673053836556,
+     "max": 0.02310829576699398,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.258574096910235e-05,
+     "max": 0.00015152755091632036,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.337754772293477e-05,
+     "max": 0.0001383350476742438,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.0994616663679112e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.9657832289690263e-05,
+     "max": 0.0001647939285681295,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.5787018311769598e-05,
+     "max": 0.00021793080152735617,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_small_amounts@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00035501177066556524,
+     "max": 0.01231233040934007,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005518266932572994,
+     "max": 0.011047888462921068,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004848172037672852,
+     "max": 0.010124160434072913,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.011342310136506883,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_small_amounts@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05262287250612567,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.818630315183919e-05,
+     "max": 0.0010118108336410307,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.651199578454227e-05,
+     "max": 0.0011906029592946839,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006985821119917671,
+     "max": 0.05262287250612567,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.904596549252588e-05,
+     "max": 0.0010146121536020497,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.904896986376993e-05,
+     "max": 0.0015423480404673632,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.9154777910145036e-05,
+     "max": 0.0009458994231389102,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 4.357628489301105e-05,
+     "max": 0.0010354776971069988,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_small_amounts@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02310829576699398,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.0745504590648334e-05,
+     "max": 0.00026088602982387454,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.4242904131664856e-05,
+     "max": 0.00014634782928080997,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.0056331673053836556,
+     "max": 0.02310829576699398,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.2400101595638745e-05,
+     "max": 0.00015152755091632036,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.337754772293477e-05,
+     "max": 0.0001383350476742438,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.0994616663679112e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.9657832289690263e-05,
+     "max": 0.0001647939285681295,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.5787018311769598e-05,
+     "max": 0.00021793080152735617,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_small_amounts_decoys@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07305524538138494,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00035501177066556524,
+     "max": 0.010546595859627078,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005139071533223195,
+     "max": 0.011481105339446063,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07305524538138494,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.010124160434072913,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.010485251907002485,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_small_amounts_decoys@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.052720384530022105,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.348984284314698e-05,
+     "max": 0.0010118108336410307,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.070517674902576e-05,
+     "max": 0.0012499142548627472,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.007019388047983611,
+     "max": 0.052720384530022105,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.600727899543072e-05,
+     "max": 0.0009995785606633494,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 5.053579507693131e-05,
+     "max": 0.0015261125687982752,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.2053773346804243e-05,
+     "max": 0.0009991999356535974,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 3.848262713797098e-05,
+     "max": 0.001005880426101233,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_small_amounts_decoys@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02295452581704326,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.370712775502911e-05,
+     "max": 0.0001922701236410421,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.2374004973464964e-05,
+     "max": 0.0001268183549603206,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005634106177697617,
+     "max": 0.02295452581704326,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.0375095759265905e-05,
+     "max": 0.00013868707592376548,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.2545068372606162e-05,
+     "max": 0.00013614385751635933,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.3337944542343531e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.7047860925110507e-05,
+     "max": 0.00014389349355307016,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 9.545671640235963e-06,
+     "max": 0.0001783182462364152,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_split@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.09780195483528571,
+   "input_with_largest_psi": "orig_prior_txns_24h",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 0.014615698815746777,
+     "max": 0.09780195483528571,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00036428957010288207,
+     "max": 0.009724264090198272,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005139071533223195,
+     "max": 0.011481105339446063,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006174766631478916,
+     "max": 0.0707424595594038,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.009496446022599355,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.00042322618224598845,
+     "max": 0.009386436901064634,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.000463147265315763,
+     "max": 0.011342310136506883,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.0004949758381838316,
+     "max": 0.00879229776459985,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_split@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.050788690535001,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 0.015207753029639726,
+     "max": 0.03350196423515424,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.581835114919067e-05,
+     "max": 0.0009660803943251826,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.093719350245381e-05,
+     "max": 0.0013261070451055547,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.007422756501491891,
+     "max": 0.050788690535001,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.75266222439783e-05,
+     "max": 0.000926061363237997,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.3852223881149947e-05,
+     "max": 0.001493896636615137,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 3.966983538021225e-05,
+     "max": 0.0010679052343672626,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 3.884691454404208e-05,
+     "max": 0.0013125583038725067,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "adv_split@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.022472388603694448,
+   "input_with_largest_psi": "orig_prior_txns_24h",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 0.015604298482486458,
+     "max": 0.022472388603694448,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.0697285285601613e-05,
+     "max": 0.0002634429437318831,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 8.088649918059899e-06,
+     "max": 0.00012667176028344402,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005862690772459047,
+     "max": 0.021920327555613975,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.0549260444136064e-05,
+     "max": 0.00012165835495701588,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.253690620361042e-05,
+     "max": 0.00013288999492748764,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.4152817879172202e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.06371159145641e-05,
+     "max": 0.00011002513443379928,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.7665022896072155e-05,
+     "max": 9.773590779077874e-05,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "calendar_next_month@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00035501177066556524,
+     "max": 0.01231233040934007,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005518266932572994,
+     "max": 0.011047888462921068,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.010124160434072913,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.011342310136506883,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "calendar_next_month@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05262287250612567,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.9853321933378134e-05,
+     "max": 0.0008779357200530408,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.3665652861387004e-05,
+     "max": 0.0012052939575338947,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006985821119917671,
+     "max": 0.05262287250612567,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.904596549252588e-05,
+     "max": 0.0010146121536020497,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.959376342598808e-05,
+     "max": 0.0015423480404673632,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.9154777910145036e-05,
+     "max": 0.0009590859993609502,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 4.357628489301105e-05,
+     "max": 0.0010603501703008136,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "calendar_next_month@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02310829576699398,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.0954238108568653e-05,
+     "max": 0.00018793094229342934,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.4242904131664856e-05,
+     "max": 0.00014634782928080997,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.0056331673053836556,
+     "max": 0.02310829576699398,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.258574096910235e-05,
+     "max": 0.00015152755091632036,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.337754772293477e-05,
+     "max": 0.0001383350476742438,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.0994616663679112e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.9657832289690263e-05,
+     "max": 0.0001647939285681295,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.5787018311769598e-05,
+     "max": 0.00021793080152735617,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x2@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00037356736954019884,
+     "max": 0.010546595859627078,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005139071533223195,
+     "max": 0.009797212537356274,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.009386436901064634,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.009661102171007938,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x2@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.052720384530022105,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 5.312375098655384e-05,
+     "max": 0.0008254106055556464,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 3.8077517015487315e-05,
+     "max": 0.001310685823996988,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.007086601776527824,
+     "max": 0.052720384530022105,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.600727899543072e-05,
+     "max": 0.0009551378945922229,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 5.2597257622796236e-05,
+     "max": 0.0015586684977056118,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0018294400707088308,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.1534424507619024e-05,
+     "max": 0.0010539791932585986,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 3.6254971487497336e-05,
+     "max": 0.0010280896365175195,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x2@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.022731814564862014,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.671166264689199e-05,
+     "max": 0.0001288846980173561,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.0486426456840752e-05,
+     "max": 0.00012473441767078879,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005590291683780544,
+     "max": 0.022731814564862014,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 9.364543528033056e-06,
+     "max": 0.00013618666273663467,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.1098936748432256e-05,
+     "max": 0.0001372372576161006,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.3337944542343531e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.5350551102644138e-05,
+     "max": 0.00014165833602172126,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.0572172940849397e-05,
+     "max": 0.0001761143203033983,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x3@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.0707424595594038,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00037356736954019884,
+     "max": 0.011408965118932973,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005139071533223195,
+     "max": 0.01192247073784183,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.0707424595594038,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.00047846309379910584,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.011036058532371766,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.012232199714260867,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011837347449065887,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x3@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05291570201542678,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 7.113234109354705e-05,
+     "max": 0.0010066198784261919,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.093719350245381e-05,
+     "max": 0.0013887058916288433,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.007164890868169901,
+     "max": 0.05291570201542678,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.279919162287135e-05,
+     "max": 0.0009698413826652778,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 5.230993895644446e-05,
+     "max": 0.0015586684977056118,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0018294400707088308,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.238206499916302e-05,
+     "max": 0.0011245349994098888,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 3.439160324309478e-05,
+     "max": 0.0011900161047212008,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x3@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02257935617210793,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 3.275418640524667e-05,
+     "max": 0.0001932455442698819,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 7.564572170423409e-06,
+     "max": 0.00010745495757987945,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005590040384665136,
+     "max": 0.02257935617210793,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.0397890247543482e-05,
+     "max": 0.00012641077417900875,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.1566847838170415e-05,
+     "max": 0.0001296756346222698,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.4152817879172202e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.125774355824953e-05,
+     "max": 0.00011720708788022965,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.0996633724691406e-05,
+     "max": 0.00012370666798585002,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x5@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07305524538138494,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.0005152615765521496,
+     "max": 0.010546595859627078,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.00045700617727317306,
+     "max": 0.010622828389225757,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005709305556510259,
+     "max": 0.07305524538138494,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.00047846309379910584,
+     "max": 0.011086032888502522,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004398018212751286,
+     "max": 0.012358900726075407,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.000463147265315763,
+     "max": 0.010909672341639857,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.009232592333888762,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x5@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.051267958281819084,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00013258177105090473,
+     "max": 0.0016257677511954058,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 3.574433844318727e-05,
+     "max": 0.001585288268332223,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.007232079357024529,
+     "max": 0.051267958281819084,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.918835768450916e-05,
+     "max": 0.0009018789542683187,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.959376342598808e-05,
+     "max": 0.001658375178419239,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0018294400707088308,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 3.70474730155819e-05,
+     "max": 0.001303322718314821,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 4.756297308829663e-05,
+     "max": 0.0015474391940989932,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "fraud_volume_x5@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.021757156291899366,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00010843178763635586,
+     "max": 0.00040013659745905585,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 6.464746826034136e-06,
+     "max": 0.00014975696602804935,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005734004391089767,
+     "max": 0.021757156291899366,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 7.827694863850154e-06,
+     "max": 0.0001487606447917379,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.1411431682196096e-05,
+     "max": 0.00013193268634336476,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.5884193161667606e-05,
+     "max": 0.0002783996784172893,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 7.5451537099877115e-06,
+     "max": 0.00013176855393458808,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 2.4288743515211654e-05,
+     "max": 0.0001949054510342766,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_daytime_profile@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07780537612025283,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.0037230265283539907,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.0005025848667879546,
+     "max": 0.011408965118932973,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005139071533223195,
+     "max": 0.01669272256737447,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07780537612025283,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0005815710214427587,
+     "max": 0.014036916346514777,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.01624356202944845,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.013864799873828826,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.000463147265315763,
+     "max": 0.01795547087678275,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.0004949758381838316,
+     "max": 0.0155677114725188,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_daytime_profile@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05301350753167636,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 3.9034349588332525e-05,
+     "max": 0.0008995585263956626,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.4821631442494785e-05,
+     "max": 0.0009287742772942395,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006836267557678879,
+     "max": 0.05301350753167636,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.109121518739422e-05,
+     "max": 0.0006842609508733983,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 5.384041848699592e-05,
+     "max": 0.0010650407941333972,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 5.515998228478657e-05,
+     "max": 0.0007816872811374491,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.9154777910145036e-05,
+     "max": 0.0008687180901611104,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 5.0626407110998836e-05,
+     "max": 0.0009866644129075237,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_daytime_profile@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.022565522795816403,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 8.144419751730114e-06,
+     "max": 0.0001944586661255912,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.4970559568283154e-05,
+     "max": 0.0001278667754542942,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005646527827065054,
+     "max": 0.022565522795816403,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.4152734410992489e-05,
+     "max": 0.0001635658571214167,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.387542458856711e-05,
+     "max": 0.00019882627292170426,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.4721190863472911e-05,
+     "max": 0.00019817052877446387,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 2.0320170586034293e-05,
+     "max": 0.00014165833602172126,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 2.227814900299422e-05,
+     "max": 0.0002483426216290122,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_inflation_20@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00035501177066556524,
+     "max": 0.01231233040934007,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005518266932572994,
+     "max": 0.011047888462921068,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005940963542851201,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.010541306095826881,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.010124160434072913,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.011342310136506883,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011409128608670015,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_inflation_20@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05262287250612567,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.9853321933378134e-05,
+     "max": 0.0008779357200530408,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.3665652861387004e-05,
+     "max": 0.0012052939575338947,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006985821119917671,
+     "max": 0.05262287250612567,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.904596549252588e-05,
+     "max": 0.0010146121536020497,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.959376342598808e-05,
+     "max": 0.0015423480404673632,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.6241750366889426e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.9154777910145036e-05,
+     "max": 0.0009590859993609502,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 4.357628489301105e-05,
+     "max": 0.0010603501703008136,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_inflation_20@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02310829576699398,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.0954238108568653e-05,
+     "max": 0.00018793094229342934,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.4242904131664856e-05,
+     "max": 0.00014634782928080997,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.0056331673053836556,
+     "max": 0.02310829576699398,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.258574096910235e-05,
+     "max": 0.00015152755091632036,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.337754772293477e-05,
+     "max": 0.0001383350476742438,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.0994616663679112e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.9657832289690263e-05,
+     "max": 0.0001647939285681295,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 1.5787018311769598e-05,
+     "max": 0.00021793080152735617,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_new_merchants@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07384897212007589,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.0015471728389582493,
+     "max": 0.015312320440999129,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.017851630712647597,
+     "max": 0.05035094190978909,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.019906170757181818,
+     "max": 0.07384897212007589,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0026463802056298814,
+     "max": 0.024418381815798952,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.005898024105499972,
+     "max": 0.029382494199418727,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0006244640242208591,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.019374751573543285,
+     "max": 0.0502412163723312,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.001354630730524506,
+     "max": 0.019239840005884423,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_new_merchants@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05250795356306006,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00011698984727946974,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.001445259795704012,
+     "max": 0.004214054858110809,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.018123929605410555,
+     "max": 0.02494086912067035,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.020189826747250103,
+     "max": 0.05250795356306006,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0026463802056298814,
+     "max": 0.006215913392970627,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.005766398163491567,
+     "max": 0.010928572125094193,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.00016953900408908448,
+     "max": 0.0028249861937765797,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.01912044739092959,
+     "max": 0.025967505365844114,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.001202769821360487,
+     "max": 0.004166757355935377,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_new_merchants@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.04411572729198327,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.001442477280727281,
+     "max": 0.00224772432385414,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.018379891757940886,
+     "max": 0.021146992612981863,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.019969594413234724,
+     "max": 0.04411572729198327,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0026377804934355495,
+     "max": 0.004088461514920823,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.005639896193815077,
+     "max": 0.0075473084899578425,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0001757098462677298,
+     "max": 0.0007566518001418051,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.019305521253276288,
+     "max": 0.022175610224839166,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.0011513133285376716,
+     "max": 0.0019425586400671027,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_scale_x2@1000": {
+   "windows": 576,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05168080259342416,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.0037230265283539907,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00037356736954019884,
+     "max": 0.009724264090198272,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005139071533223195,
+     "max": 0.008620180616060204,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.01189964729005057,
+     "max": 0.05168080259342416,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.012617433308984098,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.013434010374379869,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.013864799873828826,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.000463147265315763,
+     "max": 0.008869940648921933,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.010491221369861416,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_scale_x2@10000": {
+   "windows": 174,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.03365478435330429,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.0007230465299956238,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.1862267758212866e-05,
+     "max": 0.0006108292546679893,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.792716905532947e-05,
+     "max": 0.0005233959556056798,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.013826371477619157,
+     "max": 0.03365478435330429,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 4.606497074968189e-05,
+     "max": 0.0005999343205832211,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.66787582076165e-05,
+     "max": 0.000709970715136688,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 6.228909697189343e-05,
+     "max": 0.0009429542020255983,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.5713807679006956e-05,
+     "max": 0.0006084240682968907,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 6.445416942806238e-05,
+     "max": 0.0010603501703008136,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "legit_scale_x2@45000": {
+   "windows": 102,
+   "worlds": 6,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.020233713581551273,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 1.540376452273186e-05,
+     "max": 0.00014306904953327723,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.517618119342178e-05,
+     "max": 0.00017730388831017755,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 9.468637947432956e-06,
+     "max": 0.00018830721384721213,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.013153009584583908,
+     "max": 0.020233713581551273,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.2933883404657292e-05,
+     "max": 0.0001919498667512113,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.3717288706263783e-05,
+     "max": 0.0001416547596402883,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 2.020008404587748e-05,
+     "max": 0.00020485928573122576,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.1574648550586665e-05,
+     "max": 0.00025497652561215603,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 3.1769070900911675e-05,
+     "max": 0.0003487238527604437,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "null@1000": {
+   "windows": 1728,
+   "worlds": 18,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.07422715738407695,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.008903539135496224,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.00037356736954019884,
+     "max": 0.016818873448528303,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.00045700617727317306,
+     "max": 0.012458482506636063,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006253469001796175,
+     "max": 0.07422715738407695,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 0.0004690866815193087,
+     "max": 0.01957387299564293,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0004563774603042687,
+     "max": 0.013281448373273583,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.022029321553836145,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0005227128184215152,
+     "max": 0.012491575288789344,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.00046307631026381034,
+     "max": 0.011837347449065887,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "null@10000": {
+   "windows": 522,
+   "worlds": 18,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.05429389685025099,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 0.00039064931108795506,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 4.348984284314698e-05,
+     "max": 0.0008779357200530408,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 4.342032324503499e-05,
+     "max": 0.0012052939575338947,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.006627426634479915,
+     "max": 0.05429389685025099,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 5.091986855538448e-05,
+     "max": 0.0010146121536020497,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 4.786386403569321e-05,
+     "max": 0.0015423480404673632,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 4.9117179750936315e-05,
+     "max": 0.0017242051475932255,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 4.7159819746065015e-05,
+     "max": 0.0009590859993609502,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 5.26726284836319e-05,
+     "max": 0.0010603501703008136,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "null@45000": {
+   "windows": 306,
+   "worlds": 18,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.02310829576699398,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 1.1573160093860034e-05,
+     "max": 0.00018793094229342934,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.1277351077319811e-05,
+     "max": 0.00014634782928080997,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.005520153100336709,
+     "max": 0.02310829576699398,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.6419441928978973e-05,
+     "max": 0.00028158050270736984,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 9.607199274957803e-06,
+     "max": 0.00017555554388847222,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.5884193161667606e-05,
+     "max": 0.0002627127802225448,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.24153341826981e-05,
+     "max": 0.0001647939285681295,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 2.1513859856238825e-05,
+     "max": 0.00029778584867564344,
+     "windows_over_0.10": 0
+    }
+   }
+  }
+ },
+ "windows_checked": 14484,
+ "windows_with_an_added_input_over_0.10": 0,
+ "windows_overlapping_day0": {
+  "null@1000": {
+   "windows": 72,
+   "worlds": 18,
+   "windows_with_an_added_input_over_0.10": 32,
+   "windows_with_an_added_input_over_0.25": 18,
+   "largest_psi": 1.2047349261306004,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 0.0005152615765521496,
+     "max": 0.0081960782449415,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 0.0005328669232898095,
+     "max": 0.006488039220927071,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.09441504716749052,
+     "max": 1.2047349261306004,
+     "windows_over_0.10": 32
+    },
+    "type_CASH_IN": {
+     "median": 0.00047846309379910584,
+     "max": 0.0044343414075326965,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 0.0006547485782648673,
+     "max": 0.005255180138146721,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 0.0005976983900599494,
+     "max": 0.005289931888374007,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 0.0006246880815147757,
+     "max": 0.005720212641148638,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 0.0006522032200599274,
+     "max": 0.010491221369861416,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "null@10000": {
+   "windows": 18,
+   "worlds": 18,
+   "windows_with_an_added_input_over_0.10": 18,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.15398045515371261,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 8.193562736184431e-05,
+     "max": 0.00048663820689209825,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 6.716434197351085e-05,
+     "max": 0.0006235611168860201,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.14076375120788084,
+     "max": 0.15398045515371261,
+     "windows_over_0.10": 18
+    },
+    "type_CASH_IN": {
+     "median": 8.025284973888977e-05,
+     "max": 0.0007740323386757328,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 6.577539928125643e-05,
+     "max": 0.00037883517470776106,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.701813413955715e-05,
+     "max": 0.0003783652289531327,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 5.948922201073623e-05,
+     "max": 0.0004477217200923122,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 6.260483448657463e-05,
+     "max": 0.0003287591607626275,
+     "windows_over_0.10": 0
+    }
+   }
+  },
+  "null@45000": {
+   "windows": 18,
+   "worlds": 18,
+   "windows_with_an_added_input_over_0.10": 0,
+   "windows_with_an_added_input_over_0.25": 0,
+   "largest_psi": 0.051086615580933734,
+   "input_with_largest_psi": "destIsNew",
+   "per_input": {
+    "orig_prior_txns_24h": {
+     "median": 6.581257413703167e-05,
+     "max": 6.581257413703167e-05,
+     "windows_over_0.10": 0
+    },
+    "origEmptiedOut": {
+     "median": 2.120100507449664e-05,
+     "max": 0.00015896895670281945,
+     "windows_over_0.10": 0
+    },
+    "destIsMerchant": {
+     "median": 1.8218955709423453e-05,
+     "max": 0.0001268183549603206,
+     "windows_over_0.10": 0
+    },
+    "destIsNew": {
+     "median": 0.04665560107281476,
+     "max": 0.051086615580933734,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_IN": {
+     "median": 1.3406756518572166e-05,
+     "max": 0.0001057370443617936,
+     "windows_over_0.10": 0
+    },
+    "type_CASH_OUT": {
+     "median": 1.7020429204650804e-05,
+     "max": 7.81300832195563e-05,
+     "windows_over_0.10": 0
+    },
+    "type_DEBIT": {
+     "median": 1.4853903853822198e-05,
+     "max": 0.00013236036833817158,
+     "windows_over_0.10": 0
+    },
+    "type_PAYMENT": {
+     "median": 1.868883620424652e-05,
+     "max": 0.00011518989899732743,
+     "windows_over_0.10": 0
+    },
+    "type_TRANSFER": {
+     "median": 8.585839013048324e-06,
+     "max": 0.0002203874925957879,
+     "windows_over_0.10": 0
+    }
+   }
+  }
+ },
+ "peak_rss_mb": 929.30048,
+ "runtime_s": 44.940001010894775
+}

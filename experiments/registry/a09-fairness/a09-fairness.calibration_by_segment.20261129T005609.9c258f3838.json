@@ -1,0 +1,120 @@
+{
+  "experiment_id": "a09-fairness.calibration_by_segment.20261129T005609.9c258f3838",
+  "study": "a09-fairness",
+  "name": "calibration_by_segment",
+  "timestamp": "2026-11-29T00:56:09+00:00",
+  "git": {
+    "commit": "c4df1cf79b54f0aa3f9e42004652c9b9ce94f70b",
+    "branch": "sprint/a09-fairness-r2",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "726060c98b269946791cf8c55d9fadb2b826c290271e339b09acfe8c60a5899d",
+  "split": "pool groups with >= 50 frauds; calibrator fitted on the shipped validation",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201,
+    202,
+    203,
+    204,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {},
+  "model": "hist_gradient_boosting (models/best.joblib = m0; replicates m1-m4)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "type=CASH_OUT_o_over_e": 0.8687271996897624,
+    "type=TRANSFER_o_over_e": 0.960642309835499,
+    "amount_band=q3_o_over_e": 0.830241282080455,
+    "amount_band=q4_o_over_e": 0.937794280491329,
+    "amount_band=q5 largest_o_over_e": 0.9063279286824617,
+    "origin_balance=high_o_over_e": 0.9237258798692576,
+    "origin_balance=low_o_over_e": 0.8902907123830076,
+    "destination=customer_o_over_e": 0.9144372966987295,
+    "hour_band=afternoon 12-17_o_over_e": 0.8628479762761868,
+    "hour_band=evening 18-23_o_over_e": 1.008255393572966,
+    "hour_band=morning 6-11_o_over_e": 0.8815386439670644,
+    "hour_band=night 0-5_o_over_e": 0.9188641874050737
+  },
+  "ci": {
+    "type=CASH_OUT_o_over_e": [
+      0.8251718626846267,
+      0.9139847752895502
+    ],
+    "type=TRANSFER_o_over_e": [
+      0.9145675692797944,
+      1.0084370674579797
+    ],
+    "amount_band=q3_o_over_e": [
+      0.6530374355583153,
+      1.0407146364109379
+    ],
+    "amount_band=q4_o_over_e": [
+      0.8219548717656275,
+      1.0653858277295876
+    ],
+    "amount_band=q5 largest_o_over_e": [
+      0.8729172136678142,
+      0.940689996974795
+    ],
+    "origin_balance=high_o_over_e": [
+      0.8860639325381788,
+      0.9625770998340787
+    ],
+    "origin_balance=low_o_over_e": [
+      0.831641092472397,
+      0.951985246700097
+    ],
+    "destination=customer_o_over_e": [
+      0.8826291168247536,
+      0.9470988944675851
+    ],
+    "hour_band=afternoon 12-17_o_over_e": [
+      0.8018321405407144,
+      0.9272757466895631
+    ],
+    "hour_band=evening 18-23_o_over_e": [
+      0.9375171841441416,
+      1.0829166000426367
+    ],
+    "hour_band=morning 6-11_o_over_e": [
+      0.8217952780915738,
+      0.9444771576439921
+    ],
+    "hour_band=night 0-5_o_over_e": [
+      0.856966373108131,
+      0.9840514870526728
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/policies/calibration_by_group_pool.csv",
+      "sha256": "d0c62b0d19d4a7069f40f00168e211a8fe3a6530028d3ae82929898048186237"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/policies/calibration_by_group_test.csv",
+      "sha256": "40bb1390d666665a5e8315e38e10d20b552f93ab2a70b1d3a95be18f4ec64612"
+    }
+  ],
+  "notes": "synthetic PaySim-shaped data from fraud_detection.synth; fresh 300k-row files processed as fraud-data does (common.processed); pool = seeds 101-108 (2.4M rows), validation draws = seeds 201-204, replicates m1-m4 = data seeds 1-4 with the shipped recipe and tuned parameters; segment bins fitted on the shipped training split"
+}

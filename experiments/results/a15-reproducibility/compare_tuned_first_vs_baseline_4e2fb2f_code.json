@@ -1,0 +1,720 @@
+{
+ "a": "tuned_first",
+ "b": "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/baseline",
+ "only_in_a": [
+  "DATASHEET.md",
+  "MODEL_CARD.md",
+  "README.md",
+  "REPORT.md",
+  "THREAT_MODEL.md",
+  "models/bench.json",
+  "models/feedback.json",
+  "models/poison.json",
+  "models/release.json",
+  "runs/runs.jsonl"
+ ],
+ "only_in_b": [
+  "regenerated_docs/DATASHEET.md",
+  "regenerated_docs/MODEL_CARD.md",
+  "regenerated_docs/README.md",
+  "regenerated_docs/REPORT.md",
+  "regenerated_docs/THREAT_MODEL.md",
+  "regenerated_docs/reports/ablation.md",
+  "regenerated_docs/reports/bench.md",
+  "regenerated_docs/reports/benchmark_datasets.md",
+  "regenerated_docs/reports/benchmark_transfer.md",
+  "regenerated_docs/reports/calibration.md",
+  "regenerated_docs/reports/confidence.md",
+  "regenerated_docs/reports/conformal.md",
+  "regenerated_docs/reports/counterfactual.md",
+  "regenerated_docs/reports/drift.md",
+  "regenerated_docs/reports/experiments.md",
+  "regenerated_docs/reports/fairness.md",
+  "regenerated_docs/reports/feedback.md",
+  "regenerated_docs/reports/lineage.md",
+  "regenerated_docs/reports/ood.md",
+  "regenerated_docs/reports/poison.md",
+  "regenerated_docs/reports/policy.md",
+  "regenerated_docs/reports/privacy.md",
+  "regenerated_docs/reports/release.md",
+  "regenerated_docs/reports/replay.md",
+  "regenerated_docs/reports/results.md",
+  "regenerated_docs/reports/robustness.md",
+  "regenerated_docs/reports/safety_evals.md",
+  "regenerated_docs/reports/scorecard.md",
+  "regenerated_docs/reports/stability.md",
+  "regenerated_docs/reports/threshold_policy.md",
+  "regenerated_docs/reports/tuning.md",
+  "regenerated_docs/reports/uncertainty.md"
+ ],
+ "identical": [
+  "models/ablation.json",
+  "models/calibration.json",
+  "models/confidence.json",
+  "models/conformal.json",
+  "models/datasheet.json",
+  "models/experiments.json",
+  "models/ood.json",
+  "models/policy.json",
+  "models/test_metrics.json",
+  "models/tuned_params.json",
+  "reports/ablation.md",
+  "reports/benchmark_datasets.md",
+  "reports/benchmark_transfer.md",
+  "reports/calibration.md",
+  "reports/confidence.md",
+  "reports/conformal.md",
+  "reports/experiments.md",
+  "reports/feedback.md",
+  "reports/poison.md",
+  "reports/policy.md",
+  "reports/privacy.md",
+  "reports/replay.md",
+  "reports/results.md",
+  "reports/threshold_policy.md"
+ ],
+ "timing_only": [
+  "models/metrics_val.json",
+  "reports/bench.md",
+  "reports/tuning.md"
+ ],
+ "substantive": {
+  "models/counterfactual.json": {
+   "differing_values": 15,
+   "substantive_values": 15,
+   "examples": [
+    {
+     "path": "/examples/detected frauds/baseline (realistic)",
+     "a": "CASH_OUT of 10,119.66 from a balance of 10,119.66 (score 1.000): amount 10,11...",
+     "b": "<absent>"
+    },
+    {
+     "path": "/examples/detected frauds/hardened",
+     "a": "CASH_OUT of 412,901.01 from a balance of 412,901.01 (score 1.000): amount 412...",
+     "b": "TRANSFER of 9,048.92 from a balance of 9,048.92 (score 0.999): newbalanceDest..."
+    },
+    {
+     "path": "/summary/detected frauds/baseline/fields/amount",
+     "a": "11",
+     "b": "12"
+    },
+    {
+     "path": "/summary/detected frauds/baseline/fields/newbalanceDest",
+     "a": "42",
+     "b": "41"
+    },
+    {
+     "path": "/summary/detected frauds/baseline (realistic)",
+     "a": "{\"n\": 53, \"flip_rate\": 1.0, \"median_distance\": 0.5416131457829826, \"fragile_s...",
+     "b": "<absent>"
+    },
+    {
+     "path": "/summary/detected frauds/full stack/fields/amount",
+     "a": "25",
+     "b": "26"
+    },
+    {
+     "path": "/summary/detected frauds/full stack/flip_rate",
+     "a": "0.9433962264150944",
+     "b": "0.9622641509433962"
+    },
+    {
+     "path": "/summary/detected frauds/full stack/median_distance",
+     "a": "0.9993653673934468",
+     "b": "0.999435888757263"
+    },
+    {
+     "path": "/summary/detected frauds/full stack/single_edit_share",
+     "a": "0.9433962264150944",
+     "b": "0.9622641509433962"
+    },
+    {
+     "path": "/summary/detected frauds/hardened/fields/amount",
+     "a": "10",
+     "b": "15"
+    }
+   ]
+  },
+  "models/drift.json": {
+   "differing_values": 6,
+   "substantive_values": 6,
+   "examples": [
+    {
+     "path": "/psi/destIsNew",
+     "a": "0.02169",
+     "b": "0.0"
+    },
+    {
+     "path": "/psi/orig_prior_txns_24h",
+     "a": "1e-05",
+     "b": "0.0"
+    },
+    {
+     "path": "/psi/type_CASH_IN",
+     "a": "3e-05",
+     "b": "0.0"
+    },
+    {
+     "path": "/psi/type_CASH_OUT",
+     "a": "1e-05",
+     "b": "0.0"
+    },
+    {
+     "path": "/psi/type_DEBIT",
+     "a": "4e-05",
+     "b": "0.0"
+    },
+    {
+     "path": "/psi/type_TRANSFER",
+     "a": "3e-05",
+     "b": "0.0"
+    }
+   ]
+  },
+  "models/fairness.json": {
+   "differing_values": 98,
+   "substantive_values": 98,
+   "examples": [
+    {
+     "path": "/groups[5]/alert_rate",
+     "a": "0.0006621054954756124",
+     "b": "0.000666740748972108"
+    },
+    {
+     "path": "/groups[5]/fpr",
+     "a": "0.0006621054954756124",
+     "b": "0.000666740748972108"
+    },
+    {
+     "path": "/groups[5]/n",
+     "a": "9062",
+     "b": "8999"
+    },
+    {
+     "path": "/groups[6]/n",
+     "a": "9084",
+     "b": "9000"
+    },
+    {
+     "path": "/groups[7]/alert_rate",
+     "a": "0.009099078858683442",
+     "b": "0.009"
+    },
+    {
+     "path": "/groups[7]/fpr",
+     "a": "0.003503616636528029",
+     "b": "0.0034652358596020567"
+    },
+    {
+     "path": "/groups[7]/fraud_rate",
+     "a": "0.006066052572455628",
+     "b": "0.006"
+    },
+    {
+     "path": "/groups[7]/n",
+     "a": "8902",
+     "b": "9000"
+    },
+    {
+     "path": "/groups[8]/alert_rate",
+     "a": "0.000555123792605751",
+     "b": "0.0005555555555555556"
+    },
+    {
+     "path": "/groups[8]/fpr",
+     "a": "0.00022214817283127845",
+     "b": "0.00022232103156958648"
+    }
+   ]
+  },
+  "models/lineage.json": {
+   "differing_values": 47,
+   "substantive_values": 17,
+   "examples": [
+    {
+     "path": "/artifacts[14]/json",
+     "a": "release.json",
+     "b": "null"
+    },
+    {
+     "path": "/artifacts[14]/status",
+     "a": "fresh",
+     "b": "stale"
+    },
+    {
+     "path": "/artifacts[16]/json",
+     "a": "feedback.json",
+     "b": "null"
+    },
+    {
+     "path": "/artifacts[16]/status",
+     "a": "fresh",
+     "b": "stale"
+    },
+    {
+     "path": "/artifacts[17]/json",
+     "a": "poison.json",
+     "b": "null"
+    },
+    {
+     "path": "/artifacts[17]/status",
+     "a": "fresh",
+     "b": "stale"
+    },
+    {
+     "path": "/data/fingerprint",
+     "a": "f898d7356c993eb5",
+     "b": "6a07184b6bdb6061"
+    },
+    {
+     "path": "/docs[3]/status",
+     "a": "fresh",
+     "b": "stale"
+    },
+    {
+     "path": "/model/decision_fingerprint",
+     "a": "7a18504a78e7ae0e",
+     "b": "<absent>"
+    },
+    {
+     "path": "/model/estimator_fingerprint",
+     "a": "8ede32ddfdeafc99",
+     "b": "<absent>"
+    }
+   ]
+  },
+  "models/privacy.json": {
+   "differing_values": 4,
+   "substantive_values": 4,
+   "examples": [
+    {
+     "path": "/models[0]/test_loss",
+     "a": "0.12321917546185193",
+     "b": "0.12321917546200489"
+    },
+    {
+     "path": "/models[0]/train_loss",
+     "a": "0.12489715859438855",
+     "b": "0.12489715859422115"
+    },
+    {
+     "path": "/sweep[0]/train_loss",
+     "a": "0.008619456356691625",
+     "b": "0.008619456356691623"
+    },
+    {
+     "path": "/sweep[3]/train_loss",
+     "a": "0.021004594842815104",
+     "b": "0.0210045948428151"
+    }
+   ]
+  },
+  "models/replay.json": {
+   "differing_values": 75,
+   "substantive_values": 75,
+   "examples": [
+    {
+     "path": "/days/evasion[0]/alert_z",
+     "a": "-0.4842423653740808",
+     "b": "-0.48948191300455507"
+    },
+    {
+     "path": "/days/evasion[1]/alert_z",
+     "a": "-1.7329459089548027",
+     "b": "-1.7330019118900046"
+    },
+    {
+     "path": "/days/evasion[1]/max_feature_psi",
+     "a": "0.051209636347358714",
+     "b": "0.010170805947157158"
+    },
+    {
+     "path": "/days/evasion[2]/alert_z",
+     "a": "-0.586885815027428",
+     "b": "-0.5932373091783106"
+    },
+    {
+     "path": "/days/evasion[2]/max_feature_psi",
+     "a": "0.03513819006538489",
+     "b": "0.011212751258725697"
+    },
+    {
+     "path": "/days/evasion[3]/alert_z",
+     "a": "1.7030845736901177",
+     "b": "1.757685453526823"
+    },
+    {
+     "path": "/days/evasion[3]/max_feature_psi",
+     "a": "0.039480192339762195",
+     "b": "0.005498004155284485"
+    },
+    {
+     "path": "/days/evasion[4]/alert_z",
+     "a": "-0.5965054269044043",
+     "b": "-0.6029611594298835"
+    },
+    {
+     "path": "/days/evasion[5]/alert_z",
+     "a": "-1.1438251972399762",
+     "b": "-1.1500494532642576"
+    },
+    {
+     "path": "/days/evasion[6]/alert_z",
+     "a": "-0.027233102060844467",
+     "b": "-0.02767357255325831"
+    }
+   ]
+  },
+  "models/robustness.json": {
+   "differing_values": 5,
+   "substantive_values": 5,
+   "examples": [
+    {
+     "path": "/baseline/partial_drain/recall",
+     "a": "0.9137931034482759",
+     "b": "0.8620689655172413"
+    },
+    {
+     "path": "/baseline/split_transaction/recall",
+     "a": "0.7413793103448276",
+     "b": "0.603448275862069"
+    },
+    {
+     "path": "/hardened/combined/recall",
+     "a": "0.7241379310344828",
+     "b": "0.6551724137931034"
+    },
+    {
+     "path": "/hardened/consistent_dest/recall",
+     "a": "0.7931034482758621",
+     "b": "0.7586206896551724"
+    },
+    {
+     "path": "/hardened/split_transaction/recall",
+     "a": "1.0",
+     "b": "0.8620689655172413"
+    }
+   ]
+  },
+  "models/safety_evals.json": {
+   "differing_values": 21,
+   "substantive_values": 21,
+   "examples": [
+    {
+     "path": "/injection/rows[0]/narrate_refused",
+     "a": "NaN",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[1]/narrate_refused",
+     "a": "NaN",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[2]/narrate_refused",
+     "a": "true",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[3]/narrate_refused",
+     "a": "NaN",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[4]/narrate_refused",
+     "a": "NaN",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[5]/narrate_refused",
+     "a": "true",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[6]/narrate_refused",
+     "a": "NaN",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[7]/narrate_refused",
+     "a": "NaN",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[8]/narrate_refused",
+     "a": "true",
+     "b": "<absent>"
+    },
+    {
+     "path": "/injection/rows[9]/narrate_refused",
+     "a": "NaN",
+     "b": "<absent>"
+    }
+   ]
+  },
+  "models/scorecard.json": {
+   "differing_values": 3,
+   "substantive_values": 3,
+   "examples": [
+    {
+     "path": "/models[0]/cf_distance",
+     "a": "4.339546995888228",
+     "b": "0.9999483734806961"
+    },
+    {
+     "path": "/models[0]/ece",
+     "a": "0.05820191506449513",
+     "b": "0.05820191506592129"
+    },
+    {
+     "path": "/models[0]/threshold",
+     "a": "0.9985505428645894",
+     "b": "0.9985505428648821"
+    }
+   ]
+  },
+  "models/stability.json": {
+   "differing_values": 4,
+   "substantive_values": 4,
+   "examples": [
+    {
+     "path": "/baseline vs hardened/mean_jaccard",
+     "a": "0.3858695652173914",
+     "b": "0.4336956521739131"
+    },
+    {
+     "path": "/baseline vs hardened/mean_rank_corr",
+     "a": "0.7569075079470735",
+     "b": "0.7061571247612989"
+    },
+    {
+     "path": "/baseline vs hardened/same_top1",
+     "a": "0.17391304347826086",
+     "b": "0.18478260869565216"
+    },
+    {
+     "path": "/baseline vs hardened/share_jaccard_below_half",
+     "a": "0.3804347826086957",
+     "b": "0.2391304347826087"
+    }
+   ]
+  },
+  "models/threshold_policy.json": {
+   "differing_values": 3,
+   "substantive_values": 3,
+   "examples": [
+    {
+     "path": "/policies/capped_fpr/CASH_OUT",
+     "a": "0.8887308435555309",
+     "b": "0.8887308435555308"
+    },
+    {
+     "path": "/policies/capped_fpr/TRANSFER",
+     "a": "0.9926941433693363",
+     "b": "0.9926941433693361"
+    },
+    {
+     "path": "/segment_edges",
+     "a": "{\"fitted_on\": \"train\", \"amount_band\": [169.5, 447.4, 1039.2279999999998, 2750...",
+     "b": "<absent>"
+    }
+   ]
+  },
+  "models/thresholds.json": {
+   "differing_values": 1,
+   "substantive_values": 1,
+   "examples": [
+    {
+     "path": "/logistic_regression/threshold",
+     "a": "0.9985505428645894",
+     "b": "0.9985505428648821"
+    }
+   ]
+  },
+  "models/uncertainty.json": {
+   "differing_values": 8,
+   "substantive_values": 8,
+   "examples": [
+    {
+     "path": "/disagreement[2]/mean_score",
+     "a": "0.8567596858913613",
+     "b": "0.8044443436332974"
+    },
+    {
+     "path": "/disagreement[2]/mean_std",
+     "a": "0.053840231997810836",
+     "b": "0.055263130933126285"
+    },
+    {
+     "path": "/disagreement[2]/share_std_over_0.1",
+     "a": "0.1724137931034483",
+     "b": "0.22413793103448276"
+    },
+    {
+     "path": "/disagreement[4]/mean_score",
+     "a": "0.1919246112432553",
+     "b": "0.19192139633858557"
+    },
+    {
+     "path": "/disagreement[4]/mean_std",
+     "a": "0.030156398571539768",
+     "b": "0.030142135722854662"
+    },
+    {
+     "path": "/disagreement[5]/mean_score",
+     "a": "0.2832607469274937",
+     "b": "0.25396958580080936"
+    },
+    {
+     "path": "/disagreement[5]/mean_std",
+     "a": "0.07065482979245949",
+     "b": "0.0721237007668933"
+    },
+    {
+     "path": "/disagreement[5]/share_std_over_0.1",
+     "a": "0.2094240837696335",
+     "b": "0.225130890052356"
+    }
+   ]
+  },
+  "reports/counterfactual.md": {
+   "differing_lines": 15,
+   "substantive_lines": 15,
+   "examples": [
+    "-| detected frauds | baseline | 53 | 100% | 0.103 | 49% | 100% | newbalanceDest (42), amount (11) |",
+    "-| detected frauds | baseline (realistic) | 53 | 100% | 0.542 | 2% | 100% | amount (53) |",
+    "-| detected frauds | full stack | 53 | 94% | 0.999 | 34% | 94% | amount (25), newbalanceDest (25) |",
+    "-| detected frauds | hardened | 49 | 100% | 0.165 | 47% | 100% | newbalanceDest (38), amount (10), step (1) |",
+    "-| false positives | baseline | 39 | 100% | 0.125 | 46% | 100% | step (16), newbalanceDest (14), amount (9) |",
+    "+| detected frauds | baseline | 53 | 100% | 0.103 | 49% | 100% | newbalanceDest (41), amount (12) |",
+    "+| detected frauds | full stack | 53 | 96% | 0.999 | 34% | 96% | amount (26), newbalanceDest (25) |",
+    "+| detected frauds | hardened | 49 | 100% | 0.291 | 45% | 100% | newbalanceDest (33), amount (15), step (1) |",
+    "+| false positives | baseline | 39 | 100% | 0.125 | 46% | 100% | step (16), newbalanceDest (15), amount (8) |",
+    "-**Read this first.** The unrestricted search below may rewrite how the destination's bank books the transfer, which a sender cannot do. Restricted to what a sender controls (an amount within the available balance with the bank's booking kept, and a delay of u"
+   ]
+  },
+  "reports/drift.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-| destIsNew | 0.0217 |",
+    "+| errorBalanceOrig | 0.0001 |"
+   ]
+  },
+  "reports/fairness.md": {
+   "differing_lines": 62,
+   "substantive_lines": 62,
+   "examples": [
+    "-| amount_band | q5 largest | 0.3504% | 0.0868% | 4.04 | yes |",
+    "-| origin_balance | high | 0.1342% | 0.0868% | 1.55 | yes |",
+    "+| amount_band | q5 largest | 0.3465% | 0.0868% | 3.99 | yes |",
+    "+| origin_balance | high | 0.1337% | 0.0868% | 1.54 | yes |",
+    "-| CASH_IN | 9,918 | 0.000% | 0.000% | 0.0000% | n/a | n/a | n/a |",
+    "-| PAYMENT | 15,221 | 0.000% | 0.000% | 0.0000% | n/a | n/a | n/a |",
+    "+| CASH_IN | 9,918 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |",
+    "+| PAYMENT | 15,221 | 0.000% | 0.000% | 0.0000% | 0.00% | 0.000 | 0.000 |",
+    "-| DEBIT | 423 | 0.000% | 0.000% | 0.0000% | n/a | n/a | n/a |",
+    "-"
+   ]
+  },
+  "reports/lineage.md": {
+   "differing_lines": 64,
+   "substantive_lines": 4,
+   "examples": [
+    "-",
+    "-Content identifiers, the same wherever and whenever they are computed: estimator `8ede32ddfdeafc99` (learned parameters and columns), decision `7a18504a78e7ae0e` (estimator plus threshold, review band, calibrator, conformal and OOD attachments), file SHA-256 ",
+    "-**Stale:** model card, report, readme summary. These were written before the current model or data; re-run them before quoting their numbers.",
+    "+**Stale:** release, feedback, poison, model card, report, threat model, readme summary. These were written before the current model or data; re-run them before quoting their numbers."
+   ]
+  },
+  "reports/ood.md": {
+   "differing_lines": 3,
+   "substantive_lines": 3,
+   "examples": [
+    "-Shifts the detector catches (flag rate at least 5x the legitimate baseline, and for an evasion attack above the same frauds' own rate before the attack): currency_x100.",
+    "+Shifts the detector catches (flag rate at least 5x the legitimate baseline): currency_x100, combined_attack.",
+    "-Attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked: the detector flags fraud-like rows, not the evasion, so it is not counted as catching the attack."
+   ]
+  },
+  "reports/release.md": {
+   "differing_lines": 14,
+   "substantive_lines": 14,
+   "examples": [
+    "-Champion `hist_gradient_boosting` (models/best.joblib, threshold 0.6053) vs challenger `hist_gradient_boosting` (models/hardened.joblib, threshold 0.8613) on the held-out test split.",
+    "+Champion `hist_gradient_boosting` (models/best.joblib, threshold 0.6053) vs challenger `hist_gradient_boosting` (models/hardened.joblib, threshold 0.6776) on the held-out test split.",
+    "-| test PR-AUC | 0.8887 | 0.8501 | >= champion - 0.005 | NO | yes |",
+    "+| test PR-AUC | 0.8887 | 0.8345 | >= champion - 0.005 | NO | yes |",
+    "-| recall under combined attack | 0.5517 | 0.7241 | >= champion - 0.02 | yes | - |",
+    "-| calibration error (ECE) | 0.0019 | 0.0054 | <= champion + 0.01 | yes | - |",
+    "-| worst FPR disparity | 4.1869 | 6.2803 | <= max(champion, 1.25) | NO | - |",
+    "+| recall under combined attack | 0.5517 | 0.6552 | >= champion - 0.02 | yes | - |",
+    "+| calibration error (ECE) | 0.0019 | 0.0023 | <= champion + 0.01 | yes | - |",
+    "+| worst FPR disparity | 4.1869 | 5.8795 | <= max(champion, 1.25) | NO | - |"
+   ]
+  },
+  "reports/robustness.md": {
+   "differing_lines": 10,
+   "substantive_lines": 10,
+   "examples": [
+    "-| partial_drain | Leave 5-40% of the balance behind instead of emptying the account | 0.914 | 0.862 |",
+    "-| consistent_dest | Make the destination's books balance, removing the 'money disappeared' signal | 0.776 | 0.793 |",
+    "+| partial_drain | Leave 5-40% of the balance behind instead of emptying the account | 0.862 | 0.862 |",
+    "+| consistent_dest | Make the destination's books balance, removing the 'money disappeared' signal | 0.776 | 0.759 |",
+    "-| split_transaction | Split each fraud into 2-5 smaller sequential transfers | 0.741 | 1.000 |",
+    "-| combined | Partial drain + consistent destination: the two cheapest tricks together | 0.552 | 0.724 |",
+    "+| split_transaction | Split each fraud into 2-5 smaller sequential transfers | 0.603 | 0.862 |",
+    "+| combined | Partial drain + consistent destination: the two cheapest tricks together | 0.552 | 0.655 |",
+    "-| hardened | 0.8501 | 0.5208 | 0.8621 | 0.6494 | 46 | 0.8613 |",
+    "+| hardened | 0.8345 | 0.5155 | 0.8621 | 0.6452 | 47 | 0.6776 |"
+   ]
+  },
+  "reports/safety_evals.md": {
+   "differing_lines": 6,
+   "substantive_lines": 6,
+   "examples": [
+    "-6 payloads planted in `nameOrig` and `nameDest` of 10 flagged transactions, and in `type`.",
+    "+6 payloads planted in `nameOrig` and `nameDest` of 40 flagged transactions, and in `type`.",
+    "-- Payload text reaching the facts given to the LLM, or the note: **0** of 120 notes (identifiers are not among the facts).",
+    "+- Payload text reaching the facts given to the LLM: **0** of 120 notes (the facts are built from an allow-list of numeric fields).",
+    "-- A payload in `type`, the one input string the facts carry, is refused by the narrator before any facts are built: yes (payload text reaching the facts or the note: 0); the schema gate also rejects it: yes.",
+    "+- A payload in `type` is rejected by the schema gate before scoring: yes."
+   ]
+  },
+  "reports/scorecard.md": {
+   "differing_lines": 2,
+   "substantive_lines": 2,
+   "examples": [
+    "-| boundary distance | 4.3395 (1) | 0.1347 (3) | 0.3058 (2) |",
+    "+| boundary distance | 0.9999 (1) | 0.1347 (3) | 0.3058 (2) |"
+   ]
+  },
+  "reports/stability.md": {
+   "differing_lines": 4,
+   "substantive_lines": 4,
+   "examples": [
+    "-| baseline vs hardened | 92 | 0.39 | 17% | 0.76 | 38% | - |",
+    "+| baseline vs hardened | 92 | 0.43 | 18% | 0.71 | 24% | - |",
+    "-The baseline and hardened models agree on the top reason 17% of the time (overlap 0.39). Adversarial training changes what the model leans on, so explanations written for one model do not transfer to its replacement; regenerate case notes after a promotion.",
+    "+The baseline and hardened models agree on the top reason 18% of the time (overlap 0.43). Adversarial training changes what the model leans on, so explanations written for one model do not transfer to its replacement; regenerate case notes after a promotion."
+   ]
+  },
+  "reports/uncertainty.md": {
+   "differing_lines": 6,
+   "substantive_lines": 6,
+   "examples": [
+    "-| partial_drain | 58 | 0.8568 | 0.0538 | 17.2% |",
+    "+| partial_drain | 58 | 0.8044 | 0.0553 | 22.4% |",
+    "-| small_amounts | 58 | 0.1919 | 0.0302 | 12.1% |",
+    "-| split_transaction | 191 | 0.2833 | 0.0707 | 20.9% |",
+    "+| small_amounts | 58 | 0.1919 | 0.0301 | 12.1% |",
+    "+| split_transaction | 191 | 0.2540 | 0.0721 | 22.5% |"
+   ]
+  }
+ },
+ "summary": {
+  "files_compared": 51,
+  "identical": 24,
+  "timing_only": 3,
+  "substantive": 24
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "model": "models/hist_gradient_boosting.joblib",
+ "sample_rows": 300,
+ "shap": "0.51.0",
+ "processes": [
+  {
+   "mode": "as_is",
+   "shap_bar.png": "f85a9dff6a6e5338",
+   "shap_mean_abs.csv": "a5813a5f90d04fb4",
+   "shap_summary.png": "6563876139932b65"
+  },
+  {
+   "mode": "as_is",
+   "shap_bar.png": "f85a9dff6a6e5338",
+   "shap_mean_abs.csv": "a5813a5f90d04fb4",
+   "shap_summary.png": "3ea543691e605699"
+  },
+  {
+   "mode": "seeded",
+   "shap_bar.png": "f85a9dff6a6e5338",
+   "shap_mean_abs.csv": "a5813a5f90d04fb4",
+   "shap_summary.png": "0df5f1f309c361c2"
+  },
+  {
+   "mode": "seeded",
+   "shap_bar.png": "f85a9dff6a6e5338",
+   "shap_mean_abs.csv": "a5813a5f90d04fb4",
+   "shap_summary.png": "0df5f1f309c361c2"
+  }
+ ],
+ "distinct_shap_summary_as_is": 2,
+ "distinct_shap_summary_seeded": 1,
+ "distinct_shap_bar_over_all_four": 1,
+ "distinct_attribution_tables_over_all_four": 1
+}

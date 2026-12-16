@@ -295,29 +295,16 @@ def _accounts(n: int, **cols) -> pd.DataFrame:
     return df
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a13-security: sequence.add_history sorts on an int64 key "
-                          "codes * (max step + 2) + step that wraps around; one row with step 2**62 - 2 gives every "
-                          "fourth account the same key "
-                          "base, so unrelated accounts count each other's rows as history (and counts can go "
-                          "negative with step 2**63 - 3)")
 def test_history_of_unrelated_accounts_survives_a_huge_step():
     out = add_history(_accounts(300, step=2**62 - 2), "nameDest", "dest")
     assert (out["dest_prior_txns"].iloc[1:] == 0).all()  # every account appears once, so nobody has history
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a13-security: sequence.add_history takes one running sum of amounts over all "
-                          "accounts; one infinite amount makes the prior-amount feature NaN for every account "
-                          "sorted after it")
 def test_history_amounts_of_other_accounts_stay_finite():
     out = add_history(_accounts(50, amount=np.inf), "nameDest", "dest")
     assert np.isfinite(out["dest_prior_amount"].iloc[1:]).all()
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a13-security: schema.validate treats nulls and negatives as errors but accepts "
-                          "infinite money values, which the CLI scorer then feeds to the model")
 def test_schema_rejects_infinite_amounts(trained_workspace):
     df = pd.read_csv(trained_workspace[1]).head(5)
     df.loc[0, "amount"] = np.inf

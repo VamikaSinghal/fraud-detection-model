@@ -1,0 +1,198 @@
+{
+ "checked": "2026-11-28T09:31:15+00:00",
+ "datasets": {
+  "paysim_mirror": {
+   "kaggle": {
+    "ref": "ealaxi/paysim1",
+    "total_bytes": 493534783,
+    "license": "CC BY-SA 4.0",
+    "last_updated": "2017-04-03T08:40:34.403Z"
+   },
+   "archives": {
+    "paysim.zip": {
+     "bytes": 185380299,
+     "sha256": "75752bf75e5b064a7550399d802c77e10e873cb87831047b28371cf448979be4",
+     "members": {
+      "paysim.csv": {
+       "bytes": 493534783,
+       "crc32": "e3210af9",
+       "sha256": "16910f90577b0d981bf8ff289714510bb89bc71bff7d3f220f024e287e4eea6b",
+       "blob_sha1": "f76ea9f6584c009bda2c2dce2e03b985652a9dea",
+       "independent_copies": {
+        "theman10/paysim": {
+         "bytes": 493534783,
+         "identical": true
+        }
+       }
+      },
+      "__MACOSX/._paysim.csv": {
+       "bytes": 212,
+       "crc32": "e9072311",
+       "sha256": "dba1f9ddfebc669ef44464edfeba46c9d09a0bdf03c0ab897d290c3e16a93db4",
+       "blob_sha1": "f933d67d0d3e794b9b73729adeb484cffa7d9313",
+       "ignored": "macOS resource fork, not read by the loader"
+      }
+     }
+    }
+   },
+   "published": {
+    "rows": 6362620,
+    "frauds": 8213,
+    "steps": 744
+   },
+   "counts": {
+    "header": [
+     "step",
+     "type",
+     "amount",
+     "nameOrig",
+     "oldbalanceOrg",
+     "newbalanceOrig",
+     "nameDest",
+     "oldbalanceDest",
+     "newbalanceDest",
+     "isFraud",
+     "isFlaggedFraud"
+    ],
+    "rows": 6362620,
+    "frauds": 8213,
+    "flagged": 16,
+    "types": {
+     "PAYMENT": 2151495,
+     "TRANSFER": 532909,
+     "CASH_OUT": 2237500,
+     "DEBIT": 41432,
+     "CASH_IN": 1399284
+    },
+    "fraud_types": {
+     "TRANSFER": 4097,
+     "CASH_OUT": 4116
+    },
+    "steps": 743,
+    "step_min": 1,
+    "step_max": 743,
+    "checks": {
+     "transfer_over_200k": 409110,
+     "flagged_and_transfer_over_200k": 16,
+     "flagged_and_fraud": 16,
+     "fraud_transfer_over_200k": 2740,
+     "fraud_amount_eq_oldbalance": 8034,
+     "legit_tc": 2762196,
+     "legit_tc_amount_eq_oldbalance": 0,
+     "merchant_dest_rows": 2151495,
+     "merchant_dest_both_balances_zero": 2151495
+    }
+   },
+   "member_bytes_total": 493534783,
+   "matches_kaggle_byte_count": true
+  },
+  "elliptic": {
+   "kaggle": {
+    "ref": "ellipticco/elliptic-data-set",
+    "total_bytes": 697459499,
+    "license": "Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)",
+    "last_updated": "2019-07-31T11:26:42.37Z"
+   },
+   "archives": {
+    "elliptic_txs_classes.csv.zip": {
+     "bytes": 925698,
+     "sha256": "4ca957f0ceffd5dd164e255c7d5ad9ee69a6fa64ae1dd94d6f113e5ebf3b07ba",
+     "members": {
+      "elliptic_txs_classes.csv": {
+       "bytes": 3305144,
+       "crc32": "a0d598c5",
+       "sha256": "93e2e7b2405c735ba752bf6ba06b947561deddd1f5a8fc91e46f6a4c0e439493",
+       "blob_sha1": "be449e6f829174799f3b4000e361a496813ffaa4",
+       "independent_copies": {
+        "SuodhanJ6/elliptic_txs_classes": {
+         "bytes": 3305144,
+         "identical": true
+        },
+        "yhoma/elliptic-bitcoin-dataset": {
+         "bytes": 3305144,
+         "identical": true
+        }
+       }
+      }
+     }
+    },
+    "elliptic_txs_edgelist.csv.zip": {
+     "bytes": 1690631,
+     "sha256": "a2f9f6b67a39da2d8cf87fe77b9db89571ba6d880e5dd5b5991dc45c80fa34ec",
+     "members": {
+      "elliptic_txs_edgelist.csv": {
+       "bytes": 4470584,
+       "crc32": "68acfa24",
+       "sha256": "a35053ba68a98e4382cae2ba65b9d9e36b23b6439e02dff084971b1b72a5156e",
+       "blob_sha1": "4d21218529a5b4b7156857a768216bc23fdbbc2f",
+       "independent_copies": {
+        "SuodhanJ6/elliptic_txs_edgelist": {
+         "bytes": 4470584,
+         "identical": true
+        },
+        "yhoma/elliptic-bitcoin-dataset": {
+         "bytes": 4470584,
+         "identical": true
+        }
+       }
+      }
+     }
+    },
+    "elliptic_txs_features.csv.zip": {
+     "bytes": 150601883,
+     "sha256": "d33d62159e64b5e889f1a7ea880227c612775b58d409598855e0c4400fa52b3e",
+     "members": {
+      "elliptic_txs_features.csv": {
+       "bytes": 689683771,
+       "crc32": "f62b0d9d",
+       "sha256": "fd7f83573443c9e302e371d3f110e3b6224160f5d1ed8a287757936127800ff0",
+       "blob_sha1": "c5e4b4bafdaec809269c81a54147691d761ef732",
+       "independent_copies": {
+        "SuodhanJ6/elliptic_txs_features": {
+         "bytes": 689683771,
+         "identical": true
+        },
+        "yhoma/elliptic-bitcoin-dataset": {
+         "bytes": 689683771,
+         "identical": true
+        }
+       }
+      }
+     }
+    }
+   },
+   "published": {
+    "transactions": 203769,
+    "edges": 234355,
+    "illicit": 4545,
+    "licit": 42019,
+    "time_steps": 49,
+    "features_with_time_step": 166
+   },
+   "member_bytes_total": 697459499,
+   "matches_kaggle_byte_count": true,
+   "counts": {
+    "transactions": 203769,
+    "columns_per_row": {
+     "167": 203769
+    },
+    "time_steps": 49,
+    "rows_per_step_min": 1089,
+    "rows_per_step_max": 7880,
+    "classes_header": [
+     "txId",
+     "class"
+    ],
+    "classes": {
+     "unknown": 157205,
+     "2": 42019,
+     "1": 4545
+    },
+    "edges": 234355,
+    "illicit": 4545,
+    "licit": 42019,
+    "unknown": 157205
+   }
+  }
+ }
+}

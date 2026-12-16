@@ -1,0 +1,50 @@
+{
+  "experiment_id": "a08-privacy.api_request_log_review.20261212T031028.0b25023e44",
+  "study": "a08-privacy",
+  "name": "api_request_log_review",
+  "timestamp": "2026-12-12T03:10:28+00:00",
+  "git": {
+    "commit": "bb2cc95ed318c1aacb53a4d0b0442751fe076e24",
+    "branch": "sprint/a08-privacy-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "180590bd23651bd7c687033fb2b906c07ad6feba79084592804269e47b317aee",
+  "split": "shipped test split",
+  "seeds": [
+    0
+  ],
+  "config": {
+    "command": "$PY scripts/sprint/a08-privacy/api_log_review.py"
+  },
+  "model": "best.joblib via FastAPI TestClient",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "rows_scored": 300,
+    "bytes_per_row": 881.6,
+    "readable_by_group_or_others": 1,
+    "rows_whose_request_id_is_an_account_id": 50,
+    "accounts_recovered_via_step_and_amount": 0.976667,
+    "linkage.amount": 0.503333,
+    "linkage.step+amount": 0.976667,
+    "linkage.step+amount+oldbalanceOrg": 0.98
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-3/experiments/results/a08-privacy/api_log_review.json",
+      "sha256": "8eefebe617bb67d152b2b9e91689dfe6ce084d9709aa85f8378cd0153f6a88f8"
+    }
+  ],
+  "notes": "Synthetic PaySim-shaped data."
+}

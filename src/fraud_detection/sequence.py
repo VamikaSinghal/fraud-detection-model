@@ -30,21 +30,28 @@ def add_history(df: pd.DataFrame, account_col: str, prefix: str, window: int = W
     cumulative sum over every account, so its rounding error grew with the whole file's turnover and the value of a
     row depended, in its last bits, on other accounts' rows, later ones included: truncating the file after a step
     changed 2,299 of the 9,532 earlier rows (by up to 7e-8 on the synthetic file; up to 0.125 when another account
-    moves 1e15). Counts were always exact."""
+    moves 1e15). Counts were always exact.
+
+    The sort key combines the account code with the step's dense rank, not the raw step, so it cannot overflow int64
+    however large a step is (a raw-step key wrapped around for steps near 2**62 and made unrelated accounts share
+    history, finding SEC-03b); for ordinary data the order, and so every value, is unchanged."""
     out = df.copy()
     codes, _ = pd.factorize(out[account_col].astype(str))
+    codes = codes.astype(np.int64)
     step = out["step"].to_numpy(dtype=np.int64)
     amount = out["amount"].to_numpy(dtype=np.float64)
-    big = int(step.max()) + 2
-    key = codes.astype(np.int64) * big + step
+    steps_sorted, rank = np.unique(step, return_inverse=True)  # dense rank keeps the order of step
+    width = len(steps_sorted) + 1
+    key = codes * width + rank.astype(np.int64)
     order = np.argsort(key, kind="stable")
     skey, samount = key[order], amount[order]
     # inclusive running total of each account's own rows, in (step, file) order; no other account enters the sum
     cum_within = pd.Series(samount).groupby(codes[order], sort=False).cumsum().to_numpy()
 
-    group_start = np.searchsorted(skey, codes.astype(np.int64) * big, side="left")
+    group_start = np.searchsorted(skey, codes * width, side="left")
     before_now = np.searchsorted(skey, key, side="left")  # rows of this account with step < current step
-    before_window = np.searchsorted(skey, codes.astype(np.int64) * big + np.maximum(step - window, 0), side="left")
+    window_start = np.searchsorted(steps_sorted, np.maximum(step - window, 0), side="left")  # first step in window
+    before_window = np.searchsorted(skey, codes * width + window_start, side="left")
 
     out[f"{prefix}_prior_txns"] = before_now - group_start
     has_prior = before_now > group_start

@@ -1,0 +1,112 @@
+[sprint py] all 2 compute slots busy (machine is memory-bound); waiting 0s...
+[sprint py] all 2 compute slots busy (machine is memory-bound); waiting 60s...
+[run_all] models: outputs exist, skipped
+shipped_val: 45,000 rows, 59 frauds, 1s
+shipped_test: 45,000 rows, 58 frauds, 2s
+fresh_101: 300,000 rows, 390 frauds, 9s
+fresh_102: 300,000 rows, 390 frauds, 15s
+fresh_103: 300,000 rows, 390 frauds, 22s
+fresh_104: 300,000 rows, 390 frauds, 29s
+[run_all] score_pool_a: exit 0, 30s (total 30s)
+fresh_105: 300,000 rows, 390 frauds, 7s
+fresh_106: 300,000 rows, 390 frauds, 13s
+fresh_107: 300,000 rows, 390 frauds, 20s
+fresh_108: 300,000 rows, 390 frauds, 26s
+[run_all] score_pool_b: exit 0, 28s (total 58s)
+fresh_201: 300,000 rows, 390 frauds, 4s
+fresh_202: 300,000 rows, 390 frauds, 8s
+fresh_203: 300,000 rows, 390 frauds, 12s
+fresh_204: 300,000 rows, 390 frauds, 16s
+[run_all] score_valdraws: exit 0, 17s (total 74s)
+anatomy, rates, pairwise, floor: 2s
+disparity: 16s
+null rules: 23s
+done: 26s
+[run_all] segments: exit 0, 27s (total 102s)
+pool ready: 2,400,000 rows, 3120 frauds, 1s
+m0: 25 draws evaluated, 13s
+m1: evaluated, 16s
+m2: evaluated, 19s
+m3: evaluated, 22s
+m4: evaluated, 25s
+frontier and oracle: 30s
+done 43s
+[run_all] policies: exit 0, 44s (total 146s)
+{
+ "test_rows_changing_amount_band": {
+  "test_bins_vs_train_bins": 301,
+  "test_bins_vs_validation_bins": 234
+ },
+ "parity_verdicts_now": {
+  "about right": 10,
+  "too few frauds": 9
+ },
+ "parity_verdicts_committed": {
+  "about right": 13,
+  "overstates": 5,
+  "understates": 1
+ },
+ "capped_fpr_on_validation": {
+  "global_validation_fpr": 0.0008010502659041855,
+  "by_type": [
+   {
+    "type": "CASH_IN",
+    "legit_rows": 9850,
+    "false_positives_allowed": 7,
+    "flagged_at_old_cap": 42,
+    "flagged_at_new_cap": 4,
+    "old_cap": 0.000180259422791532,
+    "new_cap": 0.00018025942279153203,
+    "flagged_at_global_threshold": 0
+   },
+   {
+    "type": "CASH_OUT",
+    "legit_rows": 15725,
+    "false_positives_allowed": 12,
+    "flagged_at_old_cap": 13,
+    "flagged_at_new_cap": 12,
+    "old_cap": 0.8887308435555308,
+    "new_cap": 0.8887308435555309,
+    "flagged_at_global_threshold": 23
+   },
+   {
+    "type": "DEBIT",
+    "legit_rows": 467,
+    "false_positives_allowed": 0,
+    "flagged_at_old_cap": 1,
+    "flagged_at_new_cap": 0,
+    "old_cap": 0.004635791749061514,
+    "new_cap": 0.004635791749061515,
+    "flagged_at_global_threshold": 0
+   },
+   {
+    "type": "PAYMENT",
+    "legit_rows": 15245,
+    "false_positives_allowed": 12,
+    "flagged_at_old_cap": 13,
+    "flagged_at_new_cap": 11,
+    "old_cap": 0.00587022443474373,
+    "new_cap": 0.005870224434743731,
+    "flagged_at_global_threshold": 0
+   },
+   {
+    "type": "TRANSFER",
+    "legit_rows": 3654,
+    "false_positives_allowed": 2,
+    "flagged_at_old_cap": 3,
+    "flagged_at_new_cap": 2,
+    "old_cap": 0.9926941433693361,
+    "new_cap": 0.9926941433693363,
+    "flagged_at_global_threshold": 13
+   }
+  ]
+ }
+}
+          policy  test_cost  precision  recall  fp  fn  disparity_ratio worst_group
+          global       89.0     0.5761  0.9138  39   5           4.1869    TRANSFER
+      capped_fpr      124.0     0.7705  0.8103  14  11           2.8441    CASH_OUT
+per_segment_cost       80.0     0.6386  0.9138  30   5           5.4429    TRANSFER
+[run_all] shipped: exit 0, 2s (total 148s)
+wrote /Users/vamikasinghal/new_project/.claude/worktrees/wf_09dcec82-f87-3/experiments/results/a09-fairness/summary.json
+[run_all] summary: exit 0, 1s (total 149s)
+exit 0

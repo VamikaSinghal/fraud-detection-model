@@ -1,0 +1,273 @@
+{
+ "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+ "python": "3.11.16",
+ "readme_bullets": {
+  "source": "readme_bullets.json",
+  "labelled_bullets": 24,
+  "xgb_tuned_first": {
+   "differ_from_committed": [
+    "Model",
+    "Confidence",
+    "Scorecard",
+    "Features",
+    "Training",
+    "Evasion",
+    "Fragility",
+    "Uncertainty",
+    "Novelty",
+    "Calibration",
+    "Policy",
+    "Conformal",
+    "Poisoning",
+    "Feedback loop",
+    "Time",
+    "Thresholds",
+    "Privacy",
+    "Release gate",
+    "Explanations",
+    "Safety mechanisms"
+   ],
+   "n_differ_from_committed": 20,
+   "differ_from_tuned_first_at_the_same_head": [
+    "Model",
+    "Confidence",
+    "Scorecard",
+    "Features",
+    "Training",
+    "Evasion",
+    "Fragility",
+    "Uncertainty",
+    "Calibration",
+    "Policy",
+    "Conformal",
+    "Time",
+    "Thresholds",
+    "Privacy",
+    "Explanations",
+    "Safety mechanisms"
+   ],
+   "n_differ_from_tuned_first": 16,
+   "differ_from_committed_but_print_what_tuned_first_prints": [
+    "Feedback loop",
+    "Novelty",
+    "Poisoning",
+    "Release gate"
+   ],
+   "also_differ_from_committed_in_tuned_first": [
+    "Explanations",
+    "Feedback loop",
+    "Fragility",
+    "Novelty",
+    "Poisoning",
+    "Release gate",
+    "Time"
+   ],
+   "also_differ_from_committed_in_reproduce_final": [
+    "Explanations",
+    "Fragility",
+    "Novelty",
+    "Release gate",
+    "Time"
+   ]
+  },
+  "literal": {
+   "differ_from_committed": [
+    "Model",
+    "Confidence",
+    "Scorecard",
+    "Features",
+    "Training",
+    "Evasion",
+    "Fragility",
+    "Uncertainty",
+    "Novelty",
+    "Calibration",
+    "Policy",
+    "Conformal",
+    "Poisoning",
+    "Feedback loop",
+    "Time",
+    "Thresholds",
+    "Privacy",
+    "Release gate",
+    "Explanations",
+    "Safety mechanisms"
+   ],
+   "n_differ_from_committed": 20,
+   "differ_from_tuned_first_at_the_same_head": [
+    "Model",
+    "Confidence",
+    "Scorecard",
+    "Features",
+    "Training",
+    "Evasion",
+    "Fragility",
+    "Uncertainty",
+    "Calibration",
+    "Policy",
+    "Conformal",
+    "Time",
+    "Thresholds",
+    "Privacy",
+    "Explanations",
+    "Safety mechanisms"
+   ],
+   "n_differ_from_tuned_first": 16,
+   "differ_from_committed_but_print_what_tuned_first_prints": [
+    "Feedback loop",
+    "Novelty",
+    "Poisoning",
+    "Release gate"
+   ],
+   "also_differ_from_committed_in_tuned_first": [
+    "Explanations",
+    "Feedback loop",
+    "Fragility",
+    "Novelty",
+    "Poisoning",
+    "Release gate",
+    "Time"
+   ],
+   "also_differ_from_committed_in_reproduce_final": [
+    "Explanations",
+    "Fragility",
+    "Novelty",
+    "Release gate",
+    "Time"
+   ]
+  },
+  "tuned_first_differs_from_committed": [
+   "Explanations",
+   "Feedback loop",
+   "Fragility",
+   "Novelty",
+   "Poisoning",
+   "Release gate",
+   "Time"
+  ],
+  "reproduce_final_differs_from_committed": [
+   "Explanations",
+   "Fragility",
+   "Novelty",
+   "Release gate",
+   "Time"
+  ]
+ },
+ "documents": {
+  "source": [
+   "compare_literal_vs_committed_4e2fb2f.json",
+   "compare_tuned_first_vs_committed_4e2fb2f.json"
+  ],
+  "documents": 30,
+  "readme_order": {
+   "identical": 0,
+   "timing_only": 3,
+   "substantive": 27
+  },
+  "tuned_order": {
+   "identical": 12,
+   "timing_only": 3,
+   "substantive": 15
+  },
+  "substantive_in_both_orders": [
+   "MODEL_CARD.md",
+   "README.md",
+   "REPORT.md",
+   "THREAT_MODEL.md",
+   "reports/counterfactual.md",
+   "reports/drift.md",
+   "reports/fairness.md",
+   "reports/lineage.md",
+   "reports/ood.md",
+   "reports/release.md",
+   "reports/robustness.md",
+   "reports/safety_evals.md",
+   "reports/scorecard.md",
+   "reports/stability.md",
+   "reports/uncertainty.md"
+  ],
+  "substantive_in_the_readme_order_only": [
+   "reports/ablation.md",
+   "reports/calibration.md",
+   "reports/confidence.md",
+   "reports/conformal.md",
+   "reports/experiments.md",
+   "reports/feedback.md",
+   "reports/poison.md",
+   "reports/policy.md",
+   "reports/privacy.md",
+   "reports/replay.md",
+   "reports/results.md",
+   "reports/threshold_policy.md"
+  ],
+  "substantive_in_the_tuned_order_only": []
+ },
+ "parquet": {
+  "files": {
+   "train": {
+    "created_by": [
+     "parquet-cpp-arrow version 26.0.1"
+    ],
+    "pandas_version": [
+     "3.1.1"
+    ],
+    "sha256": "7f00c3b5ce4d4a1b79513d865bd2f52e361b6832c7e266e8c7d175c1e4c7b1b1"
+   },
+   "val": {
+    "created_by": [
+     "parquet-cpp-arrow version 26.0.1"
+    ],
+    "pandas_version": [
+     "3.1.1"
+    ],
+    "sha256": "1d509c55a9e402ddc3f7ce87615f66120e10eb72e261181659ff88cbaafe3489"
+   },
+   "test": {
+    "created_by": [
+     "parquet-cpp-arrow version 26.0.1"
+    ],
+    "pandas_version": [
+     "3.1.1"
+    ],
+    "sha256": "15c3e3a17f2e8dc2efbede974eabb9be9e2d44871bdc2c359e08e09a87348a50"
+   }
+  },
+  "data_fingerprint": "c9fcae0db77b8e38"
+ },
+ "fingerprints": {
+  "before": "47a388d",
+  "bundles": {
+   "best.joblib": {
+    "estimator": "0fb7aed76a11d215",
+    "decision": "3e71173464d3bebc",
+    "unchanged": true
+   },
+   "hardened.joblib": {
+    "estimator": "96ed296caa14c0fb",
+    "decision": "287fc7e07e18c2dd",
+    "unchanged": true
+   },
+   "hist_gradient_boosting.joblib": {
+    "estimator": "0fb7aed76a11d215",
+    "decision": "ffd65f715ab457f4",
+    "unchanged": true
+   },
+   "logistic_regression.joblib": {
+    "estimator": "f16079b72d3340c5",
+    "decision": "6ac19050990296b7",
+    "unchanged": true
+   },
+   "random_forest.joblib": {
+    "estimator": "d1383c318ee7922c",
+    "decision": "6471ede5fb17e681",
+    "unchanged": true
+   },
+   "temporal.joblib": {
+    "estimator": "027ccb5fe47c0b2f",
+    "decision": "5c6396f3cab6dd31",
+    "unchanged": true
+   }
+  },
+  "all_unchanged": true
+ }
+}
