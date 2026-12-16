@@ -11,10 +11,12 @@ already finds (`docs/data_realism_audit.md`), and the decision the system takes 
 the model-level recall suggests (step 5). Read the numbers as "the pipeline works and is reproducible", not as
 "this catches 91% of fraud".
 
-Every command and output below was run from a clean copy of the repository at commit `31ce390`
-(`scripts/sprint/a20-portfolio/quickstart.steps`; the sprint ran the command each `make` target runs, with a shared
-virtualenv instead of `uv`). The data and all seeds are fixed, so your numbers should match to the last digit; your
-timings will differ.
+Every command and output below was run from a clean copy of the repository (the sprint branch at `1431b4c` plus
+this guide; `scripts/sprint/a20-portfolio/quickstart.steps`). The check ran the command each `make` target runs, in
+a shared virtualenv instead of `uv`; `make` and `uv` themselves were not run. The data and all seeds are fixed, so
+on the same library versions your numbers should match to the last digit; with other versions of scikit-learn or
+numpy they may not (`docs/reproducibility_audit.md`). Lines marked `...` are shortened. The eight steps took 2.5
+minutes of wall time, 112 seconds of it in `make tune`.
 
 ## 0. Install (about a minute with a warm cache)
 
@@ -54,7 +56,7 @@ test: 45,000 rows, fraud rate 0.1289%
 This checks the schema, adds each account's history from strictly earlier transactions, and writes
 `data/processed/{train,val,test}.parquet`.
 
-## 3. Tune, train and evaluate (about two minutes)
+## 3. Tune, train and evaluate (about two and a half minutes)
 
 Tune first: `fraud-train` applies `models/tuned_params.json` only if it already exists.
 
@@ -67,21 +69,36 @@ make evaluate
 `make tune` runs 12 random-search trials of HistGradientBoosting on the validation split and ends with
 
 ```
-<<PENDING-tune>>
+searching hist_gradient_boosting (12 trials)
+  default: 0.8126
+  trial  1: 0.8405  {...}
+  ...
+  trial  7: 0.8859  {'learning_rate': 0.05, 'max_leaf_nodes': 15, 'min_samples_leaf': 10, 'l2_regularization': 0.1, 'max_iter': 1000}
+  ...
+  trial 12: 0.7500  {...}
+wrote reports/tuning.md; tuned params for ['hist_gradient_boosting'] saved to models/tuned_params.json (fraud-train applies them)
 ```
 
 `make train` fits logistic regression, random forest and HistGradientBoosting and picks the best by validation
 PR-AUC:
 
 ```
-<<PENDING-train>>
+train 210,000 rows, val 45,000 rows, 28 features, pos_weight 768.2, xgboost unavailable
+applied tuned params to hist_gradient_boosting: {'l2_regularization': 0.1, 'learning_rate': 0.05, 'max_iter': 1000, 'max_leaf_nodes': 15, 'min_samples_leaf': 10}
+  logistic_regression: val PR-AUC 0.3177, ROC-AUC 0.9916, ...
+  random_forest: val PR-AUC 0.7263, ROC-AUC 0.9977, ...
+  hist_gradient_boosting: val PR-AUC 0.8859, ROC-AUC 0.9995, ...
+best model by val PR-AUC: hist_gradient_boosting
 ```
 
 `make evaluate` tunes each model's threshold on validation (a missed fraud costs ten false alarms) and scores the
 test split once:
 
 ```
-<<PENDING-evaluate>>
+logistic_regression: thr 0.9986 | test PR-AUC 0.3453 P 0.3023 R 0.4483 F1 0.3611
+random_forest: thr 0.5420 | test PR-AUC 0.7451 P 0.6076 R 0.8276 F1 0.7007
+hist_gradient_boosting: thr 0.6053 | test PR-AUC 0.8887 P 0.5761 R 0.9138 F1 0.7067
+wrote reports/results.md and figures; best = hist_gradient_boosting
 ```
 
 These are the README's headline numbers: PR-AUC 0.8887, precision 0.5761, recall 0.9138 at threshold 0.6053 (53 of
@@ -95,7 +112,8 @@ make calibrate
 ```
 
 ```
-<<PENDING-calibrate>>
+Brier raw 0.00097 -> cal 0.00034; ECE raw 0.0019 -> cal 0.0002
+cost threshold 0.0909; review band [0.0091, 0.9) = 0.30% of traffic, auto cost 30 (no-review cost 89)
 ```
 
 This attaches an isotonic calibrator, a cost threshold and a review band to `models/best.joblib`. From now on a
@@ -109,13 +127,24 @@ fraud-predict sample.csv scored.csv
 ```
 
 ```
-<<PENDING-predict>>
+schema warning: fraud rate 0.0000% is outside the expected range (0, 5%]
+hist_gradient_boosting scored 2,000 rows -> 1 flagged (threshold 0.6053)
+decisions: {'legit': 1994, 'review': 6}
 ```
 
-`scored.csv` has `fraud_probability`, `calibrated_probability` and `decision` for each row. Note the gap between the
-two lines: `flagged` counts rows over the raw-score threshold, the decisions are what the system does. On the whole
-test split, after the full pipeline (which adds an out-of-distribution check that forces review), the three-way rule
-blocks 12 of the 58 frauds automatically and sends 43 to review (audit AUD-09).
+`scored.csv` has `fraud_probability`, `calibrated_probability` and `decision` for each row. The schema warning is
+expected: the first 2,000 rows of the file happen to contain no fraud, so the one flagged row is a false alarm.
+Note the gap between the last two lines: `flagged` counts rows over the raw-score threshold (0.6053), the decisions
+are what the system does. Here nothing is blocked (blocking needs a calibrated probability of at least 0.9) and six
+rows, the flagged one among them, go to an analyst. On the whole test split, after the full pipeline (which adds an
+out-of-distribution check that also forces review), the three-way rule blocks 12 of the 58 frauds automatically,
+sends 43 to review and lets 3 through (audit AUD-09).
+
+The transaction in step 6 has the shape of a real PaySim fraud (a transfer of the sender's whole balance; on the
+open PaySim copy `amount == oldbalanceOrg` alone finds 97.8% of frauds and no legitimate transfer or cash-out,
+`docs/dataset_research.md`)
+and gets `review`, not `fraud`, with a raw score of 0.30. The synthetic generator marks its frauds with a different
+bookkeeping pattern (`docs/data_realism_audit.md`), a reminder that the model learned this generator, not PaySim.
 
 ## 6. Serve it (seconds)
 
@@ -133,7 +162,10 @@ curl -s -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/json
 ```
 
 ```
-<<PENDING-serve>>
+{"status":"ok","model":"hist_gradient_boosting","threshold":0.6053428547829771,"calibrated":true,
+ "review_band":[0.0091,0.9],"ensemble":false,"ood_detector":false,"auth":false,"auth_required":false}
+{"decision":"review","fraud_probability":0.302593361821839,"calibrated_probability":0.01282051282051282,
+ "evasion_risk":null,"out_of_distribution":null}
 ```
 
 The API is open when `FRAUD_API_KEY` is unset, which is fine on localhost; the Docker image refuses to score until

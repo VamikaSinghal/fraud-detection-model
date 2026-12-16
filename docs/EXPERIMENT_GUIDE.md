@@ -111,8 +111,8 @@ fraud-registry validate [--study S]      # exit 1 if any record lacks the requir
 
 `validate` requires `experiment_id`, `study`, `name`, `timestamp`, `git` (with a commit), `dataset` and `metrics`,
 and rejects unknown fields. It warns, without failing, when a record was made from a dirty working tree (the commit
-does not fully describe the code that ran) or has no data fingerprint. On this branch it prints
-`97/97 records have complete provenance` (with seven warnings) before this study's records are added.
+does not fully describe the code that ran) or has no data fingerprint. On the sprint branch at `1431b4c` it prints
+`167/167 records have complete provenance` (with four warnings) before this study's records are added.
 
 `compare` only lines up records that use the same metric name, so agree on names within a study (`pr_auc`,
 `recall`, `precision`, `cost`); different studies here use different names, and
