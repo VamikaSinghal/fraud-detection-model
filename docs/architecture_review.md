@@ -15,36 +15,51 @@ and 58 frauds), never real PaySim.
    experiments), and the threat model told the reader twice to run `make trust`, which produces none of them.
    **Fixed** in the files this review owns: one artifact loader remembers what was missing and names the `make`
    target that writes it. Now 0 silent in all three; with every artifact present the text is byte-identical to before.
-2. **The documented pipeline evaluates a model nobody tuned.** The README quick start runs
+2. **On a clean checkout, the documented pipeline evaluates a model nobody tuned.** The README quick start, read
+   top to bottom, runs
    `make splits && make train && make evaluate` and only then `make tune`, and never trains again; `make real` runs
    `train tune evaluate`. `fraud-train` applies `models/tuned_params.json` only if the file exists when it runs and
    `fraud-tune` writes nothing else, so in both orders the evaluated model is the untuned default, or, on a machine
    that kept an old `tuned_params.json`, a model tuned on other data. The sprint baseline reproduced the headline
    exactly only because its script ran `tune` before `train`. Run as documented (E5), the pipeline reports test
    PR-AUC 0.8547, precision 0.74 and recall 0.83 at threshold 0.247 instead of the README's 0.8887, 0.58 and 0.91 at
-   0.605 (synthetic data, seed 42, 58 test frauds). **Open** (Makefile and README are not mine; strict
-   expected-failure test added).
+   0.605 (synthetic data, seed 42, one run, 58 test frauds; the gap is inside the tuned model's own PR-AUC
+   interval [0.81, 0.95], and the orchestrator's 20-seed paired comparison puts the tuning gain at +0.033). This
+   needs a clean checkout (`models/` is not committed; a kept `tuned_params.json` changes the outcome) and a
+   literal reading of the README list; `make real` is the unambiguous case. **Open** (Makefile and README are not
+   mine; strict expected-failure test added).
 3. **The monitoring reference is not tied to a model.** `models/monitor_reference.json` holds one model's score
-   histogram, alert rate and threshold but no fingerprint. `fraud-monitor` keeps an existing one, `fraud-replay` and
-   `/monitor` reuse it silently, `fraud-lineage` does not track it and promotion does not invalidate it. This is the
-   AUD-28 bug class (state fitted to one model's scores used with another), outside the bundle where the AUD-28 fix
-   cannot see it. **Open** (strict expected-failure test).
+   histogram, alert rate and threshold but no fingerprint. `make monitor` rebuilds it on every call
+   (`fraud-monitor --reference`), but none of `make trust`, `make all` or `make real` runs it; `fraud-monitor`
+   without `--reference`, `fraud-replay` and `/monitor` reuse an existing file silently; `fraud-lineage` does not
+   track it and promotion does not invalidate it. This is the AUD-28 bug class (state fitted to one model's scores
+   used with another), outside the bundle where the AUD-28 fix cannot see it. **Downgraded to LOW** after
+   independent verification: the mechanism holds by code reading, but no wrong monitoring verdict from a stale
+   reference was produced or measured (impact not measured here), and the baseline `models/` has no reference
+   file, so replay currently builds a fresh one in memory. **Open** (strict expected-failure test).
 4. **The provenance stamp describes the file system, not the data.** `config.data_source()` says "PaySim (Kaggle
    ealaxi/paysim1)" whenever any file sits at `data/raw/PS_20174392719_1491204439457_log.csv`, whatever produced
    `data/processed`. **Open** (strict expected-failure test). Items 2 and 4 meet in `make real`, the step the
    earlier audit's AUD-20 action asks for before any finding is stated about fraud: as written it would evaluate an
-   untuned model, write the documents before feedback and poison run, and stamp every leftover synthetic artifact
-   it never re-runs (ablation, experiments, release) as PaySim.
+   untuned model and write the documents before feedback and poison run (both read from the Makefile). A
+   further consequence, **an untested prediction** (no real PaySim was available, so `make real` was never run):
+   the stamp on leftover synthetic artifacts it never re-runs (ablation, experiments, release) could read PaySim.
+   Two mitigations in the code limit this: reports embedded in REPORT.md keep the stamp written when they were
+   generated, and lineage lists artifacts older than the model as stale in the model card and summary.
 5. **Import-time path binding is systemic, but currently contained.** AUD-39 left `monitor.REFERENCE_PATH` open; the
-   code has 38 module-level path constants in 34 modules, and the tests carry 38 hand-written redirects. A full test
-   run under a file-hash audit wrote **nothing** into the repository, so today the redirects hold; the hazard is the
-   next test that forgets one. **Fixed** for the 7 modules this review owns (30 constants in 27 modules remain).
+   code had 38 module-level path constants in 34 modules, and the tests carry 38 hand-written redirects. A full test
+   run under a file-hash audit wrote no file into the repository outside tool caches (`.hypothesis/`, `__pycache__`
+   and the other directories `write_audit.py` skips), so today the redirects hold; the hazard is the next test that
+   forgets one. **Fixed** for the 7 modules this review owns (30 constants in 27 modules remain at the review's
+   commit).
 6. **Two small bugs fixed**: `scorecard.rank` raised on any axis it could not measure (NaN), losing a whole
    `fraud-scorecard` run; importing `fraud_detection.dashboard` ran the Streamlit app.
 7. **What holds up**: no import cycle at module level; threshold tuning has one implementation; the two ECE
-   implementations agree exactly; there is no bare `except` and only three deliberate broad ones; dead code is
-   almost absent; and the second definition of the model input (`train.load_split`) gives the same scores as
-   `features.matrix` (largest difference 3.3e-16 across the three saved models).
+   implementations agree exactly (E8; not re-run by the independent verification); there is no bare `except` and
+   only three deliberate broad ones; the name-based reference count finds almost no dead code (a lower bound: any
+   matching string counts as a reference); and the second definition of the model input (`train.load_split`) gives
+   the same scores as `features.matrix` (largest difference 3.3e-16 across the three saved models; this review's
+   measurement only, not re-run by the independent verification).
 
 ## Method
 
@@ -66,10 +81,15 @@ and 58 frauds), never real PaySim.
   run, and the 25 reports REPORT.md embeds) and the text the unmodified code generated from it
   (`experiments/results/a11-architecture/golden/`). `tests/test_sprint_architecture.py` rebuilds MODEL_CARD.md,
   THREAT_MODEL.md, REPORT.md and the README summary from that set and requires byte equality (dates normalised).
-- **Fails without the fix**: the new tests were also run against a copy of the pre-change source: 10 regression tests
-  fail there, and the 4 golden tests plus 3 guards pass there and here (see Refactors).
+- **Fails without the fix**: the new tests (strict-xfail tests deselected) were also run against a copy of the
+  pre-change source: 11 fail there (10 regression tests plus the dashboard import test, which this review first
+  counted separately), and the 4 golden tests plus 3 guards pass there and here: 11 failed, 7 passed, as
+  independent verification reproduced (see Refactors). Three of the 11 fail only because a new function does not
+  exist yet (default paths, config helpers, `PRODUCERS`): they show the API is new, not that behaviour was wrong.
 - **Load caveat**: during the review the 8-core machine ran at load average 25-200 (about twenty agents). Timings are
   wall-clock under that load, not performance measurements.
+- **Line numbers** cite the review's commit (`63a7e9b`). `worktree-sprint` has since changed some cited files
+  (`monitor.py`, `replay.py`, `api.py`, `lineage.py`, `Makefile`); see [Status at this correction](#status-at-this-correction).
 
 ## Layers as the code depends on them
 
@@ -178,21 +198,21 @@ Severity is about the project's claims and the owner's decisions, not code style
 |---|---|---|---|---|---|
 | ARC-01 | MEDIUM | Documents dropped sections silently when an artifact was missing, contradicting the docstrings of `model_card.py`, `report.py`, `threat_model.py` and ARCHITECTURE.md ("a section it cannot find says 'not run'"). | E2: one artifact removed at a time, silent 15 of 24 (model card), 21 of 25 (README summary), 7 of 11 (threat model); clean `make all`: absent artifacts named 1 of 5, 1 of 6, 0 of 3. After the fix: 0 silent; 5 of 5, 6 of 6, 3 of 3. | `missing_artifacts.py`; `test_every_missing_artifact_is_named_with_the_target_that_writes_it` | fixed |
 | ARC-02 | LOW | The threat model's fallback "run `make trust`" is wrong for poisoning, feedback and release: `make trust` does not run them. | `Makefile:126`; old `threat_model.py:209`; 2 such hints after a clean `make all` | `test_threat_model_points_at_the_target_that_produces_the_artifact` | fixed |
-| ARC-03 | MEDIUM | The monitor reference records no model identity and is reused silently after any retrain or promotion. | `monitor.build_reference` returns n, threshold, alert_rate, mean_score, score_hist, features (`monitor.py:37-50`); kept if present (`monitor.py:97`); reused by `replay.py:194` and `api.py:223`, which compare the new model's scores with the old model's histogram and threshold; absent from `lineage.MODEL_ARTIFACTS` and from `release.REFIT_AFTER_PROMOTION`; no `make` goal writes it (artifact graph) | `test_monitor_reference_records_the_model_it_describes` (strict xfail) | open, new |
+| ARC-03 | LOW (was MEDIUM; partially confirmed by independent verification) | The monitor reference records no model identity and is reused silently by `fraud-replay`, `/monitor` and `fraud-monitor` without `--reference` after a retrain or promotion. `make monitor` rebuilds it on every call; none of `make trust`, `make all` or `make real` runs it. Impact not measured: no wrong monitoring verdict from a stale reference was produced. | `monitor.build_reference` returns n, threshold, alert_rate, mean_score, score_hist, features (`monitor.py:37-50`); kept if present when `--reference` is not given (`monitor.py:97`); reused by `replay.py:194` and `api.py:223`, which compare the new model's scores with the old model's histogram and threshold; absent from `lineage.MODEL_ARTIFACTS` and from `release.REFIT_AFTER_PROMOTION`; written by `make monitor` (`Makefile:41-42`, `fraud-monitor --reference`), by none of the trust / all / real chains (`static_baseline/artifact_flow.json`: "written_outside_goal_by: [monitor]") | `test_monitor_reference_records_the_model_it_describes` (strict xfail; asserts only a missing key) | open, new |
 | ARC-04 | MEDIUM | The README order and `make real` evaluate an untuned model. | README lines 62-63; `Makefile:157`; `train.py:134-139`; `tune.py:114-116`; E5 | `readme_order.py`; `test_make_real_tunes_before_it_trains` (strict xfail) | open, new |
 | ARC-05 | LOW | `fraud-tune` keeps a model's previous parameters when a new search keeps the default: `tuning.md` says "Default kept" and the next `fraud-train` applies the old parameters. | `tune.py:114-116` writes `{**existing, **chosen}`; E9 | `test_tune_drops_parameters_that_a_new_search_rejects` (strict xfail) | open, new |
-| ARC-06 | MEDIUM | Every document's provenance stamp is `RAW_CSV.exists()`, not the origin of `data/processed`; `datasheet.build` uses the same test; `tests/conftest.py` does not patch `RAW_CSV`, so stamps in tests depend on the developer's `data/raw`. Combined with ARC-04 and the known document staleness, a real-data run would stamp leftover synthetic ablation, experiments and release numbers as PaySim. | `config.py:26-30`; `datasheet.py:51`; E6 | `probes.py provenance`; `test_provenance_stamp_describes_the_processed_data` (strict xfail) | open, new |
-| ARC-07 | LOW | Import-time path binding is systemic: 38 constants in 34 modules, 38 hand-written test redirects, 41 definition-time defaults. Contained today (E1: the full suite wrote no file in the repository); a test that forgets a redirect would write into it, and tests still read real-repository files (`monitor.REFERENCE_PATH`, `lineage.DOCS`, `config.RAW_CSV`). AUD-39 named only `REFERENCE_PATH`. | `static_baseline/import_time.json`, `test_patch_burden.json`; E1 | `archgraph.py`; `write_audit.py`; `test_outputs_follow_config_root_when_the_module_runs` | fixed in the 7 owned modules; open elsewhere |
+| ARC-06 | LOW (was MEDIUM; partially confirmed by independent verification) | Every document's provenance stamp is `RAW_CSV.exists()`, not the origin of `data/processed`; `datasheet.build` uses the same test; `tests/conftest.py` does not patch `RAW_CSV`, so stamps in tests depend on the developer's `data/raw`. Untested prediction (no real PaySim, `make real` never run): combined with ARC-04 and the known document staleness, a real-data run could stamp leftover synthetic ablation, experiments and release numbers as PaySim. Mitigations in the code: reports embedded in REPORT.md keep the stamp from when they were written, and lineage lists artifacts older than the model as stale in the card and summary. | `config.py:26-30`; `datasheet.py:55`; E6 | `probes.py provenance`; `test_provenance_stamp_describes_the_processed_data` (strict xfail) | open, new |
+| ARC-07 | LOW | Import-time path binding is systemic: 38 constants in 34 modules, 38 hand-written test redirects, 41 definition-time defaults. Contained today (E1: the full suite wrote no file in the repository outside tool caches); a test that forgets a redirect would write into it, and tests still read real-repository files (`monitor.REFERENCE_PATH`, `lineage.DOCS`, `config.RAW_CSV`). AUD-39 named only `REFERENCE_PATH`. | `static_baseline/import_time.json`, `test_patch_burden.json`; E1 | `archgraph.py`; `write_audit.py`; `test_outputs_follow_config_root_when_the_module_runs` | fixed in the 7 owned modules; open elsewhere |
 | ARC-08 | LOW | `scorecard.rank` raised `IntCastingNaNError` on any NaN (a model that catches no test fraud has no counterfactual distance; no segment large enough gives no disparity), after every model had been measured. The existing scorecard test tolerates NaN `mi_auc_fraud`, which would have crashed the run first. | E7 | `test_scorecard_rank_survives_an_axis_that_could_not_be_measured` | fixed |
 | ARC-09 | LOW | Importing `fraud_detection.dashboard` ran the whole Streamlit app (module-level `main()`): model load, scoring, counterfactual search and every attack. | old `dashboard.py:196`; probe: 1 `set_page_config` call on import before, 0 after | `test_importing_the_dashboard_does_not_run_the_app` | fixed |
-| ARC-10 | LOW | Serving imports the research stack: `import fraud_detection.api` loads matplotlib.pyplot, shap, `drift`, `train`, `evaluate`, `lineage`; the first `score()` adds `calibration`, `ood` and the attack library. | E4 | `probes.py serving`; `test_serving_does_not_import_the_training_or_plotting_stack` (strict xfail) | open (proposal) |
-| ARC-11 | LOW | ARCHITECTURE.md says there is no second definition of the model's input. `train.load_split` (no column alignment, no float cast) feeds 15 modules; 7 more re-implement the alignment with `reindex`; `api._score` engineers every request twice (`score()`, then `matrix()`). Today the definitions agree exactly. | E3 | `probes.py input_paths` | open (latent) |
-| ARC-12 | LOW | Fragile configuration: `TRAIN_FRAC` is never read (`data.split` derives the train share from `VAL_FRAC + TEST_FRAC`), so editing it does nothing; the 1.25 disparity line is a constant in `fairness.py` and a literal in four generated texts (fairness table header, `thresholds.py`, `report.py`, `model_card.py`); the OOD "catches" rule is computed in four modules. | `static_baseline/dead_code.json`, `magic_numbers.json`, `repeated_expressions.json` | `archgraph.py`; guard `test_documents_quote_the_disparity_line_fairness_uses` | open (guarded) |
+| ARC-10 | LOW | Serving imports the research stack: `import fraud_detection.api` loads matplotlib.pyplot, shap, `drift`, `train`, `evaluate`, `lineage`; the first `score()` adds `calibration`, `ood` and the attack library. | E4 (import chain confirmed by independent verification; the 12 / 15 module counts are this review's measurement only) | `probes.py serving`; `test_serving_does_not_import_the_training_or_plotting_stack` (strict xfail) | open (proposal) |
+| ARC-11 | LOW | ARCHITECTURE.md says there is no second definition of the model's input. `train.load_split` (no column alignment, no float cast) feeds 15 modules; 7 more re-implement the alignment with `reindex`; `api._score` engineers every request twice (`score()`, then `matrix()`). Today the definitions agree exactly. | E3 (not re-run by independent verification, which spot-checked only the call sites) | `probes.py input_paths` | open (latent) |
+| ARC-12 | LOW | Fragile configuration: `TRAIN_FRAC` is never read (`data.split` derives the train share from `VAL_FRAC + TEST_FRAC`), so editing it does nothing; the 1.25 disparity line is a constant in `fairness.py` and a literal in four generated texts (fairness table header, `thresholds.py`, `report.py`, `model_card.py`); the OOD "catches" rule is computed in four modules. | `static_baseline/dead_code.json`, `magic_numbers.json`, `repeated_expressions.json` (independent verification confirmed `TRAIN_FRAC` is unread; the disparity-literal and OOD-rule counts were not re-derived) | `archgraph.py`; guard `test_documents_quote_the_disparity_line_fairness_uses` | open (guarded) |
 | ARC-13 | LOW | The most complex function in the code base, `model_card.build` (complexity 116), had no test; no test referenced `model_card` at all. | `grep -l model_card tests/` was empty at the base | golden and missing-artifact tests | fixed (covered) |
-| ARC-14 | LOW | `make trust` and `make all` never run ablation, experiments, release, feedback, poison or tune, yet the documents read their artifacts; `make real` regenerates the documents before feedback and poison although its last line says they are regenerated; `replay` reads `monitor_reference.json`, which no goal writes. | artifact graph, `static_baseline/artifact_flow.json` | `test_make_real_writes_documents_after_the_modules_they_quote` (strict xfail) | confirmed prior (the baseline snapshot noted the release/feedback/poison staleness for the README order); extended |
+| ARC-14 | LOW | `make trust` and `make all` never run ablation, experiments, release, feedback, poison or tune, yet the documents read their artifacts; `make real` regenerates the documents before feedback and poison although its last line says they are regenerated; `replay` reads `monitor_reference.json`, which none of these three chains writes (only `make monitor` does, ARC-03). | artifact graph, `static_baseline/artifact_flow.json` | `test_make_real_writes_documents_after_the_modules_they_quote` (strict xfail) | confirmed prior (the baseline snapshot noted the release/feedback/poison staleness for the README order); extended |
 | ARC-15 | LOW | Silent fallback for a bundle without attachments: `train.main` overwrites `models/best.joblib` with a bare bundle (no threshold, calibrator, band, conformal or OOD; `train.py:158`), and 16 call sites in 14 modules then use `bundle.get("threshold", 0.5)` without a warning, while `predict.score` quietly skips calibration and the OOD override. Visible only in `/health` and `/version`. This is the mechanism behind AUD-39's test pollution, on the production side. | `grep -rn 'get("threshold", 0.5)' src` | code reading | open |
-| ARC-16 | NOT AN ISSUE | Hypothesis: the import-time path constants make the test suite write into the repository. Refuted for this checkout: a full run wrote, modified or deleted no file outside its temporary workspace. | E1, `test_writes.json` | `write_audit.py` | refuted |
-| ARC-17 | NOT AN ISSUE | Hypothesis: duplicated metric logic has diverged. Threshold tuning has one implementation (`evaluate.tune_threshold`, 9 callers); the two ECE implementations agree to 0.0 on 2,000 random cases. | E8; `static_baseline/repeated_expressions.json` | `probes.py ece_equivalence` | refuted |
+| ARC-16 | NOT AN ISSUE | Hypothesis: the import-time path constants make the test suite write into the repository. Refuted for this checkout: a full run wrote, modified or deleted no file outside its temporary workspace and tool caches. The suite does create `.hypothesis/` in the repository root (49 files in the independent verification's clean run), and `write_audit.py` skips that and other cache directories; this review's two audit runs overlapped with its own edits, which were attributed by path. Independent verification re-checked in an untouched worktree: `git status` clean, only `.hypothesis/` files new. | E1, `test_writes.json`; independent verification | `write_audit.py` | refuted (outside tool caches) |
+| ARC-17 | NOT AN ISSUE | Hypothesis: duplicated metric logic has diverged. Threshold tuning has one implementation (`evaluate.tune_threshold`, 9 callers); the two ECE implementations agree to 0.0 on 2,000 random cases (not re-run by independent verification). | E8; `static_baseline/repeated_expressions.json` | `probes.py ece_equivalence` | refuted (this review's probe only) |
 
 Known findings re-confirmed, not re-reported: AUD-39 (`monitor.REFERENCE_PATH` bound at import), AUD-25 (serving
 computes account history from the request), AUD-09 (raw cost-tuned threshold 0.6053 vs the deployed calibrated rule).
@@ -214,7 +234,9 @@ All in files this review owns (`config.py` additions only); each has a test that
    Assigning the constant still redirects the output, so every existing test keeps working; pointing `config.ROOT`
    elsewhere now moves the output too. `config.shown()` prints a path outside the root instead of raising in
    `relative_to` (the old `model_card.main()` crashed with a `ValueError` when `CARD_PATH` was patched outside the
-   root).
+   root). Side effect: the eight public `*_PATH` constants are now `None` until assigned, so outside code that read
+   one unpatched (`report.REPORT_PATH.read_text()`) would now get an `AttributeError`; nothing in src, tests or
+   scripts does (grep, confirmed by independent verification). Use the resolvers instead.
 3. **`scorecard.rank`** ranks an unmeasurable value last (`na_option="bottom"`) and leaves out an axis no model could
    be measured on, instead of raising. Ranks without missing values are unchanged (test).
 4. **`dashboard.main()`** runs only as `__main__`, which is how `streamlit run` and Streamlit's `AppTest` execute the
@@ -223,7 +245,9 @@ All in files this review owns (`config.py` additions only); each has a test that
 Behaviour-preservation evidence: the 4 golden tests pass on the old source (they define its output) and on this
 branch; `test_default_output_paths_are_the_documented_ones` pins the unpatched paths; the full suite passes (Tests).
 Against the old source, these fail: default paths, every-missing-artifact (3 documents), threat-model hints, make
-hints, outputs follow `config.ROOT`, config helpers, patched attribute still wins, scorecard NaN (10 tests).
+hints, outputs follow `config.ROOT`, config helpers, patched attribute still wins, scorecard NaN, dashboard import
+(11 tests; independent verification reproduced 11 failed, 7 passed, and reverting only `scorecard.py` or only
+`dashboard.py` fails exactly its own test).
 
 ## Experiments
 
@@ -232,8 +256,13 @@ single seed on 58 test frauds and is labelled accordingly.
 
 **E1. Does the test suite write into the repository?** `write_audit.py` hashed all 231 files of the worktree before
 and after a full `pytest -q` run at the sprint base (107 passed, 6 xfailed, 59 min 38 s under load). Files created,
-modified or deleted by the suite: **0** (the only new files were this review's own, written by other commands
-during the run). Repeated on this branch: see Tests. Strength: convincing for this checkout; a checkout with a
+modified or deleted by the suite outside tool caches: **0**. Two qualifications: `write_audit.py` skips `.hypothesis`,
+`__pycache__`, `.pytest_cache` and other cache directories, and the suite does create `.hypothesis/` in the
+repository root; and this run overlapped with this review's own edits (79 files created by other commands during
+the run), which reach 0 only after being attributed by path. Independent verification repeated the check cleanly in
+an untouched worktree (mtime scan against a marker taken before the suite): only 49 files under `.hypothesis/`
+were new and `git status` stayed clean. Repeated on this branch: see Tests. Strength: convincing for this checkout
+(outside tool caches); a checkout with a
 `models/monitor_reference.json` or a Kaggle file would still feed the tests different inputs (reads are not audited).
 
 **E2. Missing-artifact visibility** (`missing_artifacts.py`; frozen artifact set of 28 JSON files; first one artifact
@@ -287,7 +316,8 @@ Every headline number changes, not only PR-AUC. Strength: the mechanism is certa
 decimals); the size of the gap on one seed and 58 frauds is inside the documented model's own PR-AUC interval
 [0.81, 0.95], but the orchestrator's paired comparison over 20 other seeds puts the tuning gain at +0.033
 [0.025, 0.041], so a reader following the README gets a systematically lower-PR-AUC model, not an unlucky draw.
-Synthetic data; one run (61.6 s, peak RSS 410 MB).
+Synthetic data; one run (61.6 s wall-clock; peak memory not measured here). Independent verification re-ran
+`readme_order.py` and got output identical to `readme_order.json`.
 
 **E6. Provenance stamp** (`probes.py provenance`): with `data/processed` unchanged, `config.data_source()` returns the
 synthetic stamp with no file at `RAW_CSV` and "PaySim (Kaggle ealaxi/paysim1)" after a one-line file is written
@@ -312,7 +342,7 @@ wins; afterwards `tuning.md` says "Default kept" and the parameters file still h
 | "There is no second definition of the model's input anywhere in the codebase" (ARCHITECTURE.md) | `train.load_split` plus 7 hand-written `reindex` alignments; identical scores today | convincing for the code; harmless in effect today |
 | "each module independent" for the trust layer (ARCHITECTURE.md) | independent as artifacts; as code, 15 imports between measurement modules and one lazy cycle | convincing |
 | Reports are stamped with the data source "so synthetic numbers cannot be mistaken for PaySim numbers" (ARCHITECTURE.md rule 3) | the stamp is a file-existence test on `data/raw` | convincing |
-| README: `make tune` "fraud-train applies the winner"; `make real`: "REPORT.md, MODEL_CARD.md and THREAT_MODEL.md are regenerated" | neither documented order applies the tuned parameters; `make real` writes the documents before feedback and poison | convincing (code and Makefile); size: E5 |
+| The documented order: README quick start (`make splits && make train && make evaluate`, then `make tune`, with no retrain) and `make real` (`train tune evaluate ...`), presented as producing the tuned model; `make real`: "REPORT.md, MODEL_CARD.md and THREAT_MODEL.md are regenerated" | neither order applies the tuned parameters to the model it evaluates; `make real` writes the documents before feedback and poison. The README comment "fraud-train applies the winner" is itself true (train applies the file on its next run); what fails is that the documented order never trains again | convincing (code and Makefile) on a clean checkout; size: E5 (one seed, 58 test frauds) |
 | Model card text: "Re-run `make trust` (every trust module, then this card and REPORT.md)" | `make trust` omits ablation, experiments, release, feedback and poison | convincing |
 | AUD-39: "Still open: monitor.REFERENCE_PATH binding" | understated: 38 such constants in 34 modules (contained today, E1) | convincing |
 
@@ -325,8 +355,10 @@ wins; afterwards `tuning.md` says "Default kept" and the parameters file still h
 - **The two ECE functions agree exactly** (E8).
 - **Error handling is deliberate**: no bare `except`; the three broad handlers fall back visibly (the explanation
   method is recorded, a failed transfer experiment is marked "not run", the site omits only the fingerprint).
-- **Dead code is negligible**: one unused constant, one test-only helper, one unused load (removed).
-- **The test suite does not write into the repository** (E1).
+- **Dead code is negligible** as far as a name-based count can tell: one unused constant, one test-only helper, one
+  unused load (removed). The count treats any matching string constant as a reference, so it can only under-count
+  dead code.
+- **The test suite does not write into the repository outside tool caches** (E1; it does create `.hypothesis/`).
 
 ## Recommendations, ranked
 
@@ -385,9 +417,62 @@ later change to the documents' wording is intended, regenerate the four texts fr
 
 - Full suite on this branch, under the write audit: **125 passed, 12 xfailed** (the base's 107 passed and 6 xfailed,
   plus this review's 18 tests and 6 strict expected failures), 26 min 20 s under load. Files the suite created,
-  modified or deleted in the repository: 0 (`test_writes_after.json`; the changes it lists are this review's own
-  documents, scripts and results, edited from other commands while the suite ran).
+  modified or deleted in the repository outside tool caches: 0 (`test_writes_after.json`; the run overlapped with
+  this review's own edits: 20 files created and 7 modified by other commands while the suite ran, attributed to
+  this review by path). Independent verification: 125 passed, 12 xfailed in a clean detached worktree.
+- After the correction pass: one more test (`test_a_crashed_probe_is_not_an_assertion_failure`), so the module has
+  19 tests and 6 strict expected failures; full-suite counts are in the correction commit.
 - `ruff check src tests`: clean.
-- `tests/test_sprint_architecture.py` against a copy of the pre-change source: 10 failed, 7 passed (the 4 golden
-  tests, the unchanged-ranks test, the no-missing-note test and the disparity-line guard), and the dashboard import
-  probe reported 1 `set_page_config` call on import before the change and 0 after.
+- `tests/test_sprint_architecture.py` (strict-xfail tests deselected) against a copy of the pre-change source:
+  11 failed, 7 passed (passing: the 4 golden tests, the unchanged-ranks test, the no-missing-note test and the
+  disparity-line guard; failing includes the dashboard import test, whose probe reported 1 `set_page_config` call
+  on import before the change and 0 after). This review first wrote "10 failed, 7 passed", counting the dashboard
+  test separately; independent verification measured 11 and 7.
+
+## Status at this correction
+
+Checked by reading `worktree-sprint` at `1431b4c`, after other studies merged (no rerun):
+
+- `make real` (`Makefile:157`) and the README quick start (lines 62-63) still train before they tune, so ARC-04 and
+  its two strict expected failures stand. A new `make reproduce` target, added by the reproducibility audit, runs
+  `tune` before `train` and writes the documents after every study they quote. It is a separate target and does
+  not change the two documented orders.
+- `monitor.reference_path()` now resolves the reference path when called (sprint study A07, the AUD-39 remainder).
+  The part of ARC-07 that says tests read the repository's own `monitor_reference.json` through an import-time
+  constant no longer applies. The reference still carries no model fingerprint (ARC-03 open).
+
+## Independent verification
+
+An independent verifier re-ran the suite and lint in a clean detached worktree at the review's commit (`63a7e9b`):
+125 passed, 12 xfailed; ruff clean; no files changed outside the owned files. It also re-ran the key probes against
+the pre-change source on scratch copies. Its corrections are applied above.
+
+| Finding | Verdict | What the verifier did |
+|---|---|---|
+| ARC-01 | confirmed | `missing_artifacts.py` output identical before and after; golden tests pass on both sources |
+| ARC-02 | confirmed | 2 wrong `make trust` hints on the old source, 0 on the branch |
+| ARC-03 | partially confirmed | mechanism confirmed; "no `make` goal writes it" was false (`make monitor` does); impact not measured. Downgraded to LOW |
+| ARC-04 | confirmed | `readme_order.py` output identical (0.8547 vs 0.8887); seed-42 orchestrator row agrees; one seed, 58 frauds, clean checkout |
+| ARC-05 | confirmed | `tune.py` `{**existing, **chosen}` read; strict xfail holds |
+| ARC-06 | partially confirmed | mechanism confirmed; the `make real` mis-stamping consequence is an untested prediction with two mitigations. Downgraded to LOW |
+| ARC-07 | confirmed | 38 constants in 34 modules before, 30 in 27 after (independent regex count) |
+| ARC-08 | confirmed | reverting only `scorecard.py` fails the NaN test with `IntCastingNaNError` |
+| ARC-09 | confirmed | reverting only `dashboard.py`: 1 `set_page_config` call on import; AppTest still drives the app |
+| ARC-10 | partially confirmed | import chain confirmed by reading; module counts not re-run |
+| ARC-11 | not checked | call sites spot-checked; the 3.3e-16 probe not re-run |
+| ARC-12 | partially confirmed | `TRAIN_FRAC` unread (grep); duplication counts not re-derived |
+| ARC-13 | confirmed | no test referenced `model_card` at the base |
+| ARC-14 | partially confirmed | Makefile orders confirmed; the `monitor_reference.json` clause was corrected (see ARC-03) |
+| ARC-15 | confirmed | 16 `get("threshold", 0.5)` sites in 14 files |
+| ARC-16 | confirmed (outside tool caches) | clean re-run: only `.hypothesis/` (49 files) created; `git status` clean |
+| ARC-17 | not checked | ECE probe not re-run |
+
+Also corrected: "10 failed, 7 passed" became 11 and 7. The README row in Claims invalidated now names the order, not
+the true sentence "fraud-train applies the winner". The untraceable "peak RSS 410 MB" was removed, and
+`datasheet.py:51` became `:55`. A test weakness was fixed: the two subprocess tests asserted `returncode == 0`, so
+an import crash would also have satisfied the strict xfail on serving imports. They now raise `RuntimeError`, and
+`test_a_crashed_probe_is_not_an_assertion_failure` pins this. Not completed by the verifier: a `--runxfail` run of
+the six strict expected failures, and an in-memory document build from the baseline `models/`.
+
+The verifier's overall recommendation: **merge with fixes**. The code changes are correct. The fixes needed were
+wording in this document and the one test hardening above.

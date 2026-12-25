@@ -95,7 +95,8 @@ def rule_table(raw_te: pd.DataFrame, X_te: pd.DataFrame, y: np.ndarray) -> list[
 
 
 def hand_rules(raw_te: pd.DataFrame, y: np.ndarray) -> list[dict]:
-    """Written from synth.py's constants before looking at any data: frauds are TRANSFER/CASH_OUT from a funded
+    """Written from synth.py's constants after seeing class-level shares of these identities on the full file, with no
+    threshold tuned on any split: frauds are TRANSFER/CASH_OUT from a funded
     account, take 50-100% of the balance, debit the origin exactly, and leave the destination unchanged (80%) or
     credit it exactly (20%)."""
     t = raw_te

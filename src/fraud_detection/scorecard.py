@@ -60,7 +60,7 @@ def measure(bundle: dict, threshold: float, train: pd.DataFrame, test: pd.DataFr
            "recall": tp / max(int((y == 1).sum()), 1), "precision": tp / max(tp + fp, 1),
            "attack_recall": float(recall_under_attack(bundle, frauds, threshold, seed)["combined"]["recall"]),
            "ece": expected_calibration_error(y, p),
-           "mi_auc_fraud": float(attack(bundle["model"], Xtr, y_tr, Xte, y_te, seed)["auc_fraud"])}
+           "mi_auc_fraud": float(attack(bundle["model"], Xtr, y_tr, Xte, y_te, seed, n_boot=0)["auc_fraud"])}
     _, summary = audit(test.reset_index(drop=True), pred.astype(int))
     out["disparity"] = float(summary["disparity_ratio"].max()) if len(summary) else float("nan")
     caught = test[pred & (y == 1)]

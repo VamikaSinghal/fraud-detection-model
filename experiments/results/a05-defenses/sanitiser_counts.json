@@ -1,0 +1,66 @@
+{
+  "s0_clean": {
+    "seed": 0,
+    "training_set": "clean",
+    "poison_rows": 0,
+    "removed_poison": 0,
+    "removed_genuine": 96,
+    "removed_genuine_frauds": 17,
+    "genuine_frauds": 273,
+    "seconds": 43.2
+  },
+  "s0_poisoned": {
+    "seed": 0,
+    "training_set": "poisoned",
+    "poison_rows": 2100,
+    "removed_poison": 1362,
+    "removed_genuine": 196,
+    "removed_genuine_frauds": 17,
+    "genuine_frauds": 273,
+    "seconds": 24.6
+  },
+  "s1_clean": {
+    "seed": 1,
+    "training_set": "clean",
+    "poison_rows": 0,
+    "removed_poison": 0,
+    "removed_genuine": 125,
+    "removed_genuine_frauds": 7,
+    "genuine_frauds": 273,
+    "seconds": 46.7
+  },
+  "s1_poisoned": {
+    "seed": 1,
+    "training_set": "poisoned",
+    "poison_rows": 2100,
+    "removed_poison": 1346,
+    "removed_genuine": 185,
+    "removed_genuine_frauds": 17,
+    "genuine_frauds": 273,
+    "seconds": 48.8
+  },
+  "s42_clean": {
+    "seed": 42,
+    "training_set": "clean",
+    "poison_rows": 0,
+    "removed_poison": 0,
+    "removed_genuine": 81,
+    "removed_genuine_frauds": 17,
+    "genuine_frauds": 273,
+    "seconds": 52.6
+  },
+  "s42_poisoned": {
+    "seed": 42,
+    "training_set": "poisoned",
+    "poison_rows": 2100,
+    "removed_poison": 1325,
+    "removed_genuine": 173,
+    "removed_genuine_frauds": 9,
+    "genuine_frauds": 273,
+    "seconds": 32.9
+  },
+  "s42_refit_check": {
+    "seed": 42,
+    "max_abs_dp_test_vs_best_joblib": 0.0
+  }
+}

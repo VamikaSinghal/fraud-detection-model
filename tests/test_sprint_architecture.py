@@ -190,14 +190,23 @@ def test_scorecard_rank_is_unchanged_without_missing_values():
 # ------------------------------------------------------------------------------------- import-time behaviour
 def _python(code: str) -> subprocess.CompletedProcess:
     env = {**os.environ, "PYTHONPATH": str(REPO / "src"), "MPLBACKEND": "Agg", "FRAUD_LOG_REQUESTS": "0"}
-    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, cwd=REPO,
-                          timeout=300)
+    res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, cwd=REPO,
+                         timeout=300)
+    if res.returncode:
+        # Not an assertion: a crashed probe must never satisfy an `open_issue` (xfail raises=AssertionError) test.
+        raise RuntimeError(f"probe exited with {res.returncode}: {res.stderr[-2000:]}")
+    return res
+
+
+def test_a_crashed_probe_is_not_an_assertion_failure():
+    """Independent verification: with `assert res.returncode == 0` an import crash satisfied the strict xfail."""
+    with pytest.raises(RuntimeError, match="probe exited with 3"):
+        _python("import sys\nsys.exit(3)")
 
 
 def test_importing_the_dashboard_does_not_run_the_app():
     res = _python("import streamlit as st\ncalls = []\nst.set_page_config = lambda **k: calls.append(k)\n"
                   "import fraud_detection.dashboard\nprint('calls', len(calls))")
-    assert res.returncode == 0, res.stderr[-2000:]
     assert "calls 0" in res.stdout
 
 
@@ -260,8 +269,9 @@ def test_make_real_writes_documents_after_the_modules_they_quote():
         assert order.index(doc) > order.index("feedback") and order.index(doc) > order.index("poison")
 
 
-@open_issue("SPRINT-a11-architecture: the monitor reference records no model identity; fraud-monitor keeps an "
-            "existing one, and replay and /monitor reuse it after a retrain or promotion")
+@open_issue("SPRINT-a11-architecture: the monitor reference records no model identity; fraud-monitor without "
+            "--reference keeps an existing one, and replay and /monitor reuse it after a retrain or promotion "
+            "(`make monitor` rebuilds it; make trust/all/real never do)")
 def test_monitor_reference_records_the_model_it_describes(trained_workspace):
     from fraud_detection import monitor
     from fraud_detection.train import load_split
@@ -288,5 +298,4 @@ def test_serving_does_not_import_the_training_or_plotting_stack():
     res = _python("import sys\nimport fraud_detection.api\n"
                   "print([m for m in ('matplotlib.pyplot', 'fraud_detection.train', 'fraud_detection.drift') "
                   "if m in sys.modules])")
-    assert res.returncode == 0, res.stderr[-2000:]
     assert res.stdout.strip().splitlines()[-1] == "[]"

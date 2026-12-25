@@ -168,8 +168,10 @@ def main():
                      "fresh_pr_auc": float(average_precision_score(yf, mb["model"].predict_proba(Xf)[:, 1]))}
     out["model_class_selection"] = sel
     # is the shipped seed (42) a lucky draw? the chosen configuration with other model seeds, same split
-    # The release gate (release.py) compares a challenger with the champion on test with tolerances; a retrain of the
-    # identical configuration with another seed is an equally good challenger, so every hold is a false hold.
+    # The release gate (release.py) compares a challenger with the champion on test with tolerances. A retrain of the
+    # identical configuration with another seed is not automatically an equally good challenger: on fresh data some
+    # seeds are indistinguishable from the champion and some are worse (seeds 2 and 3 here), so a hold is a false hold
+    # only for the former. The tuning gain below compares one seed per configuration; see exp_tuning_gain_seeds.py.
     from fraud_detection import release
 
     seeds = []

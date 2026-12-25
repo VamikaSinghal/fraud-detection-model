@@ -258,15 +258,21 @@ def _apply_realism(legit: pd.DataFrame, fraud: pd.DataFrame, cfg: Realism, rng, 
     return legit, fraud
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--rows", type=int, default=300_000)
     p.add_argument("--fraud-rate", type=float, default=0.0013)
     p.add_argument("--seed", type=int, default=config.SEED)
     p.add_argument("--realism", default="default", choices=sorted(PRESETS),
                    help="generator variant; 'default' is the original generator, byte for byte")
-    p.add_argument("--out", default=str(config.RAW_DIR / "synthetic.csv"))
-    a = p.parse_args()
+    p.add_argument("--out", default=None,
+                   help="output CSV (default data/raw/synthetic.csv; required for a non-default --realism, so a "
+                        "variant never replaces the canonical dataset)")
+    a = p.parse_args(argv)
+    if a.out is None:
+        if a.realism != "default":
+            p.error(f"--realism {a.realism} needs --out: the default path holds the canonical dataset")
+        a.out = str(config.RAW_DIR / "synthetic.csv")
     df = generate(a.rows, a.fraud_rate, a.seed, realism=a.realism)
     config.RAW_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(a.out, index=False)

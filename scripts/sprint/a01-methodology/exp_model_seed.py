@@ -2,8 +2,9 @@
 
 exp_splits.py (unpaired) scored a random split of the shipped file (split seed 0) with model seed 0 at test PR-AUC
 0.761; exp_split_seeds.py scored the same split with model seed 42 at 0.877. HistGradientBoosting's random_state only
-chooses the 10% early-stopping hold-out (about 19 frauds at this base rate), so this script holds the split fixed and
-varies the model seed 0-7 and 42, recording iterations, validation and test PR-AUC and the fresh-pool truth.
+chooses the 10% early-stopping hold-out (stratified: about 27 of the split's 273 training frauds), so this script holds
+the split fixed and varies the model seed 0-7 and 42, recording iterations, validation and test PR-AUC and the
+fresh-pool truth.
 SYNTHETIC data only.
 
     $PY scripts/sprint/a01-methodology/exp_model_seed.py

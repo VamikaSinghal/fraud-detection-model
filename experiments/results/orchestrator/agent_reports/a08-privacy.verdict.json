@@ -1,0 +1,156 @@
+{
+ "agent": "A08 privacy researcher (sprint/a08-privacy-r4)",
+ "branch_head": "03da0401d05fdcba2198e5e2610c052b06eb1db5",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite ($PY -m pytest -q -p no:cacheprovider) at 03da040: 428 passed, 4 skipped, 40 xfailed in 128 s, matching the specialist's count. ruff check src tests: all checks passed (scripts/sprint/a08-privacy also clean). Revert check: with src/fraud_detection/privacy.py put back to the sprint-base version (43f45fb), all 10 privacy.py regression tests in tests/test_sprint_privacy.py fail; file restored with git checkout, tree clean. Six of those ten fail through the new interface (TypeError on n_boot, KeyError, AttributeError) rather than on a behavioural assertion; the two report tests fail on the old 'leaks least' / 'leaks most' text as intended.",
+ "ownership_violations": [],
+ "findings": [
+  {
+   "id": "P-06",
+   "verdict": "confirmed",
+   "evidence": "Independent script (repo pipeline + sklearn roc_auc_score, none of the specialist's code) on worlds 1001-1006: tree counts 117/142/240/203/111/168 and per-world loss-threshold AUC 0.580664/0.622742/0.677170/0.604004/0.484753/0.532028 equal the stored per_world rows of worlds_main.json to six decimals; pooled over the six worlds 0.602. Shipped booster, all 273 training frauds vs 117 validation+test frauds: 0.5835 (doc 0.583). The 40-world pooled 0.583 [0.567, 0.598] and 37/40 trace to worlds_main.json (share_above_0.5 = 0.925); the other 34 worlds were not retrained."
+  },
+  {
+   "id": "P-01",
+   "verdict": "confirmed",
+   "evidence": "My own offline LiRA with 5 fresh-draw shadows on six worlds: forest pooled AUC 0.884, TPR at 1% FPR 18.6% (loss threshold 0.742, 6.3%); booster 0.627, 3.7% (loss threshold 0.602, 1.6%). Doc's 4-shadow figures: forest 0.891 / 16.4%, booster 0.635 / 6.2%. Per-world booster LiRA AUCs 0.548/0.631/0.749/0.705/0.550/0.653 against stored 39-shadow values 0.548/0.639/0.756/0.769/0.549/0.720. Booster TPR at 1% is lower in my run but rests on 7 allowed false positives. The 40-world headline numbers match worlds_main.json exactly but could not be recomputed: the score matrices are not committed."
+  },
+  {
+   "id": "P-07",
+   "verdict": "partially_confirmed",
+   "evidence": "Average legitimate row: confirmed on ALL legitimate rows of six worlds (1.7-1.8M instances): booster loss 0.4999, LiRA 0.4999; forest LiRA 0.5016. But the study sampled 2,000 legitimate rows per world and never stratified them by difficulty (worlds_main.json has no legit by_difficulty). Doing so: legitimate rows that unseen models would call fraud (0.10% of rows for the booster) give LiRA AUC 0.561 [0.518, 0.607] and loss-threshold 0.559 [0.511, 0.611], above 0.5 in 6/6 worlds (1,162 member vs 501 non-member instances, hold-out rows excluded); forest (0.05% of rows) 0.555 [0.497, 0.596], 5/6 worlds. Small, and TPR at 1% FPR within the group is only 2.8%, but 'only frauds are exposed' and 'no leak under any attack' are too strong. Six worlds, five shadows, interval from a six-cluster bootstrap. Hard-fraud figures (4.1%, 55.1%, 0.961) match the JSON; not recomputed."
+  },
+  {
+   "id": "P-08",
+   "verdict": "confirmed",
+   "evidence": "Independent adversarial.harden runs on worlds 1001-1004: 510/857/386/530 trees (doc range 366-857), 2,014-2,051 appended rows (about 7.4 per fraud). Loss-threshold AUC hardened vs served: 0.732/0.788/0.704/0.753 vs 0.581/0.623/0.677/0.604, higher in 4/4 (mean +0.123; stored paired +0.095). LiRA with 3 hardened shadows: 0.813/0.901/0.662/0.849 vs served 0.548/0.631/0.749/0.705, higher in 3/4 (mean +0.148; stored +0.180 [0.115, 0.249], 9/10). PR-AUC lower in 4/4 (mean -0.088; stored -0.062). Direction confirmed on a small sample; the 400-tree comparison (extra_checks.json) and the 'two thirds' split were not rerun."
+  },
+  {
+   "id": "P-10",
+   "verdict": "partially_confirmed",
+   "evidence": "Association: tree counts reproduce exactly on six worlds and rank-correlate 0.94 with my own per-world LiRA AUC; stored Spearman 0.80 over 40 worlds read from worlds_main.json. The 400-tree intervention (+0.026 PR-AUC, +0.121 LiRA) was not rerun. Note the same file gives Spearman 0.21 (p = 0.19) between PR-AUC and LiRA AUC, so the doc's 'the better draws are the leakier ones' is not shown directly."
+  },
+  {
+   "id": "P-05",
+   "verdict": "confirmed",
+   "evidence": "Shipped booster: hold-out rebuilt independently with train_test_split(random_state=model._random_seed) gives 27 held frauds; mean loss 0.0020 fitted / 0.1230 held, matching the doc. Six worlds: held-out frauds vs non-members LiRA 0.495 (162 instances), fitted 0.641; loss threshold 0.510 vs 0.612. Stored 40-world values 0.494 [0.469, 0.516] and 0.661 match the JSON. The regression test passes in the suite."
+  },
+  {
+   "id": "P-02",
+   "verdict": "confirmed",
+   "evidence": "As-found attack (base version of privacy.py loaded from git) on the shipped models: 0.4822 / 0.7509 / 0.5378. Fixed attack: booster 0.5477 [0.459, 0.644], forest 0.7514 [0.678, 0.820], LR 0.4813 [0.392, 0.581]; sklearn on all members gives 0.5477 / 0.7514. Redrawing 58 of 273 members 300 times: mean 0.546, sd 0.029, range 0.469-0.628 (doc: sd 0.028, 0.458-0.634 over 1,000)."
+  },
+  {
+   "id": "P-03",
+   "verdict": "confirmed",
+   "evidence": "My simulation of 58 vs 58 with no leak (2,000 runs, sklearn roc_curve): mean 0.107, 95th percentile 0.207, P(advantage >= 0.155) = 0.25. The doc's 0.224 is the next step of the 1/58 grid; p-values agree (0.243). With the fix the booster's advantage prints as 0.189 against a chance level of 0.187."
+  },
+  {
+   "id": "P-04",
+   "verdict": "confirmed",
+   "evidence": "With privacy.py reverted, write_report prints '`linear` leaks least' and names a leak for intervals including 0.5; both report tests fail, and pass on the branch."
+  },
+  {
+   "id": "P-12",
+   "verdict": "confirmed",
+   "evidence": "Reran scripts/sprint/a08-privacy/api_log_review.py: output identical to the committed api_log_review.json (git diff empty): 97.67% of 300 logged rows match one ledger row on (step, amount), same share returns both account ids, amount alone 50.3%, 0 account ids in the payload. api.py:258-272 read. The caveat text is wrong, see overstatements."
+  },
+  {
+   "id": "P-13",
+   "verdict": "confirmed",
+   "evidence": "Same rerun: 50 of 50 single requests carry the account id as request_id. api.py:219-225 accepts any header matching [A-Za-z0-9._-]{1,64} and _log writes it. Strict xfail test present and xfails."
+  },
+  {
+   "id": "P-20",
+   "verdict": "confirmed",
+   "evidence": "verify_headlines.py on the committed lira_online_2001/2002.npz: forest 0.9643, TPR at 1% FPR 53.05%; booster 0.6846, 9.13%; differences from lira_online.json under 1e-6. This checks the analysis only; the 192 pool models were not retrained."
+  },
+  {
+   "id": "P-11",
+   "verdict": "not_checked",
+   "evidence": "Table values match worlds_main.json coarsening block and extra_checks.json by reading; no rerun."
+  },
+  {
+   "id": "P-17",
+   "verdict": "not_checked",
+   "evidence": "Not rerun (mitig suite is 34 minutes)."
+  },
+  {
+   "id": "P-18",
+   "verdict": "not_checked",
+   "evidence": "Not rerun."
+  },
+  {
+   "id": "P-19",
+   "verdict": "not_checked",
+   "evidence": "Not rerun."
+  },
+  {
+   "id": "P-09",
+   "verdict": "not_checked",
+   "evidence": "uncertainty.py:31-41 read: the resample is passed straight to fit, so sklearn's internal hold-out is drawn from it; the strict xfail test xfails in the suite. The 59% and tree counts were not recomputed."
+  },
+  {
+   "id": "P-15",
+   "verdict": "not_checked",
+   "evidence": "shipped_audit.py (9 minutes) not rerun."
+  },
+  {
+   "id": "A01-10",
+   "verdict": "not_checked",
+   "evidence": "Known and deliberately unfixed; write_report still picks the leaf on test_pr_auc."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/privacy.py",
+   "verdict": "correct",
+   "note": "_auc and _advantage agree with sklearn; all-member AUC equals my sklearn computation on the shipped models (0.5477, 0.7514). Using every member is a variance fix (AUC needs no balancing), not a new method, but it moves a published headline: a regenerated README prints 0.548 instead of 0.538, and models/privacy.json, reports/privacy.md, README, model card and threat model are stale until regenerated. Two small issues: (1) write_report puts a model whose whole interval is below 0.5 into 'the interval includes 0.5' (unclear = auc_lo_fraud <= 0.5); (2) scorecard.py:63 calls attack() with the new default n_boot=500 and pays for bootstraps it discards (about a second per call; not the specialist's file). A01-10 (leaf picked on test PR-AUC) is still there, as reported."
+  },
+  {
+   "file": "tests/test_sprint_privacy.py",
+   "verdict": "questionable",
+   "note": "All ten privacy.py regression tests fail on revert, six of them through the new interface rather than a behavioural assertion. The three strict xfails have the required form. The eight test_results_* tests assert on committed JSON files, so they guard the document against the files, not the code; they will fail if anyone regenerates the results under another library version."
+  },
+  {
+   "file": "scripts/sprint/a08-privacy/analyze_worlds.py",
+   "verdict": "questionable",
+   "note": "lira_offline_4sh is computed with global_sd=True (pooled sd), which the document's '4 shadows' rows do not say. Otherwise the own/OUT construction, exclusion of the shipped world from shadows and the two-stage bootstrap read correctly."
+  },
+  {
+   "file": "scripts/sprint/a08-privacy/run_worlds.py",
+   "verdict": "correct",
+   "note": "World construction and recipes reproduce exactly from an independent script (six worlds, six decimals). Legitimate targets are 2,000 random rows per world, which gives no power for atypical legitimate rows."
+  },
+  {
+   "file": "scripts/sprint/a08-privacy/api_log_review.py",
+   "verdict": "questionable",
+   "note": "Reproduces byte for byte. Its docstring and the document call amounts 'continuous draws'; synth.py:121 rounds them to cents. The 300 scored rows are 19% frauds."
+  }
+ ],
+ "overstatements": [
+  "'Only frauds are exposed' (summary 3), 'legitimate rows show nothing under any attack' (P-07), P-16 NOT AN ISSUE: tested on 2,000 random legitimate rows per world only. Atypical legitimate rows were never stratified; on six worlds I get LiRA AUC 0.561 [0.518, 0.607] for the booster's hard legitimate rows (6/6 worlds above 0.5) and 0.555 [0.497, 0.596] for the forest.",
+  "Section 11: 'amounts are continuous draws; real amounts in cents repeat more often, so the 97.7% would be lower'. The generator already rounds to cents (synth.py:121), which is why amount alone is unique for only 50.3%. The missing caveat is ledger size: 97.7% is for a 300,000-row ledger (about 400 rows per step); and the 300-row sample is 58 frauds + 242 legitimate rows, not traffic-shaped (ledger-wide uniqueness is 98.8%).",
+  "Section 6: 'the better draws are the leakier ones'. worlds_main.json gives Spearman 0.21 (p = 0.19) between PR-AUC and LiRA AUC; only tree count links them (0.43 with PR-AUC, 0.80 with LiRA).",
+  "Section 7: 'TPR at 1% FPR does not move with size at all ... memorised at any size'. The intervals are [1.9%, 12.0%], [3.6%, 8.6%], [3.8%, 8.2%]; 'no detectable change' is what is shown, and the mechanism was not tested.",
+  "Section 4 still says hardened.joblib's training set holds 'five attacked copies of each of those frauds'; section 8 and my runs give about seven rows per fraud (2,014-2,051 for 273). The specialist's report says this was corrected.",
+  "'Four shadow models are almost as good as 39': the 4-shadow rows use a pooled standard deviation and are compared with the per-example-sd 39-shadow row; the like-for-like 39-shadow pooled-sd row is 0.648 / 7.2% against 0.635 / 6.2%.",
+  "Hardening '+0.180' is a difference of pooled AUCs (0.815 vs 0.636); the per-world mean difference is +0.158 (0.815 vs 0.657), and 'about two thirds' is computed from per-world means. The mix is not stated.",
+  "Section 3 check (d) and the specialist's 'byte for byte' re-analysis cannot be verified by a reader: runs/a08-privacy/ is not committed, so verify_headlines.py checks only online LiRA from a clean checkout. I reproduced six of the 40 worlds exactly, not the pooled 40-world numbers.",
+  "Shipped-model strong-attack intervals (0.713 [0.658, 0.768], 0.929 [0.900, 0.955]) are row bootstraps on one trained model; section 4 says so, the summary and the claims table quote them without that qualifier. Per-world booster LiRA AUC ranges 0.545-0.782.",
+  "All 'statistically convincing' labels for the strong attacks hold for an attacker with the true generator and the true recipe on synthetic data; the document says this in sections 3 and 14, but the findings table (P-01 HIGH) does not repeat it."
+ ],
+ "required_fixes": [
+  "docs/privacy_deep_audit.md: scope the legitimate-row claim to 'a randomly sampled legitimate row' in summary point 3, section 5, P-07, P-16 and the strength table; add a difficulty stratification for legitimate rows (it needs all legitimate rows per world, not 2,000) or state the limitation with the verifier's six-world result (booster hard legitimate rows LiRA 0.561 [0.518, 0.607]).",
+  "docs/privacy_deep_audit.md section 11 and api_log_review.py docstring: remove 'continuous draws' (amounts are rounded to cents); say the 97.7% is for a 300,000-row ledger and a fraud-enriched 300-row sample, and that uniqueness falls with ledger size.",
+  "docs/privacy_deep_audit.md section 4: change 'five attacked copies' to about seven rows per fraud, consistent with section 8.",
+  "docs/privacy_deep_audit.md: reword 'the better draws are the leakier ones' (cite the 0.21, p = 0.19 correlation) and 'does not move with size at all' (no detectable change; mechanism untested).",
+  "docs/privacy_deep_audit.md: label the 4-shadow rows as pooled-sd and compare them with the pooled-sd 39-shadow row; say that +0.180 for hardening is a pooled-AUC difference and give the per-world mean difference (+0.158).",
+  "docs/privacy_deep_audit.md: carry 'row bootstrap on one model' next to the shipped-model LiRA figures in the summary and section 13, and state in section 3(d) that the multi-world recomputation is not reproducible from the committed files without a 17-minute retrain.",
+  "Orchestrator (not the specialist's files): regenerate models/privacy.json, reports/privacy.md and the README / model card / threat-model privacy lines in one step so 0.538 is not left beside a fixed attack that prints 0.548 [0.459, 0.644]; pass n_boot=0 in scorecard.py:63.",
+  "Optional, privacy.py write_report: handle a model whose whole interval lies below 0.5 separately from 'the interval includes 0.5'."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The numbers reproduce; some wording is stronger than the evidence, and one headline claim needs scoping. Suite 428 passed / 4 skipped / 40 xfailed, ruff clean, no ownership violations (39 files, all in owned paths), tree left clean at 03da040.\n\nWhat I reproduced independently (own script on the repo pipeline, sklearn metrics, none of the specialist's code):\n- **Worlds 1001-1006:** tree counts, PR-AUC and per-world loss-threshold AUC equal the stored values to six decimals for both booster and forest, so the committed per-world results are genuine.\n- **Booster leak (P-06) and stronger attack (P-01):** a 5-shadow LiRA gives forest 0.884 and booster 0.627, in line with the document's 4-shadow figures (0.891, 0.635).\n- **Early-stopping hold-out (P-05):** 27 held frauds on the shipped model; held-out frauds show no leak (0.495) against 0.641 for fitted ones.\n- **Hardening (P-08):** on four worlds the hardened booster has a higher loss-threshold AUC in 4/4, higher LiRA AUC in 3/4 and lower PR-AUC in 4/4.\n- **Shipped attack (P-02, P-03):** as-found 0.4822 / 0.7509 / 0.5378; fixed 0.548 [0.459, 0.644] and 0.751 [0.678, 0.820]; the advantage's chance level is confirmed.\n- **Request log (P-12, P-13):** the review script reruns byte-identical.\n- **Online LiRA (P-20):** recomputes from the committed matrices (0.964 / 53.1%, 0.685 / 9.1%); the pool models were not retrained.\n\nWhat does not hold as written:\n- **\"Only frauds are exposed\" (P-07, P-16):** the study sampled 2,000 random legitimate rows per world and never looked at atypical ones. On all legitimate rows of six worlds the average is indeed 0.500, but rows that unseen models would call fraud (0.1% of rows) give booster LiRA AUC 0.561 [0.518, 0.607], above 0.5 in 6/6 worlds. That is a small signal from six worlds and five shadows, enough to require scoping the claim.\n- **Request-log caveat:** the document says amounts are continuous draws; the generator rounds to cents, and the 97.7% depends on the 300,000-row ledger size, which is not mentioned.\n- **Smaller wording issues:** a leftover \"five attacked copies\" (it is about seven); \"the better draws are the leakier ones\" against a 0.21 correlation in the specialist's own file; unlabelled pooled-sd in the 4-shadow rows.\n\nNot checked: the 34 other worlds, and the size, mitigation, class-weight, API-path and shadow-mismatch suites (P-11, P-17, P-18, P-19, P-09, P-15). The 40-world pooled numbers match the JSON files but cannot be recomputed from the commit because the score matrices are not in git.\n\nThe privacy.py change is correct and minimal in effect, but it changes a published number (0.538 becomes 0.548), so the generated reports and README must be regenerated together by the orchestrator."
+}
