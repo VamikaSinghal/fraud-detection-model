@@ -1,156 +1,6 @@
 $ /Users/vamikasinghal/new_project/.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_sprint_fairness.py
-# exit 1, 4s
-0.01, 0.1, 0.37])
-    def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
-        rng = np.random.default_rng(seed)
-        p = rng.random(int(rng.integers(50, 5000)))
-        if seed % 2:
-            p = p.round(2)  # many ties, as tree-model scores have
-        t = thresholds.threshold_for_fpr(p, target)
->       assert (p >= t).mean() <= target + 1e-12
-E       assert np.float64(0.10013717421124829) <= (0.1 + 1e-12)
-E        +  where np.float64(0.10013717421124829) = <built-in method mean of numpy.ndarray object at 0x11bff6a30>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11bff6a30> = array([0.51132755, 0.97624371, 0.08083602, ..., 0.88014617, 0.68898251,\n       0.84268006], shape=(3645,)) >= 0.9051527836431548.mean
-
-tests/test_sprint_fairness.py:51: AssertionError
-_ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.1-5] _
-
-seed = 5, target = 0.1
-
-    @pytest.mark.parametrize("seed", range(6))
-    @pytest.mark.parametrize("target", [0.0005, 0.001, 0.01, 0.1, 0.37])
-    def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
-        rng = np.random.default_rng(seed)
-        p = rng.random(int(rng.integers(50, 5000)))
-        if seed % 2:
-            p = p.round(2)  # many ties, as tree-model scores have
-        t = thresholds.threshold_for_fpr(p, target)
->       assert (p >= t).mean() <= target + 1e-12
-E       assert np.float64(0.10563798219584569) <= (0.1 + 1e-12)
-E        +  where np.float64(0.10563798219584569) = <built-in method mean of numpy.ndarray object at 0x11bff4c30>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11bff4c30> = array([0.81, 0.52, 0.29, ..., 0.88, 0.4 , 0.73], shape=(3370,)) >= 0.9.mean
-
-tests/test_sprint_fairness.py:51: AssertionError
-_ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-1] _
-
-seed = 1, target = 0.37
-
-    @pytest.mark.parametrize("seed", range(6))
-    @pytest.mark.parametrize("target", [0.0005, 0.001, 0.01, 0.1, 0.37])
-    def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
-        rng = np.random.default_rng(seed)
-        p = rng.random(int(rng.integers(50, 5000)))
-        if seed % 2:
-            p = p.round(2)  # many ties, as tree-model scores have
-        t = thresholds.threshold_for_fpr(p, target)
->       assert (p >= t).mean() <= target + 1e-12
-E       assert np.float64(0.3733277591973244) <= (0.37 + 1e-12)
-E        +  where np.float64(0.3733277591973244) = <built-in method mean of numpy.ndarray object at 0x11bff6610>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11bff6610> = array([0.95, 0.14, 0.95, ..., 0.33, 0.3 , 0.3 ], shape=(2392,)) >= 0.62.mean
-
-tests/test_sprint_fairness.py:51: AssertionError
-_ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-3] _
-
-seed = 3, target = 0.37
-
-    @pytest.mark.parametrize("seed", range(6))
-    @pytest.mark.parametrize("target", [0.0005, 0.001, 0.01, 0.1, 0.37])
-    def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
-        rng = np.random.default_rng(seed)
-        p = rng.random(int(rng.integers(50, 5000)))
-        if seed % 2:
-            p = p.round(2)  # many ties, as tree-model scores have
-        t = thresholds.threshold_for_fpr(p, target)
->       assert (p >= t).mean() <= target + 1e-12
-E       assert np.float64(0.3708804722085588) <= (0.37 + 1e-12)
-E        +  where np.float64(0.3708804722085588) = <built-in method mean of numpy.ndarray object at 0x11bf5b870>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11bf5b870> = array([0.24, 0.8 , 0.58, ..., 0.38, 0.95, 0.89], shape=(4066,)) >= 0.64.mean
-
-tests/test_sprint_fairness.py:51: AssertionError
-_ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-4] _
-
-seed = 4, target = 0.37
-
-    @pytest.mark.parametrize("seed", range(6))
-    @pytest.mark.parametrize("target", [0.0005, 0.001, 0.01, 0.1, 0.37])
-    def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
-        rng = np.random.default_rng(seed)
-        p = rng.random(int(rng.integers(50, 5000)))
-        if seed % 2:
-            p = p.round(2)  # many ties, as tree-model scores have
-        t = thresholds.threshold_for_fpr(p, target)
->       assert (p >= t).mean() <= target + 1e-12
-E       assert np.float64(0.3700960219478738) <= (0.37 + 1e-12)
-E        +  where np.float64(0.3700960219478738) = <built-in method mean of numpy.ndarray object at 0x11bff6b50>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11bff6b50> = array([0.51132755, 0.97624371, 0.08083602, ..., 0.88014617, 0.68898251,\n       0.84268006], shape=(3645,)) >= 0.6368089606580102.mean
-
-tests/test_sprint_fairness.py:51: AssertionError
-_ test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.37-5] _
-
-seed = 5, target = 0.37
-
-    @pytest.mark.parametrize("seed", range(6))
-    @pytest.mark.parametrize("target", [0.0005, 0.001, 0.01, 0.1, 0.37])
-    def test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does(seed, target):
-        rng = np.random.default_rng(seed)
-        p = rng.random(int(rng.integers(50, 5000)))
-        if seed % 2:
-            p = p.round(2)  # many ties, as tree-model scores have
-        t = thresholds.threshold_for_fpr(p, target)
->       assert (p >= t).mean() <= target + 1e-12
-E       assert np.float64(0.37507418397626113) <= (0.37 + 1e-12)
-E        +  where np.float64(0.37507418397626113) = <built-in method mean of numpy.ndarray object at 0x11bff7690>()
-E        +    where <built-in method mean of numpy.ndarray object at 0x11bff7690> = array([0.81, 0.52, 0.29, ..., 0.88, 0.4 , 0.73], shape=(3370,)) >= 0.61.mean
-
-tests/test_sprint_fairness.py:51: AssertionError
-_______________ test_threshold_for_fpr_on_the_documented_example _______________
-
-    def test_threshold_for_fpr_on_the_documented_example():
-        p = np.linspace(0, 1, 101)
-        t = thresholds.threshold_for_fpr(p, 0.10)
->       assert (p >= t).sum() == 10 and t >= 0.9  # floor(0.10 * 101) = 10 rows may be flagged; the old code flagged 11
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       assert (np.int64(11) == 10)
-E        +  where np.int64(11) = <built-in method sum of numpy.ndarray object at 0x11bff7930>()
-E        +    where <built-in method sum of numpy.ndarray object at 0x11bff7930> = array([0.  , 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1 ,\n       0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0....3, 0.84, 0.85, 0.86, 0.87,\n       0.88, 0.89, 0.9 , 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98,\n       0.99, 1.  ]) >= 0.9.sum
-
-tests/test_sprint_fairness.py:60: AssertionError
-______ test_threshold_for_fpr_without_legit_rows_does_not_block_the_group ______
-
-    def test_threshold_for_fpr_without_legit_rows_does_not_block_the_group():
->       assert thresholds.threshold_for_fpr(np.array([]), 0.01) == 0.0
-E       assert 1.0 == 0.0
-E        +  where 1.0 = <function threshold_for_fpr at 0x11bf4f380>(array([], dtype=float64), 0.01)
-E        +    where <function threshold_for_fpr at 0x11bf4f380> = thresholds.threshold_for_fpr
-E        +    and   array([], dtype=float64) = <built-in function array>([])
-E        +      where <built-in function array> = np.array
-
-tests/test_sprint_fairness.py:64: AssertionError
-___ test_capped_policy_meets_its_cap_on_the_validation_rows_it_was_fitted_on ___
-
-    def test_capped_policy_meets_its_cap_on_the_validation_rows_it_was_fitted_on():
-        rng = np.random.default_rng(3)
-        val = _frame(20_000, rng)
-        p = _scores(val, rng)
-        pols = thresholds.policies(val, p, "type")
-        y = val[config.TARGET].to_numpy()
-        groups = val["type"].to_numpy()
-        raised = [g for g, t in pols["capped_fpr"].items() if t > pols["global"]["__all__"]]
-        assert raised, "the fixture should make at least one group need a cap"
-        for g in raised:
-            legit = (groups == g) & (y == 0)
->           assert (p[legit] >= pols["capped_fpr"][g]).mean() <= pols["_global_fpr"] + 1e-12
-E           assert np.float64(0.0348120764017252) <= (0.03468559837728195 + 1e-12)
-E            +  where np.float64(0.0348120764017252) = <built-in method mean of numpy.ndarray object at 0x11c0155f0>()
-E            +    where <built-in method mean of numpy.ndarray object at 0x11c0155f0> = array([0.10938549, 0.10002655, 0.03625603, ..., 0.02973886, 0.024354  ,\n       0.03194094], shape=(6492,)) >= 0.6349316861944968.mean
-
-tests/test_sprint_fairness.py:78: AssertionError
-____ test_a_group_missing_from_validation_gets_the_global_threshold_not_one ____
-
-    def test_a_group_missing_from_validation_gets_the_global_threshold_not_one():
-        rng = np.random.default_rng(4)
-        val = _frame(10_000, rng)  # no DEBIT rows
-        p_val = _scores(val, rng)
+# exit 1, 3s
+  p_val = _scores(val, rng)
         pols = thresholds.policies(val, p_val, "type")
         test = pd.concat([_frame(5_000, rng), pd.DataFrame({"type": ["DEBIT"] * 10, "amount": 100.0, "oldbalanceOrg": 1e3,
                                                             "nameDest": "M1", "step": 5, config.TARGET: 0})],
@@ -163,10 +13,10 @@ ____ test_a_group_missing_from_validation_gets_the_global_threshold_not_one ____
                                      test[config.TARGET].to_numpy()[:5_000] == 0].sum()) + flagged_debit
                        for name in ("capped_fpr", "per_segment_cost")}
 
-tests/test_sprint_fairness.py:93: 
+tests/test_sprint_fairness.py:102: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-.0 = <tuple_iterator object at 0x11c079e70>
+.0 = <tuple_iterator object at 0x11bbc9b70>
 
 >   expected_fp = {name: int((thresholds.apply(pols[name], test["type"].to_numpy()[:5_000], p_te[:5_000],
                                                default=pols["global"]["__all__"]) == 1)[
@@ -174,14 +24,41 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
                    for name in ("capped_fpr", "per_segment_cost")}
 E   TypeError: apply() got an unexpected keyword argument 'default'
 
-tests/test_sprint_fairness.py:93: TypeError
+tests/test_sprint_fairness.py:102: TypeError
 _____________ test_apply_refuses_an_unseen_group_without_a_default _____________
 
     def test_apply_refuses_an_unseen_group_without_a_default():
 >       with pytest.raises(ValueError, match="DEBIT"):
 E       Failed: DID NOT RAISE ValueError
 
-tests/test_sprint_fairness.py:102: Failed
+tests/test_sprint_fairness.py:111: Failed
+_____ test_old_signature_evaluate_flags_a_group_that_validation_never_saw ______
+
+    def test_old_signature_evaluate_flags_a_group_that_validation_never_saw():
+        """FAIR-02 as behaviour, through calls that existed before the fix (policies(val, p, segment) and evaluate(test,
+        p, segment, pols)): legitimate DEBIT rows that score above every threshold are false positives under every policy
+        although validation held no DEBIT row. Before the fix an unseen group got threshold 1.0, so the capped and
+        per-segment policies never flagged it and reported fewer false positives than they cause."""
+        rng = np.random.default_rng(12)
+        val = _frame(10_000, rng)  # CASH_OUT, TRANSFER and PAYMENT only
+        pols = thresholds.policies(val, _scores(val, rng), "type")
+        seen = _frame(2_000, rng).assign(**{config.TARGET: 0})
+        debit = pd.DataFrame({"type": "DEBIT", "amount": np.full(10, 100.0), "oldbalanceOrg": 1e3, "nameDest": "M1",
+                              "step": 5, config.TARGET: 0})
+        test = pd.concat([seen, debit], ignore_index=True)
+        p_te = np.r_[np.zeros(len(seen)), np.full(len(debit), 0.999)]  # seen rows never flagged; DEBIT above every cut
+        p_te[:5] = 1.0  # five seen rows flagged by every policy, so no policy is left without false positives
+        res = thresholds.evaluate(test, p_te, "type", pols).set_index("policy")
+>       assert res["fp"].to_dict() == {"global": 15, "capped_fpr": 15, "per_segment_cost": 15}
+E       AssertionError: assert {'global': 15...ment_cost': 5} == {'global': 15...ent_cost': 15}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'per_segment_cost': 5} != {'per_segment_cost': 15}
+E         {'capped_fpr': 5} != {'capped_fpr': 15}
+E         Use -v to get more diff
+
+tests/test_sprint_fairness.py:132: AssertionError
 _ test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_on _
 
     def test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_on():
@@ -190,7 +67,7 @@ _ test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_f
                 ^^^^^^^^^^^^^^^^^^
 E       AttributeError: module 'fraud_detection.fairness' has no attribute 'fit_edges'
 
-tests/test_sprint_fairness.py:111: AttributeError
+tests/test_sprint_fairness.py:138: AttributeError
 ____ test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with _____
 
     def test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with():
@@ -200,7 +77,51 @@ ____ test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with _____
                 ^^^^^^^^^^^^^^^^^^
 E       AttributeError: module 'fraud_detection.fairness' has no attribute 'fit_edges'
 
-tests/test_sprint_fairness.py:121: AttributeError
+tests/test_sprint_fairness.py:148: AttributeError
+__ test_evaluate_reports_a_policy_without_false_positives_instead_of_failing ___
+
+    def test_evaluate_reports_a_policy_without_false_positives_instead_of_failing():
+        """Found in the correction pass: when a policy flags no legitimate test row, the segment audit has no disparity
+        summary, and evaluate raised AttributeError ('DataFrame' object has no attribute 'segment') instead of reporting
+        the policy with an undefined disparity."""
+        rng = np.random.default_rng(15)
+        val = _frame(10_000, rng)
+        pols = thresholds.policies(val, _scores(val, rng), "type")
+        test = _frame(3_000, rng).assign(**{config.TARGET: 0})
+>       res = thresholds.evaluate(test, np.zeros(len(test)), "type", pols)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sprint_fairness.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/sprint/a09-fairness/_cache/oldsrc/fraud_detection/thresholds.py:71: in evaluate
+    seg = summary[summary.segment == segment]
+                  ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Empty DataFrame
+Columns: []
+Index: [], name = 'segment'
+
+    @final
+    def __getattr__(self, name: str):
+        """
+        After regular attribute access, try looking up the name
+        This allows simpler access to columns for interactive use.
+        """
+        # Note: obj.x will always call obj.__getattribute__('x') prior to
+        # calling obj.__getattr__('x').
+        if (
+            name not in self._internal_names_set
+            and name not in self._metadata
+            and name not in self._accessors
+            and self._info_axis._can_hold_identifiers_and_holds_name(name)
+        ):
+            return self[name]
+>       return object.__getattribute__(self, name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'DataFrame' object has no attribute 'segment'
+
+../../../.venv/lib/python3.11/site-packages/pandas/core/generic.py:6434: AttributeError
 _______ test_threshold_policy_groups_test_rows_with_the_validation_bins ________
 
     def test_threshold_policy_groups_test_rows_with_the_validation_bins():
@@ -221,7 +142,42 @@ _______ test_threshold_policy_groups_test_rows_with_the_validation_bins ________
                                                        ^^^^^^^^^^^^^^
 E       KeyError: '_edges'
 
-tests/test_sprint_fairness.py:143: KeyError
+tests/test_sprint_fairness.py:182: KeyError
+_ test_old_signature_evaluate_judges_rows_the_same_whatever_they_are_scored_with _
+
+    def test_old_signature_evaluate_judges_rows_the_same_whatever_they_are_scored_with():
+        """FAIR-03 (AUD-37) as behaviour, through calls that existed before the fix: adding legitimate rows that are never
+        flagged but move the frame's amount quintiles must not change the false positives of the other rows. Before the
+        fix evaluate binned test rows by the frame's own quintiles, so once the crowd of larger amounts was added the
+        largest rows of `rows` fell into a lower band and were judged against that band's lower capped threshold."""
+        rng = np.random.default_rng(13)
+        val = _frame(30_000, rng, fraud_share=0.05)
+        y = val[config.TARGET].to_numpy()
+        top = (val["amount"] > val["amount"].quantile(0.8)).to_numpy()
+        # legitimate scores rise with the amount, so the FPR cap lifts the top band's threshold above the other bands'
+        p_val = np.where(y == 1, rng.uniform(0.5, 1.0, len(val)),
+                         np.where(top, rng.uniform(0.0, 0.6, len(val)), rng.beta(1, 30, len(val))))
+        pols = thresholds.policies(val, p_val, "amount_band")
+        cap = pols["capped_fpr"]
+        low = max(cap[b] for b in ("q1 smallest", "q2", "q3", "q4"))
+        if not cap["q5 largest"] > low + 0.01:
+            pytest.fail(f"the fixture should give the top band a clearly higher cap, got {cap}")
+        rows = _frame(4_000, rng).assign(**{config.TARGET: 0})
+        own = fairness.SEGMENTS["amount_band"](rows).astype(str).to_numpy()  # the frame's own quintiles
+        p_rows = np.where(own == "q5 largest", (cap["q5 largest"] + low) / 2, 0.0)  # between the top cap and the rest
+        p_rows[np.flatnonzero(own != "q5 largest")[:5]] = 1.0  # flagged by every policy, so every policy has some
+        crowd = rows.assign(amount=rows["amount"] * 50)  # legitimate, never flagged, larger than almost every row
+        mixed = pd.concat([rows, crowd], ignore_index=True)
+        moved = (fairness.SEGMENTS["amount_band"](mixed).astype(str).to_numpy()[:len(rows)] != own).mean()
+        assert moved > 0.2  # the scenario matters: with the crowd, the frame's own quintiles put most rows elsewhere
+        alone = thresholds.evaluate(rows, p_rows, "amount_band", pols).set_index("policy")
+        with_crowd = thresholds.evaluate(mixed, np.r_[p_rows, np.zeros(len(crowd))], "amount_band", pols)
+>       assert alone[["fp", "fn"]].equals(with_crowd.set_index("policy")[["fp", "fn"]])
+E       assert False
+E        +  where False = equals(                   fp  fn\npolicy                   \nglobal            805   0\ncapped_fpr        796   0\nper_segment_cost  796   0)
+E        +    where equals =                    fp  fn\npolicy                   \nglobal            805   0\ncapped_fpr          5   0\nper_segment_cost    5   0.equals
+
+tests/test_sprint_fairness.py:218: AssertionError
 ___________ test_parity_gives_no_verdict_for_a_group_without_frauds ____________
 
     def test_parity_gives_no_verdict_for_a_group_without_frauds():
@@ -240,10 +196,10 @@ E
 E         - too few frauds
 E         + overstates
 
-tests/test_sprint_fairness.py:163: AssertionError
+tests/test_sprint_fairness.py:232: AssertionError
 ________ test_report_shows_no_rate_for_a_group_without_frauds_or_alerts ________
 
-tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-49/test_report_shows_no_rate_for_0')
+tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-62/test_report_shows_no_rate_for_0')
 
     def test_report_shows_no_rate_for_a_group_without_frauds_or_alerts(tmp_path):
         """A group with no fraud has no FNR or recall, and a group with no alert no precision. The report printed
@@ -264,7 +220,32 @@ E
 E         At index 0 diff: '0.00%' != 'n/a'
 E         Use -v to get more diff
 
-tests/test_sprint_fairness.py:183: AssertionError
+tests/test_sprint_fairness.py:252: AssertionError
+_ test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud _
+
+tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-62/test_report_explains_an_n_a_pr0')
+
+    def test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud(tmp_path):
+        """FAIR-13 follow-up (found by the independent verification): the footnote that explains "n/a" was printed only
+        when some group of the segment had no fraud, so a group with frauds but no alert showed "n/a" precision with no
+        explanation."""
+        rng = np.random.default_rng(14)
+        df = _frame(6_000, rng, types=("CASH_OUT", "TRANSFER"))  # both types carry fraud
+        y = df[config.TARGET].to_numpy()
+        pred = ((y == 1) & (df["type"] == "TRANSFER").to_numpy()).astype(int)  # CASH_OUT has frauds and no alert
+        table, summary = fairness.audit(df, pred)
+        out = tmp_path / "fairness.md"
+        fairness.write_report(table, summary, 0.5, path=out)
+        section = out.read_text().split("## type\n", 1)[1].split("\n## ", 1)[0]
+        cash_out = next(ln for ln in section.splitlines() if ln.startswith("| CASH_OUT "))
+>       assert [c.strip() for c in cash_out.split("|")][7] == "n/a"  # precision: the group has no alert
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert '0.000' == 'n/a'
+E         
+E         - n/a
+E         + 0.000
+
+tests/test_sprint_fairness.py:269: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_sprint_fairness.py::test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.0005-0]
 FAILED tests/test_sprint_fairness.py::test_threshold_for_fpr_meets_its_target_and_is_the_smallest_that_does[0.0005-1]
@@ -298,11 +279,15 @@ FAILED tests/test_sprint_fairness.py::test_threshold_for_fpr_without_legit_rows_
 FAILED tests/test_sprint_fairness.py::test_capped_policy_meets_its_cap_on_the_validation_rows_it_was_fitted_on
 FAILED tests/test_sprint_fairness.py::test_a_group_missing_from_validation_gets_the_global_threshold_not_one
 FAILED tests/test_sprint_fairness.py::test_apply_refuses_an_unseen_group_without_a_default
+FAILED tests/test_sprint_fairness.py::test_old_signature_evaluate_flags_a_group_that_validation_never_saw
 FAILED tests/test_sprint_fairness.py::test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_on
 FAILED tests/test_sprint_fairness.py::test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with
+FAILED tests/test_sprint_fairness.py::test_evaluate_reports_a_policy_without_false_positives_instead_of_failing
 FAILED tests/test_sprint_fairness.py::test_threshold_policy_groups_test_rows_with_the_validation_bins
+FAILED tests/test_sprint_fairness.py::test_old_signature_evaluate_judges_rows_the_same_whatever_they_are_scored_with
 FAILED tests/test_sprint_fairness.py::test_parity_gives_no_verdict_for_a_group_without_frauds
 FAILED tests/test_sprint_fairness.py::test_report_shows_no_rate_for_a_group_without_frauds_or_alerts
-37 failed, 3 passed, 2 xfailed in 1.92s
+FAILED tests/test_sprint_fairness.py::test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud
+41 failed, 3 passed, 2 xfailed in 1.55s
 
 --- stderr ---
