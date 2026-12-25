@@ -1,0 +1,30 @@
+{
+  "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "genuine_file_sha256_prefix": "7bca5f5b862d",
+  "tampered_file_sha256_prefix": "811d7ce352cf",
+  "genuine": {
+    "health_status": 200,
+    "health_body": "{\"status\":\"ok\",\"model\":\"hist_gradient_boosting\",\"threshold\":0.6053428547829771,\"calibrated\":true,\"review_band\":[0.0091,0.9],\"ensemble\":false,\"ood_detector\":true",
+    "predict_status": 200,
+    "served_fingerprint": "14d996807a2b53a1",
+    "estimator_joblib_hash": "717e60b3ac65d891013b6337c8878ce2"
+  },
+  "tampered_unpinned": {
+    "health_status": 200,
+    "health_body": "{\"status\":\"ok\",\"model\":\"hist_gradient_boosting\",\"threshold\":0.6053428547829771,\"calibrated\":true,\"review_band\":[0.0091,0.9],\"ensemble\":false,\"ood_detector\":true",
+    "predict_status": 200,
+    "served_fingerprint": "14d996807a2b53a1",
+    "estimator_joblib_hash": "717e60b3ac65d891013b6337c8878ce2",
+    "payload_ran": true,
+    "fingerprint_differs_from_genuine": false,
+    "estimator_hash_differs_from_genuine": false
+  },
+  "tampered_pinned_to_genuine_digest": {
+    "health_status": 503,
+    "health_body": "{\"detail\":\"best.joblib does not match FRAUD_MODEL_SHA256; refusing to load it\"}",
+    "predict_status": 503,
+    "served_fingerprint": null,
+    "estimator_joblib_hash": null,
+    "payload_ran": false
+  }
+}

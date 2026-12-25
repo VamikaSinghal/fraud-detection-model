@@ -1,0 +1,415 @@
+{
+  "label": "c23c827",
+  "src": "src",
+  "git_head_of_src": null,
+  "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "extra_row": {
+    "amount": 1000000000000000.0,
+    "oldbalanceOrg": 1000000000000000.0,
+    "newbalanceDest": 1000000000000000.0,
+    "accounts": "fresh, one each"
+  },
+  "comparison": "original rows only; exact inequality of engineered history features",
+  "results": [
+    {
+      "seed": 0,
+      "batch_rows": 300,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 8,
+      "rows_with_changed_prior_amount": 8,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.05500000000392902,
+      "rows_with_nonzero_prior_amount": 8,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 295,
+        "review": 5
+      }
+    },
+    {
+      "seed": 0,
+      "batch_rows": 300,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 8,
+      "rows_with_changed_prior_amount": 8,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 3.8300000000017462,
+      "rows_with_nonzero_prior_amount": 8,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 295,
+        "review": 5
+      }
+    },
+    {
+      "seed": 0,
+      "batch_rows": 300,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 8,
+      "rows_with_changed_prior_amount": 8,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 26.070000000006985,
+      "rows_with_nonzero_prior_amount": 8,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 295,
+        "review": 5
+      }
+    },
+    {
+      "seed": 0,
+      "batch_rows": 500,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 27,
+      "rows_with_changed_prior_amount": 27,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.060000000055879354,
+      "rows_with_nonzero_prior_amount": 28,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 494,
+        "review": 5,
+        "fraud": 1
+      }
+    },
+    {
+      "seed": 0,
+      "batch_rows": 500,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 28,
+      "rows_with_changed_prior_amount": 28,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 6.850000000005821,
+      "rows_with_nonzero_prior_amount": 28,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 494,
+        "review": 5,
+        "fraud": 1
+      }
+    },
+    {
+      "seed": 0,
+      "batch_rows": 500,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 28,
+      "rows_with_changed_prior_amount": 28,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 33.14999999999418,
+      "rows_with_nonzero_prior_amount": 28,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 494,
+        "review": 5,
+        "fraud": 1
+      }
+    },
+    {
+      "seed": 0,
+      "batch_rows": 999,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 81,
+      "rows_with_changed_prior_amount": 81,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.11499999999068677,
+      "rows_with_nonzero_prior_amount": 83,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 988,
+        "review": 11
+      }
+    },
+    {
+      "seed": 0,
+      "batch_rows": 999,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 83,
+      "rows_with_changed_prior_amount": 83,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 6.9799999999813735,
+      "rows_with_nonzero_prior_amount": 83
+    },
+    {
+      "seed": 0,
+      "batch_rows": 999,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 83,
+      "rows_with_changed_prior_amount": 83,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 58.02000000001863,
+      "rows_with_nonzero_prior_amount": 83
+    },
+    {
+      "seed": 1,
+      "batch_rows": 300,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 12,
+      "rows_with_changed_prior_amount": 12,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.05499999999301508,
+      "rows_with_nonzero_prior_amount": 13,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 297,
+        "review": 3
+      }
+    },
+    {
+      "seed": 1,
+      "batch_rows": 300,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 13,
+      "rows_with_changed_prior_amount": 13,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 3.5399999999790452,
+      "rows_with_nonzero_prior_amount": 13,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 297,
+        "review": 3
+      }
+    },
+    {
+      "seed": 1,
+      "batch_rows": 300,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 13,
+      "rows_with_changed_prior_amount": 13,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 40.659999999999854,
+      "rows_with_nonzero_prior_amount": 13,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 297,
+        "review": 3
+      }
+    },
+    {
+      "seed": 1,
+      "batch_rows": 500,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 20,
+      "rows_with_changed_prior_amount": 20,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.08500000007916242,
+      "rows_with_nonzero_prior_amount": 21,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 495,
+        "review": 5
+      }
+    },
+    {
+      "seed": 1,
+      "batch_rows": 500,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 21,
+      "rows_with_changed_prior_amount": 21,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 6.009999999951106,
+      "rows_with_nonzero_prior_amount": 21,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 495,
+        "review": 5
+      }
+    },
+    {
+      "seed": 1,
+      "batch_rows": 500,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 21,
+      "rows_with_changed_prior_amount": 21,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 35.28000000002794,
+      "rows_with_nonzero_prior_amount": 21,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 495,
+        "review": 5
+      }
+    },
+    {
+      "seed": 1,
+      "batch_rows": 999,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 81,
+      "rows_with_changed_prior_amount": 81,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.10500000009778887,
+      "rows_with_nonzero_prior_amount": 85,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 994,
+        "review": 5
+      }
+    },
+    {
+      "seed": 1,
+      "batch_rows": 999,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 85,
+      "rows_with_changed_prior_amount": 85,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 7.169999999998254,
+      "rows_with_nonzero_prior_amount": 85
+    },
+    {
+      "seed": 1,
+      "batch_rows": 999,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 85,
+      "rows_with_changed_prior_amount": 85,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 44.10999999998603,
+      "rows_with_nonzero_prior_amount": 85
+    },
+    {
+      "seed": 2,
+      "batch_rows": 300,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 6,
+      "rows_with_changed_prior_amount": 6,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.05000000000291038,
+      "rows_with_nonzero_prior_amount": 7,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 297,
+        "review": 3
+      }
+    },
+    {
+      "seed": 2,
+      "batch_rows": 300,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 7,
+      "rows_with_changed_prior_amount": 7,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 3.7000000000116415,
+      "rows_with_nonzero_prior_amount": 7,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 297,
+        "review": 3
+      }
+    },
+    {
+      "seed": 2,
+      "batch_rows": 300,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 7,
+      "rows_with_changed_prior_amount": 7,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 19.30000000000291,
+      "rows_with_nonzero_prior_amount": 7,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 297,
+        "review": 3
+      }
+    },
+    {
+      "seed": 2,
+      "batch_rows": 500,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 22,
+      "rows_with_changed_prior_amount": 22,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.060000000055879354,
+      "rows_with_nonzero_prior_amount": 22,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 498,
+        "review": 2
+      }
+    },
+    {
+      "seed": 2,
+      "batch_rows": 500,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 22,
+      "rows_with_changed_prior_amount": 22,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 4.699999999982538,
+      "rows_with_nonzero_prior_amount": 22,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 498,
+        "review": 2
+      }
+    },
+    {
+      "seed": 2,
+      "batch_rows": 500,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 22,
+      "rows_with_changed_prior_amount": 22,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 31.730000000010477,
+      "rows_with_nonzero_prior_amount": 22,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 498,
+        "review": 2
+      }
+    },
+    {
+      "seed": 2,
+      "batch_rows": 999,
+      "extra_rows": 1,
+      "rows_with_any_history_change": 77,
+      "rows_with_changed_prior_amount": 77,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 0.09500000008847564,
+      "rows_with_nonzero_prior_amount": 82,
+      "api_status": 200,
+      "decisions_changed": 0,
+      "decisions_clean": {
+        "legit": 992,
+        "review": 6,
+        "fraud": 1
+      }
+    },
+    {
+      "seed": 2,
+      "batch_rows": 999,
+      "extra_rows": 50,
+      "rows_with_any_history_change": 82,
+      "rows_with_changed_prior_amount": 82,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 5.6700000000419095,
+      "rows_with_nonzero_prior_amount": 82
+    },
+    {
+      "seed": 2,
+      "batch_rows": 999,
+      "extra_rows": 500,
+      "rows_with_any_history_change": 82,
+      "rows_with_changed_prior_amount": 82,
+      "rows_with_changed_prior_counts": 0,
+      "max_abs_prior_amount_change": 54.93000000000029,
+      "rows_with_nonzero_prior_amount": 82
+    }
+  ]
+}
