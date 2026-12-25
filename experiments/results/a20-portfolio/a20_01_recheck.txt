@@ -1,0 +1,14 @@
+$ bash scripts/sprint/a20-portfolio/recheck_a20_01.sh SCRATCH 31ce390   # 2026-12-25T10:19:25Z, correction pass
+commit 31ce390; tests/test_sprint_defenses.py, the three OOD-caught tests
+FxF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_report_summary_does_not_say_ood_catches_combined_attack _________
+[XPASS(strict)] SPRINT-a05-defenses: report.executive_summary repeats ood.py's old 'caught' rule and tells README/REPORT that the OOD detector catches combined_attack; it should call ood.shift_verdicts
+___________ test_model_card_does_not_say_ood_catches_combined_attack ___________
+[XPASS(strict)] SPRINT-a05-defenses: model_card.build repeats ood.py's old 'caught' rule ('Shifts it catches: currency_x100, combined_attack'); it should call ood.shift_verdicts
+=========================== short test summary info ============================
+XFAIL tests/test_sprint_defenses.py::test_threat_model_does_not_say_ood_catches_combined_attack - SPRINT-a05-defenses: threat_model._novelty repeats ood.py's old 'caught' rule; it should call ood.shift_verdicts
+2 failed, 15 deselected, 1 xfailed in 0.20s
+
+the sentence the threat-model test checks at this commit (its assertion then was: 'combined_attack' not in it):
+OOD detector flags 0.88% of test traffic; catches currency_x100; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.

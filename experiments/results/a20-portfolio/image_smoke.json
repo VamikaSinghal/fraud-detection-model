@@ -1,0 +1,61 @@
+{
+  "data": "synthetic PaySim-shaped (data/processed/test.parquet, first 20 rows)",
+  "model_files": "models",
+  "image": {
+    "GET /health": {
+      "status": 200,
+      "ensemble": false,
+      "ood_detector": true,
+      "calibrated": true,
+      "auth_required": true
+    },
+    "POST /predict": {
+      "status": 200,
+      "decision": "legit",
+      "evasion_risk": null,
+      "ensemble_std": null
+    },
+    "POST /predict?explain=true": {
+      "status": 200,
+      "reasons": 5,
+      "detail": null
+    },
+    "POST /predict/batch": {
+      "status": 200,
+      "rows": 20
+    },
+    "GET /monitor?last=20": {
+      "status": 503,
+      "detail": "no monitoring reference; run fraud-monitor --reference"
+    },
+    "fraud-monitor --reference (inside this layout)": "FileNotFoundError: <tmp>/image/data/processed/val.parquet"
+  },
+  "repository": {
+    "GET /health": {
+      "status": 200,
+      "ensemble": true,
+      "ood_detector": true,
+      "calibrated": true,
+      "auth_required": false
+    },
+    "POST /predict": {
+      "status": 200,
+      "decision": "legit",
+      "evasion_risk": "low",
+      "ensemble_std": 0.00025000454432312153
+    },
+    "POST /predict?explain=true": {
+      "status": 200,
+      "reasons": 5,
+      "detail": null
+    },
+    "POST /predict/batch": {
+      "status": 200,
+      "rows": 20
+    },
+    "GET /monitor?last=20": {
+      "status": 200,
+      "verdict": "alert"
+    }
+  }
+}

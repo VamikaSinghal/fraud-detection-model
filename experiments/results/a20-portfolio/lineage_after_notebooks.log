@@ -1,0 +1,26 @@
+model hist_gradient_boosting fingerprint 311e9a1710b77be5; 23 stale, 0 missing
+  stale: evaluate
+  stale: attack
+  stale: calibrate
+  stale: drift
+  stale: fairness
+  stale: conformal
+  stale: safety-evals
+  stale: ablation
+  stale: uncertainty
+  stale: experiments
+  stale: thresholds
+  stale: ood
+  stale: counterfactual
+  stale: privacy
+  stale: release
+  stale: replay
+  stale: feedback
+  stale: poison
+  stale: policy
+  stale: stability
+  stale: scorecard
+  stale: confidence
+  stale: datasheet
+wrote reports/lineage.md
+lineage --strict after the notebooks: exit 1
