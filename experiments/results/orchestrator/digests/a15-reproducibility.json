@@ -1,0 +1,633 @@
+{
+ "slug": "a15-reproducibility",
+ "summary": "All results are on synthetic PaySim-shaped data (300,000 rows, 58 test frauds) from one macOS arm64 machine. The pipeline is deterministic there, and the committed numbers could be regenerated: at 4e2fb2f in tune-first order, 22 of 30 documents were byte-identical and 8 differed only in timings, dates and identifiers (this rests on the orchestrator's diff, which is outside git). The new `make reproduce` order, run as module calls and never through make, prints the committed numbers in 19 of 24 README bullets; the other 5 are sprint code changes. Following the README does not reproduce them, and neither does a run where xgboost can load. With xgboost made loadable through a stand-in OpenMP runtime, it wins validation 0.9100 vs 0.8859 (verifier: 0.90998 vs 0.88595) and becomes the served model: test PR-AUC 0.8842 at threshold 0.0702 vs 0.8887 at 0.6053. That is unsupported as a ranking on 58 test frauds. In one run it changes 16 of 24 README bullets and crashes `fraud-experiments`; Linux and Homebrew libomp were not run. The README order (train, evaluate, then tune) evaluates an untuned model (PR-AUC 0.8547, precision 0.7385, recall 0.8276 at 0.2471, reproduced independently) and changes the 12 documents the tuned order regenerates byte for byte. The other 15 of its 27 substantive differences are sprint code drift present in either order, and the order was never run on 4e2fb2f code. The fingerprint pair 32dbb8fc4dbd2364 vs d26f74f8446a19e3 comes from the booster's stored OpenMP thread count (8 vs 2), mechanism reproduced exactly. Pickle and joblib.hash fingerprints of a forest differ in every process (4 values in 4 processes). The old data fingerprint hashed size and modification time. Lineage now has content-based estimator and decision fingerprints and a SHA-256 data fingerprint; they are tied to library versions, identify files rather than rows, and were checked on one machine. /version and the documents still quote the legacy value (strict xfail). The verifier confirmed 10 findings, partially confirmed 4, did not check 3, refuted none, and recommended merge with fixes. Its corrections narrowed the headlines: two measured conditions plus one hypothesis; 16, not 20, bullets attributable to xgboost; forest counts 8/89, 6/18 and 4/73, where only the 2.2e-16 bound and unchanged decisions hold; and the full-size repeat is one pair of runs at different commits.",
+ "verification": {
+  "verified": true,
+  "recommendation": "The verifier's verdict was merge with fixes. At 21acbc4, in a clean detached worktree, it got 359 passed / 3 skipped / 34 xfailed, ruff clean, and no ownership violations. Every required fix and both optional ones were applied on sprint/a15-reproducibility-fix (bae829b, cf162bb, f3b462a: 447 passed / 4 skipped / 40 xfailed, ruff clean) and merged into worktree-sprint (653e707). The A15 files at the worktree-sprint head match f3b462a. No severity changed. The specialist's report.json is superseded wherever it differs (it still says 'none of the 30 documents', '8 distinct outputs' and 'moved no printed number'). The verdict and fix files are both present.",
+  "confirmed": 10,
+  "partially_confirmed": 4,
+  "refuted": 0,
+  "not_reproducible": 0,
+  "not_checked": 3,
+  "main_corrections": [
+   "REP-02. Before: 'Following the README quick start literally reproduces none of the 30 documents it regenerates'. Now: the README order changes the 12 documents the tuned order regenerates byte for byte (ablation, calibration, confidence, conformal, experiments, feedback, poison, policy, privacy, replay, results, threshold_policy). 15 of its 27 substantive differences are sprint code drift present in either order. The README order on 4e2fb2f code is not measured. REP-02 was retitled and kept HIGH.",
+   "Summary. Before: 'regenerated exactly, but ... not on most other machines. Three conditions have to hold'. Now: 'on the one machine used (macOS arm64) ... not when xgboost can load'. That is two measured conditions (tune before train; no loadable xgboost, or name the candidates) and one hypothesis (Python 3.11 with the locked versions, read from the lock). Stand-in OpenMP runtime; Linux not run.",
+   "REP-01. Before: '20 of 24 README bullets' differ because of xgboost. Now: 20 differ from the committed README; 16 differ from the same order without xgboost; 4 print what the no-xgboost run prints; 5 (Fragility, Novelty, Time, Release gate, Explanations) also differ without xgboost because of sprint code changes. One run, one seed.",
+   "Data fingerprint. Before: 'must be the same on any machine for the same code', and the generated lineage report said 'Content identifiers, the same wherever and whenever they are computed' and '(content of the three splits)'. Now: a SHA-256 of Parquet file bytes that record pyarrow 26.0.1 and pandas 3.1.1, so it identifies files, not rows. The estimator fingerprint is tied to library versions and leaves out verbose and n_jobs. Both were checked on one machine. Fixed in the document, the docstrings and the report text (lineage.CONTENT_ID_SCOPE); a test pins the wording.",
+   "REP-09. Before: '8 distinct outputs ... 89 of 45,000 rows', which was not in the committed result file. Now: three runs are listed, 8/89 (file at commit 6aad858), 6/18 (committed rf_determinism.json and registry record) and 4/73 (rerun during the correction). Only the 2.2e-16 bound and the unchanged decisions survive.",
+   "Before: 'a same-environment repeat of the whole pipeline moved no printed number' and 'matched the first run in ... every report'. Now: one pair of runs at different commits (a2e3c4f, 020c985), 34 vs 35 steps, same src/. Four documents differ because of the added lineage step, plus one last-digit loss and the SHAP figure.",
+   "Estimator fingerprint. Before: 'the same for every load, process, hash seed and training thread count; different when a hyperparameter changes'. Now: this holds in the checks made (three estimator types, two or three hash seeds, a few thread counts, one machine). The exceptions are verbose and n_jobs, which are skipped at any depth, and callables are hashed by qualified name only.",
+   "Before: 'The deployed decision rule was reproduced exactly from a clean tree'. Now: equal decision fingerprints (3e71173464d3bebc); the regenerated side was confirmed independently, and the author's side rests on one read by the specialist.",
+   "Counts derived from 845 uncommitted report copies, and the 22/8 baseline row from an orchestrator file outside the repository, are now stated as such: they can be checked against the committed JSON files but re-derived only by rerunning (about 20 minutes per run).",
+   "Code and tests. The verifier found that lineage._feed raised TypeError on a non-container pickled state: fixed, with a regression test. The decision-fingerprint tests did not cover calibrator, conformal or OOD: a six-parts test was added. The SHAP xfail compared two calls in one process; it now uses two fresh processes. The runlog docstring was corrected and a fraud-runs legend added. .NOTPARALLEL was added.",
+   "make reproduce. Before: 'the one order that regenerates the committed numbers on a machine with or without xgboost'. Now: 'an order that regenerated the committed numbers on this machine with xgboost loadable or not; make itself was never run'."
+  ]
+ },
+ "findings": [
+  {
+   "id": "REP-01",
+   "known_id": "realises A01-12 (methodology predicted the mechanism); not in docs/audit_findings.json",
+   "title": "The selected model, and with it every headline number, depends on whether xgboost can load (OpenMP runtime)",
+   "severity": "HIGH",
+   "strength": "Selection flip: reproduced exactly on one Mac (deterministic; one seed; stand-in runtime; independently reproduced). The document says 'statistically convincing' is the wrong category for a deterministic fact. Same xgboost scores on Linux or Homebrew libomp: directionally suggestive (not run). HGB-vs-xgboost ranking: unsupported. Bullet counts: one run.",
+   "claim": "Synthetic data, seed 42. train.py adds xgboost only when it can load. On the author's Mac it cannot, so HGB wins validation at 0.8859 (test PR-AUC 0.8887, P 0.5761, R 0.9138 at 0.6053). With xgboost loadable through scikit-learn's bundled OpenMP runtime, xgboost wins validation at 0.9100 and becomes models/best.joblib: test PR-AUC 0.8842, P 0.5521, R 0.9138 at 0.0702 (TP 53, FP 43, FN 5). The result is the same in README order. The verifier got 0.90998 vs 0.88595, test 0.88418. In one 40-step quick start with xgboost, 20 of 24 README bullets differ from committed. 16 of them differ from the same order without xgboost: evasion 91%->36%, recovered to 60% (vs 22%, 78%); served-model MI AUC 0.651 vs 0.538; review band from 0.091 vs 0.009. 4 print what the no-xgboost run prints, and 5 of the 20 also differ without xgboost (sprint code changes). fraud-experiments exits 1 (ValueError: early stopping needs a validation set). Nothing records which candidates ran. How many machines are affected was not measured.",
+   "evidence": "docs/reproducibility_audit.md sections 1.1, 3 and 4.2; train.py:23-28, 61-75, 129, 157; experiments/results/a15-reproducibility/runs/{xgb_tune_train_eval,xgb_train_only,xgb_tuned_first}/snapshot.json; compare_xgb_tuned_first_vs_tuned_first.json; readme_bullets.json; verification_followup.json",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-02",
+   "known_id": "confirms and extends ARC-04 and ARC-14 (architecture review); not in docs/audit_findings.json",
+   "title": "The README quick start order evaluates an untuned model, changes the 12 documents the tuned order regenerates byte for byte, writes a false 'Not run' line and ends with a failing command",
+   "severity": "HIGH",
+   "strength": "Untuned model in README order: reproduced exactly (independently, first four steps). Document count: true as a count, misleading as a cause (the order explains 12 documents, sprint code drift 15). README order on 4e2fb2f code: not measured. The 40-step run was made once.",
+   "claim": "Synthetic data. A fresh git-archive workspace in README order (train, evaluate, then tune) gives validation 0.8126 and test PR-AUC 0.8547, P 0.7385, R 0.8276 at 0.2471, instead of 0.8887/0.5761/0.9138 at 0.6053. Of 30 regenerated documents compared with those committed from 4e2fb2f code, the README order gives 0 identical / 3 timing / 27 substantive and the tuned order at the same head gives 12/3/15. The 15 are the same files in both (sprint code changes), so the order accounts for 12 documents. README bullets: 20 of 24 differ in the README order, 7 of 24 in the tuned order, and 16 between the two orders. Examples: evasion 83%->16% vs 91%->22%; disagreement 250x vs 80x; conformal alpha 0.05 with fraud coverage 0.879 vs 0.02 and 0.966; MI AUC 0.610 vs 0.538; top-reason stability 38% vs 70%. The run's README says 'Not run: make poison, make feedback, make release' although all three ran, and make lineage STRICT=1 exits 1. Between the two orders, 52 of 61 text artifacts differ in substance and 4 of 6 models are different.",
+   "evidence": "sections 1.2, 3 and 4.3; compare_literal_vs_committed_4e2fb2f.json; compare_tuned_first_vs_committed_4e2fb2f.json; compare_literal_vs_tuned_first.json; readme_bullets.json; verification_followup.json; runs/literal/snapshot.json",
+   "verification": "partially_confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-03",
+   "known_id": "extends SEC-07 (security audit)",
+   "title": "lineage.model_fingerprint records the training machine's OpenMP thread count",
+   "severity": "MEDIUM",
+   "strength": "Mechanism: reproduced exactly (independently). Equality with the owner's file: the specialist's single read, not repeated.",
+   "claim": "Committed 32dbb8fc4dbd2364 vs regenerated d26f74f8446a19e3. The two files are the same size (324,300 bytes), predictions are bit-identical on 45,000 test rows, and exactly one fitted attribute differs, _bin_mapper.n_threads (8 vs 2). Second loads give 14d996807a2b53a1 and 80b9cce964809f0f, so one model has four legacy fingerprints. Causal check, 100,000 rows at 2 vs 8 threads: legacy 5e47222a133ab2dd vs e3e98a5faddda686, different model bytes, identical predictions. xgboost does the same by another route: n_jobs 1, 2, 4 give 3 legacy fingerprints and 1 raw model. The new estimator_fingerprint is 0fb7aed76a11d215 for both files and the decision fingerprint is 3e71173464d3bebc. The verifier set n_threads to 8 on the regenerated booster and got exactly 32dbb8fc4dbd2364, with the estimator fingerprint unchanged. Fixed for lineage only; /version, X-Model-Fingerprint, the dashboard and the generated documents still quote the legacy value.",
+   "evidence": "sections 1.3, 3, 4.1 and 5; fingerprint_forensics_hgb.json; compare_threads_2_vs_8.json; xgb_fingerprint_probe.json; strict xfail tests/test_sprint_repro.py::test_legacy_model_fingerprint_does_not_depend_on_the_training_machines_thread_count",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-04",
+   "known_id": "extends SEC-07 (its proposed joblib.hash fix)",
+   "title": "Neither pickle bytes nor joblib.hash identifies a reloaded tree model",
+   "severity": "MEDIUM",
+   "strength": "Reproduced exactly (independently, 3 processes); the verifier did not rerun the padding-byte script.",
+   "claim": "One unchanged random_forest.joblib (150 trees, 31,122 nodes) in 4 fresh processes gives 4 pickle fingerprints, 4 joblib.hash values and 1 content fingerprint (d1383c318ee7922c). The cause is 7 padding bytes in each 64-byte tree node whose content differs per process; the node table is identical field by field. The verifier got 3, 3 and 1 in 3 processes. So SEC-07's proposed joblib.hash fix would not work for forests or for the OOD detector's isolation forest. Fixed in the content fingerprint, which reads record arrays field by field.",
+   "evidence": "sections 1.4, 3 and 4.5; rf_determinism.json; rf_determinism_rerun_fix_round.json; rf_hash_mechanism.json; test_forest_fingerprint_is_stable_although_its_pickle_is_not",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-05",
+   "title": "lineage.data_fingerprint hashed file size and modification time, not content",
+   "severity": "MEDIUM",
+   "strength": "Confirmed through revert tests (independently); the three example fingerprints were not regenerated.",
+   "claim": "Three byte-identical regenerations gave three fingerprints (09f2f59f62cf9823, c47ff8d0d133f81b, 70d6c33736951c85). The committed 56e4cae20497e1ce and the baseline 6a07184b6bdb6061 belong to identical files, and one flipped byte at equal size and time kept the fingerprint. Fixed: it is now a SHA-256 of the three split files' bytes. Corrected scope: it identifies files, not rows. The Parquet files record pyarrow 26.0.1 and pandas 3.1.1, so the same rows written under other versions get another fingerprint; checked on one machine. The baseline splits give c9fcae0db77b8e38.",
+   "evidence": "sections 1.5, 3, 5 and 7 step 3; compare_hashseed_0_vs_123.json; verification_followup.json; tests test_data_fingerprint_survives_a_copy_and_a_new_modification_time, test_data_fingerprint_changes_when_one_byte_changes, test_data_fingerprint_identifies_the_files_not_the_rows",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-06",
+   "known_id": "extends SEC-11",
+   "title": "uv.lock is used by no install path and forks by Python version and platform",
+   "severity": "MEDIUM",
+   "strength": "Static reading (confirmed statically); nothing installed; the Intel-Mac build failure is an untested expectation.",
+   "claim": "make setup and CI (uv pip install -e '.[dev,serve,llm]') and the Dockerfile (uv pip install -e '.[serve]', no COPY uv.lock, python:3.11-slim by tag) resolve the >= ranges afresh. The lock has 178 packages (170 names), 8 of them at two versions. Python 3.11 gets numpy 2.4.6, scipy 1.17.1, shap 0.51.0 and xgboost 3.2.0; 3.12+ gets numpy 2.5.5, scipy 1.18.1, shap 0.54.1 and xgboost 3.4.1, which nobody ran. requires-python is >=3.11. Intel Macs on 3.11 get numba 0.53.1 and llvmlite 0.36.0 (March 2021, source only). Installed versions equal the lock's 3.11 branch for 11 of 11 numerical packages. That uv run re-syncs to the lock comes from uv's documentation and is unverified here.",
+   "evidence": "sections 1.6, 3 and 4.6; env_audit.py; env_audit.json",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-07",
+   "title": "No report names the commit, data or model that produced it; the committed set spans 11 commits; the benchmark ran from an uncommitted tree",
+   "severity": "MEDIUM",
+   "strength": "Manifest facts: confirmed independently. The 11-commit mapping: the specialist's single run, an upper bound on code age.",
+   "claim": "25 of 27 reports carry a data-source sentence and nothing else about their origin. None names a commit, and only reports/lineage.md carries a fingerprint. Artifact timestamps in the committed reports/lineage.md run from 24 to 28 November and map to 11 commits, 39 apart, 31 of them touching src/. benchmarks/results/benchmark-v1/manifest.json records commit 5bf4f3b with dirty true, started 3 s before 964e886 was committed. The regeneration shows the mosaic is consistent; the repository alone cannot show it.",
+   "evidence": "sections 1.7, 3 and 4.7; artifact_commits.py; artifact_commits.json; strict xfail tests/test_sprint_repro.py::test_results_report_names_the_data_it_was_computed_from",
+   "verification": "partially_confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-08",
+   "title": "The run log could not tell two runs apart",
+   "severity": "LOW",
+   "strength": "Confirmed (revert test, independently).",
+   "claim": "Each training run got one line with a short commit, and no dirty flag, data identity, record of models/tuned_params.json or library versions. runs/ is not in git, so the log behind the committed numbers exists only on the author's disk (767ad51, 24 November). Fixed: runlog.record adds git_dirty, data_fingerprint, tuned_params_on_disk, best_model and environment, and fraud-runs shows them. Limits: the tuned parameters are read after training; under --no-tuned the 'tuned' column describes the disk; untracked files are ignored; each record takes about 0.05 s.",
+   "evidence": "sections 3 and 5; the three run-log tests in tests/test_sprint_repro.py",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-09",
+   "title": "Random-forest scoring is not bit-reproducible, and it reaches one stored number",
+   "severity": "LOW",
+   "strength": "The bound and the unchanged decisions hold in three runs. Counts vary with thread scheduling; the first version misquoted them, and this was corrected.",
+   "claim": "8 predict_proba calls on one loaded forest (saved n_jobs=-1), in three runs of the script: 8 distinct outputs / 89 of 45,000 rows (file at commit 6aad858, later overwritten), 6/18 (committed rf_determinism.json and registry record), and 4/73 (rf_determinism_rerun_fix_round.json). The largest difference is 2.2e-16 in all three, with 1 decision vector; n_jobs=1 gives 1 output. PR-AUC is 0.7451 in every call, and the nearest score is 5e-4 from the threshold. Downstream, models/privacy.json sweep[3].train_loss is 0.0210045948428151 vs 0.021004594842815104 in the one same-settings pair; reports/privacy.md is identical.",
+   "evidence": "sections 3 and 4.5; rf_determinism.json; rf_determinism_rerun_fix_round.json; compare_reproduce_final_vs_reproduce_xgb_present.json",
+   "verification": "partially_confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-10",
+   "title": "The processed splits given to the specialists differ from what the branch head generates",
+   "severity": "LOW",
+   "strength": "The specialist's single comparison; not checked by the verifier (side evidence only).",
+   "claim": "Baseline (4e2fb2f) and head splits differ in dest_prior_amount on 44% of rows, by at most 3.4e-7 (relative 1.5e-8), and in orig_prior_amount on 44 rows; nothing else differs. The cause is eb8430f, which changed the order of a running sum. The estimator differs in content (8ede32ddfdeafc99 vs 0fb7aed76a11d215), test metrics are identical to four decimals, and the LR threshold moves in the 13th decimal. Informational: refresh the sprint baseline.",
+   "evidence": "section 3; baseline_vs_head_processed_data.json; compare_tuned_first_vs_baseline_4e2fb2f_code.json",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "REP-11",
+   "title": "The synthetic file's identity was checked nowhere",
+   "severity": "LOW",
+   "strength": "Confirmed on this platform.",
+   "claim": "SHA-256 ccd154d7... appeared only in experiment records. It is now pinned by a golden test that skips off the recorded platform. The verifier ran it: it passed, and the hash starts ccd154d720c0020e31ea.",
+   "evidence": "section 3; tests/test_sprint_repro.py::test_default_synthetic_data_is_the_file_the_committed_numbers_were_computed_on",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-12",
+   "known_id": "extends SEC-11",
+   "title": "The scoring image cannot be built from a fresh clone and may load the model under other library versions",
+   "severity": "LOW",
+   "strength": "Static reading (confirmed statically); image not built.",
+   "claim": "The Dockerfile copies models/best.joblib, which is not in git, and installs the newest scikit-learn satisfying >=1.5 at build time, while the pickle comes from the host.",
+   "evidence": "section 3; env_audit.json",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-13",
+   "title": "Hypothesis refuted: outputs depend on PYTHONHASHSEED",
+   "severity": "NOT AN ISSUE",
+   "strength": "Refuted for two hash seeds, one run each, 17 steps at 100,000 rows. The verifier did not rerun it (it confirmed the counts in the file).",
+   "claim": "PYTHONHASHSEED 0 vs 123 at 100,000 rows (20 test frauds), 17 steps: 10 of 10 data and model files and 16 of 16 figures byte-identical; of 51 text artifacts, 44 identical, 4 timing only and 3 differing only in the old size-and-time data fingerprint. 12 slow modules were not covered at this size.",
+   "evidence": "sections 3 and 4.4; compare_hashseed_0_vs_123.json; runs/core_h0, runs/core_h123",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "REP-14",
+   "title": "Hypothesis refuted for the repository's own code: a randomness source is unseeded",
+   "severity": "NOT AN ISSUE",
+   "strength": "Static only; an independent search of src/ agreed.",
+   "claim": "60 call sites in 60 modules (31 random_state, 28 numpy generators, 1 CV splitter) are all seeded. There is no hash(), no set iteration into an output, no stdlib random and no global numpy state. A static pass cannot see a library using the global generator, and shap does (REP-17).",
+   "evidence": "section 3; seed_audit.py; seed_audit.json",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-15",
+   "title": "Hypothesis refuted: thread count changes results",
+   "severity": "NOT AN ISSUE",
+   "strength": "Refuted for HGB and LR at 2 and 8 threads, one run each. The verifier did not rerun it; the legacy-fingerprint dependence is confirmed under REP-03.",
+   "claim": "At 2 vs 8 threads (100,000 rows, 17 steps), predictions of all 5 boosted and linear models are bit-identical (the forest's last bit is REP-09). Data 4 of 4 and figures 16 of 16 are identical, while 4 of 6 model files differ in bytes because of the stored thread count. Of the text artifacts, 42 are identical, 4 timing only and 5 differ only in the two legacy identifiers. xgboost predictions are bit-identical at 2 and 8 threads.",
+   "evidence": "sections 3 and 4.4; compare_threads_2_vs_8.json; compare_xgb_threads_2_vs_8.json",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "REP-16",
+   "title": "Hypothesis refuted on this platform: the synthetic data is not byte-stable",
+   "severity": "NOT AN ISSUE",
+   "strength": "Seed 42 confirmed independently. The other four seeds and the benchmark checksums are the specialist's single run; one platform.",
+   "claim": "Seeds 42, 0, 1, 2 and 123 at 300,000 rows, each generated in two processes (hash seed 0 with 2 threads, 123 with 8): 5 of 5 pairs byte-identical, 5 distinct files, 390 frauds each. Seed 42 equals the committed file (ccd154d7...). The processed splits are byte-identical across all four full-size runs at the head. The ULB (real, anonymized) and BAF (synthetic from real) files on this machine match benchmarks/datasets.lock.json (b7efcb35..., 217e2fbd...). The Elliptic and PaySim-mirror entries were not checked.",
+   "evidence": "sections 3 and 4.4; data_determinism.py; data_determinism.json; run snapshots",
+   "verification": "partially_confirmed",
+   "new": true
+  },
+  {
+   "id": "REP-17",
+   "title": "reports/figures/shap_summary.png is a different file on every run",
+   "severity": "LOW",
+   "strength": "Confirmed. The seeded-generator fix was shown only in a 300-row probe by the correcting agent.",
+   "claim": "Three full-size runs with the same served model (equal estimator fingerprint), byte-identical shap_bar.png and an identical attribution table gave three different shap_summary.png files (2bbb6cd1..., 2ee4ee8f..., 7bed41f0...), two of them from the same environment. explain.py:119 calls shap.summary_plot without rng, so shap 0.51.0 shuffles and jitters points with numpy's unseeded global generator. It is a picture, not a number, and the other 26 figures are byte-identical. In the probe (4 fresh processes, 300 rows), the code as written gave 2 files and a seeded generator gave 1.",
+   "evidence": "section 3; run snapshots; compare_reproduce_final_vs_reproduce_xgb_present.json; shap_figure_probe.json; strict xfail tests/test_sprint_repro.py::test_shap_summary_figure_is_the_same_file_on_every_run (two fresh processes)",
+   "verification": "confirmed",
+   "new": true
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "'`hist_gradient_boosting` wins on validation PR-AUC'",
+   "where": "README.md Model bullet (still present at the worktree-sprint head); reports/results.md",
+   "evidence": "True only among three candidates. With xgboost loadable it loses validation 0.8859 to 0.9100 (independently 0.88595 vs 0.90998), shown on one Mac with a stand-in runtime (REP-01)."
+  },
+  {
+   "claim": "The README quick start produces the reported results",
+   "where": "README.md quick start (lines 57-78)",
+   "evidence": "It produces an untuned model (0.8547 vs 0.8887, reproduced independently), a 'Not run' line for three studies that ran, and a failing make lineage STRICT=1. 20 of 24 bullets differ, 16 of them because of the order (REP-02; ARC-04, ARC-14)."
+  },
+  {
+   "claim": "'Model fingerprint `32dbb8fc4dbd2364`' identifies the model",
+   "where": "README, MODEL_CARD, REPORT, THREAT_MODEL, reports/lineage.md; /version and X-Model-Fingerprint",
+   "evidence": "It identifies the model as pickled with n_threads 8 on a first load; the same model has at least three other values. The verifier produced 32dbb8fc4dbd2364 from the regenerated model by setting n_threads to 8 (REP-03, SEC-07)."
+  },
+  {
+   "claim": "The lineage report 'fingerprints the processed data'",
+   "where": "src/fraud_detection/lineage.py docstring (old code)",
+   "evidence": "It hashed size and modification time: 3 byte-identical regenerations gave 3 fingerprints, and a flipped byte kept it (REP-05; fixed)."
+  },
+  {
+   "claim": "'an append-only experiment log ... every training run with git sha and metrics'",
+   "where": "README (lines 21, 66)",
+   "evidence": "The sha did not say whether the tree was dirty, and the log is not in git (REP-08; the first part is fixed)."
+  },
+  {
+   "claim": "`joblib.hash` of the estimator is a stable replacement for the model fingerprint (SEC-07 proposal)",
+   "where": "docs/security_audit.md, SEC-07 text and recommendation 2 (unchanged at the worktree-sprint head)",
+   "evidence": "Not for forests: one unchanged random_forest.joblib gave 4 joblib.hash values in 4 processes (verifier: 3 in 3) because of per-process padding bytes in the node table (REP-04). SEC-07 measured it only on the served booster."
+  },
+  {
+   "claim": "requires-python >=3.11",
+   "where": "pyproject.toml",
+   "evidence": "Only the lock's 3.11 branch has ever been run. 3.12+ resolves to numpy 2.5.5, scipy 1.18.1, shap 0.54.1 and xgboost 3.4.1, a stack nobody ran (REP-06; static reading)."
+  }
+ ],
+ "survived": [
+  {
+   "claim": "The synthetic data is deterministic",
+   "evidence": "5 seeds x 2 process environments byte-identical at 300,000 rows; seed 42 equals the committed file's SHA-256 (ccd154d7...). One platform; the verifier confirmed seed 42 only (REP-16, REP-11)."
+  },
+  {
+   "claim": "The hyperparameter search is seeded and reproducible",
+   "evidence": "The same chosen parameters and the same 13 validation scores in the committed reports/tuning.md, the baseline, and both full-size runs (models/tuned_params.json identical across runs)."
+  },
+  {
+   "claim": "The committed numbers are regenerable (on this machine)",
+   "evidence": "At 4e2fb2f, tune first, no xgboost: 22 of 30 documents byte-identical, the other 8 differing only in timings, dates and identifiers. This rests on the orchestrator's diff outside the repository, where the verifier counted 8 differing files. At the head, the reproduce runs print the committed numbers in 19 of 24 bullets; the other 5 are sprint code changes."
+  },
+  {
+   "claim": "The deployed decision rule is the one the reports describe",
+   "evidence": "Decision fingerprint 3e71173464d3bebc for the regenerated baseline (confirmed independently) and for the author's models/best.joblib (one read by the specialist, not repeated by the verifier)."
+  },
+  {
+   "claim": "Benchmark datasets are checksum-locked",
+   "evidence": "The ULB and BAF files on this machine match benchmarks/datasets.lock.json. Elliptic and the PaySim mirror were not checked, and the verifier did not rerun this."
+  },
+  {
+   "claim": "The README bullets are regenerated by fraud-report from the artifacts",
+   "evidence": "Each bullet maps to one models/*.json written by one module with one Makefile target (section 4.7)."
+  },
+  {
+   "claim": "Every random draw that feeds a number is seeded",
+   "evidence": "60 of 60 call sites seeded (static; an independent search agreed). No output moved under hash seed 0 vs 123 (17 steps, 100,000 rows). In the one same-settings full-size pair, no printed number moved; the pair differs by one recipe step, and four documents differ because of it. This is not true of shap_summary.png (REP-17)."
+  }
+ ],
+ "bugs": [
+  {
+   "what": "The candidate model set silently depends on whether xgboost can load, and nothing records which candidates ran or were skipped (train.py:129 prints 'available/unavailable' to the terminal only). The selected model and all headline numbers therefore flip with an OpenMP runtime.",
+   "where": "src/fraud_detection/train.py:23-28, 61-75, 129, 157",
+   "status": "Open, pinned by strict xfail tests/test_sprint_repro.py::test_training_records_which_candidate_models_were_unavailable. `make reproduce` names the candidates (covered only by a test that reads the Makefile text). Orchestrator todo after A01.",
+   "evidence": "REP-01; runs/xgb_*; independently 0.90998 vs 0.88595"
+  },
+  {
+   "what": "`fraud-experiments` crashes when xgboost is the served model: it refits a clone without the validation set that xgboost's early_stopping_rounds=50 needs (ValueError: Must have at least 1 validation dataset for early stopping).",
+   "where": "src/fraud_detection/experiments.py (refit of the served model); xgboost candidate configuration in train.py",
+   "status": "Open, documented only (no test); the ValueError was reproduced independently.",
+   "evidence": "REP-01; section 4.2; runs/xgb_tuned_first/snapshot.json"
+  },
+  {
+   "what": "The README quick start order (train, evaluate, then tune; documents before poison, feedback and release) evaluates an untuned model (0.8547 vs 0.8887), writes a false 'Not run' line for three studies that ran, and ends with make lineage STRICT=1 exiting 1.",
+   "where": "README.md quick start (lines 57-78), unchanged at the worktree-sprint head",
+   "status": "Open, documented only for the README (not owned; orchestrator todo after A20). `make reproduce` was added as a working order. The same order defect in `make real` is pinned by A11's strict xfails tests/test_sprint_architecture.py::test_make_real_tunes_before_it_trains and ::test_make_real_writes_documents_after_the_modules_they_quote.",
+   "evidence": "REP-02; ARC-04, ARC-14; compare_literal_vs_committed_4e2fb2f.json"
+  },
+  {
+   "what": "Published claim '`hist_gradient_boosting` wins on validation PR-AUC' holds only among three candidates (xgboost 0.9100 on validation when loadable).",
+   "where": "README.md Model bullet; reports/results.md",
+   "status": "Open, documented only (final_checklist todo after A20).",
+   "evidence": "REP-01; section 6"
+  },
+  {
+   "what": "The legacy model fingerprint hashes pickle bytes. It changes with the training machine's thread count (REP-03) and with load order (SEC-07), and for forests with every process (REP-04). It is quoted by /version, X-Model-Fingerprint, the dashboard and the generated documents ('32dbb8fc4dbd2364').",
+   "where": "src/fraud_detection/lineage.py model_fingerprint",
+   "status": "Open, pinned by strict xfails tests/test_sprint_repro.py::test_legacy_model_fingerprint_does_not_depend_on_the_training_machines_thread_count and tests/test_sprint_security.py::test_fingerprint_is_the_same_for_every_load_of_a_file. The one-line switch to estimator_fingerprint is deferred to the orchestrator (after A13). Content-based estimator and decision fingerprints were added with tests (e.g. test_estimator_fingerprint_ignores_the_thread_count_recorded_at_fit_time, test_forest_fingerprint_is_stable_although_its_pickle_is_not).",
+   "evidence": "REP-03, REP-04; fingerprint_forensics_hgb.json; rf_determinism.json"
+  },
+  {
+   "what": "lineage.data_fingerprint hashed file size and modification time, not content.",
+   "where": "src/fraud_detection/lineage.py data_fingerprint (old lines 48-56)",
+   "status": "Fixed (SHA-256 of the split files' bytes). Regression tests test_data_fingerprint_survives_a_copy_and_a_new_modification_time and test_data_fingerprint_changes_when_one_byte_changes fail on the old code (verifier confirmed). The scope is pinned by test_data_fingerprint_identifies_the_files_not_the_rows.",
+   "evidence": "REP-05"
+  },
+  {
+   "what": "The run log could not tell two runs apart: no dirty flag, data identity, tuned-parameter state or library versions.",
+   "where": "src/fraud_detection/runlog.py (record, fraud-runs)",
+   "status": "Fixed. Regression tests test_run_log_entry_says_which_code_data_parameters_and_libraries, test_run_log_marks_a_dirty_tree_and_handles_a_directory_that_is_not_a_checkout and test_fraud_runs_prints_old_and_new_entries fail on revert (verifier confirmed). Limits are documented.",
+   "evidence": "REP-08"
+  },
+  {
+   "what": "No report or models/*.json names the commit, data or model it was computed from, and the benchmark-v1 manifest records commit 5bf4f3b with dirty true.",
+   "where": "reports/*, models/*.json, benchmarks/results/benchmark-v1/manifest.json",
+   "status": "Open, pinned by strict xfail tests/test_sprint_repro.py::test_results_report_names_the_data_it_was_computed_from.",
+   "evidence": "REP-07; artifact_commits.json"
+  },
+  {
+   "what": "shap.summary_plot is called without rng, so reports/figures/shap_summary.png differs on every run.",
+   "where": "src/fraud_detection/explain.py:119",
+   "status": "Open, pinned by strict xfail tests/test_sprint_repro.py::test_shap_summary_figure_is_the_same_file_on_every_run. The test was strengthened to two fresh processes after the verifier found it compared two calls in one process. The fix (rng=np.random.default_rng(seed)) is shown in a probe; orchestrator todo.",
+   "evidence": "REP-17; shap_figure_probe.json"
+  },
+  {
+   "what": "No install path uses uv.lock (make setup, CI and the Dockerfile resolve >= ranges). requires-python >=3.11 admits an untested 3.12+ stack, and the lock pins numba 0.53.1 and llvmlite 0.36.0 (source only) for Intel Macs on 3.11.",
+   "where": "Makefile setup target, CI workflow, Dockerfile, pyproject.toml, uv.lock",
+   "status": "Open, documented only (pyproject.toml not owned); static reading.",
+   "evidence": "REP-06; env_audit.json"
+  },
+  {
+   "what": "The scoring image copies models/best.joblib, which is not in git, and installs scikit-learn from ranges at build time.",
+   "where": "Dockerfile",
+   "status": "Open, documented only; image not built.",
+   "evidence": "REP-12"
+  },
+  {
+   "what": "Forest scoring with the saved n_jobs=-1 is not bit-reproducible (thread-order summation). It reached models/privacy.json sweep[3].train_loss in the 17th significant digit; no decision changed.",
+   "where": "scikit-learn random-forest scoring in the pipeline (privacy.py retrains a forest)",
+   "status": "Open, harmless here, documented only (fix: n_jobs=1 when scoring if bit-identity is ever needed).",
+   "evidence": "REP-09; rf_determinism.json; rf_determinism_rerun_fix_round.json"
+  },
+  {
+   "what": "The specialist's new lineage._feed raised TypeError on an object whose pickled state is not a container, so fraud-lineage would have crashed on such an estimator (found by the verifier).",
+   "where": "src/fraud_detection/lineage.py _feed",
+   "status": "Fixed, regression test tests/test_sprint_repro.py::test_fingerprints_handle_an_object_whose_pickled_state_is_not_a_container (fails on the old code). No identifier moved (verification_followup.json).",
+   "evidence": "Verifier code review; section 5"
+  },
+  {
+   "what": "The specialist's lineage report text overclaimed machine independence ('Content identifiers, the same wherever and whenever they are computed'; '(content of the three splits)'). It was never in the committed generated documents.",
+   "where": "src/fraud_detection/lineage.py write_report and docstrings",
+   "status": "Fixed: the report prints lineage.CONTENT_ID_SCOPE; test test_lineage_report_does_not_promise_more_than_was_checked.",
+   "evidence": "Verdict overstatements; section 5"
+  },
+  {
+   "what": "The decision-fingerprint tests did not cover calibrator, conformal or OOD; removing them from DECISION_KEYS left the suite green.",
+   "where": "tests/test_sprint_repro.py",
+   "status": "Fixed: test_decision_fingerprint_changes_with_each_of_its_six_parts fails when any of them is dropped.",
+   "evidence": "Verifier mutation check; section 5"
+  },
+  {
+   "what": "docs/security_audit.md still recommends joblib.hash of the estimator as the stable fingerprint, which does not hold for forests.",
+   "where": "docs/security_audit.md (SEC-07 text and recommendation 2)",
+   "status": "Open, documented only (in docs/reproducibility_audit.md, REP-04).",
+   "evidence": "REP-04; rf_determinism.json"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "xgboost availability and model selection (REP-01)",
+   "design": "Fresh git-archive workspaces. ws.py --xgboost sets DYLD_FALLBACK_LIBRARY_PATH to scikit-learn's bundled OpenMP runtime so xgboost loads. Plans: tune_train_eval, train_only (README order) and tuned_first (whole 40-step quick start), compared with the no-xgboost runs and the committed README.",
+   "data": "synthetic PaySim-shaped, seed 42",
+   "result": "xgboost was selected in both orders: validation 0.9100 vs HGB 0.8859; test 0.8842 / 0.5521 / 0.9138 at 0.0702 (TP 53, FP 43, FN 5) vs 0.8887 / 0.5761 / 0.9138 at 0.6053. In the 40-step run, fraud-experiments exits 1 and 20 of 24 bullets differ from committed: 16 of them differ from the same order without xgboost, and 5 also differ without xgboost. xgboost predictions are identical at 2 and 8 threads.",
+   "scale": "300,000 rows; one training seed; 58 validation / 58 test frauds; one run per plan",
+   "uncertainty": "The flip is deterministic and was reproduced independently (0.90998 vs 0.88595; test 0.88418). The ranking is unsupported (twenty other seeds give 0.862 +/- 0.016, orchestrator). Stand-in runtime; Linux and Homebrew libomp not run. The 40-step run was not repeated.",
+   "artifacts": "experiments/results/a15-reproducibility/runs/{xgb_tune_train_eval,xgb_train_only,xgb_tuned_first}/snapshot.json; compare_xgb_tuned_first_vs_tuned_first.json; compare_xgb_threads_2_vs_8.json; readme_bullets.json; verification_followup.json; registry openmp_runtime_changes_the_selected_model"
+  },
+  {
+   "name": "README order vs tuned order vs committed documents (REP-02)",
+   "design": "ws.py --plan literal (train, evaluate, then tune; 40 steps) and --plan tuned_first at the branch head. Each was compared file by file with the documents committed from 4e2fb2f code and with each other. The baseline row comes from the orchestrator's regeneration at 4e2fb2f.",
+   "data": "synthetic",
+   "result": "README order: validation 0.8126; test 0.8547 / 0.7385 / 0.8276 at 0.2471. Documents: README order 0 identical / 3 timing / 27 substantive vs tuned order 12/3/15, with the 15 common to both, so the order accounts for 12. Bullets: 20, 7 and 16 of 24. Between the two orders, 52 of 61 text artifacts are substantive and 4 of 6 models differ. Baseline at 4e2fb2f: 22/8/0. The README order also leaves a false 'Not run' line, and strict lineage exits 1.",
+   "scale": "300,000 rows; one run per order",
+   "uncertainty": "Single runs of a deterministic pipeline. The README order on 4e2fb2f code was not run, so applying the 12-document effect there is an inference. The verifier reran only the first four steps. Counts are re-derivable only by rerunning, and the baseline row rests on a file outside git.",
+   "artifacts": "compare_literal_vs_committed_4e2fb2f.json; compare_tuned_first_vs_committed_4e2fb2f.json; compare_literal_vs_tuned_first.json; compare_tuned_first_vs_baseline_4e2fb2f_code.json; readme_bullets.json; verification_followup.json; runs/literal, runs/tuned_first; registry readme_literal_order_vs_committed, tuned_first_vs_committed"
+  },
+  {
+   "name": "Fingerprint pair forensics (REP-03)",
+   "design": "Compare the committed run's booster (owner's checkout, read-only) with the regenerated one: bytes, params, fitted attributes and predictions. Causal check: the same pipeline at OMP_NUM_THREADS 2 and 8. Toy xgboost probe with n_jobs 1, 2 and 4.",
+   "data": "synthetic",
+   "result": "One differing attribute, _bin_mapper.n_threads (8 vs 2); predictions bit-identical on 45,000 test rows; four legacy fingerprints for one model; estimator fingerprint 0fb7aed76a11d215 for both. Causal check: 5e47222a133ab2dd vs e3e98a5faddda686 with identical predictions. xgboost: 3 legacy fingerprints, and 1 content fingerprint once it reads the raw model (3 before that rule).",
+   "scale": "2 model files, 45,000 test rows; a 100,000-row causal pair; toy xgboost model, 4 fits",
+   "uncertainty": "Deterministic (reproduced exactly). The owner's file was read once. The verifier reproduced the mechanism: n_threads 8 gives 32dbb8fc4dbd2364. Other environment properties (BLAS, CPU, library version) are not excluded.",
+   "artifacts": "fingerprint_forensics_hgb.json; compare_threads_2_vs_8.json; xgb_fingerprint_probe.json; registry fingerprint_depends_on_thread_count"
+  },
+  {
+   "name": "Hash seed and thread count, one factor at a time (REP-13, REP-15)",
+   "design": "ws.py --plan core (17 steps) at PYTHONHASHSEED 0 vs 123 and at 2 vs 8 threads; compare_runs.py",
+   "data": "synthetic, 100,000 rows",
+   "result": "Hash seed: 10/10 data and model files and 16/16 figures identical; text 44 identical / 4 timing / 3 differing only in the old data fingerprint. Threads: 4 of 6 model files differ in bytes; predictions are identical apart from the forest's last bit; text 42 / 4 / 5, the 5 differing only in the legacy identifiers.",
+   "scale": "100,000 rows (20 test frauds), 17 steps, one run per condition",
+   "uncertainty": "Two hash seeds and two thread counts only; 12 slow modules not covered; not rerun by the verifier.",
+   "artifacts": "compare_hashseed_0_vs_123.json; compare_threads_2_vs_8.json; runs/core_h0, core_h123, core_h0_t8; registry pythonhashseed_0_vs_123"
+  },
+  {
+   "name": "Full-size check with all factors changed at once (reproduce recipe)",
+   "design": "Reproduce plan (tune first, named candidates, documents last; 34 steps) with xgboost loadable, hash seed 123 and 4 threads, against the tuned run (no xgboost, hash seed 0, 2 threads).",
+   "data": "synthetic",
+   "result": "Every models/*.json except lineage.json byte-identical. Estimator and decision fingerprints equal for all 6 models; predictions bit-identical for 5, the forest differing in its last bit. Text 50 of 61 identical, 5 timing; 26 of 27 figures identical. Legacy fingerprint 52def63ff3941bbf vs 311e9a1710b77be5. Strict lineage exits 0. 5 of 24 bullets differ from committed (sprint fixes).",
+   "scale": "300,000 rows; one run",
+   "uncertainty": "The three factors are confounded by design: the run shows none of them matters but could not say which one did.",
+   "artifacts": "compare_reproduce_vs_tuned_first.json; compare_reproduce_xgb_present_vs_committed_4e2fb2f.json; runs/reproduce_xgb_present; registry full_size_determinism_hashseed_threads_xgboost, reproduce_recipe_vs_committed"
+  },
+  {
+   "name": "Same-settings repeat of the reproduce recipe in its final order",
+   "design": "reproduce_final (35 steps, a lineage pass before the documents) vs reproduce_xgb_present (34 steps): same environment settings and src/, made at commits a2e3c4f and 020c985.",
+   "data": "synthetic",
+   "result": "All steps exit 0 and strict lineage passes; the README has every bullet and no 'Not run' line. 11 of 11 data and model files identical. Text 49 of 61 identical, 7 timing; 4 documents differ because of the added step, and the privacy.json loss differs in its last digit. 26 of 27 figures identical. Against the committed documents: 12 identical (14 with the two benchmark reports), 3 timing, 15 substantive. 19 of 24 bullets print the committed numbers.",
+   "scale": "300,000 rows; one pair of runs",
+   "uncertainty": "Not a clean repeat (different commits, one step added); a third run could surface another forest-derived last digit. The verifier did not rerun it; it checked the last-digit difference and the figure hashes in the committed files.",
+   "artifacts": "compare_reproduce_final_vs_reproduce_xgb_present.json; compare_reproduce_final_vs_tuned_first.json; compare_reproduce_final_vs_committed_4e2fb2f.json; runs/reproduce_final; registry same_environment_repeat_of_the_reproduce_recipe"
+  },
+  {
+   "name": "Forest scoring and hashing (REP-04, REP-09)",
+   "design": "rf_determinism.py: 8 predict_proba calls on one loaded forest, run three times, plus 4 fresh processes (hash seeds 0, 0, 123, 123). rf_hash_mechanism.py over 3 processes.",
+   "data": "synthetic (baseline forest)",
+   "result": "Distinct outputs / differing rows: 8/89, 6/18 and 4/73 across the three runs; bound 2.2e-16; 1 decision vector; n_jobs=1 gives 1 output; PR-AUC 0.7451. Processes: 4 joblib.hash values, 4 pickle fingerprints, 1 content fingerprint (d1383c318ee7922c). Cause: 7 padding bytes per 64-byte node.",
+   "scale": "1 forest (150 trees, 31,122 nodes), 45,000 test rows, 8 calls per run, 3 runs, 4 + 3 processes",
+   "uncertainty": "Counts depend on scheduling; the bound does not. The verifier reproduced 3/3/1 in 3 processes. The first run's file exists only at commit 6aad858.",
+   "artifacts": "rf_determinism.json; rf_determinism_rerun_fix_round.json; rf_hash_mechanism.json; registry forest_scoring_is_not_bit_reproducible"
+  },
+  {
+   "name": "Synthetic data determinism (REP-16, REP-11)",
+   "design": "data_determinism.py generates each seed in two processes that differ in hash seed and thread count; split hashes compared across full-size runs; benchmark files checked with shasum.",
+   "data": "synthetic; ULB (real, anonymized) and BAF (synthetic from real) files for checksums only",
+   "result": "5 of 5 pairs byte-identical, 5 distinct files, 390 frauds each; seed 42 equals the committed file; splits identical across the four full-size runs; ULB and BAF match the lock.",
+   "scale": "5 seeds x 2 environments, 300,000 rows each",
+   "uncertainty": "One platform. The verifier confirmed seed 42 only; Elliptic and the PaySim mirror were not checked.",
+   "artifacts": "data_determinism.json; run snapshots; registry synthetic_generator_determinism"
+  },
+  {
+   "name": "Processed-data drift, baseline vs head (REP-10)",
+   "design": "Inline comparison of the baseline (4e2fb2f) splits with the splits generated at the head, plus the tuned run against the baseline code's run.",
+   "data": "synthetic",
+   "result": "dest_prior_amount differs on 44% of rows by at most 3.4e-7, orig_prior_amount on 44 rows; estimator 8ede32ddfdeafc99 vs 0fb7aed76a11d215; test metrics identical to four decimals.",
+   "scale": "300,000 rows",
+   "uncertainty": "Deterministic; not checked by the verifier.",
+   "artifacts": "baseline_vs_head_processed_data.json; compare_tuned_first_vs_baseline_4e2fb2f_code.json"
+  },
+  {
+   "name": "Static audits: seeds, environment, artifact commits (REP-14, REP-06, REP-12, REP-07)",
+   "design": "seed_audit.py walks the syntax tree of 60 modules. env_audit.py parses uv.lock, pyproject.toml, the Makefile, the Dockerfile and CI. artifact_commits.py maps the timestamps in reports/lineage.md to the newest earlier commit.",
+   "data": "repository files",
+   "result": "60 of 60 call sites seeded. 178 locked packages, 8 at two versions; no install path uses the lock; installed versions equal the 3.11 branch for 11 of 11 numerical packages. The committed artifacts map to 11 commits.",
+   "scale": "60 modules; 178 locked packages; 27 report rows",
+   "uncertainty": "Static; nothing installed; the commit mapping is an upper bound on code age and was not rerun by the verifier.",
+   "artifacts": "seed_audit.json; env_audit.json; artifact_commits.json"
+  },
+  {
+   "name": "SHAP figure with and without a seeded generator (REP-17; correction agent)",
+   "design": "Draw the global SHAP figures in 4 fresh processes: 2 with the code as written and 2 passing a seeded rng to shap.summary_plot, without editing explain.py.",
+   "data": "synthetic",
+   "result": "As written: 2 different shap_summary.png. Seeded: 1. The bar figure and the attribution table are the same in all 4.",
+   "scale": "300 rows, 1 model, 4 processes",
+   "uncertainty": "Small sample. The fix is not applied (explain.py not owned).",
+   "artifacts": "scripts/sprint/a15-reproducibility/shap_figure_probe.py; shap_figure_probe.json"
+  },
+  {
+   "name": "Verification follow-up (correction agent)",
+   "design": "Arithmetic on the committed result files (bullet and document overlaps), Parquet writer metadata of the baseline splits, and fingerprints of the six baseline bundles before and after the _feed fix.",
+   "data": "synthetic (committed results, baseline splits and models)",
+   "result": "Bullets: 16 attributable to xgboost and 5 shared with reproduce_final. Documents: 15 substantive in both orders, 12 in the README order only. Parquet records pyarrow 26.0.1 and pandas 3.1.1; data fingerprint c9fcae0db77b8e38. All 6 bundles' estimator and decision fingerprints unchanged.",
+   "scale": "2 committed JSON files, 3 Parquet files, 6 model bundles",
+   "uncertainty": "Derived from committed files; nothing rerun.",
+   "artifacts": "scripts/sprint/a15-reproducibility/verification_followup.py; verification_followup.json"
+  }
+ ],
+ "open_issues": [
+  "Not run by anyone: the pipeline on Linux or on another library stack; `make reproduce` through make (uv and Docker were never run either); the README order on 4e2fb2f code; a second clean full-size repeat; a Docker build. Until then 'regenerable' means 'on one Mac'.",
+  "Not reproduced by the verifier: REP-10, REP-13, REP-15, the 11-commit mapping of REP-07, the other four seeds and the benchmark checksums of REP-16, rf_hash_mechanism.py, the three example fingerprints of REP-05, and every 34- to 40-step run.",
+  "The owner's model files were read once by the specialist, so the author-side equality of the estimator and decision fingerprints rests on that read.",
+  "Content-fingerprint limits: six execution-only names are skipped at any depth, and verbose and n_jobs are hyperparameters. Callables are hashed by qualified name. The walk reads library-specific state, so a scikit-learn upgrade can change the value for an unchanged model. Only three estimator types were tried. The data fingerprint identifies files, not rows.",
+  "Counts in compare_*.json and readme_bullets.json can be checked against those files but not re-derived from git: the 845 report copies are not committed, and each rerun takes about 20 minutes. The 22/8 baseline row rests on .claude/sprint/baseline/regenerated_docs/diff_vs_committed.patch, which is outside git.",
+  "Orchestrator follow-ups still pending at the worktree-sprint head (36dd9d3): switch model_fingerprint to estimator_fingerprint and remove the two strict xfails together; serve decision_fingerprint from /version; pass an rng in explain.py and remove the SHAP xfail; record skipped candidates in train.py and remove that xfail; reorder the README quick start and qualify the 'wins' sentence.",
+  "The committed reports have not been regenerated since the sprint's code changes (15 documents differ in substance at the head even in the tuned order), and the sprint baseline splits are stale (REP-10).",
+  "docs/autonomous_sprint_status.md still lists A15 as 'not started'. The superseded report.json copies (.claude/sprint/reports/ and experiments/results/orchestrator/agent_reports/) still say 'none of the 30 documents', '8 distinct outputs' and 'moved no printed number'.",
+  ".NOTPARALLEL makes every Makefile target serial under make -j, not only reproduce. It is checked only by a test that reads the Makefile text.",
+  "Notebooks were not examined; the Elliptic and PaySim-mirror lock entries were not checked; the Intel-Mac numba build is untested; the claim that uv re-syncs to the lock comes from uv's documentation only.",
+  "Residual wording in the final document, found by this digest's own check and not raised by the verifier: the closing paragraph of section 1 says the first reproduce run gave '19 of the 24 README bullets exactly as committed'. readme_bullets.json compares numbers only, and in that run the Lineage bullet was absent (its README said 'Not run: make lineage'); in the final run it carries a different legacy fingerprint. Sections 5 and 10 use the accurate 'print the committed numbers'."
+ ],
+ "cross_links": [
+  {
+   "area": "architecture",
+   "relation": "supports",
+   "note": "REP-02 reproduces ARC-04 (the README order evaluates an untuned model, 0.8547 vs 0.8887) and measures ARC-14's document-order end state (false 'Not run' line, strict lineage exit 1). A11 pins the same order problem in `make real` with strict xfails."
+  },
+  {
+   "area": "security",
+   "relation": "qualifies",
+   "note": "REP-03 explains SEC-07's fingerprint pair as the stored OpenMP thread count, and REP-04 shows SEC-07's proposed joblib.hash fix is not stable for forests (4 values in 4 processes). REP-06 and REP-12 extend SEC-11. The one-line model_fingerprint fix must land together with removing SEC's strict xfail."
+  },
+  {
+   "area": "methodology",
+   "relation": "supports",
+   "note": "REP-01 makes real A01-12's prediction that xgboost early-stops on the split that selects the model: when loadable it wins validation 0.9100 vs 0.8859, and the experiments refit crashes for lack of an eval set."
+  },
+  {
+   "area": "statistics",
+   "relation": "depends_on",
+   "note": "The HGB vs xgboost test difference (0.8887 vs 0.8842) is called unsupported as a ranking using the orchestrator's twenty-seed spread (0.862 +/- 0.016) and 58 test frauds."
+  },
+  {
+   "area": "performance",
+   "relation": "qualifies",
+   "note": "Thread count changes the legacy fingerprint and model bytes but no HGB, LR or xgboost prediction (REP-03, REP-15). A serving-thread change made for latency would therefore change the quoted fingerprint without changing the model. A15 recommends recording OMP_NUM_THREADS and the CPU count wherever timings are reported."
+  },
+  {
+   "area": "privacy",
+   "relation": "qualifies",
+   "note": "The README's served-model membership-inference AUC depends on which model is selected (0.538 HGB vs 0.651 with xgboost served, one run) and on the pipeline order (0.610 in README order). Forest-scoring non-determinism reaches models/privacy.json in the 17th significant digit."
+  },
+  {
+   "area": "red team",
+   "relation": "qualifies",
+   "note": "The Evasion bullet changes with model selection (22%/78% vs 36%/60%, one run) and with order (16%/76%). The Explanations and Release gate bullets changed because the legacy attacks were made ledger-consistent (hardened model test PR-AUC 0.8501 vs 0.8345)."
+  },
+  {
+   "area": "defenses",
+   "relation": "qualifies",
+   "note": "Uncertainty and stack numbers in the README depend on the served model: disagreement ratio 80x vs 269x with xgboost, and 250x in README order."
+  },
+  {
+   "area": "calibration",
+   "relation": "qualifies",
+   "note": "The review band and the conformal operating point depend on selection and order: band [0.009, 0.900) vs [0.091, 0.900) with xgboost; the README order picks conformal alpha 0.05 (fraud coverage 0.879) instead of 0.02 (0.966)."
+  },
+  {
+   "area": "operations",
+   "relation": "qualifies",
+   "note": "The Policy bullet (analyst break-even 85%, model alone 70%) becomes 86% and 38% with xgboost served, and the review share 0.30% becomes 0.15%. Operational figures assume the HGB selection."
+  },
+  {
+   "area": "fairness",
+   "relation": "qualifies",
+   "note": "The Thresholds bullet (disparity 4.19 before, 2.84 after) becomes 3.80 and 2.50 with xgboost served (one run): fairness numbers are conditional on the selected model."
+  },
+  {
+   "area": "monitoring",
+   "relation": "supports",
+   "note": "The Time bullet's largest PSI moved from 0.015 to 0.022 in the tuned order because PSI now covers binary features; this is one of the 5 sprint-code-change bullets that make reproduce cannot match."
+  },
+  {
+   "area": "testing",
+   "relation": "supports",
+   "note": "Revert and mutation checks found a decision-fingerprint test gap and a SHAP test weaker than its claim (both fixed), and A15's own run-log test made the AUD-39 shared-workspace mistake (fixed). This bears on whether tests pin claims (AUD-40)."
+  },
+  {
+   "area": "datasets",
+   "relation": "qualifies",
+   "note": "The ULB and BAF benchmark files match datasets.lock.json on this machine (Elliptic and the PaySim mirror unchecked). The benchmark-v1 manifest records a dirty tree at commit 5bf4f3b, so the benchmark results are not tied to a committed tree."
+  },
+  {
+   "area": "baselines",
+   "relation": "qualifies",
+   "note": "The scorecard comparison depends on the candidate set: HGB best on 6 of 9 axes with 3 models vs xgboost best on 4 of 9 with 4 models (one run)."
+  },
+  {
+   "area": "data realism",
+   "relation": "qualifies",
+   "note": "REP-10: the processed splits every specialist used differ slightly from what the head generates (dest_prior_amount on 44% of rows by at most 3.4e-7; metrics identical to four decimals). Generator byte-stability is shown on one platform only."
+  },
+  {
+   "area": "portfolio",
+   "relation": "qualifies",
+   "note": "README claims to qualify or fix: the quick start order, the 'hist_gradient_boosting wins' sentence (only among three candidates) and the legacy fingerprint line. Any 'reproducible' claim should read 'on one Mac'."
+  }
+ ],
+ "wording": [
+  "Must say: synthetic PaySim-shaped data, one macOS arm64 machine. 'Regenerable' means 'on one Mac' until Linux and `make reproduce` through make are run.",
+  "Do not say 'the README order reproduces none of the 30 documents' as an effect of the order. Say: the README order changes the 12 documents the tuned order regenerates byte for byte; 15 others differ in either order because of sprint code changes; the README order was not run on 4e2fb2f code (STATUS.md corrections).",
+  "Do not say 'not on most other machines', or 'if xgboost can load it wins' without scope. Say: seen on one Mac with a stand-in OpenMP runtime (scikit-learn's bundled runtime); Linux and Homebrew libomp were not run (STATUS.md).",
+  "Say 'two measured conditions (tune before train; no loadable xgboost, or name the candidates) and one hypothesis (Python 3.11 with the locked versions, read from the lock)'. Never 'three conditions have to hold'.",
+  "Do not attribute '20 of 24 bullets' to xgboost. Say 16 of 24 change because of xgboost (one run, one seed) and 5 of the 20 also differ without it (sprint code changes).",
+  "Do not rank HGB against xgboost: 0.8887 vs 0.8842 is 'unsupported as a ranking' on 58 test frauds.",
+  "Never call the data or estimator fingerprint machine-independent, 'the same on any machine' or 'the same wherever and whenever they are computed'. Say: the data fingerprint is a SHA-256 of Parquet bytes that record the pyarrow and pandas versions (it identifies files, not rows); the estimator fingerprint is tied to library versions and leaves out verbose and n_jobs; both were checked on one machine.",
+  "REP-09: give the 2.2e-16 bound and the unchanged decisions. If counts are quoted, give all three runs (8/89, 6/18, 4/73), never '8 outputs, 89 rows' alone.",
+  "Describe the full-size repeat as one pair of runs at different commits, the second with one recipe step added, with four documents differing because of that step. Never 'a same-environment repeat moved no printed number'.",
+  "Decision rule: decision fingerprint 3e71173464d3bebc for the regenerated baseline (confirmed independently) and for the author's file (one read by the specialist). Never an unqualified 'reproduced exactly from a clean tree'.",
+  "Deterministic facts are 'reproduced exactly (one machine)'. The document says 'statistically convincing' is the wrong category for them.",
+  "make reproduce is 'an order that regenerated the committed numbers on this machine, run as the same module calls; make itself was never run'. Note that .NOTPARALLEL makes every Makefile target serial under -j (final_checklist).",
+  "Prefer '19 of 24 README bullets print the committed numbers' (a numbers-only comparison) over 'exactly as committed': the Lineage bullet carries only a legacy fingerprint (digest's own check of readme_bullets.json).",
+  "The sentence 'hist_gradient_boosting wins on validation PR-AUC' holds only among three candidates (xgboost 0.9100 on validation when loadable) (final_checklist).",
+  "Do not cite the superseded a15 report.json copies; cite docs/reproducibility_audit.md sections 1, 4.5 and 11 (final_checklist: mark them superseded).",
+  "'uv run re-syncs to uv.lock' is unverified here (from uv's documentation)."
+ ],
+ "next_tasks": [
+  "Decide the candidate set explicitly in train.py: drop xgboost by default, or make its absence an error unless --models is given. Record requested and skipped candidates in metrics_val.json and results.md, fix A01-12 before xgboost competes, fix the experiments.py refit crash, then remove the strict xfail.",
+  "Replace the README quick start with `make reproduce`, or reorder it (tune before train, documents last), and qualify the 'hist_gradient_boosting wins' sentence (after A20).",
+  "Apply `return estimator_fingerprint(bundle)` in lineage.model_fingerprint, serve decision_fingerprint from /version, and remove the two strict xfails (test_sprint_security.py and test_sprint_repro.py) together (after A13). Qualify SEC-07's joblib.hash recommendation in docs/security_audit.md.",
+  "Pass rng=np.random.default_rng(seed) to shap.summary_plot in explain.py:119 and remove the strict SHAP xfail. Score forests with n_jobs=1 in privacy.py if stored values are ever compared bit for bit.",
+  "Stamp every models/*.json and report with commit, dirty flag, data fingerprint and estimator fingerprint, and let fraud-lineage compare stamps instead of modification times (REP-07).",
+  "Install from the lock everywhere (uv sync --locked in make setup and CI; COPY uv.lock in the image). Narrow requires-python to >=3.11,<3.12 or test the 3.12 branch, and re-lock so Intel Macs do not get the 2021 numba (REP-06, SEC-11).",
+  "Regenerate the committed reports once at the merged head with `make reproduce`, commit them with the run-log line, and refresh the sprint baseline splits (REP-07, REP-10).",
+  "Run `make reproduce` through make, and run the pipeline on Linux (data bytes, the HGB numbers, and whether xgboost is selected there).",
+  "Update docs/autonomous_sprint_status.md (A15 is listed as 'not started') and mark the a15 report.json copies as superseded.",
+  "Record OMP_NUM_THREADS and the CPU count wherever timings are reported; reports/bench.md should be the only report that differs between machines."
+ ],
+ "files_changed": [
+  "src/fraud_detection/lineage.py",
+  "src/fraud_detection/runlog.py",
+  "Makefile",
+  "tests/test_sprint_repro.py",
+  "docs/reproducibility_audit.md",
+  "scripts/sprint/a15-reproducibility/ws.py",
+  "scripts/sprint/a15-reproducibility/compare_runs.py",
+  "scripts/sprint/a15-reproducibility/readme_bullets.py",
+  "scripts/sprint/a15-reproducibility/fingerprint_forensics.py",
+  "scripts/sprint/a15-reproducibility/rf_determinism.py",
+  "scripts/sprint/a15-reproducibility/rf_hash_mechanism.py",
+  "scripts/sprint/a15-reproducibility/seed_audit.py",
+  "scripts/sprint/a15-reproducibility/env_audit.py",
+  "scripts/sprint/a15-reproducibility/artifact_commits.py",
+  "scripts/sprint/a15-reproducibility/data_determinism.py",
+  "scripts/sprint/a15-reproducibility/xgb_fingerprint_probe.py",
+  "scripts/sprint/a15-reproducibility/record_results.py",
+  "scripts/sprint/a15-reproducibility/run_queue.py",
+  "scripts/sprint/a15-reproducibility/shap_figure_probe.py (correction)",
+  "scripts/sprint/a15-reproducibility/verification_followup.py (correction)",
+  "experiments/results/a15-reproducibility/ (23 result JSON files from the specialist; rf_determinism_rerun_fix_round.json, shap_figure_probe.json and verification_followup.json from the correction; runs/<11 names>/snapshot.json, force-added because .gitignore excludes runs/)",
+  "experiments/registry/a15-reproducibility/ (10 records)"
+ ]
+}

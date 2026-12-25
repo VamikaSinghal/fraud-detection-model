@@ -1,6 +1,9 @@
 """Regression tests for fixes the sprint orchestrator made after the owning specialist had finished (each test fails
 without its fix)."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -43,3 +46,39 @@ def test_threat_model_does_not_call_the_request_log_free_of_identifiers():
     text = " ".join(section["mitigations"]) + " " + section["residual"]
     assert "never identifiers" not in text
     assert "not anonymous" in section["residual"]
+
+
+def _builder():
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "sprint" / "orchestrator" / "build_sprint_results.py"
+    spec = importlib.util.spec_from_file_location("build_sprint_results", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_sprint_results_report_the_corrected_findings_next_to_the_original_report(tmp_path, monkeypatch):
+    """The results file must state each finding as it stands after verification and correction (the digest of the
+    final document), and keep the specialist's pre-verification report apart, labelled as such."""
+    b = _builder()
+    reports, digests = tmp_path / "agent_reports", tmp_path / "digests"
+    reports.mkdir()
+    digests.mkdir()
+    (reports / "a99-x.report.json").write_text(json.dumps({"discoveries": [
+        {"id": "X-1", "title": "t", "severity": "HIGH", "status": "statistically convincing", "new": True}],
+        "claims_invalidated": ["original wording"]}))
+    (digests / "a99-x.json").write_text(json.dumps({"summary": "s", "findings": [
+        {"id": "X-1", "title": "t", "severity": "MEDIUM", "verification": "partially_confirmed", "new": True}],
+        "invalidated": [{"claim": "corrected wording"}]}))
+    monkeypatch.setattr(b, "REPORTS", reports)
+    monkeypatch.setattr(b, "DIGESTS", digests)
+    monkeypatch.setattr(b, "git", lambda *a: "")
+    entry = b.agent_entry("A99", "a99-x", "role", "docs/none.md")
+    assert entry["final"]["available"] is True
+    assert entry["final"]["findings"][0]["severity"] == "MEDIUM"
+    assert entry["final"]["claims_invalidated"] == [{"claim": "corrected wording"}]
+    assert entry["findings"][0]["severity"] == "HIGH"
+    assert "before independent verification" in entry["original_report_note"]
+    missing = b.agent_entry("A98", "a98-none", "role", "docs/none.md")
+    assert missing["final"]["available"] is False and missing["final"]["findings"] == []

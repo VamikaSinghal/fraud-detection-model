@@ -1,0 +1,47 @@
+{
+ "agent": "A05 correction agent (defense researcher fixes)",
+ "branch": "sprint/a05-defenses-fix",
+ "commits": [
+  "6d858d6 Defense audit: apply the independent verification's corrections",
+  "74f6240 WIP a05 fixes: narrow full-stack, negative-transfer and review-cost claims; commit sanitiser counts"
+ ],
+ "fixes_applied": [
+  "Full-stack claim (A05-13 row, section 6 'More defenses = safer', summary closing paragraph, 4.2 reading): replaced 'most expensive system in every condition' with the deltas.csv numbers. FULL costs more than B on clean data (+252), partial_drain (+210), consistent_dest (+216), clean temporal (+396) and temporal+combined (+132). It is cheaper under small_amounts (-125.5 [-246.7, -17.9], 5/5 seeds, Holm p 0.087) and not distinguishable under combined (+60.7 [-13.8, +125.2]); temporal+small_amounts is +45 [-67, +153]. Added that FULL is never the per-seed maximum, because a FULL-minus-one variant always costs more.",
+  "Negative transfer (A05-04 row, summary item 4, 4.6 reading, section 6 row): narrowed to consistent_dest (3/3 seeds, at threshold and in AP). Combined is weaker: seeds -6/-9/0, Holm p 0.048, AP CI below 0 on 1 of 3 seeds, and on seed 42 the loss is 31 vs 32 at a common threshold, so it is mostly the 0.869 vs 0.605 threshold shift (independent verification). partial_drain is unaffected. Stated: 3 seeds, no same-size retrain control. Severity HIGH -> MEDIUM. Section 6 strength changed to 'convincing for consistent_dest, suggestive for combined, none for partial_drain'.",
+  "Review-cost dependence (summary intro, bold sentence, item 1, A05-01 row, section 8): c_r = 0.25 is stated as the author's assumption, and policy.py prices a review at 0. At c_r = 0 and a = 0.95, DEPLOYED is cheaper than B on clean data (-27 [-57, -1], from sensitivity.csv) and FULL is within noise (-6 [-52, +37]). The unconditional summary sentence is now conditional on c_r. A05-01 severity is now 'HIGH if a review costs >= ~5% of a false block; reverses at c_r = 0'. The finding itself is kept as confirmed.",
+  "Training-seed variance: section 2 and section 8 now say the verdict labels come from a test-row bootstrap with seeds held fixed. They therefore carry no training-seed variance (fresh-data PR-AUC 0.79-0.92).",
+  "Recommendations: added a preamble (synthetic data only, assumed c_r; the OOD result may not carry over because of generator artifacts, per STATUS.md). Recommendation 1 now cites the OOD clean break-even of -0.05. Recommendation 4 cites the conformal router at c_r = 0 on clean data (+15.1 [+5.4, +21.4], sensitivity.csv).",
+  "Untraceable numbers: added scripts/sprint/a05-defenses/sanitiser_counts.py, which re-derives the 4.7 sanitiser removal counts with the same poison draw and poison.sanitise call, without the refit. It wrote the committed experiments/results/a05-defenses/sanitiser_counts.json. All 18 counts reproduce exactly: 1325/1362/1346 planted, 173/196/185 genuine, 9/17/17 genuine frauds, and clean 81/96/125 rows with 17/17/7 frauds. Its --refit-check confirmed that a seed-42 refit reproduces best.joblib with max |dp| = 0.0 on test, and that is now recorded and cited. Section 4.8 now cites the committed tables.md 'Release gate (D10)' section as its source.",
+  "Test: replaced the near-vacuous assertion in test_paired_bootstrap_is_paired_reproducible_and_discriminates with `np.all(d_slight >= 0)` and `lo <= 0 < hi`. Added test_sanitiser_counts_cited_in_the_audit_trace_to_a_committed_file, which checks that the doc's 4.7 numbers equal sanitiser_counts.json; it fails if the file is missing or the numbers disagree.",
+  "ood.shift_verdicts docstring: notes that the evasion rule compares two point rates from the same ~58 frauds with no interval, so one extra flagged fraud flips the verdict. No behaviour change.",
+  "Section 5: records that the verifier confirmed both ood.py regression tests fail on the reverted file. Section 10: adds the sanitiser_counts.py commands. train_components.py docstring: points to the refit check.",
+  "New section 11 'Independent verification': a table of confirmed (A05-01, 02, 03 plus the strict xfails, 12), partially confirmed (04, 07, 08, 13), refuted (none) and not checked (05, 06, 09, 10, 11, 14, 15, 16) findings, with the verifier's measurements. Recommendation: merge with fixes."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Commit cache/s*_gate.json",
+   "reason": "The gitignored cache no longer exists anywhere on disk. Regenerating it would need hardened retrains on 4 seeds, which is a large experiment. Instead, section 4.8 now cites the committed tables.md section, which lists every check value per seed and split. The doc notes that the underlying JSON is not committed."
+  },
+  {
+   "fix": "Edit STATUS.md to remove 'most expensive in every condition'",
+   "reason": "Not an owned file. It turned out the orchestrator had already corrected it: STATUS.md now says the full stack is cheaper under small_amounts and that negative transfer applies to consistent_dest only."
+  }
+ ],
+ "orchestrator_todos": [
+  "In /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a05-defenses.report.json, line ~50, change the A05-04 title to: 'Adversarial training does not transfer to the held-out attack family; negative transfer to consistent_dest (3/3 seeds, at threshold and in AP); weaker effect on combined, mostly a threshold shift; partial_drain unaffected'. Change its severity from HIGH to MEDIUM.",
+  "Same file, line ~131, change the A05-13 title to: 'Each added defense adds review volume; the full stack costs more than B on clean data, partial_drain, consistent_dest and the clean temporal split, is cheaper under small_amounts (-125.5 [-246.7, -17.9]) and indistinguishable under combined (+60.7 [-13.8, +125.2]); removing D4 or D6 saves the most'.",
+  "Same file, line ~195 (claims_invalidated), replace 'More defenses = safer: the full stack is the most expensive system in every condition' with 'More defenses = safer: at c_r = 0.25 the full stack costs more than B on clean data and under partial_drain/consistent_dest, but not under small_amounts (cheaper) or combined (no difference)'.",
+  "Wherever the A05 headline '+104 [+72, +132]' is quoted outside the doc (sprint summaries, README findings if merged), add 'at an assumed review cost c_r = 0.25; at c_r = 0 the deployed decision is cheaper than B, -27 [-57, -1]'."
+ ],
+ "tests_status": "Full suite at the final commit (6d858d6): 679 passed, 4 skipped, 41 xfailed, 0 failed, 494 s. The run used the sprint py wrapper with -p no:cacheprovider. tests/test_sprint_defenses.py passes, including the tightened bootstrap assertion and the new traceability test.",
+ "lint_status": "ruff check src tests scripts/sprint/a05-defenses: All checks passed.",
+ "statements_changed": [
+  "Section 6: 'the full stack is the most expensive system in every condition tested (convincing)' -> 'costs more than B on clean data, partial_drain, consistent_dest and the clean temporal split; cheaper under small_amounts (-125.5 [-246.7, -17.9], 5/5 seeds); not distinguishable under combined (+60.7 [-13.8, +125.2]); never the most expensive system'",
+  "Summary item 4: 'does not transfer ... and makes that family worse' -> 'does not transfer; makes consistent_dest worse (3/3 seeds); combined weaker and mostly a threshold shift (31 vs 32 at a common threshold on seed 42); partial_drain unaffected; 3 seeds, no retrain control'",
+  "A05-04 severity: HIGH -> MEDIUM. Section 6 strength: 'convincing' -> 'convincing for consistent_dest, suggestive for combined, none for partial_drain'",
+  "Summary bold sentence: 'B is cheaper than the deployed system and far cheaper than the full stack' -> 'If a review costs a quarter of a false block, B is cheaper than the deployed system on clean data ...; if reviews are free, as the repository implicitly assumes, the deployed system is slightly cheaper than B (-27 [-57, -1])'",
+  "A05-01: added 'c_r = 0.25 is the author's assumption; at c_r = 0 the deployed decision is cheaper than B on clean data (-27 [-57, -1])'. Severity is now conditional on c_r",
+  "Section 4.7 sanitiser counts: cited from the gitignored cache -> cited from the committed sanitiser_counts.json, re-derived with identical values",
+  "Section 2 'refit of seed 42 reproduces best.joblib with max |dp| = 0': untraced -> recorded as s42_refit_check in sanitiser_counts.json (measured 0.0)"
+ ]
+}
