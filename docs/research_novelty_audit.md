@@ -6,16 +6,17 @@ nature (only `ulb_creditcard` is real, and it is PCA-anonymized). Literature was
 fetches on the date above; every cited work is in `experiments/results/a17-novelty/verified_citations.json` with the
 fields that were confirmed and the ones that were not._
 
-**Corrected after independent verification (branch `sprint/a17-novelty-fix`, 15 and 25 December 2026).** A verifier
-re-ran the experiments at commit `8cbd19a`. Every number reproduced (N1 on ULB seed 0 bit for bit, N2 with the
-verifier's own code, N3 byte for byte), but the reading of A17-01 was stronger than the evidence. Isotonic regression
-still improves Brier beyond the label-free correction in 8 of 8 runs, and it still helps the pre-specified unweighted
-comparators B and B2, which an earlier version of this document did not report. The pre-specified B2's raw
-probabilities also have a higher Brier than the benchmark model after isotonic regression in 8 of 8 runs; that
-contrast was recorded but not reported either (found in the second correction pass). "C3 holds largely by
-construction" therefore overstated the finding, and A17-01 is downgraded from MEDIUM to LOW. Section 11 lists what
-was confirmed, partly confirmed and not checked, and where each correction was made. Code references are to commit
-`8cbd19a`. Where a cited file has changed on the sprint branch since, the current location is given as well.
+**Corrected after independent verification (branch `sprint/a17-novelty-fix`, 15, 25 and 26 December 2026).** A
+verifier re-ran the experiments at commit `8cbd19a`. Every number it re-ran reproduced (N1 on ULB seed 0 bit for
+bit, N1b, N2 with the verifier's own code, N3 byte for byte), but the reading of A17-01 was stronger than the
+evidence. Isotonic regression still improves Brier beyond the label-free correction in 8 of 8 runs, and it still
+helps the pre-specified unweighted comparators B and B2, which an earlier version of this document did not report.
+The pre-specified B2's raw probabilities also have a higher Brier than the benchmark model after isotonic regression
+in 8 of 8 runs; that contrast was recorded but not reported either (found in the second correction pass). "C3 holds
+largely by construction" therefore overstated the finding, and A17-01 is downgraded from MEDIUM to LOW. Section 11
+lists what was confirmed, partly confirmed and not checked, and where each correction was made. Code references are
+to commit `8cbd19a`. Where a cited file has changed on the sprint branch since, the current location is given as
+well.
 
 ## 1. Summary
 
@@ -693,9 +694,10 @@ Across all 16 dataset / split / feature-set combinations in `within.json`, the i
 
 **Reading.** Of the four rows C7 reports, only the real-data verdict changes: ULB's sd of 0.0213 has a 95% interval
 of [0.011, 0.134], which contains 0.02, so the evidence cannot say whether PR-AUC is stable across seeds there; at
-that sd about 480 seeds would be needed before an interval could exclude 0.02. `synthetic_paysim`'s "contradicted" survives. A second point
-the table makes: on ULB the seed spread is a quarter of the test-set sampling half-width, so for a single reported
-PR-AUC the 75-fraud test set, not the seed, is the dominant source of noise. The strict expected-failure test
+that sd about 480 seeds would be needed before an interval could exclude 0.02. `synthetic_paysim`'s "contradicted"
+survives. A second point the table makes: on ULB the seed spread is a quarter of the test-set sampling half-width,
+so for a single reported PR-AUC the 75-fraud test set, not the seed, is the dominant source of noise. The strict
+expected-failure test
 `tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty` pins the rule; it starts passing (and so
 fails under strict mode) when the verdict uses an interval. **Strength: statistically convincing** that the published
 real-data verdict is not supported by its evidence (this is a property of the rule, not of new data).
@@ -970,8 +972,8 @@ In order of value per unit of effort:
 1. **Rewrite the benchmark's "robust everywhere" bullet** (README.md:142-144), the C7 bullet (README.md:147-148) and
    the audit's claim 18. Report the label-free baseline next to isotonic, and say how much of C3's Brier gain it
    accounts for (about half on ULB and `synthetic_paysim`, nearly all on BAF and Handbook) and that isotonic
-   regression still adds a significant gain beyond it. Fix the C7 rule so it uses an interval (A17-04's strict expected-failure test
-   starts passing when that is done).
+   regression still adds a significant gain beyond it. Fix the C7 rule so it uses an interval (A17-04's strict
+   expected-failure test starts passing when that is done).
 2. **Add the controls to the benchmark runner**: an unweighted model and the prior-corrected score beside the
    isotonic one for C3, the Bayes threshold beside the tuned one and 0.5 for C5, and the label-free prediction for C6.
    Report a C conclusion as informative only when the outcome was not predictable without test labels.
@@ -1070,7 +1072,7 @@ Finding by finding:
 
 | Finding | Verdict | What the verifier found | What changed in this document |
 |---|---|---|---|
-| A17-01 | partially confirmed | The numbers reproduce, but the interpretation was reported selectively. Isotonic regression significantly improves Brier for B and B2, the pre-specified unweighted comparators, on every dataset and seed, and the document left this out. "B3 raw beats A isotonic on ULB" is significant on seed 0 only. Isotonic regression beyond the label-free correction is significant in 8 of 8 runs, so "largely" and "mostly" are too strong for Brier on real data. N1b supports the claim for the served model, in Brier. | Severity MEDIUM to LOW. Sections 1, 3, 4.8, 5.1, 6.1, 7 (rows 25, 31, 32) and 8 rewritten. B and B2 columns and a run-by-run table added (section 5.1, `summary.md`). B3 results given per seed. N1b log-loss gap stated. Second pass: B2's raw Brier against the calibrated benchmark model added (above it in 8 of 8 runs). |
+| A17-01 | partially confirmed | The numbers reproduce, but the interpretation was reported selectively. Isotonic regression significantly improves Brier for B and B2, the pre-specified unweighted comparators, on every dataset and seed, and the document left this out. "B3 raw beats A isotonic on ULB" is significant on seed 0 only. Isotonic regression beyond the label-free correction is significant in 8 of 8 runs, so "largely" and "mostly" are too strong for Brier on real data. N1b supports the claim for the served model, in Brier. | Severity MEDIUM to LOW. Sections 1, 3, 4.8, 5.1, 6.1, 7 (rows 25, 31, 32) and 8 rewritten. B and B2 columns and a run-by-run table added (section 5.1, `summary.md`). B3 results given per seed. N1b log-loss gap stated. Second pass: B2's raw Brier against the calibrated benchmark model added (above it in 8 of 8 runs). Third pass: N1b worded as no detectable Brier difference, not a match; B2's 8 runs stated as 4 distinct models. |
 | A17-02 | confirmed | ULB seed 0 costs reproduce, and the Bayes raw rule flags nothing on synthetic seeds 1-2. "Adds nothing over calibration" rests on non-significance, and the point estimates favour tuning on Handbook (+71 [-14, +149]) and synthetic seed 0 (+23 [-8, +61]). | Reworded to "never significantly better". C5 run-by-run table added, which also shows ULB seed 1 (+15 [-16, +57]). |
 | A17-03 | confirmed | The ordering rule nearly guarantees the predicted sign, so the 8 of 8 agreement adds little beyond the argument. | Strength label changed from "statistically convincing" to an analytical argument plus a consistency check. |
 | A17-04 | confirmed | Reproduced with its own code: ULB sd 0.0213, CI [0.0111, 0.1337], inconclusive; 5 of 16 rows change verdict; roughly 430-480 seeds needed. | Reproduction noted in section 5.2. |
@@ -1097,8 +1099,8 @@ The overstatements the verifier listed, and where each was corrected:
 6. The structured report listed "Robust everywhere" and "Calibration genuinely helps" under claims invalidated.
    Section 8 now separates the one claim not supported by its evidence (C7 on real data) from claims weakened or
    reinterpreted. The structured report is outside this branch and was left to the orchestrator.
-7. "The unweighted refit is as good as served isotonic" rested on Brier. The log-loss gap is now stated (sections 1,
-   3, 5.1, 8).
+7. "The unweighted refit is as good as served isotonic" rested on Brier. The log-loss gap is now stated, and the
+   Brier result is worded as no detectable difference rather than a match (sections 1, 3, 5.1, 7, 8).
 8. C6 "statistically convincing for the sign argument": relabelled (section 1 item 3, section 3, section 5.1).
 
 Notes:
@@ -1133,6 +1135,17 @@ Notes:
   - After the merge the BAF provenance line is `docs/dataset_provenance.md:167` (row 33 of section 7).
   - Sections 2 and 8 said the benchmark reproduces "to about 1e-11". The result files record differences of up to
     4.8e-11 (`summary.md`), so both now say "within 5e-11", as section 5.1 already did.
+- **Third correction pass (26 December).** The second pass was cut off before it was tested; the third checked every
+  verdict item against the document again, merged the sprint branch again and changed:
+  - N1b: sections 1, 5.1 and 8 still said the unweighted refit "reaches" or has "the same" Brier as the calibrated
+    model. That reads non-significance as a match; they now say no detectable difference, as section 7 row 32 did.
+  - B2's training is deterministic, so its "8 of 8 runs" are 4 distinct models, one per dataset. Each place that
+    counts B2's runs now says so (sections 1, 3, 5.1, 8).
+  - Sections 2 and 6.2 called PaySim "real". It is a simulator's output, and its open copy (`paysim_mirror`, A16-01
+    in `docs/dataset_research.md`) needs no account.
+  - Sources are now named for the booster's 161 trees (`docs/privacy_deep_audit.md` section 4) and for "no
+    detectable leak" (AUD-21's reading in `docs/audit_findings.json`). The log-loss share of the label-free
+    correction now gives its per-run range (0.75 to 1.01).
 - **Later sprint evidence** is cited where it bears on a finding:
   - for A17-01, CAL-07 and the unweighted-training result in `docs/calibration_research.md`;
   - for A17-05, the multi-draw, LiRA and early-stopping results in `docs/privacy_deep_audit.md`.

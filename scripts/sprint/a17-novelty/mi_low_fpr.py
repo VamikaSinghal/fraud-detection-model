@@ -10,6 +10,11 @@ rate the held-out frauds can resolve at all.
 
 No model is trained and nothing in models/ or reports/ is written. Synthetic data (the project's generator).
 
+Caveat (added after independent verification): for the served hist_gradient_boosting model, "every training fraud"
+includes the stratified tenth that its early stopping (validation_fraction=0.1) held out and grew no tree on (27 of
+the 273, docs/privacy_deep_audit.md section 4). Those rows behave as non-members, so the booster's TPR and AUC here
+are biased toward chance; the size of that bias was not measured.
+
     $PY scripts/sprint/a17-novelty/mi_low_fpr.py [--record]
 Writes experiments/results/a17-novelty/mi_low_fpr.json.
 """

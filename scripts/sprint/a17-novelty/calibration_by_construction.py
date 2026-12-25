@@ -6,8 +6,11 @@ with class_weight="balanced". A model fitted with class weights w1 / w0 = n0 / n
     q(x) = r p(x) / (r p(x) + 1 - p(x)),  r = n0 / n1,
 not p(x), so its raw score is miscalibrated by construction and the textbook prior-shift correction
     p(x) = q / (q + r (1 - q))
-(Elkan 2001; Saerens, Latinne & Decaestecker 2002; Dal Pozzolo et al. 2015 for undersampling) undoes most of it
-without any calibration labels. This script measures, on the benchmark's own frozen temporal test partitions:
+(Elkan 2001; Saerens, Latinne & Decaestecker 2002; Dal Pozzolo et al. 2015 for undersampling) is expected to undo
+much of it without any calibration labels. (Measured: about half of the isotonic Brier gain on ULB and
+synthetic_paysim and nearly all of it on BAF and handbook_sim, with isotonic still significantly better in every
+run; docs/research_novelty_audit.md section 5.1.) This script measures, on the benchmark's own frozen temporal test
+partitions:
 
   A  the benchmark model (class_weight="balanced"):  raw q, isotonic on the calibration partition (= C3), and the
      label-free prior correction above (uses only the training class counts);
