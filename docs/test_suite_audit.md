@@ -32,35 +32,36 @@ under the commit they were measured at (`mutation_before_969af5f.json`, `mutatio
 with the current ones._
 
 _Not covered: the sprint branch after `653e707`. While these runs were in progress the sprint branch moved on (first
-to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it seven times, without
-conflict (`worktree-sprint` at `c488089`, `6b313c5`, `a9c522a`, `2a80c35`, `b1e3d6b`, `8afcea0` and `a5bfe11`): a06's
+to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it seven times, without conflict
+(`worktree-sprint` at `c488089`, `6b313c5`, `a9c522a`, `2a80c35`, `b1e3d6b`, `8afcea0` and `a5bfe11`): a06's
 `ops_sim.py` and its test files, the corrections of the verified audits, orchestrator fixes (the content-based model
-fingerprint in `lineage.py`, and the generated documents restating the verified findings, with a new test file),
-a18's baseline comparison (a new module, `baselines.py`, a change to `experiments.py` and a new test file), a09's
-fairness corrections (in `thresholds.py`, which fixes TST-14, and in `fairness.py`) and a20's portfolio review
-(README and documentation, and a new test file; no source change). Nothing in this document describes those commits
-except where it says so. The tests they add or rename (UNLABELLED COUNTS PENDING) are not classified, not run against
-the mutants and not in the isolation runs, and
-`classify.py` now stops on them ("unlabelled tests"), which is what it is for. Three tests labelled here no longer
-exist under those names (a01's two pins, rewritten as
+fingerprint in `lineage.py`, and the generated documents restating the verified findings, with a new test file), a18's
+baseline comparison (a new module, `baselines.py`, a change to `experiments.py` and a new test file), a09's fairness
+corrections (in `thresholds.py`, which fixes TST-14, and in `fairness.py`) and a20's portfolio review (README and
+documentation, and a new test file; no source change). Nothing in this document describes those commits except where
+it says so. The tests they add or rename (135 test functions and 374 collected cases, in seven new files and ten
+changed ones: 103 and 309 in a collection after the merge of `8afcea0`, which collected 830 tests, plus a20's new
+file, 32 functions and 65 cases counted from its source) are not classified, not run against the mutants and not in
+the isolation runs, and `classify.py` now stops on them ("unlabelled tests"), which is what it is for. Three tests
+labelled here no longer exist under those names (a01's two pins, rewritten as
 `test_weighting_study_recommendation_does_not_depend_on_test_results` and
 `test_privacy_leaf_recommendation_does_not_depend_on_test_results` and still pins; a03's C1 pin
 `test_benchmark_c1_verdict_uses_a_test_of_the_difference`, replaced by an ordinary test), and five tests labelled here
 as pins are ordinary tests since their fixes (a15's SHAP-figure pin and REP-03 fingerprint pin, a13's two SEC-07
 fingerprint pins, and this audit's own TST-14 pin, whose marker was removed when a09's fix made it pass): section 4
-and Appendix A describe `653e707`. At the merged head the full suite passes: FULL-SUITE COUNTS PENDING. Of the
-source files the mutants change, the merges changed `narrate.py` and `api.py` (the lines of M10, M17 and M11 moved,
-their text did not; section 5.1) and a docstring in `ood.py`; the last three merges changed none of them. Three files
-cited here changed in those three merges: `thresholds.py` (a09's fix of TST-14, at the line this
-audit cites as `:95`; line 65, the per-segment tune of TST-03, did not move), `fairness.py` (a report footnote
-below line 98, which did not move) and `experiments.py` (a18; the line a01 cites as `:93` is now `:113`). These
-cited files are unchanged: `evaluate`, `release`, `monitor`, `replay`, `runlog`, `train`, the benchmark package and
-its results, `tests/conftest.py`, `test_trust.py`, `test_audit_regressions.py` and `test_sprint_calibration.py` (`git
-diff --quiet 653e707 HEAD -- <path>`). Twelve of the 32 existing test files did change; the kill lists in section 5
-describe them as they were at `26d24b8`. References updated for the merges: a twelfth `tune_threshold` call site in
-`ops_sim.py` and a18's pin of TST-03's second limit (TST-03), the moved test of TST-01, the API's moved `/monitor`
-line (TST-07), TST-14's status (fixed upstream), a01's renamed pin (section 5.1) and a01's moved `experiments.py`
-line (section 6)._
+and Appendix A describe `653e707`. The full suite was not run to completion after the last three merges (section 14
+says why and what was run instead). Of the source files the mutants change, the merges changed `narrate.py` and
+`api.py` (the lines of M10, M17 and M11 moved, their text did not; section 5.1) and a docstring in `ood.py`; the last
+three merges changed none of them. Three files cited here changed in those three merges: `thresholds.py` (a09's fix of
+TST-14, at the line this audit cites as `:95`; line 65, the per-segment tune of TST-03, did not move), `fairness.py`
+(a report footnote below line 98, which did not move) and `experiments.py` (a18; the line a01 cites as `:93` is now
+`:113`). These cited files are unchanged: `evaluate`, `release`, `monitor`, `replay`, `runlog`, `train`, the benchmark
+package and its results, `tests/conftest.py`, `test_trust.py`, `test_audit_regressions.py` and
+`test_sprint_calibration.py` (`git diff --quiet 653e707 HEAD -- <path>`). Twelve of the 32 existing test files did
+change; the kill lists in section 5 describe them as they were at `26d24b8`. References updated for the merges: a
+twelfth `tune_threshold` call site in `ops_sim.py` and a18's pin of TST-03's second limit (TST-03), the moved test of
+TST-01, the API's moved `/monitor` line (TST-07), TST-14's status (fixed upstream), a01's renamed pin (section 5.1)
+and a01's moved `experiments.py` line (section 6)._
 
 ## 1. Summary
 
@@ -140,7 +141,8 @@ The independent verification (section 14) confirmed items 2, 3 and 6 and the TST
 parts a and d and read b and c in `isolation.json` and the code), partially confirmed items 1 and 4, and did not check
 items 5, 7 and 8 or the runtime shares of item 9; it found the full suite passing at the branch head (474 passed, 4
 skipped, 44 xfailed) and lint clean. Its recommendation was to merge after wording fixes, which this version makes.
-After this branch merged the later sprint head, the full suite passes there too (FULL-SUITE COUNTS PENDING); no
+After this branch merged the later sprint head, the full suite passed there at the fourth merge (`2a80c35`: 760
+passed, 4 skipped, 42 xfailed); after the last three merges it could not be run to completion here (section 14). No
 experiment in this document was re-run on the merged code, only the suite and a collection of its tests (see the note
 under the title). One finding has been fixed upstream since the verification: a09 made the change proposed for TST-14
 (section 3), so that pin is an ordinary test now.
@@ -1602,6 +1604,13 @@ verifier's "confirmed" for TST-14 stands: it describes the code at the branch he
 
 The verifier's overall recommendation was to merge with fixes: the main findings hold up, and the fixes it asked for
 were wording fixes. Before the merge the corrected branch gave 475 passed, 4 skipped, 44 xfailed (with the first guard
-above; as recorded in commit `eb4f421`). After merging `worktree-sprint` (at `c488089`, `6b313c5`, `a9c522a`,
-`2a80c35`, `b1e3d6b`, `8afcea0` and `a5bfe11`) and adding the second guard, the full suite gives FULL-SUITE COUNTS
-PENDING, and ruff FINAL LINT PENDING.
+above; as recorded in commit `eb4f421`). After merging `worktree-sprint` four times (`c488089`, `6b313c5`, `a9c522a`,
+`2a80c35`) and adding the second guard, the full suite gave 760 passed, 4 skipped, 42 xfailed, exit 0 (806 collected;
+recorded in commit `4c6f344`). After the last three merges (`b1e3d6b`, `8afcea0`, `a5bfe11`) the full suite was not
+run to completion. A run started after the merge of `8afcea0` was stopped at about 70% by the sprint's disk brake
+(free disk 1,134 MB), and from 03:02 on 26 December the sprint's Python wrapper held every further run, because free
+disk stayed below its 2 GB floor for more than two hours (the swap of other sessions on the machine). What was run
+after those merges: after the merge of `8afcea0`, the TST-14 test, first with its strict marker (it passed, so strict
+mode failed it) and then without it (passed), this audit's two guards in `tests/test_sprint_testing_fix.py` (2 passed)
+and a collection of the suite (830 tests, exit 0); at the head, ruff (clean). Not run after them: the rest of
+`tests/test_sprint_testing.py` and every other test file.
