@@ -37,7 +37,12 @@ to `1431b4c`, a06's operations audit), and for the correction pass this branch m
 orchestrator fixes. Nothing in this document describes those commits. The tests they add or rename (59 test
 functions, 264 collected cases, in four new files and seven changed ones) are not classified, not run against the
 mutants and not in the isolation runs, and `classify.py` now stops on them ("unlabelled tests"), which is what it is
-for. At the merged head the full suite passes: 735 passed, 4 skipped, 45 xfailed (784 collected; the 41 expected
+for. Three tests labelled here no longer exist under those names (a01's two pins were rewritten as
+`test_weighting_study_recommendation_does_not_depend_on_test_results` and
+`test_privacy_leaf_recommendation_does_not_depend_on_test_results`, and a03's C1 pin
+`test_benchmark_c1_verdict_uses_a_test_of_the_difference` was replaced by an ordinary test), and a15's SHAP-figure
+pin is an ordinary test since its fix: section 4 and Appendix A describe `653e707`. At the merged head the full
+suite passes: 735 passed, 4 skipped, 45 xfailed (784 collected; the 41 expected
 failures of `worktree-sprint` and this audit's four pins), and the calibration guard of TST-05 (d) is still one of
 the 4 skips. Of the source files the mutants change, the merge changed only `narrate.py` (the LLM-03 gate fixes;
 the lines of M10 and M17 moved, section 5.1) and a docstring in `ood.py`; the other cited files are unchanged
@@ -631,9 +636,10 @@ killed by tests merged later (section 5.1). They were kept because each checks s
 gives a different model; that calibration repairs a known distortion), but for those four mutants they are a second
 line, not the only one. One test was changed on the merge: the monitor's z is two-sample now, so the hand value is.
 One pin was removed: AUD-39's open part was fixed and tested by a07. One pin was added after the isolation runs
-(TST-05 a). The correction pass after the independent verification added `tests/test_sprint_testing_fix.py`, one
-result-file guard that checks the TST-05 pin's stated evidence against `isolation.json` (section 14); it does not
-exercise the package and is not in any count in this document.
+(TST-05 a). The correction pass after the independent verification added `tests/test_sprint_testing_fix.py`, two
+guards of this audit's own files (section 14): one checks the TST-05 pin's stated evidence against `isolation.json`,
+the other that the registry record `record_results.py` writes for the 24 hand mutants carries no interval. Neither
+exercises the package, and neither is in any count in this document.
 
 ### 5.3 Held-out mechanical mutants
 
@@ -1492,7 +1498,7 @@ $PY $H/run_all.py gate         # classification + the full suite in default orde
 $PY $H/run_all.py isolation    # every file alone, reversed, shuffled within files, fully shuffled (seeds 1 and 2)
 $PY $H/run_all.py extras       # tuner on weak cells and on the baseline, label invariance, replay reference, pins
 $PY -m pytest -q tests/test_sprint_testing.py     # the new tests (4 strict expected failures)
-$PY -m pytest -q tests/test_sprint_testing_fix.py # correction pass: the TST-05 pin's reason against isolation.json
+$PY -m pytest -q tests/test_sprint_testing_fix.py # correction pass: guards of this audit's own files (section 14)
 
 # mutation runs change source files: run them in a scratch copy, never in the worktree (bash, not zsh: $T must split)
 rsync -a --exclude .git --exclude __pycache__ ./ <scratch>/mut/ && cd <scratch>/mut && C=<commit of the worktree>
@@ -1537,7 +1543,7 @@ Where each of the verifier's points was corrected:
 | Verifier's point | Correction in this version |
 |---|---|
 | The TST-05 pin's reason said "seen in four of four shuffled runs"; `isolation.json` shows three of four | the reason now names three of the four (`within_1`, `within_2`, `all_1`); `tests/test_sprint_testing_fix.py` checks it against `isolation.json` and fails on the old text |
-| "Seven of 24 realistic bugs pass every existing test" reads like a detection rate, but the 24 were chosen by the auditor, partly at suspected gaps | summary item 1 now leads with the list of survivors and puts the held-out 5 of 8 [0.31, 0.86] next to it; the same caveat in section 2 (item 2), the TST-02 row, sections 5.1, 5.3, 10 and 12, and section 9 row 1, where the Wilson interval for 17 of 24 was removed and "as a detection rate: unsupported" added |
+| "Seven of 24 realistic bugs pass every existing test" reads like a detection rate, but the 24 were chosen by the auditor, partly at suspected gaps | summary item 1 now leads with the list of survivors and puts the held-out 5 of 8 [0.31, 0.86] next to it; the same caveat in section 2 (item 2), the TST-02 row, sections 5.1, 5.3, 10 and 12, and section 9 row 1, where the Wilson interval for 17 of 24 was removed and "as a detection rate: unsupported" added; `record_results.py` no longer writes that interval to the registry either (guarded by the second test in `tests/test_sprint_testing_fix.py`) |
 | The affected TST-03 benchmark cells are a degenerate one-feature model | summary item 2, the TST-03 row and section, section 9 row 6 and section 10 say so (one feature, test PR-AUC 0.004 at a test fraud rate of 0.13%) |
 | The calibration guard is skipped "in every full-suite run": true of the six runs, but the cause is fixture order | summary item 3, the TST-05 row, section 4 and section 7 (d) now say it skips whenever a test that uses the session workspace runs first, which in the default order is always |
 | "Cannot fail on a bug in the package" argues from construction; what was measured is that none failed under the 32 mutants | summary item 5 and section 4: "do not exercise the package (none failed under any of the 32 mutants)" |
@@ -1549,11 +1555,15 @@ evidence: TST-02 is a list of bugs that pass, not a miss rate, and it stays HIGH
 two test-label leaks (M01, M12), both among the five survivors the verifier confirmed; TST-03's committed cases are
 degenerate cells, and it stays MEDIUM, which the verifier called reasonable.
 
-Also corrected in this pass, though the verifier did not raise them: two line references carried over from the
-`969af5f` session pointed at lines that had since moved (`thresholds.py:50` is now `:65`, the per-segment tune in
-TST-03; `fairness.py:76` is now `:98`, the condition in TST-14); section 2 calls the 24 mutants "hand-written"
-rather than "realistic"; and the branch merged the later sprint head, with the references that the merge moved
-updated (the note under the title lists them).
+Also corrected in this pass, though the verifier did not raise them: the audit's own `record_results.py` recorded a
+Wilson interval for the 17 of 24 hand mutants (`ci.mutation_score` [0.51, 0.85]), which the research dashboard plots
+beside the registry's other intervals; it no longer does, and a test keeps it so. The record it already wrote
+(`experiments/registry/a12-testing/a12-testing.mutation_score_existing_suite.20261212T085825.66e6c091ec.json`) still
+carries the interval: the registry is outside this correction pass's files, so that change is left to the
+orchestrator. Two line references carried over from the `969af5f` session pointed at lines that had since moved
+(`thresholds.py:50` is now `:65`, the per-segment tune in TST-03; `fairness.py:76` is now `:98`, the condition in
+TST-14). Section 2 calls the 24 mutants "hand-written" rather than "realistic". And the branch merged the later
+sprint head, with the references that the merge moved updated (the note under the title lists them).
 
 The verifier's overall recommendation was to merge with fixes: the main findings hold up, and the fixes it asked
 for were wording fixes. Before the merge the corrected branch gave 475 passed, 4 skipped, 44 xfailed (the one added

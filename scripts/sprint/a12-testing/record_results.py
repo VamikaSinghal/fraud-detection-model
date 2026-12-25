@@ -57,9 +57,12 @@ def main():
                  "killed_at_969af5f_with_26_test_files": len(earlier["killed"]),
                  "newly_killed_since_969af5f": sorted(set(before["killed"]) - set(earlier["killed"])),
                  "kills_lost_since_969af5f": sorted(set(earlier["killed"]) - set(before["killed"]))},
-        ci={"mutation_score": wilson(len(before["killed"]), before["n"])},
+        # no interval: the 24 bugs were chosen by the auditor, partly at suspected gaps, so the share killed is not a
+        # sample of anything and an interval would present it as a detection rate (independent verification of
+        # docs/test_suite_audit.md, section 14). The held-out mechanical mutants below carry the interval.
         runtime_s=before["seconds"],
-        notes="hand-picked mutants, so the interval describes sampling noise only; survivors: "
+        notes="a count over 24 bugs the auditor chose, partly at suspected gaps: not a detection rate, so no "
+              "interval (held_out_mechanical_mutants is the less biased figure); survivors: "
               + ", ".join(before["survived"]),
         artifacts=[RES / "mutation_before.json"])
     tracking.record(

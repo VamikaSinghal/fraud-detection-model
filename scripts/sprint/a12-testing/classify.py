@@ -717,6 +717,8 @@ L = {
     # ------------------------------------------------------------------ test_sprint_testing_fix.py (correction pass)
     "test_sprint_testing_fix.py::test_tst05_pin_reason_states_the_shuffled_runs_that_failed": (
         "scientific", "", "result-file guard: the TST-05 pin's stated evidence against isolation.json, not code"),
+    "test_sprint_testing_fix.py::test_hand_mutant_count_is_recorded_without_a_detection_rate_interval": (
+        "scientific", "", "result-file guard: the registry record of the 24 hand mutants carries no interval"),
 }
 CATEGORIES = ("code_path", "numerical", "scientific", "data", "statistical", "security", "integration")
 
