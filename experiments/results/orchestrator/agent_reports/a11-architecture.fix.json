@@ -1,0 +1,50 @@
+{
+ "agent": "A11 software architect correction (a11-architecture-fix)",
+ "branch": "sprint/a11-architecture-fix",
+ "commits": [
+  "cbdafe9 A11 architecture review: apply independent verification (monitor reference written by make monitor, ARC-03/ARC-06 downgraded to LOW, write audit is outside tool caches, 11 failed / 7 passed, untested make-real stamping marked, untraceable RSS removed); subprocess probes raise instead of assert so a crash cannot satisfy a strict xfail"
+ ],
+ "fixes_applied": [
+  "ARC-03 (summary item 3 and findings table): replaced 'no make goal writes it' with 'make monitor rebuilds it with --reference (Makefile:41-42); none of make trust / all / real runs it'. 'Keeps an existing one' now applies to fraud-monitor without --reference, fraud-replay and /monitor. Impact marked as not measured. Downgraded from MEDIUM to LOW. Updated the strict-xfail reason string to match.",
+  "ARC-14: the monitor_reference clause now reads 'which none of these three chains writes (only make monitor does)'.",
+  "ARC-06 (summary item 4 and table): the make-real mis-stamping consequence is marked as an untested prediction (no real PaySim), and the two code mitigations are added (embedded reports keep their original stamp; the lineage stale list). Downgraded from MEDIUM to LOW. The datasheet.py:51 citation is now :55.",
+  "Summary item 2: now scoped to a clean checkout and a literal reading of the README list, with make real named as the unambiguous case. Added: one seed, one run, 58 test frauds, the gap sits inside the tuned model's PR-AUC interval [0.81, 0.95], and the orchestrator's 20-seed gain is +0.033.",
+  "E1, ARC-07, ARC-16, summary item 5, Claims that survived, Tests: 'wrote nothing' became 'no file outside tool caches'. Stated that write_audit.py skips .hypothesis and __pycache__, that the suite creates .hypothesis/ (49 files in the verifier's clean run), and that both audit runs overlapped with the reviewer's own edits (79 created; 20 created and 7 modified), attributed by path. I checked these counts against test_writes*.json.",
+  "Method and Tests: '10 failed, 7 passed' became '11 failed, 7 passed'. Noted that 3 of the 11 fail only because the API is new. The Refactors list now counts 11 and includes the dashboard import test.",
+  "Claims invalidated: the README row now names the documented order (train/evaluate, then tune with no retrain; make real) as the invalidated claim. It states that 'fraud-train applies the winner' is literally true.",
+  "E5: removed 'peak RSS 410 MB' (untraceable) and replaced it with 'peak memory not measured here'. Recorded that the verifier's re-run of readme_order.py was identical.",
+  "Optional fixes applied: noted that the eight *_PATH constants are now None until assigned (Refactor 2). Added the name-based-resolution caveat to the dead-code claims (summary item 7, Claims that survived).",
+  "Marked as this review's measurement only, not re-run by the verifier: ARC-10 module counts, ARC-11 / E3 3.3e-16, ARC-12 duplication counts, ARC-17 / E8 ECE probe.",
+  "Added a 'Status at this correction' section, checked by reading worktree-sprint at 1431b4c. make real and README lines 62-63 still train before tuning. A new make reproduce target tunes first. monitor.reference_path() now resolves at call time (A07). The reference still has no fingerprint. Also noted that line citations refer to 63a7e9b.",
+  "Added an 'Independent verification' section: a 17-row verdict table (confirmed / partially confirmed / not checked), the other corrections, what the verifier did not complete, and its recommendation, merge_with_fixes.",
+  "tests/test_sprint_architecture.py: _python() now raises RuntimeError on a non-zero exit instead of the two `assert res.returncode == 0`, so a crashed import can no longer satisfy the strict xfail (raises=AssertionError) on serving imports. Added regression test test_a_crashed_probe_is_not_an_assertion_failure. It fails with the old helper ('DID NOT RAISE RuntimeError', checked on a scratch file) and passes with the new one."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Correct the same 'no make goal writes it' text in the specialist's report JSON",
+   "reason": "That file is /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a11-architecture.report.json. It is outside this worktree and outside the owned file list, so the change is listed for the orchestrator."
+  },
+  {
+   "fix": "Regenerate the registry entries under experiments/registry/a11-architecture/ to drop 'peak RSS' or the 'wrote nothing' wording, if present",
+   "reason": "Not in the owned list. The committed result JSONs (test_writes*.json) hold raw counts that agree with the corrected text, so nothing there is wrong."
+  }
+ ],
+ "orchestrator_todos": [
+  "In /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a11-architecture.report.json, wherever ARC-03 / ARC-14 say 'no make goal writes monitor_reference.json', replace it with 'none of make trust, make all or make real writes it; make monitor rebuilds it with --reference'. Change ARC-03 and ARC-06 severity from MEDIUM to LOW. Change '10 failed, 7 passed' to '11 failed, 7 passed'. Change 'wrote nothing' to 'wrote no file outside tool caches (.hypothesis created)'. Remove 'peak RSS 410 MB'.",
+  "When merging into worktree-sprint, update any sprint summary or STATUS.md entry that quotes A11's ARC-03 or ARC-06 as MEDIUM, or says the suite 'writes nothing', to match docs/architecture_review.md on this branch."
+ ],
+ "tests_status": "Full suite on the final commit cbdafe9: 679 passed, 4 skipped, 41 xfailed, 0 failed (402.8 s). tests/test_sprint_architecture.py: 19 passed, 6 xfailed. The new regression test fails against the old _python helper ('DID NOT RAISE RuntimeError').",
+ "lint_status": "ruff check src tests scripts/sprint/a11-architecture: All checks passed",
+ "statements_changed": [
+  "'no `make` goal writes it' (ARC-03, ARC-14) -> 'make monitor rebuilds it with --reference; none of make trust / all / real runs it'",
+  "'`fraud-monitor` keeps an existing one' -> '`fraud-monitor` without --reference, `fraud-replay` and `/monitor` reuse an existing file'",
+  "ARC-03 MEDIUM -> LOW (mechanism by code reading; no stale-reference verdict measured)",
+  "ARC-06 MEDIUM, 'a real-data run would stamp leftover synthetic ... as PaySim' -> LOW, 'untested prediction ... could', plus the per-report stamp and lineage stale-list mitigations",
+  "'The documented pipeline evaluates a model nobody tuned' -> 'On a clean checkout, the documented pipeline ...' plus one seed, 58 test frauds, inside the PR-AUC interval; make real is the unambiguous case",
+  "'A full test run ... wrote **nothing** into the repository' -> 'wrote no file into the repository outside tool caches (.hypothesis/ is created; audit runs overlapped with the reviewer's own edits, attributed by path)'",
+  "'10 failed, 7 passed' -> '11 failed, 7 passed' (independent verification)",
+  "Claims invalidated: 'README: fraud-train applies the winner' -> the documented order (train, evaluate, then tune with no retrain; make real) is what fails; the sentence itself is true",
+  "'one run (61.6 s, peak RSS 410 MB)' -> 'one run (61.6 s wall-clock; peak memory not measured here)'",
+  "'datasheet.py:51' -> 'datasheet.py:55'"
+ ]
+}

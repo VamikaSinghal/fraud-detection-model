@@ -466,14 +466,20 @@ def section_sprint(root: Path) -> str:
     agents = s.get("agents", [])
     rows = []
     for a in agents:
+        # Count severities as they stand after verification and correction (the final document's digest); fall
+        # back to the specialist's own pre-verification report only where no digest exists, and say which.
+        final = a.get("final") or {}
+        found, source = (final.get("findings", []), "final") if final.get("available") else \
+            (a.get("findings", []), "original report")
         sev = {}
-        for f in a.get("findings", []):
-            sev[f.get("severity", "?")] = sev.get(f.get("severity", "?"), 0) + 1
+        for f in found:
+            s = str(f.get("severity", "?")).upper()
+            sev[s] = sev.get(s, 0) + 1
         rows.append([a.get("id"), a.get("role"), a.get("doc"), sev.get("CRITICAL", 0), sev.get("HIGH", 0),
-                     sev.get("MEDIUM", 0), sev.get("LOW", 0), a.get("verifier_recommendation"),
+                     sev.get("MEDIUM", 0), sev.get("LOW", 0), source, a.get("verifier_recommendation"),
                      a.get("verified_confirmed"), a.get("verified_refuted"), a.get("merged")])
-    out.append(table(["agent", "role", "document", "critical", "high", "medium", "low", "verifier", "confirmed",
-                      "refuted", "merged"], rows, numeric={3, 4, 5, 6, 8, 9}))
+    out.append(table(["agent", "role", "document", "critical", "high", "medium", "low", "severities from",
+                      "verifier", "confirmed", "refuted", "merged"], rows, numeric={3, 4, 5, 6, 9, 10}))
     return "".join(out)
 
 

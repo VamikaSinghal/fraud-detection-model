@@ -1,0 +1,98 @@
+{
+ "agent": "verifier for A13 security engineer (sprint/a13-security)",
+ "branch_head": "926c49b",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 926c49b ($PY -m pytest -q -p no:cacheprovider): 131 passed, 11 xfailed in 252 s, matching the report. Lint: ruff check src tests scripts/sprint/a13-security reports all checks passed. tests/test_sprint_security.py run against the original api.py (af9bdc1) in a scratch copy: 23 failed, 4 passed, 5 xfailed, as reported. Two of those 23 (test_a_full_1000_row_batch_still_fits_under_the_limit and test_largest_accepted_values_still_score) fail only with AttributeError on the new constants DEFAULT_MAX_BODY_BYTES and MAX_MONEY, not on behaviour. Targeted reverts, one fix at a time in scratch copies of src, each confirmed its own regression tests fail: removing BodySizeLimit fails 2 of 2; removing the money and step bounds fails 8 of 9 (the case that still passes is step=1e400, which pydantic's int type rejects anyway); the old /monitor read fails 2 of 2; match with $ instead of fullmatch fails 1 of 1; removing the JSON-safe 422 handler fails 3 of 3; removing the empty-batch return fails 1 of 1; removing the FRAUD_REQUIRE_API_KEY branch fails 1 of 1; removing the SHA-256 pin check fails 1 of 1; removing the unpinned-ensemble skip fails 1 of 1. The worktree was never modified (git status is clean).",
+ "findings": [
+  {
+   "id": "SEC-01",
+   "verdict": "confirmed",
+   "evidence": "Independent ASGI driver with a streamed 17.8 MB, 100k-row body. Original api.py: wrong key gives 401 after 92.3 MB peak heap and 1.47 s CPU without Content-Length, and 91.5 MB with it (about 5.2 heap bytes per body byte; the report says 4.96). The right key gives 413 after 182.6 MB, against the reported 186 MB. Fixed api.py: 413 after 3.2 MB (streamed), 0.0 MB (declared length) and 2.5 MB (right key). The installed FastAPI 0.165 re-raises HTTPException from the body read (routing.py:505), so the streamed cut-off reaches ExceptionMiddleware as the report says. I did not test uvicorn or a real server; the report also leaves that open. The out-of-memory size is a linear extrapolation, and the doc labels it as one."
+  },
+  {
+   "id": "SEC-03",
+   "verdict": "confirmed",
+   "evidence": "My own paired check through the original API used 3 different random 300-row test batches (rng seed 123), with an extra row on fresh accounts at step=2**62-2 placed first. It changed 233, 229 and 229 of 300 decisions (about 77%), all legit to review: the mix went from about 297/3 to about 67/233. The control row and an amount=1e15 row changed 0. After the fix the step=2**62-2 row gets 422, and the control and 1e15 rows still change 0. The mechanism and direction reproduce. The size is batch-dependent: 77% at 300 rows here, against the report's 94.8% at 500 rows."
+  },
+  {
+   "id": "SEC-03-residual",
+   "verdict": "partially_confirmed",
+   "evidence": "New verifier observation. The API bound (money at most 1e15) prevents inf and NaN, but values the API still accepts can still change other rows' features through the single global cumsum in sequence.add_history, by floating-point cancellation. On 999 synthetic rows, one 1e15 row placed first changed prior_amount for 672 other rows (largest error 0.17); 50 such rows gave errors up to 10.2, and 500 rows up to 71.5. Prior counts were unchanged, and 0 decisions changed in my 3 API batches with one 1e15 row. So this is minor, but the api.py comment says these bounds 'keep every engineered feature finite' and that 1e18 is 'far from float overflow'. That addresses overflow, not cross-row isolation. The root fix the report proposes (per-account running sums) would remove it."
+  },
+  {
+   "id": "SEC-07",
+   "verdict": "confirmed",
+   "evidence": "Loading models/best.joblib 3 times in one process gave fingerprints ['d26f74f8446a19e3', '14d996807a2b53a1', '14d996807a2b53a1'], exactly the reported values. Changing threshold and review_band and removing calibrator and ood left the fingerprint unchanged (True). lineage.py:41-45 hashes only pickle.dumps(model) and the columns."
+  },
+  {
+   "id": "SEC-05",
+   "verdict": "confirmed",
+   "evidence": "Code review: the old monitor read the whole file with path.read_text().splitlines()[-last:]. I fuzzed the new _tail_lines against a naive splitlines()[-n:] on 300 random files with random block sizes, windows and trailing-newline presence: 0 mismatches. The two regression tests fail when the old read is restored. I did not rerun the 100k-row heap and CPU measurements."
+  },
+  {
+   "id": "SEC-06",
+   "verdict": "partially_confirmed",
+   "evidence": "Code review: _load_pickle hashes the same bytes it unpickles, so there is no check-then-load race, and the ensemble is skipped when the model is pinned but the ensemble is not. The tests fail when the pin check or the ensemble skip is reverted. I did not run pickle_load_demo.py myself, so the claim that the payload ran before the fix is accepted from the code (joblib.load is pickle), not reproduced."
+  },
+  {
+   "id": "SEC-02/SEC-04/SEC-08",
+   "verdict": "confirmed",
+   "evidence": "The regression tests fail on the original api.py and fail again under each targeted revert (fails_closed, nan_input x3, empty_batch, trailing_newline). Reading the old require_api_key confirms it returned whenever the key was falsy."
+  },
+  {
+   "id": "SEC-11/SEC-12/SEC-16 and Dockerfile/CI",
+   "verdict": "not_checked",
+   "evidence": "The Dockerfile and CI changes were not built or run: no Docker here, and the specialist also could not run them. Read only: useradd exists in python:3.11-slim, the HEALTHCHECK hits /health, which stays open under FRAUD_REQUIRE_API_KEY=1, and `permissions: contents: read` covers checkout and upload-artifact. I confirmed the installed versions (fastapi 0.165.0, starlette 1.10.0, uvicorn 0.54.0) and that FastAPI ships a max_body_size helper (fastapi/_body_limit.py). I did not check the advisory list."
+  },
+  {
+   "id": "ownership",
+   "verdict": "confirmed",
+   "evidence": "worktree-sprint...HEAD is empty because the branch is already merged, so I diffed against the specialist's base, af9bdc1. All 39 changed paths are owned: api.py, Dockerfile, ci.yml (permissions and persist-credentials only), .dockerignore, docs/security_audit.md, tests/test_sprint_security.py, and paths under scripts/sprint/a13-security/, experiments/results/a13-security/ and experiments/registry/a13-security/. No violations."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/api.py",
+   "verdict": "correct",
+   "note": "BodySizeLimit is a correct pure-ASGI limit. A declared Content-Length is refused at once, and a streamed body is counted and refused with HTTPException(413), which FastAPI re-raises and ExceptionMiddleware turns into a response. My ASGI measurements confirm it. The JSON-safe 422 handler keeps the default response shape. require_api_key, _load_pickle (hash the same bytes it unpickles), get_ensemble, fullmatch, the empty-batch return and _tail_lines/_parse_log are minimal bug fixes, not methodology changes, and _tail_lines matched a naive reference in 300 fuzz cases. Minor nits: hmac.compare_digest raises TypeError, so a 500, if FRAUD_MODEL_SHA256 holds non-ASCII; an ensemble with a mismatched pin is skipped silently with no log line; and the MAX_MONEY comment claims more isolation than it gives (see SEC-03-residual). The input bounds (1e15 and step 1e9) are boundary validation and do not change the model or the threshold."
+  },
+  {
+   "file": "Dockerfile",
+   "verdict": "questionable",
+   "note": "The changes look right (non-root uid 10001, only /app/runs writable, MPLCONFIGDIR and NUMBA_CACHE_DIR set to /tmp, uv pinned, fails closed) but the image was never built. Baking in FRAUD_REQUIRE_API_KEY=1 makes the Makefile's `make docker` hint (`docker run -p 8000:8000 fraud-api`) produce a container that answers 503 on /predict. The Makefile is outside the specialist's ownership, so this belongs in the doc or next_tasks."
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "verdict": "correct",
+   "note": "Only the permissions block and persist-credentials: false were added. Nothing in the workflow pushes or needs write access. Not run."
+  },
+  {
+   "file": ".dockerignore",
+   "verdict": "correct",
+   "note": "Excludes credentials, runs/ and .claude/ (other agents' worktrees), plus docs, scripts and experiments. The Dockerfile copies only pyproject.toml, README.md, src/ and models/best.joblib, so nothing it needs is excluded."
+  },
+  {
+   "file": "tests/test_sprint_security.py",
+   "verdict": "correct",
+   "note": "Each fixed behaviour has a test that fails when only that fix is reverted. The strict xfails pin real open bugs in sequence.py, schema.py and lineage.py; in the full suite they report as xfailed, not XPASS. Two compatibility tests fail on the original api.py only because they reference the new constants."
+  }
+ ],
+ "overstatements": [
+  "docs/security_audit.md section 8 and the test docstring say 23 of 27 new tests fail on the original api.py, implying 23 behavioural regressions. Two of them (test_a_full_1000_row_batch_still_fits_under_the_limit and test_largest_accepted_values_still_score) fail only with AttributeError on the new constants. The behavioural count is 21, and the two tests are compatibility checks like the 4 that pass.",
+  "SEC-03 headline: '2,343 of 2,473 legit decisions became review (review share 1.1% to 94.8%)' is stated without saying it depends on batch size. An independent run on 3 other random 300-row batches gave about 77% changed. Same mechanism and direction, smaller share; the doc should state the batch-size dependence or give a range.",
+  "api.py comment and doc section 4 SEC-03: the bounds 'keep every engineered feature finite' is true, but the text implies one row can no longer affect the others' features. Accepted values up to 1e15 still perturb other accounts' prior_amount through cumsum cancellation: errors of 0.17 with one such row and up to about 72 with 500. The effect is small and changed no decisions in my check, but it is a residual worth one sentence.",
+  "SEC-01 is HIGH and 'can exhaust the server's memory' on the strength of an extrapolation beyond 78 MB, measured at the ASGI level only, with no uvicorn or real-HTTP measurement. The doc labels the extrapolation and the missing server test (sections 4 and 9), but the summary bullet states exhaustion as fact.",
+  "Timing figures (SHAP 0.32/0.86 s, /monitor 10-11.5 s CPU, 'ten requests per second saturate 8 cores') are single measurements on a heavily loaded machine. They carry caveats but feed a MEDIUM severity (SEC-10)."
+ ],
+ "ownership_violations": [],
+ "required_fixes": [
+  "docs/security_audit.md section 8 (and the tests docstring): say that 21 of the new tests fail on behaviour against the original api.py. The other 2 of the 23 fail only because they import the new constants.",
+  "docs/security_audit.md SEC-03 summary and table: state that the size of the decision flip depends on the batch (verifier: about 77% on 300-row batches against 94.8% on 500-row batches), or report it as a range, not one headline share.",
+  "api.py comment on MAX_MONEY and doc SEC-03: add that values within the bound can still shift other accounts' prior_amount by floating-point cancellation in the global cumsum (up to about 72 units with 500 rows of 1e15 in a batch; no decision change observed), and that only the per-account cumsum fix in sequence.py removes it.",
+  "docs/security_audit.md SEC-02 or next_tasks: note that the Makefile's `make docker` run hint now yields a container that answers 503 on scoring unless -e FRAUD_API_KEY is passed (the Makefile is not owned; hand it to its owner).",
+  "Optional: log a warning when an ensemble is skipped for a pin mismatch, and handle a non-ASCII FRAUD_MODEL_SHA256 without a 500."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "I tried to refute the A13 security report and couldn't break its main findings. Suite: 131 passed, 11 xfailed, ruff clean. Ownership is clean: compared with the specialist's base af9bdc1, every one of the 39 changed paths is owned.\n\n- **SEC-01 (unauthenticated memory use before auth):** reproduced independently. Before the fix a 17.8 MB body took 92 MB of heap before the 401, and an authorised oversized batch took 183 MB before its 413. After the fix both get 413 after 0 to 3 MB.\n- **SEC-03 (one row rewrites the batch):** reproduced on different batches. A step=2**62-2 row turned about 77% of a 300-row batch from legit to review, against the report's 94.8% on 500-row batches. The control row changed nothing, and the fixed API answers 422.\n- **SEC-07 (unstable fingerprint):** reproduced exactly. It gives d26f74f8446a19e3 on the first load and 14d996807a2b53a1 after, and ignores the decision rule.\n- **Regression tests:** each one fails when I revert only its own fix, and /monitor's new tail reader matched a naive reference in 300 fuzz cases.\n\nThe api.py changes are minimal bug fixes, not methodology changes.\n\n**Not verified:** the Dockerfile and CI edits were neither built nor run, by the specialist or by me, and I did not check the advisory list.\n\n**Required fixes are documentation only:**\n- 2 of the '23 failing' tests fail only on missing new constants, so 21 fail on behaviour.\n- The SEC-03 flip size depends on the batch; the doc should say so or give a range.\n- Values the API still accepts (up to 1e15) can shift other rows' prior_amount slightly through the shared running sum: errors up to about 72 with 500 such rows, no decision changes seen. The api.py comment and doc should mention it.\n- The Makefile's `make docker` run hint now starts a container that answers 503 on scoring unless an API key is passed."
+}

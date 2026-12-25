@@ -116,7 +116,10 @@ def global_figures(bundle: dict, n: int = 5000, seed: int = config.SEED):
     fig.tight_layout(); fig.savefig(config.FIGURES_DIR / "shap_bar.png", dpi=120); plt.close(fig)
 
     if HAS_SHAP:
-        shap.summary_plot(contrib, X, max_display=15, show=False)
+        # shap shuffles the dots and breaks ties in their placement at random; without `rng` it draws from numpy's
+        # unseeded global generator and the figure was a different file on every run (sprint A15, REP-17). A new
+        # generator per call, so repeated calls in one process write the same file too
+        shap.summary_plot(contrib, X, max_display=15, show=False, rng=np.random.default_rng(seed))
         plt.title(f"Feature effects ({method})")
         plt.gcf().set_size_inches(8, 6); plt.tight_layout()
         plt.savefig(config.FIGURES_DIR / "shap_summary.png", dpi=120); plt.close()
