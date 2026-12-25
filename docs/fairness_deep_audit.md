@@ -35,21 +35,21 @@ threshold or policy was chosen on.
 2. **"5 of 5 segments exceed 1.25x" is 4 of 5 in the population for the shipped model, and two of the four are
    arithmetic (FAIR-07, FAIR-05).** Population ratios: type 4.66, amount band 4.17, origin balance 1.67, destination
    1.54, hour band 1.16 (the independent verification, with its own script on one of the pool's 300,000-row files,
-   found 4.71 / 4.32 / 1.79 / 1.54 / 1.17, again 4 of 5). Hour of day carries no information in the generator, so the hour gap is most likely noise the
-   model learned through its `hourOfDay` feature. That is inferred from the generator and from the worst band
-   differing from model to model; it was not tested by retraining without the feature, and the verifier did not check
-   the replicate ratios either. On fresh test-sized sets the published rule flags hour band 65% of the time.
-   Destination (1.539 for every model and threshold) and the "empty origin" part of origin balance are
-   `1 / share of rows that can be flagged` (known: STAT-10). Under the deployed decision the count is 3 of 5, with a
-   different worst group (DEBIT).
+   found 4.71 / 4.32 / 1.79 / 1.54 / 1.17, again 4 of 5). Hour of day carries no information in the generator, so the
+   hour gap is most likely noise the model learned through its `hourOfDay` feature. That is inferred from the
+   generator and from the worst band differing from model to model; it was not tested by retraining without the
+   feature, and the verifier did not check the replicate ratios either. On fresh test-sized sets the published rule
+   flags hour band 65% of the time. Destination (1.539 for every model and threshold) and the "empty origin" part of
+   origin balance are `1 / share of rows that can be flagged` (known: STAT-10). Under the deployed decision the count
+   is 3 of 5, with a different worst group (DEBIT).
 3. **The remedy the earlier audit recommended is not a valid test (FAIR-06, new; confirmed by the independent
-   verification's own null simulation).** AUD-18 says "bootstrap the ratio
-   including the max-selection, flag only when the lower bound exceeds 1.25". On random groupings of the test's
-   legitimate rows (no disparity by construction) that rule flags 30% of 5-group segments and 100% of segments with
-   10 or more groups; on 48 fresh test-sized sets its interval covers the population ratio 0% (24 hourly groups),
-   8% (6 groups) and 67% (hour band) of the time. A conditional exact binomial test with Holm correction holds its
-   level (at most 0.5% false flags) but has little power at this sample size: it detects a population ratio of
-   1.67 in one test set of three. With 39 false positives the test split cannot support a 1.25 line.
+   verification's own null simulation).** AUD-18 says "bootstrap the ratio including the max-selection, flag only when
+   the lower bound exceeds 1.25". On random groupings of the test's legitimate rows (no disparity by construction)
+   that rule flags 30% of 5-group segments and 100% of segments with 10 or more groups; on 48 fresh test-sized sets
+   its interval covers the population ratio 0% (24 hourly groups), 8% (6 groups) and 67% (hour band) of the time. A
+   conditional exact binomial test with Holm correction holds its level (at most 0.5% false flags) but has little
+   power at this sample size: it detects a population ratio of 1.67 in one test set of three. With 39 false positives
+   the test split cannot support a 1.25 line.
 4. **Segment thresholds do not pay out of sample (FAIR-09, FAIR-10).** Chosen on 25 validation-sized sets and scored
    on the population, the published `per_segment_cost` policy (80 vs 89 on test in `reports/threshold_policy.md`,
    which the README links) shows no gain over one global threshold: it is cheaper in only 4 of 25 draws (the shipped
@@ -71,15 +71,15 @@ threshold or policy was chosen on.
 6. **Five bugs in the two owned files are fixed, with tests that fail on the old code** (FAIR-01 to 04, FAIR-13): the
    FPR cap flagged one legitimate row more than its target (and every tied score); a group absent from validation
    could never be flagged; amount and balance bins were recomputed on every frame (AUD-37); calibration parity gave
-   verdicts for groups with no fraud (AUD-18); the report printed "FNR 0.00%, recall 0.000" for groups with no
-   fraud. Four of the tests fail on the old code only because the interface the fix added is missing; two
-   behavioural tests now show the old behaviour for FAIR-02 and FAIR-03 (section 6). The correction pass fixed two
-   more small defects in the same files: `thresholds.evaluate` failed on a policy without false positives (FAIR-16),
-   and the footnote explaining "n/a" was missing where a group had frauds but no alert. Published numbers that change
-   once the reports are regenerated: the amount-band ratio 3.99 to 4.04, the origin-balance ratio 1.54 to 1.55, and
-   the parity verdicts ("6 group(s) have their risk over- or understated" becomes "every group with enough frauds
-   is within 1.5x", and 9 groups get no verdict). The 5-of-5 flags on the test split and the threshold policy table (cost 89 / 124 / 80, capped
-   disparity 2.84) do not change.
+   verdicts for groups with no fraud (AUD-18); the report printed "FNR 0.00%, recall 0.000" for groups with no fraud.
+   Four of the tests fail on the old code only because the interface the fix added is missing; two behavioural tests
+   now show the old behaviour for FAIR-02 and FAIR-03 (section 6). The correction pass fixed two more small defects in
+   the same files: `thresholds.evaluate` failed on a policy without false positives (FAIR-16), and the footnote
+   explaining "n/a" was missing where a group had frauds but no alert. Published numbers that change once the reports
+   are regenerated: the amount-band ratio 3.99 to 4.04, the origin-balance ratio 1.54 to 1.55, and the parity verdicts
+   ("6 group(s) have their risk over- or understated" becomes "every group with enough frauds is within 1.5x", and 9
+   groups get no verdict). The 5-of-5 flags on the test split and the threshold policy table (cost 89 / 124 / 80,
+   capped disparity 2.84) do not change.
 
 ## 2. What the segments are, and what "disparity" can mean here
 
@@ -463,23 +463,23 @@ for `per_segment_cost` in every replicate):
 
 Conclusions:
 
-- **`per_segment_cost` shows no out-of-sample gain; whether it costs more depends on the draw.** For the shipped
-  model the t interval in the table, +4.1 [1.5, 6.8], leans on a right tail: the four largest of the 25 paired
-  differences (+21.8, +21.5, +11.9, +11.2) carry 65% of their sum. The median is +2.3 [1.2, 3.3], and the policy is
-  dearer in 21 draws and cheaper in 4 (exact two-sided sign test p = 0.0009). For `amount_band` the mean, +3.8
-  [0.4, 7.1], is carried the same way (four draws of +11 to +32, 82% of the sum); 8 draws choose the global threshold
-  in every band, the median is +1.0 [0.0, 3.0], and 14 draws are dearer, 3 cheaper (p = 0.013). The sign does not
-  carry over to other draws or models. The independent verification chose the policies on 6 fresh unstratified draws
-  plus the shipped split and scored them on one fresh 300,000-row file: for type the mean was +0.5 with 5 of 7
-  draws cheaper, and for amount band -0.4. (It also rebuilt six of the 25 draws used here and, scoring them on half
-  the pool, reproduced their differences, for example +17.8 on half the pool against +21.5 here for the largest;
-  the computation is not in question, the size of the effect is.) Three of the four replicate models have a slightly negative median for
-  type. The published 89 to 80 is real for the thresholds the shipped validation split happened to produce
-  (population 83.6 to 79.8), but those thresholds are one draw: across validation draws the TRANSFER threshold it
-  picks ranges from 0.40 to 0.99 (5th to 95th percentile), tuned on about 27 frauds. What survives every check is
-  the absence of a material gain, which the oracle bound in 5.6 caps at 1% for type. Strength: no material gain,
-  statistically convincing for m0 (oracle bound; 4 of 25 draws cheaper) and consistent with the replicates and the
-  independent draws; "dearer on average", directionally suggestive for m0 only, with a draw-sensitive size.
+- **`per_segment_cost` shows no out-of-sample gain; whether it costs more depends on the draw.** For the shipped model
+  the t interval in the table, +4.1 [1.5, 6.8], leans on a right tail: the four largest of the 25 paired differences
+  (+21.8, +21.5, +11.9, +11.2) carry 65% of their sum. The median is +2.3 [1.2, 3.3], and the policy is dearer in 21
+  draws and cheaper in 4 (exact two-sided sign test p = 0.0009). For `amount_band` the mean, +3.8 [0.4, 7.1], is
+  carried the same way (four draws of +11 to +32, 82% of the sum); 8 draws choose the global threshold in every band,
+  the median is +1.0 [0.0, 3.0], and 14 draws are dearer, 3 cheaper (p = 0.013). The sign does not hold up on other
+  draws or models. The independent verification chose the policies on 6 fresh unstratified draws plus the shipped
+  split and scored them on one fresh 300,000-row file: for type the mean was +0.5 with 5 of 7 draws cheaper, and for
+  amount band -0.4. (It also rebuilt six of the 25 draws used here and, scoring them on half the pool, reproduced
+  their differences, for example +17.8 on half the pool against +21.5 here for the largest; the computation is not in
+  question, the size of the effect is.) Three of the four replicate models have a slightly negative median for type.
+  The published 89 to 80 is real for the thresholds the shipped validation split happened to produce (population 83.6
+  to 79.8), but those thresholds are one draw: across validation draws the TRANSFER threshold it picks ranges from
+  0.40 to 0.99 (5th to 95th percentile), tuned on about 27 frauds. What survives every check is the absence of a
+  material gain, which the oracle bound in 5.6 caps at 1% for type. Strength: no material gain, statistically
+  convincing for m0 (oracle bound; 4 of 25 draws cheaper) and consistent with the replicates and the independent
+  draws; "dearer on average", directionally suggestive for m0 only, with a draw-sensitive size.
 - **`capped_fpr` lowers the type disparity where it starts high and costs a great deal everywhere.** Cost rises for
   every model with an interval excluding zero (+27 to +70) and recall falls 8 to 14 points. For m0 the cost is
   higher in all 25 draws; the mean (+40.3) sits above the median (+27.9 [21.0, 39.5]) because of a right tail, and
@@ -671,9 +671,10 @@ that some fail only because the new interface is missing. How each of the 41 fai
   added in the correction pass, which call only functions and arguments that existed before the fix.
   `test_old_signature_evaluate_flags_a_group_that_validation_never_saw` (FAIR-02): the old code reports 5 false
   positives instead of 15 under the capped and per-segment policies, because the 10 legitimate DEBIT rows that
-  validation never saw are never flagged. `test_old_signature_evaluate_judges_rows_the_same_whatever_they_are_scored_with`
-  (FAIR-03): with per-frame bins, the same 4,000 rows give 5 false positives alone and 796 once a crowd of larger,
-  never-flagged rows is scored with them.
+  validation never saw are never flagged.
+  `test_old_signature_evaluate_judges_rows_the_same_whatever_they_are_scored_with` (FAIR-03): with per-frame bins, the
+  same 4,000 rows give 5 false positives under `capped_fpr` and `per_segment_cost` alone and 796 once a crowd of
+  larger, never-flagged rows is scored with them (the global threshold gives 805 both times).
 - **4 fail only because the interface the fix added is missing**, so they pin the fix rather than show the bug:
   `test_a_group_missing_from_validation_gets_the_global_threshold_not_one` (TypeError: the old `apply` has no
   `default`), `test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_on` and
@@ -851,7 +852,8 @@ Full suite at the specialist's commit c4df1cf (`experiments/results/a09-fairness
 `tests/test_sprint_defenses.py` that passed unexpectedly; they failed in exactly the same way with the pre-fix
 `fairness.py` and `thresholds.py` (`gate/failures_on_head.txt`) and touch neither module. `worktree-sprint` has
 since removed the two markers (ea1d1f0). Full suite at the end of the correction pass, on `sprint/a09-fairness-fix`
-after merging `worktree-sprint`: FULL_SUITE_RESULT. Ruff is clean on `src`, `tests` and `scripts/sprint/a09-fairness`.
+after merging `worktree-sprint`: 716 passed, 4 skipped, 41 expected failures, none failed. Ruff is clean on `src`,
+`tests` and `scripts/sprint/a09-fairness`.
 The nine registry records were written at c4df1cf from a clean tree; the two correction-pass experiments have result
 files but no registry record.
 
@@ -864,8 +866,8 @@ clean and no file outside the owned list had been changed.
 
 | Verdict | Findings | What the verifier measured |
 |---|---|---|
-| Confirmed | FAIR-01, 02, 03, 04, 06, 08, 10, 13, 15 | FAIR-08: 50 of 423 legitimate test DEBIT rows held (11.8%, ratio 11.0), all by the isolation forest, 78.5% of legitimate holds OOD-forced; a fresh file gives 12.9%; without the type one-hot columns the forest flags 1.18% of them. FAIR-06: point rule false-flags 10.7 / 35.5 / 57.9 / 88.8 / 100% at 2 / 3 / 4 / 5 / 10 groups, the bootstrap rule 1.2 / 9.4 / 30.2% at 3 / 4 / 5. FAIR-10: capped_fpr dearer on every draw, +31.0 (type) and +46.5 (amount band) on independent draws. FAIR-01: the old cap's counts (TRANSFER 3 where 2 allowed, CASH_IN 42 where 7) and the unchanged policy table (89; 124 / 2.844; 80 / 5.443). FAIR-03: 301 rows change amount band, 60 change origin group. FAIR-02 latent on the shipped split |
-| Partially confirmed | FAIR-07, FAIR-09 | FAIR-07: 4 of 5 segments flagged on a fresh 300,000-row file (hour band 1.17); the replicate hour ratios and the `hourOfDay` mechanism not checked. FAIR-09: the per-draw computation reproduces, but on 7 independent draws scored on one fresh file the type difference is +0.5 on average with 5 of 7 cheaper (amount band -0.4); the "+4.1" mean rests on a few large draws |
+| Confirmed | FAIR-01, 02, 03, 04, 06, 08, 10, 13, 15 | FAIR-08: 50 of 423 legitimate test DEBIT rows held (11.8%, ratio 11.0), all by the isolation forest, 78.5% of legitimate holds OOD-forced; one of the pool's files gives 12.9%; without the type one-hot columns the forest flags 1.18% of them. FAIR-06: point rule false-flags 10.7 / 35.5 / 57.9 / 88.8 / 100% at 2 / 3 / 4 / 5 / 10 groups, the bootstrap rule 1.2 / 9.4 / 30.2% at 3 / 4 / 5. FAIR-10: capped_fpr dearer on every draw, +31.0 (type) and +46.5 (amount band) on independent draws. FAIR-01: the old cap's counts (TRANSFER 3 where 2 allowed, CASH_IN 42 where 7) and the unchanged policy table (89; 124 / 2.844; 80 / 5.443). FAIR-03: 301 rows change amount band, 60 change origin group. FAIR-02 latent on the shipped split |
+| Partially confirmed | FAIR-07, FAIR-09 | FAIR-07: 4 of 5 segments flagged on one of the pool's 300,000-row files, recomputed with the verifier's own script (hour band 1.17); the replicate hour ratios and the `hourOfDay` mechanism not checked. FAIR-09: the per-draw computation reproduces, but on 7 independent draws scored on one fresh file the type difference is +0.5 on average with 5 of 7 cheaper (amount band -0.4); the "+4.1" mean rests on a few large draws |
 | Refuted | none | |
 | Not checked | FAIR-05 (only the floor arithmetic, 1 / (0.35 + 0.08) = 2.33), FAIR-11, FAIR-12, FAIR-14; FAIR-16 is new in this correction pass | |
 

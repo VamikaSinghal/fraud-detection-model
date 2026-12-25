@@ -17,7 +17,7 @@ script repeats that ablation so the number sits in a committed file:
 
 Each is scored on the shipped test split; the flag is the detector's own (isolation forest or range envelope), so
 on legitimate rows it is the OOD-forced part of the deployed hold. Writes
-experiments/results/a09-fairness/segments/ood_type_ablation.json. About a minute of compute.
+experiments/results/a09-fairness/segments/ood_type_ablation.json. A few seconds of compute (about 5 s here).
 
     $PY scripts/sprint/a09-fairness/ood_type_ablation.py
 """
