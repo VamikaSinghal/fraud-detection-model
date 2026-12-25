@@ -38,7 +38,8 @@ from fraud_detection import config, lineage
 from fraud_detection.features import matrix
 b = joblib.load(sys.argv[1])
 est = b["model"]
-out = {"joblib_hash": joblib.hash(est), "pickle_fingerprint": lineage.model_fingerprint(b)}
+pickle_fp = getattr(lineage, "pickle_fingerprint", lineage.model_fingerprint)  # the legacy pickle hash
+out = {"joblib_hash": joblib.hash(est), "pickle_fingerprint": pickle_fp(b)}
 if hasattr(lineage, "estimator_fingerprint"):
     out["estimator_fingerprint"] = lineage.estimator_fingerprint(b)
 test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet")

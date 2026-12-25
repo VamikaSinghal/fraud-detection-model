@@ -151,7 +151,7 @@ for p in sorted(config.MODELS_DIR.glob("*.joblib")):
         proba = b["model"].predict_proba(matrix(b, test))[:, 1]
         out[p.name] = {"name": b.get("name"), "pred_sha256": hashlib.sha256(proba.tobytes()).hexdigest(),
                        "pred_mean": float(proba.mean()), "joblib_hash": joblib.hash(b["model"]),
-                       "pickle_fingerprint": lineage.model_fingerprint(b),
+                       "pickle_fingerprint": getattr(lineage, "pickle_fingerprint", lineage.model_fingerprint)(b),
                        "estimator_fingerprint": lineage.estimator_fingerprint(b),
                        "decision_fingerprint": lineage.decision_fingerprint(b),
                        "keys": sorted(b), "threshold": b.get("threshold")}

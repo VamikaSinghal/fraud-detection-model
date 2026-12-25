@@ -67,7 +67,8 @@ review, the sprint branch has also fixed the two root causes the review could no
    scoring call unless `-e FRAUD_API_KEY=...` is added (the Makefile is not this review's file; handed to its owner).
    The cost figures behind SEC-10 (roughly 8 to 12 explained 1000-row batches per second fill 8 cores) are a few
    timings on a shared machine: an order of magnitude, not a capacity figure.
-4. **The model fingerprint is not an identifier of the model (SEC-07, MEDIUM, new, still open in the API).** The same
+4. **The model fingerprint was not an identifier of the model (SEC-07, MEDIUM, new; fixed at integration, see the
+   note at the end of SEC-07).** The same
    `best.joblib` fingerprints as `d26f74f8446a19e3` on the first load in a process and `14d996807a2b53a1` on every
    later load. The cause is that `pickle.dumps` memoises by object identity. The fingerprint also ignores the
    threshold, review band, calibrator and OOD detector, which decide the outcome. `X-Model-Fingerprint` therefore
@@ -463,6 +464,13 @@ checks (one machine, one set of library versions) and, for the second, cover the
 `FRAUD_MODEL_SHA256` pins. The API still serves the legacy `model_fingerprint` in `/version` and
 `X-Model-Fingerprint`, so SEC-07 stays open for the API and both strict expected failures still hold.
 
+Integration note (orchestrator, 25 December 2026): `lineage.model_fingerprint` now returns `lineage.decision_fingerprint`, so
+`/version`, `X-Model-Fingerprint`, the dashboard and the generated documents serve the content-based decision
+identifier, and both strict expected failures above are ordinary tests that pass (a targeted revert makes them fail
+again). The pickle hash measured here is kept as `lineage.pickle_fingerprint`;
+`scripts/sprint/a13-security/fingerprint_stability.py` uses it, so it still reproduces the values above. `/version`
+does not report `file_sha256` yet (next step 2).
+
 ### SEC-08 to SEC-12, briefly
 
 - **SEC-08.** `re.match(r"^[A-Za-z0-9._-]{1,64}$", "id\n")` matches, because `$` also matches before a trailing
@@ -671,7 +679,8 @@ branch on 2026-12-25 (merge `9a4f35e`): 712 passed, 4 skipped, 41 xfailed, no un
 2. Serve a stable, complete identifier. `lineage.decision_fingerprint` (estimator plus decision parameters) and
    `lineage.file_sha256` now exist; the API should put the first in `/version` and `X-Model-Fingerprint` in place of
    `model_fingerprint`, report the second as the integrity value, and the two SEC-07 xfails should then be turned
-   into ordinary tests. Generated documents that quote the old fingerprint would change with it.
+   into ordinary tests. Generated documents that quote the old fingerprint would change with it. (Done at integration
+   on 25 December 2026, except reporting `file_sha256` in `/version`; see the note at the end of SEC-07.)
 3. Make auth fail closed everywhere (not only in the image). Support several keys for rotation. Rate-limit per key.
    Cap `explain=true` to small batches. Run uvicorn with `--limit-concurrency`.
 4. Install from the lock with hash checking in the image and CI (`uv sync --frozen`/`--locked`), pin the base image
