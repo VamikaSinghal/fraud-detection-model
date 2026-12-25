@@ -1,0 +1,7 @@
+# The first four commands of the README quick start as it was at commit 31ce390 (train before tune), on a clean copy:
+# enough to see which model `make evaluate` evaluates in that order (ARC-04). The rest of that README order is in
+# readme_literal.steps; it was not re-run at the merged head (the same commands run in tune_first.steps).
+synth	make synth	$PY -m fraud_detection.synth --rows 300000
+splits	make splits INPUT=data/raw/synthetic.csv	$PY -m fraud_detection.data --input data/raw/synthetic.csv
+train	make train	$PY -m fraud_detection.train
+evaluate	make evaluate	$PY -m fraud_detection.evaluate

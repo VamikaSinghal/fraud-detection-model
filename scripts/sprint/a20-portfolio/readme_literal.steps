@@ -1,0 +1,51 @@
+# README.md "Quick start", in the README's order, on a clean copy (no data/, no models/), using the README's
+# no-Kaggle path. `make X` is replaced by the command the Makefile runs for X, with `uv run` replaced by the sprint
+# wrapper. Not run: `make setup` (uv), `make data` (Kaggle credentials), `make docker` (no Docker), the benchmark
+# download (network) and the full benchmark (13 minutes on this machine, over the per-process budget).
+synth	make synth	$PY -m fraud_detection.synth --rows 300000
+splits	make splits INPUT=data/raw/synthetic.csv	$PY -m fraud_detection.data --input data/raw/synthetic.csv
+train	make train	$PY -m fraud_detection.train
+evaluate	make evaluate	$PY -m fraud_detection.evaluate
+tune	make tune	$PY -m fraud_detection.tune
+ablation	make ablation	$PY -m fraud_detection.ablation
+experiments	make experiments	$PY -m fraud_detection.experiments
+runs	make runs	$PY -m fraud_detection.runlog
+trust.attack	make trust: attack	$PY -m fraud_detection.adversarial --harden
+trust.calibrate	make trust: calibrate	$PY -m fraud_detection.calibration
+trust.drift	make trust: drift	$PY -m fraud_detection.drift
+trust.explain	make trust: explain	$PY -m fraud_detection.explain --global
+trust.fairness	make trust: fairness	$PY -m fraud_detection.fairness
+trust.conformal	make trust: conformal	$PY -m fraud_detection.conformal
+trust.safety-evals	make trust: safety-evals	$PY -m fraud_detection.safety_evals
+trust.stability	make trust: stability	$PY -m fraud_detection.stability
+trust.uncertainty	make trust: uncertainty	$PY -m fraud_detection.uncertainty
+trust.ood	make trust: ood	$PY -m fraud_detection.ood
+trust.counterfactual	make trust: counterfactual	$PY -m fraud_detection.counterfactual
+trust.privacy	make trust: privacy	$PY -m fraud_detection.privacy
+trust.replay	make trust: replay	$PY -m fraud_detection.replay
+trust.thresholds	make trust: thresholds	$PY -m fraud_detection.thresholds
+trust.policy	make trust: policy	$PY -m fraud_detection.policy
+trust.scorecard	make trust: scorecard	$PY -m fraud_detection.scorecard
+trust.confidence	make trust: confidence	$PY -m fraud_detection.confidence
+trust.datasheet	make trust: datasheet	$PY -m fraud_detection.datasheet
+trust.lineage	make trust: lineage	$PY -m fraud_detection.lineage
+trust.model-card	make trust: model-card	$PY -m fraud_detection.model_card
+trust.threat-model	make trust: threat-model	$PY -m fraud_detection.threat_model
+trust.report	make trust: report	$PY -m fraud_detection.report
+trust.site	make trust: site	$PY -m fraud_detection.site
+release	make release CHALLENGER=models/hardened.joblib	$PY -m fraud_detection.release models/hardened.joblib
+replay	make replay	$PY -m fraud_detection.replay
+feedback	make feedback	$PY -m fraud_detection.feedback
+poison	make poison	$PY -m fraud_detection.poison
+scorecard	make scorecard	$PY -m fraud_detection.scorecard
+threat-model	make threat-model	$PY -m fraud_detection.threat_model
+bench	make bench	$PY -m fraud_detection.bench
+site	make site	$PY -m fraud_detection.site
+lineage-strict	make lineage STRICT=1	$PY -m fraud_detection.lineage --strict
+some-csv	(README placeholder some.csv)	$PY $A20/make_sample_csv.py some.csv
+narrate	make narrate INPUT=some.csv	$PY -m fraud_detection.narrate some.csv --out reports/case_notes.json
+monitor	make monitor BATCH=some.csv	$PY -m fraud_detection.monitor --reference some.csv
+serve	make serve	$PY $A20/serve_smoke.py --out serve_smoke.json
+demo	make demo	$PY $A20/demo_smoke.py --out demo_smoke.json
+benchmark-list	(benchmark section) fraud-benchmark list	$PY -m fraud_detection.benchmark.cli list
+test	make test	$PY -m pytest -q -p no:cacheprovider

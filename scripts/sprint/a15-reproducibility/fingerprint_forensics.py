@@ -34,13 +34,14 @@ import joblib, sys, json, pickle, hashlib
 from fraud_detection import lineage
 b = joblib.load(sys.argv[1])
 est = b["model"]
-out = {"pickle_fingerprint": lineage.model_fingerprint(b), "joblib_hash": joblib.hash(est),
+pickle_fp = getattr(lineage, "pickle_fingerprint", lineage.model_fingerprint)  # the legacy pickle hash
+out = {"pickle_fingerprint": pickle_fp(b), "joblib_hash": joblib.hash(est),
        "pickle_len": len(pickle.dumps(est, protocol=5))}
 for name in ("estimator_fingerprint", "decision_fingerprint"):
     if hasattr(lineage, name):
         out[name] = getattr(lineage, name)(b)
 b2 = joblib.load(sys.argv[1])
-out["pickle_fingerprint_second_load"] = lineage.model_fingerprint(b2)
+out["pickle_fingerprint_second_load"] = pickle_fp(b2)
 print(json.dumps(out))
 """
 

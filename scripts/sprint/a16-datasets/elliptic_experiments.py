@@ -8,7 +8,8 @@ E1  Replication of Weber et al. (2019), the dataset paper: scikit-learn random f
 E2  The benchmark's protocol: the HistGradientBoosting configuration of benchmarks/configs/benchmark.toml, cost-optimal
     threshold on validation, isotonic calibrator on a separate calibration partition. Temporal split: train steps
     1-30, validation 31-32, calibration 33-34, test 35-49 (the published test window). Random split: stratified
-    60/10/10/20. Paired comparison on identical rows: the random split's test rows that fall in steps 35-49, scored by
+    60/10/10/20, one partition (seed 0); the seeds vary only the model, so partition-to-partition variance is in no
+    interval. Paired comparison on identical rows: the random split's test rows that fall in steps 35-49, scored by
     the random-split model and by the temporal model.
 E3  Shift: per-step recall, precision and calibration in the test window; steps 35-42 against 43-49.
 E4  The time step added as a feature to the temporal HGB model, paired on the same test rows.

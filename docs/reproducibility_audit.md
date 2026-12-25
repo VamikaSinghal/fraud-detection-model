@@ -513,6 +513,14 @@ with its own strict xfail, which will then also need removing. The second SEC-07
 (`test_fingerprint_changes_when_the_decision_rule_changes`) is answered by `decision_fingerprint`, which the API
 does not serve yet.
 
+Integration note (orchestrator, 25 December 2026): applied after the security review merged. `model_fingerprint` returns
+`decision_fingerprint(bundle)` rather than `estimator_fingerprint(bundle)`, because the second SEC-07 test needs the
+decision parameters covered; `/version`, `X-Model-Fingerprint`, the dashboard and the generated documents serve it.
+The three strict expected failures (REP-03's here, SEC-07's two) are ordinary tests that pass. The pickle hash is kept
+as `lineage.pickle_fingerprint` for this audit's scripts, which call it, so they reproduce the legacy values quoted in
+this document (`32dbb8fc4dbd2364`, `d26f74f8446a19e3` and the rest); documents regenerated after the change quote the
+new identifier.
+
 Tests: `tests/test_sprint_repro.py`, as first delivered 20 tests: 15 passed, 1 skipped (the xgboost test, where
 xgboost cannot load) and 4 strict expected failures here (legacy fingerprint, REP-03; unrecorded candidates, REP-01;
 unstamped reports, REP-07; SHAP figure, REP-17). With xgboost loadable the file gave 16 passed and 3 expected
@@ -649,7 +657,8 @@ then `$PY scripts/sprint/a15-reproducibility/readme_bullets.py committed check`.
    `results.md`, and fix A01-12 (early stopping on the selection split) before letting it compete.
 2. Replace the quick start with `make reproduce`, or reorder it: tune before train, documents last (REP-02).
 3. Apply the one-line switch of `model_fingerprint` to `estimator_fingerprint`, serve `decision_fingerprint` from
-   `/version`, and remove the two strict xfail markers (section 5).
+   `/version`, and remove the two strict xfail markers (section 5). (Done at integration, with `decision_fingerprint`
+   as the one served identifier; see the integration note in section 5.)
 4. Stamp every `models/*.json` and report with commit, dirty flag, data fingerprint and estimator fingerprint
    (`runlog.git_sha`, `runlog.git_dirty`, `lineage.data_fingerprint`, `lineage.estimator_fingerprint` exist for
    this), and let `fraud-lineage` compare stamps instead of modification times (REP-07).

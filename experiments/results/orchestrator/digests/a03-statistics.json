@@ -1,0 +1,639 @@
+{
+ "slug": "a03-statistics",
+ "summary": "Every A03 number comes from synthetic PaySim-shaped data made by the project's generator. The one exception is the benchmark re-check, which uses ulb_creditcard (real, anonymized), baf_base (BAF, synthetic from real), handbook_sim and synthetic_paysim (both synthetic). Paths below are relative to /Users/vamikasinghal/new_project/.claude/worktrees/sprint (branch worktree-sprint) unless they are absolute. Population truth comes from 18M fresh rows (shipped model: PR-AUC 0.8939, recall 0.9384, precision 0.5247). Against that truth, the README's percentile-bootstrap recall interval covers 0.869 [Wilson 0.831, 0.900] rather than 0.95 (statistically convincing; the verifier's independent binomial simulation gives 0.884). The PR-AUC interval covers 0.925 and misses mostly on one side (directionally suggestive). The precision interval over-covers at 0.989 (statistically convincing). The bootstrap SE of PR-AUC is accurate (0.0324 vs 0.0323). Training seed alone moves population PR-AUC with SD 0.0149 [0.0090, 0.0429], and the validation-tuned threshold ranges from 0.40 to 0.98 over 11 runs. So the README's 'differences smaller than that are noise' uses the wrong yardstick: one model's interval width is 0.145, while the paired SD of a difference between two retrains is 0.015. The release gate's verdict depends on each model's validation-tuned threshold. Against the shipped champion (threshold 0.605, the lowest of nine) it holds identical and better retrains: the oracle holds all 11 challengers, 0 of 120 equivalent-retrain decisions promote, and the best challenger passes 7 of 30. A correction-pass replay, not independently verified, makes a seed retrain the champion; the best challenger then passes 24-28 of 30, and challengers that are worse in population pass 12 of 180 against seed_1. The gate has no FPR, precision or cost check (HIGH; the details are directionally suggestive). 11 of the 29 testable README comparisons survive Holm. Benchmark C7's real-data verdict (sd 0.0213, CI [0.011, 0.134]) is unsupported and pinned by a strict xfail. The first version said BAF's C1 'inconclusive' was wrong; the verifier refuted that and it is withdrawn (p = 0.013 fails Holm at 0.051; test prevalence 1.40% vs 1.10%; ROC-AUC favours random). Verifier verdicts: 6 confirmed, 9 partially confirmed, 1 refuted, 1 not checked; recommendation 'merge with fixes'. One bug is fixed with a regression test (STAT-11). No fix-report JSON exists.",
+ "verification": {
+  "verified": true,
+  "recommendation": "merge_with_fixes. The verifier checked branch sprint/a03-statistics at 2473a5e: full suite 118 passed, 8 xfailed; ruff clean; the STAT-11 regression test fails with the fix reverted; no ownership violations. The fixes were applied on sprint/a03-statistics-fix (commits e20c5f0, fac5862, 0ab0f28, 6c1f2f9; per the 6c1f2f9 commit message, the full suite gave 679 passed, 4 skipped, 40 xfailed) and merged into worktree-sprint at 396f7ce. No correction report exists: /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a03-statistics.fix.json is missing. Section 11 of the corrected document is the record of what changed. The original report.json is superseded.",
+  "confirmed": 6,
+  "partially_confirmed": 9,
+  "refuted": 1,
+  "not_reproducible": 0,
+  "not_checked": 1,
+  "main_corrections": [
+   "STAT-01. Was: 'essentially cannot / almost never promote'. Now: against the shipped champion (0.605, the lowest of nine) the gate promoted 0 of 120 equivalent-retrain decisions and the best challenger 7 of 30. In the correction-pass replay with a seed retrain as champion, the best challenger passes 24-28 of 30. The near-total hold is a property of this champion, not of the gate.",
+   "STAT-01. Was: 'no false promotions ... the gate is safe in that direction. Statistically convincing'. Now: 0/30 for each worse challenger bounds its promote rate at 0.11 or below (Wilson), against this champion only. The gate has no FPR, precision or cost check. Against seed_1, challengers worse in population passed 12 of 180 times (default_1 5/30).",
+   "STAT-05. Was: 'baf_base C1 should be contradicted; the README is wrong for BAF', pinned by a strict xfail. Now refuted and withdrawn: Holm 0.051, BH rejects nothing, test prevalence 1.40% vs 1.10%, ROC-AUC favours random (0.894-0.895 vs 0.889-0.891), and the seeds reuse the same frozen test sets. 'Inconclusive' stands. The strict xfail was replaced by an ordinary test of the evidence. Severity LOW (was MEDIUM).",
+   "Summary. Was: 'two benchmark verdicts are wrong in opposite directions'. Now: one verdict (C7) is unsupported.",
+   "STAT-09. Was: 'the attack lowers the OOD flag rate'. Now: 'does not raise it' (19 vs 16 of 58, McNemar p = 0.25).",
+   "STAT-10. Was: '3 of 5 flags are mechanical', with amount band treated as a surviving, non-mechanical effect. Now: the criterion is applied to all five. Destination and origin balance are mechanical (1.00 and 1.08 without the zero groups). Type and amount band are partly mechanical (1.81 and 2.39, point values). Origin 'low vs high 1.18x' is corrected to 1.17x.",
+   "STAT-13. Was: '11 of 29 testable survive ... 14 highly uncertain'. Now: 11/5/12/1 (convincing/suggestive/highly uncertain/unsupported) over the 29 testable comparisons, 0/0/2/2 over the 4 untestable, and 11/5/14/3 over all 33.",
+   "Section 5.6. Was: 'the two test sets share rows, so these p-values are conservative'. Now withdrawn: it was never measured, and the two values are different models on test sets of different composition.",
+   "STAT-03. The verifier did not recompute the SD. The correction pass recomputed it from stored values: 0.0149 [0.0090, 0.0429] (corrections.json, seed_sd).",
+   "STAT-15. Added: the generator draws step uniformly at random for both classes (synth.py:137, 160), so the out-of-time check carries little information.",
+   "The docstring of tests/test_sprint_stats_regressions.py no longer says release.py was fixed (it was not changed)."
+  ]
+ },
+ "findings": [
+  {
+   "id": "STAT-01",
+   "title": "Release gate: the verdict depends on the two models' validation-tuned thresholds; the near-total hold belongs to the shipped champion, not to the gate",
+   "severity": "HIGH",
+   "strength": "directionally suggestive. This is the document's label for the replay details. The oracle hold and the 0/120 count against the shipped champion are counted results the verifier traced; the replay with other champions was not independently verified.",
+   "claim": "Synthetic data. Shipped-recipe retrains get validation-tuned thresholds from 0.61 to 0.97, decided by 59 validation frauds. The champion's 0.605 is the lowest of nine. Against the shipped champion, the gate's own rule applied to population values (1.2M-row pool) holds all 11 challengers. That includes more_data_1 and more_data_2 (+0.014 and +0.005 population PR-AUC) and seed_1 and seed_4, whose population cost is lower by 1.5-2 SEs. On 30 fresh test-sized sets the gate promoted 0 of 120 equivalent-retrain decisions, and the attack-recall check failed in all of them. more_data_1 passed 7/30 [Wilson 0.12, 0.41], more_data_2 1/30, and each worse challenger 0/30 (promote rate at most 0.11, against this champion only). The PR-AUC tolerance is 0.005, against a paired SD of 0.015-0.017. In the replay with a seed retrain as champion (thresholds 0.85-0.97), more_data_1 passes 24-28/30. Challengers worse in population on PR-AUC (by more than 0.005) and on cost pass 12/180 against seed_1 (default_1 5/30 [0.07, 0.34], planted_segment 3/30, seed_3 2/30, half_data_1 2/30), 5/180 against seed_4, 4/90 against seed_3 and 0/30 against seed_2, compared with 0/150 against the shipped champion. The shipped champion, as a challenger to seed_1, passes 13/30. The gate checks no FPR, precision or cost, and it cannot see planted per-segment or next-month defects: planted_later passes 7/30 with next-month recall 0.775 against the champion's 0.931.",
+   "evidence": "experiments/results/a03-statistics/gate/summary.json, gate/population.json, gate/decisions_3001_3005.csv, corrections/corrections.json (gate); src/fraud_detection/release.py:84-121; doc sections 1 item 1 and 5.5",
+   "verification": "partially_confirmed",
+   "new": true,
+   "known_id": "related to AUD-33"
+  },
+  {
+   "id": "STAT-02",
+   "title": "The README's recall 95% interval (percentile bootstrap) covers the truth 87% of the time",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing",
+   "claim": "Synthetic data. Over 360 fresh sets of 45,000 rows and 58 frauds, against a truth of 0.9384 from 18M rows, coverage is 0.869 [Wilson 0.831, 0.900; file-cluster 0.833, 0.900], and the truth falls below the interval 11.4% of the time. The failures are the sets with 57 frauds caught (interval about [0.943, 1.000]; 35 of 38 missed) or 58 caught ([1, 1]; 6 of 6 missed). At a true recall of 0.938, 57 or 58 are caught 12.0% of the time. Wilson and Clopper-Pearson cover 0.972, BCa 0.953. The shipped interval [0.83, 0.98] does contain the truth. Wilson for the shipped 53/58 is [0.814, 0.963].",
+   "evidence": "experiments/results/a03-statistics/coverage/summary.json; corrections/corrections.json (recall_boundary); src/fraud_detection/confidence.py:50-72; doc 5.1 item 2",
+   "verification": "confirmed (the verifier's independent binomial simulation gives coverage 0.884, with the truth below the interval 0.106 of the time)",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-03",
+   "title": "Rerun variability (training seed and validation-chosen threshold) is in no reported interval",
+   "severity": "MEDIUM",
+   "strength": "directionally suggestive that the training seed dominates (document). The variance decomposition is highly uncertain (3-4 df). 'Threshold choice, not ranking, separates these models on recall' is statistically convincing.",
+   "claim": "Synthetic data. Population PR-AUC SD over 5 training seeds is 0.0149 [0.0090, 0.0429]; the split and data families are similar (0.0140 [0.008, 0.052]; 0.0143 [0.008, 0.053]; components 0.000 and 0.003). Recall at each model's own threshold moves by up to 0.07. The validation-tuned threshold ranges from 0.40 to 0.98 over 11 runs and costs 2-20% more than the population-optimal one (champion 81.8 at 0.605 vs 77.7 at 0.750). Population precision SD across seeds is 0.073, against 0.036 from test sampling. A full rerun's test PR-AUC SD is about 0.035, against 0.032 for test sampling alone (+10%). Two seeds differ by up to 0.033 in population PR-AUC (0.8784 vs 0.9116). At the champion's threshold of 0.605 the four retrains catch 0.946-0.958 of frauds, against the champion's 0.944.",
+   "evidence": "experiments/results/a03-statistics/seed_variance/summary.json; corrections/corrections.json (seed_sd); doc 5.2",
+   "verification": "partially_confirmed (thresholds and population PR-AUCs traced to the files; the SD was recomputed in the correction pass, not by the verifier)",
+   "new": true,
+   "known_id": "extends AUD-16 / AUD-17"
+  },
+  {
+   "id": "STAT-04",
+   "title": "The README's 'differences smaller than that are noise' uses one model's interval as the yardstick for differences",
+   "severity": "MEDIUM",
+   "strength": "not labelled by the document. A methodological finding, confirmed by the verifier; the paired SDs were not rerun.",
+   "claim": "The generated sentence (src/fraud_detection/report.py:89-93, README.md:95) compares any difference with a single model's interval, which is 0.145 wide. The paired SD of a test-split PR-AUC difference between equivalent retrains is 0.015 (0.015-0.017; 95% band about +/- 0.03). So the sentence calls noise differences that are two to five times larger than paired noise. An unpaired difference has SD sqrt(2) x 0.032 = 0.046 (band +/- 0.09). Rerun model variation (STAT-03) is left out entirely. Synthetic data.",
+   "evidence": "src/fraud_detection/report.py:89-93; README.md:95; experiments/results/a03-statistics/gate/summary.json (sd_test_delta_pr_auc)",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-05",
+   "title": "Benchmark C1 decides by interval non-overlap (about alpha 0.006; this point stands). The first version's claim that baf_base should be 'contradicted' is refuted and withdrawn.",
+   "severity": "LOW (was MEDIUM; conclusion withdrawn)",
+   "strength": "unsupported (the withdrawn first-version conclusion). The non-overlap rule's alpha of 0.0056 is arithmetic and stands.",
+   "claim": "baf_base (BAF, synthetic from real), seed 0: random minus temporal PR-AUC is -0.024, z-test p = 0.013. Across the four C1 tests, Holm gives 0.051 and BH gives 0.051 and rejects nothing. Test prevalence is 1.40% for the temporal split and 1.10% for the random split. PR-AUC divided by prevalence is 13.2-13.6 for temporal and 14.6-15.1 for random. ROC-AUC favours random on all three seeds (0.894-0.895 vs 0.889-0.891). The three seeds reuse the same two frozen test sets. The published 'inconclusive' stands, and no C1 verdict on benchmark-v1 changes under an adjusted difference test (Holm: synthetic_paysim 0.126, handbook_sim 0.29, ulb_creditcard 0.64). The claim that 'shared rows make the test conservative' was never measured and is withdrawn.",
+   "evidence": "src/fraud_detection/benchmark/report.py:72-76; benchmarks/results/benchmark-v1/within.json; experiments/results/a03-statistics/corrections/corrections.json (c1); tests/test_sprint_stats_regressions.py::test_benchmark_c1_baf_base_gap_is_not_evidence_that_temporal_beats_random",
+   "verification": "refuted (as a conclusion; the arithmetic p = 0.0128 was reproduced)",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-06",
+   "title": "Benchmark C7's 'PR-AUC is not stable across seeds on the real data' rests on a 3-seed SD with no interval",
+   "severity": "MEDIUM",
+   "strength": "The document rates the README claim unsupported. The finding is confirmed: the chi-square interval of the SD contains 0.02.",
+   "claim": "ulb_creditcard (real, anonymized), temporal split: sd 0.0213 over 3 seeds, chi-square 95% CI [0.011, 0.134]. That makes the verdict inconclusive; the published verdict is 'contradicted'. synthetic_paysim (sd 0.0514 [0.027, 0.323]) stays contradicted. baf_base (BAF; 0.0031 [0.0016, 0.0197]) holds, barely. handbook_sim (0.0009 [0.0005, 0.0055]) holds. The seeds vary only the model, on fixed test sets.",
+   "evidence": "src/fraud_detection/benchmark/report.py:126-128; README.md:147; tests/test_sprint_stats_regressions.py::test_benchmark_c7_verdict_accounts_for_three_seed_uncertainty (strict xfail); doc 5.6",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "none in docs/audit_findings.json; A17-04 (novelty audit) reports the same finding"
+  },
+  {
+   "id": "STAT-07",
+   "title": "The PR-AUC percentile interval covers 92.5% and misses mostly on one side; its SE is accurate",
+   "severity": "LOW",
+   "strength": "directionally suggestive",
+   "claim": "Synthetic data. Coverage is 0.925 [Wilson 0.893, 0.948; file-cluster 0.897, 0.950]. The truth falls below the interval 6.1% of the time and above it 1.4%. B = 2,000 gives 0.933. BCa (stratified, exact jackknife) gives 0.942 with balanced tails. The bootstrap SD is 0.0324 against a true 0.0323, and the bias is +0.0003 (SE 0.0017).",
+   "evidence": "experiments/results/a03-statistics/coverage/summary.json; doc 5.1 item 1",
+   "verification": "partially_confirmed (traced to the file; not rerun because the 60-file cache was absent)",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-08",
+   "title": "The precision interval is about a third too wide (coverage 0.989): the bootstrap is unstratified while the split is stratified",
+   "severity": "LOW",
+   "strength": "statistically convincing (the verifier traced it but did not rerun it)",
+   "claim": "Synthetic data. The project's row bootstrap gives a precision SD of 0.0492, against a real 0.0362, and coverage 0.989 [0.972, 0.996]. A stratified bootstrap gives SD 0.0368 and coverage 0.944. The shipped precision 0.5761 compares with a population value of 0.5247 (39 false positives where about 50 are expected), so the headline overstates this model's precision by 0.05.",
+   "evidence": "experiments/results/a03-statistics/coverage/summary.json; doc 5.1 items 3-4",
+   "verification": "partially_confirmed (traced, not rerun)",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-09",
+   "title": "'The OOD detector catches combined_attack' used legitimate traffic as the baseline; on the same frauds the attack does not raise the flag count",
+   "severity": "LOW",
+   "strength": "The document rates the README claim (R13) unsupported. The corrected finding is confirmed; the wording was changed from 'lowers' to 'does not raise'.",
+   "claim": "Synthetic data. On the same 58 test frauds, 19 are flagged before the attack and 16 after (McNemar 0 vs 3, p = 0.25). A05 has since fixed the rule (ood.shift_verdicts, ood.py:129-143; commits 467e3c9 and 9e70ce6). The committed README (line 103) still says the detector 'catches ... combined_attack' until the documents are regenerated.",
+   "evidence": "experiments/results/a03-statistics/claims/claims.json (ood_combined_attack); models/ood.json; src/fraud_detection/ood.py:129-143",
+   "verification": "confirmed (wording corrected)",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-10",
+   "title": "Segment disparity flags are inflated by groups with neither a test fraud nor a false positive",
+   "severity": "LOW (refines AUD-18)",
+   "strength": "Statistically convincing that the zero groups exist and drive the destination and origin-balance flags (counts verified). The ratios without those groups are point values with no interval, computed in the correction pass and not independently verified. Hour band is highly uncertain.",
+   "claim": "Synthetic data, shipped test split. Four of the five flagged segments contain groups with no test fraud and no false positive: merchant destinations; empty origins; CASH_IN, PAYMENT and DEBIT; and the two smallest amount quintiles. Without those groups, destination falls to 1.00 and origin balance to 1.08 (mechanical, under the 1.25 line; origin high vs low is 1.17x). Type falls to 1.81 and amount band to 2.39; both stay above 1.25 and are partly mechanical (point values). Hour band stays at 1.44 (p = 0.14, not supported). The published ratios with resampled CIs are type 4.19 [2.43, 6.07], amount band 3.99 [3.32, 4.60], origin 1.54 [1.43, 1.99] and destination 1.53 [1.52, 1.54]. AUD-18/E18's intervals for destination [1.12, 2.10] and origin [1.01, 2.35] were too wide because they held the overall FPR fixed.",
+   "evidence": "experiments/results/a03-statistics/claims/claims.json (fairness), claims/claims_table.csv (R22); corrections/corrections.json (fairness); models/fairness.json",
+   "verification": "partially_confirmed (zero-FP groups confirmed; amount band, left out of the criterion in the first version, is now included; resampled intervals not rerun)",
+   "new": true,
+   "known_id": "AUD-18"
+  },
+  {
+   "id": "STAT-11",
+   "title": "confidence.md said '300 bootstrap resamples' whatever --boot was",
+   "severity": "LOW",
+   "strength": "not applicable (a deterministic code defect); confirmed",
+   "claim": "confidence.write_report printed the module constant B. It now takes n_boot, and main passes a.boot. The fix has a regression test, which fails when the fix is reverted. No method or number changes.",
+   "evidence": "src/fraud_detection/confidence.py:113-117, 178; tests/test_sprint_stats_regressions.py::test_confidence_report_states_the_resample_count_actually_used; commit 3f6f8b4",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-12",
+   "title": "Recall under the combined attack is reported as 0.5345 and as 0.5517 for the same model and frauds",
+   "severity": "LOW (cosmetic)",
+   "strength": "not applicable (a reporting inconsistency); confirmed",
+   "claim": "Synthetic data. reports/confidence.md gives 0.5345; reports/release.md and models/scorecard.json give 0.5517. The two come from two different attack draws (confidence.py:165 versus adversarial.recall_under_attack).",
+   "evidence": "src/fraud_detection/confidence.py:165; src/fraud_detection/adversarial.py:126-139; reports/confidence.md; reports/release.md; models/scorecard.json",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "STAT-13",
+   "title": "README comparative claims: 11 of the 29 testable comparisons survive Holm",
+   "severity": "MEDIUM (confirms AUD-17)",
+   "strength": "Each row carries its own label. The tally is internally consistent (verifier); the p-values were not rerun.",
+   "claim": "Synthetic data, 58 test frauds. The README summary block makes 33 comparisons. 29 are testable: 11 statistically convincing (they survive Holm), 5 directionally suggestive, 12 highly uncertain and 1 unsupported (R13, the OOD claim). The 4 untestable ones are 2 highly uncertain (R10, R15) and 2 unsupported (R7, R18); over all 33 rows the split is 11/5/14/3. BH at q = 0.05 keeps 14 (adding R14, R17 and R26). The highly uncertain ones include threshold capping (disparity 4.19 to 2.84, p = 0.16; cost 89 to 124, p = 0.15, CI [-11, +86]), all three of the gate's hold reasons for hardened.joblib (p = 0.10, 0.38, 0.17), the scorecard placements (p 0.12-0.51) and temporal vs random (p = 0.27, MDE 0.138). On power: the minimum detectable effect for one recall is 0.103, and for a paired PR-AUC difference between retrains about 0.044. No paired recall comparison between similar models (discordance 5-10%) reaches 80% power.",
+   "evidence": "experiments/results/a03-statistics/claims/claims_table.csv, claims/claims.json (power); doc 5.3-5.4",
+   "verification": "partially_confirmed (the first version's totals mixed the two bases; corrected)",
+   "new": false,
+   "known_id": "AUD-17"
+  },
+  {
+   "id": "STAT-14",
+   "title": "AUD-33 quantified: a challenger that passes the PR-AUC check on the deciding split looks better there than it is",
+   "severity": "INFO",
+   "strength": "Not labelled by the document and not checked by the verifier. Measured against the shipped champion only.",
+   "claim": "Synthetic data. When a challenger at or below the champion passes the PR-AUC check, its test PR-AUC on that same split is above its average by +0.004 (seed_4) to +0.046 (half_data_1); seed_2 and seed_3 about +0.027, the defaults +0.019. The realised effect is small here (+0.002 over more_data_1's seven promotions) because the gate rarely promotes against this champion. Gating the four retrains one after another never replaced the champion (0 of 30 sets). Against a champion that lets challengers through more often, the effect would be realised more often; that was not measured.",
+   "evidence": "experiments/results/a03-statistics/gate/summary.json (selection_bias_*, sequential_retrains); doc 5.5 item 6",
+   "verification": "not_checked",
+   "new": false,
+   "known_id": "AUD-33"
+  },
+  {
+   "id": "STAT-15",
+   "title": "AUD-07 checked out of time: the absolute time features do no measurable harm on this generator, but the check carries little information",
+   "severity": "INFO",
+   "strength": "Not labelled. The document and the verifier both say the result is expected on this generator and carries little information.",
+   "claim": "Synthetic data. The champion's population PR-AUC in the month after the training window (pool shifted by step + 744) is 0.912, against 0.909 inside the window; recall is 0.931 against 0.944. The generator draws step uniformly at random for legitimate and fraud rows alike (synth.py:137, 160), so the check says little about real temporal drift.",
+   "evidence": "experiments/results/a03-statistics/gate/population.json; src/fraud_detection/synth.py:137, 160",
+   "verification": "partially_confirmed",
+   "new": false,
+   "known_id": "AUD-07"
+  },
+  {
+   "id": "STAT-16",
+   "title": "AUD-16's 'the shipped 0.889 is above every other seed' is a property of the test split; in population the champion is third of five",
+   "severity": "INFO (refines AUD-16)",
+   "strength": "directionally suggestive",
+   "claim": "Synthetic data. On the shipped test split the champion scores 0.8887 against 0.8785, 0.8514, 0.8607 and 0.8738 for the other seeds, which reproduces confidence.json. On the 1.2M-row pool it scores 0.9085 against 0.9116, 0.9103, 0.8893 and 0.8784. The pool's paired SD is about 0.003, so the gaps of 0.002-0.003 to the two better seeds are within noise, and the champion's 0.010-0.037 leads on the test split do not carry over to the population.",
+   "evidence": "experiments/results/a03-statistics/seed_variance/summary.json; doc 5.2 item 5",
+   "verification": "partially_confirmed",
+   "new": false,
+   "known_id": "AUD-16"
+  },
+  {
+   "id": "STAT-P1",
+   "title": "Proposal P1: a threshold-free, paired non-inferiority gate on a dedicated split (not a row of the section 4 table; the verifier assessed it as STAT-P1)",
+   "severity": "INFO (proposal)",
+   "strength": "not applicable (a proposal). The sample-size arithmetic was checked; the promote rates were not rerun.",
+   "claim": "Synthetic data. The rule promotes when the one-sided 95% lower bound of a stratified paired bootstrap difference exceeds -0.02 for PR-AUC and -0.05 for recall. The margins were fixed after the population values were known but before the rule's decisions were computed. On the 30 sets it promotes more_data_1 37% of the time and worse challengers at most 7% (default_1 2 of 30). Certifying non-inferiority within 0.02 with 80% power needs a paired SD of 0.008: about 230 frauds, or about 180,000 rows at 0.13%. P1 also asks for recall at matched alert rates, a cost or FPR check, per-segment and out-of-time checks, and dropping ECE.",
+   "evidence": "experiments/results/a03-statistics/gate/summary.json (proposed_rule_promote_rate); doc 5.5 item 7 and section 9 P1",
+   "verification": "partially_confirmed",
+   "new": true,
+   "known_id": "related to AUD-33 and AUD-10"
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "'95% CI ... recall's is [0.83, 0.98]', read as a 95% procedure",
+   "where": "README.md:95 (also REPORT.md, MODEL_CARD.md, reports/confidence.md)",
+   "evidence": "The procedure covers 0.869 [0.831, 0.900] on 360 fresh sets (coverage/summary.json; STAT-02). The interval printed for the shipped split does contain the truth (0.938)."
+  },
+  {
+   "claim": "'Differences smaller than that are noise'",
+   "where": "README.md:95, generated by src/fraud_detection/report.py:89-93",
+   "evidence": "The yardstick is wrong in both directions. The paired SD of a difference between retrains is 0.015 (about +/- 0.03), against an interval width of 0.145. Rerun model variation is left out (STAT-03, STAT-04)."
+  },
+  {
+   "claim": "'Release gate: hold', read as evidence that hardened.joblib is worse",
+   "where": "README summary block; reports/release.md",
+   "evidence": "No hold reason is distinguishable from noise: PR-AUC p = 0.10, recall p = 0.38, disparity p = 0.17 (R27-R29). Against this champion the gate holds equivalent and better retrains just as reliably (STAT-01)."
+  },
+  {
+   "claim": "'Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124'",
+   "where": "README summary block (Thresholds)",
+   "evidence": "Neither change is distinguishable from zero on this split: p = 0.16 and 0.15; cost difference CI [-11, +86] (claims_table.csv R23-R24). A09 later qualifies this out of sample; see cross_links."
+  },
+  {
+   "claim": "'5 of 5 segments exceed the 1.25x line'",
+   "where": "README summary block (Segments); reports/fairness.md",
+   "evidence": "Hour band is not supported (p = 0.14). Without the groups that have neither fraud nor false positives, destination and origin balance fall to 1.00 and 1.08, so their flags are mechanical. Type and amount band fall to 1.81 and 2.39 and stay above the line, so theirs are partly mechanical (point values; STAT-10)."
+  },
+  {
+   "claim": "'The OOD detector ... catches combined_attack'",
+   "where": "README.md:103; REPORT.md, MODEL_CARD.md, THREAT_MODEL.md, reports/ood.md",
+   "evidence": "On the same 58 frauds, 19 are flagged before the attack and 16 after (McNemar p = 0.25). The 'catch' compared attacked frauds with legitimate traffic (STAT-09). A05 fixed the rule in ood.py; the committed README still carries the sentence."
+  },
+  {
+   "claim": "Benchmark: 'PR-AUC is not stable across seeds on the real data'",
+   "where": "README.md:147; src/fraud_detection/benchmark/report.py:126-128",
+   "evidence": "ulb_creditcard (real, anonymized) has sd 0.0213 over 3 seeds, 95% CI [0.011, 0.134], which contains 0.02 (STAT-06)."
+  },
+  {
+   "claim": "Scorecard placements on recall, precision, attack recall and privacy against the runner-up",
+   "where": "models/scorecard.json; README scorecard bullet",
+   "evidence": "None is distinguishable from a tie: p 0.12 to 0.51 (R3-R6)."
+  },
+  {
+   "claim": "AUD-18/E18 ratio intervals: destination [1.12, 2.10], origin balance [1.01, 2.35]",
+   "where": "docs/audit_findings.json AUD-18; scripts/audit_reproduce.py E18",
+   "evidence": "Too wide, because they held the overall FPR fixed. Resampled, they are [1.52, 1.54] and [1.43, 1.99]. The flags are robust, but for a mechanical reason (STAT-10)."
+  },
+  {
+   "claim": "A03 first version, withdrawn: 'baf_base C1 should be contradicted (temporal higher); the README is wrong for BAF'; 'two benchmark verdicts are wrong in opposite directions'; 'the two test sets share rows, so these p-values are conservative'",
+   "where": "Pre-correction copies remain in .claude/sprint/reports/a03-statistics.report.json, experiments/results/orchestrator/agent_reports/a03-statistics.report.json and docs/autonomous_sprint_results.json. The README on the unmerged branch sprint/a20-portfolio-r4 also repeats it.",
+   "evidence": "Refuted by the verifier: p = 0.013 fails Holm (0.051) and BH; test prevalence 1.40% vs 1.10%; ROC-AUC favours random (0.894-0.895 vs 0.889-0.891); the seeds reuse frozen test sets; the 'shared rows' claim was never measured (STAT-05, corrections.json c1)."
+  },
+  {
+   "claim": "A03 first version, narrowed: 'the gate essentially cannot promote' and 'no false promotions ... the gate is safe in that direction, statistically convincing'",
+   "where": "Same stale copies as above; also docs/deep_methodology_audit.md, which cites it",
+   "evidence": "These hold only against the shipped champion. 0/30 per worse challenger is a bound of at most 0.11. In the replay with seed_1 as champion, worse-in-population challengers passed 12 of 180 times and the best challenger 26 of 30 (corrections.json gate; STAT-01)."
+  },
+  {
+   "claim": "A03 first version: 'the combined attack lowers the OOD flag count'; '3 of 5 disparity flags are mechanical' (amount band non-mechanical); '11 of 29 testable ... 14 highly uncertain'",
+   "where": "Same stale copies",
+   "evidence": "Corrected to 'does not raise' (p = 0.25). Amount band is partly mechanical (2.39 without the q1-q2 zero groups). The tally is 12 highly uncertain of the 29 testable, 14 over all 33 rows."
+  }
+ ],
+ "survived": [
+  {
+   "claim": "The bootstrap SE of PR-AUC is accurate for the fixed model, and the estimators are unbiased at 58 frauds",
+   "evidence": "Bootstrap SD 0.0324 against a true sampling SD of 0.0323; PR-AUC bias +0.0003 +/- 0.0017 (coverage/summary.json; synthetic)"
+  },
+  {
+   "claim": "The shipped test split was an ordinary draw, and the prior audit's class-A rating of the interval width is right",
+   "evidence": "The shipped PR-AUC, recall and precision intervals all contain the population values 0.8939, 0.9384 and 0.5247. The recall interval's coverage is the exception (STAT-02)."
+  },
+  {
+   "claim": "Booster beats forest on PR-AUC, on validation and on test",
+   "evidence": "+0.160 and +0.144, Holm 0.021 (R1, R2)"
+  },
+  {
+   "claim": "Removing the balance-error features costs 0.408 PR-AUC",
+   "evidence": "Holm 4e-5 (R8). This is a generator artifact on synthetic data (AUD-20)."
+  },
+  {
+   "claim": "The cost-tuned threshold beats 0.5 for the same model",
+   "evidence": "89 vs 100, Holm 0.021 (R9)"
+  },
+  {
+   "claim": "small_amounts evasion cuts recall from 0.91 to 0.22, and adversarial training recovers it to 0.78 on the attacks it was trained on",
+   "evidence": "McNemar 0 vs 40, p = 2e-12; recovery 35 vs 3, p = 7e-8 on seen attacks only (AUD-14) (R11, R12). These are legacy-attack values from 66bee24."
+  },
+  {
+   "claim": "The type (worst group TRANSFER) and amount-band disparity flags exceed 1.25 as the README defines the ratio",
+   "evidence": "Holm 0.006 (R22a, R22b). Both are partly mechanical: 1.81 and 2.39 without the zero groups (point values, no interval; STAT-10)."
+  },
+  {
+   "claim": "The forest leaks membership",
+   "evidence": "MI AUC 0.751, Holm 8e-5 (R25)"
+  },
+  {
+   "claim": "Calibration improves Brier",
+   "evidence": "Paired p = 0.007; CI of the change [-0.00085, -0.00045]"
+  },
+  {
+   "claim": "Against the shipped champion, the gate never promoted any of the six challengers with lower population PR-AUC",
+   "evidence": "0 of 30 each, so each promote rate is at most 0.11 (Wilson). This does not carry over to other champions: against seed_1, worse-in-population challengers passed 12 of 180 times (section 5.5 item 3)."
+  },
+  {
+   "claim": "On this synthetic data, the time features do no measurable harm out of time (consistent with AUD-07's 'latent')",
+   "evidence": "Next-month population PR-AUC 0.912 vs 0.909 (gate/population.json). Expected, because the generator draws step uniformly at random; it carries little information (STAT-15)."
+  },
+  {
+   "claim": "The benchmark's C1 'inconclusive' verdicts stand on all four benchmark-v1 datasets, including baf_base",
+   "evidence": "baf_base Holm 0.051, BH 0.051; synthetic_paysim Holm 0.126; handbook_sim 0.29; ulb_creditcard 0.64 (corrections.json c1; section 5.6)"
+  },
+  {
+   "claim": "With an interval, benchmark C7 still gives 'contradicted' on synthetic_paysim and 'holds' on baf_base and handbook_sim. C3 (calibration improves Brier) and C6 (abstention lowers the error rate) survive any multiplicity adjustment.",
+   "evidence": "synthetic_paysim sd 0.0514 [0.027, 0.323]; baf_base 0.0031 [0.0016, 0.0197] (holds, barely); handbook_sim 0.0009 [0.0005, 0.0055]; the C3 and C6 intervals are far from zero (section 5.6)"
+  },
+  {
+   "claim": "AUD-17 (most comparisons are underpowered single runs) and AUD-33 (the gate decides on the test split) hold",
+   "evidence": "STAT-13: the full claims table, 11 of 29 survive Holm. STAT-14: selection effect of +0.004 to +0.046 (not checked by the verifier)."
+  },
+  {
+   "claim": "AUD-16's observation that the shipped 0.889 is above every other seed holds on the test split",
+   "evidence": "0.8887 against 0.8514-0.8785 on the split. But it is a property of the split: in population the champion is third of five (STAT-16, directionally suggestive)."
+  }
+ ],
+ "bugs": [
+  {
+   "what": "confidence.md stated '300 bootstrap resamples' whatever --boot was (STAT-11)",
+   "where": "src/fraud_detection/confidence.py:113-117, 178 (write_report, main)",
+   "status": "fixed, with regression test tests/test_sprint_stats_regressions.py::test_confidence_report_states_the_resample_count_actually_used",
+   "evidence": "Commit 3f6f8b4. The verifier reverted confidence.py to af9bdc1 and the test failed; with the fix it passes."
+  },
+  {
+   "what": "Benchmark C7 compares a 3-seed SD with 0.02 without an interval, so the README publishes 'PR-AUC is not stable across seeds on the real data' (STAT-06)",
+   "where": "src/fraud_detection/benchmark/report.py:126-128; README.md:147",
+   "status": "open, pinned by the strict xfail tests/test_sprint_stats_regressions.py::test_benchmark_c7_verdict_accounts_for_three_seed_uncertainty. A17 pins the same defect with tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty.",
+   "evidence": "ulb_creditcard sd 0.0213, 95% CI [0.011, 0.134]"
+  },
+  {
+   "what": "The OOD 'caught' verdict compared attacked frauds with legitimate traffic, so the documents say the detector 'catches combined_attack' (STAT-09)",
+   "where": "src/fraud_detection/ood.py:129-143 (shift_verdicts); README.md:103 and the other generated documents",
+   "status": "The rule was fixed by A05, with regression tests in tests/test_sprint_defenses.py (test_shift_verdicts_compare_an_attack_with_the_same_frauds_unattacked and the report, model-card and threat-model tests). The published README text stays open until regeneration.",
+   "evidence": "19 vs 16 of 58, McNemar p = 0.25 (claims/claims.json); commits 467e3c9, 9e70ce6"
+  },
+  {
+   "what": "The release gate compares recall and recall-under-attack at each model's own validation-tuned threshold and uses a 0.005 PR-AUC tolerance against a paired SD of 0.015-0.017. decide() ignores the 'within noise' flag, and there is no FPR, precision or cost check (STAT-01).",
+   "where": "src/fraud_detection/release.py:84-121",
+   "status": "open, documented only (proposal P1)",
+   "evidence": "gate/summary.json, gate/population.json, corrections/corrections.json (gate)"
+  },
+  {
+   "what": "The published intervals come from an unstratified percentile row bootstrap: recall coverage 0.869, PR-AUC 0.925 with one-sided misses, precision 0.989 (STAT-02, STAT-07, STAT-08)",
+   "where": "src/fraud_detection/confidence.py:50-72; README.md:95, REPORT.md, MODEL_CARD.md, reports/confidence.md",
+   "status": "open, documented only (proposal P2)",
+   "evidence": "experiments/results/a03-statistics/coverage/summary.json"
+  },
+  {
+   "what": "The README's 'differences smaller than that are noise' uses one model's interval as the yardstick for differences (STAT-04)",
+   "where": "src/fraud_detection/report.py:89-93, which writes README.md:95",
+   "status": "open, documented only (report text not owned; proposal P4)",
+   "evidence": "Interval width 0.145 against a paired SD of 0.015 (gate/summary.json)"
+  },
+  {
+   "what": "Benchmark C1 and C2 decide by non-overlap of two 95% intervals, a test at about alpha 0.0056. This is STAT-05's surviving methodological point; no benchmark-v1 verdict changes.",
+   "where": "src/fraud_detection/benchmark/report.py:72-76 (_unpaired)",
+   "status": "open, documented only (proposal P5). The ordinary test test_benchmark_c1_baf_base_gap_is_not_evidence_that_temporal_beats_random pins the evidence, not this defect.",
+   "evidence": "corrections/corrections.json (c1): non_overlap_rule_alpha_equal_widths 0.0056"
+  },
+  {
+   "what": "Recall under the combined attack is published as both 0.5345 and 0.5517 for the same model and frauds, from two attack draws (STAT-12)",
+   "where": "src/fraud_detection/confidence.py:165; src/fraud_detection/adversarial.py:126-139; reports/confidence.md vs reports/release.md and models/scorecard.json",
+   "status": "open, documented only (cosmetic)",
+   "evidence": "Verifier confirmed both values in the committed reports"
+  },
+  {
+   "what": "The disparity ratio divides by an overall FPR that includes groups with neither fraud nor false positives, which inflates the segment flags (STAT-10)",
+   "where": "src/fraud_detection/fairness.py:83-102; README segments bullet",
+   "status": "open, documented only (not owned; A09 FAIR-05 extends it)",
+   "evidence": "corrections/corrections.json (fairness); models/fairness.json"
+  },
+  {
+   "what": "The release gate's disparity check calls fairness.audit without fitted edges, so segment bins are recomputed per frame (the remainder of AUD-37)",
+   "where": "src/fraud_detection/release.py:63",
+   "status": "open, documented only (section 8)",
+   "evidence": "fairness.audit takes an edges argument that release._measure does not pass"
+  },
+  {
+   "what": "The README's comparative claims are published without intervals or multiplicity control: 14 of 33 are highly uncertain and 3 unsupported (STAT-13)",
+   "where": "README summary block and REPORT.md executive summary (generated text)",
+   "status": "open, documented only (proposal P6)",
+   "evidence": "experiments/results/a03-statistics/claims/claims_table.csv"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "Interval coverage against population truth (section 5.1)",
+   "design": "Fresh 300k-row files from fraud_detection.synth, processed exactly as fraud-data does (fresh.py reproduces data/processed/test.parquet bit for bit). Truth comes from 60 such files. Each file is cut into six 45,000-row sets with exactly 58 frauds. On each set the project's percentile row bootstrap (B = 300, seed 42, reproduced draw for draw) is compared with row and stratified B = 2,000, BCa with an exact jackknife, Wilson and Clopper-Pearson, computed by stats.CellBootstrap. Coverage is reported with Wilson and file-cluster intervals.",
+   "data": "synthetic (the project's generator)",
+   "result": "Recall coverage 0.869 [0.831, 0.900] (Wilson and Clopper-Pearson 0.972, BCa 0.953). PR-AUC 0.925 [0.893, 0.948] (truth below 6.1%, above 1.4%; BCa 0.942). Precision 0.989 [0.972, 0.996] (stratified 0.944). Bootstrap SD of PR-AUC 0.0324 against a true 0.0323. All three shipped intervals contain the truth.",
+   "scale": "Truth: 60 files, 18,000,000 rows, 23,400 frauds. Intervals: 360 test-sized sets of 58 frauds each.",
+   "uncertainty": "Truth SE 0.0015 (PR-AUC) and 0.0016 (recall). Sets within a file are weakly dependent (file-cluster intervals given). Recall coverage depends on the true recall. The verifier's independent binomial model gives 0.884. Not rerun, because the 60-file cache is absent.",
+   "artifacts": "experiments/results/a03-statistics/coverage/summary.json, coverage/chunks_1001_1021.csv, chunks_1021_1041.csv, chunks_1041_1061.csv; experiments/registry/a03-statistics/a03-statistics.interval_coverage.20261128T070415.632758658f.json; scripts/sprint/a03-statistics/fresh.py, coverage.py"
+  },
+  {
+   "name": "Seed variance of population metrics (section 5.2)",
+   "design": "One factor at a time around the shipped run, re-executing the shipped recipe with the tuned hyperparameters held fixed and the threshold re-tuned on each run's validation split. Population metrics come from a fixed 1.2M-row pool (4 files, 1,560 frauds). SDs get chi-square intervals.",
+   "data": "synthetic",
+   "result": "Population PR-AUC SD: training seed 0.0149 [0.009, 0.043], split seed 0.0140 [0.008, 0.052], data seed 0.0143 [0.008, 0.053]. Thresholds range 0.40-0.98 over 11 runs. Population precision SD 0.073 against 0.036 from test sampling. Each model's own threshold costs 2-20% more than the population optimum. The champion is third of five in population (0.9085) though first on the test split (0.8887).",
+   "scale": "Training seed 5 runs, split seed 4, data seed 4: 4 + 3 + 3 new runs instead of the planned 5 x 5 x 5, because of machine load.",
+   "uncertainty": "3-4 df per family; the variance components (0.000, 0.003) are highly uncertain; the pool's absolute PR-AUC SE is about 0.007 and its paired SE about 0.003; the hyperparameter search was not repeated",
+   "artifacts": "experiments/results/a03-statistics/seed_variance/summary.json, split_1.json, split_2.json, split_3.json, data_2001.json, data_2002.json, data_2003.json; corrections/corrections.json (seed_sd); experiments/registry/a03-statistics/a03-statistics.seed_variance.20261128T070415.7e6d6dbdc9.json; scripts/sprint/a03-statistics/seed_variance.py, pool.py"
+  },
+  {
+   "name": "Release-gate simulation against the shipped champion (section 5.5 items 1-2 and 4-7)",
+   "design": "11 challengers were retrained on the champion's training split, with thresholds tuned on the champion's validation split: seed_1-4; more_data_1-2 (2x rows, 546 frauds); half_data_1-2; the untuned default_1; planted_segment (logit -3 on new destinations); planted_later (logit -3 after step 743). The oracle applies the gate's own rule to population values (1.2M-row pool; step + 744 for the next month). The unchanged release.checks and release.decide ran on 30 fresh test-sized sets. A proposed stratified paired non-inferiority rule (-0.02 PR-AUC, -0.05 recall) was scored on the same sets.",
+   "data": "synthetic",
+   "result": "The oracle holds all 11. 0 of 120 equivalent-retrain decisions promoted (the attack-recall check failed 100%). more_data_1 7/30 [0.12, 0.41]; more_data_2 1/30; each worse challenger 0/30 [0, 0.11]. planted_later matches more_data_1 (7/30) but has next-month recall 0.775 against 0.931. PR-AUC tolerance 0.005 against a paired SD of 0.015-0.017. Selection effect +0.004 to +0.046. The proposed rule promotes more_data_1 37% of the time and worse challengers at most 7%; about 230 frauds would be needed.",
+   "scale": "10 fits; 30 test sets (5 files x 6; 60 were planned) x 11 challengers = 330 decisions",
+   "uncertainty": "Wilson intervals of about +/- 0.15 per challenger; decisions share test sets; the planted defects are constructed; the verifier did not regenerate the population values or promote rates",
+   "artifacts": "experiments/results/a03-statistics/gate/summary.json, gate/population.json, gate/decisions_3001_3005.csv, gate/sequence_3001_3005.csv, gate/recipe_check.json; experiments/registry/a03-statistics/a03-statistics.release_gate_simulation.20261128T070415.9362589146.json; scripts/sprint/a03-statistics/gate_sim.py"
+  },
+  {
+   "name": "Gate replay with other champions (correction pass; section 5.5 item 3)",
+   "design": "corrections.py replays the 330 recorded per-set measurements through the unchanged release.checks and release.decide, with each of the four seed retrains in turn as champion. The oracle uses population values. Population cost is 10 x FN + FP per 45,000 rows. planted_later is excluded as a duplicate of more_data_1.",
+   "data": "synthetic",
+   "result": "With the shipped champion the replay reproduces all 330 recorded decisions. more_data_1 passes 26/30 against seed_1, 24/30 against seed_4, 24/30 against seed_3 and 28/30 against seed_2, compared with 7/30 against the shipped champion. Challengers worse in population on PR-AUC and cost pass 12/180 against seed_1, 5/180 against seed_4, 4/90 against seed_3 and 0/30 against seed_2, compared with 0/150 against the shipped champion. default_1 passes 5/30 [0.07, 0.34] against seed_1, and the shipped champion, as a challenger to seed_1, passes 13/30.",
+   "scale": "4 alternative champions x 30 test sets",
+   "uncertainty": "Every champion uses the same 30 sets and pool, so the cells are not independent. The champions are the four seed retrains at hand, not a sample of champions. The replay shows that the verdict depends on the champion; it does not estimate a real retrain's promote rate. Directionally suggestive in its details; not independently verified.",
+   "artifacts": "experiments/results/a03-statistics/corrections/corrections.json (gate); scripts/sprint/a03-statistics/corrections.py"
+  },
+  {
+   "name": "README comparative claims: power and multiplicity (sections 5.3-5.4)",
+   "design": "33 comparisons in the README summary block, of which 29 are tested from the saved models and artifacts. Tests are a paired bootstrap, exact McNemar, Mann-Whitney or unpaired bounds; p_low takes the most favourable pairing and p_used the unpaired test. Holm and BH are applied across the 29. Minimum detectable effects are computed at 80% power.",
+   "data": "synthetic (58 test frauds)",
+   "result": "Over the 29 testable: 11/5/12/1 (Holm keeps 11, BH 14). Over the 4 untestable: 0/0/2/2. Minimum detectable effects: one recall 0.103; unpaired PR-AUC 0.138; paired PR-AUC between retrains about 0.044. No paired recall comparison at 5-10% discordance reaches 80% power.",
+   "scale": "58 test frauds; 33 rows",
+   "uncertainty": "Bracketed p-values for claims known only from counts. The disparity bootstrap holds bins fixed, and a bootstrap of a maximum over groups is biased upward. The verifier did not rerun the p-values.",
+   "artifacts": "experiments/results/a03-statistics/claims/claims.json, claims/claims_table.csv, claims/claims_table.json; experiments/registry/a03-statistics/a03-statistics.readme_claims_power_multiplicity.20261128T070415.017945c7ab.json; scripts/sprint/a03-statistics/claims.py, claims_table.py"
+  },
+  {
+   "name": "Benchmark verdict re-check, C1 and C7 (section 5.6, with the correction-pass C1 re-check)",
+   "design": "From the committed benchmarks/results/benchmark-v1/within.json. C1: a z-test of random minus temporal PR-AUC, with the SE taken from the interval widths; Holm and BH across the four C1 tests; test prevalence and ROC-AUC per seed; a check that the seeds reuse frozen test sets. C7: chi-square 95% intervals for the 3-seed SD.",
+   "data": "ulb_creditcard (real, anonymized); baf_base (BAF, synthetic from real); handbook_sim and synthetic_paysim (synthetic)",
+   "result": "C1: baf_base -0.024, p = 0.013, Holm 0.051, BH 0.051, so inconclusive; the published 'inconclusive' stands and no C1 verdict changes. C7: ulb_creditcard sd 0.0213 [0.011, 0.134] is inconclusive (published: contradicted); synthetic_paysim 0.0514 [0.027, 0.323] contradicted; baf_base 0.0031 [0.0016, 0.0197] holds, barely; handbook_sim 0.0009 [0.0005, 0.0055] holds.",
+   "scale": "3 model seeds per dataset, on the same frozen test sets",
+   "uncertainty": "Normal approximation with SEs from percentile widths. PR-AUC rises with prevalence (baf_base temporal 1.40% vs random 1.10%). The C1 numbers match the verifier's own computation; corrections.json itself was not independently re-checked.",
+   "artifacts": "experiments/results/a03-statistics/claims/claims.json (benchmark_verdicts), corrections/corrections.json (c1); experiments/registry/a03-statistics/a03-statistics.benchmark_verdict_recheck.20261128T070415.dee6502a7a.json; tests/test_sprint_stats_regressions.py"
+  }
+ ],
+ "open_issues": [
+  "The fix report /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a03-statistics.fix.json does not exist. The correction pass is recorded only in section 11 of the document and in commits e20c5f0, fac5862, 0ab0f28 and 6c1f2f9.",
+  "Several copies still hold the pre-correction content: .claude/sprint/reports/a03-statistics.report.json, experiments/results/orchestrator/agent_reports/a03-statistics.report.json, and the A03 entries in docs/autonomous_sprint_results.json (STAT-05 'should be contradicted', STAT-09 'lowers', STAT-10 '3 of 5', 'the gate never promoted a worse model', verifier_verdict null). docs/autonomous_sprint_status.md still says 'merged, not verified'.",
+  "The correction-pass computations in corrections.json were not independently verified: the gate replay with other champions, the segment ratios without the zero groups, the C1 re-check, the recall boundary probability and the seed-family SDs.",
+  "Nobody re-ran: the population values and the 30-set gate decisions (10 fits and the fresh-file cache), the 60-file coverage study, the claims-table p-values, the resampled segment-ratio intervals, or the proposed rule's promote rates. STAT-14 was not checked.",
+  "The results were produced at commit 66bee24. Modules the scripts import have changed since then (adversarial.py, calibration.py, fairness.py, ood.py, sequence.py, synth.py), so a rerun at the current head may not reproduce every number, the attack recalls in particular. This was not tested.",
+  "The committed README still carries the three affected sentences: line 95 ('differences smaller than that are noise'), line 103 (OOD 'catches ... combined_attack') and line 147 (C7 'not stable across seeds on the real data'). They await regeneration or the owners' fixes.",
+  "Limits of the gate replay: every champion uses the same 30 sets and pool; the alternative champions are the four seed retrains, not a sample; only 30 of the 60 planned sets were run (Wilson about +/- 0.15 per cell).",
+  "The seed decomposition rests on 3-4 df, with intervals spanning a factor of five. The hyperparameter search was not repeated, so its winner's-curse effect is excluded. The nested 5 x 5 x 5 design was not run.",
+  "The pool's absolute PR-AUC SE is about 0.007 (the champion scores 0.9085 on the pool vs 0.8939 on 18M rows), so the oracle relies on paired differences (SE about 0.003). more_data_1 is held on attack recall alone (-0.047). seed_4's recall shortfall (-0.023 against a tolerance of -0.02) is within noise of the boundary but does not decide its verdict.",
+  "The disparity bootstrap holds the segment bins fixed, and a bootstrap of a maximum over groups is biased upward, so R22's p-values are optimistic. A09's FAIR-06 calls this rule anti-conservative for segments with several groups.",
+  "The bracketed p-values for claims known only from counts (poisoning, feedback) are valid only if the two models' errors are not negatively correlated.",
+  "The planted defects are constructed. They show what the gate cannot see, not how often such models arise.",
+  "All data is synthetic. Real data enters only through the benchmark verdicts (ulb_creditcard).",
+  "Nit: the section 5.5 table gives planted_segment's new-destination recall as 0.715, while item 3 and gate/population.json give 0.714 (0.71449)."
+ ],
+ "cross_links": [
+  {
+   "area": "methodology",
+   "relation": "supports",
+   "note": "A01-06 (LOW) corroborates STAT-01: the gate held all five seed retrains on the shipped split. A01's early-stopping seed lottery is consistent with STAT-03. A01's sentence 'the evidence that the gate cannot promote an equivalent model is STAT-01 (0 of 120)' in docs/deep_methodology_audit.md predates A03's correction and should add 'against the shipped champion'."
+  },
+  {
+   "area": "data realism",
+   "relation": "supports",
+   "note": "A02's DR-12 correction attributes the default generator's seed spread mostly to training-seed noise. That is consistent with STAT-03: the training seed dominates model-quality variation."
+  },
+  {
+   "area": "fairness",
+   "relation": "qualifies",
+   "note": "A09 extends STAT-10 (FAIR-05: never-flagged groups put a floor under the ratio, and destination is the same for every model) and agrees that hour band is not over 1.25 in population. It also qualifies A03 three ways. FAIR-06 finds the max-selection bootstrap behind R22's p-values anti-conservative with several groups. A09 finds the capping effects real out of sample (R23/R24, which A03 rated highly uncertain on its split). And it finds a real origin-balance high-vs-low gap behind the mechanical ratio (A09 cites STAT-10's uncorrected 1.18x; A03 now says 1.17x)."
+  },
+  {
+   "area": "defenses",
+   "relation": "supports",
+   "note": "A05-03 shows over several seeds that the detector flags combined_attack frauds no more often than the same frauds unattacked, and it fixed ood.shift_verdicts with regression tests in tests/test_sprint_defenses.py. Its multi-seed evidence supports a stronger statement than A03's single-draw 'does not raise'."
+  },
+  {
+   "area": "novelty",
+   "relation": "supports",
+   "note": "A17-04 independently finds C7's real-data verdict unsupported (sd 0.0213, CI [0.011, 0.134]) and pins it with its own strict xfail. A17 also argues that C3, C5 and C6 hold by construction or against a weak baseline, which qualifies A03's note that C3 and C6 survive any multiplicity adjustment."
+  },
+  {
+   "area": "datasets",
+   "relation": "qualifies",
+   "note": "A16 shows on Elliptic (real, anonymized) that a random split overstates PR-AUC on identical transactions. So benchmark-v1's C1 'inconclusive' (STAT-05 refuted) reflects the limits of those four datasets' design (prevalence-confounded comparisons on frozen test sets). It is not evidence that random splits do not overstate."
+  },
+  {
+   "area": "red team",
+   "relation": "qualifies",
+   "note": "A04 made the legacy attacks ledger-consistent after 66bee24. A03's attack-recall numbers are therefore legacy-attack values that may not reproduce at the current head (not tested): R11 (0.91 to 0.22), R12 (0.78), STAT-12's 0.5345 and 0.5517, and the gate's attack-recall check that failed 100% for retrains."
+  },
+  {
+   "area": "operations",
+   "relation": "supports",
+   "note": "A06 reproduces the README's 85% review break-even for the band alone, with an interval, and shows that the deployed rule needs more accurate analysts. That fits A03's rating of R15 as highly uncertain (no interval; 29 frauds in the band)."
+  },
+  {
+   "area": "monitoring",
+   "relation": "supports",
+   "note": "A07 confirms that the replay's 'only ood_rate, review, backlog react' also fires on a null replay (A03's R18 unsupported; AUD-12). A07 also made the monitor's alert-rate z test two-sample, which A03's section 3 notes."
+  },
+  {
+   "area": "calibration",
+   "relation": "depends_on",
+   "note": "A19 cites A03 (training-seed variance is large) to caveat intervals that hold the model fixed. A03's surviving Brier gain (p = 0.007) and its degenerate-ECE caveat (R14) are the backdrop to A19's finding that isotonic is 'a little worse than Platt'."
+  },
+  {
+   "area": "privacy",
+   "relation": "qualifies",
+   "note": "With many more draws, A08 finds that the served booster also leaks membership of its training frauds. So A03's R6 (highly uncertain) and R26 (forest leaks more than the booster, suggestive) reflect the power of 58 frauds, not the absence of a booster leak. R25 (the forest leak, convincing) agrees with A08."
+  },
+  {
+   "area": "LLM safety",
+   "relation": "qualifies",
+   "note": "A03 lists '0 of 6 injection payloads reach the LLM' with a Clopper-Pearson upper bound of 0.46, noting that isolation holds by construction. A10 found that a free-text `type` payload reached the facts; the narrator now refuses it. So the 0-of-6 statement covers the identifier fields only."
+  },
+  {
+   "area": "reproducibility",
+   "relation": "supports",
+   "note": "A15 shows that the published confidence intervals change with pipeline order and with sprint code drift. That illustrates STAT-03 and STAT-04: the intervals are conditional on one trained model. A03's own results are pinned to 66bee24."
+  },
+  {
+   "area": "testing",
+   "relation": "qualifies",
+   "note": "A12 (sprint/a12-testing-fix, not merged; its audit covers 653e707) rates test_sprint_stats.py among the strong claim-level tests. But its inventory still lists the removed C1 strict xfail (test_benchmark_c1_verdict_uses_a_test_of_the_difference) and notes that the C7 pin duplicates one in tests/test_sprint_novelty.py. Both C7 pins must be removed together when benchmark/report.py is fixed."
+  },
+  {
+   "area": "baselines",
+   "relation": "depends_on",
+   "note": "A18 (sprint/a18-baselines-r4, not merged) cites STAT-03's seed-to-seed PR-AUC SD of about 0.015 to justify its dataset-level intervals."
+  },
+  {
+   "area": "portfolio",
+   "relation": "contradicts",
+   "note": "A20's README edit (sprint/a20-portfolio-r4, not merged) says that on BAF 'random overstates' is 'contradicted there rather than inconclusive (STAT-05)', which is the refuted first-version claim. It also quotes '0 times in 120 (STAT-01)' without 'against the shipped champion'. Both need correcting before a20-portfolio-fix merges."
+  }
+ ],
+ "wording": [
+  "USE: 'on synthetic PaySim-shaped data' for every A03 number except the benchmark re-check. There, label the datasets ulb_creditcard (real, anonymized), baf_base (BAF, synthetic from real), and handbook_sim and synthetic_paysim (synthetic).",
+  "USE (STATUS.md): 'Against the shipped champion (threshold 0.605) the release gate holds identical and better retrains; with a seed retrain as champion it promotes the best challenger 24-28/30 and sometimes worse ones (12/180 against seed_1); it has no FPR/precision/cost check.'",
+  "USE: 'the near-total hold is a property of this champion and its low threshold, not of the gate'; '0 of 30 for each worse challenger, a promote rate of at most 0.11 (Wilson), against the shipped champion only'.",
+  "USE (final_checklist): 'the baf_base C1 inconclusive verdict stands; STAT-05 refuted'.",
+  "USE: 'the combined attack does not raise the OOD detector's flag count (19 of 58 before, 16 after, p = 0.25)'.",
+  "USE: 'the type (TRANSFER) and amount-band flags are partly mechanical: 1.81 and 2.39 without the zero groups (point values, no interval)'; destination and origin balance are mechanical (1.00 and 1.08).",
+  "USE: '11 of 29 testable README comparisons survive Holm' (11 convincing, 5 suggestive, 12 highly uncertain, 1 unsupported; over all 33 rows 11/5/14/3).",
+  "USE: 'the recall interval covers 87%, not 95%' (0.869 [0.831, 0.900]).",
+  "USE (final_checklist): 'A03's correction-pass evidence (corrections.json: the gate replay with other champions; the segment ratios without zero groups) is not independently verified'.",
+  "USE: 'results produced at commit 66bee24; a rerun at a later head may not reproduce every number, the attack recalls in particular (not tested)'.",
+  "USE for STAT-15: 'expected on this generator, which draws step uniformly at random; it carries little information'.",
+  "USE (STATUS.md): 'row-bootstrap intervals omit training-seed variance, which is large here'.",
+  "AVOID: 'the gate cannot promote', 'essentially cannot promote' or 'almost never promotes' without 'against the shipped champion'.",
+  "AVOID: 'the gate is safe against worse models', 'it never promotes a worse model', or 'statistically convincing' for the absence of false promotions.",
+  "AVOID: 'baf_base C1 should be contradicted', 'the README is wrong for BAF', 'on BAF temporal beats random, so random overstates is contradicted', and 'two benchmark verdicts are wrong in opposite directions'.",
+  "AVOID: 'the attack lowers the OOD flag rate (or count)'.",
+  "AVOID: '3 of 5 disparity flags are mechanical', calling the amount-band flag non-mechanical, and 'origin balance low vs high is 1.18x' (it is now 1.17x).",
+  "AVOID: '11 of 29 testable ... 14 highly uncertain'.",
+  "AVOID: 'the two C1 test sets share rows, so the p-values are conservative'.",
+  "AVOID: calling the shipped model the best seed. It is third of five in population; its lead on the test split is a draw."
+ ],
+ "next_tasks": [
+  "Rewrite A03's report.json and its agent_reports copy from the corrected document, because no fix report exists. Update the STAT-01, -05, -09, -10 and -13 titles and evidence, claims_invalidated (drop the baf_base 'contradicted'; add the first-version withdrawals) and claims_survived (the gate's 0/30 holds only against the shipped champion; 12/180 against seed_1). Then regenerate docs/autonomous_sprint_results.json and docs/autonomous_sprint_status.md (A03: verified, corrected).",
+  "Before merging sprint/a20-portfolio-fix: correct its README's BAF C1 sentence (STAT-05 is refuted; 'inconclusive' stands) and add 'against the shipped champion' to the 0/120 sentence.",
+  "Narrow docs/deep_methodology_audit.md's 'the gate cannot promote an equivalent model (STAT-01)' to the shipped champion.",
+  "Regenerate README, REPORT, MODEL_CARD and THREAT_MODEL so the OOD sentence (README ~103) reflects the fixed ood.shift_verdicts.",
+  "In report.py:89-93, replace 'differences smaller than that are noise' with the paired SD of the comparison actually made (P4; confidence.paired_bootstrap).",
+  "In benchmark/report.py:126-128, decide C7 with a chi-square or bootstrap interval for the SD (at least 5 seeds, otherwise 'inconclusive'). Then remove the strict xfails in tests/test_sprint_stats_regressions.py and tests/test_sprint_novelty.py, and update README ~147.",
+  "Owner of release.py: adopt P1. That means a dedicated gate split of about 230 frauds; threshold-free stratified paired non-inferiority tests; recall at matched alert rates; a cost or FPR check; per-segment and out-of-time checks; a noise-aware disparity check; and dropping ECE. Then re-run gate_sim.py with at least 60 test sets.",
+  "Owner of confidence.py: use Wilson or Clopper-Pearson for recall, a stratified BCa for PR-AUC, and a label-stratified bootstrap (P2). This changes the published intervals; for example, recall for 53/58 becomes Wilson [0.81, 0.96].",
+  "Benchmark C1 and C2 (P5): decide from an interval of the difference, report ROC-AUC or a prevalence-adjusted PR-AUC beside PR-AUC, and apply BH across the 32 verdicts.",
+  "Independently verify corrections.json (the gate replay and the segment ratios) and check STAT-14. On an idle machine, re-run the gate simulation, the nested seed design and the claims-table p-values.",
+  "Report the spread over at least 5 training seeds next to the bootstrap intervals, and choose the cost threshold more stably, with more validation frauds or a smoothed cost curve (P3).",
+  "Print a p-value or interval next to each README comparison; drop or qualify the 14 highly uncertain and 3 unsupported ones (P6).",
+  "When merging a12-testing-fix, update its test inventory: the C1 strict xfail was removed and an ordinary C1 evidence test was added."
+ ],
+ "files_changed": [
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/src/fraud_detection/stats.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/src/fraud_detection/confidence.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/tests/test_sprint_stats.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/tests/test_sprint_stats_regressions.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/fresh.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/pool.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/coverage.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/seed_variance.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/gate_sim.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/claims.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/claims_table.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/record_results.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/scripts/sprint/a03-statistics/corrections.py",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/docs/statistical_reliability_audit.md",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/coverage/summary.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/coverage/chunks_1001_1021.csv",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/coverage/chunks_1021_1041.csv",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/coverage/chunks_1041_1061.csv",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/gate/summary.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/gate/population.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/gate/decisions_3001_3005.csv",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/gate/sequence_3001_3005.csv",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/gate/recipe_check.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/seed_variance/summary.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/seed_variance/split_1.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/seed_variance/split_2.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/seed_variance/split_3.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/seed_variance/data_2001.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/seed_variance/data_2002.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/seed_variance/data_2003.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/claims/claims.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/claims/claims_table.csv",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/claims/claims_table.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/results/a03-statistics/corrections/corrections.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/registry/a03-statistics/a03-statistics.benchmark_verdict_recheck.20261128T070415.dee6502a7a.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/registry/a03-statistics/a03-statistics.interval_coverage.20261128T070415.632758658f.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/registry/a03-statistics/a03-statistics.readme_claims_power_multiplicity.20261128T070415.017945c7ab.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/registry/a03-statistics/a03-statistics.release_gate_simulation.20261128T070415.9362589146.json",
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/experiments/registry/a03-statistics/a03-statistics.seed_variance.20261128T070415.7e6d6dbdc9.json"
+ ]
+}

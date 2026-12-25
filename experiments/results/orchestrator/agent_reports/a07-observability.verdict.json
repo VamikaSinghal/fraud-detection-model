@@ -1,0 +1,114 @@
+{
+ "agent": "A07 verifier (sprint/a07-observability-r2 @ 0fca1e3)",
+ "branch_head": "0fca1e33b9f86c0614c95696247a5195325740ca",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 0fca1e3: 174 passed, 14 xfailed, 4 warnings (144 s). The specialist's own regression subset passes 7 of 7. ruff check on src, tests and scripts/sprint/a07-observability: all checks passed. Revert checks: with drift.py, monitor.py and replay.py restored to base 85d8439, 7 of 7 regression tests fail. Each fix was then reverted on its own: (b) one-sample z fails both alert_rate_z tests; (c) removing the hourOfDay skip fails test_sub_day; (d) the old decile-collapse filter in build_reference fails test_monitor_reference_covers; (e) the old psi returning 0.0 fails test_psi_measures; (f) old daily recall (divide by max(frauds,1)) fails test_daily_monitoring; (g) the import-time path fails test_reference_path. Each test isolates its fix, and the worktree was restored to clean afterwards.",
+ "findings": [
+  {
+   "id": "OBS-01",
+   "verdict": "confirmed",
+   "evidence": "Independent check on the shipped model: reference built from val (45,000 rows), contiguous 1,000-row windows of the shipped test split sorted by step. Base monitor.py alerts on 45 of 45 windows (median hourOfDay PSI 2.56; test-split rows span about 16 h per 1k). The branch alerts on 1 of 45. Rerunning analyse.py from the packed tables gives analysis.json identical to the committed file, including shipped alert 1.000 on 2,304 calibration and 1,728 held-out 1k windows. Regression test fails when the skip is removed."
+  },
+  {
+   "id": "OBS-02",
+   "verdict": "confirmed",
+   "evidence": "Formula checked: SE understated by sqrt(1+n/N); at n=N=45k, |z|>3 equals |z|>2.12, which is 3.4% two-sided. Rerun analysis: z-only false alarms 0.017 at 10k and 0.042 at 45k held out (0.071 on calibration), two-sample 0.000. Part of the as-found 4-7% comes from the low reference (OBS-03); the doc says so."
+  },
+  {
+   "id": "OBS-04",
+   "verdict": "confirmed",
+   "evidence": "On the shipped bundle the branch reference carries 22 of 28 inputs; the base carries 13. The missing nine are exactly the five type one-hots, origEmptiedOut, destIsMerchant, destIsNew and orig_prior_txns_24h. coverage_check.py reran from the packed tables with values identical to the committed JSON (only runtime and RSS differ): 0 of 14,484 windows outside day 0 cross 0.10. The threshold part (inflation 0/102, new merchants 0/102, small_amounts 0.21, combined 0.02 after the fixes; battery 1.00) matches the rerun analysis output."
+  },
+  {
+   "id": "OBS-04b",
+   "verdict": "confirmed",
+   "evidence": "coverage_check rerun: day-0 null windows cross 0.10 in 32 of 72 at 1k (largest destIsNew 1.20), 18 of 18 at 10k, 0 of 18 at 45k. The served-traffic claim ('it already alerted there') was checked independently: a 5,000-row test-split window with history features zeroed and destIsNew=1 alerts on base code (dest_prior_txns_24h PSI 3.66) and on the branch (plus destIsNew PSI 6.03)."
+  },
+  {
+   "id": "OBS-05",
+   "verdict": "partially_confirmed",
+   "evidence": "analyse.py rerun from the packed tables reproduces every cited number: held-out battery false alarms 0.010 / 0.000 / 0.010; power at 45k 1.00 for small_amounts, combined and split; at 10k 0.50 [0.44,0.56], 0.24 [0.17,0.30], 0.06 [0.03,0.09]. I did not regenerate the worlds; the specialist's rerun_check.json covers 3 worlds. The evidence rests on 6 scenario worlds and scenarios the study designed itself."
+  },
+  {
+   "id": "OBS-06",
+   "verdict": "partially_confirmed",
+   "evidence": "Rerun analysis: adv_small_amounts_decoys battery 0.00 at 10k and 0.02 [0, 0.04] at 45k. These come from the packed tables; the worlds were not regenerated, and one decoy ratio was tested."
+  },
+  {
+   "id": "OBS-15",
+   "verdict": "partially_confirmed",
+   "evidence": "Counts in same_world_summary.json: 39 vs 70 misses (val/test), 27 vs 50 in replication. I recomputed the exact conditional binomial: one-sided 0.0014 and 0.0047, two-sided 0.0028 and 0.0084. The doc reports the one-sided values without saying so. A simple binomial approximation of the false recall-drop alarm (believed 0.945, true 0.899, 12.58 frauds/day, alpha 1%) gives 27% / 51% / 82% after 7/14/30 days; the doc says 23% / 48% / 84%. Same magnitude; the gap is consistent with the label-delay handling. The 12 retrains were not rerun."
+  },
+  {
+   "id": "OBS-03",
+   "verdict": "not_checked",
+   "evidence": "Numbers trace to same_world_summary.json (first batch 92 vs 127, p_low 0.011; replication 296 vs 269, p 0.88; combined 388 vs 396). Retraining was not rerun. The retraction is consistent with the file."
+  },
+  {
+   "id": "OBS-08",
+   "verdict": "partially_confirmed",
+   "evidence": "Traced to label_delay.json. Random L=1 needs 0.1115 (14 d) and 0.05 (30 d); targeted combined needs 0.000853 and 0.000322. The ratios are 131x and 155x, matching the doc's '130 to 155 times'. label_delay.py was not rerun."
+  },
+  {
+   "id": "OBS-09/11/12",
+   "verdict": "confirmed",
+   "evidence": "Each fix is pinned by a regression test that fails when only that hunk is reverted (mutations e, f, g). api.py:377 on both this branch and worktree-sprint still reads monitor.REFERENCE_PATH; the doc discloses this."
+  },
+  {
+   "id": "ownership",
+   "verdict": "confirmed",
+   "evidence": "git diff --stat worktree-sprint...HEAD is empty because the branch is already merged. Against base 85d8439 there are 47 files, all owned: 3 src files (drift, monitor, replay), docs/observability_gap_study.md, tests/test_sprint_observability.py, scripts/sprint/a07-observability/, experiments/results/a07-observability/ and experiments/registry/a07-observability/. Nothing touches reports, README, REPORT.md, MODEL_CARD.md, models/ or data/."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/monitor.py (alert_rate_z)",
+   "verdict": "correct",
+   "note": "Pooled two-sample z under H0, with the one-sample form as fallback when the reference has no n (build_reference always stores n). It is a genuine statistical bug fix, it is minimal, and it is pinned by two tests."
+  },
+  {
+   "file": "src/fraud_detection/monitor.py (sub-day hourOfDay skip)",
+   "verdict": "correct",
+   "note": "Removes a 100% false-alarm rate on sub-day windows. Strictly this is a monitor design change rather than a pure bug fix, but it is well justified. Caveats: the span is max(step)-min(step)+1, so one out-of-order row defeats the skip, and 24-72 step windows keep partial-day skew. Both are disclosed as residuals in OBS-01."
+  },
+  {
+   "file": "src/fraud_detection/monitor.py (build_reference coverage)",
+   "verdict": "correct",
+   "note": "Continuous features keep the same decile edges; binary and near-constant inputs now get a mode bin. The reference grows from 13 to 22 of 28 inputs on the shipped bundle (verified). Side effect: cold-start or served traffic now trips destIsNew. This is disclosed, and served traffic already alerted on dest_prior_txns_24h (verified)."
+  },
+  {
+   "file": "src/fraud_detection/drift.py (psi_edges/psi)",
+   "verdict": "correct",
+   "note": "Fallback binning: the mode gets its own bin [mode, nextafter(mode)) and the rest is quantile-binned. Checked by hand for mode=0 and mode=1 binary cases. The continuous path is unchanged (the test asserts this). If drift.md is regenerated, its numbers will change for the 9 binary features (destIsNew top at 0.022, none above 0.10)."
+  },
+  {
+   "file": "src/fraud_detection/drift.py (daily_monitoring)",
+   "verdict": "correct",
+   "note": "Recall and precision are NaN on days without frauds or alerts, and the vectorised form is equivalent otherwise. Nit: write_report formats NaN as 'nan' in the drift.md daily table."
+  },
+  {
+   "file": "src/fraud_detection/monitor.py (reference_path) and replay.py (load_reference)",
+   "verdict": "correct",
+   "note": "An explicit patch of REFERENCE_PATH still wins, which keeps the a13 scripts and tests working; otherwise the path follows config.MODELS_DIR. api.py (not owned) still reads REFERENCE_PATH directly, so /monitor does not get the fix."
+  }
+ ],
+ "overstatements": [
+  "Summary 3 heading 'The shipped monitor could not work at any window size' overstates the case. At 10k and 45k the as-found monitor had 1.7-4.2% false alarms (not 100%), and it did detect fraud_volume x3/x5, legit_scale_x2 and the daytime profile (warn level). Better: 'useless on sub-day windows and miscalibrated and insensitive at larger ones'.",
+  "Summary 2: 'The only defence is labels of missed frauds' goes beyond the evidence. The study tested its own 13 label-free signals against one decoy ratio fitted to one attack; it shows those signals fail, not that no label-free defence exists.",
+  "OBS-15 and summary point 4 give 'exact p = 0.001' and 'p = 0.005' without saying they are one-sided (p_low in same_world_summary.json). Two-sided values are 0.003 and 0.008. The conclusion does not change, but the sidedness should be stated.",
+  "Table 5.2 counts a 'warn' as an alarm for the shipped monitor, and this is not stated. Example: 10k legit_daytime_profile 'shipped as found 1.00' is the warn-or-worse rate; the alert-level rate is 0.02 (analyse.py output).",
+  "Battery power 102 of 102 at 45k is presented with a world-bootstrap interval of [1, 1] from 6 worlds and labelled 'statistically convincing'. With 6 worlds, overlapping windows and study-designed scenarios, a degenerate interval understates the uncertainty. A Clopper-Pearson bound on worlds (6 of 6 gives a lower bound of about 0.54) would be more honest.",
+  "The OBS-15 false-alarm probabilities (23/48/84%) are an analytic calculation on pooled averages of 12 retrains, not a measurement on a monitored model. The doc mostly says this, but summary point 4 states 84% without the qualifier."
+ ],
+ "ownership_violations": [],
+ "required_fixes": [
+  "docs/observability_gap_study.md: soften summary 3 ('could not work at any window size') to match the evidence: useless on sub-day windows, miscalibrated and insensitive at 10k-45k.",
+  "docs/observability_gap_study.md: change 'The only defence is labels of missed frauds' to 'no label-free signal tested here helps; labels of missed frauds are the remaining defence studied'.",
+  "docs/observability_gap_study.md: mark the OBS-15 and section 5.5 recall p-values (0.001, 0.005, 0.10) as one-sided exact conditional tests, or report the two-sided values (0.003, 0.008).",
+  "docs/observability_gap_study.md section 5.2: state that the shipped-monitor columns count warn or worse as an alarm.",
+  "Follow-up outside this branch's ownership (not blocking): api.py:377 should use monitor.reference_path() (OBS-12 remainder). Optionally, drift.write_report should print NaN daily recall as an em dash instead of 'nan'."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "I could not refute any headline finding. The full suite gives 174 passed and 14 xfailed, ruff is clean, and every changed path is owned (47 files against base 85d8439).\n\nThe fixes in src are correct and minimal. Each of the 7 regression tests fails when only its own fix is reverted.\n\nI reproduced the main claims independently:\n- **OBS-01:** on the shipped model, base code alerts on 45 of 45 contiguous 1k test-split windows; the branch alerts on 1.\n- **Coverage:** the reference carries 22 of 28 inputs, against 13 at base.\n- **Served traffic (OBS-04b):** a window built like served traffic already alerted at base and gains a destIsNew reason on the branch.\n- **Study outputs:** analyse.py and type_mix_check.py rerun from the packed tables give JSON identical to the committed files. coverage_check.py matches too, apart from its runtime and memory fields.\n- **OBS-15:** recomputed p-values match the file's one-sided values.\n\nThe world simulations and the 12 retrains were not regenerated, so OBS-03, OBS-05, OBS-06 and OBS-15 rest on the committed tables plus the specialist's own rerun checks.\n\nThe doc is careful and well hedged overall. A few statements go further than the evidence:\n- \"could not work at any window size\"\n- \"the only defence is labels\"\n- p-values reported without saying they are one-sided\n- warn counted as an alarm in table 5.2, without saying so\n- a degenerate [1, 1] interval from 6 worlds\n\nThese are wording fixes in the doc only; no code change is needed. The xfail markers that would have blocked the merge are already removed on worktree-sprint. api.py still reads monitor.REFERENCE_PATH, which is outside this branch's ownership."
+}
