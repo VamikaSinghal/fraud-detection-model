@@ -44,13 +44,19 @@ def _fit(model, X, y, weighting: str):
     return model
 
 
-def _configured(base, weighting: str):
-    """A copy of `base` with its class weighting set for `weighting`. A model whose weighting cannot be switched
-    raises instead of being reported under a weighting it does not use (the rows would be mislabeled)."""
+def _configured(base, weighting: str, strict: bool = True):
+    """A copy of `base` with its class weighting set for `weighting`.
+
+    For a model whose weighting cannot be switched (no `class_weight` on its fitted step), `strict` (the weighting
+    study) raises instead of reporting the model under a weighting it does not use (the rows would be mislabeled);
+    otherwise (the learning curve, which compares training sizes, not weightings) the copy keeps the model's own
+    weighting, as it did before Pipelines were handled."""
     m = clone(base)
     prefix, est = _final_step(m)
     if "class_weight" not in est.get_params():
-        raise ValueError(f"cannot set class weighting on {type(est).__name__}: it has no class_weight parameter")
+        if strict:
+            raise ValueError(f"cannot set class weighting on {type(est).__name__}: it has no class_weight parameter")
+        return m
     m.set_params(**{f"{prefix}class_weight": "balanced" if weighting == "balanced" else None})
     return m
 
@@ -80,7 +86,7 @@ def learning_curve(bundle, X_tr, y_tr, X_val, y_val, X_te, y_te, fractions=FRACT
             Xs, ys = X_tr.loc[idx], y_tr.loc[idx]
         else:
             Xs, ys = X_tr, y_tr
-        model = _fit(_configured(bundle["model"], "balanced"), Xs, ys, "balanced")
+        model = _fit(_configured(bundle["model"], "balanced", strict=False), Xs, ys, "balanced")
         rows.append({"fraction": f, "n_train": int(len(Xs)), "n_fraud": int(ys.sum()),
                      "val_pr_auc": float(average_precision_score(y_val, model.predict_proba(X_val)[:, 1])),
                      "test_pr_auc": float(average_precision_score(y_te, model.predict_proba(X_te)[:, 1]))})

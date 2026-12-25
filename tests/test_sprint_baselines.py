@@ -277,3 +277,19 @@ def test_weighting_study_refuses_a_model_it_cannot_reweight():
 
     with pytest.raises(ValueError, match="class_weight"):
         experiments._configured(make_pipeline(StandardScaler(), GaussianNB()), "none")
+
+
+def test_learning_curve_still_runs_for_a_model_without_class_weight(tiny):
+    """Only the weighting study refuses such a model. The learning curve compares training sizes, not weightings,
+    and kept the model's own weighting before the Pipeline fix; the first version of the fix (5ebeed9) made it raise
+    too, which stopped a learning curve that had been valid (independent verification of A18-08)."""
+    from sklearn.naive_bayes import GaussianNB
+
+    _, ((X_tr, y_tr), (X_val, y_val), (X_te, y_te)), _ = tiny
+    bundle = {"model": make_pipeline(StandardScaler(), GaussianNB())}
+    lc = experiments.learning_curve(bundle, X_tr, pd.Series(y_tr, index=X_tr.index), X_val, y_val, X_te, y_te,
+                                    fractions=(0.5, 1.0))
+    assert list(lc.fraction) == [0.5, 1.0]
+    assert lc.n_train.iloc[1] == len(X_tr) and lc.test_pr_auc.between(0, 1).all()
+    with pytest.raises(ValueError, match="class_weight"):  # the weighting study still refuses it
+        experiments.weighting_study(bundle, X_tr, y_tr, X_val, y_val, X_te, y_te)
