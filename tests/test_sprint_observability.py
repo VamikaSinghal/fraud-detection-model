@@ -395,6 +395,13 @@ def test_alert_level_check_counts_power_by_world():
     out = alc.by_world(np.array([True, True, True, False, False, False]), d)
     assert (out["worlds"], out["worlds_every_window_alarmed"], out["worlds_any_window_alarmed"]) == (3, 1, 2)
     assert out["alarm_share_per_world"] == {"1": 1.0, "2": 0.5, "3": 0.0}
+    assert out["any_window_clopper_pearson_95"] == alc.clopper_pearson(2, 3)
+    # 0 of 18 null worlds with a false alarm in the daily check: upper bound 1 - 0.025 ** (1/18) = 0.185
+    tr = alc.trailing_by_world({"10000": {"null": {"worlds": 18, "worlds_alarmed": 0, "median_first_alarm_day": None},
+                                          "adv_change_day15": {"worlds": 6, "worlds_alarmed": 6}}})
+    assert tr["10000"]["null"]["worlds_alarmed"] == 0
+    assert tr["10000"]["null"]["clopper_pearson_95"] == pytest.approx([0.0, 1 - 0.025 ** (1 / 18)])
+    assert tr["10000"]["adv_change_day15"]["clopper_pearson_95"][0] == pytest.approx(0.025 ** (1 / 6))
     lv = alc.levels(pd.DataFrame({"seed": [1, 1, 2], "shipped_level": [0, 1, 2],
                                   "shipped_level_after_fixes": [0, 0, 1]}))
     # levels: 0 ok, 1 warn, 2 alert; a warn counts as an alarm only in the warn-or-alert rate

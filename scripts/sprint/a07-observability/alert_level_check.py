@@ -15,6 +15,9 @@ is rescored. Two questions:
   a world bootstrap over 6 worlds that all alarm in every window returns the degenerate interval [1, 1].
 
 Per scenario it also stores the range of the hourOfDay PSI (the feature behind the daytime profile's warn verdicts).
+The same world count is given for the battery's false alarms on the held-out null windows (where 0 of 522 at 10k
+rows is another degenerate [0, 0]) and for the daily check of section 5.4 (analysis.json:trailing already holds
+how many worlds alarmed; this adds the Clopper-Pearson interval).
 
 Same window selection as analyse.py (day-0 windows excluded as burn-in). Writes alert_level_check.json.
 Data: synthetic PaySim-shaped only.
@@ -52,9 +55,20 @@ def levels(d) -> dict:
 def by_world(alarm, d) -> dict:
     share = d.assign(alarm=alarm).groupby("seed").alarm.mean()
     k_all, n = int((share == 1.0).sum()), int(len(share))
-    return {"worlds": n, "worlds_every_window_alarmed": k_all, "worlds_any_window_alarmed": int((share > 0).sum()),
+    k_any = int((share > 0).sum())
+    return {"worlds": n, "worlds_every_window_alarmed": k_all, "worlds_any_window_alarmed": k_any,
             "every_window_clopper_pearson_95": clopper_pearson(k_all, n),
+            "any_window_clopper_pearson_95": clopper_pearson(k_any, n),
             "alarm_share_per_world": {str(int(s)): float(v) for s, v in share.items()}}
+
+
+def trailing_by_world(trailing: dict) -> dict:
+    """Section 5.4's daily check (analysis.json:trailing) with worlds as the unit: per window size and scenario, the
+    number of worlds whose daily check alarmed at least once, with a 95% Clopper-Pearson interval."""
+    return {size: {name: {"worlds": v["worlds"], "worlds_alarmed": v["worlds_alarmed"],
+                          "clopper_pearson_95": clopper_pearson(v["worlds_alarmed"], v["worlds"])}
+                   for name, v in scenarios.items()}
+            for size, scenarios in trailing.items()}
 
 
 def main():
@@ -73,7 +87,7 @@ def main():
         held = e[e.role.isin(["verify", "scen"]) & (e.scenario == "null")]
         sc = e[(e.role == "scen") & (e.scenario != "null")]
         bat = analyse.Battery(cal)
-        out = {"null_held_out": levels(held)}
+        out = {"null_held_out": levels(held) | {"battery_by_world": by_world(bat.alarm(held), held)}}
         for name, d in sc.groupby("scenario"):
             out[name] = levels(d) | {"battery_by_world": by_world(bat.alarm(d), d),
                                      "psi_hourOfDay_min_median_max": [float(d.psi_hourOfDay.min()),
@@ -87,6 +101,12 @@ def main():
             print(f"{size:6d} {name:26s} shipped warn+ {v['shipped_warn_or_alert']['rate']:.3f} alert "
                   f"{v['shipped_alert']['rate']:.3f} | fixed warn+ {v['after_fixes_warn_or_alert']['rate']:.3f} "
                   f"alert {v['after_fixes_alert']['rate']:.3f}{extra}")
+    res["trailing_daily_check_by_world"] = trailing_by_world(
+        json.loads((obs.RESULTS / "analysis.json").read_text())["trailing"])
+    for size, scenarios in res["trailing_daily_check_by_world"].items():
+        for name, v in scenarios.items():
+            print(f"daily check, trailing {size:>6s} {name:18s}: {v['worlds_alarmed']} of {v['worlds']} worlds "
+                  f"alarmed {[round(x, 3) for x in v['clopper_pearson_95']]}")
     OUT.write_text(json.dumps(res, indent=1, default=float))
     print(f"wrote {OUT}")
 
