@@ -120,7 +120,8 @@ corrected below (A20-12, A20-13, section 15).
 - **Correction pass.** After the independent verification (section 15) this branch merged the sprint branch at
   `489e6bc`, re-checked every figure it quotes against the corrected documents there, rewrote the statements the
   verification found too strong, reran the three A20-01 tests against `31ce390`'s own code (`recheck_a20_01.sh`),
-  and added tests that read the quoted figures from the audits' committed result files.
+  reran the project's own red-team corpus in memory with the merged case-note gate (`redteam_recheck.py`), and added
+  tests that read the quoted figures from the audits' committed result files.
 
 ## 3. The README quick start, run literally
 
@@ -239,8 +240,8 @@ the same way for both classes (DR-03 in `docs/data_realism_audit.md`, three seed
 script. "Many of the findings" is the literal claim: many are fixed or pinned by strict expected-failure tests, but
 many are open with no test (A20-08 and A20-09 here, and many proposals in `docs/critical_issues.md`), so do not write
 "each finding" or "fixed every issue". "Directed" is the honest verb for audits that AI agents wrote; write "and
-checked" only about findings you reviewed yourself and can defend in an interview. Most sprint audits were also
-checked by an independent verifier, itself an AI agent (`docs/autonomous_sprint_status.md`).
+checked" only about findings you reviewed yourself and can defend in an interview. An independent verifier, itself
+an AI agent, checked 18 of the 20 sprint audits (`docs/autonomous_sprint_status.md`), and then this one (section 15).
 
 **Short project description** (for a portfolio page or a cover letter):
 
@@ -344,8 +345,8 @@ the three changes that would most improve the impression.
 
 ### 6d. Open-source contributor
 
-- **Impressive.** 766 tests at `453ce87` (the independent verification ran them: 718 passed, 4 skipped, 44 xfailed;
-  section 15 gives the count after the merge) built on a tiny self-contained workspace, so the suite runs on a fresh
+- **Impressive.** 766 tests at `453ce87` (the independent verification ran them: 718 passed, 4 skipped, 44 xfailed),
+  819 after the merge and this correction pass (771 passed, 4 skipped, 44 xfailed), built on a tiny self-contained workspace, so the suite runs on a fresh
   clone (section 3); ruff clean; CI; ten ADRs; an ARCHITECTURE.md with module contracts and a recipe for adding a
   module; a provenance registry with `fraud-registry validate`; a `make reproduce` target that writes the documents
   after the studies they quote.
@@ -463,6 +464,8 @@ Invalidated (README text, fixed in this branch):
 - "The order that reproduces the summary below" for the corrected quick start (A20-10): true of the model and the
   lineage check, not of every bullet at the merged head.
 - The API row's implication that the Docker image serves the same features as `make serve` (A20-03).
+- This branch's own earlier wording (`a337b67`) that the case-note gate catches 28% of bad notes, without the 71% it
+  catches of the kinds of error its stated checks cover.
 
 Invalidated by the independent verification (this branch's own wording, fixed in the correction pass):
 
@@ -516,9 +519,13 @@ Survived (checked against artifacts or committed results):
   (A20-09); those rest on this branch's own runs, which agree with ARC-04, REP-02 and the sprint baseline.
 - A20-10's 8 of 24 was counted at `c598b08` from one run. The commits merged since (`489e6bc`) change `narrate.py` and
   `safety_evals.py`, which feed the Safety mechanisms bullet (one of the 8); the count was not re-measured there.
+- The README's in-sample red-team figures (all fabrications caught, no faithful note rejected) come from
+  `reports/safety_evals.md`, written before those gate changes. Rerun in memory with the merged gate
+  (`redteam_recheck.py`, correction pass), they hold: 280 of 280 adversarial notes rejected and 0 of 200 faithful
+  ones, on the first 40 flagged test cases. The prompt-injection and deletion parts were not rerun.
 - The PaySim figures quoted in the README come from `docs/dataset_research.md` (A16, verified and corrected); this
-  branch did not re-run them (the data is not in this worktree). That audit calls the generator-to-PaySim level
-  (0.35 to 0.69 over three seeds) unstable.
+  branch did not re-run them (the data is not in this worktree). That audit says the generator-to-PaySim level
+  (0.35 to 0.69 over three seeds) is not established.
 - The five-perspective sections are judgement. They rest on the cited measurements, but which changes matter most
   to a particular reader is not something this repository can measure.
 - The resume bullet's "about half the headline PR-AUC" relies on A02's three-seed comparison on a generator variant;
@@ -563,6 +570,8 @@ bash $D/measure.sh $B                                        # in the finished t
 $PY -m pytest -q tests/test_sprint_portfolio.py
 $PY $D/record_results.py --ci-data $B/ci/data/raw/synthetic.csv   # registry records, after committing the code
 bash $D/recheck_a20_01.sh $B 31ce390                         # correction pass: the three A20-01 tests at 31ce390
+$PY $D/redteam_recheck.py                                    # correction pass: the README's red-team figures with
+                                                             # the merged gate (in memory; redteam_recheck.txt)
 ```
 
 `facts.py` and `measure.sh` write the committed `facts.json`; to compare a rerun with it instead, run `facts.py` in
@@ -577,7 +586,9 @@ An independent verifier checked this branch at `453ce87`: the full suite there g
 (766 tests, matching the CI replica), ruff was clean, `fraud-registry validate --study a20-portfolio` found complete
 provenance on all 10 records, and the branch had changed only README.md's hand-written sections outside its own paths
 (the generated summary block had the same checksum on both branches). Its recommendation: **merge with fixes**.
-Every number it reproduced matched; the problems were wording, chiefly in the README and the resume framing.
+Every number it reproduced matched; the problems were wording, chiefly in the README and the resume framing. After
+the merge and this correction pass the full suite gives 771 passed, 4 skipped, 44 xfailed (819 tests), and ruff is
+clean.
 
 | Verdict | What | The verifier's evidence |
 |---|---|---|
@@ -608,7 +619,7 @@ What the correction pass changed, item by item:
 | Label the case-note gate's 28% as a corpus-composition figure and lead with the contract scope (38% before the fixes, 71% after) | README case-note and safety rows; sections 1, 4 (A20-04), 6c and 8; `test_readme_case_note_gate_leads_with_the_contract_scope_rate` reads A10's results |
 | Nit: the 87-100% is the log-loss share | README benchmark section; section 7's honourable mention; `test_readme_calibration_sentence_gives_the_brier_share_as_well_as_the_log_loss_share` |
 | Nit: "every downstream number" | Section 1, item 3, and A20-02, E1 |
-| Merge the sprint branch and re-check every cited figure against the corrected documents | Merged at `489e6bc` without conflicts; the defense audit gives the OOD override's 19 / 379 / none only as per-seed averages, so the README and section 6a now cite A05-02's independent verification for the seed-42 counts; the 0.930 / 0.794 fresh-data result is now cited from `docs/data_realism_audit.md`; the other figures match the corrected documents |
+| Merge the sprint branch and re-check every cited figure against the corrected documents | Merged at `489e6bc` without conflicts; the defense audit gives the OOD override's 19 / 379 / none only as per-seed averages, so the README and section 6a now cite A05-02's independent verification for the seed-42 counts; the 0.930 / 0.794 fresh-data result is now cited from `docs/data_realism_audit.md`; the README's in-sample red-team result was rerun with the merged gate (`redteam_recheck.py`: 280 of 280 adversarial and 0 of 200 faithful notes rejected); the other figures match the corrected documents |
 | The `facts.py` notes | `--size-at` defaults to `94907c2`, the docstring and `measure.sh` say so, and `--out` writes elsewhere; `test_facts_script_defaults_to_the_commit_its_committed_record_counts_and_can_write_elsewhere` |
 | A20-01's two against three | `recheck_a20_01.sh` and `a20_01_recheck.txt`; A20-01 and E9 |
 
