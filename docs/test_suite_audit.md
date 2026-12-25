@@ -32,29 +32,34 @@ under the commit they were measured at (`mutation_before_969af5f.json`, `mutatio
 with the current ones._
 
 _Not covered: the sprint branch after `653e707`. While these runs were in progress the sprint branch moved on (first
-to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it four times, without conflict
-(`worktree-sprint` at `c488089`, `6b313c5`, `a9c522a` and `2a80c35`): a06's `ops_sim.py` and its test files, the
-corrections of the verified audits, and orchestrator fixes (the last two: the content-based model fingerprint in
-`lineage.py`, and the generated documents restating the verified findings, with a new test file). Nothing in this
-document describes those commits. The tests they add or rename (79 test functions, 285 collected cases, in five new
-files and nine changed ones) are not classified, not run against the mutants and not in the isolation runs, and
+to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it six times, without conflict
+(`worktree-sprint` at `c488089`, `6b313c5`, `a9c522a`, `2a80c35`, `b1e3d6b` and `8afcea0`): a06's `ops_sim.py` and
+its test files, the corrections of the verified audits, orchestrator fixes (the content-based model fingerprint in
+`lineage.py`, and the generated documents restating the verified findings, with a new test file), a18's baseline
+comparison (a new module, `baselines.py`, a change to `experiments.py` and a new test file) and a09's fairness
+corrections (in `thresholds.py`, which fixes TST-14, and in `fairness.py`). Nothing in this document describes those
+commits except where it says so. The tests they add or rename (103 test functions, 309 collected cases, in six new
+files and ten changed ones) are not classified, not run against the mutants and not in the isolation runs, and
 `classify.py` now stops on them ("unlabelled tests"), which is what it is for. Three tests labelled here no longer
 exist under those names (a01's two pins, rewritten as
 `test_weighting_study_recommendation_does_not_depend_on_test_results` and
 `test_privacy_leaf_recommendation_does_not_depend_on_test_results` and still pins; a03's C1 pin
-`test_benchmark_c1_verdict_uses_a_test_of_the_difference`, replaced by an ordinary test), and four tests labelled here
+`test_benchmark_c1_verdict_uses_a_test_of_the_difference`, replaced by an ordinary test), and five tests labelled here
 as pins are ordinary tests since their fixes (a15's SHAP-figure pin and REP-03 fingerprint pin, a13's two SEC-07
-fingerprint pins): section 4 and Appendix A describe `653e707`. At the merged head the full suite passes: 760 passed,
-4 skipped, 42 xfailed, exit 0 (806 collected; the 42 are the 38 expected failures of `worktree-sprint` and this
-audit's four pins, and none passes unexpectedly), and the calibration guard of TST-05 (d) is still one of the 4 skips.
-Of the source files the mutants change, the merges changed `narrate.py` and `api.py` (the lines of M10, M17 and M11
-moved, their text did not; section 5.1) and a docstring in `ood.py`. These files cited here are unchanged: `evaluate`,
-`thresholds`, `fairness`, `release`, `monitor`, `replay`, `runlog`, `train`, `experiments`, the benchmark package and
+fingerprint pins, and this audit's own TST-14 pin, whose marker was removed when a09's fix made it pass): section 4
+and Appendix A describe `653e707`. At the merged head the full suite passes: FULL-SUITE COUNTS PENDING (830
+collected). Of the source files the mutants change, the merges changed `narrate.py` and `api.py` (the lines of M10,
+M17 and M11 moved, their text did not; section 5.1) and a docstring in `ood.py`; the last two merges changed none of
+them. Three files cited here changed in those two merges: `thresholds.py` (a09's fix of TST-14, at the line this
+audit cites as `:95`; line 65, the per-segment tune of TST-03, did not move), `fairness.py` (a report footnote
+below line 98, which did not move) and `experiments.py` (a18; the line a01 cites as `:93` is now `:113`). These
+cited files are unchanged: `evaluate`, `release`, `monitor`, `replay`, `runlog`, `train`, the benchmark package and
 its results, `tests/conftest.py`, `test_trust.py`, `test_audit_regressions.py` and `test_sprint_calibration.py` (`git
-diff --quiet 653e707 HEAD -- <path>`). Eleven of the 32 existing test files did change; the kill lists in section 5
-describe them as they were at `26d24b8`. Four references were updated for the merges: a twelfth `tune_threshold` call
-site in `ops_sim.py` (TST-03), the moved test of TST-01, the API's moved `/monitor` line (TST-07), and a01's renamed
-pin (section 5.1)._
+diff --quiet 653e707 HEAD -- <path>`). Twelve of the 32 existing test files did change; the kill lists in section 5
+describe them as they were at `26d24b8`. References updated for the merges: a twelfth `tune_threshold` call site in
+`ops_sim.py` and a18's pin of TST-03's second limit (TST-03), the moved test of TST-01, the API's moved `/monitor`
+line (TST-07), TST-14's status (fixed upstream), a01's renamed pin (section 5.1) and a01's moved `experiments.py`
+line (section 6)._
 
 ## 1. Summary
 
@@ -133,9 +138,10 @@ The independent verification (section 14) confirmed items 2, 3 and 6 and the TST
 parts a and d and read b and c in `isolation.json` and the code), partially confirmed items 1 and 4, and did not check
 items 5, 7 and 8 or the runtime shares of item 9; it found the full suite passing at the branch head (474 passed, 4
 skipped, 44 xfailed) and lint clean. Its recommendation was to merge after wording fixes, which this version makes.
-After this branch merged the later sprint head, the full suite passes there too (760 passed, 4 skipped, 42 xfailed);
-no experiment in this document was re-run on the merged code, only the suite and a collection of its tests (see the
-note under the title).
+After this branch merged the later sprint head, the full suite passes there too (FULL-SUITE COUNTS PENDING); no
+experiment in this document was re-run on the merged code, only the suite and a collection of its tests (see the note
+under the title). One finding has been fixed upstream since: a09 made the change proposed for TST-14 (section 3), so
+that pin is an ordinary test now.
 
 ## 2. Method
 
@@ -196,7 +202,7 @@ Severity is for the test suite and what it lets through, on synthetic data unles
 | TST-03 | MEDIUM | `evaluate.tune_threshold` sets false positives to 0 where precision is 0 (`evaluate.py:37`): thresholds that flag only legitimate rows are costed as flagging nothing, and "flag nothing" is never a candidate. The only committed artifacts shown to be affected are three cells of a degenerate one-feature model (test PR-AUC 0.004), not a typical operating point; the shipped thresholds are unaffected, and the other callers' artifacts were not searched | minimal case returns threshold 0.7 at reported cost 1, true cost 4; benchmark `ulb_creditcard` (REAL data) temporal/common (one feature, `amount_pct`; test PR-AUC 0.004 at a fraud rate of 0.13%), 3 of 3 seeds: reported validation cost 240, true 279 / 270 / 296; test cost 841 / 826 / 870 vs 750 for flagging nothing; all 12 re-run cells reproduce `within.json`; baseline thresholds unaffected (3 of 3 optimal) | `$PY scripts/sprint/a12-testing/threshold_on_weak_model.py`; `threshold_on_baseline.py`; pin `test_tune_threshold_counts_false_positives_where_no_fraud_is_flagged` | open; new; pinned | confirmed: `evaluate.py:37`; the minimal case (0.7 at reported cost 1, true cost 4); the reported cost differs from the true cost in 264 of 2,000 random weak models at 10:1 costs; `threshold_on_weak_model.py` re-run at the branch head reproduces its JSON exactly, and `within.json` shows recall 0, precision 0 and cost 841 / 826 / 870 for those rows. The baseline claim was checked by reading `threshold_on_baseline.json`, not re-run |
 | TST-07 | LOW | `test_replay_detects_population_shift` asserts that the monitor alerts on the day the shift starts, but in the tests' workspace it alerts on all 15 days before the shift too, with the workspace's own reference and with the 300,000-row model's reference alike | `replay_reference.json`: pre-shift alert days 15 of 15 with both references; 25-37 rows a day; a feature PSI over 0.25 on 15 of 15 days | `$PY scripts/sprint/a12-testing/replay_reference.py`; pin `test_replay_monitor_is_not_already_alerting_before_the_shift` | open; new evidence for AUD-32 and AUD-12; pinned. AUD-39's open part (which reference file is read) was closed by a07 | confirmed: the pin, run with `--runxfail`, fails with "15 of 15" (every pre-shift day alerts); `replay_reference.py` not re-run |
 | TST-05 | MEDIUM | Outcomes depend on test order. (a) `test_trust.py::test_runlog_records_training` fails with `KeyError: 'best'` whenever it runs after `test_release_gate_compares_and_promotes`, which appends a promotion record to the run log whose last line the first one reads. (b) The AUD-09 pin is an expected failure in the default order, a skip when no earlier test has attached a calibrator, and an unexpected pass (a failure under strict mode) in one full shuffle. (c) Two `test_trust` tests run their main assertion only if an earlier test attached a calibrator. (d) `test_sprint_calibration.py::test_results_files_carry_the_numbers_the_document_quotes` is skipped whenever a test that uses the session workspace has run before it (always, in the default order) and passes when its file runs alone | `isolation.json`: (a) failed in `within_1`, `within_2` and `all_1`, the three shuffles that put the two in that order; (b) skipped in `within_1`, `XPASS(strict)` in `all_2`; (d) skipped in the default-order run and all five other full runs, passed in the per-file run; `test_trust.py:246`, `release.py:186`, `test_audit_regressions.py:171`, `test_trust.py:342`, `:369`, `test_sprint_calibration.py:327` | (a) `$PY -m pytest -q -p no:cacheprovider tests/test_trust.py::test_release_gate_compares_and_promotes tests/test_trust.py::test_runlog_records_training` (1 failed, 1 passed); pin `test_runlog_test_does_not_depend_on_running_before_the_release_test`; the rest: `run_all.py gate isolation` | open; (a) and (d) are new, (a) is pinned; the random-order CI job AUD-39 asked for does not exist, and it would be red | confirmed; (a) and (d) reproduced directly: the two test ids give 1 failed (`KeyError: 'best'`) and 1 passed; `test_sprint_calibration.py` alone gives 25 passed, and run after a `trained_workspace` test, the two together give 25 passed and 1 skipped (the guard). (b) and (c) were read in `isolation.json` and the code, not re-run |
-| TST-14 | LOW | `thresholds.evaluate` raises `AttributeError` when a policy has no false positive on the scored rows (`thresholds.py:95`) | reproduced with every score 0; reached by the suite's own workspace under mutant M14 | pin `test_threshold_policy_report_survives_a_policy_with_no_false_positives` | open; new; pinned | confirmed: the pin, run with `--runxfail`, raises `AttributeError: 'DataFrame' object has no attribute 'segment'` from `thresholds.py:95` |
+| TST-14 | LOW (when found) | `thresholds.evaluate` raised `AttributeError` when a policy had no false positive on the scored rows (`thresholds.py:95` at `653e707`) | reproduced with every score 0; reached by the suite's own workspace under mutant M14 | `test_threshold_policy_report_survives_a_policy_with_no_false_positives` (a strict pin until the fix) | new; **fixed upstream since**: a09's correction pass found the same crash (its FAIR-16) and made the change proposed here (`thresholds.py:94-96`, merged at `8afcea0`); the pin then passed, so its marker was removed and the test kept | confirmed: the pin, run with `--runxfail`, raises `AttributeError: 'DataFrame' object has no attribute 'segment'` from `thresholds.py:95` (at the branch head `1775d4b`, before the fix) |
 | TST-12 | LOW | Three leakage regression tests compute their expected value with the function under test (`choose_band`, `selective_table`, `fit_quantiles`), so a bug inside it passes them (M19 passed all three, and every other test, at `969af5f`) | `test_aud01` (`test_audit_regressions.py:41`), `test_aud03_conformal_alpha_is_chosen_on_validation`, `test_aud29` (`:209`); M19 in `mutation_before_969af5f.json` | `mutate.py --only M19` | closed for `choose_band` by a19's `test_cal_b1_high_cost_ratio_band_is_not_silently_widened` and by `test_chosen_review_band_respects_the_budget`; the three tests themselves are unchanged | not checked |
 | TST-08 | LOW | `test_full_pipeline`'s only quality check (recall > 0.7) is measured on the whole raw file, 70% of which is training data | `tests/test_pipeline.py:19-25` | read the test | open; proposal: score the test split | not checked |
 | TST-13 | LOW | `test_tracking::test_validate_load_compare` requires the repository to be a git checkout; it fails in an exported copy of the tree (for example a source archive) | `tests/test_tracking.py:73`; failed in the mutation harness's scratch copy, passes in the worktree | copy the tree without `.git`, `pytest tests/test_tracking.py` | open; new; proposal: skip when `git rev-parse` fails | not checked |
@@ -234,7 +240,12 @@ traffic and catches nothing, and reports the cost of flagging nothing instead of
 `y = [1, 0, 0, 0]`, `p = [0.1, 0.9, 0.8, 0.7]`, equal costs. It returns 0.7 with a reported cost of 1; the true cost at
 0.7 is 4 (three false blocks, one miss), the best threshold that flags anything costs 2 (0.9), and flagging nothing
 costs 1. A second, related limit: every candidate is an observed score, so "flag nothing" cannot be returned even
-when it is cheapest and the costs are counted correctly.
+when it is cheapest and the costs are counted correctly. a18's baseline comparison, merged after this audit (at
+`b1e3d6b`), pinned that second limit on its own with a strict expected failure
+(`test_sprint_baselines.py::test_tune_threshold_can_choose_to_flag_nothing`: a constant score flags every row), and
+its `baselines.cost_threshold` counts false positives directly and includes flagging nothing, which is the fix
+proposed below; it is used only in that comparison, and `evaluate.tune_threshold` is unchanged (`evaluate.py` is the
+same file as at `653e707`).
 
 **Where it shows (REAL data, degenerate model).** The committed benchmark has three rows with recall 0 and precision
 0 at the "cost-optimal" threshold: `ulb_creditcard`, common features (one feature, `amount_pct`; test PR-AUC 0.004
@@ -263,22 +274,22 @@ default's 11,686-12,399), but three stored "cost-optimal" rows are not cost-opti
 **Reach.** At the audited head, 11 call sites in 10 modules (evaluate, drift, adversarial, uncertainty, poison,
 experiments, feedback, thresholds twice, adaptive_attack, benchmark runner) plus three in
 `scripts/audit_reproduce.py`; merging the later sprint head added a twelfth in an eleventh module, a06's
-`ops_sim.py:645` (`git grep -n tune_threshold -- src`). a11 recorded that there is exactly one implementation
-(ARC-17), so every caller shares it. At the default costs (10:1) the bug needs a model with no cut-off above precision
-1/11, so the main artifacts are not affected: on the 300,000-row baseline's validation split the three saved
-thresholds are the brute-force optimum and their costs are exact (66 HGB, 148 RF, 400 LR against 590 for flagging
-nothing; `threshold_on_baseline.json`; the independent verification read this file and did not re-run it). It can bite
-on weak, attacked or poisoned models, on segment thresholds (`thresholds.py:65` tunes per segment once a segment has 5
-frauds), and at cost ratios where flagging is rarely worth it; beyond the benchmark cells I did not look for further
-affected artifacts. The independent verification gives a sense of how common the miscosting is among weak models: on
-2,000 random weak models at the default 10:1 costs the reported cost differed from the true cost in 264 (13%). Its
-report does not say how those models were drawn, so the 13% describes its generator, not real models. The earlier
-audit's pipeline table marks the threshold step "sound" (`docs/independent_audit.md:86`); that is about the split it
-uses, which is right, and the arithmetic was not checked there. The new brute-force property test is restricted to
-inputs where the top score belongs to a fraud (there the function is exact, 60 generated cases); the bug is pinned by
-a strict expected failure. Fix (proposal): count both directly, e.g. `fpr, tpr, thr = roc_curve(y, p,
-drop_intermediate=False)`, `fp = fpr * n_neg`, `tp = tpr * n_pos`; `roc_curve`'s first threshold is +inf, so "flag
-nothing" becomes a candidate.
+`ops_sim.py:645` (`git grep -n tune_threshold -- src`; a18's `baselines.py` names it only in docstrings). a11 recorded
+that there is exactly one implementation (ARC-17), so every caller shares it. At the default costs (10:1) the bug
+needs a model with no cut-off above precision 1/11, so the main artifacts are not affected: on the 300,000-row
+baseline's validation split the three saved thresholds are the brute-force optimum and their costs are exact (66 HGB,
+148 RF, 400 LR against 590 for flagging nothing; `threshold_on_baseline.json`; the independent verification read this
+file and did not re-run it). It can bite on weak, attacked or poisoned models, on segment thresholds
+(`thresholds.py:65` tunes per segment once a segment has 5 frauds), and at cost ratios where flagging is rarely worth
+it; beyond the benchmark cells I did not look for further affected artifacts. The independent verification gives a
+sense of how common the miscosting is among weak models: on 2,000 random weak models at the default 10:1 costs the
+reported cost differed from the true cost in 264 (13%). Its report does not say how those models were drawn, so the
+13% describes its generator, not real models. The earlier audit's pipeline table marks the threshold step "sound"
+(`docs/independent_audit.md:86`); that is about the split it uses, which is right, and the arithmetic was not checked
+there. The new brute-force property test is restricted to inputs where the top score belongs to a fraud (there the
+function is exact, 60 generated cases); the bug is pinned by a strict expected failure. Fix (proposal): count both
+directly, e.g. `fpr, tpr, thr = roc_curve(y, p, drop_intermediate=False)`, `fp = fpr * n_neg`, `tp = tpr * n_pos`;
+`roc_curve`'s first threshold is +inf, so "flag nothing" becomes a candidate.
 
 ### TST-07: the replay test passes for a monitor that always alerts
 
@@ -308,17 +319,25 @@ own pin for it was removed. One reader of the import-time constant is left: the 
 (`api.py:391` at this branch's head, `:377` at `653e707`), which matters only to code that moves `config.MODELS_DIR`
 after import, as test workspaces do; the two API tests that use the endpoint set `monitor.REFERENCE_PATH` themselves.
 
-### TST-14: `thresholds.evaluate` crashes when a policy has no false positive (new)
+### TST-14: `thresholds.evaluate` crashed when a policy had no false positive (new; fixed since)
 
 `fairness.audit` builds its disparity summary only for segments where the overall false-positive rate is positive
 (`fairness.py:98`). With no false positive at all it returns an empty frame with no columns, and
-`thresholds.evaluate` then evaluates `summary.segment` (`thresholds.py:95`) and raises `AttributeError`, although its
-next two lines already handle a missing segment (`if len(seg) else float("nan")`). The tests' own workspace reaches
-this under an unstratified split (mutant M14: `test_threshold_policies_equalise_fpr` failed with this traceback); the
-pin reproduces it with every score 0 (the independent verification ran it with `--runxfail` and got the same
-`AttributeError` from `thresholds.py:95`). On the 300,000-row baseline every policy has false positives, so the
-shipped report is unaffected. Fix (proposal): `seg = summary[summary.segment == segment] if len(summary) else
-summary`.
+`thresholds.evaluate` then evaluated `summary.segment` (`thresholds.py:95` at `653e707`) and raised
+`AttributeError`, although its next two lines already handle a missing segment (`if len(seg) else float("nan")`).
+The tests' own workspace reached this under an unstratified split (mutant M14: `test_threshold_policies_equalise_fpr`
+failed with this traceback); the pin reproduced it with every score 0 (the independent verification ran it with
+`--runxfail` and got the same `AttributeError` from `thresholds.py:95`). On the 300,000-row baseline every policy
+has false positives, so the shipped report was unaffected. Fix (proposed here): `seg = summary[summary.segment ==
+segment] if len(summary) else summary`.
+
+**Fixed upstream since.** a09's correction pass found the same crash on its own (FAIR-16 in
+`docs/fairness_deep_audit.md`, LOW; there the unfixed code hit it in a09's FAIR-02 and FAIR-03 tests) and made
+exactly that change (`thresholds.py:94-96`), with its own regression test
+(`test_sprint_fairness.py::test_evaluate_reports_a_policy_without_false_positives_instead_of_failing`). It reached
+this branch with the merge of `worktree-sprint` at `8afcea0`. This audit's pin then passed, which strict mode
+reports as a failure (TST-01's process point once more), so only its marker was removed: the test stays, as an
+ordinary regression test, and it passes on the merged code.
 
 ## 4. What the tests verify
 
@@ -630,7 +649,7 @@ not depend on which tests ran before.
 | `test_chosen_review_band_respects_the_budget` (hypothesis) | budget and minimum cost checked on the table directly, not via `choose_band` | M19 |
 | `test_ensemble_abstention_uses_the_ensembles_own_threshold` | spy on the threshold; recomputed from the saved members; single-model threshold set to a sentinel | M08 |
 | `test_cli_and_api_give_the_same_decisions` | the two serving paths on one 60-row batch | serving skew |
-| four strict expected failures | TST-03, TST-14, TST-07, TST-05 (a) | pins; the last calls the `test_trust` test itself on a private copy of the run log, so it flips when that test is fixed |
+| four strict expected failures (three since TST-14's fix) | TST-03, TST-14, TST-07, TST-05 (a) | pins; the last calls the `test_trust` test itself on a private copy of the run log, so it flips when that test is fixed; TST-14's passed once a09 had fixed the crash, so its marker was removed and the test kept |
 
 Not written, on purpose: history tests by deleting the future or reordering rows (a01 added them in
 `test_sprint_methodology.py`), and tests for M11 (API key) and M17 (account identifier in the case-note facts), which
@@ -640,7 +659,8 @@ killed by tests merged later (section 5.1). They were kept because each checks s
 gives a different model; that calibration repairs a known distortion), but for those four mutants they are a second
 line, not the only one. One test was changed on the merge: the monitor's z is two-sample now, so the hand value is.
 One pin was removed: AUD-39's open part was fixed and tested by a07. One pin was added after the isolation runs
-(TST-05 a). The correction pass after the independent verification added `tests/test_sprint_testing_fix.py`, two
+(TST-05 a). And one pin became an ordinary test after the last merge: TST-14's, once a09 had fixed the crash it pins
+(section 3). The correction pass after the independent verification added `tests/test_sprint_testing_fix.py`, two
 guards of this audit's own files (section 14): one checks the TST-05 pin's stated evidence against `isolation.json`,
 the other that the registry record `record_results.py` writes for the 24 hand mutants carries no interval. Neither
 exercises the package, and neither is in any count in this document.
@@ -738,8 +758,8 @@ groups that are defined by the test labels) or the temporary directory's name
 - `release.json`: `checks.*.passed` and `reasons.*` differ. The gate's verdict is computed from test-split metrics;
   that is AUD-33 (known, open), seen here from a different angle. The verdict itself was "hold" in both builds.
 - The comparison covers what the modules save under `models/`, not their prose reports. a01's finding that
-  `experiments.py:93` names the weighting winner by test cost is a statement in `reports/experiments.md`, which this
-  check does not read.
+  `experiments.py:93` (at `653e707`; `:113` at this branch's head, after a18's changes to that file) names the
+  weighting winner by test cost is a statement in `reports/experiments.md`, which this check does not read.
 
 Strength: for these twelve modules on this workspace, a convincing negative (a deterministic comparison; one
 permutation is enough to expose a dependence unless it is on a statistic the permutation preserves, such as the
@@ -1044,8 +1064,8 @@ Each holds on the code at the head, on synthetic data, under the checks named:
    or accept that deleting a study script silently removes those kills.
 7. **Replace same-code oracles** in `test_aud01`, `test_aud03_conformal_alpha...` and `test_aud29` with direct
    checks on the table, as `test_chosen_review_band_respects_the_budget` does.
-8. **Guard `thresholds.evaluate`** against an empty disparity summary (TST-14) and skip the checkout assertion in
-   `test_tracking` outside a checkout (TST-13).
+8. **Skip the checkout assertion** in `test_tracking` outside a checkout (TST-13). (The other guard proposed here,
+   of `thresholds.evaluate` against an empty disparity summary, TST-14, has been made by a09.)
 9. **Put "run the pins after every fix" on the integration checklist** (TST-01), and register the markers of
    section 8 with `--strict-markers`.
 
@@ -1501,7 +1521,7 @@ H=scripts/sprint/a12-testing; R=$PWD/experiments/results/a12-testing
 $PY $H/run_all.py gate         # classification + the full suite in default order (with the repository snapshot)
 $PY $H/run_all.py isolation    # every file alone, reversed, shuffled within files, fully shuffled (seeds 1 and 2)
 $PY $H/run_all.py extras       # tuner on weak cells and on the baseline, label invariance, replay reference, pins
-$PY -m pytest -q tests/test_sprint_testing.py     # the new tests (4 strict expected failures)
+$PY -m pytest -q tests/test_sprint_testing.py     # the new tests (3 strict expected failures since TST-14's fix)
 $PY -m pytest -q tests/test_sprint_testing_fix.py # correction pass: guards of this audit's own files (section 14)
 
 # mutation runs change source files: run them in a scratch copy, never in the worktree (bash, not zsh: $T must split)
@@ -1531,7 +1551,7 @@ re-run here.
 | TST-03: `tune_threshold` costs thresholds that flag no fraud as if they flagged nothing | confirmed | `evaluate.py:37`; the minimal case returns 0.7 at a reported cost of 1, true cost 4; on 2,000 random weak models at 10:1 costs the reported cost differs from the true cost in 264. `threshold_on_weak_model.py` re-run reproduces its JSON exactly (validation 240 reported against 279 / 270 / 296 true; test 841 / 826 / 870 against 750 for flagging nothing), and `within.json` shows recall 0 and precision 0 for those rows. The baseline claim was checked by reading `threshold_on_baseline.json`, not re-run |
 | TST-05: test-order dependence | confirmed ((a) and (d) reproduced; (b) and (c) read, not re-run) | (a) the two test ids in that order: 1 failed (`KeyError: 'best'`), 1 passed; `isolation.json` shows the failure in 3 of 4 shuffles. (d) `test_sprint_calibration.py` alone: 25 passed; run after a `trained_workspace` test, the two together: 25 passed and 1 skipped (the guard). (b) and (c) were read in `isolation.json` and the code, not re-run |
 | TST-07: the replay test cannot fail on detection lag in the tests' workspace | confirmed | the pin, run with `--runxfail`, fails with "15 of 15"; `replay_reference.py` not re-run |
-| TST-14: `thresholds.evaluate` crashes when a policy has no false positive | confirmed | the pin, run with `--runxfail`, raises `AttributeError` (no attribute `segment`) from `thresholds.py:95` |
+| TST-14: `thresholds.evaluate` crashes when a policy has no false positive | confirmed | the pin, run with `--runxfail`, raises `AttributeError` (no attribute `segment`) from `thresholds.py:95`. (Fixed upstream after the verification, by a09's FAIR-16; the pin now passes and is an ordinary test: section 3) |
 | TST-10: no saved decision rule depends on the test labels | partially confirmed | the twelve-module `label_invariance.py` not re-run; its in-suite guard (evaluate, calibrate, conformal) passes on clean code and fails under M01 and M12. The other nine modules rest on the committed `label_invariance.json` |
 | TST-06, TST-08, TST-09, TST-11, TST-12, TST-13; the classification counts; the runtime shares | not checked | beyond the collected count (522), which matches |
 | TST-01; the held-out mutants (section 5.3) | not checked | not mentioned in the report; its passing full run at the head is consistent with TST-01's "fixed" |
@@ -1567,10 +1587,13 @@ carries the interval: the registry is outside this correction pass's files, so t
 orchestrator. Two line references carried over from the `969af5f` session pointed at lines that had since moved
 (`thresholds.py:50` is now `:65`, the per-segment tune in TST-03; `fairness.py:76` is now `:98`, the condition in
 TST-14). Section 2 calls the 24 mutants "hand-written" rather than "realistic". And the branch merged the later sprint
-head (four times), with the references that the merges moved updated (the note under the title lists them).
+head (six times), with the references that the merges moved updated (the note under the title lists them). The last
+of those merges brought a09's fix of TST-14, which made this audit's TST-14 pin pass and so fail the suite under
+strict mode; its marker was removed and the test kept, and TST-14 is marked fixed upstream (section 3). The
+verifier's "confirmed" for TST-14 stands: it describes the code at the branch head it checked.
 
 The verifier's overall recommendation was to merge with fixes: the main findings hold up, and the fixes it asked for
 were wording fixes. Before the merge the corrected branch gave 475 passed, 4 skipped, 44 xfailed (with the first guard
-above; as recorded in commit `eb4f421`). After merging `worktree-sprint` (at `c488089`, `6b313c5`, `a9c522a` and
-`2a80c35`) and adding the second guard, the full suite gives 760 passed, 4 skipped, 42 xfailed, exit 0 (806 collected;
-this audit's four pins still xfail, and none of the 42 passes unexpectedly), and ruff is clean.
+above; as recorded in commit `eb4f421`). After merging `worktree-sprint` (at `c488089`, `6b313c5`, `a9c522a`,
+`2a80c35`, `b1e3d6b` and `8afcea0`) and adding the second guard, the full suite gives FULL-SUITE COUNTS PENDING, and
+ruff FINAL LINT PENDING.
