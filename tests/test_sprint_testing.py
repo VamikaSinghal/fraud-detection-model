@@ -595,9 +595,11 @@ def test_cli_and_api_give_the_same_decisions(trained_workspace, tmp_path, monkey
 
 
 # ------------------------------------------------------------------------------------------------ open issues
-@open_issue("TST-14: thresholds.evaluate crashes when a policy has no false positive on the scored rows: "
-            "fairness.audit then returns a summary with no columns and `summary.segment` raises AttributeError "
-            "(thresholds.py:95), although the next lines already handle a missing segment")
+# TST-14 was a strict pin here: thresholds.evaluate crashed when a policy had no false positive on the scored rows
+# (fairness.audit then returns a summary with no columns, and `summary.segment` raised AttributeError at
+# thresholds.py:95). a09's correction pass found the same crash (its FAIR-16) and made the change this audit proposed
+# (thresholds.py:94-96, merged into worktree-sprint at 8afcea0), so the pin passed and failed the suite under strict
+# mode. Only its marker was removed: the test is kept as a regression test.
 def test_threshold_policy_report_survives_a_policy_with_no_false_positives():
     test = synth.generate(rows=1500, fraud_rate=0.02, seed=3)
     policies = {"global": {"__all__": 0.5}, "capped_fpr": {}, "per_segment_cost": {}}
