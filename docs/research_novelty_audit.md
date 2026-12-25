@@ -88,12 +88,11 @@ That combination is a case study in claim validity. It is not a new method.
    whenever the true probability exceeds about 1 / (1 + r), roughly the training prevalence (0.2% on ULB), so C5 tests
    against a weak baseline. The calibrated rule p >= 1/11 needs no threshold tuning (its isotonic calibrator is
    fitted on the labelled calibration partition). In none of the 8 runs is the tuned threshold significantly better
-   than it. The means are 228 for the tuned threshold against 215 for the
-   calibrated rule on ULB, and 23,219 against 22,574 on BAF, where the calibrated rule is significantly cheaper. That
-   is non-significance, not equivalence: the point estimates favour tuning on Handbook (+71 [-14, +149]),
-   `synthetic_paysim` seed 0 (+23 [-8, +61]) and ULB seed 1 (+15 [-16, +57]). The textbook threshold applied to the
-   raw score is unreliable for early-stopped boosting: on two `synthetic_paysim` seeds it flags nothing. See
-   section 5.1.
+   than it. The means are 228 for the tuned threshold against 215 for the calibrated rule on ULB, and 23,219 against
+   22,574 on BAF, where the calibrated rule is significantly cheaper. That is non-significance, not equivalence: the
+   point estimates favour tuning on Handbook (+71 [-14, +149]), `synthetic_paysim` seed 0 (+23 [-8, +61]) and ULB
+   seed 1 (+15 [-16, +57]). The textbook threshold applied to the raw score is unreliable for early-stopped
+   boosting: on two `synthetic_paysim` seeds it flags nothing. See section 5.1.
 3. **A17-03.** C6 says abstaining on the 5% least certain lowers the error rate. The rule nearly guarantees that
    outcome, because it abstains on the rows nearest the decision threshold, and those are the rows a calibrated
    score expects to be wrong most often. The calibrated probabilities alone, with no test labels, predict the
@@ -580,8 +579,8 @@ PR-AUC: served 0.8887, unweighted refit 0.8519 (one split, 58 frauds; the audit'
   - B and B2 are the pre-specified unweighted comparators. Isotonic regression significantly lowers their Brier in 8
     of 8 runs each (ULB B2 -0.000110 [-0.000228, -0.000006]; Handbook B -0.000143 [-0.000185, -0.000103]). B2 is
     deterministic, so for B2 that is 4 distinct models, one per dataset. That includes BAF and Handbook, where B's
-    ranking stays close to the weighted model's (PR-AUC 0.153 against 0.185 and 0.677 against 0.762). An earlier
-    version of this section did not report these results.
+    ranking does not collapse (PR-AUC 0.153 against 0.185 for the weighted model, and 0.677 against 0.762). An
+    earlier version of this section did not report these results.
   - B3 is an unweighted model with `l2_regularization=1.0`, added after B and B2 had been seen on test. Isotonic
     regression makes no detectable change to its Brier on ULB (3 of 3 seeds) or Handbook. It makes it worse on
     `synthetic_paysim` seed 0 only (+0.000052 [+0.000022, +0.000089]; seeds 1 and 2 inconclusive) and improves it
@@ -700,10 +699,10 @@ of [0.011, 0.134], which contains 0.02, so the evidence cannot say whether PR-AU
 that sd about 480 seeds would be needed before an interval could exclude 0.02. `synthetic_paysim`'s "contradicted"
 survives. A second point the table makes: on ULB the seed spread is a quarter of the test-set sampling half-width,
 so for a single reported PR-AUC the 75-fraud test set, not the seed, is the dominant source of noise. The strict
-expected-failure test
-`tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty` pins the rule; it starts passing (and so
-fails under strict mode) when the verdict uses an interval. **Strength: statistically convincing** that the published
-real-data verdict is not supported by its evidence (this is a property of the rule, not of new data).
+expected-failure test `tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty` pins the rule; it
+starts passing (and so fails under strict mode) when the verdict uses an interval. **Strength: statistically
+convincing** that the published real-data verdict is not supported by its evidence (this is a property of the rule,
+not of new data).
 
 Independent verification reproduced this with its own chi-square code. It got the same sd, intervals and verdicts on
 all 16 rows (ULB temporal native: PR-AUC 0.7551, 0.7925, 0.7563; sd 0.0213; CI [0.0111, 0.1337]). It confirmed that
@@ -1149,9 +1148,14 @@ Notes:
   - Sources are now named for the booster's 161 trees (`docs/privacy_deep_audit.md` section 4) and for "no
     detectable leak" (AUD-21's reading in `docs/audit_findings.json`). The log-loss share of the label-free
     correction now gives its per-run range (0.75 to 1.01).
+  - The calibrated rule p >= 1/11 needs no threshold tuning but does use labels: its isotonic calibrator is fitted
+    on the calibration partition (section 1, A17-02). The PSI paper is described as read from its abstract and
+    secondary citations everywhere it is cited (sections 1, 7 and this table).
 - **Later sprint evidence** is cited where it bears on a finding:
   - for A17-01, CAL-07 and the unweighted-training result in `docs/calibration_research.md`;
-  - for A17-05, the multi-draw, LiRA and early-stopping results in `docs/privacy_deep_audit.md`.
+  - for A17-05, the multi-draw, LiRA and early-stopping results in `docs/privacy_deep_audit.md`;
+  - for section 7 row 16 (segment audit), FAIR-05 to FAIR-07 in `docs/fairness_deep_audit.md`, merged into the
+    sprint branch during the third pass.
 
 ## References
 
