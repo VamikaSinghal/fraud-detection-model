@@ -48,7 +48,11 @@ def _evasion(rob, cf, unc) -> dict:
             "mitigations": ["Adversarial training (`hardened.joblib`), gated by `fraud-release` before promotion.",
                             "Evasion-risk flag from ensemble disagreement; OOD detector forcing review on novel "
                             "inputs.",
-                            "No raw score returned to end customers; API keys and rate limits are the deployer's job."],
+                            "API keys: with `FRAUD_API_KEY` set, scoring needs `X-API-Key`; the Docker image sets "
+                            "`FRAUD_REQUIRE_API_KEY=1`, so it refuses to score without a key; otherwise the API is "
+                            "open. Not mitigated: every accepted caller gets the raw and calibrated probabilities, "
+                            "the ensemble spread, the OOD score and, on request, SHAP reasons, and there is no rate "
+                            "or concurrency limit (`docs/security_audit.md`, SEC-02, SEC-10)."],
             "residual": "The strongest signals are accounting artefacts an informed adversary can remove. Recall on "
                         "clean data is not the operating recall; see `reports/robustness.md`."}
 
@@ -192,7 +196,10 @@ def _process(rel, lin) -> dict:
             "measured": m,
             "mitigations": ["Release gate with stated tolerances and a rollback copy; run log with git sha.",
                             "Lineage check with `--strict`; model card and report built only from artifacts.",
-                            "`/version` and `X-Model-Fingerprint` tie every decision to a model."],
+                            "`/version` and `X-Model-Fingerprint` serve the decision fingerprint, a hash of the "
+                            "estimator's content, its columns and the decision rule, so a decision can be tied to "
+                            "the model and rule that made it; it is not a file integrity check (that is "
+                            "`FRAUD_MODEL_SHA256`)."],
             "residual": "Tolerances are policy; the gate is only as honest as the people who set them."}
 
 

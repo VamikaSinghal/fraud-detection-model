@@ -41,6 +41,15 @@ def fit_edges(df: pd.DataFrame) -> dict:
             "origin_balance": float(pos.median()) if len(pos) else 0.0}
 
 
+def train_edges() -> dict | None:
+    """`fit_edges` on the training split, or None when there is no training split to fit on. The release gate uses it,
+    so its disparity uses the same groups as `reports/fairness.md` (AUD-37); the scorecard fits on the frame it has."""
+    path = config.PROCESSED_DIR / "train.parquet"
+    if not path.exists():
+        return None
+    return fit_edges(pd.read_parquet(path, columns=["amount", "oldbalanceOrg"]))
+
+
 def _amount_band(df, edges=None):
     if edges is None:  # within-frame quintiles: descriptive for one frame, not comparable across frames
         return pd.qcut(df["amount"], 5, labels=AMOUNT_LABELS, duplicates="drop")

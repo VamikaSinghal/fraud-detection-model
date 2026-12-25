@@ -29,7 +29,7 @@ from fraud_detection import config
 from fraud_detection.adversarial import recall_under_attack
 from fraud_detection.calibration import expected_calibration_error
 from fraud_detection.counterfactual import search
-from fraud_detection.fairness import audit
+from fraud_detection.fairness import audit, fit_edges
 from fraud_detection.features import engineer, to_matrix
 from fraud_detection.privacy import attack
 
@@ -61,7 +61,8 @@ def measure(bundle: dict, threshold: float, train: pd.DataFrame, test: pd.DataFr
            "attack_recall": float(recall_under_attack(bundle, frauds, threshold, seed)["combined"]["recall"]),
            "ece": expected_calibration_error(y, p),
            "mi_auc_fraud": float(attack(bundle["model"], Xtr, y_tr, Xte, y_te, seed, n_boot=0)["auc_fraud"])}
-    _, summary = audit(test.reset_index(drop=True), pred.astype(int))
+    # amount and origin-balance groups fitted on the training split, as in reports/fairness.md (AUD-37)
+    _, summary = audit(test.reset_index(drop=True), pred.astype(int), edges=fit_edges(train))
     out["disparity"] = float(summary["disparity_ratio"].max()) if len(summary) else float("nan")
     caught = test[pred & (y == 1)]
     if len(caught):

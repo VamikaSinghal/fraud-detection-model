@@ -144,8 +144,11 @@ def fit_ops(p_val: np.ndarray, y_val: np.ndarray, val_df: pd.DataFrame | None, b
                q=conformal.fit_quantiles(p_val, y_val, alpha), caps=caps)
 
 
-def seg_thresholds(caps: dict, types: np.ndarray) -> np.ndarray:
-    return np.array([caps.get(g, 1.0) for g in types], dtype=float)
+def seg_thresholds(caps: dict, types: np.ndarray, default: float) -> np.ndarray:
+    """Per-row cap threshold; a type validation never saw gets `default` (the global threshold), not 1.0, which
+    would make it impossible to flag (docs/fairness_deep_audit.md FAIR-02; no effect on the shipped split, where
+    all five types are in validation)."""
+    return np.array([caps.get(g, default) for g in types], dtype=float)
 
 
 def compose(p_raw: np.ndarray, ops: Ops, *, threshold: str = "D2", band: bool = True, conformal_router: bool = False,
@@ -173,7 +176,7 @@ def compose(p_raw: np.ndarray, ops: Ops, *, threshold: str = "D2", band: bool = 
         dec = route(dec, ood_flag, only_allowed=ood_only_allowed)
     if types is not None:
         has_band = band and threshold != "0.5"
-        dec = cap(dec, p_raw, seg_thresholds(ops.caps, types), REVIEW if has_band else ALLOW)
+        dec = cap(dec, p_raw, seg_thresholds(ops.caps, types, ops.t1), REVIEW if has_band else ALLOW)
     return dec
 
 

@@ -34,7 +34,7 @@ from sklearn.metrics import average_precision_score
 from fraud_detection import config, runlog
 from fraud_detection.adversarial import recall_under_attack
 from fraud_detection.calibration import expected_calibration_error
-from fraud_detection.fairness import DISPARITY_FLAG, audit
+from fraud_detection.fairness import DISPARITY_FLAG, audit, train_edges
 from fraud_detection.features import matrix
 
 RELEASE_PATH = config.ROOT / "reports" / "release.md"
@@ -60,7 +60,7 @@ def _measure(bundle, test, y, p, thr, seed) -> dict:
     pred = p >= thr
     frauds = test[test[config.TARGET] == 1].reset_index(drop=True)
     attacked = recall_under_attack(bundle, frauds, thr, seed)
-    _, summary = audit(test.reset_index(drop=True), pred.astype(int))
+    _, summary = audit(test.reset_index(drop=True), pred.astype(int), edges=train_edges())
     return {"name": bundle["name"], "threshold": thr, "columns": list(bundle["columns"]),
             "pr_auc": float(average_precision_score(y, p)),
             "recall": float(pred[y == 1].mean()) if (y == 1).any() else float("nan"),
