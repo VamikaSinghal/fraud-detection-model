@@ -1,0 +1,572 @@
+{
+ "slug": "a02-data-realism",
+ "summary": "On synthetic PaySim-shaped data, a two-column bookkeeping identity (oldbalanceDest > 0 and newbalanceDest == oldbalanceDest) flags 227 of 390 frauds and 0 of 299,610 legitimate rows in the shipped file. On three fresh draws the verifier saw 671 alerts, all frauds. Recording balances the same way for both classes (realism=\"consistent\", fraud behaviour unchanged) lowers the frozen pipeline's test PR-AUC from 0.829 to 0.368 (means of 3 joint seeds; paired drops -0.461 [-0.583, -0.332], -0.419 [-0.560, -0.268], -0.504 [-0.628, -0.386]; the verifier got -0.457 [-0.584, -0.349] at seed 42). That makes it statistically convincing that about half the headline is the generator's bookkeeping. The booster is not equivalent to bookkeeping rules. The 58 test frauds cannot separate it from a one-line rule (53 vs 47 caught, McNemar p = 0.11). On 1,170 fresh frauds, though, its recall is 0.930 against the rule's 0.794, and fourteen yes/no inputs (nine identities plus five type dummies) reach about 97% of its PR-AUC (0.859 vs 0.886, paired -0.027 [-0.047, -0.007]; verifier's runs). Without the identity, the ablation backbone moves from balance errors (-0.408 / -0.277 / -0.395 on default) to destination history (-0.208 / -0.239 / -0.184 on consistent), which is a lookup of the generator's pure mules. On consistent, consistent_dest and combined never lower recall and partial_drain is undecided (underpowered); split_transaction survives only with the branch-base attack and is inconclusive with the sprint's rewritten one. The OOD 50x lift falls to about 5x on the harder variant (directionally suggestive, 58 frauds per seed). DR-12 is refuted: the 0.889 / 0.752 / 0.847 seed spread is mostly training-seed noise (generator seed 43 alone gives 0.894; the model's random state alone moves 0.752 to 0.852). Two default-generator defects remain open under strict xfails: 3,129 zero-amount legit transfers, and legit drains that credit the pre-drain amount (the joint fix lowers PR-AUC by 0.090 [0.041, 0.151] at one generator seed). The PSI blind spot for 9 of 22 binary inputs that A02 found has since been fixed by the monitoring owner.",
+ "verification": {
+  "verified": true,
+  "recommendation": "Verifier at 03cb46e: merge_with_fixes. The correction agent applied all ten required fixes. The pre-registration note was never committed and no copy exists, so the document now says its timing cannot be independently verified. The verifier also confirmed two items outside the findings: the default generator output is byte-identical on 5 configurations, and the tests/lint claim holds (120 passed, 10 xfailed at 03cb46e). The fix was merged into worktree-sprint as 3cd23bd, and the A02 files there are identical to fix-branch head 1b251ba. Verdict: /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a02-data-realism.verdict.json. Fix report: /Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a02-data-realism.fix.json. Repo paths in this digest are relative to /Users/vamikasinghal/new_project/.claude/worktrees/sprint (branch worktree-sprint).",
+  "confirmed": 6,
+  "partially_confirmed": 4,
+  "refuted": 1,
+  "not_reproducible": 0,
+  "not_checked": 5,
+  "main_corrections": [
+   "DR-02 'The shipped booster cannot be told apart from bookkeeping rules; convincing that the gap is within noise' -> too little power on 58 test frauds (McNemar p = 0.11). On 1,170 fresh frauds booster recall is 0.930 vs H1 0.794 (198 vs 39 discordant), and the identity + type model reaches 0.859 vs 0.886, paired -0.027 [-0.047, -0.007] (about 97%). The booster is detectably better.",
+   "DR-12 'the default headline moves 0.14 with the generator seed alone; the shipped draw is the best of three' -> REFUTED. The harness seed moves generator, split and model together. Generator seed 43 alone gives 0.894; the model random state alone moves 0.752 to 0.852 on the seed-43 data. Most of the spread is one poor training-seed draw.",
+   "Seed-43 'identity model beats the full booster, +0.147 [+0.046, +0.273]' -> it scores above a poor training-seed draw of the full model; the row-bootstrap interval ignores training-seed variance.",
+   "'Fixing the second drain defect alone lowers PR-AUC by 0.09' -> consistent_drains fixes both drain defects together: -0.090 [-0.151, -0.041] at one generator/split seed, and -0.07 to -0.11 over four training seeds (verifier).",
+   "DR-04 'three of five attacks are artifacts', partial_drain an 'artifact', combined '+8, +1, +1' at every seed -> two attacks (consistent_dest, combined) do not lower recall on consistent. Combined is +8 at seed 42 and unchanged within one fraud at 43/44. partial_drain is undecided (expected loss 1-4 of 17-26 caught frauds). These numbers use the branch-base attacks; in a rerun with the rewritten attacks, split_transaction is inconclusive on consistent.",
+   "'copies and strengthens PaySim's bookkeeping artifacts' / 'PaySim-like, stronger' / 'would not transfer to real fraud' -> a different and weaker identity than real PaySim's (amount == oldbalanceOrg: precision 1.0, recall 0.978, docs/dataset_research.md). Whether anything transfers to real fraud cannot be judged from synthetic data.",
+   "DR-11 'carry only bookkeeping artifacts' -> 'no detectable signal beyond bookkeeping' (on the variants, intervals of about +/-0.08 contain 0).",
+   "Section 5.13 'a difference under about 0.05 between any two runs is within row-order noise' -> measured on one temporal split only (53 frauds, 5 permutations): 0.892-0.940, four of five in 0.925-0.940.",
+   "Section 5.4 'the model ranking is itself an artifact' / logistic regression 'does not drop at all' -> seed 42 only, unpaired intervals: directionally suggestive.",
+   "Section 3 'decision rules fixed before any variant result was seen (22:30)' -> written in an uncommitted note; timing not independently verifiable.",
+   "The 'statistically convincing' rule had been applied to single-seed one-knob effects -> row bootstraps omit training-seed variance (about 0.10). zero_balance_frauds -0.044, mule_legit_share on harder +0.135 and the time ablation at consistent seed 44 +0.060 are now directionally suggestive.",
+   "Recalled PaySim figures (type mix, per-type fraud counts, about 2.7M unique destinations, hour profile) -> labelled 'not measured here'; section 6 now points to A16's measurement on real PaySim.",
+   "Code: `python -m fraud_detection.synth --realism <non-default>` silently wrote to data/raw/synthetic.csv -> it now refuses without --out (ef1ada3, regression test)."
+  ]
+ },
+ "findings": [
+  {
+   "id": "DR-01",
+   "title": "A two-column bookkeeping identity is a zero-false-positive fraud signature in the shipped data",
+   "severity": "HIGH",
+   "strength": "statistically convincing (exact counts)",
+   "claim": "Synthetic. In the shipped file, oldbalanceDest > 0 and newbalanceDest == oldbalanceDest fires on 227 of 390 frauds (58%) and 0 of 299,610 legit rows. On the test split it gives 35 alerts, all frauds (recall 0.603). Cause (synth.py:44-48, 75 at af9bdc1): legit customer destinations are credited or overwritten by an unrelated draw, merchants start at 0, and 80% of frauds leave the destination untouched. The verifier saw 671 alerts, all frauds, on three fresh default draws (1,170 frauds).",
+   "evidence": "experiments/results/a02-data-realism/e4_time_entities.json (bookkeeping.default.funded_unchanged_destination_counts); e1_signatures_default_42.json; e8_pure_regions.json; doc section 5.1; verdict DR-01",
+   "verification": "confirmed",
+   "known_id": "AUD-20 (extends; AUD-20's rule had precision 0.02)",
+   "new": true
+  },
+  {
+   "id": "DR-02",
+   "title": "Bookkeeping rules and a fourteen-input identity model come close to the shipped booster, but the booster is detectably better",
+   "severity": "HIGH",
+   "strength": "statistically convincing that the booster beats H1 and the identity model (on the verifier's fresh data); underpowered on the 58 test frauds",
+   "claim": "Synthetic. Hand rule H1, written from the generator's constants, catches 47 of 58 test frauds with 94 alerts; the booster catches 53 with 92 (discordant 8 vs 2, exact McNemar p = 0.11, too few frauds to separate them). On 1,170 fresh frauds (verifier, seeds 1001-1003) booster recall is 0.930 vs H1's 0.794 (discordant 198 vs 39, p about 1e-26), at precision 0.525 vs 0.508. Nine identity bits plus five type dummies reach PR-AUC 0.859 vs 0.886 (about 97%), paired -0.027 [-0.047, -0.007]. On the harness seeds this model scored 0.828 / 0.903 / 0.841 against 0.889 / 0.752 / 0.847. Seed 43's +0.147 [+0.046, +0.273] reflects a poor training-seed draw of the full model.",
+   "evidence": "e1_signatures_default_42.json (hand_rule_vs_hgb: mcnemar_exact_p 0.109); sweep/default_{42,43,44}_core.json (simulator_detector); doc sections 5.1, 5.3; fresh-data numbers only in the verdict (verifier's own scripts, not committed)",
+   "verification": "partially_confirmed",
+   "known_id": "AUD-20 (extends)",
+   "new": true
+  },
+  {
+   "id": "DR-03",
+   "title": "About half the headline PR-AUC is class-specific bookkeeping",
+   "severity": "HIGH",
+   "strength": "statistically convincing",
+   "claim": "Synthetic. Frozen pipeline test PR-AUC, mean of 3 joint seeds: default 0.829, consistent 0.368, harder 0.081. Paired consistent minus default: -0.461 [-0.583, -0.332], -0.419 [-0.560, -0.268], -0.504 [-0.628, -0.386]; every interval excludes 0. The verifier's own pipeline at seed 42 gives 0.8887 -> 0.4278, paired -0.457 [-0.584, -0.349], and -0.48 / -0.42 at two other training seeds. At seed 42 the untuned booster (0.855 -> 0.447) and the forest (0.745 -> 0.196) also drop. Logistic regression goes 0.345 -> 0.373 (one seed, unpaired). Hyperparameters were tuned on default.",
+   "evidence": "experiments/results/a02-data-realism/summary.md; sweep/*_core.json; e9_model_classes.json; doc section 5.4; verdict DR-03 (seeds 43/44 and harder traced to JSON only)",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "DR-04",
+   "title": "Two evasion attacks (consistent_dest, combined) and the OOD detector's 'frauds are novel' work only against the generator's artifacts; partial_drain is undecided",
+   "severity": "MEDIUM",
+   "strength": "directionally suggestive (small counts); partial_drain highly uncertain",
+   "claim": "Synthetic, 58 test frauds per seed. With the attacks as at the branch base (af9bdc1), consistent_dest, partial_drain and combined never lower recall on consistent. Combined is +8 frauds at seed 42 and unchanged within one fraud at 43 and 44. partial_drain (+1 / 0 / 0) is underpowered: the expected loss is 1-4 of 17-26 caught frauds. Rerun with worktree-sprint's rewritten attacks: consistent_dest, combined and small_amounts counts are unchanged; partial_drain costs nothing at default seeds 42/43 and 6 frauds at 44, so it stays undecided. OOD fraud lift is 55 / 29 / 35 on default, 52 / 28 / 32 on consistent and 5.5 / 5.8 / 4.9 on harder. On harder the combined attack is flagged 0.02 / 0.02 / 0.00, at most 1.7 times the legit rate.",
+   "evidence": "sweep/*_trust.json; sweep_sprint_head/*_trust.json and README.md; doc section 5.5; verdict DR-04 (consistent seed-42 trust part bit-identical, 52x)",
+   "verification": "partially_confirmed",
+   "known_id": "AUD-14, AUD-15 (extends)",
+   "new": true
+  },
+  {
+   "id": "DR-05",
+   "title": "small_amounts measures a shortcut the booster chose among redundant artifacts",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing for the mechanism at seed 42 (exact counts); directionally suggestive across seeds",
+   "claim": "Synthetic. Under small_amounts, booster recall falls from 0.914 to 0.224 while the zero-false-positive identity stays at 0.603 (seed 42; same with the rewritten attacks). The loss survives consistent (relative loss 0.73-0.86 vs 0.61-0.77 on default) and is inconclusive on harder. Reading: this model's recall depends on fraud amounts being large; not that 'fraudsters evade by sending small amounts'.",
+   "evidence": "e1_signatures_default_42.json and e1_signatures_default_42_sprint_head.json (recall_under_attack); sweep/*_trust.json; doc sections 5.1, 5.5",
+   "verification": "not_checked (rules under attack not re-run; the verifier reproduced only the booster side on consistent seed 42, 22 -> 3 frauds)",
+   "new": true
+  },
+  {
+   "id": "DR-06",
+   "title": "'Temporal split beats random split' is not a stable property",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing that the comparison is unstable across joint seeds; unsupported as evidence about drift or a generator property",
+   "claim": "Synthetic. Temporal minus random PR-AUC is +0.04 / +0.20 / +0.06 on default, -0.21 / +0.29 / +0.11 on consistent and -0.06 / +0.04 / +0.02 on harder. On consistent the intervals do not overlap, in opposite directions, at seed 42 (0.22 [0.15, 0.31] vs 0.43 [0.31, 0.56]) and seed 43 (0.62 [0.49, 0.74] vs 0.33 [0.20, 0.47]). Late-window frauds carry more mule history in every run (68-77% vs 50-57%). The intervals are row bootstraps that omit training-seed variance (about 0.10).",
+   "evidence": "sweep/*_trust.json (temporal block); doc section 5.5; verdict DR-06 (seed 42 bit-identical; 43/44 not re-run)",
+   "verification": "partially_confirmed",
+   "new": true
+  },
+  {
+   "id": "DR-07",
+   "title": "The default generator writes zero-amount legit transfers and inconsistent legit drains",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing (exact counts); PR-AUC effect measured at one generator/split seed",
+   "claim": "Synthetic. There are 3,129 zero-amount legit rows (1.04%), all drains of empty accounts. Of 7,223 funded legit drains, 0% credit the destination with the recorded amount, against 73.2% of other legit TRANSFER/CASH_OUT rows (synth.py:45, 49-51 at af9bdc1). This turns intended hard negatives into easy ones. Realism(consistent_drains=True) fixes both together and lowers test PR-AUC by 0.090 [0.041, 0.151] (paired, generator/split seed 42). The verifier found -0.07 to -0.11 over four training seeds, every interval below 0. Other generator seeds were not run.",
+   "evidence": "e4_time_entities.json (zero_amount_rows legit 3,129); sweep/k_drains_42_pr.json; tests/test_sprint_data_realism.py strict xfails; verdict DR-07 (the 7,223 / 0% / 73.2% counts come from the verifier's recount, not a committed A02 result file)",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "DR-08",
+   "title": "PSI ignores every binary feature: 9 of the 22 inputs meant to be monitored, including the whole transaction-type mix, are never checked (at the audit's branch base; since fixed)",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing (deterministic)",
+   "claim": "At the branch base, drift.psi returned 0.0 for Bernoulli(0.1) vs Bernoulli(0.9) (two-bin PSI 3.54) and for a TRANSFER share moving 8% -> 50% (1.05). monitor.build_reference dropped the same features: the five type dummies, destIsMerchant, destIsNew, origEmptiedOut and orig_prior_txns_24h. destIsNew moves from 57.5% to 50.2% early vs late while drift.psi reports 0.0. The verifier confirmed this (3.46 and 0.97 on its draws; the reference keeps 13 features). Since then the monitoring owner (A07) has fixed both on worktree-sprint.",
+   "evidence": "experiments/results/a02-data-realism/e10_drift_blindspot.json; doc section 5.12; tests/test_sprint_data_realism.py::test_psi_sees_a_shift_in_a_binary_feature, ::test_monitor_reference_covers_binary_features; commit 2cb81ec (drift.psi_edges)",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "DR-09",
+   "title": "The generator has no time structure, so a temporal split cannot test drift",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing (for this generator; not independently checked)",
+   "claim": "Synthetic vs ULB (real, anonymized). Fraud rate by hour: chi-square p = 0.57; by day: p = 0.44; step KS p = 0.64. Early-vs-late adversarial AUC on stationary features is 0.555, and that residual comes from history accumulation (destIsNew) and the hourOfDay window boundary. On two days of ULB card data the same AUC is 0.909. Early vs late frauds: 0.53 synthetic vs 0.86 ULB.",
+   "evidence": "e4_time_entities.json (time); e2_adversarial_validation.json; e10_drift_blindspot.json; doc sections 5.7-5.8",
+   "verification": "not_checked",
+   "known_id": "AUD-07 (extends; confirms its latent half)",
+   "new": false
+  },
+  {
+   "id": "DR-10",
+   "title": "Mules are pure, so destination history is a mule lookup",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing (exact)",
+   "claim": "Synthetic. 390 frauds go to 178 destinations. 56 of them receive two or more frauds (69% of frauds), and 0 ever receive legit money. Among rows with destination history, 100% of frauds and 0% of legit rows go to a destination with an earlier fraud; that label lookup alone gives PR-AUC 0.544. The mule_legit_share knob does not fix this: it makes mules more conspicuous.",
+   "evidence": "e4_time_entities.json (entities.mules, entities.history); doc section 5.9; verdict DR-10 (purity recounted; the 100%/0% follows from it; mule_legit_share not re-run)",
+   "verification": "confirmed",
+   "known_id": "AUD-08 (extends; gives the mechanism)",
+   "new": false
+  },
+  {
+   "id": "DR-11",
+   "title": "The post-transaction balance columns carry no detectable signal beyond bookkeeping",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing on default; on the variants no detectable effect (not shown to be zero)",
+   "claim": "Synthetic. Decision-time model (no post-transaction balances) minus the full model: -0.42 / -0.32 / -0.46 on default (all CIs below 0). On consistent it is -0.01 / +0.05 / +0.03 and on harder -0.02 / 0.00 / +0.03; none is below 0, and the intervals are about +/-0.08 on 58 frauds. The verifier got -0.421 [-0.543, -0.306] on default and -0.010 [-0.097, +0.063] on consistent at seed 42. Models that follow the data card and use no balance columns score 0.33 (mean) on default and 0.32 on consistent.",
+   "evidence": "sweep/*_core.json (restricted_models); doc section 5.3; verdict DR-11",
+   "verification": "partially_confirmed (title weakened from 'carry only bookkeeping artifacts')",
+   "new": true
+  },
+  {
+   "id": "DR-12",
+   "title": "Refuted as worded (was: 'the default headline moves 0.14 with the generator seed alone; the shipped draw is the best of three')",
+   "severity": "LOW",
+   "strength": "unsupported (refuted)",
+   "claim": "Synthetic. Joint seeds 42 / 43 / 44 give 0.889 / 0.752 / 0.847 (OOD lift 55 / 29 / 35), but the harness seed changes generator, split and model together. Verifier: generator 43 with split and model at 42 gives 0.894, above the shipped 0.889. On the seed-43 data and split, model random_state 43 / 42 / 0 gives 0.752 / 0.852 / 0.838. Most of the 0.14 is one poor training-seed draw (early stopping), a noise source of about 0.10 that the row bootstrap does not cover.",
+   "evidence": "sweep/default_{42,43,44}_core.json; verdict DR-12 (verifier's own runs); doc section 5.4",
+   "verification": "refuted",
+   "known_id": "AUD-16, AUD-17 (the training-seed noise it reveals extends them)",
+   "new": false
+  },
+  {
+   "id": "DR-13",
+   "title": "The shipped temporal PR-AUC depends on the row order",
+   "severity": "LOW",
+   "strength": "statistically convincing that row order moves this one number (deterministic); unsupported as a general noise threshold",
+   "claim": "Synthetic. With the same rows, features and hyperparameters, the temporal PR-AUC is 0.9381 in drift.py's concatenation order (the shipped number, exact), 0.9276 in the generator's order, and 0.892-0.940 over five random permutations (four of them in 0.925-0.940). The cause is HistGradientBoosting's positional early-stopping split. One temporal split, 53 test frauds.",
+   "evidence": "experiments/results/a02-data-realism/e7_temporal_row_order.json; doc section 5.13; drift.py:127",
+   "verification": "not_checked (committed JSON matches the text; the generalisation was removed after verification)",
+   "new": true
+  },
+  {
+   "id": "DR-14",
+   "title": "'A depth-3 tree gets most of the way' is not a marker of synthetic data",
+   "severity": "NOT AN ISSUE",
+   "strength": "statistically convincing (3 split seeds; not independently checked)",
+   "claim": "Synthetic vs ULB (real, anonymized). A depth-3 tree reaches 0.24 of the booster's PR-AUC on the synthetic default and 0.93 on ULB (booster 0.772 / 0.757 / 0.716 on ULB). One threshold on V18 isolates 14.4% of ULB frauds with no legit row. On the synthetic default no single threshold isolates any fraud, but one two-column identity isolates 58%. What marks the synthetic data is exactness, not shallowness. Two-feature pure regions were not searched on ULB.",
+   "evidence": "e5_real_reference.json; e8_pure_regions.json; e1_signatures_default_42.json; doc section 5.10",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "DR-15",
+   "title": "dataset_provenance.md's 'only 0.15% of accounts repeat, so no history' probably holds for origins only",
+   "severity": "LOW",
+   "strength": "highly uncertain",
+   "claim": "This matches the recalled origin-id duplication of the Kaggle PaySim file. Destination ids are reported to repeat far more (about 2.7M unique in 6.36M rows), but that figure is recalled, unverified, and nothing was downloaded. It matters because the project's history features are destination features. A16 has since measured the open PaySim copy and corrected the provenance doc (see cross_links).",
+   "evidence": "doc sections 6 and 4 ('needs real PaySim'); verdict DR-15 (rests on recalled figures)",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "DR-16",
+   "title": "'Balance arithmetic is the backbone' holds only where the generator writes the label into the balances; without that, the backbone becomes the mule history",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing",
+   "claim": "Synthetic. Dropping balance_errors costs -0.408 / -0.277 / -0.395 on default (all CIs below 0; seed 42 reproduces models/ablation.json -0.4081). On consistent it costs -0.016 / +0.029 / -0.017 and on harder -0.018 / +0.003 / +0.025 (all CIs contain 0). Dropping history on consistent costs -0.208 / -0.239 / -0.184 (all CIs below 0), and history is the top group on test and validation at every seed. On harder nothing is clearly load-bearing. The verifier got -0.016 [-0.091, +0.051] and -0.208 [-0.323, -0.089] on consistent at seed 42.",
+   "evidence": "sweep/*_ablation.json; summary.md; doc section 5.6; verdict DR-16",
+   "verification": "confirmed",
+   "known_id": "AUD-20 (extends: AUD-20 already said the ablation describes the generator; DR-16 quantifies it and finds the backbone moves to mule history)",
+   "new": true
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "Test PR-AUC 0.8887 (recall 0.914) describes the model's skill at detecting fraud",
+   "evidence": "Statistically convincing, synthetic. About half of it is generator bookkeeping: 0.368 mean on the bookkeeping-consistent variant vs 0.829 on default. The paired drop is significant at every seed, and the verifier reproduced it at seed 42 and two more training seeds. Nine identity bits plus type reach about 97% of the PR-AUC on fresh data (0.859 vs 0.886). The single number also moves with the training seed (0.752 -> 0.852 on the seed-43 data).",
+   "where": "README.md:94; models/test_metrics.json"
+  },
+  {
+   "claim": "'Removing balance-error features costs 0.408 PR-AUC': balance arithmetic is the backbone",
+   "evidence": "Statistically convincing, synthetic. The number reproduces on default (0.28-0.41 over 3 seeds), but those features are where the generator writes its fraud-only identities. On consistent, dropping them costs nothing detectable (-0.016 / +0.029 / -0.017), and the mule-history group becomes the backbone (-0.18 to -0.24).",
+   "where": "README.md:98; models/ablation.json"
+  },
+  {
+   "claim": "consistent_dest and combined attacks cut recall (as statements about evasion)",
+   "evidence": "Directionally suggestive, synthetic. Neither lowers recall on consistent at any seed (combined +8 frauds at seed 42, within one fraud at 43/44), with the branch-base and the rewritten attacks alike. They act only on the default generator's bookkeeping identities. partial_drain is undecided (underpowered).",
+   "where": "reports/robustness.md:11,14; models/robustness.json"
+  },
+  {
+   "claim": "OOD-flagged rows are about 50x (55x) as likely to be fraud; the detector catches the combined attack",
+   "evidence": "Directionally suggestive, synthetic. This holds while frauds are behaviourally extreme (28-52x on consistent). On harder the lift is about 5x (5.5 / 5.8 / 4.9) and the combined attack is never caught (flagged 0.02 / 0.02 / 0.00). The 55x is the highest of three joint seeds (29x, 35x).",
+   "where": "reports/ood.md:19,45; REPORT.md:364; README.md:103; models/ood.json"
+  },
+  {
+   "claim": "Temporal split PR-AUC 0.9381 vs random 0.8887 (time-based validation is at least as good)",
+   "evidence": "Convincing that the comparison is unstable; unsupported as evidence about drift. Temporal is ahead at all three default seeds, but the sign flips across seeds on both variants (consistent -0.21 / +0.29 / +0.11). The generator has no drift (stationary adversarial AUC 0.555), and late-window frauds carry more mule history. On that one split, 0.9381 itself moves between 0.892 and 0.940 with row order.",
+   "where": "reports/drift.md:11-12; README.md:110; models/drift.json"
+  },
+  {
+   "claim": "synth.py module docstring: 'Legit rows keep balances consistent'",
+   "evidence": "Exact counts, synthetic. The file has 3,129 zero-amount legit drains, and legit drains credit the destination with the pre-drain amount (0% of 7,223 funded drains consistent vs 73.2% of other legit TRANSFER/CASH_OUT). Both defects are open and pinned.",
+   "where": "src/fraud_detection/synth.py (module docstring; drain code at :45, 49-51 at af9bdc1)"
+  }
+ ],
+ "survived": [
+  {
+   "claim": "small_amounts cuts recall sharply",
+   "evidence": "Directionally suggestive, synthetic. It survives the consistent variant: relative loss 0.73-0.86 vs 0.61-0.77 on default (3 seeds), with the same counts under the rewritten attack. It is inconclusive on harder (4-6 frauds caught clean). Reading: the model's recall depends on fraud amounts being large. sweep/*_trust.json, sweep_sprint_head/*_trust.json; doc sections 5.5, 9."
+  },
+  {
+   "claim": "split_transaction cuts recall",
+   "evidence": "Directionally suggestive, branch-base attack only. That version survives consistent (relative loss 0.24-0.55 vs 0.29-0.37 on default). With the attack as rewritten on worktree-sprint it is inconclusive on consistent (0.09 / 0.15 / -0.47; recall rises at seed 44). Doc sections 5.5, 9."
+  },
+  {
+   "claim": "The OOD detector catches a currency x100 shift",
+   "evidence": "Statistically convincing, synthetic: 0.87-0.88 flagged on every variant and seed (sweep/*_trust.json)."
+  },
+  {
+   "claim": "The random split is exchangeable (no train/test leakage by construction)",
+   "evidence": "Statistically convincing: adversarial AUC 0.499 (synthetic default), 0.501 (harder), 0.502 (ULB, real anonymized) (e2_adversarial_validation.json)."
+  },
+  {
+   "claim": "Absolute time features are harmless on this data (AUD-07's latent half)",
+   "evidence": "Statistically convincing for this generator only: hour p = 0.57, day p = 0.44, step KS p = 0.64, and the time-only ablation sits at the base rate, 0.0013 (e4_time_entities.json)."
+  },
+  {
+   "claim": "AUD-20: synthetic-data artifacts drive several findings",
+   "evidence": "Held and quantified: about half the headline is bookkeeping (DR-03), there is a zero-false-positive identity (DR-01), and the ablation backbone moves to mule history (DR-16). Synthetic."
+  },
+  {
+   "claim": "AUD-08: the random split shares mule destinations (69% of test frauds go to a destination that received a training fraud)",
+   "evidence": "Held, with the mechanism found: mules are pure (0 of 178 fraud destinations ever receive legit money; DR-10)."
+  },
+  {
+   "claim": "The shipped pipeline numbers are reproducible",
+   "evidence": "The harness reproduces test PR-AUC 0.8887, recall 0.9138, precision 0.5761 and threshold 0.6053, models/robustness.json, models/ood.json, ablation -0.4081, LR 0.3453 and RF 0.7451. The temporal 0.9381 reproduces only in drift.py's row order (repro_check.json, e7, e9). The default generator output stays byte-identical (sha256 ccd154d7...636d); the verifier confirmed this on 5 configurations."
+  }
+ ],
+ "bugs": [
+  {
+   "what": "The default generator writes zero-amount legit 'drains' of empty accounts: 3,129 rows, 1.04% of the shipped file",
+   "where": "src/fraud_detection/synth.py:49-51 at af9bdc1 (about 80 lines lower on worktree-sprint, unchanged)",
+   "status": "open, pinned by strict xfail tests/test_sprint_data_realism.py::test_default_generator_writes_no_zero_amount_transactions. The fix exists as Realism(consistent_drains=True) but is not applied to the default, because applying it would change every downstream number.",
+   "evidence": "e4_time_entities.json (zero_amount_rows legit 3,129); doc section 5.2; verdict DR-07"
+  },
+  {
+   "what": "Legit drains credit the destination with the pre-drain amount, so the intended hard negatives carry an inconsistency only they have",
+   "where": "src/fraud_detection/synth.py:45, 49-51 at af9bdc1",
+   "status": "open, pinned by strict xfail tests/test_sprint_data_realism.py::test_default_legit_drains_credit_the_destination_with_the_recorded_amount",
+   "evidence": "0% of 7,223 funded legit drains are consistent vs 73.2% of other legit TRANSFER/CASH_OUT (verifier recount). The joint drain fix costs -0.090 [-0.151, -0.041] PR-AUC (sweep/k_drains_42_pr.json)."
+  },
+  {
+   "what": "drift.psi returned 0.0 for binary features and monitor.build_reference dropped them, so 9 of 22 monitorable inputs (all five type dummies, destIsMerchant, destIsNew, origEmptiedOut, orig_prior_txns_24h) were never monitored",
+   "where": "src/fraud_detection/drift.py:27-36 (psi) and src/fraud_detection/monitor.py:43-45 (build_reference) at the branch base",
+   "status": "fixed on worktree-sprint by the files' owner (A07: drift.psi_edges in commit 2cb81ec; monitor.build_reference now bins with psi_edges). Regression tests tests/test_sprint_data_realism.py::test_psi_sees_a_shift_in_a_binary_feature and ::test_monitor_reference_covers_binary_features were strict xfails and are now ordinary tests.",
+   "evidence": "e10_drift_blindspot.json (drift.psi 0.0 vs two-bin 3.54 and 1.05); verdict DR-08"
+  },
+  {
+   "what": "`python -m fraud_detection.synth --realism <non-default>` silently overwrote the canonical data/raw/synthetic.csv; this was introduced by A02's own realism option",
+   "where": "src/fraud_detection/synth.py main() (lines 261-274 on worktree-sprint)",
+   "status": "fixed in ef1ada3 with regression test tests/test_sprint_data_realism.py::test_cli_refuses_to_write_a_variant_to_the_canonical_path (the fix report says it fails on the unfixed code)",
+   "evidence": "verifier code review of synth.py, minor issue (1); fix report"
+  },
+  {
+   "what": "Published texts present generator-bookkeeping-dependent or unstable results as findings: the 0.8887 headline as skill, the balance_errors backbone, 'catches combined_attack', 55x OOD lift, temporal 0.9381 vs random 0.8887",
+   "where": "README.md:94, 98, 103, 110 (regenerated by fraud-report); reports/ood.md:19, 45; REPORT.md:364; reports/robustness.md:11, 14; reports/drift.md:11-12",
+   "status": "open, documented only (doc section 8; the section 11 proposals are not applied; regeneration and rewording pending in final_checklist.md)",
+   "evidence": "doc sections 5.4-5.6, 5.13, 8"
+  },
+  {
+   "what": "e1_signatures.py docstring said H1 was written 'before looking at any data'; class-level shares had in fact been seen first",
+   "where": "scripts/sprint/a02-data-realism/e1_signatures.py (docstring)",
+   "status": "fixed in e0d9aef (documentation; no test needed)",
+   "evidence": "verifier code review of e1_signatures.py; doc section 5.1"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "repro_check: harness against the shipped run; default output byte identity",
+   "design": "Rebuild the documented pipeline in memory (common.py) and compare splits and metrics with the shipped artifacts. Compare the sha256 of the default CSV from the original (af9bdc1) and the branch generator.",
+   "data": "synthetic (default generator, seed 42)",
+   "scale": "300,000 rows, 390 frauds; 58 test frauds",
+   "result": "Frames equal data/processed parquet. PR-AUC 0.8887, recall 0.9138, precision 0.5761, threshold 0.6053 as shipped. sha256 ccd154d7...636d is identical before and after the change.",
+   "uncertainty": "deterministic; the verifier confirmed byte identity on 5 configurations (2 of its choosing)",
+   "artifacts": "experiments/results/a02-data-realism/repro_check.json; scripts/sprint/a02-data-realism/repro_check.py; byte-identity tests in tests/test_sprint_data_realism.py"
+  },
+  {
+   "name": "E1 signatures, shallow trees, hand rule H1, rules under attack",
+   "design": "One- and two-condition rules, depth 1-6 trees with and without identity bits, and a hand rule from the generator's constants, each against the booster. Fitted on train, operating points chosen on validation, test scored once, exact McNemar. Rules are re-scored under the five evasion attacks: branch-base versions and versions rewritten on worktree-sprint.",
+   "data": "synthetic (default, seed 42 = shipped split)",
+   "scale": "45,000 test rows, 58 frauds; one seed",
+   "result": "R_dest: 35 alerts, precision 1.000, recall 0.603. H1 catches 47/58 with 94 alerts vs the booster's 53/58 with 92 (p = 0.11). Trees of depth 1/2/3 reach 0.046 / 0.148 / 0.240; with identity bits 0.046 / 0.191 / 0.504, and depth 4 reaches 0.713. Under small_amounts the booster scores 0.224 and R_dest 0.603. With the rewritten attacks the booster scores 0.914 on partial_drain and 0.741 on split_transaction.",
+   "uncertainty": "58 frauds, one seed. H1 was written from the code after seeing class-level shares; no threshold was tuned. The sprint-head rerun was not re-run by the verifier.",
+   "artifacts": "experiments/results/a02-data-realism/e1_signatures_default_42.json, e1_signatures_default_42_sprint_head.json (also _consistent_42, _harder_42)"
+  },
+  {
+   "name": "E6 core: PR-AUC by generator variant, simulator detector, decision-time and data-card models",
+   "design": "Frozen tuned booster on default / consistent / harder variants. Variants of one seed share rows, labels and split, so differences are paired. Restricted-input models: S1 (six bookkeeping identities), S2 + type, decision-time, data-card compliant.",
+   "data": "synthetic (3 generator variants)",
+   "scale": "3 variants x 3 joint seeds (42/43/44); 300,000 rows and 390 frauds per draw; 58 test frauds",
+   "result": "Mean PR-AUC 0.829 / 0.368 / 0.081. Paired consistent minus default -0.461 / -0.419 / -0.504; harder minus consistent -0.281 / -0.284 / -0.296; all CIs exclude 0. S2 + type scores 0.828 / 0.903 / 0.841. Decision-time minus full is -0.42 / -0.32 / -0.46 on default and about 0 on the variants. Data-card models score 0.33 / 0.32 mean.",
+   "uncertainty": "500-resample row bootstraps (paired 1,000) omit training-seed variance (about 0.10). One harness seed sets generator, split and model together. Hyperparameters were tuned on default.",
+   "artifacts": "experiments/results/a02-data-realism/sweep/<variant>_<seed>_core.json; summary.md; summary.json; scores/*.npz"
+  },
+  {
+   "name": "E6 trust: evasion, OOD and temporal vs random by variant, plus a rerun with the rewritten attacks",
+   "design": "The five attacks of adversarial.py on the 58 test frauds; ood.attach (isolation forest at a 1% validation flag rate plus the range envelope); drift.temporal_split against the random split, each with and without history. Verdict rules: direction holds and magnitude is within 2x on all seeds. Rerun after verification with worktree-sprint's rewritten attacks (default and consistent).",
+   "data": "synthetic",
+   "scale": "3 variants x 3 joint seeds; rerun 2 variants x 3 seeds; temporal test windows hold 53-71 frauds",
+   "result": "consistent_dest and combined never lower recall on consistent (combined 0.52 / 0.47 / 0.31 vs clean 0.38 / 0.45 / 0.29). small_amounts relative loss is 0.73-0.86 on consistent. split_transaction loses 0.55 / 0.31 / 0.24 with the branch-base attack and 0.09 / 0.15 / -0.47 with the rewritten one. OOD lift is 55 / 29 / 35, 52 / 28 / 32 and 5.5 / 5.8 / 4.9 (default / consistent / harder); currency_x100 is flagged 0.87-0.88 everywhere. Temporal minus random: default +0.04 / +0.20 / +0.06, consistent -0.21 / +0.29 / +0.11.",
+   "uncertainty": "1.7 recall points per fraud; harder evasion is noise (4-6 frauds caught clean); the attacks are generator-relative; the rerun was not re-run by the verifier.",
+   "artifacts": "experiments/results/a02-data-realism/sweep/*_trust.json; sweep_sprint_head/*_trust.json and README.md"
+  },
+  {
+   "name": "E6 ablation by variant",
+   "design": "Drop each ablation.GROUPS group in turn and refit the frozen booster; paired 300-resample intervals; rank load-bearing groups on test and validation.",
+   "data": "synthetic",
+   "scale": "7 groups x 3 variants x 3 joint seeds",
+   "result": "balance_errors: -0.408 / -0.277 / -0.395 on default; CIs contain 0 on consistent and harder. history on consistent: -0.208 / -0.239 / -0.184, top group on test and validation at every seed. Only one of 63 intervals excludes 0 upward (time at consistent seed 44, +0.060 [+0.002, +0.112]), about chance level.",
+   "uncertainty": "row bootstrap only; seed 42 consistent reproduced by the verifier; 43/44 and harder traced to JSON",
+   "artifacts": "experiments/results/a02-data-realism/sweep/*_ablation.json"
+  },
+  {
+   "name": "E6 one knob at a time",
+   "design": "Default generator with one mechanism changed, same rows and split, paired against default 0.889 (1,000 resamples).",
+   "data": "synthetic",
+   "scale": "9 knobs plus mule_legit_share on harder; one generator/split/model seed (42)",
+   "result": "fraud_dest_noise -0.171 [-0.261, -0.099]; consistent_drains -0.090 [-0.151, -0.041]; consistent_drains with three times the legit drains -0.178 [-0.265, -0.099]; balance_noise -0.227 [-0.338, -0.124]; zero_balance_frauds -0.044 [-0.088, -0.009]; fraud_dest_credit -0.058 [-0.130, +0.014]. Fraud balances, fraud amounts and mule_legit_share stay within noise. The three consistent mechanisms together cost 0.46, more than their summed separate effects (0.32). mule_legit_share raises harder from 0.147 to 0.282.",
+   "uncertainty": "Single seed. Effects comparable to the training-seed noise of about 0.10 are directionally suggestive only. Only the drain fix was checked over training seeds (verifier).",
+   "artifacts": "experiments/results/a02-data-realism/sweep/k_*_42_pr.json, sweep/harder_mule_legit_42_pr.json"
+  },
+  {
+   "name": "E9 untuned model classes",
+   "design": "The three model classes of train.build_models with untuned settings on the same rows of each variant.",
+   "data": "synthetic",
+   "scale": "seed 42 only",
+   "result": "LR 0.345 / 0.373 / 0.046; RF 0.745 / 0.196 / 0.030; untuned HGB 0.855 / 0.447 / 0.087 (default / consistent / harder). The default column reproduces the shipped numbers.",
+   "uncertainty": "one seed, unpaired intervals; the ranking change is directionally suggestive",
+   "artifacts": "experiments/results/a02-data-realism/e9_model_classes.json"
+  },
+  {
+   "name": "E2 adversarial validation",
+   "design": "A booster separates two row sets; 5-fold out-of-fold ROC-AUC; random split vs temporal (first 70% vs last 15%) on several feature sets.",
+   "data": "synthetic default and harder (seed 42); ULB (real, anonymized)",
+   "scale": "at most 40,000 rows per side; fraud-only sets of about 53 per side",
+   "result": "Random split: 0.499 / 0.501 / 0.502. Temporal, stationary features: 0.555 synthetic vs 0.909 ULB. Frauds only: 0.53 vs 0.86.",
+   "uncertainty": "fold sd 0.002-0.006 (0.03-0.07 for the fraud-only sets); not re-run by the verifier",
+   "artifacts": "experiments/results/a02-data-realism/e2_adversarial_validation.json"
+  },
+  {
+   "name": "E4 time, entities and bookkeeping profile",
+   "design": "Descriptive tests on the full shipped file: chi-square by hour and day, KS on steps, Poisson dispersion, entity degrees, bookkeeping identity shares by class.",
+   "data": "synthetic (shipped file)",
+   "scale": "300,000 rows, 390 frauds",
+   "result": "Hour p = 0.57, day p = 0.44, KS p = 0.64. 299,954 unique origins. 178 fraud destinations, 0 of which receive legit money. R_dest catches 227 frauds and 0 legit rows. 3,129 zero-amount legit rows.",
+   "uncertainty": "exact counts; time tests not re-run by the verifier",
+   "artifacts": "experiments/results/a02-data-realism/e4_time_entities.json"
+  },
+  {
+   "name": "E5 and E8 real-data reference and zero-false-positive regions",
+   "design": "Same frozen booster configuration and shallow trees on ULB with stratified 70/15/15 splits; the largest fraud share isolated by a single one-sided threshold with no legit row.",
+   "data": "ULB (real, anonymized); synthetic default and harder",
+   "scale": "284,807 rows, 492 frauds, 74 test frauds per split; 3 split seeds",
+   "result": "ULB booster 0.772 / 0.757 / 0.716; depth-3 tree share 0.93 (ULB) vs 0.24 (synthetic). V18 alone isolates 14.4% of ULB frauds. On synthetic default no single threshold isolates any fraud, against 58% for R_dest; harder isolates 0%.",
+   "uncertainty": "two-feature regions not searched on ULB; not re-run by the verifier",
+   "artifacts": "experiments/results/a02-data-realism/e5_real_reference.json, e8_pure_regions.json"
+  },
+  {
+   "name": "E7 temporal row order",
+   "design": "Same rows, features and hyperparameters; only the row order changes.",
+   "data": "synthetic (shipped)",
+   "scale": "one temporal split, 53 test frauds, 5 permutations",
+   "result": "0.9381 in drift.py order (exact), 0.9276 in generator order, 0.892-0.940 across permutations",
+   "uncertainty": "one split; not re-run by the verifier",
+   "artifacts": "experiments/results/a02-data-realism/e7_temporal_row_order.json"
+  },
+  {
+   "name": "E10 drift blind spot",
+   "design": "Univariate early-vs-late shifts and drift.psi on constructed binary shifts; count PSI-blind monitorable features on validation.",
+   "data": "synthetic (shipped)",
+   "scale": "22 monitorable features",
+   "result": "drift.psi gives 0.0 where the two-bin PSI is 3.54 and 1.05. 9 of 22 features are PSI-blind. destIsNew moves 57.5% -> 50.2% with PSI 0.0.",
+   "uncertainty": "deterministic; confirmed by the verifier",
+   "artifacts": "experiments/results/a02-data-realism/e10_drift_blindspot.json"
+  },
+  {
+   "name": "Independent verification (verifier's own pipeline)",
+   "design": "Rebuilt without common.py at 03cb46e. Fresh default draws; seed decomposition (generator / split / model); drain fix over training seeds; consistent seed-42 trust part re-run.",
+   "data": "synthetic (shipped data and fresh draws, seeds 1001-1003)",
+   "scale": "900,000 fresh rows, 1,170 frauds; model seeds 0, 1, 2, 42, 43",
+   "result": "R_dest: 671 alerts, all frauds. Booster recall 0.930 vs H1 0.794. Identity + type model 0.859 vs 0.886, paired -0.027 [-0.047, -0.007]. Consistent drop -0.457 [-0.584, -0.349], and -0.479 / -0.420 at model seeds 0 / 1. Generator 43 alone gives 0.894; the model seed alone moves 0.752 to 0.852. Drain fix: -0.073 / -0.089 / -0.113 / -0.072.",
+   "uncertainty": "Seeds 43/44, harder and DR-05/09/13/14/15 were not re-run. The verifier's scripts and outputs were in a temporary scratchpad that no longer exists; only the numbers remain in the verdict.",
+   "artifacts": "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/reports/a02-data-realism.verdict.json (copy: experiments/results/orchestrator/agent_reports/a02-data-realism.verdict.json); doc section 12"
+  }
+ ],
+ "open_issues": [
+  "Not independently re-run: seeds 43/44 and the harder variant (traced to committed JSON only); DR-05, DR-09, DR-13, DR-14, DR-15; the mule_legit_share result; and the post-verification reruns (sweep_sprint_head/, e1_signatures_default_42_sprint_head.json).",
+  "The verifier's fresh-data results (DR-01's 671 alerts, DR-02's 0.930 vs 0.794 and 0.859 vs 0.886), its seed decomposition (DR-12) and the drain fix over training seeds exist only as numbers in the verdict JSON. Its scripts and outputs were in a temporary scratchpad that no longer exists.",
+  "Some document numbers are not stored in any committed A02 result file. One is the count of 7,223 funded legit drains, 0% vs 73.2% crediting, which the verifier confirmed with its own count. The other is the paired interval [+0.034, +0.263] for mule_legit_share on harder; only the point value +0.135 can be derived (0.147 in sweep/harder_42_core.json, 0.282 in sweep/harder_mule_legit_42_pr.json).",
+  "Every interval is a row bootstrap of one fitted model and leaves out training-seed variance (about 0.10 on one data set). The harness's joint seed (common.py, rated 'questionable' by the verifier) confounds generator, split and model, so the seed-43 columns mix a generator draw with a poor training draw.",
+  "Hyperparameters were tuned on the default generator. A booster re-tuned on consistent was not run; E9 checks untuned classes at seed 42 only.",
+  "harder is a stress test, not a calibrated model of real fraud. The five evasion attacks are generator-relative. Evasion counts on harder (4-6 frauds caught clean) are noise.",
+  "The timing of the pre-registration cannot be verified (uncommitted note). The 12 registry records were written after the runs by record_results.py and carry results commit 4f85d4b, not a commit made before the runs.",
+  "Sections 6, 7 (row 12) and 10 still list real-PaySim mule reuse as unknown. A16 has since measured that PaySim has no mule pool. The hour-of-day profile and the funded-unchanged share among real frauds are not measured in this audit. Section 6 says 744 steps; A16-12 measured 743.",
+  "Two-feature zero-false-positive regions were not searched on ULB, so the exactness contrast with real data is qualitative.",
+  "The two generator defects remain in the default output (strict xfails), so every shipped number includes the easy-negative drains (about 0.09 PR-AUC at one generator seed).",
+  "Section 11 item 6 (bin binary features in drift.psi/monitor) is already done on worktree-sprint by A07. Item 7 says real PaySim needs Kaggle credentials, but A16 registered an open copy.",
+  "README, REPORT and the generated reports still carry the invalidated claims until regeneration. experiments/results/orchestrator/agent_reports/a02-data-realism.report.json and docs/autonomous_sprint_results.json still show pre-verification A02 titles and claims ('cannot be told apart', 'Three of five', 'generator seed alone', 'best of three generator draws')."
+ ],
+ "cross_links": [
+  {
+   "area": "methodology",
+   "relation": "supports",
+   "note": "A01-01 (newbalanceDest, a post-transaction balance, carries much of the PR-AUC) and A01-15 (early stopping on few hold-out frauds makes model quality a seed lottery) match DR-03/DR-11, the DR-12 correction and DR-13's positional early-stopping mechanism. A01-09 (temporal vs random consistent with noise) matches DR-06/DR-09 (docs/deep_methodology_audit.md)."
+  },
+  {
+   "area": "statistics",
+   "relation": "qualifies",
+   "note": "STAT-09 shows the combined attack does not raise the OOD flag count on the same frauds. A02's own tables show combined flagged below the clean-fraud rate at every seed and variant (default 0.28 / 0.14 / 0.17 vs 0.33 / 0.24 / 0.28). So A02's statement that 'catches the combined attack' survives consistent holds only under the published 5x-over-legit rule (docs/statistical_reliability_audit.md)."
+  },
+  {
+   "area": "datasets",
+   "relation": "supports",
+   "note": "On the open PaySim copy, fraud destinations practically never repeat: 2% of frauds go to the 60 busiest, and 0.6% of fraud destinations receive a second fraud. The generator's mule pool is therefore invented. This settles A02's 'unknown' mule-reuse row and backs DR-10/DR-16's reading of history as a generator artifact. A16 also measured 0.12% origin reuse and corrected dataset_provenance.md (DR-15) (docs/dataset_research.md section 7.1)."
+  },
+  {
+   "area": "datasets",
+   "relation": "qualifies",
+   "note": "Real PaySim's own identity (amount == oldbalanceOrg: precision 1.0, recall 0.978) is stronger than the generator's, so bookkeeping leakage is not generator-specific. PaySim's fraud/legit median amount ratio is 2.4x against the generator's 28x. DR-05's surviving small_amounts effect, and the roughly 0.33 PR-AUC A02 attributes to behaviour (summary item 7), rest partly on that exaggerated amount gap and on pure mules (docs/dataset_research.md)."
+  },
+  {
+   "area": "red team",
+   "relation": "depends_on",
+   "note": "A02's post-verification rerun uses A04's rewritten partial_drain, small_amounts and split_transaction. With them, split_transaction is inconclusive on consistent and partial_drain costs nothing at default seeds 42/43. A04's small fresh-mule effect was measured on the default generator. A02 shows history becomes the backbone once bookkeeping is consistent, so that lever may be larger there (untested) (docs/adaptive_red_team_report.md)."
+  },
+  {
+   "area": "defenses",
+   "relation": "qualifies",
+   "note": "A05's negative transfer of hardening to consistent_dest concerns an attack that, per DR-04, acts only on the default generator's bookkeeping identity. A05's 'full stack cheaper under small_amounts' rests on DR-05's large-amount reliance. A05's revised OOD verdict rule (ood.shift_verdicts) replaces the 5x-over-legit rule A02 applied (docs/defense_effectiveness_audit.md)."
+  },
+  {
+   "area": "monitoring",
+   "relation": "supports",
+   "note": "A07 fixed the binary-feature PSI blind spot that A02 reported (DR-08): drift.psi_edges (commit 2cb81ec) and monitor.build_reference now bin binary inputs, and A02's two pinned tests are now ordinary regression tests (docs/observability_gap_study.md)."
+  },
+  {
+   "area": "calibration",
+   "relation": "contradicts",
+   "note": "docs/calibration_research.md (E4 note) still cites A02 as 'three of these attacks exist only because of generator artifacts'. The corrected A02 says two (consistent_dest, combined); partial_drain is undecided, and split_transaction is inconclusive with the rewritten attacks."
+  },
+  {
+   "area": "fairness",
+   "relation": "qualifies",
+   "note": "docs/fairness_deep_audit.md section 5.9 attributes small_amounts' realism to 'the generator's bookkeeping signature'. A02 finds that the small_amounts loss survives the bookkeeping-consistent variant (relative loss 0.73-0.86), so it measures reliance on large fraud amounts."
+  },
+  {
+   "area": "operations",
+   "relation": "supports",
+   "note": "A06 finds the novelty flag reaches a new fraud type through the amount. A02 finds the OOD detector's fraud signal is the generator's behaviourally extreme frauds (rich victims, whole-balance drains), not novelty as such (docs/operational_realism_audit.md)."
+  },
+  {
+   "area": "reproducibility",
+   "relation": "supports",
+   "note": "A02's E9 reproduces the untuned booster (0.855) that the README order evaluates (A11/A15). DR-13 adds a row-order dependence of a published number (temporal 0.9381 moves 0.892-0.940 on one split) (docs/reproducibility_audit.md, docs/architecture_review.md)."
+  },
+  {
+   "area": "portfolio",
+   "relation": "qualifies",
+   "note": "README 'What the current run shows' (lines 94, 98, 103, 110), reports/ood.md:45 and REPORT.md:364 still state claims A02 invalidated. Portfolio and resume text must use the corrected framing: report the bookkeeping share, with the consistent-variant value next to the headline."
+  },
+  {
+   "area": "baselines",
+   "relation": "qualifies",
+   "note": "On the default generator, the relevant simple baseline is a rule written from the generator (H1: 47 of 58 test frauds with 94 alerts; R_dest: 35 alerts, all frauds). The booster's advantage only becomes detectable with more frauds (fresh data: recall 0.930 vs 0.794)."
+  }
+ ],
+ "wording": [
+  "Say 'about half of the headline PR-AUC is the generator's bookkeeping' and label it synthetic: 0.829 on default vs 0.368 on the bookkeeping-consistent variant (mean of 3 joint seeds).",
+  "Never write 'the shipped 0.889 is the best of three generator draws' or 'the generator seed alone moves the headline by 0.14' (DR-12 refuted). Write 'the 0.14 seed spread is mostly training-seed noise (generator seed 43 alone gives 0.894; model random state alone moves 0.752 to 0.852)'.",
+  "Never write 'the booster cannot be told apart from bookkeeping rules' or 'convincing that the gap is within noise'. Write 'indistinguishable only on the 58 test frauds; on 1,170 fresh frauds the booster's recall is 0.930 against 0.794 for the bookkeeping rule, so the model does beat the rule'.",
+  "Never write 'the identity model beats the full booster at seed 43 (+0.147)'. Write that it 'scores above a poor training-seed draw of the full model'.",
+  "Write 'fourteen yes/no inputs (nine identity bits plus five type dummies) recover about 97% of the PR-AUC on fresh data (0.859 vs 0.886, paired -0.027 [-0.047, -0.007])'. Three of the nine identities have some behavioural reading, so do not call the 97% pure bookkeeping (the six pure bookkeeping bits alone score 0.606 / 0.589 / 0.468).",
+  "Never write 'three of five attacks are artifacts', 'partial_drain is an artifact' or 'combined raises recall at every seed'. Write 'consistent_dest and combined do not lower recall on the consistent variant (combined +8 frauds at seed 42, within one fraud at 43/44); partial_drain is undecided (underpowered)'.",
+  "With the rewritten attacks, write: 'split_transaction no longer survives the consistent variant (relative loss 0.09 / 0.15 / -0.47; inconclusive)' and 'partial_drain costs nothing at default seeds 42 and 43'. Its 'survived' verdict applies to the branch-base attack only.",
+  "For small_amounts write 'this model's recall depends on fraud amounts being large', never 'fraudsters evade by sending small amounts'.",
+  "OOD: '50x' and 'catches the combined attack' survive the consistent variant and fail on harder (about 5x, never caught). The 55x is the highest of three joint seeds (29x, 35x). Attribute the result to the generator's behaviourally extreme frauds, not to bookkeeping alone.",
+  "Write 'Realism(consistent_drains=True) fixes both drain defects together: -0.09 at one generator/split seed, -0.07 to -0.11 over four training seeds'. Never write 'fixing the second defect alone'.",
+  "For the post-transaction balances on the variants, write 'no detectable signal beyond bookkeeping', never 'carry only bookkeeping artifacts'.",
+  "Write that the generator's identity is 'different from, and weaker than, real PaySim's' (amount == oldbalanceOrg: precision 1.0, recall 0.978, docs/dataset_research.md). Never write 'copies and strengthens PaySim's artifacts' or 'would not transfer to real fraud': transfer cannot be judged from synthetic data.",
+  "Row order: write 'on one temporal split (53 frauds, 5 permutations) the temporal PR-AUC moves 0.892-0.940'. Never state a general 'differences under about 0.05 are row-order noise'.",
+  "Pre-registration: write 'decision rules written in an uncommitted note; timing not independently verifiable'. Never write 'fixed before any variant result was seen'.",
+  "Model ranking on consistent (LR 0.373 above RF 0.196): call it 'directionally suggestive (seed 42 only, unpaired intervals)'. STATUS.md's 'the model ranking changes' needs this qualifier. Never write 'the model ranking is itself an artifact'.",
+  "Row-bootstrap intervals omit training-seed variance (about 0.10 here). Single-seed one-knob effects (zero_balance_frauds -0.044, mule_legit_share on harder +0.135, time ablation at consistent seed 44 +0.060) are directionally suggestive only.",
+  "PSI: write that drift.psi and the monitor ignored binary features 'at the audit's branch base' and are 'fixed on worktree-sprint by the monitoring owner'. STATUS.md's present tense ('ignore all binary features') is out of date.",
+  "Temporal vs random: write 'convincing that the comparison is unstable across seeds; unsupported as evidence about drift (the generator has no time structure)'.",
+  "Data labels: every A02 number is synthetic PaySim-shaped data except the ULB ones (real, anonymized). 'harder' is a stress test, not a calibrated model of real fraud; 'consistent' is the clean single intervention."
+ ],
+ "next_tasks": [
+  "Orchestrator: update experiments/results/orchestrator/agent_reports/a02-data-realism.report.json (and the .claude/sprint/reports copy) as the fix report asks: in claims_invalidated[0] drop 'best of three generator draws'; rewrite claims_invalidated[2] (consistent_dest and combined; partial_drain undecided); mark the split_transaction survival as branch-base only. Regenerate the A02 entries of docs/autonomous_sprint_results.json from the corrected document.",
+  "docs/autonomous_sprint_status.md: add that with the rewritten attacks split_transaction no longer survives consistent (0.09 / 0.15 / -0.47) and partial_drain costs nothing at default seeds 42 and 43; DR-12 refuted.",
+  "After regeneration, check that data/raw/synthetic.csv is still byte-identical to baseline (sha256 ccd154d7...636d), because the A02 fix changed synth.py.",
+  "Owner decision: fix the two generator defects with Realism(consistent_drains=True) once the default output may change, regenerate everything once, and turn the two strict xfails into ordinary tests.",
+  "Report every headline next to its realism='consistent' value (proposal DR-P1). Make a decision-time model (no post-transaction balances) the honest default; on this generator it costs 0.32-0.46 PR-AUC on default and nothing on the variants.",
+  "Make mules imperfect (drawn from ordinary, already-active legit accounts) before crediting the history features. A16 found that PaySim has no mule pool at all.",
+  "Give the generator time structure (daily legit cycle, slow drift) before citing temporal vs random as evidence about drift.",
+  "Run the frozen pipeline once on real PaySim. The document says this needs Kaggle credentials, but A16 registered an open, verified copy (paysim_mirror), so it is now feasible.",
+  "Define attacks on behaviour (amount, timing, splitting, choice of mule) and report recall changes as paired differences with intervals. Stop treating consistent_dest as an attacker capability (AUD-15).",
+  "Regenerate the README, REPORT and reports (ood.md, drift.md, robustness.md) with the section 8 wording, and correct calibration_research.md's 'three of these attacks' citation.",
+  "Optional further verification: seeds 43/44 core and ablation, the harder variant, DR-05/09/13/14/15 and the post-verification reruns were never re-run independently."
+ ],
+ "files_changed": [
+  "src/fraud_detection/synth.py",
+  "tests/test_sprint_data_realism.py",
+  "docs/data_realism_audit.md",
+  "scripts/sprint/a02-data-realism/common.py",
+  "scripts/sprint/a02-data-realism/repro_check.py",
+  "scripts/sprint/a02-data-realism/e1_signatures.py",
+  "scripts/sprint/a02-data-realism/e2_adversarial_validation.py",
+  "scripts/sprint/a02-data-realism/e4_time_entities.py",
+  "scripts/sprint/a02-data-realism/e5_real_reference.py",
+  "scripts/sprint/a02-data-realism/e6_sweep.py",
+  "scripts/sprint/a02-data-realism/e7_temporal_row_order.py",
+  "scripts/sprint/a02-data-realism/e8_pure_regions.py",
+  "scripts/sprint/a02-data-realism/e9_model_classes.py",
+  "scripts/sprint/a02-data-realism/e10_drift_blindspot.py",
+  "scripts/sprint/a02-data-realism/summarize.py",
+  "scripts/sprint/a02-data-realism/record_results.py",
+  "scripts/sprint/a02-data-realism/run_all.sh",
+  "experiments/results/a02-data-realism/summary.md",
+  "experiments/results/a02-data-realism/summary.json",
+  "experiments/results/a02-data-realism/repro_check.json",
+  "experiments/results/a02-data-realism/e1_signatures_default_42.json",
+  "experiments/results/a02-data-realism/e1_signatures_consistent_42.json",
+  "experiments/results/a02-data-realism/e1_signatures_harder_42.json",
+  "experiments/results/a02-data-realism/e1_signatures_default_42_sprint_head.json",
+  "experiments/results/a02-data-realism/e2_adversarial_validation.json",
+  "experiments/results/a02-data-realism/e4_time_entities.json",
+  "experiments/results/a02-data-realism/e5_real_reference.json",
+  "experiments/results/a02-data-realism/e7_temporal_row_order.json",
+  "experiments/results/a02-data-realism/e8_pure_regions.json",
+  "experiments/results/a02-data-realism/e9_model_classes.json",
+  "experiments/results/a02-data-realism/e10_drift_blindspot.json",
+  "experiments/results/a02-data-realism/scores/",
+  "experiments/results/a02-data-realism/sweep/",
+  "experiments/results/a02-data-realism/sweep_sprint_head/",
+  "experiments/registry/a02-data-realism/"
+ ]
+}

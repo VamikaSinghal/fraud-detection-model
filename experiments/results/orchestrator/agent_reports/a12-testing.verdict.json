@@ -1,0 +1,84 @@
+{
+ "agent": "verifier for A12 (testing engineer), branch sprint/a12-testing-r3",
+ "branch_head": "1775d4bbe302840e9ae63eb29ef92430736617b8",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at the branch head (1775d4b) in the verifier worktree: 474 passed, 4 skipped, 44 xfailed, exit 0, 391 s on a loaded machine. This matches the document's \"474 passed\". The 44 xfails are the 40 existing pins plus the branch's 4 new strict pins. ruff check src tests: all checks passed. With mutants M01, M09, M12, M16 and M20 applied together, the 32 existing test files (--ignore=tests/test_sprint_testing.py) gave 447 passed, 4 skipped, 40 xfailed, exit 0, so all five survive, and 447+4+40 = 491 collected matches the document. With the same mutants the four targeted new tests all failed. Applied one at a time, M01 and M12 each fail test_decision_rules_do_not_depend_on_test_labels, and M20 fails test_cost_tuned_threshold_is_the_brute_force_optimum. The four strict pins run with --runxfail fail with the stated errors: cost 1.0 vs 4.0; AttributeError 'segment'; 15 of 15 pre-shift days alerting; KeyError 'best' after a promotion record. src was restored with git checkout and the re-run result file was restored; the worktree is clean.",
+ "findings": [
+  {
+   "id": "TST-02 (7 of 24 hand mutants survive the existing suite)",
+   "verdict": "partially_confirmed",
+   "evidence": "Five of the seven named survivors were checked: M01, M09, M12, M16 and M20 were applied at once, using the exact text replacements in scripts/sprint/a12-testing/mutate.py, and the 32 existing test files still passed (447 passed, 4 skipped, 40 xfailed, exit 0). A combined run cannot mask a kill, because any single kill would show as a failure, so each of the five survives individually. The new targeted tests kill each one, and M01, M12 and M20 were also checked one at a time. M08 and M21 were not re-run, and neither were the 17 'killed' rows."
+  },
+  {
+   "id": "TST-03 (tune_threshold costs thresholds that flag no fraud as if they flagged nothing)",
+   "verdict": "confirmed",
+   "evidence": "evaluate.py:37 is `fp = np.where(precision > 0, ..., 0.0)`. In the minimal case y=[1,0,0,0], p=[.9,.8,.7 on legit] with equal costs, the function returns 0.7 with a reported cost of 1.0 while the true cost is 4. An independent check on 2,000 random weak models at default 10:1 costs found the reported cost differs from the true cost in 264 of them. Re-running threshold_on_weak_model.py reproduced every number in the committed JSON (identical apart from timing): ulb_creditcard temporal/common seeds 0-2 have reported validation cost 240 against true costs 279/270/296 (tp 0, fp 39/30/56), and test costs 841/826/870 against 750 for flagging nothing. benchmarks/results/benchmark-v1/within.json independently shows recall 0, precision 0 and cost 841/826/870 for those rows. The baseline-unaffected claim was checked only by reading threshold_on_baseline.json (the saved threshold equals the brute-force optimum in the rows read); it was not re-run."
+  },
+  {
+   "id": "TST-05 (test-order dependence)",
+   "verdict": "confirmed",
+   "evidence": "(a) Running test_trust.py::test_release_gate_compares_and_promotes and then test_runlog_records_training gave 1 failed (KeyError: 'best') and 1 passed. isolation.json shows the failure in within_1, within_2 and all_1, which is 3 of 4 shuffles. (d) test_sprint_calibration.py alone gives 25 passed. Run after a trained_workspace test it gives 25 passed and 1 skipped ('run scripts/sprint/a19-calibration/e1_methods.py'), and isolation.json shows that test skipped in every full run. (b) and (c) were read in isolation.json and the code but not re-run."
+  },
+  {
+   "id": "TST-07 (replay test cannot fail on detection lag in the test workspace)",
+   "verdict": "confirmed",
+   "evidence": "The strict pin test_replay_monitor_is_not_already_alerting_before_the_shift, run with --runxfail, fails with '15 of 15': every pre-shift day alerts. replay_reference.py itself was not re-run."
+  },
+  {
+   "id": "TST-14 (thresholds.evaluate AttributeError when a policy has no false positives)",
+   "verdict": "confirmed",
+   "evidence": "The pin run with --runxfail raises AttributeError: 'DataFrame' object has no attribute 'segment' from thresholds.py:95."
+  },
+  {
+   "id": "TST-10 (no saved decision rule depends on test labels)",
+   "verdict": "partially_confirmed",
+   "evidence": "The full 12-module label_invariance.py was not re-run. Its in-suite guard test_decision_rules_do_not_depend_on_test_labels (evaluate, calibrate, conformal) passes on clean code and fails under M01 and M12, so it discriminates. The claims for the other nine modules come from the committed label_invariance.json only."
+  },
+  {
+   "id": "TST-06 / TST-09 / TST-11 / TST-08 / TST-12 / TST-13 / classification counts / runtime shares",
+   "verdict": "not_checked",
+   "evidence": "Not reproduced, beyond the collected count (491 existing + 31 new = 522 collected), which matches."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/",
+   "verdict": "correct",
+   "note": "The branch changes no file under src/, so there are no bug fixes to review and no source change to revert. Instead, the regression and pin tests were checked by applying mutants and confirming the targeted tests fail."
+  },
+  {
+   "file": "tests/test_sprint_testing.py",
+   "verdict": "correct",
+   "note": "25 functions, 31 collected. Tests that run main() work in a private copy of the workspace through monkeypatch, so they do not disturb the shared bundle, and the full suite passes with them included. Hypothesis is derandomized. The four strict pins fail for the stated reasons. One wording error: the TST-05 pin's reason string says '(seen in four of four shuffled runs)', but isolation.json and the document both say 3 of 4."
+  },
+  {
+   "file": "tests/conftest.py",
+   "verdict": "correct",
+   "note": "Unchanged."
+  },
+  {
+   "file": "scripts/sprint/a12-testing/*",
+   "verdict": "correct",
+   "note": "threshold_on_weak_model.py re-runs deterministically and reproduces its committed JSON exactly. mutate.py checks each replacement occurs exactly once and restores the file. The mutants were run in a scratch copy, not in the repo."
+  }
+ ],
+ "ownership_violations": [],
+ "overstatements": [
+  "The TST-05 pin's reason string (tests/test_sprint_testing.py, test_runlog_test_does_not_depend_on_running_before_the_release_test) says the failure was 'seen in four of four shuffled runs'. isolation.json shows 3 of 4 (within_1, within_2, all_1), and the document's own section 1 item 3 and TST-05 row say three.",
+  "Summary item 1, 'Seven of 24 realistic bugs pass every existing test', reads like a detection rate. The 24 mutants were chosen by the auditor, partly aimed at suspected gaps, so 7/24 is not an estimate of how many real bugs the suite misses. The held-out section (5 of 8 killed, Wilson 0.31-0.86) is the closest thing to an unbiased score, and the summary should give it equal weight.",
+  "TST-05 (d) and section 4 say the calibration guard is skipped 'in every full-suite run'. That was observed in 6 full runs, and in this check it skips whenever any trained_workspace test runs first. It is accurate as stated but depends on fixture order, not on the full suite as such.",
+  "Section 4's '14 ... cannot fail on a bug in the package' is an argument from construction (they assert on stored files and document text). The measured evidence is narrower: none failed under the 32 mutants. Wording such as 'do not exercise the package' would match the evidence.",
+  "Absolute runtime (127 s) is machine-dependent: this verification's full run took 391 s. The document does say shares are the stable figure; the headline should lead with the shares.",
+  "TST-03 is labelled MEDIUM. The only demonstrated artifacts are three benchmark rows on a degenerate one-feature model (PR-AUC 0.004), and the shipped thresholds are unaffected. Severity is reasonable, but the summary's 'a committed result shows it' should say these are degenerate cells."
+ ],
+ "required_fixes": [
+  "Correct the TST-05 pin's reason string in tests/test_sprint_testing.py from 'four of four shuffled runs' to 'three of four' (within_1, within_2, all_1), to match isolation.json and the document.",
+  "In section 1 item 1, state that the 24 hand mutants were chosen by the auditor (partly at suspected gaps), so 7/24 is not a detection rate, and put the held-out 5 of 8 [0.31, 0.86] next to it.",
+  "In section 1 item 2 and the TST-03 row, say that the affected benchmark cells are a degenerate one-feature model (test PR-AUC 0.004), so the reader does not take them for a typical operating point.",
+  "In section 4, replace 'cannot fail on a bug in the package' with 'do not exercise the package (none failed under any of the 32 mutants)'.",
+  "Optional: lead the runtime item with shares rather than the 127 s absolute, which varies 3x with machine load (391 s in this verification)."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The testing audit's main findings hold up, so I recommend merging after a few wording fixes. Nothing is outside the paths the specialist may change, and no file under src/ was changed. The full suite passes (474 passed, 4 skipped, 44 xfailed) and lint is clean.\n\n- **Mutants that pass the existing tests (TST-02):** M01, M09, M12, M16 and M20 each pass all 32 existing test files. Under each one, the new test written for it fails.\n- **Threshold tuner bug (TST-03):** confirmed in code, on a minimal case (reported cost 1, true cost 4), and in 264 of 2,000 random weak models. The benchmark numbers re-run exactly: validation 240 reported against 279/270/296 true, and test costs 841/826/870 against 750 for flagging nothing.\n- **Order dependence (TST-05, parts a and d):** reproduced directly.\n- **TST-07 and TST-14:** all four strict pins fail for exactly the reasons they state.\n- **Not reproduced:** M08 and M21, the full 12-module label-invariance run, the full isolation runs and the classification counts.\n\nFixes needed:\n- The TST-05 pin's reason string says four of four shuffles; the data shows three of four.\n- The 7/24 survivor headline reads as a detection rate, but the auditor picked the 24 bugs, so the held-out 5 of 8 needs equal weight.\n- The TST-03 cells are a degenerate one-feature model and should be labelled as such.\n- 'Cannot fail on a bug in the package' should be softened to what the mutants actually showed."
+}

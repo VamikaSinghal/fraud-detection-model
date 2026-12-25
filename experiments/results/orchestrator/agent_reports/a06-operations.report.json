@@ -1,0 +1,269 @@
+{
+ "agent": "A06",
+ "branch": "sprint/a06-operations-r3",
+ "commits": [
+  "a5afd4c a06-operations (r3): operational realism audit complete - cube (OPS-14), matured labels with weak analysts (OPS-15), second set of dynamic runs at the merged head with claim-by-claim comparison, registry records, determinism test",
+  "09de111 WIP a06-operations (r3): determinism test for dynamic runs; summary and section 6.11 wording checked against the tables",
+  "5e4984f WIP a06-operations (r3): registry records for the static study, the four dynamic parts and the second set of dynamic runs",
+  "b0c89db WIP a06-operations (r3): document sections 6.10 (cube, OPS-14, OPS-15) and 6.11 (what reproduces at the merged head), claims, uncertainties and recommendations updated; registry notes",
+  "1425f74 WIP a06-operations (r3): second set of dynamic runs complete (d1-d6, three seeds) with its summary tables and the claim-by-claim comparison; OPS-15 text",
+  "e344e05 WIP a06-operations (r3): second set of dynamic runs, cube complete",
+  "82dbcdb WIP a06-operations (r3): second set of dynamic runs, cube seed 1",
+  "5c37a81 WIP a06-operations (r3): second set of dynamic runs, cube seed 0",
+  "d9b4b37 WIP a06-operations (r3): second set of dynamic runs, parts d2 and d5 complete, d4 in progress",
+  "8a0af04 WIP a06-operations (r3): second set of dynamic runs, part d2 complete, d5 in progress",
+  "7b3a0f9 WIP a06-operations (r3): summary item and finding row for the cube (OPS-14)",
+  "6d3feb7 WIP a06-operations (r3): second set of dynamic runs at the merged head, part d1 in progress",
+  "f1af94a WIP a06-operations (r3): document provenance for the fourth session, commands for the second set of dynamic runs",
+  "01e1897 WIP a06-operations (r3): section 6.10 draft (the capacity x analyst accuracy x label delay cube); replication script",
+  "48851a0 WIP a06-operations (r3): merged worktree-sprint; analysis gains cell-by-cell cube contrasts, automatic declines table",
+  "5cc4e51 Merge worktree-sprint into sprint/a06-operations-r3",
+  "f5f212e WIP a06-operations: cube (d4) complete for three seeds; all summary tables regenerated; reproducibility check",
+  "53b45aa WIP a06-operations: cube (d4) seed 0 complete; document consistency fixes",
+  "bb8f790 WIP a06-operations: document sections 6.9 (adaptive fraudsters), 6.11, 7-10, rewritten summary and findings",
+  "30fb656 WIP a06-operations: escalate-only under adaptive fraudsters (d2), audit under matured labels (d1), money-seeking fraudsters",
+  "e5930ad WIP a06-operations: fraudsters can chase money instead of approvals (adapt_objective, adapt_rewards) with tests",
+  "d8e5e3e WIP a06-operations: d2 complete for three seeds with regenerated summary tables; analysis generalised",
+  "d07ee72 WIP a06-operations: dynamic part d2 (adaptive fraudsters) for seeds 0 and 1; d4 cube configurations",
+  "6431394 WIP a06-operations: dynamic part d3 complete (5 configurations x 3 seeds); analysis gains per-seed tables",
+  "b53902c WIP a06-operations: dynamic part d1 complete for seed 2 (12 configurations x 3 seeds); d2 configurations",
+  "b0a3616 WIP a06-operations: carry over the interrupted session's draft document and result files (static study)",
+  "da766a0 Operational simulator, resumed: an undisputed decline can stay unlabelled (confirm_declines) with its test",
+  "5e2dd2d Operational simulator (ops_sim): the decision rule as a system with a review queue of finite daily capacity"
+ ],
+ "investigated": "Whether the deployed decision rule (calibrated score, review band [0.0091, 0.9), block above, every out-of-distribution row forced to review) optimises realistic outcomes once review is an operation. All results are on SYNTHETIC PaySim-shaped data.\n\nBuilt src/fraud_detection/ops_sim.py (discrete-day simulator: queue capacity, order and overflow rule, analyst accuracy, review latency, amount-based loss, false-decline and friction cost, delayed selective labels, periodic refit of the project's pipeline, adaptive fraudsters, a fraud wave and a new fraud type). Static study: the shipped bundle on fresh months (7 base, 3 surge, 3 novel), 12 policies including trivial baselines, capacity x analyst accuracy grids, overflow x order, latency, break-evens, two cost models, two analyst models. Dynamic study on a 240-day stream, three seeds: label regimes (d1), 2x2 on the label process (d3), adaptive fraudsters chasing approvals (d2) or money (d5), and the capacity x analyst accuracy x label delay cube (d4, 27 cells x 3 seeds).\n\nThis resumed session: merged worktree-sprint, checked every number in sections 5 and 6.1-6.9 of the draft against the result files (all matched), wrote the cube section (OPS-14) and the finding on matured labels with weak analysts (OPS-15, with a mechanism check d6), and checked what the merged head reproduces. The static study reproduces exactly. The dynamic runs do not all reproduce, because the merge changed sequence.add_history and calibration.selective_table, which every refit uses; I therefore ran every dynamic part a second time at the merged head (195 runs, about 85 minutes) and compared every dynamic claim between the two sets (section 6.11, summary_merged/REPLICATION.csv). Every direction held; 85 of 186 runs are identical. Six registry records written. feedback.py and policy.py were not modified. worktree-sprint has moved on since my merge (a15-reproducibility-fix); I did not merge it again.\n\nAnswer to the mission question: no, and the obvious fix is worse. On known fraud with 90% analysts the deployed rule costs about three times the plain threshold in money, because the OOD override sends frauds the model is already sure about to review; but that same novelty review is the only component that reaches a never-seen fraud type, and against adaptive fraudsters the plain threshold cost more than the deployed rule in 12 of 12 paired runs. What survives every condition tested: novelty may escalate allow to review but never unblock; define the queue (risk order, overflow decided by the model); stop the band where review stops paying; staff to the rule's real demand (1.27% of traffic, not 0.5%); measure analyst accuracy by score band, which in the cube moved the outcome more than capacity and label delay together.",
+ "discoveries": [
+  {
+   "id": "OPS-01",
+   "title": "The OOD override turns confident automatic blocks into reviews, and those frauds carry most of the fraud money: 91% of fraud value waits for an analyst",
+   "severity": "HIGH",
+   "evidence": "predict.py:31-32. Seven fresh months: deployed rule auto-blocks 8.2% [5.3, 11.1] of fraud value; band alone 57.7% [43.8, 71.6]; plain threshold 96.6%. Flagged frauds carry 80.0% [74.7, 85.3] of fraud value; 502 of 510 rows both flagged and p>=0.9 were fraud. summary/T1_composition.csv. Convincing for the shipped bundle on this generator; unsupported for real data. Mechanism known (A05-02); value share and cause new. Strict xfail test in tests/test_sprint_ops.py.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a06-operations/static_policies.py --months 7 && $PY scripts/sprint/a06-operations/analyze.py"
+  },
+  {
+   "id": "OPS-02",
+   "title": "With finite capacity the undefined queue order and overflow rule decide the outcome",
+   "severity": "MEDIUM",
+   "evidence": "Demand 123 reviews/day (1.27% of traffic) against 97 at 1% capacity. Arrival order with release loses 21.1% [17.5, 24.7] of fraud value, 6.1x the plain threshold's money cost (paired day-block interval [3.6, 11.7]), 1.94x [1.80, 2.10] under count costs; fallback to the model's decision loses 8.6%. summary/T5_overflow_order.csv, T3_paired.csv. Convincing inside the simulator. RT-10 flagged overflow as undefined; quantification new.",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "OPS-03",
+   "title": "The published 85% break-even is for the band alone; the rule as deployed needs about 93% accurate analysts (count costs) and about 97% (money)",
+   "severity": "MEDIUM",
+   "evidence": "Band alone 84.4% [83.4, 85.3]; deployed rule 92.8% [92.3, 93.3] (inside A05's 0.89-0.94); 96.9% [93.5, 100] under money costs. summary/T6_break_even.csv. Convincing (count), suggestive (money). Confirms A05 on fresh months; money figure new.",
+   "status": "confirmed_prior",
+   "new": false
+  },
+  {
+   "id": "OPS-04",
+   "title": "The band's upper edge is the end of the candidate grid, not a cost trade-off; with 90% analysts and known patterns more review capacity raises cost",
+   "severity": "MEDIUM",
+   "evidence": "calibration.py:49-72. Closed form: with 10:1 costs and a 90% analyst review is cheapest only for p in [0.011, 0.474); band reviews up to 0.9; consistent only for analysts >= 98.9%. Count cost rises 532 to 764 from 0.5% capacity to unlimited. Qualified by the cube: with a new fraud type in the stream 0.5% -> 1% capacity paid in 27 of 27 paired cells. summary/T4_capacity_accuracy_*.csv, D4_cell_contrasts.csv.",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "OPS-05",
+   "title": "Refitting the whole pipeline every 14 days on a bank's raw label stream ran away into false declines in every run",
+   "severity": "MEDIUM",
+   "evidence": "Worst 28-day window of false declines 868-4,941 in 9 of 9 seed-runs against 83/84/65 with true labels (identical range in the second set). 2x2 on the label process: late false declines with both rules 7,218/2,048/5,558; provisional negatives 166/210/261; declines left unlabelled 702/504/763. Matured-only training: at most 80 per window with 90% analysts, 17 points [6, 28] fewer new-type frauds stopped. summary/D1_per_seed.csv, D3_two_by_two.csv. Convincing inside the simulator; conditional on assumed label rules; the repository has no retraining job (hypothetical loop).",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d1 d3 --seeds 0 1 2 --resume"
+  },
+  {
+   "id": "OPS-06",
+   "title": "feedback.py's ranking of labelling policies reverses on a time-ordered stream with the deployed rule",
+   "severity": "MEDIUM",
+   "evidence": "New-type stop rate, flagged-only minus never retrained: -31/-26/-30 points (second set -31/-26/-26); implicit negatives minus true labels -2/-3/+5 (second set -3/-3/-1). summary/D1_per_seed.csv. Suggestive (3 seeds). AUD-17 already showed the published ranking is within noise.",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "OPS-07",
+   "title": "The OOD flag's value is novelty insurance: almost nothing on clean months, the only component that reaches a never-seen fraud type",
+   "severity": "MEDIUM",
+   "evidence": "summary/T8_surge_novel.csv, T11_novel_archetype.csv; below the band the override's 2,776 extra reviews a month contain 1.3 frauds; on the constructed new type the threshold and expected-loss rules lose 52% of fraud value. Suggestive (3 months or 3 seeds, one constructed archetype that is unusual in feature space by construction). Qualifies A05-02.",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "OPS-08",
+   "title": "An escalate-only override (novelty may raise allow to review, never unblock) costs half as much on known patterns and keeps the novelty protection",
+   "severity": "MEDIUM",
+   "evidence": "Money cost 0.51 [0.40, 0.62] of the deployed override, paired, base months. Under adaptive fraudsters cheaper in 8 of 9 paired runs in the first set (one +72k) and 9 of 9 in the second. summary/T3_paired.csv, summary_merged/REPLICATION.csv. Convincing (base), suggestive otherwise. Extends A05's allow-only variant.",
+   "status": "proposal",
+   "new": false
+  },
+  {
+   "id": "OPS-09",
+   "title": "Amount-aware expected-loss decisions are the cheapest policy on known patterns and the most fragile",
+   "severity": "MEDIUM",
+   "evidence": "0.47 [0.33, 0.77] of the plain threshold's money cost; 0.56 [0.53, 0.60] under count costs. Blind to a new type (52% of fraud value lost); 393k against 300k when it optimises the wrong loss model; dearer than the deployed rule in 6 of 6 adaptive runs with matured labels in both sets, with four to six times the false declines. Convincing (base); fragility by construction; suggestive (adaptive).",
+   "status": "proposal",
+   "new": true
+  },
+  {
+   "id": "OPS-10",
+   "title": "Capacities of 5-20% of daily volume never bind for the deployed rule; the relevant range is 0.1-1.3%",
+   "severity": "LOW",
+   "evidence": "Demand is about 1.27% of traffic. summary/T4_capacity_accuracy_*.csv. Convincing.",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "OPS-11",
+   "title": "A 1-3 day review SLA absorbs day-to-day variation near capacity but cannot fix a queue that is over capacity on average",
+   "severity": "LOW",
+   "evidence": "summary/T10_latency.csv. Convincing inside the simulator.",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "OPS-12",
+   "title": "The static ranking reverses when fraud adapts: the plain threshold cost more than the deployed rule in every adaptive run",
+   "severity": "MEDIUM",
+   "evidence": "Threshold minus deployed, money cost over 180 days, positive in 12 of 12 paired runs in both sets: true labels 0.1M-14.6M; matured labels 10.3M-18.7M; deployed-rule cost 1.5M-6.1M. summary/D2_whole_per_seed.csv, D5_whole_per_seed.csv. Convincing inside the simulator for matured labels; suggestive for true labels (one by 0.1M).",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d2 d5 --seeds 0 1 2 --resume"
+  },
+  {
+   "id": "OPS-13",
+   "title": "Under adaptation counts and money part ways, depending on what the fraudsters want",
+   "severity": "LOW",
+   "evidence": "Never-retrained deployed rule: fraudsters chasing approvals get 56-67% of frauds through and 10-20% of value (by moving to small amounts, 14 of 15 runs); chasing money 24-37% of frauds and 8-12% of value (20 of 21 runs end on merchant collusion). Suggestive (3 seeds, a menu of four patterns).",
+   "status": "open",
+   "new": true
+  },
+  {
+   "id": "OPS-14",
+   "title": "With retraining in the loop, analyst accuracy outweighs capacity, and capacity outweighs label delay",
+   "severity": "MEDIUM",
+   "evidence": "Cube, 27 cells x 3 seeds. Analysts 0.9 against 0.75: money cost lower in 27 of 27 paired cells, main effect per seed -9,088k/-4,747k/-11,274k. Capacity 1% against 0.5%: lower in 27 of 27, -1,668k/-1,929k/-3,379k, new-type stop rate higher in 27 of 27; unlimited against 1%: cheaper in 7 of 27, false declines never lower. Label delay 60 against 0: new-type stop rate lower in 27 of 27 (-10.6/-11.2/-12.1 points), money +169k/+766k/-20k. summary/D4_cube.csv, D4_main_effects.csv, D4_cell_contrasts.csv. Same directions in the second set. Convincing inside the simulator for directions; unsupported for label delay and money; flat analysts only.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d4 --seeds 0 1 2 --resume"
+  },
+  {
+   "id": "OPS-15",
+   "title": "Training only on matured labels is safe only with accurate analysts",
+   "severity": "LOW",
+   "evidence": "Worst 28-day window of automatic declines of legitimate rows, nine runs per entry: true labels 19-55; 75% analysts with 30-day maturity 89-798 (second set 89-593), 9 of 9 above every true-label run; 60 days 34-371; 90% analysts 13-73. Whole-deployment false declines at 75%, 1% capacity: 1,821 [739, 2,902] against 876 with true labels. Mechanism check d6 (merged head only): with undisputed automatic declines left unlabelled the worst window still has 196/173/202, against 544/216/155 with them booked as fraud. summary/D4_auto_declines.csv, summary_merged/D6_confirm_declines.csv. Suggestive: three seeds, one cell, noisy.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d6 --seeds 0 1 2 --resume --out experiments/results/a06-operations/dynamic_merged"
+  },
+  {
+   "id": "OPS-REPRO",
+   "title": "Dynamic refits are not bit-reproducible across the merge with worktree-sprint; 101 of 186 dynamic reruns changed, all directions held",
+   "severity": "INFO",
+   "evidence": "Merged sequence.add_history (prior amount summed within account, last-bit feature changes) and calibration.selective_table (bands scored at 4-decimal rounding). Static study at merged head: composition/latency/novel byte-identical, grid and daily identical in content. Dynamic: 85 of 186 runs identical on every outcome column (seed 0: 31 of 62, seed 1: 54 of 62, seed 2: 0 of 62). Seeds 0/1: every changed run has a refit with another band at the same threshold. Seed 2: the first model already differs (tuned threshold 0.838 against 0.867); attributed to add_history by elimination, not isolated by reverting. summary_merged/REPLICATION.csv (66 rows), REPLICATION_runs.csv; doc section 6.11.",
+   "status": "open",
+   "new": true,
+   "reproduction": "$PY scripts/sprint/a06-operations/analyze.py --variant merged && $PY scripts/sprint/a06-operations/replication.py"
+  }
+ ],
+ "files_modified": [
+  "docs/operational_realism_audit.md",
+  "src/fraud_detection/ops_sim.py",
+  "tests/test_sprint_ops.py",
+  "scripts/sprint/a06-operations/analyze.py",
+  "scripts/sprint/a06-operations/dynamic_labels.py",
+  "scripts/sprint/a06-operations/pipeline.py",
+  "scripts/sprint/a06-operations/replication.py",
+  "scripts/sprint/a06-operations/repro_check.py",
+  "scripts/sprint/a06-operations/run_all.py",
+  "scripts/sprint/a06-operations/static_policies.py",
+  "experiments/results/a06-operations/static/",
+  "experiments/results/a06-operations/dynamic/",
+  "experiments/results/a06-operations/dynamic_merged/",
+  "experiments/results/a06-operations/summary/",
+  "experiments/results/a06-operations/summary_merged/",
+  "experiments/registry/a06-operations/"
+ ],
+ "tests_run": "On the final commit a5afd4c: `$PY -m pytest -q -p no:cacheprovider` (full suite) and `/Users/vamikasinghal/new_project/.venv/bin/ruff check src tests` (also scripts/sprint/a06-operations). Own file: `$PY -m pytest -q -p no:cacheprovider tests/test_sprint_ops.py` gives 214 passed, 1 xfailed (the strict xfail on predict.py:31-32, the OOD override unblocking confident blocks). `$PY -m fraud_detection.tracking validate`: 167/167 records have complete provenance.",
+ "tests_status": "655 passed, 4 skipped, 41 xfailed",
+ "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/docs/operational_realism_audit.md",
+ "lint_status": "ruff check src tests scripts/sprint/a06-operations: All checks passed",
+ "experiments": [
+  {
+   "name": "static_policy_comparison",
+   "result": "Deployed rule auto-blocks 8.2% [5.3, 11.1] of fraud value; at 1% capacity arrival order with release costs 6.1x [3.6, 11.7] the plain threshold in money; escalate-only costs 0.51 [0.40, 0.62] of the deployed override; expected loss 0.47 [0.33, 0.77] of the threshold; break-even analyst accuracy 92.8% [92.3, 93.3] for the deployed rule",
+   "uncertainty": "Intervals are over 7 fresh months (3 for surge and novel) for the one shipped bundle, not over training seeds. Rerun at the merged head is identical in content.",
+   "command": "$PY scripts/sprint/a06-operations/static_policies.py --months 7 && $PY scripts/sprint/a06-operations/analyze.py",
+   "results_path": "experiments/results/a06-operations/static/ and summary/T1-T12*.csv"
+  },
+  {
+   "name": "dynamic_label_regimes (d1, d3)",
+   "result": "Refit on a bank's raw labels: worst 28-day window of false declines 868-4,941 in 9 of 9 runs against 83/84/65 with true labels; the loop needs recent allowed rows to be unlabelled; flagged-only training is worse than never retraining (-31/-26/-30 points of new-type stop rate)",
+   "uncertainty": "Three seeds, every bracket is a range; label rules are this audit's assumptions. Made before the merge on sprint/a06-operations-r2; second set at merged head agrees in direction.",
+   "command": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d1 d3 --seeds 0 1 2 --resume",
+   "results_path": "experiments/results/a06-operations/dynamic/d1_runs.csv, d3_runs.csv; summary/D1_*.csv, D3_*.csv"
+  },
+  {
+   "name": "dynamic_adaptive_fraudsters (d2) and dynamic_money_seeking_fraudsters (d5)",
+   "result": "Plain threshold dearer than the deployed rule in 12 of 12 paired runs (0.1M-14.6M with true labels, 10.3M-18.7M with matured labels); expected loss dearer than deployed in 6 of 6 with matured labels; escalate-only cheaper than deployed in 8 of 9 (9 of 9 in the second set)",
+   "uncertainty": "Three seeds; a menu of four fraud patterns and a fixed learning rule; the new pattern is unusual in feature space by construction",
+   "command": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d2 d5 --seeds 0 1 2 --resume",
+   "results_path": "experiments/results/a06-operations/dynamic/d2_runs.csv, d5_runs.csv; summary/D2_*.csv, D5_*.csv"
+  },
+  {
+   "name": "dynamic_capacity_accuracy_delay (d4 cube)",
+   "result": "Analysts 0.9 against 0.75 lowers money cost in 27 of 27 paired cells (-4.7M to -11.3M per seed); capacity 1% against 0.5% lowers it in 27 of 27 (-1.7M to -3.4M); unlimited capacity adds only false declines; 60-day label delay lowers new-type stop rate in 27 of 27 (about 11 points) with no consistent money effect",
+   "uncertainty": "Three seeds per cell; flat analyst model; one stream design. The t-interval of the capacity main effect excludes zero in the first set (-2,325k [-4,616, -35]) and includes it in the second (-2,758k [-6,985, 1,469]); the paired-cell counts are the evidence.",
+   "command": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d4 --seeds 0 1 2 --resume",
+   "results_path": "experiments/results/a06-operations/dynamic/d4_runs.csv; summary/D4_*.csv"
+  },
+  {
+   "name": "dynamic_second_set_merged_head (d1-d6 rerun after the merge)",
+   "result": "195 runs; 85 of 186 shared runs identical to the first set; every direction the dynamic findings state holds. d6 mechanism check: 75% analysts, 30-day maturity, worst-window automatic declines of legitimate rows 196/173/202 without booking undisputed declines against 544/216/155 with",
+   "uncertainty": "Not an independent replication (same three streams, about half the runs unchanged); d6 is one cell, three seeds, run-to-run variation as large as the difference",
+   "command": "$PY scripts/sprint/a06-operations/dynamic_labels.py --parts d1 d3 d2 d5 d4 d6 --seeds 0 1 2 --resume --out experiments/results/a06-operations/dynamic_merged && $PY scripts/sprint/a06-operations/analyze.py --variant merged && $PY scripts/sprint/a06-operations/replication.py",
+   "results_path": "experiments/results/a06-operations/dynamic_merged/; summary_merged/REPLICATION.csv"
+  }
+ ],
+ "bugs_fixed": [],
+ "claims_invalidated": [
+  "README: 'review band sends 0.30% of traffic to review' is true of the band alone; the rule as deployed asks for 1.27% [1.25, 1.29] of traffic, 123 reviews a day (known: AUD-09, AUD-26)",
+  "README / policy.py: 'review band pays only if analysts beat 85%' holds for the band alone under count costs with unlimited free review; the deployed rule needs 92.8% [92.3, 93.3] (confirms A05) and 96.9% [93.5, 100] under money costs; with a finite queue there is no single break-even",
+  "calibration.py:49-72: review as a safe default (widest band within budget, review costed as free) - with 90% analysts cost rises with capacity on known patterns and the band's top is reviewed at a loss for any analyst below 98.9%",
+  "feedback.py's ranking of labelling policies reverses on a time-ordered stream with the deployed rule (suggestive, 3 seeds)",
+  "A05-02 'the OOD override paid in no condition tested' is qualified: it is the only component that reaches a never-seen fraud type and the plain threshold was dearer in 12 of 12 adaptive runs",
+  "This audit's own OPS-04 (more capacity raises cost) holds only on known patterns and beyond the rule's demand: with a new fraud type 0.5% capacity cost more than 1% in 27 of 27 paired cells",
+  "This audit's own OPS-05 'matured labels are the safe regime' holds with 90% and 100% analysts, not with 75% (OPS-15)"
+ ],
+ "claims_survived": [
+  "AUD-09's composition of the deployed decision on the test split (12 frauds auto-blocked, 43 reviewed, 3 allowed; 1.17% reviewed) is reproduced exactly by an independent implementation (ops_sim.actions against predict.score)",
+  "The 85% break-even as a statement about the band alone under the project's own cost and analyst model (84.4% [83.4, 85.3]); ops_sim reproduces policy.analyst_sweep exactly in that limit",
+  "A05's range for the deployed rule's break-even (0.89-0.94): 92.8% [92.3, 93.3] on fresh months",
+  "A05-02's mechanism: the OOD override moves 72 blocked frauds a month to review and rescues almost nothing below the band on known patterns",
+  "RT-10: the queue is over a 1% capacity (123 reviews a day against 97)",
+  "Under the project's count costs the band alone is cheaper than the plain threshold (0.73 [0.69, 0.77] at 90% analysts)",
+  "This audit's static study is identical when rerun at the merged head, and every direction of its dynamic findings held in the second set of runs"
+ ],
+ "remaining_uncertainties": [
+  "All results are on synthetic PaySim-shaped data; on real data 'novel' and 'fraud' need not coincide, which OPS-01, OPS-07 and OPS-12 depend on",
+  "Three seeds in every dynamic part; every dynamic bracket is a range. The second set of runs is the same three streams, not more seeds, and narrows no interval",
+  "Static intervals are over months of data for the one shipped bundle, not over training seeds; the shipped band is one draw of an unstable choice (A05-06)",
+  "Dynamic runs are sensitive to changes far below anything meaningful (a last-bit change in two feature columns gave another first model for one seed); single dynamic runs should not be quoted. The attribution of the seed 2 change to sequence.add_history is by elimination and was not isolated by reverting",
+  "Analyst accuracy, complaint rate (30%), label delays and cost ratios are assumptions; every analyst effect in the cube is under the flat analyst model",
+  "OPS-15's mechanism check is one cell and noisy (booking declines as fraud made the growth larger in 2 seeds of 3)",
+  "The label-feedback loop is hypothetical: the repository has no retraining job",
+  "worktree-sprint moved on after my merge (a15-reproducibility-fix); I did not merge it again, so the branch is tested against the earlier sprint head 47a388d"
+ ],
+ "next_tasks": [
+  "Decide on the escalate-only override in predict.py:31-32 (novelty may raise allow to review, never unblock); the strict xfail test in tests/test_sprint_ops.py turns into a pass when it is changed",
+  "Define queue order and overflow rule in the project (risk order, overflow decided by the model, never released)",
+  "Cap the review band where review stops paying for the assumed analyst accuracy instead of at the end of the candidate grid (A05-16)",
+  "Measure or parameterise analyst accuracy by score band; rerun the cube with clear-case analysts",
+  "More seeds for every dynamic part (three is the weakest point of sections 6.8-6.10)",
+  "Test a queue that reserves places for novelty-flagged cases at capacities below the rule's demand",
+  "Isolate which merged change (sequence.add_history or calibration.selective_table) alters the seed 2 first model, by reverting each in a scratch copy",
+  "Verifiers rerunning a single dynamic configuration at the head should compare with experiments/results/a06-operations/dynamic_merged/, not dynamic/"
+ ]
+}

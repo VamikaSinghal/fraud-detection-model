@@ -3,6 +3,11 @@
 Inputs, all generated or hand-reviewed, nothing invented here:
 - experiments/results/orchestrator/agent_reports/<slug>.report.json   each specialist's structured report
 - experiments/results/orchestrator/agent_reports/<slug>.verdict.json  the independent verifier's verdict on it
+- experiments/results/orchestrator/agent_reports/<slug>.fix.json      the correction agent's report (fixes applied
+                                                                      after the verdict, statements changed)
+- experiments/results/orchestrator/digests/<slug>.json                a structured digest of the final, corrected
+                                                                      document (findings as they stand after
+                                                                      verification and correction)
 - scripts/sprint/orchestrator/sprint_summary_input.json               orchestrator-authored: own findings, integration
                                                                       fixes, cross-agent conclusions, next tasks
 - git (which specialist branches are merged, local commits since the sprint's base commit)
@@ -20,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 REPORTS = ROOT / "experiments" / "results" / "orchestrator" / "agent_reports"
+DIGESTS = ROOT / "experiments" / "results" / "orchestrator" / "digests"
 INPUT = Path(__file__).with_name("sprint_summary_input.json")
 OUT = ROOT / "docs" / "autonomous_sprint_results.json"
 BASE = "4e2fb2f8d446633edb37db8cbe8c1dee7aa218f7"
@@ -66,6 +72,7 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
     report = load(REPORTS / f"{slug}.report.json")
     verdict = load(REPORTS / f"{slug}.verdict.json")
     fix = load(REPORTS / f"{slug}.fix.json")
+    digest = load(DIGESTS / f"{slug}.json") or {}
     candidates = tuple(f"sprint/{slug}{suffix}" for suffix in ("-r4", "-r3", "-r2", "-resume", ""))
     branch = next((b for b in candidates if git("rev-parse", "--verify", "--quiet", b)), None)
     fix_branch = f"sprint/{slug}-fix" if git("rev-parse", "--verify", "--quiet", f"sprint/{slug}-fix") else None
@@ -78,9 +85,32 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
                          "verifier_verdict": v["verdict"] if v else None,
                          "verifier_evidence": v["evidence"] if v else None})
     verdicts = Counter(f["verdict"] for f in (verdict or {}).get("findings", []))
+    doc_exists = (ROOT / doc).exists()
     return {
-        "id": aid, "slug": slug, "role": role, "doc": doc, "doc_exists": (ROOT / doc).exists(),
-        "completed": report is not None, "branch": branch, "merged": merged(branch) if branch else None,
+        "id": aid, "slug": slug, "role": role, "doc": doc, "doc_exists": doc_exists,
+        # A specialist that committed its document but stopped before returning its structured report (A12 and A20
+        # hit a usage limit) still completed the work: its document was verified, corrected and digested.
+        "completed": doc_exists and (report is not None or bool(digest)),
+        "structured_report": report is not None,
+        "branch": branch, "merged": merged(branch) if branch else None,
+        # The final state: what the document says after independent verification and correction.
+        "final": {
+            "available": bool(digest),
+            "summary": digest.get("summary"),
+            "verification": digest.get("verification"),
+            "findings": digest.get("findings", []),
+            "claims_invalidated": digest.get("invalidated", []),
+            "claims_survived": digest.get("survived", []),
+            "bugs": digest.get("bugs", []),
+            "experiments": digest.get("experiments", []),
+            "open_issues": digest.get("open_issues", []),
+            "wording_rules": digest.get("wording", []),
+            "next_tasks": digest.get("next_tasks", []),
+            "cross_links": digest.get("cross_links", []),
+        },
+        # The specialist's own report, before verification. Superseded by "final" wherever they differ.
+        "original_report_note": "the specialist's report before independent verification; where it differs from "
+                                "'final', the verifier and the correction pass changed it",
         "tests_status": (report or {}).get("tests_status"),
         "findings": findings,
         "claims_invalidated": (report or {}).get("claims_invalidated", []),
@@ -98,7 +128,7 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
         "verified_confirmed": verdicts.get("confirmed", 0) + verdicts.get("partially_confirmed", 0),
         "verified_refuted": verdicts.get("refuted", 0),
         "verified_not_reproducible": verdicts.get("not_reproducible", 0),
-        "corrected": fix is not None, "fix_branch": fix_branch,
+        "corrected": fix is not None, "fix_branch": fix_branch, "fix_tests_status": (fix or {}).get("tests_status"),
         "fix_merged": merged(fix_branch) if fix_branch else None,
         "corrections_applied": (fix or {}).get("fixes_applied", []),
         "corrections_not_applied": (fix or {}).get("fixes_not_applied", []),
@@ -115,6 +145,7 @@ def main():
     orch = load(INPUT) or {}
     all_findings = [f for ag in agents for f in ag["findings"]]
     severity = Counter(f["severity"] for f in all_findings if f["new"])
+    final_findings = [f for ag in agents for f in ag["final"]["findings"]]
     verdicts = [f["verifier_verdict"] for f in all_findings]
     registry = Counter(pth.parent.name for pth in (ROOT / "experiments" / "registry").glob("*/*.json"))
     commits = git("log", "--format=%h %s", f"{BASE}..HEAD").splitlines()
@@ -122,15 +153,24 @@ def main():
         "generated": datetime.now(UTC).isoformat(timespec="seconds"),
         "data": "synthetic PaySim-shaped data unless a finding says otherwise",
         "sprint": {"base_commit": BASE, "head_commit": git("rev-parse", "HEAD"),
-                   "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "pushed": False,
+                   "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
+                   "push_plan": "pushed to GitHub as its own branch once the sprint is finished; merging into "
+                                "main waits for the owner's approval",
                    "baseline_snapshot": "experiments/baseline/2026-11-28-4e2fb2f/snapshot.json"},
         "totals": {
             "agents_planned": len(agents), "agents_completed": sum(ag["completed"] for ag in agents),
+            "agents_with_structured_report": sum(ag["structured_report"] for ag in agents),
             "agents_verified": sum(ag["verified"] for ag in agents),
             "agents_merged": sum(bool(ag["merged"]) for ag in agents),
             "agents_corrected": sum(ag["corrected"] for ag in agents),
             "corrections_applied": sum(len(ag["corrections_applied"]) for ag in agents),
             "corrections_not_applied": sum(len(ag["corrections_not_applied"]) for ag in agents),
+            "agents_with_final_digest": sum(ag["final"]["available"] for ag in agents),
+            "final_findings_total": len(final_findings),
+            "final_findings_by_severity": dict(Counter(f.get("severity") for f in final_findings)),
+            "final_new_findings_by_severity": dict(Counter(f.get("severity") for f in final_findings
+                                                           if f.get("new"))),
+            "final_findings_by_verification": dict(Counter(f.get("verification") for f in final_findings)),
             "new_findings_by_severity": dict(severity),
             "findings_total": len(all_findings),
             "findings_checked_by_verifier": sum(v not in (None, "not_checked") for v in verdicts),
@@ -147,9 +187,11 @@ def main():
     }
     OUT.write_text(json.dumps(out, indent=1) + "\n")
     t = out["totals"]
-    print(f"wrote {OUT.relative_to(ROOT)}: {t['agents_completed']}/{t['agents_planned']} completed, "
+    print(f"wrote {OUT.relative_to(ROOT)}: {t['agents_completed']}/{t['agents_planned']} completed "
+          f"({t['agents_with_structured_report']} with a structured report), "
           f"{t['agents_verified']} verified, {t['agents_merged']} merged, {t['findings_total']} findings "
-          f"({t['findings_confirmed']} confirmed, {t['findings_refuted']} refuted by verifiers)")
+          f"({t['findings_confirmed']} confirmed, {t['findings_refuted']} refuted by verifiers); "
+          f"{t['agents_with_final_digest']} final digests, {t['final_findings_total']} final findings")
 
 
 if __name__ == "__main__":

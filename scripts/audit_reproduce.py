@@ -17,8 +17,18 @@ import pandas as pd
 from sklearn.base import clone
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
 
-from fraud_detection import adversarial, calibration, conformal, config, counterfactual, fairness, narrate, poison
-from fraud_detection import privacy, replay
+from fraud_detection import (
+    adversarial,
+    calibration,
+    config,
+    conformal,
+    counterfactual,
+    fairness,
+    narrate,
+    poison,
+    privacy,
+    replay,
+)
 from fraud_detection.confidence import paired_bootstrap
 from fraud_detection.evaluate import tune_threshold
 from fraud_detection.features import engineer, matrix, to_matrix
@@ -175,7 +185,8 @@ def drop_time_features():
         m = clone(b["model"]); fit(m, b["name"], Xtr[c], ytr, Xva[c], yva)
         p = m.predict_proba(Xte[c])[:, 1]
         thr, _ = tune_threshold(yva, m.predict_proba(Xva[c])[:, 1])
-        res[label] = {"test_pr_auc": float(average_precision_score(yte, p)), "recall": float((p >= thr)[yte == 1].mean()),
+        res[label] = {"test_pr_auc": float(average_precision_score(yte, p)),
+                      "recall": float((p >= thr)[yte == 1].mean()),
                       "_p": p, "_thr": thr}
     d = paired_bootstrap(yte.to_numpy(), res["as_shipped"]["_p"], res["without_step_dayOfMonth"]["_p"],
                          res["as_shipped"]["_thr"], res["without_step_dayOfMonth"]["_thr"], 300)
@@ -211,7 +222,8 @@ def duplicates_across_splits():
     ktr = set(key(a)); kte = key(c)
     dup = kte.isin(ktr).to_numpy()
     y = te[config.TARGET].to_numpy()
-    return {"test_rows_with_identical_train_feature_vector": int(dup.sum()), "of_which_frauds": int((dup & (y == 1)).sum()),
+    return {"test_rows_with_identical_train_feature_vector": int(dup.sum()),
+            "of_which_frauds": int((dup & (y == 1)).sum()),
             "share": float(dup.mean())}
 
 
@@ -436,7 +448,8 @@ def stability_perturbation():
 @experiment("E18")
 def fairness_counts():
     b, tr, va, te = load()
-    y = te[config.TARGET].to_numpy(); pred = (b["model"].predict_proba(matrix(b, te))[:, 1] >= b["threshold"]).astype(int)
+    y = te[config.TARGET].to_numpy()
+    pred = (b["model"].predict_proba(matrix(b, te))[:, 1] >= b["threshold"]).astype(int)
     table, summary = fairness.audit(te, pred)
     out = {"total_false_positives": int(((pred == 1) & (y == 0)).sum())}
     for r in summary.itertuples():
@@ -490,7 +503,8 @@ def gate_false_rejections():
         if ev24:
             note = narrate.CaseNarrative(summary=f"{ev24[0]['feature']} is {ev24[0]['value']:,.2f}.",
                                          key_signals=[ev24[0]["feature"]],
-                                         recommended_action=narrate.ACTION_FOR_DECISION[f["decision"]], confidence="low")
+                                         recommended_action=narrate.ACTION_FOR_DECISION[f["decision"]],
+                                         confidence="low")
             rej_template_24h += bool(narrate.faithfulness_check(note, f))
     for c in with_hist:
         f = c["facts"]; e = next(e for e in f["evidence"] if e["feature"] in hist)
@@ -533,7 +547,8 @@ def ood_downgrade():
         return {"blocked_frauds": 0}
     moved = blocked.copy(); moved["step"] = moved["step"] + 168
     s2 = score(moved, b)
-    return {"blocked_frauds": int(len(blocked)), "decision_after_moving_one_week_later": s2["decision"].value_counts().to_dict(),
+    return {"blocked_frauds": int(len(blocked)),
+            "decision_after_moving_one_week_later": s2["decision"].value_counts().to_dict(),
             "raw_score_still_above_threshold": float((s2["fraud_probability"] >= b["threshold"]).mean())}
 
 
