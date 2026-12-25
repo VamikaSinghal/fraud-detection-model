@@ -1,0 +1,601 @@
+{
+  "experiment_id": "a18-baselines.scorecard_sensitivity.20261216T044854.32e74454fe",
+  "study": "a18-baselines",
+  "name": "scorecard_sensitivity",
+  "timestamp": "2026-12-16T04:48:54+00:00",
+  "git": {
+    "commit": "fa83dad766b6c5ea17314d39036060d65d0d7aa0",
+    "branch": "sprint/a18-baselines-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random (project's 70/15/15) + temporal (steps <= q70 / q85 / later) + grouped by destination (70/15/15)",
+  "seeds": [
+    42,
+    2001,
+    2002,
+    2003
+  ],
+  "config": {
+    "variants": [
+      "no_amount_cuts",
+      "no_dest_flags",
+      "no_half_or_more",
+      "posthoc_identity",
+      "posthoc_ladder",
+      "posthoc_scorecard_plus_identity",
+      "rule_scorecard",
+      "share_0.25",
+      "share_0.75",
+      "share_0.9"
+    ],
+    "subsets": [
+      "all",
+      "fresh_draws_only"
+    ]
+  },
+  "model": "red-flag scorecard variants vs hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "all|rule_scorecard-hgb_tuned|pr_auc|mean": -0.2410568001532941,
+    "all|rule_scorecard-hgb_tuned|cost_cost|mean": 26.759416666666663,
+    "all|rule_scorecard-hgb_tuned|recall_fpr0.01|mean": -0.0022289245653902457,
+    "all|no_half_or_more-hgb_tuned|pr_auc|mean": -0.2739641852264303,
+    "all|no_half_or_more-hgb_tuned|cost_cost|mean": 49.730666666666664,
+    "all|no_half_or_more-hgb_tuned|recall_fpr0.01|mean": -0.018120023271382672,
+    "all|share_0.25-hgb_tuned|pr_auc|mean": -0.2560061306292612,
+    "all|share_0.25-hgb_tuned|cost_cost|mean": 42.32033333333334,
+    "all|share_0.25-hgb_tuned|recall_fpr0.01|mean": -0.003539881967469267,
+    "all|share_0.75-hgb_tuned|pr_auc|mean": -0.2638881575999645,
+    "all|share_0.75-hgb_tuned|cost_cost|mean": 37.5505,
+    "all|share_0.75-hgb_tuned|recall_fpr0.01|mean": -0.01232716732914439,
+    "all|share_0.9-hgb_tuned|pr_auc|mean": -0.27102642732156357,
+    "all|share_0.9-hgb_tuned|cost_cost|mean": 50.93533333333333,
+    "all|share_0.9-hgb_tuned|recall_fpr0.01|mean": -0.012971702747504367,
+    "all|no_amount_cuts-hgb_tuned|pr_auc|mean": -0.30465461093419305,
+    "all|no_amount_cuts-hgb_tuned|cost_cost|mean": 15.846166666666669,
+    "all|no_amount_cuts-hgb_tuned|recall_fpr0.01|mean": -0.021342102244998898,
+    "all|no_dest_flags-hgb_tuned|pr_auc|mean": -0.7869694241643288,
+    "all|no_dest_flags-hgb_tuned|cost_cost|mean": 406.8235,
+    "all|no_dest_flags-hgb_tuned|recall_fpr0.01|mean": -0.48936963905422476,
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|pr_auc|mean": -0.055899000170014826,
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|cost_cost|mean": 12.1495,
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|recall_fpr0.01|mean": -0.0009558276295622585,
+    "all|posthoc_identity-hgb_tuned|pr_auc|mean": -0.3297462069709911,
+    "all|posthoc_identity-hgb_tuned|cost_cost|mean": 162.39525,
+    "all|posthoc_identity-hgb_tuned|recall_fpr0.01|mean": -0.4079419093294897,
+    "all|posthoc_ladder-hgb_tuned|pr_auc|mean": -0.2185426206453597,
+    "all|posthoc_ladder-hgb_tuned|cost_cost|mean": 82.09125,
+    "all|posthoc_ladder-hgb_tuned|recall_fpr0.01|mean": -0.1767135200922374,
+    "fresh_draws_only|rule_scorecard-hgb_tuned|pr_auc|mean": -0.24134708357032617,
+    "fresh_draws_only|rule_scorecard-hgb_tuned|cost_cost|mean": 35.73933333333333,
+    "fresh_draws_only|rule_scorecard-hgb_tuned|recall_fpr0.01|mean": -0.007232784243550731,
+    "fresh_draws_only|no_half_or_more-hgb_tuned|pr_auc|mean": -0.27461639841051927,
+    "fresh_draws_only|no_half_or_more-hgb_tuned|cost_cost|mean": 52.89888888888889,
+    "fresh_draws_only|no_half_or_more-hgb_tuned|recall_fpr0.01|mean": -0.02332242430259452,
+    "fresh_draws_only|share_0.25-hgb_tuned|pr_auc|mean": -0.25566286730457083,
+    "fresh_draws_only|share_0.25-hgb_tuned|cost_cost|mean": 43.50922222222222,
+    "fresh_draws_only|share_0.25-hgb_tuned|recall_fpr0.01|mean": -0.008980727446322756,
+    "fresh_draws_only|share_0.75-hgb_tuned|pr_auc|mean": -0.26313575962968,
+    "fresh_draws_only|share_0.75-hgb_tuned|cost_cost|mean": 40.447222222222216,
+    "fresh_draws_only|share_0.75-hgb_tuned|recall_fpr0.01|mean": -0.019255882970212832,
+    "fresh_draws_only|share_0.9-hgb_tuned|pr_auc|mean": -0.2705614556835097,
+    "fresh_draws_only|share_0.9-hgb_tuned|cost_cost|mean": 52.473444444444446,
+    "fresh_draws_only|share_0.9-hgb_tuned|recall_fpr0.01|mean": -0.020586109594915088,
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|pr_auc|mean": -0.3055304549411008,
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|cost_cost|mean": 19.85333333333333,
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|recall_fpr0.01|mean": -0.02326858009016144,
+    "fresh_draws_only|no_dest_flags-hgb_tuned|pr_auc|mean": -0.7906660569001626,
+    "fresh_draws_only|no_dest_flags-hgb_tuned|cost_cost|mean": 393.49122222222223,
+    "fresh_draws_only|no_dest_flags-hgb_tuned|recall_fpr0.01|mean": -0.5062816409817726,
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|pr_auc|mean": -0.055991321677700386,
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|cost_cost|mean": 12.957444444444445,
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|recall_fpr0.01|mean": -0.0034533893393899995,
+    "fresh_draws_only|posthoc_identity-hgb_tuned|pr_auc|mean": -0.33922249819661293,
+    "fresh_draws_only|posthoc_identity-hgb_tuned|cost_cost|mean": 163.03933333333333,
+    "fresh_draws_only|posthoc_identity-hgb_tuned|recall_fpr0.01|mean": -0.42687921289729924,
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|pr_auc|mean": -0.22473566904971393,
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|cost_cost|mean": 80.61011111111111,
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|recall_fpr0.01|mean": -0.18483864294197258
+  },
+  "ci": {
+    "all|rule_scorecard-hgb_tuned|pr_auc|pooled": [
+      -0.2724170771818245,
+      -0.20994117204205165
+    ],
+    "all|rule_scorecard-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.2895467839404731,
+      -0.2036699197951532
+    ],
+    "all|rule_scorecard-hgb_tuned|cost_cost|pooled": [
+      14.49375,
+      39.75208333333333
+    ],
+    "all|rule_scorecard-hgb_tuned|cost_cost|t_over_datasets": [
+      -3.7290134011286327,
+      57.56234673446196
+    ],
+    "all|rule_scorecard-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.012392239479654161,
+      0.00847357363672113
+    ],
+    "all|rule_scorecard-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.037450175751669965,
+      0.03306388051058268
+    ],
+    "all|no_half_or_more-hgb_tuned|pr_auc|pooled": [
+      -0.30573849701909056,
+      -0.24151144952815198
+    ],
+    "all|no_half_or_more-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.3227195758543843,
+      -0.23639233058975334
+    ],
+    "all|no_half_or_more-hgb_tuned|cost_cost|pooled": [
+      35.083333333333336,
+      64.00208333333333
+    ],
+    "all|no_half_or_more-hgb_tuned|cost_cost|t_over_datasets": [
+      30.8787826129881,
+      68.28788405367855
+    ],
+    "all|no_half_or_more-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.03195035327281467,
+      -0.004558350086857396
+    ],
+    "all|no_half_or_more-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.05060700212080477,
+      0.014361644798095565
+    ],
+    "all|share_0.25-hgb_tuned|pr_auc|pooled": [
+      -0.28803167487385806,
+      -0.2245937797606923
+    ],
+    "all|share_0.25-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.3102761179914678,
+      -0.21285616461934467
+    ],
+    "all|share_0.25-hgb_tuned|cost_cost|pooled": [
+      29.58125,
+      55.50208333333333
+    ],
+    "all|share_0.25-hgb_tuned|cost_cost|t_over_datasets": [
+      35.924940763502704,
+      49.075059236497296
+    ],
+    "all|share_0.25-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.013947717083452075,
+      0.007907807317159832
+    ],
+    "all|share_0.25-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.03874644294332551,
+      0.031714645056735574
+    ],
+    "all|share_0.75-hgb_tuned|pr_auc|pooled": [
+      -0.29575806934100496,
+      -0.23183084135006407
+    ],
+    "all|share_0.75-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.3184964047860997,
+      -0.2200352158019168
+    ],
+    "all|share_0.75-hgb_tuned|cost_cost|pooled": [
+      24.49791666666667,
+      50.5875
+    ],
+    "all|share_0.75-hgb_tuned|cost_cost|t_over_datasets": [
+      14.120432302644417,
+      60.37956769735558
+    ],
+    "all|share_0.75-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.025663602757494883,
+      0.0002805475552599801
+    ],
+    "all|share_0.75-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.05134910399910398,
+      0.026662224922950124
+    ],
+    "all|share_0.9-hgb_tuned|pr_auc|pooled": [
+      -0.3027713283846729,
+      -0.23915665048202497
+    ],
+    "all|share_0.9-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.32439630071602965,
+      -0.22880938393382355
+    ],
+    "all|share_0.9-hgb_tuned|cost_cost|pooled": [
+      37.1625,
+      65.09166666666665
+    ],
+    "all|share_0.9-hgb_tuned|cost_cost|t_over_datasets": [
+      28.863523827611196,
+      72.80314283905548
+    ],
+    "all|share_0.9-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.026668467212727972,
+      0.0007942846755241122
+    ],
+    "all|share_0.9-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.046507315573390225,
+      0.020446842223788793
+    ],
+    "all|no_amount_cuts-hgb_tuned|pr_auc|pooled": [
+      -0.3382285754069809,
+      -0.2729739908007574
+    ],
+    "all|no_amount_cuts-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.3272977858269279,
+      -0.28983782674667913
+    ],
+    "all|no_amount_cuts-hgb_tuned|cost_cost|pooled": [
+      4.164583333333334,
+      27.25208333333333
+    ],
+    "all|no_amount_cuts-hgb_tuned|cost_cost|t_over_datasets": [
+      1.1438163221629765,
+      30.522850344503688
+    ],
+    "all|no_amount_cuts-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.037098759322584926,
+      -0.007316683308490421
+    ],
+    "all|no_amount_cuts-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.05815770234342117,
+      0.014504542640475255
+    ],
+    "all|no_dest_flags-hgb_tuned|pr_auc|pooled": [
+      -0.808538093763169,
+      -0.7635083677662662
+    ],
+    "all|no_dest_flags-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.8153838683089016,
+      -0.7705374311209159
+    ],
+    "all|no_dest_flags-hgb_tuned|cost_cost|pooled": [
+      373.4166666666667,
+      440.9166666666667
+    ],
+    "all|no_dest_flags-hgb_tuned|cost_cost|t_over_datasets": [
+      350.7091525211444,
+      461.7908474788556
+    ],
+    "all|no_dest_flags-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.5271444343414508,
+      -0.4502009734476629
+    ],
+    "all|no_dest_flags-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.5434386573829648,
+      -0.43378461159657455
+    ],
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|pr_auc|pooled": [
+      -0.07477878998153319,
+      -0.037329225303563994
+    ],
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.07218380890262316,
+      -0.03976611512567194
+    ],
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|cost_cost|pooled": [
+      0.4166666666666667,
+      23.25208333333333
+    ],
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|cost_cost|t_over_datasets": [
+      5.943316570929741,
+      18.39001676240359
+    ],
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.011137002331887136,
+      0.008757373525342197
+    ],
+    "all|posthoc_scorecard_plus_identity-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.03747391057514681,
+      0.03574050107258717
+    ],
+    "all|posthoc_identity-hgb_tuned|pr_auc|pooled": [
+      -0.36628464440752395,
+      -0.2948998256191337
+    ],
+    "all|posthoc_identity-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.39289011711182625,
+      -0.26598847689641586
+    ],
+    "all|posthoc_identity-hgb_tuned|cost_cost|pooled": [
+      137.32291666666669,
+      188.76874999999998
+    ],
+    "all|posthoc_identity-hgb_tuned|cost_cost|t_over_datasets": [
+      123.87600051578671,
+      200.62399948421324
+    ],
+    "all|posthoc_identity-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.4455705546066359,
+      -0.37133368090791263
+    ],
+    "all|posthoc_identity-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.4818156814093553,
+      -0.33442669120106666
+    ],
+    "all|posthoc_ladder-hgb_tuned|pr_auc|pooled": [
+      -0.2493404340684484,
+      -0.18862615367579785
+    ],
+    "all|posthoc_ladder-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.24447854445473663,
+      -0.19329785693261095
+    ],
+    "all|posthoc_ladder-hgb_tuned|cost_cost|pooled": [
+      63.41458333333333,
+      100.33333333333333
+    ],
+    "all|posthoc_ladder-hgb_tuned|cost_cost|t_over_datasets": [
+      66.10070107490938,
+      98.73263225842393
+    ],
+    "all|posthoc_ladder-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.206813774104408,
+      -0.1483209967298149
+    ],
+    "all|posthoc_ladder-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.2510660326262105,
+      -0.10404644001510688
+    ],
+    "fresh_draws_only|rule_scorecard-hgb_tuned|pr_auc|pooled": [
+      -0.27632991687262703,
+      -0.20494160080633342
+    ],
+    "fresh_draws_only|rule_scorecard-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.3292229843948452,
+      -0.1651858566931029
+    ],
+    "fresh_draws_only|rule_scorecard-hgb_tuned|cost_cost|pooled": [
+      20.997222222222224,
+      52.11388888888889
+    ],
+    "fresh_draws_only|rule_scorecard-hgb_tuned|cost_cost|t_over_datasets": [
+      14.610633183233016,
+      57.16714459454475
+    ],
+    "fresh_draws_only|rule_scorecard-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.018963183583977004,
+      0.004287176787176797
+    ],
+    "fresh_draws_only|rule_scorecard-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.067504681830747,
+      0.053270543941163116
+    ],
+    "fresh_draws_only|no_half_or_more-hgb_tuned|pr_auc|pooled": [
+      -0.3112179011088888,
+      -0.2376087220886323
+    ],
+    "fresh_draws_only|no_half_or_more-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.3628687906781554,
+      -0.1982730154372055
+    ],
+    "fresh_draws_only|no_half_or_more-hgb_tuned|cost_cost|pooled": [
+      36.666666666666664,
+      70.66944444444445
+    ],
+    "fresh_draws_only|no_half_or_more-hgb_tuned|cost_cost|t_over_datasets": [
+      22.75802064523373,
+      82.79753491032183
+    ],
+    "fresh_draws_only|no_half_or_more-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.03956260519261701,
+      -0.008746162353294264
+    ],
+    "fresh_draws_only|no_half_or_more-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.07683553312401024,
+      0.03024144383559015
+    ],
+    "fresh_draws_only|share_0.25-hgb_tuned|pr_auc|pooled": [
+      -0.291153593481442,
+      -0.2184430700657322
+    ],
+    "fresh_draws_only|share_0.25-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.354625081911655,
+      -0.16835930971715762
+    ],
+    "fresh_draws_only|share_0.25-hgb_tuned|cost_cost|pooled": [
+      28.88888888888889,
+      59.44444444444444
+    ],
+    "fresh_draws_only|share_0.25-hgb_tuned|cost_cost|t_over_datasets": [
+      33.89889747499445,
+      53.65665808056111
+    ],
+    "fresh_draws_only|share_0.25-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.02145359461107649,
+      0.0029454014917090405
+    ],
+    "fresh_draws_only|share_0.25-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.06780333668292024,
+      0.050041861932666146
+    ],
+    "fresh_draws_only|share_0.75-hgb_tuned|pr_auc|pooled": [
+      -0.29955765274935625,
+      -0.22679312807743615
+    ],
+    "fresh_draws_only|share_0.75-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.36284318095017065,
+      -0.17468368285520774
+    ],
+    "fresh_draws_only|share_0.75-hgb_tuned|cost_cost|pooled": [
+      24.880555555555556,
+      57.111111111111114
+    ],
+    "fresh_draws_only|share_0.75-hgb_tuned|cost_cost|t_over_datasets": [
+      -0.5419232050828313,
+      80.76414542730507
+    ],
+    "fresh_draws_only|share_0.75-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.034836355830938956,
+      -0.005149459044507549
+    ],
+    "fresh_draws_only|share_0.75-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.08111237995456241,
+      0.0427737599145194
+    ],
+    "fresh_draws_only|share_0.9-hgb_tuned|pr_auc|pooled": [
+      -0.30784143941849257,
+      -0.2332296190011158
+    ],
+    "fresh_draws_only|share_0.9-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.3677552300409074,
+      -0.1850115800996455
+    ],
+    "fresh_draws_only|share_0.9-hgb_tuned|cost_cost|pooled": [
+      36.55277777777778,
+      70.55833333333334
+    ],
+    "fresh_draws_only|share_0.9-hgb_tuned|cost_cost|t_over_datasets": [
+      11.597909958022122,
+      93.29097893086677
+    ],
+    "fresh_draws_only|share_0.9-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.03561526254162671,
+      -0.005305001642986177
+    ],
+    "fresh_draws_only|share_0.9-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.06546908250175434,
+      0.02443054876888982
+    ],
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|pr_auc|pooled": [
+      -0.3451097541161253,
+      -0.2665017433052055
+    ],
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.34478637815661584,
+      -0.2735142055363511
+    ],
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|cost_cost|pooled": [
+      6.883333333333334,
+      34.111111111111114
+    ],
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|cost_cost|t_over_datasets": [
+      5.190688992567633,
+      34.36486656298791
+    ],
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.04182336220679551,
+      -0.007669969744455431
+    ],
+    "fresh_draws_only|no_amount_cuts-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.092220437251417,
+      0.04464202252616088
+    ],
+    "fresh_draws_only|no_dest_flags-hgb_tuned|pr_auc|pooled": [
+      -0.815077800844777,
+      -0.7639982673541859
+    ],
+    "fresh_draws_only|no_dest_flags-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.8339370830314113,
+      -0.7587629431902273
+    ],
+    "fresh_draws_only|no_dest_flags-hgb_tuned|cost_cost|pooled": [
+      356.5472222222222,
+      430.7027777777778
+    ],
+    "fresh_draws_only|no_dest_flags-hgb_tuned|cost_cost|t_over_datasets": [
+      323.8842033083125,
+      462.1157966916875
+    ],
+    "fresh_draws_only|no_dest_flags-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.5502766352695463,
+      -0.4603874411009498
+    ],
+    "fresh_draws_only|no_dest_flags-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.5298144793351429,
+      -0.480914403750615
+    ],
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|pr_auc|pooled": [
+      -0.0795909840629634,
+      -0.03263689668417693
+    ],
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.08705370733711915,
+      -0.02508093792635395
+    ],
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|cost_cost|pooled": [
+      -0.7805555555555554,
+      27.44722222222222
+    ],
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|cost_cost|t_over_datasets": [
+      2.235403249081905,
+      23.764596750918095
+    ],
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.015527240500821425,
+      0.008035364958316752
+    ],
+    "fresh_draws_only|posthoc_scorecard_plus_identity-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.07172393033665775,
+      0.06521984554917781
+    ],
+    "fresh_draws_only|posthoc_identity-hgb_tuned|pr_auc|pooled": [
+      -0.38101902541240223,
+      -0.29581425049296173
+    ],
+    "fresh_draws_only|posthoc_identity-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.4458127698376941,
+      -0.23187949390411827
+    ],
+    "fresh_draws_only|posthoc_identity-hgb_tuned|cost_cost|pooled": [
+      134.32500000000002,
+      194.11111111111111
+    ],
+    "fresh_draws_only|posthoc_identity-hgb_tuned|cost_cost|t_over_datasets": [
+      89.47661501638925,
+      236.07894053916624
+    ],
+    "fresh_draws_only|posthoc_identity-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.47076883031934086,
+      -0.37928807717035556
+    ],
+    "fresh_draws_only|posthoc_identity-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.5081208485825699,
+      -0.3460039004783682
+    ],
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|pr_auc|pooled": [
+      -0.2640307067933215,
+      -0.1879975173412906
+    ],
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.25686715245003344,
+      -0.19310953372930026
+    ],
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|cost_cost|pooled": [
+      60.208333333333336,
+      102.55833333333334
+    ],
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|cost_cost|t_over_datasets": [
+      51.21835597123369,
+      110.33719958432185
+    ],
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.22290420894216237,
+      -0.14872655686762176
+    ],
+    "fresh_draws_only|posthoc_ladder-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.31739658938211224,
+      -0.0537353255119665
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/scorecard_sensitivity.json",
+      "sha256": "e3ed30d8e4fa4a978bb8dadedf86701766f000fb76fe7f7b14a249efd8fe4527"
+    }
+  ],
+  "notes": "POST HOC for the posthoc_* variants. half_or_more cut at 0.5 = the generator's partial-drain lower bound (synth.py:152). 12 cells = 4 datasets (shipped file + fresh draws 2001-2003) x 3 split designs; thresholds chosen on validation; pooled CI = mean of per-cell paired row-bootstrap draws (1,000 each); t CI over cells"
+}

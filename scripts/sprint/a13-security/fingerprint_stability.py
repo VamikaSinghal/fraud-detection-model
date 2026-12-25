@@ -3,10 +3,13 @@
 Run from the worktree root (baseline models/best.joblib, synthetic data):
     $PY scripts/sprint/a13-security/fingerprint_stability.py [--out experiments/results/a13-security/fingerprint.json]
 
-`lineage.model_fingerprint` hashes `pickle.dumps(bundle["model"])`. The API serves it as X-Model-Fingerprint and
-/version, and the lineage report uses it to tie artifacts to a model. This script loads the same file several
-ways and fingerprints each: twice fresh, after predict_proba, after a second load in the same process, and in a
-fresh subprocess. A fingerprint that changes without the file changing cannot identify a model across processes.
+`lineage.model_fingerprint` hashed `pickle.dumps(bundle["model"])` when this was measured. The API served it as
+X-Model-Fingerprint and /version, and the lineage report used it to tie artifacts to a model. It is now the content
+based decision fingerprint (fixed at integration); the pickle hash this script measures is kept as
+`lineage.pickle_fingerprint`, which the script uses when it exists, so it still reproduces what it measured. This
+script loads the same file several ways and fingerprints each: twice fresh, after predict_proba, after a second load in
+the same process, and in a fresh subprocess. A fingerprint that changes without the file changing cannot identify a
+model across processes.
 """
 
 import argparse
@@ -20,12 +23,13 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from fraud_detection import config
+from fraud_detection import config, lineage
 from fraud_detection.features import matrix
-from fraud_detection.lineage import model_fingerprint
 
-SNIPPET = ("import joblib,sys; from fraud_detection.lineage import model_fingerprint; "
-           "print(model_fingerprint(joblib.load(sys.argv[1])))")
+model_fingerprint = getattr(lineage, "pickle_fingerprint", lineage.model_fingerprint)  # the pickle hash measured here
+SNIPPET = ("import joblib,sys; from fraud_detection import lineage; "
+           "fp = getattr(lineage, 'pickle_fingerprint', lineage.model_fingerprint); "
+           "print(fp(joblib.load(sys.argv[1])))")
 
 
 def main():

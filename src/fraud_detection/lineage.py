@@ -2,16 +2,15 @@
 
 Every trust module writes a report from whatever model and data existed when it ran. Retrain, forget to re-run
 one of them, and the model card quotes a robustness number for a model that no longer exists. This module makes
-that visible: it fingerprints the current model (a hash of its pickled estimator and its feature columns) and the
-processed data, records when each artifact was written, and flags every report and JSON that predates the model
-or the data it should describe. `fraud-lineage --strict` exits non-zero when anything is stale, which is how a CI
-job or a release gate can insist on a consistent set of artifacts.
+that visible: it fingerprints the current model (a content hash of its estimator, its feature columns and the rule
+that turns a score into a decision) and the processed data, records when each artifact was written, and flags every
+report and JSON that predates the model or the data it should describe. `fraud-lineage --strict` exits non-zero
+when anything is stale, which is how a CI job or a release gate can insist on a consistent set of artifacts.
 """
 
 import argparse
 import hashlib
 import json
-import pickle
 from datetime import UTC, datetime
 
 import joblib
@@ -40,14 +39,27 @@ DOCS = {"model card": config.ROOT / "MODEL_CARD.md", "report": config.ROOT / "RE
 
 
 def model_fingerprint(bundle: dict) -> str:
-    """Legacy identifier: a hash of the estimator's pickle bytes and its columns. It is what `/version`,
-    `X-Model-Fingerprint` and the generated documents quote, and it is NOT a function of the model alone
-    (docs/reproducibility_audit.md, REP-03 and REP-04; docs/security_audit.md, SEC-07): pickle writes a shared
-    object once and a back-reference afterwards, so the bytes depend on which strings happen to be one object in
-    this process, and scikit-learn stores the number of OpenMP threads of the training machine inside the fitted
-    booster. `estimator_fingerprint` below is the stable replacement."""
-    est = bundle["model"]
-    h = hashlib.sha256(pickle.dumps(est, protocol=5))
+    """The identifier `/version`, `X-Model-Fingerprint`, the dashboard and the generated documents quote: the
+    fingerprint of the whole decision (`decision_fingerprint`: the estimator and its columns from their content, plus
+    the threshold, review band, calibrator, conformal quantiles and OOD detector that turn its score into a decision).
+
+    It used to hash the estimator's pickle bytes, which are not a function of the model (docs/reproducibility_audit.md
+    REP-03 and REP-04; docs/security_audit.md SEC-07): pickle writes a shared object once and a back-reference
+    afterwards, so the bytes depended on which strings happened to be one object in the process (the first load of
+    a file and later loads differed), scikit-learn stores the training machine's OpenMP thread count inside a fitted
+    booster, and a changed threshold or review band left the value unchanged. Both audits recommended this switch.
+    Values therefore differ from those quoted before 25 December 2026."""
+    return decision_fingerprint(bundle)
+
+
+def pickle_fingerprint(bundle: dict) -> str:
+    """The identifier `model_fingerprint` returned until 25 December 2026: a hash of the estimator's pickle bytes and
+    its columns. Nothing in the package uses it; it is kept so that the audits' forensic scripts
+    (scripts/sprint/a13-security, scripts/sprint/a15-reproducibility) still reproduce what they measured. It is not a
+    function of the model (see `model_fingerprint`)."""
+    import pickle
+
+    h = hashlib.sha256(pickle.dumps(bundle["model"], protocol=5))
     h.update(json.dumps(list(bundle["columns"])).encode())
     return h.hexdigest()[:16]
 
@@ -263,9 +275,9 @@ def write_report(res: dict, path=None):
          f"Content identifiers: estimator `{m.get('estimator_fingerprint')}` (learned parameters and columns), "
          f"decision `{m.get('decision_fingerprint')}` (estimator plus threshold, review band, calibrator, conformal "
          f"and OOD attachments), file SHA-256 `{(m.get('file_sha256') or '-')[:16]}`. " + CONTENT_ID_SCOPE + " The "
-         "first fingerprint above is the legacy one served by `/version`; it hashes pickle bytes, which also record "
-         "the training machine's thread count, so two machines give the same model different values "
-         "(`docs/reproducibility_audit.md`).", "",
+         "fingerprint above, the one `/version` serves, is the decision identifier. Until 25 December 2026 it was a "
+         "hash of pickle bytes, which also record the training machine's thread count, so values quoted before then "
+         "differ (`docs/reproducibility_audit.md`).", "",
          "| Step | JSON | Report | Written | Status |", "|---|---|---|---|---|"]
     L += [f"| {a['step']} | {a['json'] or '-'} | {a['report'] or '-'} | {a['written'] or '-'} | {a['status']} |"
           for a in res["artifacts"]]

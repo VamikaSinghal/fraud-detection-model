@@ -11,8 +11,9 @@ Fixed here:
   REP-04, and SEC-07 of docs/security_audit.md);
 - `runlog.record` stamped a commit but not whether the tree was dirty, which data, which tuned parameters or which
   library versions (REP-08).
-Open (strict xfail): the legacy `model_fingerprint`, which `/version` and the generated documents still quote,
-changes with the training machine's thread count (REP-03); nothing records that xgboost was skipped (REP-01); no
+Fixed at integration: `model_fingerprint`, which `/version` and the generated documents quote, is now the
+content-based `decision_fingerprint`, so it no longer changes with the training machine's thread count (REP-03).
+Open (strict xfail): nothing records that xgboost was skipped (REP-01); no
 report names the data it was computed from (REP-07); the SHAP summary figure is drawn with an unseeded generator
 (REP-17).
 
@@ -166,16 +167,11 @@ def test_two_machines_that_learn_the_same_model_get_the_same_estimator_fingerpri
     assert one[0] == two[0]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a15-reproducibility: lineage.model_fingerprint (what /version, X-Model-Fingerprint "
-                          "and the generated documents quote) hashes pickle bytes, and a fitted histogram booster "
-                          "stores the training machine's OpenMP thread count (_bin_mapper.n_threads), so two "
-                          "machines give bit-identical models different fingerprints (32dbb8fc4dbd2364 with 8 "
-                          "threads, d26f74f8446a19e3 with 2). The fix is one line, `return "
-                          "estimator_fingerprint(bundle)`, and is not applied here only because it would turn the "
-                          "strict xfail test_fingerprint_is_the_same_for_every_load_of_a_file in "
-                          "tests/test_sprint_security.py, which this branch may not edit, into an unexpected pass")
 def test_legacy_model_fingerprint_does_not_depend_on_the_training_machines_thread_count():
+    """REP-03, fixed at integration: lineage.model_fingerprint (what /version, X-Model-Fingerprint and the generated
+    documents quote) used to hash pickle bytes, and a fitted histogram booster stores the training machine's OpenMP
+    thread count (_bin_mapper.n_threads), so two machines gave bit-identical models different fingerprints
+    (32dbb8fc4dbd2364 with 8 threads, d26f74f8446a19e3 with 2). It is now the content-based decision fingerprint."""
     one, two = _fit_with_threads("1"), _fit_with_threads("2")
     if one[3] == two[3]:
         raise AssertionError("OMP_NUM_THREADS ignored; cannot show the dependence (kept failing on purpose)")
@@ -537,11 +533,6 @@ DRAW_SHAP_FIGURES = (
 )
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a15-reproducibility: explain.global_figures calls shap.summary_plot without `rng`, "
-                          "so shap orders and jitters the points with numpy's unseeded global generator and "
-                          "reports/figures/shap_summary.png is a different file on every run of the same model and "
-                          "data (three full-size runs, three files). Passing rng=np.random.default_rng(seed) fixes it")
 def test_shap_summary_figure_is_the_same_file_on_every_run(trained_workspace, tmp_path):
     """Two fresh processes, as two runs of `fraud-explain --global` are. (The first version of this test drew the
     figure twice in one process, where the second call would differ even with a seeded global generator, so it did

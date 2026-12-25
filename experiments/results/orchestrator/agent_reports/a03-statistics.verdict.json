@@ -1,0 +1,138 @@
+{
+ "agent": "Verifier for A03 (Statistical scientist), branch sprint/a03-statistics at 2473a5e",
+ "branch_head": "2473a5e5b683d4e27d62d5d5a30bffb2e6ced46a",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 2473a5e: 118 passed, 8 xfailed, 3 warnings in 78 s. This matches the specialist's count. ruff check on src, tests and scripts/sprint/a03-statistics: all checks passed. Regression check for STAT-11: I restored confidence.py to its base version (af9bdc1), and test_confidence_report_states_the_resample_count_actually_used failed with an assertion error (the report printed 'wrote', then the assert failed). I then restored the file with git checkout, and the tree is clean. Ownership: the specialist's own diff (af9bdc1..2473a5e, 37 files) touches only allowed paths: confidence.py, stats.py, tests/test_sprint_stats*.py, scripts/sprint/a03-statistics/, experiments/results|registry/a03-statistics/ and docs/statistical_reliability_audit.md. `git diff worktree-sprint...HEAD` is empty because the branch is already merged into worktree-sprint, so I diffed against the branch's base commit instead.",
+ "findings": [
+  {
+   "id": "STAT-01",
+   "verdict": "partially_confirmed",
+   "evidence": "I applied release.TOLERANCE (pr_auc 0.005, recall 0.02, attack 0.02, ece 0.01) and the disparity cap to gate/population.json myself. The oracle holds all 11 challengers. more_data_1 and planted_later are held on attack recall alone (-0.047), and seed_4 on recall -0.023 and attack -0.147. The thresholds are confirmed: champion 0.605 against 0.83-0.97 for the other shipped-recipe fits (default_1 is 0.123, data_2001 is 0.40). recipe_check.json reports a match. I did not regenerate the population values or the 30-set promote rates, because that needs 10 fits and the _cache files. Two overstatements. First, 'cannot promote' is a property of this particular champion's unusually low threshold, not of the gate in general. Second, 'no false promotions ... the gate is safe in that direction. Statistically convincing' is too strong. Each challenger's 0/30 only bounds its promote rate at 0.11 or below (Wilson). The gate also has no FPR, precision or cost check, so against a champion with a typical threshold of about 0.9, a worse challenger with a low threshold could pass the recall checks."
+  },
+  {
+   "id": "STAT-02",
+   "verdict": "confirmed",
+   "evidence": "Independent model: k ~ Binom(58, 0.9384), with the project-style unstratified row bootstrap simulated as fraud count ~ Binom(45000, 58/45000), B = 300 and percentile limits. Coverage comes out at 0.884, with the truth below the interval 0.106 of the time. P(k>=57) = 0.120. At k = 57 the interval covers 15% of the time, at k = 58 never. This agrees with the specialist's 0.869 [Wilson 0.831, 0.900] and 0.114 truth-below. coverage/summary.json matches the document (recall/project 0.8694). Wilson for 53/58 is [0.814, 0.963], as P2 states."
+  },
+  {
+   "id": "STAT-03",
+   "verdict": "partially_confirmed",
+   "evidence": "Traced to the files, not rerun. seed_variance/*.json and gate/population.json give thresholds of 0.400, 0.605, 0.831, 0.852, 0.876, 0.889, 0.923, 0.939, 0.962, 0.974 and 0.977, so the stated range of 0.40-0.98 over 11 runs holds. The training-family population PR-AUCs in summary.json are 0.9085, 0.9103, 0.8784, 0.8893 and 0.9116, matching the document. The SD of 0.0149 and its chi-square interval were not recomputed."
+  },
+  {
+   "id": "STAT-04",
+   "verdict": "confirmed",
+   "evidence": "report.py:36-39 builds the sentence 'differences smaller than that are noise' from one model's confidence.json interval, and README line 95 carries it. The paired-SD figures come from gate/summary.json and were not rerun."
+  },
+  {
+   "id": "STAT-05",
+   "verdict": "refuted",
+   "evidence": "The statistic reproduces: baf_base seed 0 gives random 0.1613 [0.148, 0.175] against temporal 0.1851 [0.175, 0.201], d = -0.0238, SE 0.0096, p = 0.0128. The point that C1's non-overlap rule works at roughly alpha 0.006 is valid. The conclusion ('should be contradicted; the README is wrong for BAF') does not hold, for three reasons. (1) Prevalence confound: within.json gives a test prevalence of 1.40% for the temporal split against 1.10% for the random split. PR-AUC divided by prevalence is 13.2-13.6 (temporal) against 14.6-15.1 (random), and the prevalence-invariant ROC-AUC is 0.889 (temporal) against 0.894 (random) on all three seeds, which is the direction C1 claims. (2) Multiplicity: across the four C1 p-values (0.0128, 0.042, 0.147, 0.640), Holm gives 0.051 and BH rejects nothing (0.0128 > 0.0125). That is the adjustment the document's own P5 recommends. (3) Benchmark seeds change only the model's random_state (runner.py make_model) on frozen splits, so 'same sign on all three seeds' is not independent replication of the test-sampling noise. The strict xfail test pins a verdict that is not supported."
+  },
+  {
+   "id": "STAT-06",
+   "verdict": "confirmed",
+   "evidence": "Recomputed from within.json. ulb_creditcard temporal PR-AUCs are 0.7551, 0.7925 and 0.7563: sd 0.0213, chi-square 95% CI [0.0111, 0.1337]. The published verdict is 'contradicted'. synthetic_paysim gives sd 0.0514 [0.027, 0.323] and baf_base 0.0031 [0.0016, 0.0197], as the document states. The 3 seeds vary only the model, on a fixed test set."
+  },
+  {
+   "id": "STAT-07",
+   "verdict": "partially_confirmed",
+   "evidence": "coverage/summary.json gives pr_auc/project coverage 0.925, Wilson [0.893, 0.948], cluster [0.897, 0.950], truth below 0.061 and above 0.014, and BCa 0.942, all as stated. Not rerun: the 60-file cache is absent. The document rightly labels this 'directionally suggestive'."
+  },
+  {
+   "id": "STAT-08",
+   "verdict": "partially_confirmed",
+   "evidence": "Traced to coverage/summary.json and the document's tables, not rerun. The mechanism is plausible: the row bootstrap lets the fraud count vary while the split fixes it at 58."
+  },
+  {
+   "id": "STAT-09",
+   "verdict": "confirmed",
+   "evidence": "The shipped models/ood.json alone shows it: test fraud flag rate 0.3276 (19/58) against combined_attack 0.2759 (16/58). claims.json gives McNemar 0 vs 3, p = 0.25. Wording is too strong, though: with p = 0.25 the data show the attack 'does not raise' the flag rate, not that it 'lowers' it."
+  },
+  {
+   "id": "STAT-10",
+   "verdict": "partially_confirmed",
+   "evidence": "models/fairness.json confirms zero false positives for merchant destinations, empty origins and CASH_IN/PAYMENT/DEBIT. The criterion is not applied consistently, however: amount_band q1 and q2 also have 0 false positives and recall 0, yet amount_band is counted as a surviving, non-mechanical flag in sections 5.4 and 7. The resampled ratio intervals (for example destination [1.52, 1.54]) were not rerun."
+  },
+  {
+   "id": "STAT-11",
+   "verdict": "confirmed",
+   "evidence": "With confidence.py restored to af9bdc1, the regression test fails on the assertion. With the fix, it passes. The diff is minimal (an n_boot parameter, with main passing a.boot) and fixes the bug without changing any method."
+  },
+  {
+   "id": "STAT-12",
+   "verdict": "confirmed",
+   "evidence": "reports/confidence.md gives attack_recall 0.5345. reports/release.md and models/scorecard.json give 0.5517 for the same champion."
+  },
+  {
+   "id": "STAT-13",
+   "verdict": "partially_confirmed",
+   "evidence": "The table in the document is internally consistent: 33 rows, of which 11 convincing, 5 suggestive, 14 highly uncertain and 3 unsupported; BH keeps 14 (the 11 plus R14, R17 and R26). However, 2 of the 14 'highly uncertain' rows (R10, R15) are not among the 29 testable comparisons, so '11 of 29 ... 14 highly uncertain' mixes the two bases. The individual p-values were not rerun."
+  },
+  {
+   "id": "STAT-14",
+   "verdict": "not_checked",
+   "evidence": "Needs the gate simulation decisions with regeneration. Only the presence of gate/summary.json sequential_retrains (0 of 30 replaced) was checked."
+  },
+  {
+   "id": "STAT-15",
+   "verdict": "partially_confirmed",
+   "evidence": "gate/population.json gives champion later_pr_auc 0.9122 against pr_auc 0.9085, and later_recall 0.931 against 0.944, as stated. It is not regenerated. On a stationary generator this result is expected and carries little information."
+  },
+  {
+   "id": "STAT-16",
+   "verdict": "partially_confirmed",
+   "evidence": "seed_variance summary gives test_pr_auc 0.8887, 0.8785, 0.8514, 0.8607, 0.8738 and pop_pr_auc 0.9085, 0.9103, 0.8784, 0.8893, 0.9116. The champion is third of five, as stated. Not rerun."
+  },
+  {
+   "id": "STAT-P1",
+   "verdict": "partially_confirmed",
+   "evidence": "The sample-size arithmetic checks out: 0.02/(1.645+0.84) = 0.008, then 58*(0.016/0.008)^2 = 232 frauds, and 232/0.0013 is about 178k rows. The proposed rule's promote rates were not rerun."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/confidence.py",
+   "verdict": "correct",
+   "note": "A minimal bug fix. write_report takes n_boot (defaulting to B), and main passes a.boot. Neither the method nor any number changes. The regression test fails without the fix."
+  },
+  {
+   "file": "src/fraud_detection/stats.py",
+   "verdict": "correct",
+   "note": "A new module that nothing in the shipped pipeline uses. I spot-reviewed wilson_interval, mcnemar_exact, holm, benjamini_hochberg and mcnemar_power, and all are standard and correct. Exactness tests against scikit-learn pass."
+  },
+  {
+   "file": "tests/test_sprint_stats_regressions.py",
+   "verdict": "questionable",
+   "note": "The C1 strict xfail test asserts that the baf_base verdict should be 'contradicted'. That verdict comes from an unpaired z-test confounded by test prevalence (1.40% vs 1.10%; ROC-AUC points the other way) and not adjusted for multiplicity (Holm 0.051 across the four C1 datasets). It pins an unsupported verdict. Separately, the module docstring says fixed bugs are in 'confidence.py, release.py', but release.py was not changed."
+  },
+  {
+   "file": "tests/test_sprint_stats.py",
+   "verdict": "correct",
+   "note": "13 tests check exactness and Monte-Carlo coverage on known distributions. All pass within the full suite."
+  }
+ ],
+ "overstatements": [
+  "Summary 1 and 5.5 item 2: 'it can almost never promote' / 'essentially cannot promote'. This holds only for this champion, whose validation threshold (0.605) is unusually low. The general defect is that the gate's verdict turns on threshold luck in either direction.",
+  "5.5 item 1: 'No false promotions of worse models ... The gate is safe in that direction. Statistically convincing.' Each challenger's 0/30 only bounds its promote rate at 0.11 or below. The gate also has no FPR, precision or cost check, so against a champion with a typical threshold a worse, low-threshold challenger could pass the recall checks. 'Safe' is not established in general.",
+  "Summary 5, 5.6, section 6 and claims_invalidated: baf_base C1 'should be contradicted (temporal higher)' and 'the README is wrong for BAF'. The test prevalence differs (1.40% vs 1.10%), and the prevalence-invariant ROC-AUC favours the random split (0.894 vs 0.889). p = 0.013 fails Holm (0.051) and BH across the four C1 tests, the adjustment P5 itself recommends. 'Same sign on all three seeds' repeats the same frozen test sets.",
+  "Summary 5: 'Two benchmark verdicts are wrong in opposite directions.' Only the C7 half survives.",
+  "STAT-09 and section 6: 'the attack lowers the detector's flag rate' (19 to 16, McNemar p = 0.25). Supported wording is 'does not raise'.",
+  "STAT-10: '3 of 5 flags are mechanical'. By the document's own criterion (zero-FP groups that carry no fraud), amount_band qualifies too (q1 and q2 have 0 false positives), yet section 7 lists it as a surviving, non-mechanical effect.",
+  "5.4 totals: '11 of 29 testable survive ... 14 highly uncertain'. The 14 includes R10 and R15, which are not among the 29 testable comparisons.",
+  "5.6: 'The two test sets share rows, so ... these p-values are conservative' is stated without measurement. The models also differ (each is trained on its own split)."
+ ],
+ "ownership_violations": [],
+ "required_fixes": [
+  "Rewrite STAT-05: keep the methodological point (C1's non-overlap rule works at roughly alpha 0.006), withdraw 'should be contradicted' and 'README wrong for BAF', and state the prevalence confound (1.40% vs 1.10%; ROC-AUC 0.889 temporal vs 0.894 random), Holm 0.051 across the four C1 tests, and that seeds 1-2 reuse the frozen test sets. Update summary item 5, section 5.6, section 6 and the report's claims_invalidated to match.",
+  "Remove the strict xfail test test_benchmark_c1_verdict_uses_a_test_of_the_difference, or rewrite it so it does not assert verdict == 'contradicted' for baf_base. For example, assert only that C1 is decided by an interval of the difference, adjusted for prevalence or multiplicity.",
+  "Qualify STAT-01: 'cannot promote' and 'never promoted a worse model / safe, statistically convincing' depend on this champion's unusually low threshold. Note that the gate has no FPR, precision or cost check, and give the per-challenger bound (at most 0.11) instead of calling it convincing safety.",
+  "STAT-09 and section 6: change 'lowers the flag rate' to 'does not raise it (19 vs 16 of 58, p = 0.25)'.",
+  "STAT-10: apply the 'mechanical' criterion consistently to amount_band (q1 and q2 have zero false positives), or explain why it differs. Adjust section 7's list of surviving effects to match.",
+  "Section 5.4: state that the 14 'highly uncertain' rows include 2 that are not among the 29 testable comparisons.",
+  "tests/test_sprint_stats_regressions.py docstring: remove the reference to release.py fixes, since release.py was not changed."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The branch is clean: 118 passed and 8 xfailed (as the specialist reported), ruff passes, and nothing falls outside the allowed paths. The only change to the shipped code is a minimal, correct confidence.py bug fix, and its regression test fails when the fix is reverted. The headline statistical findings mostly hold. Three findings check out independently: the recall interval's under-coverage (my binomial simulation gives 0.884 coverage against their 0.869 [0.831, 0.900]), C7 on ulb_creditcard (sd 0.0213, CI [0.011, 0.134]), and the OOD result (the shipped ood.json shows 19/58 flagged before the attack and 16/58 after). The release-gate oracle also checks out: applying the gate's tolerances to the stored population values holds all 11 challengers. STAT-05 is refuted as a conclusion. The p = 0.013 arithmetic reproduces, but the baf_base temporal and random test sets differ in prevalence (1.40% vs 1.10%), and the prevalence-invariant ROC-AUC favours the random split (0.894 vs 0.889). The result also fails Holm and BH across the four C1 tests. The strict xfail test pins an unsupported 'contradicted' verdict. STAT-01's 'cannot promote' and 'safe against worse models, statistically convincing' are stated more generally than the evidence allows: both depend on this champion's unusually low threshold, and the gate has no FPR check. The document needs the wording fixes listed. Because the branch is already merged into worktree-sprint, the fixes should be applied there."
+}
