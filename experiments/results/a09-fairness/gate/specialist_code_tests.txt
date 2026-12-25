@@ -1,0 +1,76 @@
+$ /Users/vamikasinghal/new_project/.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_sprint_fairness.py
+# exit 1, 4s
+......................................F....Fxx                           [100%]
+=================================== FAILURES ===================================
+__ test_evaluate_reports_a_policy_without_false_positives_instead_of_failing ___
+
+    def test_evaluate_reports_a_policy_without_false_positives_instead_of_failing():
+        """Found in the correction pass: when a policy flags no legitimate test row, the segment audit has no disparity
+        summary, and evaluate raised AttributeError ('DataFrame' object has no attribute 'segment') instead of reporting
+        the policy with an undefined disparity."""
+        rng = np.random.default_rng(15)
+        val = _frame(10_000, rng)
+        pols = thresholds.policies(val, _scores(val, rng), "type")
+        test = _frame(3_000, rng).assign(**{config.TARGET: 0})
+>       res = thresholds.evaluate(test, np.zeros(len(test)), "type", pols)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sprint_fairness.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/sprint/a09-fairness/_cache/oldsrc/fraud_detection/thresholds.py:95: in evaluate
+    seg = summary[summary.segment == segment]
+                  ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Empty DataFrame
+Columns: []
+Index: [], name = 'segment'
+
+    @final
+    def __getattr__(self, name: str):
+        """
+        After regular attribute access, try looking up the name
+        This allows simpler access to columns for interactive use.
+        """
+        # Note: obj.x will always call obj.__getattribute__('x') prior to
+        # calling obj.__getattr__('x').
+        if (
+            name not in self._internal_names_set
+            and name not in self._metadata
+            and name not in self._accessors
+            and self._info_axis._can_hold_identifiers_and_holds_name(name)
+        ):
+            return self[name]
+>       return object.__getattribute__(self, name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'DataFrame' object has no attribute 'segment'
+
+../../../.venv/lib/python3.11/site-packages/pandas/core/generic.py:6434: AttributeError
+_ test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud _
+
+tmp_path = PosixPath('/private/var/folders/qs/bfhww2md0mzf0yr7c5s7bpg00000gn/T/pytest-of-vamikasinghal/pytest-71/test_report_explains_an_n_a_pr0')
+
+    def test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud(tmp_path):
+        """FAIR-13 follow-up (found by the independent verification): the footnote that explains "n/a" was printed only
+        when some group of the segment had no fraud, so a group with frauds but no alert showed "n/a" precision with no
+        explanation."""
+        rng = np.random.default_rng(14)
+        df = _frame(6_000, rng, types=("CASH_OUT", "TRANSFER"))  # both types carry fraud
+        y = df[config.TARGET].to_numpy()
+        pred = ((y == 1) & (df["type"] == "TRANSFER").to_numpy()).astype(int)  # CASH_OUT has frauds and no alert
+        table, summary = fairness.audit(df, pred)
+        out = tmp_path / "fairness.md"
+        fairness.write_report(table, summary, 0.5, path=out)
+        section = out.read_text().split("## type\n", 1)[1].split("\n## ", 1)[0]
+        cash_out = next(ln for ln in section.splitlines() if ln.startswith("| CASH_OUT "))
+        assert [c.strip() for c in cash_out.split("|")][7] == "n/a"  # precision: the group has no alert
+>       assert "n/a: " in section
+E       AssertionError: assert 'n/a: ' in '\n| Group | n | Fraud rate | Alert rate | FPR | FNR | Precision | Recall |\n|---|---|---|---|---|---|---|---|\n| CASH...0.000% | 0.0000% | 100.00% | n/a | 0.000 |\n| TRANSFER | 2,982 | 1.945% | 1.945% | 0.0000% | 0.00% | 1.000 | 1.000 |\n'
+
+tests/test_sprint_fairness.py:270: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_sprint_fairness.py::test_evaluate_reports_a_policy_without_false_positives_instead_of_failing
+FAILED tests/test_sprint_fairness.py::test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud
+2 failed, 42 passed, 2 xfailed in 1.86s
+
+--- stderr ---
