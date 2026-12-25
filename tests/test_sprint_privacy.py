@@ -1,7 +1,7 @@
 """Sprint A08 (privacy audit, docs/privacy_deep_audit.md): regression tests for the fixes in privacy.py, tests of the
-membership-inference library the study runs on (scripts/sprint/a08-privacy/mi_lib.py), and strict expected-failure
-tests for the bootstrap ensemble's early stopping (uncertainty.py) and for what the API request log keeps (api.py
-belongs to the security audit)."""
+membership-inference library the study runs on (scripts/sprint/a08-privacy/mi_lib.py), a test of the bootstrap
+ensemble's early stopping (uncertainty.py; a strict expected failure until P-09 was fixed at integration) and strict
+expected-failure tests for what the API request log keeps (api.py belongs to the security audit)."""
 
 import importlib.util
 import json
@@ -289,6 +289,11 @@ def test_model_recipes_are_the_repositorys(lib):
 
 # ------------------------------------------------------------- ensemble members (uncertainty.py is not ours to edit)
 def test_ensemble_members_early_stop_on_rows_they_were_not_fitted_to(lib):
+    """P-09, fixed at integration: uncertainty.train_ensemble fitted each member on a bootstrap resample and
+    HistGradientBoosting then held out a tenth of that resample for early stopping: a row drawn more than once could
+    sit on both sides, so about 59% of the hold-out (1 - exp(-0.9)) were rows the trees were fitted to and the
+    stopping rule was partly scored on training rows. Members now stop on their out-of-bag rows. The test records the
+    rows each fit is given; a fit given none to stop on holds out a tenth of its rows, and the test rebuilds which."""
     from fraud_detection import uncertainty
 
     rng = np.random.default_rng(12)
