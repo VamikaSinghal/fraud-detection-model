@@ -82,3 +82,27 @@ def test_sprint_results_report_the_corrected_findings_next_to_the_original_repor
     assert "before independent verification" in entry["original_report_note"]
     missing = b.agent_entry("A98", "a98-none", "role", "docs/none.md")
     assert missing["final"]["available"] is False and missing["final"]["findings"] == []
+
+
+def test_sprint_results_count_a_finished_document_without_a_structured_report_as_completed(tmp_path, monkeypatch):
+    """A12 and A20 committed their documents but stopped at a usage limit before returning a structured report; their
+    documents were then verified, corrected and digested. The results file must count that work as completed and say
+    that no structured report exists, and must not count an agent whose document does not exist."""
+    b = _builder()
+    reports, digests = tmp_path / "agent_reports", tmp_path / "digests"
+    reports.mkdir()
+    digests.mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "done.md").write_text("final document")
+    (digests / "a97-done.json").write_text(json.dumps({"summary": "s", "findings": []}))
+    (digests / "a96-nodoc.json").write_text(json.dumps({"summary": "s", "findings": []}))
+    (reports / "a97-done.fix.json").write_text(json.dumps({"tests_status": "707 passed"}))
+    monkeypatch.setattr(b, "ROOT", tmp_path)
+    monkeypatch.setattr(b, "REPORTS", reports)
+    monkeypatch.setattr(b, "DIGESTS", digests)
+    monkeypatch.setattr(b, "git", lambda *a: "")
+    done = b.agent_entry("A97", "a97-done", "role", "docs/done.md")
+    assert done["completed"] is True and done["structured_report"] is False
+    assert done["fix_tests_status"] == "707 passed"
+    nodoc = b.agent_entry("A96", "a96-nodoc", "role", "docs/missing.md")
+    assert nodoc["completed"] is False
