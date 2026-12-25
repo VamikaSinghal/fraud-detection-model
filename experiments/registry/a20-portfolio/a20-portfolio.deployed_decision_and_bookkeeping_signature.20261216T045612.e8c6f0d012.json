@@ -1,0 +1,56 @@
+{
+  "experiment_id": "a20-portfolio.deployed_decision_and_bookkeeping_signature.20261216T045612.e8c6f0d012",
+  "study": "a20-portfolio",
+  "name": "deployed_decision_and_bookkeeping_signature",
+  "timestamp": "2026-12-16T04:56:12+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random 70/15/15 (stratified), test 45,000 rows / 58 frauds",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "script": {
+      "facts.py": "f8b4470e868c1a33"
+    },
+    "rule": "oldbalanceDest > 0 and newbalanceDest == oldbalanceDest"
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "frauds_blocked": 12,
+    "frauds_reviewed": 43,
+    "frauds_allowed": 3,
+    "legit_reviewed": 483,
+    "review_share": 0.0117,
+    "auto_block_recall": 0.2069,
+    "raw_threshold_recall": 0.9138,
+    "signature_frauds": 227,
+    "signature_legit": 0,
+    "frauds_total": 390,
+    "legit_total": 299610
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/facts.json",
+      "sha256": "9b773aa57c5b8915925ef3321e65888485a839de6e3f408e8fc177010e92f1fb"
+    }
+  ],
+  "notes": "predict.score on the test split of the corrected quick start's clean copy; rule counted on the raw CSV"
+}
