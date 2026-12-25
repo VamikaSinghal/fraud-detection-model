@@ -1,0 +1,170 @@
+{
+ "source": [
+  "paysim_vs_generator_runs.csv",
+  "paysim_vs_generator.json"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "note": "a and b are scored on the same test rows with the same model seed; the committed interval is a Poisson bootstrap over rows with these seeds fixed, so it does not include seed variance",
+ "comparisons": {
+  "paysim: native - minus balance errors": {
+   "a_per_seed": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "b_per_seed": [
+    0.998169897283121,
+    0.9982048721326171,
+    0.9982048721326171
+   ],
+   "gap_per_seed": [
+    0.0018301027168790007,
+    0.0017951278673828952,
+    0.0017951278673828952
+   ],
+   "gap_mean": 0.0018067861505482636,
+   "gap_min": 0.0017951278673828952,
+   "gap_max": 0.0018301027168790007,
+   "gap_seed_sd": 2.019273877144317e-05,
+   "sign_holds_on_every_seed": true,
+   "committed_row_bootstrap_ci95_seeds_fixed": [
+    0.0,
+    0.005563370645175136
+   ]
+  },
+  "paysim: native - minus all balance columns": {
+   "a_per_seed": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "b_per_seed": [
+    0.16774322956728302,
+    0.14965606956404412,
+    0.14598292885858957
+   ],
+   "gap_per_seed": [
+    0.832256770432717,
+    0.8503439304359559,
+    0.8540170711414105
+   ],
+   "gap_mean": 0.8455392573366943,
+   "gap_min": 0.832256770432717,
+   "gap_max": 0.8540170711414105,
+   "gap_seed_sd": 0.011648662344933296,
+   "sign_holds_on_every_seed": true,
+   "committed_row_bootstrap_ci95_seeds_fixed": [
+    0.8147338737356169,
+    0.8734671846096446
+   ]
+  },
+  "synthetic_paysim: native - minus balance errors": {
+   "a_per_seed": [
+    0.914504116228063,
+    0.9020664197427912,
+    0.9118514222332673
+   ],
+   "b_per_seed": [
+    0.2673120461518613,
+    0.3470320555521159,
+    0.27240579341435667
+   ],
+   "gap_per_seed": [
+    0.6471920700762017,
+    0.5550343641906753,
+    0.6394456288189106
+   ],
+   "gap_mean": 0.6138906876952626,
+   "gap_min": 0.5550343641906753,
+   "gap_max": 0.6471920700762017,
+   "gap_seed_sd": 0.051118019820760245,
+   "sign_holds_on_every_seed": true,
+   "committed_row_bootstrap_ci95_seeds_fixed": [
+    0.5199997965775504,
+    0.6969800584300002
+   ]
+  },
+  "synthetic_paysim: native - minus all balance columns": {
+   "a_per_seed": [
+    0.914504116228063,
+    0.9020664197427912,
+    0.9118514222332673
+   ],
+   "b_per_seed": [
+    0.2935326882404049,
+    0.43160717083808897,
+    0.3440943950020369
+   ],
+   "gap_per_seed": [
+    0.6209714279876581,
+    0.47045924890470225,
+    0.5677570272312304
+   ],
+   "gap_mean": 0.5530625680411969,
+   "gap_min": 0.47045924890470225,
+   "gap_max": 0.6209714279876581,
+   "gap_seed_sd": 0.07632446764465911,
+   "sign_holds_on_every_seed": true,
+   "committed_row_bootstrap_ci95_seeds_fixed": [
+    0.433834211724172,
+    0.6595186051483496
+   ]
+  },
+  "paysim: within - transfer from synthetic_paysim": {
+   "a_per_seed": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "b_per_seed": [
+    0.34644901256839483,
+    0.6882464899509366,
+    0.6425281670008189
+   ],
+   "gap_per_seed": [
+    0.6535509874316052,
+    0.3117535100490634,
+    0.35747183299918106
+   ],
+   "gap_mean": 0.4409254434932832,
+   "gap_min": 0.3117535100490634,
+   "gap_max": 0.6535509874316052,
+   "gap_seed_sd": 0.18555257399088618,
+   "sign_holds_on_every_seed": true,
+   "committed_row_bootstrap_ci95_seeds_fixed": [
+    0.4098419094094947,
+    0.4724221324183728
+   ]
+  },
+  "synthetic_paysim: within - transfer from paysim": {
+   "a_per_seed": [
+    0.914504116228063,
+    0.9020664197427912,
+    0.9118514222332673
+   ],
+   "b_per_seed": [
+    0.017240132111148363,
+    0.017320567858763146,
+    0.017477900304018218
+   ],
+   "gap_per_seed": [
+    0.8972639841169147,
+    0.8847458518840281,
+    0.8943735219292491
+   ],
+   "gap_mean": 0.8921277859767306,
+   "gap_min": 0.8847458518840281,
+   "gap_max": 0.8972639841169147,
+   "gap_seed_sd": 0.00655426625384825,
+   "sign_holds_on_every_seed": true,
+   "committed_row_bootstrap_ci95_seeds_fixed": [
+    0.8303405764809693,
+    0.9411878803035986
+   ]
+  }
+ }
+}

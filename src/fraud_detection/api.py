@@ -26,6 +26,7 @@ import hashlib
 import hmac
 import io
 import json
+import logging
 import math
 import os
 import re
@@ -51,11 +52,17 @@ from fraud_detection.lineage import model_fingerprint
 from fraud_detection.predict import score
 
 app = FastAPI(title="Fraud detection", version="0.6.0", description=__doc__)
+log = logging.getLogger(__name__)
 STD_ELEVATED, STD_HIGH = 0.05, 0.10
 MAX_BATCH = 1000
-# Bounds that keep every engineered feature finite: sequence.add_history sorts on codes * (max step + 2) + step in
-# int64 and takes one running sum of amounts over the whole batch, so an unbounded step or an infinite amount in one
-# row silently changes the history features of the other rows in the same batch (docs/security_audit.md, SEC-03).
+# Input bounds (docs/security_audit.md, SEC-03). When they were added, sequence.add_history sorted on the int64 key
+# codes * (max step + 2) + step and took every prior amount as a difference of one running sum over the whole batch,
+# so an unbounded step or an infinite amount in one row silently rewrote the history features of the other rows in
+# the same batch. The bounds keep every engineered feature finite and the step far from int64 overflow; they did not
+# isolate rows: under that running sum an accepted 1e15 still moved other accounts' prior amounts by rounding (up to
+# about 72 with 500 such rows in the independent verification; no decision changed in the batches checked). Only
+# sequence.py could remove that, and it now does: history sums run within each account (eb8430f) and the sort key
+# uses the step's rank (e058de3).
 MAX_MONEY = 1e15  # above any real balance; 1,000 rows of it sum to 1e18, far from float overflow
 MAX_STEP = 10**9  # hours, about 114,000 years; 1,000 accounts * (1e9 + 2) stays far below 2**63
 DEFAULT_MAX_BODY_BYTES = 2 * 1024 * 1024  # a 1,000-row batch is about 0.2-0.3 MB of JSON
@@ -194,10 +201,13 @@ def require_api_key(x_api_key: str | None = Header(default=None)):
 
 
 def _load_pickle(path, pin_var: str):
-    """Read the file once, check its SHA-256 against the pin (if any) and only then unpickle those same bytes."""
+    """Read the file once, check its SHA-256 against the pin (if any) and only then unpickle those same bytes.
+
+    The digests are compared as bytes: hmac.compare_digest raises TypeError for str arguments with non-ASCII
+    characters, so a mistyped pin used to answer 500 instead of refusing the file."""
     data = path.read_bytes()
-    pinned = os.environ.get(pin_var, "").strip().lower()
-    if pinned and not hmac.compare_digest(hashlib.sha256(data).hexdigest(), pinned):
+    pinned = os.environ.get(pin_var, "").strip().lower().encode("utf-8", "surrogateescape")
+    if pinned and not hmac.compare_digest(hashlib.sha256(data).hexdigest().encode(), pinned):
         raise HTTPException(status_code=503, detail=f"{path.name} does not match {pin_var}; refusing to load it")
     return joblib.load(io.BytesIO(data))
 
@@ -247,11 +257,15 @@ def get_ensemble() -> dict | None:
     if not path.exists():
         return None
     if os.environ.get("FRAUD_MODEL_SHA256") and not os.environ.get("FRAUD_ENSEMBLE_SHA256"):
-        return None  # an unpinned pickle next to a pinned model would undo the pin
+        # an unpinned pickle next to a pinned model would undo the pin
+        log.warning("not loading %s: FRAUD_MODEL_SHA256 is set and FRAUD_ENSEMBLE_SHA256 is not; scoring goes on "
+                    "without the evasion-risk flag", path.name)
+        return None
     try:
         return _load_pickle(path, "FRAUD_ENSEMBLE_SHA256")
-    except HTTPException:
-        return None  # a mismatching ensemble is skipped: scoring goes on without the evasion-risk flag
+    except HTTPException as e:  # a mismatching ensemble is skipped: scoring goes on without the evasion-risk flag
+        log.warning("not loading %s: %s; scoring goes on without the evasion-risk flag", path.name, e.detail)
+        return None
 
 
 def _risk(std: float) -> str:

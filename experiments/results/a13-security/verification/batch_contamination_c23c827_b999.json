@@ -1,0 +1,954 @@
+{
+  "data": "synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark",
+  "batch_rows": 999,
+  "trials": 5,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "results": [
+    {
+      "seed": 0,
+      "poison": "control (ordinary row)",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.918918918918919,
+      "poisoned_new_destination_share": 0.918918918918919,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 0,
+      "poison": "amount=1e400",
+      "status": 200,
+      "rows_with_nonfinite_features": 999,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 999,
+      "clean_new_destination_share": 0.918918918918919,
+      "poisoned_new_destination_share": 0.918918918918919,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 0,
+      "poison": "amount=1e308",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 81,
+      "clean_new_destination_share": 0.918918918918919,
+      "poisoned_new_destination_share": 0.918918918918919,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 0,
+      "poison": "step=10**17",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.918918918918919,
+      "poisoned_new_destination_share": 0.918918918918919,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 0,
+      "poison": "step=2**62-2",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 996,
+      "rows_with_changed_history_amounts": 996,
+      "clean_new_destination_share": 0.918918918918919,
+      "poisoned_new_destination_share": 0.004004004004004004,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "review": 988,
+        "legit": 11
+      },
+      "decisions_changed": 976,
+      "legit_to_other": 975,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 0,
+      "poison": "step=2**63-3",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 995,
+      "rows_with_changed_history_amounts": 995,
+      "clean_new_destination_share": 0.918918918918919,
+      "poisoned_new_destination_share": 0.004004004004004004,
+      "min_dest_prior_txns": -991.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "review": 967,
+        "legit": 32
+      },
+      "decisions_changed": 955,
+      "legit_to_other": 954,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 1,
+      "poison": "control (ordinary row)",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.924924924924925,
+      "poisoned_new_destination_share": 0.924924924924925,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_poisoned": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 1,
+      "poison": "amount=1e400",
+      "status": 200,
+      "rows_with_nonfinite_features": 999,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 999,
+      "clean_new_destination_share": 0.924924924924925,
+      "poisoned_new_destination_share": 0.924924924924925,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_poisoned": {
+        "legit": 983,
+        "review": 16
+      },
+      "decisions_changed": 1,
+      "legit_to_other": 0,
+      "other_to_legit": 1
+    },
+    {
+      "seed": 1,
+      "poison": "amount=1e308",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 75,
+      "clean_new_destination_share": 0.924924924924925,
+      "poisoned_new_destination_share": 0.924924924924925,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_poisoned": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 1,
+      "poison": "step=10**17",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.924924924924925,
+      "poisoned_new_destination_share": 0.924924924924925,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_poisoned": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 1,
+      "poison": "step=2**62-2",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 995,
+      "rows_with_changed_history_amounts": 995,
+      "clean_new_destination_share": 0.924924924924925,
+      "poisoned_new_destination_share": 0.005005005005005005,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_poisoned": {
+        "review": 992,
+        "legit": 7
+      },
+      "decisions_changed": 975,
+      "legit_to_other": 975,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 1,
+      "poison": "step=2**63-3",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 992,
+      "rows_with_changed_history_amounts": 992,
+      "clean_new_destination_share": 0.924924924924925,
+      "poisoned_new_destination_share": 0.009009009009009009,
+      "min_dest_prior_txns": -965.0,
+      "decisions_clean": {
+        "legit": 982,
+        "review": 17
+      },
+      "decisions_poisoned": {
+        "review": 964,
+        "legit": 35
+      },
+      "decisions_changed": 947,
+      "legit_to_other": 947,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 2,
+      "poison": "control (ordinary row)",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.9309309309309309,
+      "poisoned_new_destination_share": 0.9309309309309309,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 2,
+      "poison": "amount=1e400",
+      "status": 200,
+      "rows_with_nonfinite_features": 999,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 999,
+      "clean_new_destination_share": 0.9309309309309309,
+      "poisoned_new_destination_share": 0.9309309309309309,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_poisoned": {
+        "legit": 988,
+        "review": 11
+      },
+      "decisions_changed": 2,
+      "legit_to_other": 0,
+      "other_to_legit": 2
+    },
+    {
+      "seed": 2,
+      "poison": "amount=1e308",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 69,
+      "clean_new_destination_share": 0.9309309309309309,
+      "poisoned_new_destination_share": 0.9309309309309309,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 2,
+      "poison": "step=10**17",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.9309309309309309,
+      "poisoned_new_destination_share": 0.9309309309309309,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 2,
+      "poison": "step=2**62-2",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 998,
+      "rows_with_changed_history_amounts": 998,
+      "clean_new_destination_share": 0.9309309309309309,
+      "poisoned_new_destination_share": 0.005005005005005005,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_poisoned": {
+        "review": 991,
+        "legit": 8
+      },
+      "decisions_changed": 978,
+      "legit_to_other": 978,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 2,
+      "poison": "step=2**63-3",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 995,
+      "rows_with_changed_history_amounts": 995,
+      "clean_new_destination_share": 0.9309309309309309,
+      "poisoned_new_destination_share": 0.009009009009009009,
+      "min_dest_prior_txns": -969.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 13
+      },
+      "decisions_poisoned": {
+        "review": 974,
+        "legit": 25
+      },
+      "decisions_changed": 961,
+      "legit_to_other": 961,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 3,
+      "poison": "control (ordinary row)",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.9109109109109109,
+      "poisoned_new_destination_share": 0.9109109109109109,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_poisoned": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 3,
+      "poison": "amount=1e400",
+      "status": 200,
+      "rows_with_nonfinite_features": 999,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 999,
+      "clean_new_destination_share": 0.9109109109109109,
+      "poisoned_new_destination_share": 0.9109109109109109,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_poisoned": {
+        "legit": 984,
+        "review": 15
+      },
+      "decisions_changed": 1,
+      "legit_to_other": 1,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 3,
+      "poison": "amount=1e308",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 89,
+      "clean_new_destination_share": 0.9109109109109109,
+      "poisoned_new_destination_share": 0.9109109109109109,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_poisoned": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 3,
+      "poison": "step=10**17",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.9109109109109109,
+      "poisoned_new_destination_share": 0.9109109109109109,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_poisoned": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 3,
+      "poison": "step=2**62-2",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 996,
+      "rows_with_changed_history_amounts": 996,
+      "clean_new_destination_share": 0.9109109109109109,
+      "poisoned_new_destination_share": 0.005005005005005005,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_poisoned": {
+        "review": 992,
+        "legit": 7
+      },
+      "decisions_changed": 978,
+      "legit_to_other": 978,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 3,
+      "poison": "step=2**63-3",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 995,
+      "rows_with_changed_history_amounts": 995,
+      "clean_new_destination_share": 0.9109109109109109,
+      "poisoned_new_destination_share": 0.007007007007007007,
+      "min_dest_prior_txns": -973.0,
+      "decisions_clean": {
+        "legit": 985,
+        "review": 14
+      },
+      "decisions_poisoned": {
+        "review": 977,
+        "legit": 22
+      },
+      "decisions_changed": 963,
+      "legit_to_other": 963,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 4,
+      "poison": "control (ordinary row)",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.9099099099099099,
+      "poisoned_new_destination_share": 0.9099099099099099,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 4,
+      "poison": "amount=1e400",
+      "status": 200,
+      "rows_with_nonfinite_features": 999,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 999,
+      "clean_new_destination_share": 0.9099099099099099,
+      "poisoned_new_destination_share": 0.9099099099099099,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 987,
+        "review": 11,
+        "fraud": 1
+      },
+      "decisions_changed": 1,
+      "legit_to_other": 0,
+      "other_to_legit": 1
+    },
+    {
+      "seed": 4,
+      "poison": "amount=1e308",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 90,
+      "clean_new_destination_share": 0.9099099099099099,
+      "poisoned_new_destination_share": 0.9099099099099099,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 4,
+      "poison": "step=10**17",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 0,
+      "rows_with_changed_history_amounts": 0,
+      "clean_new_destination_share": 0.9099099099099099,
+      "poisoned_new_destination_share": 0.9099099099099099,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_changed": 0,
+      "legit_to_other": 0,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 4,
+      "poison": "step=2**62-2",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 995,
+      "rows_with_changed_history_amounts": 995,
+      "clean_new_destination_share": 0.9099099099099099,
+      "poisoned_new_destination_share": 0.004004004004004004,
+      "min_dest_prior_txns": 0.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "review": 991,
+        "legit": 8
+      },
+      "decisions_changed": 979,
+      "legit_to_other": 978,
+      "other_to_legit": 0
+    },
+    {
+      "seed": 4,
+      "poison": "step=2**63-3",
+      "status": 200,
+      "rows_with_nonfinite_features": 0,
+      "rows_with_changed_history_counts": 995,
+      "rows_with_changed_history_amounts": 995,
+      "clean_new_destination_share": 0.9099099099099099,
+      "poisoned_new_destination_share": 0.006006006006006006,
+      "min_dest_prior_txns": -961.0,
+      "decisions_clean": {
+        "legit": 986,
+        "review": 12,
+        "fraud": 1
+      },
+      "decisions_poisoned": {
+        "review": 973,
+        "legit": 26
+      },
+      "decisions_changed": 963,
+      "legit_to_other": 961,
+      "other_to_legit": 1
+    }
+  ],
+  "summary": {
+    "control (ordinary row)": {
+      "trials_ok": 5,
+      "trials_total": 5,
+      "statuses": [
+        200
+      ],
+      "mean_rows_nonfinite": 0.0,
+      "mean_rows_history_counts_changed": 0.0,
+      "mean_rows_history_amounts_changed": 0.0,
+      "mean_new_destination_share_clean": 0.919119119119119,
+      "mean_new_destination_share_poisoned": 0.919119119119119,
+      "decisions_changed_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "decisions_clean_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "decisions_poisoned_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "legit_to_other_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "other_to_legit_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "amount=1e400": {
+      "trials_ok": 5,
+      "trials_total": 5,
+      "statuses": [
+        200
+      ],
+      "mean_rows_nonfinite": 999.0,
+      "mean_rows_history_counts_changed": 0.0,
+      "mean_rows_history_amounts_changed": 999.0,
+      "mean_new_destination_share_clean": 0.919119119119119,
+      "mean_new_destination_share_poisoned": 0.919119119119119,
+      "decisions_changed_per_trial": [
+        0,
+        1,
+        2,
+        1,
+        1
+      ],
+      "decisions_clean_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "decisions_poisoned_total": {
+        "legit": 4928,
+        "review": 65,
+        "fraud": 2
+      },
+      "legit_to_other_per_trial": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "other_to_legit_per_trial": [
+        0,
+        1,
+        2,
+        0,
+        1
+      ]
+    },
+    "amount=1e308": {
+      "trials_ok": 5,
+      "trials_total": 5,
+      "statuses": [
+        200
+      ],
+      "mean_rows_nonfinite": 0.0,
+      "mean_rows_history_counts_changed": 0.0,
+      "mean_rows_history_amounts_changed": 80.8,
+      "mean_new_destination_share_clean": 0.919119119119119,
+      "mean_new_destination_share_poisoned": 0.919119119119119,
+      "decisions_changed_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "decisions_clean_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "decisions_poisoned_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "legit_to_other_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "other_to_legit_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "step=10**17": {
+      "trials_ok": 5,
+      "trials_total": 5,
+      "statuses": [
+        200
+      ],
+      "mean_rows_nonfinite": 0.0,
+      "mean_rows_history_counts_changed": 0.0,
+      "mean_rows_history_amounts_changed": 0.0,
+      "mean_new_destination_share_clean": 0.919119119119119,
+      "mean_new_destination_share_poisoned": 0.919119119119119,
+      "decisions_changed_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "decisions_clean_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "decisions_poisoned_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "legit_to_other_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "other_to_legit_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "step=2**62-2": {
+      "trials_ok": 5,
+      "trials_total": 5,
+      "statuses": [
+        200
+      ],
+      "mean_rows_nonfinite": 0.0,
+      "mean_rows_history_counts_changed": 996.0,
+      "mean_rows_history_amounts_changed": 996.0,
+      "mean_new_destination_share_clean": 0.919119119119119,
+      "mean_new_destination_share_poisoned": 0.004604604604604605,
+      "decisions_changed_per_trial": [
+        976,
+        975,
+        978,
+        978,
+        979
+      ],
+      "decisions_clean_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "decisions_poisoned_total": {
+        "legit": 41,
+        "review": 4954,
+        "fraud": 0
+      },
+      "legit_to_other_per_trial": [
+        975,
+        975,
+        978,
+        978,
+        978
+      ],
+      "other_to_legit_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "step=2**63-3": {
+      "trials_ok": 5,
+      "trials_total": 5,
+      "statuses": [
+        200
+      ],
+      "mean_rows_nonfinite": 0.0,
+      "mean_rows_history_counts_changed": 994.4,
+      "mean_rows_history_amounts_changed": 994.4,
+      "mean_new_destination_share_clean": 0.919119119119119,
+      "mean_new_destination_share_poisoned": 0.007007007007007007,
+      "decisions_changed_per_trial": [
+        955,
+        947,
+        961,
+        963,
+        963
+      ],
+      "decisions_clean_total": {
+        "legit": 4925,
+        "review": 68,
+        "fraud": 2
+      },
+      "decisions_poisoned_total": {
+        "legit": 140,
+        "review": 4855,
+        "fraud": 0
+      },
+      "legit_to_other_per_trial": [
+        954,
+        947,
+        961,
+        963,
+        961
+      ],
+      "other_to_legit_per_trial": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  }
+}

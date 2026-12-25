@@ -1,0 +1,70 @@
+{
+ "agent": "A04 adversarial ML red team (correction agent)",
+ "branch": "sprint/a04-redteam-fix",
+ "commits": [
+  "6111a97 Red team report (WIP): corrected after the independent verification (summary, findings table with a verification column, RT-03 severity, sections 2, 4.1-4.5, 4.7, 5, 7-9, new section 10)",
+  "af2d958 Red team fixes (WIP): split_transaction docstring says the destination history is approximate (2-3 of 58 frauds per seed differ from the ledger); the split regression test checks the origin history against the ledger; check() described as sharing Ledger.history; committed check that the Stack equals predict.score and the Ledger reproduces history on all 45,000 test rows"
+ ],
+ "fixes_applied": [
+  "Summary point 1 and RT-01: the zero-query transfer is now reported with its spread over six surrogate seeds (29-56% loss share: 45/51/55% from the specialist's seeds, 29/54/56% from the verifier's). The doc says the [31, 78] bracket covers resampling frauds only. The 'queries are side-effect-free probes' caveat now sits next to every black-box number (summary, section 2 threat-level table, section 4.3, section 7). '93% of a typical fraud' is now labelled as the mean per-fraud share.",
+  "Summary point 2, RT-03 and section 4.4: on the deployed stack, splitting is the dominant lever (-34 pts, 69% -> 31%) and the fresh mule adds only 2.3 pts [1.2, 3.7]. The doc says the 88% figure reflects the search's tie-break. The fresh-mule emphasis is kept for the hardened stacks (-44 / -35). RT-03 severity is now MEDIUM on the deployed stack and HIGH against the hardened stacks; its verdict is partially confirmed.",
+  "RT-04, summary point 4 and claims-invalidated row: +31 pts is labelled as one hardened fit, with the verifier's retrain seeds (+33, +38, +3). The doc notes that the fresh-mule script is deterministic, so its five seeds add nothing.",
+  "E4 (section 4.5, RT-04, summary): the brackets are labelled min-max over three retrain seeds, not confidence intervals. 'Statistically convincing' is replaced by 'convincing on direction'. Wilson intervals for the single proportions are given ([0.32, 0.57] vs [0.62, 0.84]), and the doc says no paired interval is possible because per-fraud outcomes were not stored.",
+  "In-sample caveat added to the realistic-lever hardening (summary point 4, section 4.5, next step 5).",
+  "RT-10 and section 4.7: the 1% capacity is marked as an assumption of e5_flood_monitor.py (CAPACITY = 0.01). It is compared with the band's 0.5% budget (exceeded on 31/31 test days, per the verifier) and with replay.py's 1.5x pre-shift-mean rule (baseline cannot overflow it; about 57 extra reviews a day would, an arithmetic estimate). The finding is retitled, and the flood is reproduced by the verifier.",
+  "RT-11 is marked as overlapping the data-realism audit and as fixed later in the sprint (A07, ee10b7c; strict xfail removed in 3ae01ff). The doc says the window verdicts describe the pre-fix monitor.",
+  "Section 9: removed the stale 'third seed dropped for time' sentence and added the seed 2 command plus the new check script. The audit's E15 figure is reconciled: small_amounts is 0.43 held out vs 0.78 trained on, and held-out split_transaction is 0.76 (from docs/audit_findings.json).",
+  "Section 2 and the adaptive_attack.py module docstring: check() is no longer called independent; its history rule reuses Ledger.history.",
+  "The '45,000 rows' claims now have a committed check. scripts/sprint/a04-redteam/check_stack_and_ledger.py writes experiments/results/a04-redteam/check_stack_and_ledger.json, which shows 0 history mismatches in all six columns, 0 decision mismatches against predict.score and a raw-score difference of 0.0 (526 of 45,000 test rows reviewed = 1.169%).",
+  "Section 7: provenance stated. Registry records were written afterwards by record.py, so the commit they name is the recording commit (E7 names d96b5f7, but its JSON came in 0f7e0a6). The surrogates are gitignored, so L1-L3 cannot be regenerated bit for bit. Later sprint code changes are listed.",
+  "Section 4.1, RT-07, summary: the fixed split_transaction is stated not to be fully ledger-consistent. Measured here on seeds 0-4: 2-3 of 58 frauds fail the exact-history check, on the destination columns only. Its docstring now says this. The regression test now also checks origin history against Ledger.history; with the history increment removed, that assertion fails with AssertionError (checked in a scratch copy).",
+  "Section 4.1: the published robustness numbers are now marked stale relative to the fixed attacks (verifier, seed 42: champion partial_drain 0.914, split 0.741; hardened small_amounts 0.707, split 0.845).",
+  "Section 4.2 and RT-06: the grid fix does not change the published 49.1% (now 42 destination-book edits + 11 non-zero amount edits). The doc notes that fraud-counterfactual now leads with the realistic search (7dc185f) but reports/counterfactual.md has not been regenerated.",
+  "File:line references updated to the current head, or pinned to 6f17a9d where the code has since changed (sequence.py:52, calibration.py:71-76, api.py:295, monitor.py:42-44 at 6f17a9d).",
+  "New section 10, 'Independent verification': a confirmed / partially confirmed / refuted (none) / not checked table, the list of overstatements and what changed for each, the orchestrator consequences, and the verifier's 'merge with fixes' recommendation. The findings table gained a per-finding verification column."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Recompute split_transaction's 24h destination window exactly",
+   "reason": "split_transaction receives no ledger, so it cannot see other accounts' transfers to the mule. The verifier allowed either option, and I took the other one: the docstring now states the history is approximate (destination columns only, 2-3 of 58 frauds per seed), and the regression test asserts exact origin history against the ledger. A destination-history assertion would fail by design."
+  },
+  {
+   "fix": "Regenerate robustness artifacts, hardened.joblib, the release-gate comparison, README lines and reports/counterfactual.md",
+   "reason": "These files are outside this agent's ownership. Listed in orchestrator_todos."
+  },
+  {
+   "fix": "Paired interval over frauds for E4 held-out vs trained-on recall",
+   "reason": "The E4 JSON files do not store per-fraud outcomes, and rerunning the E4 retrains is too large for this machine (about 32 min per seed). Labelled as min-max over retrain seeds, with Wilson intervals for the single proportions instead."
+  },
+  {
+   "fix": "Update the specialist's structured report a04-redteam.report.json and STATUS.md",
+   "reason": "These are in the sprint control directory, outside the worktree and outside ownership. Listed in orchestrator_todos."
+  }
+ ],
+ "orchestrator_todos": [
+  "Regenerate or mark stale reports/robustness.md, models/robustness.json and models/hardened.joblib, because the adversarial.py fix changes them. With the fixed attacks at seed 42 and the published models: champion partial_drain 0.914 (published 0.862), champion split_transaction 0.741 (0.603), hardened small_amounts 0.707 (0.776), hardened split_transaction 0.845 (0.862). The release-gate comparison then needs a rerun.",
+  "README.md line 100: '`small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%'. After regeneration, either replace 78% with the regenerated figure (0.707 for the published hardened model under the fixed attack) and add 'on the attack it was trained on; 0.44 when held out of training (docs/adaptive_red_team_report.md E4)', or mark the line stale.",
+  "README.md line 114: the release-gate line 'test PR-AUC: 0.8345 vs champion 0.8887' describes a hardened.joblib trained with the pre-fix attacks. Regenerate it after retraining, or annotate it as such.",
+  "Regenerate reports/counterfactual.md with `fraud-counterfactual`. The code since 7dc185f already runs the realistic search and leads with it, but the committed report still states the unrestricted 49% (which after the grid fix is still 49.1%, all from destination-book edits) without the realistic figure (1.9% [0, 5.7]).",
+  "STATUS.md line 37: change 'Legacy attacks in `adversarial.py` are now ledger-consistent' to 'partial_drain and small_amounts are now ledger-consistent; split_transaction no longer overdraws and its origin history is exact, but its destination history is still approximate (2-3 of 58 test frauds per seed fail the exact-history check)'.",
+  "STATUS.md / a04-redteam.report.json: RT-03 is now MEDIUM on the deployed stack (fresh mule worth 2.3 pts, splitting 34 pts) and HIGH only against the hardened stacks. Replace 'two levers do the work' accordingly. The E15 figure is 0.43 held out vs 0.78 trained on. check() is not independent for history. The '45,000-row' equivalence is now backed by scripts/sprint/a04-redteam/check_stack_and_ledger.py."
+ ],
+ "tests_status": "Full suite at 6111a97 (`$PY -m pytest -q -p no:cacheprovider`): 678 passed, 4 skipped, 41 xfailed in 597 s. The extended split regression test passes on branch code. Its new ledger-based origin-history assertion fails with AssertionError on a scratch variant with the history increment removed.",
+ "lint_status": "ruff check src tests scripts/sprint/a04-redteam: all checks passed",
+ "statements_changed": [
+  "'Two levers do the work: same-hour splitting and fresh mules' -> 'On the deployed stack, splitting does most of the work (-34 pts); the fresh mule adds 2.3 pts [1.2, 3.7]; fresh mules are decisive against the hardened stacks (-44 / -35)'",
+  "RT-03 severity HIGH -> MEDIUM on the deployed stack, HIGH against the hardened stacks (partially confirmed)",
+  "'Surrogate transfer, zero queries: 50% [31, 78]' -> '29% to 56% across six surrogate seeds (45/51/55% here, 29/54/56% from the independent verification); the bracket covers fraud resampling only'",
+  "'Black-box 50% with 100 transactions' -> same number, now stated as assuming side-effect-free probes",
+  "'+31 pts [+19, +45]' -> '+31 pts for the published hardened.joblib; +33, +38, +3 across three retrain seeds (independent verification)'",
+  "'held-out small_amounts 0.441 [0.420, 0.460] ... statistically convincing' -> '0.441 (range 0.420-0.460 over three retrain seeds, not a CI); convincing on direction, gap uncertain by about +-13 pts'",
+  "'The review queue is already over a 1% capacity' -> 'over a 1% capacity this study assumed; the repository defines none; the deployed share is above the 0.5% band budget every day; under replay.py's 1.5x rule baseline cannot overflow'",
+  "'Hardening on the realistic levers halves full-amount evasions' -> same numbers, marked in-sample (evaluated on the levers it was trained on)",
+  "'check() verifies them independently' -> 'its history rule reuses Ledger.history'",
+  "'verified equal to predict.score on all 45,000 test rows' (no committed check) -> backed by check_stack_and_ledger.json (0 mismatches)",
+  "'Legacy attacks now ledger-consistent' -> 'split_transaction's destination history is still approximate for 2-3 of 58 frauds per seed'",
+  "'audit E15 0.43 / 0.76' -> '0.43 held out vs 0.78 trained on; held-out split_transaction 0.76'",
+  "'a third seed was dropped for time' -> seeds 1 and 2 were both run for three variants",
+  "RT-11 'new, open, strict xfail' -> 'overlaps the data-realism audit; fixed later in the sprint (A07)'"
+ ]
+}

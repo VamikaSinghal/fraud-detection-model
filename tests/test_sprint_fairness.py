@@ -6,7 +6,16 @@ Each test pins a bug fixed in fairness.py or thresholds.py and fails on the code
 - FAIR-03 (AUD-37): amount and origin-balance bins were recomputed on every frame, so a row's group, and the
   per-segment threshold applied to it, depended on the other rows it was scored with.
 - FAIR-04 (AUD-18): calibration parity called a group with no fraud and a predicted rate of 1e-7 "overstates".
-- FAIR-13: the report printed "FNR 0.00%, precision 0.000, recall 0.000" for groups with no fraud or no alert.
+- FAIR-13: the report printed "FNR 0.00%, precision 0.000, recall 0.000" for groups with no fraud or no alert, and
+  (correction pass) explained the "n/a" that replaced them only in segments where some group had no fraud.
+
+How they fail on the pre-fix code matters (independent verification, docs/fairness_deep_audit.md section 11): the
+FAIR-01, FAIR-04 and FAIR-13 tests and threshold_for_fpr_without_legit_rows fail on the old behaviour (an assertion
+about a value). test_a_group_missing_from_validation... fails only because the old `apply` has no `default` argument
+(TypeError), test_apply_refuses... because the old `apply` does not raise, and the three FAIR-03 tests because
+`fit_edges` and the policy's "_edges" do not exist (AttributeError, KeyError): they pin the fix's interface. The two
+test_old_signature_* tests, added in the correction pass, call only functions and arguments that existed before the
+fix, and fail on the old code by showing the old behaviour (AssertionError).
 
 Two strict expected-failure tests pin open findings that are not fixed here:
 - FAIR-05: the disparity ratio flags a segment whose fraud-bearing groups are treated identically (a methodology
@@ -105,6 +114,24 @@ def test_apply_refuses_an_unseen_group_without_a_default():
     assert out.tolist() == [1, 1]
 
 
+def test_old_signature_evaluate_flags_a_group_that_validation_never_saw():
+    """FAIR-02 as behaviour, through calls that existed before the fix (policies(val, p, segment) and evaluate(test,
+    p, segment, pols)): legitimate DEBIT rows that score above every threshold are false positives under every policy
+    although validation held no DEBIT row. Before the fix an unseen group got threshold 1.0, so the capped and
+    per-segment policies never flagged it and reported fewer false positives than they cause."""
+    rng = np.random.default_rng(12)
+    val = _frame(10_000, rng)  # CASH_OUT, TRANSFER and PAYMENT only
+    pols = thresholds.policies(val, _scores(val, rng), "type")
+    seen = _frame(2_000, rng).assign(**{config.TARGET: 0})
+    debit = pd.DataFrame({"type": "DEBIT", "amount": np.full(10, 100.0), "oldbalanceOrg": 1e3, "nameDest": "M1",
+                          "step": 5, config.TARGET: 0})
+    test = pd.concat([seen, debit], ignore_index=True)
+    p_te = np.r_[np.zeros(len(seen)), np.full(len(debit), 0.999)]  # seen rows never flagged; DEBIT above every cut
+    p_te[:5] = 1.0  # five seen rows flagged by every policy, so no policy is left without false positives
+    res = thresholds.evaluate(test, p_te, "type", pols).set_index("policy")
+    assert res["fp"].to_dict() == {"global": 15, "capped_fpr": 15, "per_segment_cost": 15}
+
+
 # ------------------------------------------------------------------------------------------------------ FAIR-03
 def test_fitted_bins_reproduce_the_within_frame_quintiles_on_the_frame_they_were_fitted_on():
     df = _frame(7_000, np.random.default_rng(5))
@@ -124,6 +151,18 @@ def test_a_rows_group_does_not_depend_on_the_other_rows_it_is_scored_with():
         alone = fairness.SEGMENTS[seg](rows, edges).astype(str).to_numpy()
         mixed = fairness.SEGMENTS[seg](pd.concat([rows, crowd], ignore_index=True), edges).astype(str).to_numpy()
         assert (alone == mixed[:len(rows)]).all(), seg
+
+
+def test_evaluate_reports_a_policy_without_false_positives_instead_of_failing():
+    """Found in the correction pass: when a policy flags no legitimate test row, the segment audit has no disparity
+    summary, and evaluate raised AttributeError ('DataFrame' object has no attribute 'segment') instead of reporting
+    the policy with an undefined disparity."""
+    rng = np.random.default_rng(15)
+    val = _frame(10_000, rng)
+    pols = thresholds.policies(val, _scores(val, rng), "type")
+    test = _frame(3_000, rng).assign(**{config.TARGET: 0})
+    res = thresholds.evaluate(test, np.zeros(len(test)), "type", pols)
+    assert (res["fp"] == 0).all() and res["disparity_ratio"].isna().all() and (res["worst_group"] == "").all()
 
 
 def test_threshold_policy_groups_test_rows_with_the_validation_bins():
@@ -147,6 +186,36 @@ def test_threshold_policy_groups_test_rows_with_the_validation_bins():
         flags = thresholds.apply(pols[name], bands, p_te, default=pols["global"]["__all__"])
         legit = test[config.TARGET].to_numpy() == 0
         assert res.loc[name, "fp"] == int((flags == 1)[legit].sum())
+
+
+def test_old_signature_evaluate_judges_rows_the_same_whatever_they_are_scored_with():
+    """FAIR-03 (AUD-37) as behaviour, through calls that existed before the fix: adding legitimate rows that are never
+    flagged but move the frame's amount quintiles must not change the false positives of the other rows. Before the
+    fix evaluate binned test rows by the frame's own quintiles, so once the crowd of larger amounts was added the
+    largest rows of `rows` fell into a lower band and were judged against that band's lower capped threshold."""
+    rng = np.random.default_rng(13)
+    val = _frame(30_000, rng, fraud_share=0.05)
+    y = val[config.TARGET].to_numpy()
+    top = (val["amount"] > val["amount"].quantile(0.8)).to_numpy()
+    # legitimate scores rise with the amount, so the FPR cap lifts the top band's threshold above the other bands'
+    p_val = np.where(y == 1, rng.uniform(0.5, 1.0, len(val)),
+                     np.where(top, rng.uniform(0.0, 0.6, len(val)), rng.beta(1, 30, len(val))))
+    pols = thresholds.policies(val, p_val, "amount_band")
+    cap = pols["capped_fpr"]
+    low = max(cap[b] for b in ("q1 smallest", "q2", "q3", "q4"))
+    if not cap["q5 largest"] > low + 0.01:
+        pytest.fail(f"the fixture should give the top band a clearly higher cap, got {cap}")
+    rows = _frame(4_000, rng).assign(**{config.TARGET: 0})
+    own = fairness.SEGMENTS["amount_band"](rows).astype(str).to_numpy()  # the frame's own quintiles
+    p_rows = np.where(own == "q5 largest", (cap["q5 largest"] + low) / 2, 0.0)  # between the top cap and the rest
+    p_rows[np.flatnonzero(own != "q5 largest")[:5]] = 1.0  # flagged by every policy, so every policy has some
+    crowd = rows.assign(amount=rows["amount"] * 50)  # legitimate, never flagged, larger than almost every row
+    mixed = pd.concat([rows, crowd], ignore_index=True)
+    moved = (fairness.SEGMENTS["amount_band"](mixed).astype(str).to_numpy()[:len(rows)] != own).mean()
+    assert moved > 0.2  # the scenario matters: with the crowd, the frame's own quintiles put most rows elsewhere
+    alone = thresholds.evaluate(rows, p_rows, "amount_band", pols).set_index("policy")
+    with_crowd = thresholds.evaluate(mixed, np.r_[p_rows, np.zeros(len(crowd))], "amount_band", pols)
+    assert alone[["fp", "fn"]].equals(with_crowd.set_index("policy")[["fp", "fn"]])
 
 
 # ------------------------------------------------------------------------------------------------------ FAIR-04
@@ -184,6 +253,23 @@ def test_report_shows_no_rate_for_a_group_without_frauds_or_alerts(tmp_path):
     assert rows["TRANSFER"][6] == "0.00%" and rows["TRANSFER"][8] == "1.000"  # frauds, all caught: measured values
 
 
+def test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud(tmp_path):
+    """FAIR-13 follow-up (found by the independent verification): the footnote that explains "n/a" was printed only
+    when some group of the segment had no fraud, so a group with frauds but no alert showed "n/a" precision with no
+    explanation."""
+    rng = np.random.default_rng(14)
+    df = _frame(6_000, rng, types=("CASH_OUT", "TRANSFER"))  # both types carry fraud
+    y = df[config.TARGET].to_numpy()
+    pred = ((y == 1) & (df["type"] == "TRANSFER").to_numpy()).astype(int)  # CASH_OUT has frauds and no alert
+    table, summary = fairness.audit(df, pred)
+    out = tmp_path / "fairness.md"
+    fairness.write_report(table, summary, 0.5, path=out)
+    section = out.read_text().split("## type\n", 1)[1].split("\n## ", 1)[0]
+    cash_out = next(ln for ln in section.splitlines() if ln.startswith("| CASH_OUT "))
+    assert [c.strip() for c in cash_out.split("|")][7] == "n/a"  # precision: the group has no alert
+    assert "n/a: " in section
+
+
 # ------------------------------------------------------------------------------------------------------ FAIR-05
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="SPRINT-a09-fairness: FAIR-05 the disparity ratio divides the worst group's FPR by the "
@@ -207,11 +293,13 @@ def test_a_segment_whose_fraud_bearing_groups_have_the_same_fpr_is_not_flagged()
 
 # ------------------------------------------------------------------------------------------------------ FAIR-08
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a09-fairness: FAIR-08 ood.py's isolation forest isolates the rare one-hot type_DEBIT "
-                          "column, so legitimate DEBIT transactions (1% of traffic, never fraud) are forced to review "
-                          "about ten times as often as legitimate traffic overall (12.2% vs 1.17% on 2.4M fresh rows "
-                          "for the shipped bundle); ood.py is not owned by this sprint task, see "
-                          "docs/fairness_deep_audit.md")
+                   reason="SPRINT-a09-fairness: FAIR-08 ood.py's isolation forest forces legitimate DEBIT "
+                          "transactions (1% of traffic, never fraud) to review about ten times as often as legitimate "
+                          "traffic overall (12.2% vs 1.17% held on 2.4M fresh rows for the shipped bundle); refitting "
+                          "it without the five type one-hot columns drops the DEBIT flag rate on the shipped test "
+                          "split from 11.82% to 1.18% (ood_type_ablation.json; the independent verification measured "
+                          "the same), so the rare type_DEBIT column is the cause; ood.py is not owned by this sprint "
+                          "task, see docs/fairness_deep_audit.md")
 def test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often():
     from fraud_detection import ood, sequence, synth
     from fraud_detection.features import engineer, matrix, to_matrix

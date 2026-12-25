@@ -1,0 +1,54 @@
+{
+ "data": "synthetic PaySim-shaped; synth.generate(6_000, 0.03, seed=11), split seed 11 (the tests' tiny data)",
+ "versions": {
+  "unfixed": "0adb38d",
+  "first_fix": "5ebeed9",
+  "corrected": "working tree"
+ },
+ "note": "fraud-experiments runs weighting_study first, so it exits 1 if weighting_study raises",
+ "pandas": "3.1.1",
+ "results": {
+  "unfixed": {
+   "xgboost (train.py)": {
+    "weighting_study": "ValueError: Must have at least 1 validation dataset for early stopping.",
+    "learning_curve": "ValueError: Must have at least 1 validation dataset for early stopping."
+   },
+   "GaussianNB": {
+    "weighting_study": "ok",
+    "learning_curve": "ok"
+   },
+   "logistic_regression (train.py Pipeline)": {
+    "weighting_study": "ValueError: Pipeline.fit does not accept the sample_weight parameter. You can pass parameters to specific steps of your pipeline using the stepname__parameter format, e.g. `Pipeline.fit(X, y, logisticregression__sample_weight=sample_weight)`.",
+    "learning_curve": "ok"
+   }
+  },
+  "first_fix": {
+   "xgboost (train.py)": {
+    "weighting_study": "ValueError: cannot set class weighting on XGBClassifier: it has no class_weight parameter",
+    "learning_curve": "ValueError: cannot set class weighting on XGBClassifier: it has no class_weight parameter"
+   },
+   "GaussianNB": {
+    "weighting_study": "ValueError: cannot set class weighting on GaussianNB: it has no class_weight parameter",
+    "learning_curve": "ValueError: cannot set class weighting on GaussianNB: it has no class_weight parameter"
+   },
+   "logistic_regression (train.py Pipeline)": {
+    "weighting_study": "ok",
+    "learning_curve": "ok"
+   }
+  },
+  "corrected": {
+   "xgboost (train.py)": {
+    "weighting_study": "ValueError: cannot set class weighting on XGBClassifier: it has no class_weight parameter",
+    "learning_curve": "ValueError: Must have at least 1 validation dataset for early stopping."
+   },
+   "GaussianNB": {
+    "weighting_study": "ValueError: cannot set class weighting on GaussianNB: it has no class_weight parameter",
+    "learning_curve": "ok"
+   },
+   "logistic_regression (train.py Pipeline)": {
+    "weighting_study": "ok",
+    "learning_curve": "ok"
+   }
+  }
+ }
+}

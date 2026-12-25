@@ -34,3 +34,21 @@ def test_interval_chart_marks_points_without_intervals():
                                                                             "hi": 2.5, "slot": 2}], "x")
     assert "(no interval)" in svg and "[1.5, 2.5]" in svg
     assert "nothing to plot" in research_dashboard.interval_chart([], "x")
+
+
+def test_sprint_section_counts_severities_after_verification(tmp_path):
+    """The sprint table must count each finding at the severity it has after verification and correction (the final
+    digest), not the specialist's original severity, and name the source of the counts."""
+    (tmp_path / "docs").mkdir()
+    agents = [
+        {"id": "A01", "role": "r", "doc": "d", "findings": [{"severity": "HIGH"}, {"severity": "HIGH"}],
+         "final": {"available": True, "findings": [{"severity": "MEDIUM"}, {"severity": "low"}]}},
+        {"id": "A02", "role": "r", "doc": "d", "findings": [{"severity": "CRITICAL"}],
+         "final": {"available": False, "findings": []}},
+    ]
+    (tmp_path / "docs" / "autonomous_sprint_results.json").write_text(json.dumps({"agents": agents}))
+    html = research_dashboard.section_sprint(tmp_path)
+    rows = html.split("<tr>")[2:]
+    cells = [[c.split(">", 1)[1] for c in r.split("</td>")[:8]] for r in rows]
+    assert cells[0][:8] == ["A01", "r", "d", "0", "0", "1", "1", "final"]
+    assert cells[1][:8] == ["A02", "r", "d", "1", "0", "0", "0", "original report"]
