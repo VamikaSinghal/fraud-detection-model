@@ -81,8 +81,9 @@ GATE_SCOPE = ("measured on the project's own corpus (in-sample); on an independe
               "(`docs/llm_safety_red_team.md`, LLM-00)")
 # Adversarial training (`adversarial.harden`) appends attacked copies of the training frauds for every attack it is
 # then scored on, so the hardened recall is in-sample with respect to the attack. Held out of training, an attack is
-# recovered less (red team E4, the independent audit's E15) or not at all, and a model hardened without the `combined`
-# family blocks fewer `consistent_dest` frauds and ranks them lower than the unhardened model (defense audit A05-04;
+# recovered less (red team E4 and the independent audit's E15: `small_amounts`, `split_transaction`) or not at all
+# (defense audit A05-04: with the `combined` family held out, none of its three members gains), and a model hardened
+# without that family blocks fewer `consistent_dest` frauds and ranks them lower than the unhardened model (A05-04;
 # three seeds, no same-size retrain control, so the comparison is stated, not its cause). No artifact holds those
 # figures: none is quoted.
 HARDENING_SCOPE = ("on attacks the model was trained on; attacks held out of training are recovered less or not at "
@@ -125,15 +126,17 @@ def executive_summary() -> list[str]:
     if conf_i:
         s_ = {r["metric"]: r for r in conf_i["summary"]}
         # STAT-04 / P4: a difference between two models should be judged by the paired spread of that difference,
-        # which no artifact read here holds; it depends on the pair (statistics audit 5.3: SD about 0.015 for two
-        # retrains of one recipe, 0.044 for the booster against the forest), so no number is quoted
+        # which no artifact read here holds (release.json keeps only a within-noise flag per check); it depends on the
+        # pair (statistics audit 5.3: SD 0.015 to 0.017 for two retrains of one recipe, 0.034 for hardened against
+        # champion, 0.044 for the booster against the forest), so no number is quoted. The intervals themselves hold
+        # the model and its validation-tuned threshold fixed (audit section 3).
         out.append(f"**Confidence.** With {conf_i['n_frauds']} test frauds the PR-AUC 95% interval is "
                    f"[{s_['pr_auc']['ci_lo']:.2f}, {s_['pr_auc']['ci_hi']:.2f}] and recall's is "
-                   f"[{s_['recall']['ci_lo']:.2f}, {s_['recall']['ci_hi']:.2f}]. These intervals are for this model "
-                   "on this split, not a noise band for comparing two models: a difference between two models should "
+                   f"[{s_['recall']['ci_lo']:.2f}, {s_['recall']['ci_hi']:.2f}]. These intervals hold this model and "
+                   "its threshold fixed; they are not the yardstick for a difference between two models, which should "
                    "be judged by the paired bootstrap of that difference on the same test rows "
-                   "(`confidence.paired_bootstrap`), whose spread depends on the pair "
-                   "(`docs/statistical_reliability_audit.md`, STAT-04).")
+                   "(`confidence.paired_bootstrap`), whose spread depends on the pair compared "
+                   "(`docs/statistical_reliability_audit.md`, STAT-04 and section 5.3).")
     sc = art("scorecard.json")
     if sc:
         lost = [a for a, r in sc["ranks"].get(sc["best"], {}).items() if r > 1]
@@ -276,11 +279,14 @@ def executive_summary() -> list[str]:
         inj = ev.get("injection") or {}
         injection = ""
         if inj:
-            n = payloads_reaching(inj)
-            injection = (f"; {n} of {inj['payloads']} payloads in the identifier fields reach the facts"
-                         if n is not None else
-                         f"; payloads in the identifier fields reached the facts or the note {inj['reached_prompt']} "
-                         "times") + f"; {type_payload(inj)}"
+            n = payloads_reaching(inj)  # safety_evals counts a payload found in the facts or in the note
+            if n is None:
+                injection = (f"; payloads in the identifier fields reached the facts or the note "
+                             f"{inj['reached_prompt']} times")
+            else:
+                injection = (f"; {n} of {inj['payloads']} payloads in the identifier fields reach the facts"
+                             + ("" if n == 0 else " or the note"))
+            injection += f"; {type_payload(inj)}"
         out.append(f"**Safety mechanisms.** The narrative faithfulness gate catches {ev['gate_catch_rate']:.0%} of "
                    f"fabricated case notes and rejects {ev['gate_false_rejection']:.0%} of faithful ones, "
                    f"{GATE_SCOPE}; the "

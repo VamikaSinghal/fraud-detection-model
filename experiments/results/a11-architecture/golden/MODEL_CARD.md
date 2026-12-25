@@ -62,7 +62,7 @@ Account-history features are computed from strictly earlier transactions only (`
 | split_transaction | 0.603 | 0.862 |
 | combined | 0.552 | 0.655 |
 
-Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; its recall above is measured on attacks the model was trained on; attacks held out of training are recovered less or not at all, and holding out the `combined` family makes `consistent_dest` detection worse than no hardening (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, A05-04). See `reports/robustness.md` for the false-positive cost of hardening.
+Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; its recall above is measured on attacks the model was trained on; attacks held out of training are recovered less or not at all, and a model hardened without the `combined` family detects `consistent_dest` worse than the unhardened one (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, A05-04). See `reports/robustness.md` for the false-positive cost of hardening.
 
 - Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.291 for the hardened model, 0.999 against the full stack (review band + OOD). Most common edit: `newbalanceDest`.
 

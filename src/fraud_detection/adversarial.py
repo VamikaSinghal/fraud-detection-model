@@ -28,8 +28,9 @@ ROBUSTNESS_PATH = config.ROOT / "reports" / "robustness.md"
 HARDENING_PRIVACY_COST = (
     "Hardening also raises membership-inference leakage, which this run does not measure: in "
     "`docs/privacy_deep_audit.md` (P-08; the booster recipe in ten worlds of synthetic data) offline LiRA tells the "
-    "hardened model's training frauds from non-members better than the served recipe's, AUC +0.180 [+0.115, +0.249] "
-    "as a difference of pooled AUCs and +0.158 [+0.094, +0.222] as the mean of the per-world differences.")
+    "hardened model's training frauds from non-member frauds better than the served recipe's, AUC +0.180 "
+    "[+0.115, +0.249] as a difference of pooled AUCs and +0.158 [+0.094, +0.222] as the mean of the per-world "
+    "differences.")
 
 
 # --------------------------------------------------------------------------- attacks

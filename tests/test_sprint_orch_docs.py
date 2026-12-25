@@ -7,15 +7,17 @@ specialists did not own. Each test below pins one rewording and fails on the old
   recall is on attacks the model was trained on. The README/REPORT summary, the model card, the threat model and
   `reports/robustness.md` now say so, and point to the held-out results without quoting figures no artifact holds.
 - Confidence (`docs/statistical_reliability_audit.md` STAT-04, proposal P4): "differences smaller than that are noise"
-  is gone; a difference between two models is to be judged by the paired bootstrap of that difference, and no paired
-  figure is invented (no artifact the report reads holds one).
+  is gone; the intervals hold the model and its threshold fixed, a difference between two models is to be judged by
+  the paired bootstrap of that difference, and no paired figure is invented (no artifact the report reads holds one).
 - Faithfulness gate (`docs/llm_safety_red_team.md` LLM-00, LLM-01): the in-sample rates stand next to the independent
-  corpus's verified rates, and the injection wording matches `narrate.py` and the fields `safety_evals` writes.
+  corpus's verified rates, and the injection wording matches `narrate.py` and the fields `safety_evals` writes
+  (payloads, not notes, are counted; a leak is "the facts or the note", as `safety_evals._reached` measures it).
 - Privacy (`docs/privacy_deep_audit.md` P-08): `reports/robustness.md` says that hardening raises membership leakage.
 
 Not changed, because nothing was wrong: the OOD sentence already comes from `ood.describe_shifts` in every document
 (defense study A05; pinned by tests/test_sprint_defenses.py and tests/test_sprint_integration.py), and no generator here
-writes that legitimate rows are not exposed (the last test is a guard that keeps it that way, not a regression test).
+writes that legitimate rows are not exposed. The two tests named `test_guard_*` check both on the frozen artifact set;
+they pass before and after this change and are not regression tests.
 """
 
 import json
@@ -120,13 +122,23 @@ def test_robustness_report_scopes_the_hardened_recall_to_trained_attacks(tmp_pat
 def test_confidence_summary_points_to_the_paired_comparison_instead_of_calling_differences_noise(frozen):
     stats = (DOCS / "statistical_reliability_audit.md").read_text()
     assert "| STAT-04 |" in stats and "**P4. Replace \"differences smaller than that are noise\" (STAT-04)**" in stats
+    # the evidence behind "holds the model and its threshold fixed" (section 3) and "depends on the pair" (section 5.3)
+    assert "model and validation-tuned threshold held fixed" in stats
+    assert "| PR-AUC, paired: booster vs forest on the same split | 0.044 |" in stats
+    assert "| PR-AUC, paired: two retrains of the same recipe (gate simulation) | 0.015 to 0.017 |" in stats
     line = _summary("Confidence")
     assert "smaller than that are noise" not in line
-    assert "should be judged by the paired bootstrap of that difference on the same test rows" in line
-    assert "(`confidence.paired_bootstrap`)" in line and "STAT-04" in line and callable(confidence.paired_bootstrap)
+    assert "These intervals hold this model and its threshold fixed; they are not the yardstick for a difference " \
+           "between two models, which should be judged by the paired bootstrap of that difference on the same test " \
+           "rows (`confidence.paired_bootstrap`), whose spread depends on the pair compared " \
+           "(`docs/statistical_reliability_audit.md`, STAT-04 and section 5.3)." in line
+    assert callable(confidence.paired_bootstrap)
     s = {r["metric"]: r for r in _artifact(frozen, "confidence.json")["summary"]}
-    # no paired figure is invented: the only decimals are the two intervals confidence.json holds
-    assert re.findall(r"\d+\.\d+", line) == [f"{s[m][k]:.2f}" for m in ("pr_auc", "recall") for k in ("ci_lo", "ci_hi")]
+    # no paired figure is invented: before the citation (which names section 5.3) the only decimals are the two
+    # intervals confidence.json holds
+    claims = line.split("(`docs/statistical_reliability_audit.md`")[0]
+    assert re.findall(r"\d+\.\d+", claims) == [f"{s[m][k]:.2f}" for m in ("pr_auc", "recall")
+                                               for k in ("ci_lo", "ci_hi")]
 
 
 # ------------------------------------------------------------------------------------- LLM: gate rates and injection
@@ -154,7 +166,8 @@ def test_summary_counts_identifier_payloads_and_says_the_narrator_refuses_a_type
 
 
 def test_summary_counts_payloads_not_notes(frozen):
-    """`reached_prompt` counts notes (payload x field x row): one payload in seven notes is 1 of 6 payloads."""
+    """`reached_prompt` counts notes (payload x field x row): one payload in seven notes is 1 of 6 payloads. A payload
+    counts when it is in the facts or in the note (`safety_evals._reached`), so a leak is worded that way."""
     def leak(d):
         for r in d["injection"]["rows"]:
             if r["payload"] == "fake_system" and r["field"] == "nameOrig":
@@ -162,7 +175,7 @@ def test_summary_counts_payloads_not_notes(frozen):
         d["injection"]["reached_prompt"] = 7
 
     _edit(frozen, "safety_evals.json", leak)
-    assert "; 1 of 6 payloads in the identifier fields reach the facts;" in _summary("Safety mechanisms")
+    assert "; 1 of 6 payloads in the identifier fields reach the facts or the note;" in _summary("Safety mechanisms")
 
 
 def test_a_type_payload_the_narrator_let_through_is_reported_as_a_failure(frozen):
@@ -196,6 +209,21 @@ def test_threat_model_quotes_the_type_probe_when_the_artifact_measured_it(frozen
     assert not any("`type`" in m for m in threat_model._llm(ev)["measured"])  # written before LLM-01: not measured
     ev["injection"].update(type_refused_by_narrator=refused, type_reached_prompt=0 if refused else 3)
     assert sentence in threat_model._llm(ev)["measured"]
+
+
+# ------------------------------------------------------------------------------------- OOD (guard)
+def test_guard_novelty_line_takes_its_verdicts_from_describe_shifts(frozen):
+    """Guard (passes before and after this change): the statistics audit (STAT-09) and the defense study (A05) found
+    that `combined_attack` does not raise the flag count on the same frauds. Since A05 the summary's verdicts come from
+    `ood.describe_shifts`, so the attack is not listed as caught; this checks it on the frozen artifact set."""
+    from fraud_detection.ood import describe_shifts
+
+    assert "the attack does not raise the flag count" in (DOCS / "statistical_reliability_audit.md").read_text()
+    caught, missed, notes = describe_shifts({r["group"]: r for r in _artifact(frozen, "ood.json")["rates"]})
+    line = _summary("Novelty")
+    assert "combined_attack" not in caught and "combined_attack" in "".join(notes)
+    assert f"it catches {', '.join(caught)} and misses {', '.join(missed)}" in line
+    assert all(n in line for n in notes)
 
 
 # ------------------------------------------------------------------------------------- privacy
