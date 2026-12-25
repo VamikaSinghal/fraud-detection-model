@@ -1,8 +1,10 @@
 """SPRINT a16-datasets: the open PaySim copy and the Elliptic graph (registry, multi-file checksum lock, zip
-streaming loaders), regression tests for the loader fixes, and a pinned integration gap in benchmark/features.py.
+streaming loaders), regression tests for the loader fixes and for the integration gap in benchmark/features.py
+(A16-09, fixed by the orchestrator in 25574c3), the experiment helpers, and checks that the committed PaySim results
+support what docs/dataset_research.md says about them (per-seed gaps, the balance-column ablation's feature sets).
 
-Everything runs offline on small fake files written to a temporary folder; nothing here downloads data. The one test
-that touches real files only checks them against the committed lock file, and skips when they are absent."""
+Everything runs offline on small fake files or committed result files; nothing here downloads data. The one test
+that touches real data files only checks them against the committed lock file, and skips when they are absent."""
 
 import io
 import json
@@ -308,6 +310,65 @@ def test_fast_weighted_average_precision_equals_sklearn_with_ties_and_weights():
         w = rng.poisson(1.0, len(y)).astype(float)
         assert mod.weighted_ap(g, y, w) == pytest.approx(average_precision_score(y, score, sample_weight=w), abs=1e-12)
     assert mod.weighted_ap(g, y, np.ones_like(y)) == pytest.approx(average_precision_score(y, score), abs=1e-12)
+
+
+def _isolation_module():
+    import importlib.util
+
+    path = REPO / "scripts" / "sprint" / "a16-datasets" / "paysim_balance_isolation.py"
+    spec = importlib.util.spec_from_file_location("a16_paysim_balance_isolation", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_balance_isolation_sets_keep_exactly_the_balance_columns_they_name():
+    """The ablation that tests A16-04's mechanism: each feature set keeps exactly the balance columns its name says
+    and every non-balance column; the two sets shared with paysim_vs_generator.py keep its columns and order, so its
+    committed runs can be reproduced."""
+    mod = _isolation_module()
+    df = loaders.load_synthetic_paysim(rows=5_000, fraud_rate=0.01, seed=5)
+    native = list(features.native(df, registry.get("paysim"))[0].columns)
+    fs = mod.feature_sets([*native, mod.RULE])
+    balance = set(mod.pf.BALANCE_FEATURES) | {mod.RULE}
+    base = set(fs["minus all balance columns"])
+    assert len(base) == 16 and not base & balance
+    kept = {"minus balance errors": {*mod.RAW, "amountToOrigBalance"}, "raw balances only": set(mod.RAW),
+            "amountToOrigBalance only": {"amountToOrigBalance"}, "minus all balance columns": set(),
+            "rule flag, no balance column": {mod.RULE}}
+    assert set(fs) == set(kept)
+    for name, cols in fs.items():
+        assert set(cols) & balance == kept[name], name
+        assert set(cols) - balance == base, name
+    assert fs["minus balance errors"] == [c for c in native if c not in mod.pf.BALANCE_ERRORS]
+    assert fs["minus all balance columns"] == [c for c in native if c not in mod.pf.BALANCE_FEATURES]
+
+
+def test_committed_seed_gaps_match_the_committed_runs_and_bound_the_transfer_claim():
+    """docs/dataset_research.md (A16-03) reports the per-seed gaps behind each paired interval. They must be the ones
+    the committed runs give, their mean must be the committed point estimate (seed_gaps.py checks this), and the
+    document's reading of the generator-to-PaySim transfer must hold: positive on every seed, smallest gap above
+    0.3, and the row interval (seeds fixed) covering none of the per-seed gaps."""
+    import importlib.util
+
+    results = REPO / "experiments" / "results" / "a16-datasets"
+    spec = importlib.util.spec_from_file_location("a16_seed_gaps", REPO / "scripts/sprint/a16-datasets/seed_gaps.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    res = mod.seed_gaps(results / "paysim_vs_generator_runs.csv", results / "paysim_vs_generator.json")
+    assert res == json.loads((results / "paysim_seed_gaps.json").read_text())
+    t = res["comparisons"]["paysim: within - transfer from synthetic_paysim"]
+    lo, hi = t["committed_row_bootstrap_ci95_seeds_fixed"]
+    assert t["sign_holds_on_every_seed"] and t["gap_min"] > 0.3
+    assert not any(lo <= g <= hi for g in t["gap_per_seed"])
+
+
+def test_rule_flag_marks_the_kept_rows_whose_amount_equals_the_origin_balance():
+    """prepare() keeps the amount of every row but the balances of the kept rows only; the flag must line them up."""
+    mod = _isolation_module()
+    c = {"keep": np.array([0, 2, 3]), "amount": np.array([5.0, 7.0, 3.0, 2.5]),
+         "oldbalanceOrg": np.array([5.0, 3.1, 2.5])}
+    np.testing.assert_array_equal(mod.rule_flag(c), [1.0, 0.0, 1.0])
 
 
 # ------------------------------------------------------------------------------------------------ integration gap

@@ -85,9 +85,14 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
                          "verifier_verdict": v["verdict"] if v else None,
                          "verifier_evidence": v["evidence"] if v else None})
     verdicts = Counter(f["verdict"] for f in (verdict or {}).get("findings", []))
+    doc_exists = (ROOT / doc).exists()
     return {
-        "id": aid, "slug": slug, "role": role, "doc": doc, "doc_exists": (ROOT / doc).exists(),
-        "completed": report is not None, "branch": branch, "merged": merged(branch) if branch else None,
+        "id": aid, "slug": slug, "role": role, "doc": doc, "doc_exists": doc_exists,
+        # A specialist that committed its document but stopped before returning its structured report (A12 and A20
+        # hit a usage limit) still completed the work: its document was verified, corrected and digested.
+        "completed": doc_exists and (report is not None or bool(digest)),
+        "structured_report": report is not None,
+        "branch": branch, "merged": merged(branch) if branch else None,
         # The final state: what the document says after independent verification and correction.
         "final": {
             "available": bool(digest),
@@ -123,7 +128,7 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
         "verified_confirmed": verdicts.get("confirmed", 0) + verdicts.get("partially_confirmed", 0),
         "verified_refuted": verdicts.get("refuted", 0),
         "verified_not_reproducible": verdicts.get("not_reproducible", 0),
-        "corrected": fix is not None, "fix_branch": fix_branch,
+        "corrected": fix is not None, "fix_branch": fix_branch, "fix_tests_status": (fix or {}).get("tests_status"),
         "fix_merged": merged(fix_branch) if fix_branch else None,
         "corrections_applied": (fix or {}).get("fixes_applied", []),
         "corrections_not_applied": (fix or {}).get("fixes_not_applied", []),
@@ -154,6 +159,7 @@ def main():
                    "baseline_snapshot": "experiments/baseline/2026-11-28-4e2fb2f/snapshot.json"},
         "totals": {
             "agents_planned": len(agents), "agents_completed": sum(ag["completed"] for ag in agents),
+            "agents_with_structured_report": sum(ag["structured_report"] for ag in agents),
             "agents_verified": sum(ag["verified"] for ag in agents),
             "agents_merged": sum(bool(ag["merged"]) for ag in agents),
             "agents_corrected": sum(ag["corrected"] for ag in agents),
@@ -181,7 +187,8 @@ def main():
     }
     OUT.write_text(json.dumps(out, indent=1) + "\n")
     t = out["totals"]
-    print(f"wrote {OUT.relative_to(ROOT)}: {t['agents_completed']}/{t['agents_planned']} completed, "
+    print(f"wrote {OUT.relative_to(ROOT)}: {t['agents_completed']}/{t['agents_planned']} completed "
+          f"({t['agents_with_structured_report']} with a structured report), "
           f"{t['agents_verified']} verified, {t['agents_merged']} merged, {t['findings_total']} findings "
           f"({t['findings_confirmed']} confirmed, {t['findings_refuted']} refuted by verifiers); "
           f"{t['agents_with_final_digest']} final digests, {t['final_findings_total']} final findings")

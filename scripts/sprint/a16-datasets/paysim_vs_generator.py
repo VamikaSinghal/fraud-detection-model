@@ -19,7 +19,8 @@ Reserved holdout: the audit's proposal 8 (docs/proposed_methodology_changes.md) 
 "the most valuable single step". To keep one clean, no model here is fitted or scored on the last 20% of PaySim rows
 by time (rows with a step at or after the 0.8 quantile of `step`); every PaySim number below, including the fraud
 signature, comes from the earlier 80%. The holdout's row and fraud counts are reported; nothing else about it is.
-(The integrity counts in verify_provenance.py did read every row.)
+The holdout is unscored, not unexamined: verify_provenance.py reads every row, so its counts and label statistics
+(amount == oldbalanceOrg, isFlaggedFraud, merchant balances) include the holdout.
 
 Memory (the machine is shared and swapping): PaySim is read straight from the checksum-verified archive in two
 passes of a few columns each, with the loader's own dtypes (`loaders.PAYSIM_COLUMNS`), instead of building the
@@ -30,6 +31,8 @@ row of the 80% prefix (only earlier rows matter, so they equal the full-data val
 keeps every fraud and a fixed 20% sample of legitimate rows (sample seed 12345; model seeds vary); validation,
 calibration and test partitions are complete. Class weighting is "balanced" in every model.
 Intervals: 95% Poisson-bootstrap percentile intervals over test rows, the same weights for every model compared.
+The model seeds are fixed inside the bootstrap, so the intervals leave out seed-to-seed variance, which dominates the
+generator-to-PaySim transfer (independent verification); seed_gaps.py gives the per-seed differences.
 
     $PY scripts/sprint/a16-datasets/paysim_vs_generator.py [--seeds 0 1 2] [--boot 500]
 """
@@ -183,7 +186,8 @@ def weighted_ap(g, y, w) -> float:
 
 
 def paired_ci(y, scores_a, scores_b, n_boot, seed=0) -> dict:
-    """Seed-averaged PR-AUC(a) - PR-AUC(b) on the same rows, Poisson-bootstrap 95% interval."""
+    """Seed-averaged PR-AUC(a) - PR-AUC(b) on the same rows, Poisson-bootstrap 95% interval over rows with the
+    models (and so their seeds) fixed: seed-to-seed variance is not in the interval."""
     y = np.asarray(y, float)
     ga, gb = [ap_groups(s) for s in scores_a], [ap_groups(s) for s in scores_b]
     one = np.ones_like(y)

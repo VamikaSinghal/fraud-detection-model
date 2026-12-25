@@ -34,7 +34,7 @@ joblib.dump(b, sys.argv[2])
 state = m.get_booster().__getstate__()
 print(json.dumps({
     "n_jobs": int(sys.argv[1]),
-    "legacy_pickle_fingerprint": lineage.model_fingerprint(b),
+    "legacy_pickle_fingerprint": getattr(lineage, "pickle_fingerprint", lineage.model_fingerprint)(b),
     "estimator_fingerprint": lineage.estimator_fingerprint(b),
     "estimator_fingerprint_after_reload": lineage.estimator_fingerprint(joblib.load(sys.argv[2])),
     "raw_model_sha": hashlib.sha256(bytes(m.get_booster().save_raw())).hexdigest()[:16],

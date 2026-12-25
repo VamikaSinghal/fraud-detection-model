@@ -1,0 +1,342 @@
+{
+ "data": "SYNTHETIC: paysim_mirror (PaySim), steps 1-354 only; steps 355-743 are never read by a model",
+ "git": {
+  "commit": "4ac8889bbaf90caa51e24845bdff7c392df54d4f",
+  "dirty": false
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "bootstrap": 500,
+ "interval_note": "Poisson bootstrap over test rows with the model seeds fixed: seed variance is not in the intervals; per-seed values are given next to them",
+ "reserved_holdout": {
+  "rule": "rows at or after the 0.8 quantile of step (file order is time order)",
+  "from_step": 355,
+  "rows": 1293523,
+  "frauds": 4258,
+  "used_rows": 5069097,
+  "total_rows": 6362620
+ },
+ "feature_sets": {
+  "minus balance errors": {
+   "n": 21,
+   "balance_columns": [
+    "amountToOrigBalance",
+    "newbalanceDest",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "oldbalanceOrg"
+   ]
+  },
+  "raw balances only": {
+   "n": 20,
+   "balance_columns": [
+    "newbalanceDest",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "oldbalanceOrg"
+   ]
+  },
+  "amountToOrigBalance only": {
+   "n": 17,
+   "balance_columns": [
+    "amountToOrigBalance"
+   ]
+  },
+  "minus all balance columns": {
+   "n": 16,
+   "balance_columns": []
+  },
+  "rule flag, no balance column": {
+   "n": 17,
+   "balance_columns": [
+    "amountEqualsOldBalance"
+   ]
+  }
+ },
+ "rule_alone_on_test": {
+  "pr_auc": 0.9893371315111231,
+  "precision": 1.0,
+  "recall": 0.9893238434163701,
+  "flagged": 556,
+  "test_rows": 451532,
+  "test_frauds": 562
+ },
+ "runs": [
+  {
+   "features": "minus balance errors",
+   "seed": 0,
+   "pr_auc": 0.998169897283121,
+   "recall": 1.0,
+   "precision": 0.9946902654867257,
+   "fp_per_1000": 0.006644047376487159,
+   "threshold": 0.9775023196044942
+  },
+  {
+   "features": "minus balance errors",
+   "seed": 1,
+   "pr_auc": 0.9982048721326171,
+   "recall": 1.0,
+   "precision": 0.9982238010657194,
+   "fp_per_1000": 0.0022146824588290532,
+   "threshold": 0.9838394580603765
+  },
+  {
+   "features": "minus balance errors",
+   "seed": 2,
+   "pr_auc": 0.9982048721326171,
+   "recall": 1.0,
+   "precision": 0.9982238010657194,
+   "fp_per_1000": 0.0022146824588290532,
+   "threshold": 0.9628978460223716
+  },
+  {
+   "features": "raw balances only",
+   "seed": 0,
+   "pr_auc": 0.9197186157486223,
+   "recall": 0.895017793594306,
+   "precision": 0.6909340659340659,
+   "fp_per_1000": 0.49830355323653697,
+   "threshold": 0.9478063766808298
+  },
+  {
+   "features": "raw balances only",
+   "seed": 1,
+   "pr_auc": 0.9202729767621085,
+   "recall": 0.900355871886121,
+   "precision": 0.641318124207858,
+   "fp_per_1000": 0.626755135848622,
+   "threshold": 0.9414141564165134
+  },
+  {
+   "features": "raw balances only",
+   "seed": 2,
+   "pr_auc": 0.9209241900796411,
+   "recall": 0.9074733096085409,
+   "precision": 0.6343283582089553,
+   "fp_per_1000": 0.6511166428957416,
+   "threshold": 0.9387216457408514
+  },
+  {
+   "features": "amountToOrigBalance only",
+   "seed": 0,
+   "pr_auc": 0.9820168562927654,
+   "recall": 0.99644128113879,
+   "precision": 0.9824561403508771,
+   "fp_per_1000": 0.02214682458829053,
+   "threshold": 0.986236655735988
+  },
+  {
+   "features": "amountToOrigBalance only",
+   "seed": 1,
+   "pr_auc": 0.9944377525067678,
+   "recall": 0.994661921708185,
+   "precision": 0.9893805309734514,
+   "fp_per_1000": 0.013288094752974319,
+   "threshold": 0.9933089618406631
+  },
+  {
+   "features": "amountToOrigBalance only",
+   "seed": 2,
+   "pr_auc": 0.996307631298935,
+   "recall": 0.99644128113879,
+   "precision": 0.99644128113879,
+   "fp_per_1000": 0.0044293649176581065,
+   "threshold": 0.9948629290102875
+  },
+  {
+   "features": "minus all balance columns",
+   "seed": 0,
+   "pr_auc": 0.16774322956728302,
+   "recall": 0.43416370106761565,
+   "precision": 0.0932009167303285,
+   "fp_per_1000": 5.257656157260172,
+   "threshold": 0.9631750774978093
+  },
+  {
+   "features": "minus all balance columns",
+   "seed": 1,
+   "pr_auc": 0.14965606956404412,
+   "recall": 0.4288256227758007,
+   "precision": 0.09725585149313963,
+   "fp_per_1000": 4.954244660400592,
+   "threshold": 0.9687226886412664
+  },
+  {
+   "features": "minus all balance columns",
+   "seed": 2,
+   "pr_auc": 0.14598292885858957,
+   "recall": 0.4412811387900356,
+   "precision": 0.09627329192546584,
+   "fp_per_1000": 5.155780764154035,
+   "threshold": 0.9663025209662099
+  },
+  {
+   "features": "rule flag, no balance column",
+   "seed": 0,
+   "pr_auc": 0.9938494972951466,
+   "recall": 1.0,
+   "precision": 0.30896096756459596,
+   "fp_per_1000": 2.78385585074812,
+   "threshold": 0.9915011096738806
+  },
+  {
+   "features": "rule flag, no balance column",
+   "seed": 1,
+   "pr_auc": 0.9940257015673623,
+   "recall": 1.0,
+   "precision": 0.3041125541125541,
+   "fp_per_1000": 2.8480816420541624,
+   "threshold": 0.9881344789708054
+  },
+  {
+   "features": "rule flag, no balance column",
+   "seed": 2,
+   "pr_auc": 0.9961546494554409,
+   "recall": 0.9911032028469751,
+   "precision": 0.9283333333333333,
+   "fp_per_1000": 0.09523134572964928,
+   "threshold": 0.9980572866249585
+  }
+ ],
+ "summary": {
+  "minus balance errors": {
+   "pr_auc_per_seed": [
+    0.998169897283121,
+    0.9982048721326171,
+    0.9982048721326171
+   ],
+   "pr_auc_mean": 0.9981932138494517,
+   "pr_auc_seed_sd": 2.019273877144317e-05,
+   "recall_mean": 1.0,
+   "precision_mean": 0.9970459558727215
+  },
+  "raw balances only": {
+   "pr_auc_per_seed": [
+    0.9197186157486223,
+    0.9202729767621085,
+    0.9209241900796411
+   ],
+   "pr_auc_mean": 0.9203052608634573,
+   "pr_auc_seed_sd": 0.0006034352196406462,
+   "recall_mean": 0.9009489916963226,
+   "precision_mean": 0.6555268494502932
+  },
+  "amountToOrigBalance only": {
+   "pr_auc_per_seed": [
+    0.9820168562927654,
+    0.9944377525067678,
+    0.996307631298935
+   ],
+   "pr_auc_mean": 0.9909207466994894,
+   "pr_auc_seed_sd": 0.007767468053076437,
+   "recall_mean": 0.9958481613285883,
+   "precision_mean": 0.9894259841543729
+  },
+  "minus all balance columns": {
+   "pr_auc_per_seed": [
+    0.16774322956728302,
+    0.14965606956404412,
+    0.14598292885858957
+   ],
+   "pr_auc_mean": 0.15446074266330556,
+   "pr_auc_seed_sd": 0.011648662344933263,
+   "recall_mean": 0.43475682087781725,
+   "precision_mean": 0.09557668671631132
+  },
+  "rule flag, no balance column": {
+   "pr_auc_per_seed": [
+    0.9938494972951466,
+    0.9940257015673623,
+    0.9961546494554409
+   ],
+   "pr_auc_mean": 0.9946766161059832,
+   "pr_auc_seed_sd": 0.0012830428375422403,
+   "recall_mean": 0.9970344009489917,
+   "precision_mean": 0.5138022850034946
+  }
+ },
+ "paired": {
+  "minus balance errors - raw balances only": {
+   "a_minus_b": 0.07788795298599427,
+   "ci95": [
+    0.06132510598659159,
+    0.0967236804025637
+   ],
+   "per_seed": [
+    0.07845128153449865,
+    0.0779318953705086,
+    0.077280682052976
+   ]
+  },
+  "minus balance errors - amountToOrigBalance only": {
+   "a_minus_b": 0.007272467149962325,
+   "ci95": [
+    0.0006906750335298362,
+    0.014636732780141683
+   ],
+   "per_seed": [
+    0.016153040990355638,
+    0.0037671196258493023,
+    0.0018972408336821456
+   ]
+  },
+  "minus balance errors - minus all balance columns": {
+   "a_minus_b": 0.8437324711861461,
+   "ci95": [
+    0.8136108455872528,
+    0.8720127139900165
+   ],
+   "per_seed": [
+    0.830426667715838,
+    0.848548802568573,
+    0.8522219432740276
+   ]
+  },
+  "minus balance errors - rule flag, no balance column": {
+   "a_minus_b": 0.0035165977434684637,
+   "ci95": [
+    -0.0020962823960444547,
+    0.009628896108340243
+   ],
+   "per_seed": [
+    0.004320399987974399,
+    0.004179170565254853,
+    0.00205022267717625
+   ]
+  }
+ },
+ "reproduces_committed_runs": {
+  "equal": true,
+  "values": {
+   "minus balance errors seed 0": [
+    0.998169897283121,
+    0.998169897283121
+   ],
+   "minus balance errors seed 1": [
+    0.9982048721326171,
+    0.9982048721326171
+   ],
+   "minus balance errors seed 2": [
+    0.9982048721326171,
+    0.9982048721326171
+   ],
+   "minus all balance columns seed 0": [
+    0.16774322956728302,
+    0.16774322956728302
+   ],
+   "minus all balance columns seed 1": [
+    0.14965606956404412,
+    0.14965606956404412
+   ],
+   "minus all balance columns seed 2": [
+    0.14598292885858957,
+    0.14598292885858957
+   ]
+  }
+ },
+ "runtime_s": 137.4,
+ "peak_rss_mb": 1410
+}
