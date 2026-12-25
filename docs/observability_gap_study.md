@@ -18,7 +18,8 @@ worlds as the unit, every p-value says which side it tests, and the verifier's o
 ## 1. Summary: what matters most
 
 1. **"Adaptive fraud evades label-free monitoring" (reports/replay.md) is false for an adversary who ignores the
-   monitor, once windows are big enough. It is true for an adversary who plays to the monitor.**
+   monitor, once windows are big enough. It held against the one adversary tested who plays to the monitor
+   (point 2).**
    - **Calibrated battery.** I calibrated thirteen label-free signals on 24 null worlds (one family-wise threshold, 1%
      false alarms per window). False alarms on 18 held-out worlds never used for calibration:
      - 1.0% [0.6, 1.4] at 1,000 rows;
@@ -30,7 +31,8 @@ worlds as the unit, every p-value says which side it tests, and the verifier's o
      With worlds as the unit, every window alarmed in 6 of 6 worlds: a 95% Clopper-Pearson interval of [0.54, 1] for
      the share of worlds in which that happens (`alert_level_check.json`).
    - **Daily checking.** A check of the last 10,000 rows flagged a sudden adaptation on day 15 within 0 to 3 days in
-     6 of 6 worlds. It raised no false alarm in 18 null worlds over the month.
+     6 of 6 worlds (95% Clopper-Pearson [0.54, 1]). It raised no false alarm in 18 null worlds over the month
+     ([0, 0.19]).
    - **Which signals see it.** Counts of the model's own decisions do the work: auto-blocks (97% of blocks are
      frauds), the mean calibrated probability, and alerts. Input distributions do not move, as replay.md said.
    - **Why the replay saw nothing.** It used daily windows of the test split, about 1,450 rows. At 1,000 rows every
@@ -241,11 +243,12 @@ new.
 **Uncertainty.** Rates carry 95% percentile-bootstrap intervals that resample whole worlds (2,000 resamples). Windows
 of one world are correlated, and the 45k windows overlap, so this matters. Scenario power uses 6 worlds: 576 windows
 at 1k, 174 at 10k and 102 at 45k per scenario. When every window of every world alarms, the world bootstrap returns
-the degenerate interval [1, 1]. For those cells I also count worlds: the number of worlds in which every window
-alarmed, with a 95% Clopper-Pearson interval (6 of 6 gives [0.54, 1]; `alert_level_check.py`). That bound is
-conservative, since it asks every window of a world to alarm, but it does not pretend that 6 worlds settle the
-power. All p-values in this document are one-sided (the first count is low) unless marked two-sided;
-`sidedness_check.py` recomputes the exact ones and adds their two-sided values.
+the degenerate interval [1, 1], and when none does, [0, 0]. For those cells I also count worlds: the number of
+worlds in which every window alarmed, or in which any did, with a 95% Clopper-Pearson interval (6 of 6 gives
+[0.54, 1], 0 of 6 gives [0, 0.46] and 0 of 18 gives [0, 0.19]; `alert_level_check.py`). The same count is given for
+the daily check of 5.4. These bounds are conservative, since they treat a world as one trial, but they do not
+pretend that 6 worlds settle the power. All p-values in this document are one-sided (the first count is low) unless
+marked two-sided; `sidedness_check.py` recomputes the exact ones and adds their two-sided values.
 
 **Approximation checked.** Ensemble disagreement is computed only where the served score is at least 1e-3; other rows
 get 0. Running the full ensemble on 6 × 12,000 sampled rows found 278 of 278 "elevated" rows (none missed).
@@ -270,7 +273,7 @@ appears in its strength label in section 1 and section 5.
 | OBS-04 | HIGH | Even after the fixes, the shipped monitor misses legitimate drift and adaptation that a calibrated battery sees: its fixed PSI lines are an order of magnitude too high for 45k windows. As found, 15 of 28 inputs were not monitored at all, nine of them silently (the transaction-type mix among them). | 45k windows, after both verdict fixes: 20% inflation 0 of 102, new merchants 0 of 102, `small_amounts` 21%, `combined` 2%, `split` 2%. Battery: 102 of 102 for each. Unmonitored inputs: `worlds/reference.json`. Coverage check: with the nine inputs added, 0 of 14,484 windows outside day 0 cross 0.10 on one of them; under new merchants the largest PSI on a type input (`type_PAYMENT`) is 0.050 (1k), 0.026 (10k), 0.022 (45k), and `destIsNew` reaches 0.074 / 0.053 / 0.044 against 0.074 / 0.054 / 0.023 with no change. | `analyse.py`, `coverage_check.py` | coverage **fixed** (`test_monitor_reference_covers_binary_and_near_constant_inputs`; the reference carries 22 of 28 inputs). Thresholds open: proposals 8.1, 8.3. **Confirmed** by independent verification (22 of 28 inputs on the shipped bundle against 13 at base; `coverage_check.py` rerun with identical values) |
 | OBS-04b | LOW | Side effect of the coverage fix: a stream with no account history trips the new `destIsNew` check. Served traffic is permanently in that state (AUD-25, AUD-32: `destIsNew` is 1.0 on every request), so `/monitor` gains one more standing reason to alert; it already alerted there. | Held-out null windows overlapping a world's first day: 32 of 72 at 1,000 rows cross 0.10 (18 cross 0.25; largest `destIsNew` 1.20), 18 of 18 at 10,000 rows, 0 of 18 at 45,000 (`coverage_check.json:windows_overlapping_day0`). These windows are excluded everywhere else as burn-in | `coverage_check.py` | open: depends on AUD-25. **Confirmed** by independent verification, including the served-traffic claim: a 5,000-row test-split window with the history features zeroed and `destIsNew` = 1 alerts as found (`dest_prior_txns_24h` PSI 3.66) and after the fix (plus `destIsNew` PSI 6.03) |
 | OBS-05 | HIGH | replay.md's conclusion that adapted frauds leave the score distribution unmoved, so only labels reveal them, is false for monitor-unaware adaptation. The fraud-relevant part of the score distribution moves (blocks, calibrated mean, alerts) and is detectable from about 10k rows. Daily windows of about 1,450 rows are too small. | Battery power, 45k: small_amounts 1.00, combined 1.00, split 1.00 (102 of 102 windows each; every window in 6 of 6 worlds, 95% Clopper-Pearson [0.54, 1]; the world bootstrap's [1, 1] is degenerate); 10k: 0.50 [0.44, 0.56], 0.24 [0.17, 0.30], 0.06 [0.03, 0.09]; 1k: ≤ 0.01. Daily trailing 10k: change on day 15 detected on days 15, 15, 17, 15, 16, 18 (6/6 worlds); null 0 of 18 worlds | `analyse.py`, `alert_level_check.py` | evidence (refines AUD-12). **Partially confirmed** by independent verification: every number reproduced from the packed tables; the worlds were not regenerated (the study's own rerun check covers 3), and the evidence rests on 6 scenario worlds and adaptations this study designed |
-| OBS-06 | HIGH | A monitor-aware adversary who adds caught decoys is invisible to every label-free signal tested, at every window size. | adv_small_amounts_decoys: battery 0.01 (1k), 0 of 174 (10k), 0.02 [0, 0.04] (45k); every mean signed z within ±0.3; window recall 0.56 counting decoys (real frauds about 0.25) | `run_worlds.py --extra`, `analyse.py` | open. Labels of missed frauds are the remaining defence studied (OBS-08); a label-free defence the study did not test is not ruled out. **Partially confirmed** by independent verification: 0.00 at 10k and 0.02 [0, 0.04] at 45k reproduced from the packed tables; the worlds were not regenerated, and one decoy ratio (0.75 per real fraud, fitted to small_amounts) was tested |
+| OBS-06 | HIGH | A monitor-aware adversary who adds caught decoys is invisible to every label-free signal tested, at every window size. | adv_small_amounts_decoys: battery 0.01 (1k), 0 of 174 (10k: no window in any of the 6 worlds; 95% Clopper-Pearson [0, 0.46] for the share of worlds with an alarm), 0.02 [0, 0.04] (45k: one window in each of 2 worlds); every mean signed z within ±0.3; window recall 0.56 counting decoys (real frauds about 0.25) | `run_worlds.py --extra`, `analyse.py` | open. Labels of missed frauds are the remaining defence studied (OBS-08); a label-free defence the study did not test is not ruled out. **Partially confirmed** by independent verification: 0.00 at 10k and 0.02 [0, 0.04] at 45k reproduced from the packed tables; the worlds were not regenerated, and one decoy ratio (0.75 per real fraud, fitted to small_amounts) was tested |
 | OBS-07 | MEDIUM | A calendar-only change alarms, and the alarm pattern reads as evasion. The model uses step/dayOfMonth (AUD-07) and the isolation forest still sees step (AUD-04 residual). | calendar_next_month at 45k: battery alarms 40% [33, 47] of windows, 36 of 41 attributed "adversarial". Mean signed z: alerts −1.7, OOD +2.9, review +2.7, score PSI +2.7. Alerts per window 88.6 vs about 103 on the null. Score PSI alone has 0.99 power at a 1% per-signal false-alarm rate | `analyse.py`, `facts.py` | open: fix AUD-07 (drop absolute time from the model and the isolation forest) |
 | OBS-08 | MEDIUM | Label-based detection is slow at this volume, and audit placement decides whether it works. | Random audit at L = 1 day: 11.1% of allowed traffic for 14 days, 5.0% for 30; 7 days not reachable at ≤ 20%. Targeted by score: combined 0.19% / 0.09% / 0.03% (7 / 14 / 30 days); small_amounts 6.2% / 4.2% / 3.5%. At r = 1% the targeted audit catches 79.6% of clean misses but 10.6% after small_amounts. Model-based (section 5.6), not a simulation of the pipeline | `label_delay.py` | proposal 8.4. **Partially confirmed** by independent verification: traced to `label_delay.json` (random L = 1 needs 11.15% and 5.0%, targeted `combined` 0.085% and 0.032% for 14 and 30 days: 131 and 155 times cheaper); `label_delay.py` was not rerun |
 | OBS-09 | LOW | `drift.psi` reported PSI 0.0 for 9 binary or near-constant features whatever happened to them. | Before the fix: the type one-hots, origEmptiedOut, destIsMerchant, destIsNew, orig_prior_txns_24h all 0.0. After: destIsNew is the top drift in the temporal split (0.022; 57.5% → 50.2% new destinations; derived from a cumulative count, so it drifts by construction). No feature crosses 0.10, so drift.md's verdict holds | `drift_checks.py` | **fixed** (`test_psi_measures_binary_and_near_constant_features`). **Confirmed** by independent verification (fallback binning checked by hand; continuous features keep their decile bins). When drift.md is next regenerated its numbers change for these 9 features |
@@ -292,12 +295,15 @@ appears in its strength label in section 1 and section 5.
 | 45,000 | 0.042 [0.016, 0.072] | 0.000 | 0.042 | 0.000 | 0.010 [0, 0.026] | 306 (18) |
 
 The shipped columns count a window as an alarm when its verdict is warn or worse; on these null windows the
-alert-level rates are the same in every cell (`alert_level_check.json`). On the calibration worlds the shipped rates
-were 1.000, 0.023 and 0.071. On windows of the shipped test split (same world as training; 100, 30 and 1 evenly
-spaced windows, which overlap) the shipped monitor alerted at 1k (100%) and nowhere at 10k or 45k. Independent
-verification repeated the 1k check with 45 contiguous, non-overlapping windows of that split, sorted by step: 45 of 45
-alert as found, 1 of 45 after the fixes. The 1k figure of 1.0% for the z-test alone is discreteness: 7 or more
-alerts in 1,000 rows.
+alert-level rates are the same in every cell (`alert_level_check.json`). The battery's [0, 0] at 10k is a
+degenerate interval: no window of any of the 18 worlds alarmed. Counted by world, that is a 95% Clopper-Pearson
+interval of [0, 0.19] for the share of worlds with a false alarm in a month of 10k windows; at 45k, 2 of 18 worlds
+had one ([0.01, 0.35]), and at 1k, where 1% of windows alarm by design, 12 of 18 did. On the calibration worlds the
+shipped rates were 1.000, 0.023 and 0.071. On windows of the shipped test split (same world as training; 100, 30
+and 1 evenly spaced windows, which overlap) the shipped monitor alerted at 1k (100%) and nowhere at 10k or 45k.
+Independent verification repeated the 1k check with 45 contiguous, non-overlapping windows of that split, sorted by
+step: 45 of 45 alert as found, 1 of 45 after the fixes. The 1k figure of 1.0% for the z-test alone is discreteness:
+7 or more alerts in 1,000 rows.
 
 *Statistically convincing.* At 1k the shipped monitor is useless. At 10k and 45k its alarms are more often false than
 nominal. With the fixes or the battery, false alarms are at or below 1%.
@@ -351,6 +357,9 @@ the interval says nothing about uncertainty. Counted by world instead, 6 of 6 wo
 [0, 0.46]. The first version of this document quoted the [1, 1] intervals alone.
 
 The change-point scenario alarms in 0.54 of 45k windows, which is about every post-change window.
+
+*Directionally suggestive* for the power: 6 scenario worlds and adaptations designed by this study (the false-alarm
+side, section 5.1, rests on 18 held-out worlds).
 
 Which signals carry the evidence: single-signal power at a 1% per-signal false-alarm rate (`facts.json`).
 
@@ -415,6 +424,9 @@ deployment would meet drifts the rule has never seen.
 | sudden adaptation on day 15 | 45k | 17, 17, 18, 17, 17, 17 | 6 of 6 |
 | slow drift (0→100% over 28 days) | 10k | 20, 17, 10, 10, 21, 11 (median 14) | 6 of 6 |
 | slow drift | 45k | 16, 7, 19, 10, 18, 11 (median 13.5) | 6 of 6 |
+
+With worlds as the unit, 6 of 6 is a 95% Clopper-Pearson interval of [0.54, 1], 0 of 18 is [0, 0.19] and 2 of 18 is
+[0.01, 0.35] (`alert_level_check.json:trailing_daily_check_by_world`).
 
 The slow drift is caught when 25-75% of frauds are adapted. This is against a *frozen* reference. A rolling reference
 that lags by Δt sees only the fraction Δt / T_ramp of a linear ramp's effect, so its sample size grows by
@@ -700,8 +712,8 @@ $PY -m pytest -q tests/test_sprint_observability.py    # the fixes and the study
 ```
 
 `alert_level_check.py` reads the unpacked per-world tables (`worlds/`, or `--worlds <dir>` after
-`pack.py --unpack --to <dir>`); about a minute and 170 MB. The wrapper limits how many sprint Python processes run at
-once, so a command may wait for a slot before it starts.
+`pack.py --unpack --to <dir>`); under a minute of compute and about 240 MB. The wrapper limits how many sprint
+Python processes run at once, so a command may wait for a slot before it starts.
 
 **Outputs** are in `experiments/results/a07-observability/`:
 - `analysis.json`, `facts.json`, `label_delay.json`, `drift_checks.json`, `rerun_check.json`, the two figures;

@@ -42,6 +42,39 @@
      "windows": 1728,
      "worlds": 18,
      "hits": 17
+    },
+    "battery_by_world": {
+     "worlds": 18,
+     "worlds_every_window_alarmed": 0,
+     "worlds_any_window_alarmed": 12,
+     "every_window_clopper_pearson_95": [
+      0.0,
+      0.1853019681378522
+     ],
+     "any_window_clopper_pearson_95": [
+      0.4099252381720744,
+      0.8665725974936761
+     ],
+     "alarm_share_per_world": {
+      "6001": 0.010416666666666666,
+      "6002": 0.0,
+      "6003": 0.010416666666666666,
+      "6004": 0.0,
+      "6005": 0.010416666666666666,
+      "6006": 0.0,
+      "7001": 0.010416666666666666,
+      "7002": 0.010416666666666666,
+      "7003": 0.010416666666666666,
+      "7004": 0.03125,
+      "7005": 0.0,
+      "7006": 0.03125,
+      "7007": 0.0,
+      "7008": 0.010416666666666666,
+      "7009": 0.020833333333333332,
+      "7010": 0.0,
+      "7011": 0.010416666666666666,
+      "7012": 0.010416666666666666
+     }
     }
    },
    "adv_change_day15": {
@@ -92,6 +125,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.043271868292889565,
+      0.7772219044964505
      ],
      "alarm_share_per_world": {
       "6001": 0.0,
@@ -157,6 +194,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.004210744514489595,
+      0.6412345789974864
+     ],
      "alarm_share_per_world": {
       "6001": 0.0,
       "6002": 0.0,
@@ -220,6 +261,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.043271868292889565,
+      0.7772219044964505
      ],
      "alarm_share_per_world": {
       "6001": 0.0,
@@ -285,6 +330,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.11811724875702524,
+      0.8818827512429748
+     ],
      "alarm_share_per_world": {
       "6001": 0.0,
       "6002": 0.0,
@@ -348,6 +397,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.11811724875702524,
+      0.8818827512429748
      ],
      "alarm_share_per_world": {
       "6001": 0.0,
@@ -413,6 +466,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.22277809550354957,
+      0.9567281317071105
+     ],
      "alarm_share_per_world": {
       "6001": 0.010416666666666666,
       "6002": 0.0,
@@ -476,6 +533,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
      ],
      "alarm_share_per_world": {
       "6001": 0.03125,
@@ -541,6 +602,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.041666666666666664,
       "6002": 0.010416666666666666,
@@ -604,6 +669,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
      ],
      "alarm_share_per_world": {
       "6001": 0.0625,
@@ -669,6 +738,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.21875,
       "6002": 0.1875,
@@ -732,6 +805,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.11811724875702524,
+      0.8818827512429748
      ],
      "alarm_share_per_world": {
       "6001": 0.0,
@@ -797,6 +874,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.8229166666666666,
       "6002": 0.8229166666666666,
@@ -858,6 +939,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -925,6 +1010,10 @@
       0.5407418735600995,
       1.0
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 1.0,
@@ -982,6 +1071,39 @@
      "windows": 522,
      "worlds": 18,
      "hits": 0
+    },
+    "battery_by_world": {
+     "worlds": 18,
+     "worlds_every_window_alarmed": 0,
+     "worlds_any_window_alarmed": 0,
+     "every_window_clopper_pearson_95": [
+      0.0,
+      0.1853019681378522
+     ],
+     "any_window_clopper_pearson_95": [
+      0.0,
+      0.1853019681378522
+     ],
+     "alarm_share_per_world": {
+      "6001": 0.0,
+      "6002": 0.0,
+      "6003": 0.0,
+      "6004": 0.0,
+      "6005": 0.0,
+      "6006": 0.0,
+      "7001": 0.0,
+      "7002": 0.0,
+      "7003": 0.0,
+      "7004": 0.0,
+      "7005": 0.0,
+      "7006": 0.0,
+      "7007": 0.0,
+      "7008": 0.0,
+      "7009": 0.0,
+      "7010": 0.0,
+      "7011": 0.0,
+      "7012": 0.0
+     }
     }
    },
    "adv_change_day15": {
@@ -1032,6 +1154,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
      ],
      "alarm_share_per_world": {
       "6001": 0.27586206896551724,
@@ -1097,6 +1223,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.20689655172413793,
       "6002": 0.13793103448275862,
@@ -1160,6 +1290,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
      ],
      "alarm_share_per_world": {
       "6001": 0.20689655172413793,
@@ -1225,6 +1359,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.5862068965517241,
       "6002": 0.5862068965517241,
@@ -1286,6 +1424,10 @@
      "worlds_every_window_alarmed": 0,
      "worlds_any_window_alarmed": 0,
      "every_window_clopper_pearson_95": [
+      0.0,
+      0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
      ],
@@ -1353,6 +1495,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.3587654210025136,
+      0.9957892554855104
+     ],
      "alarm_share_per_world": {
       "6001": 0.0,
       "6002": 0.034482758620689655,
@@ -1416,6 +1562,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
      ],
      "alarm_share_per_world": {
       "6001": 0.06896551724137931,
@@ -1481,6 +1631,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.10344827586206896,
       "6002": 0.10344827586206896,
@@ -1545,6 +1699,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.7586206896551724,
       "6002": 0.8275862068965517,
@@ -1606,6 +1764,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -1673,6 +1835,10 @@
       0.5407418735600995,
       1.0
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 1.0,
@@ -1734,6 +1900,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -1801,6 +1971,10 @@
       0.5407418735600995,
       1.0
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 1.0,
@@ -1865,6 +2039,10 @@
       0.5407418735600995,
       1.0
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 1.0,
@@ -1922,6 +2100,39 @@
      "windows": 306,
      "worlds": 18,
      "hits": 0
+    },
+    "battery_by_world": {
+     "worlds": 18,
+     "worlds_every_window_alarmed": 0,
+     "worlds_any_window_alarmed": 2,
+     "every_window_clopper_pearson_95": [
+      0.0,
+      0.1853019681378522
+     ],
+     "any_window_clopper_pearson_95": [
+      0.01375121566436453,
+      0.34712043860903735
+     ],
+     "alarm_share_per_world": {
+      "6001": 0.0,
+      "6002": 0.0,
+      "6003": 0.0,
+      "6004": 0.0,
+      "6005": 0.0,
+      "6006": 0.0,
+      "7001": 0.0,
+      "7002": 0.0,
+      "7003": 0.11764705882352941,
+      "7004": 0.0,
+      "7005": 0.0,
+      "7006": 0.0,
+      "7007": 0.0,
+      "7008": 0.0,
+      "7009": 0.058823529411764705,
+      "7010": 0.0,
+      "7011": 0.0,
+      "7012": 0.0
+     }
     }
    },
    "adv_change_day15": {
@@ -1972,6 +2183,10 @@
      "every_window_clopper_pearson_95": [
       0.0,
       0.45925812643990044
+     ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
      ],
      "alarm_share_per_world": {
       "6001": 0.5294117647058824,
@@ -2034,6 +2249,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -2101,6 +2320,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.6470588235294118,
       "6002": 0.5882352941176471,
@@ -2162,6 +2385,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -2229,6 +2456,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.043271868292889565,
+      0.7772219044964505
+     ],
      "alarm_share_per_world": {
       "6001": 0.058823529411764705,
       "6002": 0.0,
@@ -2290,6 +2521,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -2357,6 +2592,10 @@
       0.0,
       0.45925812643990044
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 0.47058823529411764,
       "6002": 0.5294117647058824,
@@ -2421,6 +2660,10 @@
       0.22277809550354957,
       0.9567281317071105
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 0.9411764705882353,
@@ -2482,6 +2725,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -2549,6 +2796,10 @@
       0.5407418735600995,
       1.0
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 1.0,
@@ -2610,6 +2861,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -2677,6 +2932,10 @@
       0.5407418735600995,
       1.0
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 1.0,
@@ -2738,6 +2997,10 @@
      "worlds_every_window_alarmed": 6,
      "worlds_any_window_alarmed": 6,
      "every_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
+     "any_window_clopper_pearson_95": [
       0.5407418735600995,
       1.0
      ],
@@ -2805,6 +3068,10 @@
       0.5407418735600995,
       1.0
      ],
+     "any_window_clopper_pearson_95": [
+      0.5407418735600995,
+      1.0
+     ],
      "alarm_share_per_world": {
       "6001": 1.0,
       "6002": 1.0,
@@ -2818,6 +3085,60 @@
      0.02585182106628594,
      0.031833503544972316,
      0.03981298032749366
+    ]
+   }
+  }
+ },
+ "trailing_daily_check_by_world": {
+  "10000": {
+   "adv_change_day15": {
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "clopper_pearson_95": [
+     0.5407418735600995,
+     1.0
+    ]
+   },
+   "adv_slow_drift": {
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "clopper_pearson_95": [
+     0.5407418735600995,
+     1.0
+    ]
+   },
+   "null": {
+    "worlds": 18,
+    "worlds_alarmed": 0,
+    "clopper_pearson_95": [
+     0.0,
+     0.1853019681378522
+    ]
+   }
+  },
+  "45000": {
+   "adv_change_day15": {
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "clopper_pearson_95": [
+     0.5407418735600995,
+     1.0
+    ]
+   },
+   "adv_slow_drift": {
+    "worlds": 6,
+    "worlds_alarmed": 6,
+    "clopper_pearson_95": [
+     0.5407418735600995,
+     1.0
+    ]
+   },
+   "null": {
+    "worlds": 18,
+    "worlds_alarmed": 2,
+    "clopper_pearson_95": [
+     0.01375121566436453,
+     0.34712043860903735
     ]
    }
   }
