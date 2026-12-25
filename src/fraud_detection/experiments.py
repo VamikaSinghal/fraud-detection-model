@@ -25,19 +25,39 @@ EXPERIMENTS_PATH = config.ROOT / "reports" / "experiments.md"
 FRACTIONS = (0.05, 0.10, 0.25, 0.50, 1.00)
 
 
+def _final_step(model):
+    """(parameter prefix, estimator) of the step that is actually fitted: the last step of a Pipeline (train.py's
+    logistic regression is `StandardScaler -> LogisticRegression`), otherwise the model itself."""
+    if hasattr(model, "steps"):
+        name, est = model.steps[-1]
+        return f"{name}__", est
+    return "", model
+
+
 def _fit(model, X, y, weighting: str):
     if weighting == "cost":
         w = np.where(y == 1, config.COST_FALSE_NEGATIVE, config.COST_FALSE_POSITIVE)
-        model.fit(X, y, sample_weight=w)
+        prefix, _ = _final_step(model)  # a Pipeline only accepts step-prefixed fit parameters
+        model.fit(X, y, **{f"{prefix}sample_weight": w})
     else:
         model.fit(X, y)
     return model
 
 
-def _configured(base, weighting: str):
+def _configured(base, weighting: str, strict: bool = True):
+    """A copy of `base` with its class weighting set for `weighting`.
+
+    For a model whose weighting cannot be switched (no `class_weight` on its fitted step), `strict` (the weighting
+    study) raises instead of reporting the model under a weighting it does not use (the rows would be mislabeled);
+    otherwise (the learning curve, which compares training sizes, not weightings) the copy keeps the model's own
+    weighting, as it did before Pipelines were handled."""
     m = clone(base)
-    if "class_weight" in m.get_params():
-        m.set_params(class_weight="balanced" if weighting == "balanced" else None)
+    prefix, est = _final_step(m)
+    if "class_weight" not in est.get_params():
+        if strict:
+            raise ValueError(f"cannot set class weighting on {type(est).__name__}: it has no class_weight parameter")
+        return m
+    m.set_params(**{f"{prefix}class_weight": "balanced" if weighting == "balanced" else None})
     return m
 
 
@@ -66,7 +86,7 @@ def learning_curve(bundle, X_tr, y_tr, X_val, y_val, X_te, y_te, fractions=FRACT
             Xs, ys = X_tr.loc[idx], y_tr.loc[idx]
         else:
             Xs, ys = X_tr, y_tr
-        model = _fit(_configured(bundle["model"], "balanced"), Xs, ys, "balanced")
+        model = _fit(_configured(bundle["model"], "balanced", strict=False), Xs, ys, "balanced")
         rows.append({"fraction": f, "n_train": int(len(Xs)), "n_fraud": int(ys.sum()),
                      "val_pr_auc": float(average_precision_score(y_val, model.predict_proba(X_val)[:, 1])),
                      "test_pr_auc": float(average_precision_score(y_te, model.predict_proba(X_te)[:, 1]))})

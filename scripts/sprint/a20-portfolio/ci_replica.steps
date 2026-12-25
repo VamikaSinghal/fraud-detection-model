@@ -1,0 +1,22 @@
+# .github/workflows/ci.yml, step by step, on a clean copy (no data/, no models/). `uv venv` + `uv pip install` are
+# replaced by the shared sprint virtualenv (uv may not be run here); every `uv run X` becomes the wrapper.
+lint	uv run ruff check src tests	/Users/vamikasinghal/new_project/.venv/bin/ruff check src tests
+pytest	uv run pytest -q	$PY -m pytest -q -p no:cacheprovider
+benchmark-smoke	uv run fraud-benchmark run benchmarks/configs/smoke.toml	$PY -m fraud_detection.benchmark.cli run benchmarks/configs/smoke.toml
+synth	uv run python -m fraud_detection.synth --rows 60000	$PY -m fraud_detection.synth --rows 60000
+data	uv run python -m fraud_detection.data --input data/raw/synthetic.csv	$PY -m fraud_detection.data --input data/raw/synthetic.csv
+train	uv run fraud-train --models logistic_regression hist_gradient_boosting	$PY -m fraud_detection.train --models logistic_regression hist_gradient_boosting
+evaluate	uv run fraud-evaluate	$PY -m fraud_detection.evaluate
+attack	uv run fraud-attack	$PY -m fraud_detection.adversarial
+calibrate	uv run fraud-calibrate	$PY -m fraud_detection.calibration
+drift	uv run fraud-drift	$PY -m fraud_detection.drift
+explain	uv run fraud-explain --global	$PY -m fraud_detection.explain --global
+ood	uv run fraud-ood --trees 50	$PY -m fraud_detection.ood --trees 50
+counterfactual	uv run fraud-counterfactual --max-rows 20	$PY -m fraud_detection.counterfactual --max-rows 20
+scorecard	uv run fraud-scorecard --cf-rows 10	$PY -m fraud_detection.scorecard --cf-rows 10
+confidence	uv run fraud-confidence --boot 100 --no-seeds	$PY -m fraud_detection.confidence --boot 100 --no-seeds
+lineage	uv run fraud-lineage	$PY -m fraud_detection.lineage
+model-card	uv run fraud-model-card	$PY -m fraud_detection.model_card
+threat-model	uv run fraud-threat-model	$PY -m fraud_detection.threat_model
+report	uv run fraud-report	$PY -m fraud_detection.report
+site	uv run fraud-site	$PY -m fraud_detection.site

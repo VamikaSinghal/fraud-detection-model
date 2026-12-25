@@ -1,0 +1,46 @@
+{
+  "experiment_id": "a20-portfolio.notebooks_execution.20261216T045612.37fb2f667b",
+  "study": "a20-portfolio",
+  "name": "notebooks_execution",
+  "timestamp": "2026-12-16T04:56:12+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": null,
+  "seeds": [],
+  "config": {
+    "script": {
+      "notebooks_smoke.py": "c289713519f8e900"
+    },
+    "workspace": "tune_first clean copy after the pipeline"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "notebooks": 5,
+    "ran_without_error": 5,
+    "rewrote_processed_splits": 1
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/notebooks_smoke.json",
+      "sha256": "61ff6aa6e9abcb952a8b6e1ba8834171bbd46009e8de81e9cf59df7133ee21f6"
+    }
+  ],
+  "notes": "01_eda: ok; 02_features: ok; 03_modeling: ok; 04_trust: ok; 05_trust_layer: ok"
+}

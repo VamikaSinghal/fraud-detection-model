@@ -1,0 +1,355 @@
+{
+  "experiment_id": "a18-baselines.posthoc_identity_rules_vs_hgb.20261216T044854.b8b9f76579",
+  "study": "a18-baselines",
+  "name": "posthoc_identity_rules_vs_hgb",
+  "timestamp": "2026-12-16T04:48:54+00:00",
+  "git": {
+    "commit": "fa83dad766b6c5ea17314d39036060d65d0d7aa0",
+    "branch": "sprint/a18-baselines-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random (project's 70/15/15) + temporal (steps <= q70 / q85 / later) + grouped by destination (70/15/15)",
+  "seeds": [
+    42,
+    2001,
+    2002,
+    2003
+  ],
+  "config": {
+    "reference": "hgb_tuned",
+    "alert_matched": "hgb_tuned threshold set on validation to raise as many validation alerts as the rule's top level",
+    "cost": "10*FN + FP"
+  },
+  "model": "hist_gradient_boosting vs R_dest / H1 (data-realism audit)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "rule_dest_identity-hgb_tuned|pr_auc|mean": -0.3307889623317822,
+    "rule_dest_identity-hgb_tuned|pr_auc|p_holm": 0.005994005994005994,
+    "rule_dest_identity-hgb_tuned|recall_cost|mean": -0.3566917542684616,
+    "rule_dest_identity-hgb_tuned|recall_cost|p_holm": 0.005994005994005994,
+    "rule_dest_identity-hgb_tuned|cost_cost|mean": 162.54066666666665,
+    "rule_dest_identity-hgb_tuned|cost_cost|p_holm": 0.005994005994005994,
+    "rule_dest_identity-hgb_tuned|recall_fpr0.001|mean": -0.36976959213001065,
+    "rule_dest_identity-hgb_tuned|recall_fpr0.001|p_holm": 0.005994005994005994,
+    "rule_dest_identity-hgb_tuned|recall_fpr0.01|mean": -0.4088757974813991,
+    "rule_dest_identity-hgb_tuned|recall_fpr0.01|p_holm": 0.005994005994005994,
+    "rule_h1-hgb_tuned|pr_auc|mean": -0.5189494402367139,
+    "rule_h1-hgb_tuned|pr_auc|p_holm": 0.005994005994005994,
+    "rule_h1-hgb_tuned|recall_cost|mean": -0.12530661821063752,
+    "rule_h1-hgb_tuned|recall_cost|p_holm": 0.005994005994005994,
+    "rule_h1-hgb_tuned|cost_cost|mean": 82.40308333333333,
+    "rule_h1-hgb_tuned|cost_cost|p_holm": 0.005994005994005994,
+    "rule_h1-hgb_tuned|recall_fpr0.001|mean": -0.4904619391003316,
+    "rule_h1-hgb_tuned|recall_fpr0.001|p_holm": 0.005994005994005994,
+    "rule_h1-hgb_tuned|recall_fpr0.01|mean": -0.17749066142357492,
+    "rule_h1-hgb_tuned|recall_fpr0.01|p_holm": 0.005994005994005994,
+    "heuristic_identity-hgb_tuned|pr_auc|mean": -0.21969418125448428,
+    "heuristic_identity-hgb_tuned|pr_auc|p_holm": 0.005994005994005994,
+    "heuristic_identity-hgb_tuned|recall_cost|mean": -0.12530661821063752,
+    "heuristic_identity-hgb_tuned|recall_cost|p_holm": 0.005994005994005994,
+    "heuristic_identity-hgb_tuned|cost_cost|mean": 82.40308333333333,
+    "heuristic_identity-hgb_tuned|cost_cost|p_holm": 0.005994005994005994,
+    "heuristic_identity-hgb_tuned|recall_fpr0.001|mean": -0.2404883309422357,
+    "heuristic_identity-hgb_tuned|recall_fpr0.001|p_holm": 0.005994005994005994,
+    "heuristic_identity-hgb_tuned|recall_fpr0.01|mean": -0.17749066142357492,
+    "heuristic_identity-hgb_tuned|recall_fpr0.01|p_holm": 0.005994005994005994,
+    "heuristic_3rule-hgb_tuned|pr_auc|mean": -0.5146357473808808,
+    "heuristic_3rule-hgb_tuned|pr_auc|p_holm": null,
+    "heuristic_3rule-hgb_tuned|recall_cost|mean": -0.12530661821063752,
+    "heuristic_3rule-hgb_tuned|recall_cost|p_holm": null,
+    "heuristic_3rule-hgb_tuned|cost_cost|mean": 82.40308333333333,
+    "heuristic_3rule-hgb_tuned|cost_cost|p_holm": null,
+    "heuristic_3rule-hgb_tuned|recall_fpr0.001|mean": -0.4904619391003316,
+    "heuristic_3rule-hgb_tuned|recall_fpr0.001|p_holm": null,
+    "heuristic_3rule-hgb_tuned|recall_fpr0.01|mean": -0.17749066142357492,
+    "heuristic_3rule-hgb_tuned|recall_fpr0.01|p_holm": null,
+    "rule_scorecard-hgb_tuned|pr_auc|mean": -0.24172922127114316,
+    "rule_scorecard-hgb_tuned|pr_auc|p_holm": null,
+    "rule_scorecard-hgb_tuned|recall_cost|mean": -0.026563562830334866,
+    "rule_scorecard-hgb_tuned|recall_cost|p_holm": null,
+    "rule_scorecard-hgb_tuned|cost_cost|mean": 26.684833333333337,
+    "rule_scorecard-hgb_tuned|cost_cost|p_holm": null,
+    "rule_scorecard-hgb_tuned|recall_fpr0.001|mean": -0.0427665870275777,
+    "rule_scorecard-hgb_tuned|recall_fpr0.001|p_holm": null,
+    "rule_scorecard-hgb_tuned|recall_fpr0.01|mean": -0.002055623517045957,
+    "rule_scorecard-hgb_tuned|recall_fpr0.01|p_holm": null,
+    "alert_matched|rule_dest_identity|rule_caught": 391,
+    "alert_matched|rule_dest_identity|reference_caught": 360,
+    "alert_matched|rule_dest_identity|rule_test_alerts": 391,
+    "alert_matched|rule_dest_identity|reference_test_alerts": 374,
+    "alert_matched|rule_dest_identity|only_rule": 111,
+    "alert_matched|rule_dest_identity|only_reference": 80,
+    "alert_matched|rule_dest_identity|p_exact_mcnemar": 0.029685116378403372,
+    "alert_matched|rule_h1|rule_caught": 546,
+    "alert_matched|rule_h1|reference_caught": 633,
+    "alert_matched|rule_h1|rule_test_alerts": 1138,
+    "alert_matched|rule_h1|reference_test_alerts": 1133,
+    "alert_matched|rule_h1|only_rule": 16,
+    "alert_matched|rule_h1|only_reference": 103,
+    "alert_matched|rule_h1|p_exact_mcnemar": 9.54663360744815e-17,
+    "alert_matched|heuristic_identity|rule_caught": 391,
+    "alert_matched|heuristic_identity|reference_caught": 360,
+    "alert_matched|heuristic_identity|rule_test_alerts": 391,
+    "alert_matched|heuristic_identity|reference_test_alerts": 374,
+    "alert_matched|heuristic_identity|only_rule": 111,
+    "alert_matched|heuristic_identity|only_reference": 80,
+    "alert_matched|heuristic_identity|p_exact_mcnemar": 0.029685116378403372,
+    "evasion|rule_dest_identity|clean|rule_recall": 0.5784023668639053,
+    "evasion|rule_dest_identity|clean|p_exact_mcnemar": 1.0479918789113505e-61,
+    "evasion|rule_dest_identity|partial_drain|rule_recall": 0.5784023668639053,
+    "evasion|rule_dest_identity|partial_drain|p_exact_mcnemar": 4.4196032977288723e-45,
+    "evasion|rule_dest_identity|consistent_dest|rule_recall": 0.0,
+    "evasion|rule_dest_identity|consistent_dest|p_exact_mcnemar": 6.624337284222476e-170,
+    "evasion|rule_dest_identity|small_amounts|rule_recall": 0.5784023668639053,
+    "evasion|rule_dest_identity|small_amounts|p_exact_mcnemar": 1.9328411765277717e-30,
+    "evasion|rule_dest_identity|split_transaction|rule_recall": 0.5784023668639053,
+    "evasion|rule_dest_identity|split_transaction|p_exact_mcnemar": 4.8179532748410196e-11,
+    "evasion|rule_dest_identity|combined|rule_recall": 0.0,
+    "evasion|rule_dest_identity|combined|p_exact_mcnemar": 3.248565551764031e-114,
+    "evasion|rule_h1|clean|rule_recall": 0.8076923076923077,
+    "evasion|rule_h1|clean|p_exact_mcnemar": 3.7616493492859476e-15,
+    "evasion|rule_h1|partial_drain|rule_recall": 0.8076923076923077,
+    "evasion|rule_h1|partial_drain|p_exact_mcnemar": 1.355720448255154e-05,
+    "evasion|rule_h1|consistent_dest|rule_recall": 0.0,
+    "evasion|rule_h1|consistent_dest|p_exact_mcnemar": 6.624337284222476e-170,
+    "evasion|rule_h1|small_amounts|rule_recall": 0.26627218934911245,
+    "evasion|rule_h1|small_amounts|p_exact_mcnemar": 0.5514843298025198,
+    "evasion|rule_h1|split_transaction|rule_recall": 0.6642011834319527,
+    "evasion|rule_h1|split_transaction|p_exact_mcnemar": 5.444609183150127e-07,
+    "evasion|rule_h1|combined|rule_recall": 0.0,
+    "evasion|rule_h1|combined|p_exact_mcnemar": 3.248565551764031e-114,
+    "evasion|heuristic_identity|clean|rule_recall": 0.8076923076923077,
+    "evasion|heuristic_identity|clean|p_exact_mcnemar": 3.7616493492859476e-15,
+    "evasion|heuristic_identity|partial_drain|rule_recall": 0.8076923076923077,
+    "evasion|heuristic_identity|partial_drain|p_exact_mcnemar": 1.355720448255154e-05,
+    "evasion|heuristic_identity|consistent_dest|rule_recall": 0.0,
+    "evasion|heuristic_identity|consistent_dest|p_exact_mcnemar": 6.624337284222476e-170,
+    "evasion|heuristic_identity|small_amounts|rule_recall": 0.6568047337278107,
+    "evasion|heuristic_identity|small_amounts|p_exact_mcnemar": 2.6352029308589514e-57,
+    "evasion|heuristic_identity|split_transaction|rule_recall": 0.7692307692307693,
+    "evasion|heuristic_identity|split_transaction|p_exact_mcnemar": 0.239377682106306,
+    "evasion|heuristic_identity|combined|rule_recall": 0.0,
+    "evasion|heuristic_identity|combined|p_exact_mcnemar": 3.248565551764031e-114
+  },
+  "ci": {
+    "rule_dest_identity-hgb_tuned|pr_auc|pooled": [
+      -0.3684227821792522,
+      -0.29480573332063426
+    ],
+    "rule_dest_identity-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.39289011711182625,
+      -0.26598847689641586
+    ],
+    "rule_dest_identity-hgb_tuned|recall_cost|pooled": [
+      -0.39471534610440195,
+      -0.3197342449420229
+    ],
+    "rule_dest_identity-hgb_tuned|recall_cost|t_over_datasets": [
+      -0.43476580012002625,
+      -0.27729560923463287
+    ],
+    "rule_dest_identity-hgb_tuned|cost_cost|pooled": [
+      135.82708333333335,
+      188.83541666666667
+    ],
+    "rule_dest_identity-hgb_tuned|cost_cost|t_over_datasets": [
+      123.87600051578671,
+      200.62399948421324
+    ],
+    "rule_dest_identity-hgb_tuned|recall_fpr0.001|pooled": [
+      -0.40955927100127626,
+      -0.33263711972677545
+    ],
+    "rule_dest_identity-hgb_tuned|recall_fpr0.001|t_over_datasets": [
+      -0.46559441435520654,
+      -0.2723260820665947
+    ],
+    "rule_dest_identity-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.4471731194795856,
+      -0.37101635196920424
+    ],
+    "rule_dest_identity-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.4818156814093553,
+      -0.33442669120106666
+    ],
+    "rule_h1-hgb_tuned|pr_auc|pooled": [
+      -0.5490309931729423,
+      -0.48757084078731794
+    ],
+    "rule_h1-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.5567282963603363,
+      -0.4815540294111008
+    ],
+    "rule_h1-hgb_tuned|recall_cost|pooled": [
+      -0.15643920406006798,
+      -0.09523049680709052
+    ],
+    "rule_h1-hgb_tuned|recall_cost|t_over_datasets": [
+      -0.15432040984919956,
+      -0.09661109953635502
+    ],
+    "rule_h1-hgb_tuned|cost_cost|pooled": [
+      65.07708333333333,
+      100.83333333333333
+    ],
+    "rule_h1-hgb_tuned|cost_cost|t_over_datasets": [
+      66.10070107490938,
+      98.73263225842393
+    ],
+    "rule_h1-hgb_tuned|recall_fpr0.001|pooled": [
+      -0.5161255936813923,
+      -0.46594310937928296
+    ],
+    "rule_h1-hgb_tuned|recall_fpr0.001|t_over_datasets": [
+      -0.7203797997409431,
+      -0.2603709587194619
+    ],
+    "rule_h1-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.2078322649177223,
+      -0.14782541814328407
+    ],
+    "rule_h1-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.2510660326262105,
+      -0.10404644001510688
+    ],
+    "heuristic_identity-hgb_tuned|pr_auc|pooled": [
+      -0.2512017307317683,
+      -0.18944810119891026
+    ],
+    "heuristic_identity-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.24447854445473663,
+      -0.19329785693261095
+    ],
+    "heuristic_identity-hgb_tuned|recall_cost|pooled": [
+      -0.15643920406006798,
+      -0.09523049680709052
+    ],
+    "heuristic_identity-hgb_tuned|recall_cost|t_over_datasets": [
+      -0.15432040984919956,
+      -0.09661109953635502
+    ],
+    "heuristic_identity-hgb_tuned|cost_cost|pooled": [
+      65.07708333333333,
+      100.83333333333333
+    ],
+    "heuristic_identity-hgb_tuned|cost_cost|t_over_datasets": [
+      66.10070107490938,
+      98.73263225842393
+    ],
+    "heuristic_identity-hgb_tuned|recall_fpr0.001|pooled": [
+      -0.2747858042407031,
+      -0.20347003668255884
+    ],
+    "heuristic_identity-hgb_tuned|recall_fpr0.001|t_over_datasets": [
+      -0.3589938116637865,
+      -0.12061379940308589
+    ],
+    "heuristic_identity-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.2078322649177223,
+      -0.14782541814328407
+    ],
+    "heuristic_identity-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.2510660326262105,
+      -0.10404644001510688
+    ],
+    "heuristic_3rule-hgb_tuned|pr_auc|pooled": [
+      -0.5440621591842298,
+      -0.48395570254458414
+    ],
+    "heuristic_3rule-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.5516715254066556,
+      -0.47797410349037006
+    ],
+    "heuristic_3rule-hgb_tuned|recall_cost|pooled": [
+      -0.15643920406006798,
+      -0.09523049680709052
+    ],
+    "heuristic_3rule-hgb_tuned|recall_cost|t_over_datasets": [
+      -0.15432040984919956,
+      -0.09661109953635502
+    ],
+    "heuristic_3rule-hgb_tuned|cost_cost|pooled": [
+      65.07708333333333,
+      100.83333333333333
+    ],
+    "heuristic_3rule-hgb_tuned|cost_cost|t_over_datasets": [
+      66.10070107490938,
+      98.73263225842393
+    ],
+    "heuristic_3rule-hgb_tuned|recall_fpr0.001|pooled": [
+      -0.5161255936813923,
+      -0.46594310937928296
+    ],
+    "heuristic_3rule-hgb_tuned|recall_fpr0.001|t_over_datasets": [
+      -0.7203797997409431,
+      -0.2603709587194619
+    ],
+    "heuristic_3rule-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.2078322649177223,
+      -0.14782541814328407
+    ],
+    "heuristic_3rule-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.2510660326262105,
+      -0.10404644001510688
+    ],
+    "rule_scorecard-hgb_tuned|pr_auc|pooled": [
+      -0.2742354402189443,
+      -0.21006892533700264
+    ],
+    "rule_scorecard-hgb_tuned|pr_auc|t_over_datasets": [
+      -0.2895467839404731,
+      -0.2036699197951532
+    ],
+    "rule_scorecard-hgb_tuned|recall_cost|pooled": [
+      -0.0489280302016103,
+      -0.0029128920484354707
+    ],
+    "rule_scorecard-hgb_tuned|recall_cost|t_over_datasets": [
+      -0.0749495765804532,
+      0.02114473882766294
+    ],
+    "rule_scorecard-hgb_tuned|cost_cost|pooled": [
+      13.245833333333334,
+      40.418749999999996
+    ],
+    "rule_scorecard-hgb_tuned|cost_cost|t_over_datasets": [
+      -3.7290134011286327,
+      57.56234673446196
+    ],
+    "rule_scorecard-hgb_tuned|recall_fpr0.001|pooled": [
+      -0.06522591711770845,
+      -0.023090034850691332
+    ],
+    "rule_scorecard-hgb_tuned|recall_fpr0.001|t_over_datasets": [
+      -0.10289347216593893,
+      0.01754120997040813
+    ],
+    "rule_scorecard-hgb_tuned|recall_fpr0.01|pooled": [
+      -0.011942673811651674,
+      0.00797959348048508
+    ],
+    "rule_scorecard-hgb_tuned|recall_fpr0.01|t_over_datasets": [
+      -0.037450175751669965,
+      0.03306388051058268
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/rules_addendum.json",
+      "sha256": "6a5c6ef95ea07dacdf49aaeda780dc4d3a76fa0568c17e5ca67d64cc16bf1a40"
+    }
+  ],
+  "notes": "POST HOC (rules found on the shipped file by DR-01/DR-02; out-of-sample on 2001-2003). 12 cells = 4 datasets (shipped file + fresh draws 2001-2003) x 3 split designs; thresholds chosen on validation; pooled CI = mean of per-cell paired row-bootstrap draws (1,000 each); t CI over cells"
+}

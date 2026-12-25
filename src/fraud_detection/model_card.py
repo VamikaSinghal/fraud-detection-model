@@ -8,7 +8,7 @@ place, so the card is honest about what was run.
 from datetime import date
 
 from fraud_detection import config
-from fraud_detection.report import GATE_SCOPE, Artifacts, make_hint
+from fraud_detection.report import GATE_SCOPE, HARDENING_SCOPE, Artifacts, make_hint, type_payload
 
 CARD_PATH = None  # output file; None means <config.ROOT>/MODEL_CARD.md, looked up when main() runs
 
@@ -104,8 +104,9 @@ def build() -> str:
         L += [f"| {k} | {v['recall']:.3f} |" + (f" {h[k]['recall']:.3f} |" if h else "") for k, v in b.items()]
         worst = min(b, key=lambda k: b[k]["recall"])
         L += ["", f"Weakest point: `{worst}` drops baseline recall to {b[worst]['recall']:.0%}. "
-              + ("Adversarial training (`models/hardened.joblib`) is the mitigation; see `reports/robustness.md` "
-                 "for its false-positive cost." if h else "Run `fraud-attack --harden` to mitigate."), ""]
+              + (f"Adversarial training (`models/hardened.joblib`) is the mitigation; its recall above is measured "
+                 f"{HARDENING_SCOPE}. See `reports/robustness.md` for the false-positive cost of hardening." if h else
+                 "Run `fraud-attack --harden` to mitigate."), ""]
     else:
         L += ["_Not available: run `make attack`._", ""]
     if cf:
@@ -278,9 +279,10 @@ def build() -> str:
         inj = evals.get("injection") or {}
         if inj:
             L += [f"- Prompt injection: {inj['payloads']} payloads planted in the identifier fields reached the LLM's "
-                  f"facts {inj['reached_prompt']} times (allow-listed numeric facts only); had a writer complied, the "
-                  "gate rejects " + ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in inj["containment"].items())
-                  + "; a payload in `type` is stopped by the schema gate."]
+                  f"facts {inj['reached_prompt']} times; had a writer complied, the gate rejects "
+                  + ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in inj["containment"].items())
+                  + "; " + type_payload(inj, " before any facts are built (the facts carry `type` from a closed set "
+                                             "of five)") + "."]
         L.append("")
     else:
         L += ["_Not available: run `make safety-evals`._", ""]
