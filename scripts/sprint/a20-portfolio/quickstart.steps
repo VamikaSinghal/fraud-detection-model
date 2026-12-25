@@ -1,0 +1,11 @@
+# docs/QUICKSTART.md, command for command, on a clean copy (no data/, no models/). `make X` is replaced by the
+# command the Makefile runs, `fraud-X` by `python -m`, and `uv` by the sprint wrapper; `make serve` is started,
+# called (the same transaction as the guide's curl example) and stopped by serve_smoke.py.
+synth	make synth	$PY -m fraud_detection.synth --rows 300000
+splits	make splits INPUT=data/raw/synthetic.csv	$PY -m fraud_detection.data --input data/raw/synthetic.csv
+tune	make tune	$PY -m fraud_detection.tune
+train	make train	$PY -m fraud_detection.train
+evaluate	make evaluate	$PY -m fraud_detection.evaluate
+calibrate	make calibrate	$PY -m fraud_detection.calibration
+predict	head -n 2001 data/raw/synthetic.csv > sample.csv && fraud-predict sample.csv scored.csv	head -n 2001 data/raw/synthetic.csv > sample.csv && $PY -m fraud_detection.predict sample.csv scored.csv
+serve	make serve (then curl /health and POST /predict)	$PY $A20/serve_smoke.py --csv none --out serve_smoke.json

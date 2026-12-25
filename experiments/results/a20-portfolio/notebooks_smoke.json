@@ -1,0 +1,44 @@
+{
+  "workspace": "clean copy of c598b08 after the corrected quick start (run_all.sh tune_first), via post_runs.sh",
+  "notebooks": [
+    {
+      "notebook": "01_eda",
+      "code_cells": 7,
+      "ok": true,
+      "seconds": 4.6,
+      "rewrote_processed_splits": []
+    },
+    {
+      "notebook": "02_features",
+      "code_cells": 7,
+      "ok": true,
+      "seconds": 8.0,
+      "rewrote_processed_splits": [
+        "test.parquet",
+        "train.parquet",
+        "val.parquet"
+      ]
+    },
+    {
+      "notebook": "03_modeling",
+      "code_cells": 7,
+      "ok": true,
+      "seconds": 50.9,
+      "rewrote_processed_splits": []
+    },
+    {
+      "notebook": "04_trust",
+      "code_cells": 11,
+      "ok": true,
+      "seconds": 11.5,
+      "rewrote_processed_splits": []
+    },
+    {
+      "notebook": "05_trust_layer",
+      "code_cells": 11,
+      "ok": true,
+      "seconds": 2.5,
+      "rewrote_processed_splits": []
+    }
+  ]
+}

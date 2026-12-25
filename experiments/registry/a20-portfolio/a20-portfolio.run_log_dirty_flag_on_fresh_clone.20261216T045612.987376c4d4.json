@@ -1,0 +1,44 @@
+{
+  "experiment_id": "a20-portfolio.run_log_dirty_flag_on_fresh_clone.20261216T045612.987376c4d4",
+  "study": "a20-portfolio",
+  "name": "run_log_dirty_flag_on_fresh_clone",
+  "timestamp": "2026-12-16T04:56:12+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": null,
+  "seeds": [],
+  "config": {
+    "workspace": "tune_first clean copy of c598b08",
+    "rewritten_before_train": "reports/tuning.md"
+  },
+  "model": null,
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "run_log_entries": 1,
+    "run_log_entries_marked_dirty": 1,
+    "tracked_files_differing_after_run": 20
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/run_log_dirty.json",
+      "sha256": "c8ab5f73c46ecc505cd7323f9af22037d0357ad012bcf191353929f6dea75637"
+    }
+  ],
+  "notes": "A20-11: make tune rewrites a tracked report (timings) before make train records the run"
+}

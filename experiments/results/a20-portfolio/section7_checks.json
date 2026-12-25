@@ -1,0 +1,24 @@
+{
+ "commit": "c598b08d37",
+ "note": "src/ identical to worktree-sprint (1431b4c); run through the sprint wrapper from the worktree root",
+ "checks": [
+  {
+   "result": "history features are causal (section 7, #4)",
+   "command": "$PY -m pytest -q tests/test_sequence.py tests/test_sprint_methodology.py -k \"history or truncat or prior_amount\"",
+   "summary": "5 passed, 4 deselected in 0.48s"
+  },
+  {
+   "result": "API body limit, fail-closed auth, model pin (section 7, #5)",
+   "command": "$PY -m pytest -q tests/test_sprint_security.py -k \"body or fails_closed or pin\"",
+   "summary": "7 passed, 25 deselected, 3 warnings in 9.77s"
+  }
+ ],
+ "rerun": {
+  "commit": "4ed7b3d",
+  "note": "after merging the sprint branch at 94907c2 (which changed tests/test_sprint_methodology.py)",
+  "summaries": [
+   "5 passed, 4 deselected in 0.45s",
+   "7 passed, 25 deselected, 3 warnings in 7.02s"
+  ]
+ }
+}
