@@ -140,7 +140,7 @@ workshop-level today and needs a frozen, pre-registered re-run on fresh or real 
 - **Re-analyses.** Each re-analysis tests a claim against a baseline the project did not run. Nothing is selected on
   test data, and nothing in `models/`, `reports/` or `benchmarks/` is written:
   - **N1.** C3, C5 and C6 on the benchmark's own frozen temporal test partitions, re-checked read-only against
-    `benchmarks/frozen_splits.json`. The script reproduces the benchmark's recorded Brier and PR-AUC to about 1e-11,
+    `benchmarks/frozen_splits.json`. The script reproduces the benchmark's recorded Brier and PR-AUC to within 5e-11,
     then adds the label-free correction, an unweighted model and the Bayes threshold.
   - **N1b.** The same for the served model on the main pipeline.
   - **N2.** The uncertainty of C7 from the committed `within.json`.
@@ -916,7 +916,7 @@ statements and are weakened or reinterpreted.
 ### Claims that survived my checks
 
 - **The benchmark reproduces exactly.** Re-running its pipeline on the frozen temporal test partitions gives the
-  recorded Brier and PR-AUC to within about 1e-11 for every dataset and seed I ran, and every test partition matches
+  recorded Brier and PR-AUC to within 5e-11 for every dataset and seed I ran, and every test partition matches
   its frozen hash.
 - **C3's direction.** Isotonic calibration does lower Brier relative to the raw weighted score on every dataset and
   seed. The paired intervals exclude zero, as the benchmark says. It also lowers Brier beyond the label-free
@@ -1120,6 +1120,8 @@ Notes:
   - Privacy-study citations now name where each number is (section 4 for the hold-out reconstruction, section 6 and
     P-05 for the hold-out AUCs), and the LiRA figure states the attacker it assumes.
   - After the merge the BAF provenance line is `docs/dataset_provenance.md:167` (row 33 of section 7).
+  - Sections 2 and 8 said the benchmark reproduces "to about 1e-11". The result files record differences of up to
+    4.8e-11 (`summary.md`), so both now say "within 5e-11", as section 5.1 already did.
 - **Later sprint evidence** is cited where it bears on a finding:
   - for A17-01, CAL-07 and the unweighted-training result in `docs/calibration_research.md`;
   - for A17-05, the multi-draw, LiRA and early-stopping results in `docs/privacy_deep_audit.md`.
