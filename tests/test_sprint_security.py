@@ -13,7 +13,8 @@ Fixed in api.py; each test fails on the api.py the review started from:
 Bugs in files this sprint may not edit are pinned with strict expected failures (SPRINT-a13-security):
 - sequence.add_history: int64 key overflow and one running sum over all accounts (SEC-03's root cause);
 - schema.validate accepts infinite money values;
-- lineage.model_fingerprint differs between the first and later loads of a file, and ignores the decision rule.
+- lineage.model_fingerprint differed between the first and later loads of a file and ignored the decision rule
+  (fixed at integration: it is now lineage.decision_fingerprint; the two tests below pass).
 """
 
 import asyncio
@@ -311,11 +312,10 @@ def test_schema_rejects_infinite_amounts(trained_workspace):
     assert not schema.validate(df)["ok"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a13-security: lineage.model_fingerprint hashes pickle bytes, which depend on object "
-                          "identity: the first load of a file in a process and later loads give different "
-                          "fingerprints (d26f74f8446a19e3 vs 14d996807a2b53a1 for the baseline best.joblib)")
 def test_fingerprint_is_the_same_for_every_load_of_a_file(trained_workspace):
+    """SEC-07, fixed at integration: model_fingerprint used to hash pickle bytes, which depend on object identity,
+    so the first load of a file in a process and later loads gave different values (d26f74f8446a19e3 vs
+    14d996807a2b53a1 for the baseline best.joblib). It is now the content-based decision fingerprint."""
     path = config.MODELS_DIR / "hist_gradient_boosting.joblib"
     code = ("import joblib, sys; from fraud_detection.lineage import model_fingerprint as f; "
             "p = sys.argv[1]; print(f(joblib.load(p)), f(joblib.load(p)))")
@@ -324,11 +324,9 @@ def test_fingerprint_is_the_same_for_every_load_of_a_file(trained_workspace):
     assert first == second
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a13-security: model_fingerprint covers only the estimator and its columns; the "
-                          "threshold, review band, calibrator and OOD detector that decide the outcome can change "
-                          "without changing X-Model-Fingerprint")
 def test_fingerprint_changes_when_the_decision_rule_changes(trained_workspace):
+    """SEC-07, fixed at integration: the threshold, review band, calibrator and OOD detector that decide the outcome
+    used to change without changing X-Model-Fingerprint."""
     b = joblib.load(config.MODELS_DIR / "best.joblib")
     before = model_fingerprint(b)
     assert model_fingerprint(dict(b, threshold=0.999, review_band=(0.5, 0.6))) != before
