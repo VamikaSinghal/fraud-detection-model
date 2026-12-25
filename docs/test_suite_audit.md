@@ -124,7 +124,8 @@ line (section 6)._
    killed by other tests.
 7. **The red head is fixed (TST-01).** At `969af5f` two strict pins that had outlived their fix failed the suite.
    The merged head fixed them the way this audit proposed; the full suite passes there. The same thing then
-   happened to one of this audit's own pins (AUD-39's open part was fixed by a07), which was removed.
+   happened to two of this audit's own pins: AUD-39's open part was fixed by a07 (that pin was removed), and
+   TST-14 by a09 (that pin's marker was removed and the test kept).
 8. **Two hypotheses of this audit were refuted.** The data-dependent pins (AUD-08, AUD-09) do not flip on data
    alone: 0 of 6 generator seeds. And an earlier draft's "no artifact shows TST-03" was wrong (item 2).
 9. **Runtime.** Two benchmark smoke tests take 16% of the suite's test time and the ten slowest tests 43% (shares
@@ -227,8 +228,9 @@ third test now asserts on the list of shifts the text claims are caught (`tests/
 at this branch's head; `:257-263` at `653e707`).
 What remains is the process point. A strict pin is a tripwire for whoever fixes the issue, and the fix and the marker
 live in different files with different owners; the same thing happened again on a smaller scale in this audit, whose
-own AUD-39 pin was overtaken by a07's fix (`monitor.reference_path()`) and has been removed. "Run the pins after
-every fix and drop the ones that pass" belongs on the integration checklist.
+own AUD-39 pin was overtaken by a07's fix (`monitor.reference_path()`) and has been removed, and whose TST-14 pin
+passed, and so failed the suite, once a09 had fixed that crash (its marker has been removed and the test kept;
+TST-14 below). "Run the pins after every fix and drop the ones that pass" belongs on the integration checklist.
 
 ### TST-03: `tune_threshold` miscosts thresholds that flag no fraud (new)
 
@@ -973,8 +975,8 @@ inputs are byte-identical at the head). The last column says what the independen
 - **AUD-39 "fixed".** One of its two open parts is now closed (a07 resolves the monitor reference at call time,
   with a test). The other, a random-order CI job, still does not exist, and it would fail (TST-05).
 - **A strict pin "pins the open issue".** Not on its own: at `969af5f` two pins had outlived their fix and failed
-  the suite and a third could not flip (TST-01, fixed since); this audit's AUD-39 pin was overtaken the same way;
-  and the AUD-09 pin's outcome depends on test order.
+  the suite and a third could not flip (TST-01, fixed since); this audit's AUD-39 and TST-14 pins were overtaken
+  the same way; and the AUD-09 pin's outcome depends on test order.
 - **This audit's own earlier drafts.** "No artifact shows TST-03" was wrong (three benchmark rows do).
   "Data-dependent pins flip on data alone" was refuted (0 of 6 seeds). "No other test asks the monitor to say ok"
   was wrong: mutant M24 was written to show it and an existing test killed it. "Within-file shuffles change
@@ -1048,7 +1050,9 @@ Each holds on the code at the head, on synthetic data, under the checks named:
 ## 13. Recommended next steps
 
 1. **Fix `tune_threshold`** (TST-03) as proposed, turn its pin into a regression test, lift the property test's
-   restriction, and regenerate the three benchmark rows.
+   restriction, and regenerate the three benchmark rows. By my reading the same change also makes a18's pin of the
+   "flag nothing" limit pass (`test_sprint_baselines.py::test_tune_threshold_can_choose_to_flag_nothing`: with
+   +inf a candidate, its constant score costs 100, not 5,000), so that marker has to go in the same commit (TST-01).
 2. **Make the suite order-independent, then add a random-order job to CI** (AUD-39's open action): `-p` a seeded
    shuffle plugin (the one in `scripts/sprint/a12-testing/shuffle_plugin.py` is 40 lines) and fail on any outcome
    that differs. First: let `test_runlog_records_training` look for the last training record instead of the last
