@@ -32,26 +32,26 @@ under the commit they were measured at (`mutation_before_969af5f.json`, `mutatio
 with the current ones._
 
 _Not covered: the sprint branch after `653e707`. While these runs were in progress the sprint branch moved on (first
-to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it (`worktree-sprint` at
-`c488089`, without conflict): a06's `ops_sim.py` and its two test files, the corrections of the verified audits, and
-orchestrator fixes. Nothing in this document describes those commits. The tests they add or rename (59 test
-functions, 264 collected cases, in four new files and seven changed ones) are not classified, not run against the
-mutants and not in the isolation runs, and `classify.py` now stops on them ("unlabelled tests"), which is what it is
-for. Three tests labelled here no longer exist under those names (a01's two pins, rewritten as
-`test_weighting_study_recommendation_does_not_depend_on_test_results` and
+to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it twice, without conflict
+(`worktree-sprint` at `c488089`, then at `6b313c5`): a06's `ops_sim.py` and its test files, the corrections of the
+verified audits (a13's security corrections last), and orchestrator fixes. Nothing in this document describes those
+commits. The tests they add or rename (64 test functions, 269 collected cases, in four new files and nine changed
+ones) are not classified, not run against the mutants and not in the isolation runs, and `classify.py` now stops on
+them ("unlabelled tests"), which is what it is for. Three tests labelled here no longer exist under those names
+(a01's two pins, rewritten as `test_weighting_study_recommendation_does_not_depend_on_test_results` and
 `test_privacy_leaf_recommendation_does_not_depend_on_test_results` and still pins; a03's C1 pin
 `test_benchmark_c1_verdict_uses_a_test_of_the_difference`, replaced by an ordinary test), and a15's SHAP-figure pin
 has been an ordinary test since its fix: section 4 and Appendix A describe `653e707`. At the merged head the full
-suite passes: 736 passed, 4 skipped, 45 xfailed, exit 0 (785 collected; the 45 are the 41 expected failures of
+suite passes: 741 passed, 4 skipped, 45 xfailed, exit 0 (790 collected; the 45 are the 41 expected failures of
 `worktree-sprint` and this audit's four pins, and none passes unexpectedly), and the calibration guard of TST-05 (d)
-is still one of the 4 skips. Of the source files the mutants change, the merge changed only `narrate.py` (the LLM-03
-gate fixes; the lines of M10 and M17 moved, section 5.1) and a docstring in `ood.py`. These files cited here are
-unchanged: `evaluate`, `thresholds`, `fairness`, `release`, `monitor`, `replay`, `runlog`, `train`, `experiments`,
-`api`, the benchmark package and its results, `tests/conftest.py`, `test_trust.py`, `test_audit_regressions.py` and
-`test_sprint_calibration.py` (`git diff --quiet 653e707 HEAD -- <path>`). Nine of the 32 existing test files did
-change; the kill lists in section 5 describe them as they were at `26d24b8`. Three references were updated for the
-merge: a twelfth `tune_threshold` call site in `ops_sim.py` (TST-03), the moved test of TST-01, and a01's renamed
-pin (section 5.1)._
+is still one of the 4 skips. Of the source files the mutants change, the merges changed `narrate.py` and `api.py`
+(the lines of M10, M17 and M11 moved, their text did not; section 5.1) and a docstring in `ood.py`. These files cited
+here are unchanged: `evaluate`, `thresholds`, `fairness`, `release`, `monitor`, `replay`, `runlog`, `train`,
+`experiments`, the benchmark package and its results, `tests/conftest.py`, `test_trust.py`,
+`test_audit_regressions.py` and `test_sprint_calibration.py` (`git diff --quiet 653e707 HEAD -- <path>`). Eleven of
+the 32 existing test files did change; the kill lists in section 5 describe them as they were at `26d24b8`. Four
+references were updated for the merges: a twelfth `tune_threshold` call site in `ops_sim.py` (TST-03), the moved test
+of TST-01, the API's moved `/monitor` line (TST-07), and a01's renamed pin (section 5.1)._
 
 ## 1. Summary
 
@@ -130,7 +130,7 @@ The independent verification (section 14) confirmed items 2, 3 and 6 and the TST
 parts a and d and read b and c in `isolation.json` and the code), partially confirmed items 1 and 4, and did not
 check items 5, 7 and 8 or the runtime shares of item 9; it found the full suite passing at the branch head (474
 passed, 4 skipped, 44 xfailed) and lint clean. Its recommendation was to merge after wording fixes, which this
-version makes. After this branch merged the later sprint head, the full suite passes there too (736 passed, 4
+version makes. After this branch merged the later sprint head, the full suite passes there too (741 passed, 4
 skipped, 45 xfailed); no experiment in this document was re-run on the merged code, only the suite and a
 collection of its tests (see the note under the title).
 
@@ -259,8 +259,8 @@ default's 11,686-12,399), but three stored "cost-optimal" rows are not cost-opti
 
 **Reach.** At the audited head, 11 call sites in 10 modules (evaluate, drift, adversarial, uncertainty, poison,
 experiments, feedback, thresholds twice, adaptive_attack, benchmark runner) plus three in
-`scripts/audit_reproduce.py`; the merge added a twelfth in an eleventh module, a06's `ops_sim.py:645` (`git grep -n
-tune_threshold -- src`). a11 recorded that there is exactly one implementation (ARC-17), so every caller shares it. At
+`scripts/audit_reproduce.py`; merging the later sprint head added a twelfth in an eleventh module, a06's
+`ops_sim.py:645` (`git grep -n tune_threshold -- src`). a11 recorded that there is exactly one implementation (ARC-17), so every caller shares it. At
 the default costs (10:1) the bug needs a model with no cut-off above precision 1/11, so the main artifacts are not
 affected: on the 300,000-row baseline's validation split the three saved thresholds are the brute-force optimum and
 their costs are exact (66 HGB, 148 RF, 400 LR against 590 for flagging nothing; `threshold_on_baseline.json`; the
@@ -301,7 +301,7 @@ the verdicts were the same with either reference, 15 of 15 pre-shift days alerti
 finding). a07 has since added `monitor.reference_path()`, resolved at call time and used by `replay`, `monitor.main`
 and `bench`, with a test (`test_sprint_observability.py::test_reference_path_follows_the_models_directory`); this
 audit's own pin for it was removed. One reader of the import-time constant is left: the API's `/monitor` endpoint
-(`api.py:377`), which matters only to code that moves `config.MODELS_DIR` after import, as test workspaces do; the two
+(`api.py:391` at this branch's head, `:377` at `653e707`), which matters only to code that moves `config.MODELS_DIR` after import, as test workspaces do; the two
 API tests that use the endpoint set `monitor.REFERENCE_PATH` themselves.
 
 ### TST-14: `thresholds.evaluate` crashes when a policy has no false positive (new)
@@ -461,8 +461,9 @@ existed at `4e2fb2f`, inside the same full-suite run; it is not a run of the old
 and the mutant takes the window's sample size from the reference in both).
 
 The file:line locations in the table are looked up in the source at this branch's head whenever the table is
-generated (`build_doc.py`). The merge with `worktree-sprint` moved two of them: M10 was at `narrate.py:231` and M17 at
-`narrate.py:42` in the code the mutants ran on (`26d24b8`). The LLM-03 gate fixes merged in between leave both
+generated (`build_doc.py`). The merges with `worktree-sprint` moved three of them: in the code the mutants ran on
+(`26d24b8`) M10 was at `narrate.py:231`, M17 at `narrate.py:42` and M11 at `api.py:187`. The changes merged in
+between (a10's LLM-03 gate fixes in `narrate.py`, a13's model-pin and logging fixes in `api.py`) leave all three
 mutated lines as they were, and no other hand mutant's file changed (of the held-out mutants' files, `ood.py` gained
 a docstring), but no mutant was re-run on the merged code.
 
@@ -486,7 +487,7 @@ were the 17 kills.
 | M08 | ensemble abstention curve reuses the single model's threshold (AUD-30 regression) (`uncertainty.py:153`) | statistical | **survives** | test_ensemble_abstention_uses_the_ensembles_own_threshold |
 | M09 | PSI bins taken from the new sample instead of the reference (`drift.py:47`) | statistical | **survives** | test_psi_by_hand_uses_the_reference_deciles |
 | M10 | faithfulness gate number tolerance widened from 0.1% to 10% (`narrate.py:261`) | security | trust::test_gate_catches_invented_counts_and_context, trust::test_red_team_gate_after_hardening | test_faithfulness_gate_number_tolerance[4600.00-False], test_faithfulness_gate_number_tolerance[5010.00-False], test_faithfulness_gate_number_tolerance[5400.00-False] |
-| M11 | API key check reads a renamed environment variable, so the key is never enforced (`api.py:187`) | security | api::test_api_key_is_enforced_when_set, sprint_security::test_require_api_key_fails_closed_without_a_key | - |
+| M11 | API key check reads a renamed environment variable, so the key is never enforced (`api.py:194`) | security | api::test_api_key_is_enforced_when_set, sprint_security::test_require_api_key_fails_closed_without_a_key | - |
 | M12 | isotonic calibrator fitted on the test labels (`calibration.py:159`) | leakage | **survives** | test_decision_rules_do_not_depend_on_test_labels |
 | M13 | destination balance-error feature computed with the balances swapped (`features.py:14`) | numerical | sprint_datasets::test_lean_paysim_features_equal_the_benchmark_native_features, sprint_perf::test_array_based_features_equal_the_shipped_ones, sprint_perf::test_patched_request_scoring_returns_what_the_api_returns | test_balance_error_and_delta_features_by_hand |
 | M14 | train/val/test split no longer stratified on the label (`data.py:28`) | data | audit_regressions::test_aud09_reported_recall_is_the_deployed_auto_block_recall, trust::test_threshold_policies_equalise_fpr | test_stratified_split_puts_the_expected_fraud_count_in_each_part |
@@ -1562,10 +1563,10 @@ carries the interval: the registry is outside this correction pass's files, so t
 orchestrator. Two line references carried over from the `969af5f` session pointed at lines that had since moved
 (`thresholds.py:50` is now `:65`, the per-segment tune in TST-03; `fairness.py:76` is now `:98`, the condition in
 TST-14). Section 2 calls the 24 mutants "hand-written" rather than "realistic". And the branch merged the later
-sprint head, with the references that the merge moved updated (the note under the title lists them).
+sprint head (twice), with the references that the merges moved updated (the note under the title lists them).
 
 The verifier's overall recommendation was to merge with fixes: the main findings hold up, and the fixes it asked
 for were wording fixes. Before the merge the corrected branch gave 475 passed, 4 skipped, 44 xfailed (with the first
-guard above; as recorded in commit `eb4f421`). After merging `worktree-sprint` at `c488089` and adding the second
-guard, the full suite gives 736 passed, 4 skipped, 45 xfailed, exit 0 (785 collected; this audit's four pins still
-xfail, and none of the 45 passes unexpectedly; 138 s here), and ruff is clean.
+guard above; as recorded in commit `eb4f421`). After merging `worktree-sprint` (at `c488089`, then at `6b313c5`)
+and adding the second guard, the full suite gives 741 passed, 4 skipped, 45 xfailed, exit 0 (790 collected; this
+audit's four pins still xfail, and none of the 45 passes unexpectedly; 186 s here), and ruff is clean.
