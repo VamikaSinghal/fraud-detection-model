@@ -868,7 +868,7 @@ Line numbers are for commit `8cbd19a`, where this audit ran. README.md, REPORT.m
 | 29 | Benchmark: "Little transfers"; fine-tuning hurts; stacking does not help (README.md:150-152) | supported within the shared features | none | Cannot test whether fraud models transfer, because the shared features are near chance on ULB. Lebichot et al. 2021. |
 | 30 | Phase 2 "answers each" question an AI-safety reviewer would ask (SPEC.md:152-153) | overstated | modest (the integration) | It answers each one with code and a number. 11 of 36 claims were incorrect or misleading under control experiments (audit section 6). |
 | 31 | Phase 3 research question (SPEC.md:202-207) | a legitimate open question, partly answered | modest | One real dataset with 75 test frauds. Part of the strongest survivors' support comes from construction (C3 in part, C6's sign). |
-| 32 | "Calibration genuinely helps, measured properly" (docs/independent_audit.md:168; claim 18, class A) | supported for the served model; overstated if read as a property of calibration | none | The label-free correction recovers 77% of the Brier gain, and an unweighted refit matches the calibrated Brier on one split. The log-loss and PR-AUC point estimates favour the served calibrated model (not significant; not tested). Section 5.1, N1b; CAL-07 in `docs/calibration_research.md`. |
+| 32 | "Calibration genuinely helps, measured properly" (docs/independent_audit.md:168; claim 18, class A) | supported for the served model; overstated if read as a property of calibration | none | The label-free correction recovers 77% of the Brier gain, and an unweighted refit shows no detectable Brier difference from the calibrated model on one split. The log-loss and PR-AUC point estimates favour the served calibrated model (not significant; not tested). On the benchmark, isotonic regression also improves the pre-specified unweighted models in 8 of 8 runs. Section 5.1, N1b; CAL-07 in `docs/calibration_research.md`. |
 | 33 | BAF has "a real temporal shift" in fraud rate (docs/dataset_provenance.md:167; line 126 at `8cbd19a`) | plausible, not verified here | none | BAF is CTGAN-generated per month. Whether the generated prevalence trend matches the real data is the BAF authors' claim, not checked. |
 | 34 | The independent audit as a contribution (README.md:224; docs/independent_audit.md) | supported | modest | Control experiments for each claim are what REFORMS-style practice asks for (Kapoor et al. 2024). The scale and the published failure rate are unusual for a project like this. |
 
@@ -1104,9 +1104,9 @@ Notes:
     calibration data.
   - Four cited files have changed on the sprint branch since `8cbd19a` (`calibration.py`, `monitor.py`,
     `privacy.py`, `docs/dataset_provenance.md`), and the references above say so.
-- **Second correction pass (25 December).** The first pass stopped at a usage limit before it finished. The second
-  checked the first pass's statements against the result files and the cited documents, merged the sprint branch
-  and found:
+- **Second correction pass (25 December).** The first pass (15 December) ended unfinished; its commits are marked
+  WIP. The second pass checked the first pass's statements against the result files and the cited documents,
+  merged the sprint branch and found:
   - The calibration script records B2's raw Brier against the benchmark model after isotonic regression next to
     B3's version of the same contrast, and only B3's was reported. B2's is positive in 8 of 8 runs (ULB seed 0
     +0.000449 [+0.000247, +0.000666]): the pre-specified unweighted model does not reach the calibrated model's
