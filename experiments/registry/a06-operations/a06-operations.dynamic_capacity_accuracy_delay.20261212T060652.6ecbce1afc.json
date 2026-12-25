@@ -1,0 +1,500 @@
+{
+  "experiment_id": "a06-operations.dynamic_capacity_accuracy_delay.20261212T060652.6ecbce1afc",
+  "study": "a06-operations",
+  "name": "dynamic_capacity_accuracy_delay",
+  "timestamp": "2026-12-12T06:06:52+00:00",
+  "git": {
+    "commit": "b0c89db3e3e59e59d37772eea5f3c7b6fe551ad6",
+    "branch": "sprint/a06-operations-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "ops_sim.base_stream: 240 days x 2,000 rows/day, synth.generate months with seeds 10000*(seed+1)+m",
+  "split": "time-ordered stream; retrain every 14 days on labels known that day",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "scenario": {
+      "days": 240,
+      "warmup": 60,
+      "rows_per_day": 2000,
+      "fraud_rate": 0.0013,
+      "seed": 0,
+      "novel_start": 90,
+      "novel_share": 0.5,
+      "novel_kind": "merchant_collusion",
+      "prevalence_start": null,
+      "prevalence_factor": 1.0,
+      "adaptive": false,
+      "adapt_eta": 4.0,
+      "adapt_explore": 0.05,
+      "adapt_init": -5.0,
+      "adapt_objective": "success"
+    },
+    "operation": {
+      "policy": "deployed_risk",
+      "capacity_share": 0.01,
+      "tpr": 0.9,
+      "tnr": 0.9,
+      "overflow": "fallback",
+      "audit_rate": 0.0,
+      "retrain_every": 14,
+      "train_on": "known",
+      "window": null,
+      "val_frac": 0.25,
+      "neg_sample": 0.1
+    },
+    "labels": {
+      "regime": "realistic",
+      "delay": 30,
+      "report_rate": 0.9,
+      "maturity": 60,
+      "complaint_rate": 0.3,
+      "complaint_delay": 2,
+      "confirm_window": 7,
+      "confirm_declines": true
+    },
+    "window_days": 28,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "part": "d4"
+  },
+  "model": "hist_gradient_boosting (refitted)",
+  "features": null,
+  "attack": "merchant_collusion from day 90 on 50% of frauds",
+  "defense": null,
+  "metrics": {
+    "d4_cap0.005_acc0.75_L0_money_cost": 13483966.9824,
+    "d4_cap0.005_acc0.75_L0_loss_share": 0.32717617427731294,
+    "d4_cap0.005_acc0.75_L0_false_declines": 463.0,
+    "d4_cap0.005_acc0.75_L30_money_cost": 16095601.800133333,
+    "d4_cap0.005_acc0.75_L30_loss_share": 0.3979183750028725,
+    "d4_cap0.005_acc0.75_L30_false_declines": 702.3333333333334,
+    "d4_cap0.005_acc0.75_L60_money_cost": 15996098.601333333,
+    "d4_cap0.005_acc0.75_L60_loss_share": 0.3937615444246135,
+    "d4_cap0.005_acc0.75_L60_false_declines": 501.3333333333333,
+    "d4_cap0.005_acc0.9_L0_money_cost": 6481963.073933333,
+    "d4_cap0.005_acc0.9_L0_loss_share": 0.157880791757477,
+    "d4_cap0.005_acc0.9_L0_false_declines": 238.66666666666666,
+    "d4_cap0.005_acc0.9_L30_money_cost": 6768441.3275999995,
+    "d4_cap0.005_acc0.9_L30_loss_share": 0.1680409093238703,
+    "d4_cap0.005_acc0.9_L30_false_declines": 212.66666666666666,
+    "d4_cap0.005_acc0.9_L60_money_cost": 6004201.809133333,
+    "d4_cap0.005_acc0.9_L60_loss_share": 0.1486924088737906,
+    "d4_cap0.005_acc0.9_L60_false_declines": 213.66666666666666,
+    "d4_cap0.005_acc1.0_L0_money_cost": 3785662.658,
+    "d4_cap0.005_acc1.0_L0_loss_share": 0.0915935186059008,
+    "d4_cap0.005_acc1.0_L0_false_declines": 81.66666666666667,
+    "d4_cap0.005_acc1.0_L30_money_cost": 2856784.0870666667,
+    "d4_cap0.005_acc1.0_L30_loss_share": 0.07389443309707909,
+    "d4_cap0.005_acc1.0_L30_false_declines": 51.333333333333336,
+    "d4_cap0.005_acc1.0_L60_money_cost": 2593242.0788666666,
+    "d4_cap0.005_acc1.0_L60_loss_share": 0.06731877017668278,
+    "d4_cap0.005_acc1.0_L60_false_declines": 32.333333333333336,
+    "d4_cap0.01_acc0.75_L0_money_cost": 11767847.735333333,
+    "d4_cap0.01_acc0.75_L0_loss_share": 0.2730227611959856,
+    "d4_cap0.01_acc0.75_L0_false_declines": 875.6666666666666,
+    "d4_cap0.01_acc0.75_L30_money_cost": 13395904.835600002,
+    "d4_cap0.01_acc0.75_L30_loss_share": 0.3000682409321421,
+    "d4_cap0.01_acc0.75_L30_false_declines": 1820.6666666666667,
+    "d4_cap0.01_acc0.75_L60_money_cost": 12535649.394666666,
+    "d4_cap0.01_acc0.75_L60_loss_share": 0.29088698220254355,
+    "d4_cap0.01_acc0.75_L60_false_declines": 884.3333333333334,
+    "d4_cap0.01_acc0.9_L0_money_cost": 3897708.9433999993,
+    "d4_cap0.01_acc0.9_L0_loss_share": 0.09086236247172992,
+    "d4_cap0.01_acc0.9_L0_false_declines": 378.6666666666667,
+    "d4_cap0.01_acc0.9_L30_money_cost": 4893288.732933333,
+    "d4_cap0.01_acc0.9_L30_loss_share": 0.11405691469620576,
+    "d4_cap0.01_acc0.9_L30_false_declines": 423.0,
+    "d4_cap0.01_acc0.9_L60_money_cost": 4196274.491266667,
+    "d4_cap0.01_acc0.9_L60_loss_share": 0.09856743922903421,
+    "d4_cap0.01_acc0.9_L60_false_declines": 364.6666666666667,
+    "d4_cap0.01_acc1.0_L0_money_cost": 703221.8661999999,
+    "d4_cap0.01_acc1.0_L0_loss_share": 0.016677364557400907,
+    "d4_cap0.01_acc1.0_L0_false_declines": 62.0,
+    "d4_cap0.01_acc1.0_L30_money_cost": 858861.356,
+    "d4_cap0.01_acc1.0_L30_loss_share": 0.020536153236791473,
+    "d4_cap0.01_acc1.0_L30_false_declines": 54.0,
+    "d4_cap0.01_acc1.0_L60_money_cost": 888705.4257999999,
+    "d4_cap0.01_acc1.0_L60_loss_share": 0.02172953649635856,
+    "d4_cap0.01_acc1.0_L60_false_declines": 34.666666666666664,
+    "d4_capinf_acc0.75_L0_money_cost": 12026452.632133335,
+    "d4_capinf_acc0.75_L0_loss_share": 0.2730227611959856,
+    "d4_capinf_acc0.75_L0_false_declines": 1188.6666666666667,
+    "d4_capinf_acc0.75_L30_money_cost": 12335685.856600001,
+    "d4_capinf_acc0.75_L30_loss_share": 0.26894684399304497,
+    "d4_capinf_acc0.75_L30_false_declines": 2339.0,
+    "d4_capinf_acc0.75_L60_money_cost": 12304529.120799998,
+    "d4_capinf_acc0.75_L60_loss_share": 0.2763833843802163,
+    "d4_capinf_acc0.75_L60_false_declines": 1550.6666666666667,
+    "d4_capinf_acc0.9_L0_money_cost": 4002335.2748000002,
+    "d4_capinf_acc0.9_L0_loss_share": 0.09086236247172992,
+    "d4_capinf_acc0.9_L0_false_declines": 503.0,
+    "d4_capinf_acc0.9_L30_money_cost": 4177475.2058666665,
+    "d4_capinf_acc0.9_L30_loss_share": 0.09468257494990052,
+    "d4_capinf_acc0.9_L30_false_declines": 563.6666666666666,
+    "d4_capinf_acc0.9_L60_money_cost": 4193555.907466667,
+    "d4_capinf_acc0.9_L60_loss_share": 0.0962808809120158,
+    "d4_capinf_acc0.9_L60_false_declines": 497.0,
+    "d4_capinf_acc1.0_L0_money_cost": 723461.8661999999,
+    "d4_capinf_acc1.0_L0_loss_share": 0.016677364557400907,
+    "d4_capinf_acc1.0_L0_false_declines": 62.0,
+    "d4_capinf_acc1.0_L30_money_cost": 876346.356,
+    "d4_capinf_acc1.0_L30_loss_share": 0.020536153236791473,
+    "d4_capinf_acc1.0_L30_false_declines": 54.0,
+    "d4_capinf_acc1.0_L60_money_cost": 904385.4257999999,
+    "d4_capinf_acc1.0_L60_loss_share": 0.02172953649635856,
+    "d4_capinf_acc1.0_L60_false_declines": 34.666666666666664
+  },
+  "ci": {
+    "d4_cap0.005_acc0.75_L0_money_cost": [
+      -1055534.402238585,
+      28023468.367038585
+    ],
+    "d4_cap0.005_acc0.75_L0_loss_share": [
+      0.08128671674246554,
+      0.5730656318121603
+    ],
+    "d4_cap0.005_acc0.75_L0_false_declines": [
+      378.8687431683778,
+      547.1312568316222
+    ],
+    "d4_cap0.005_acc0.75_L30_money_cost": [
+      3649026.643516695,
+      28542176.95674997
+    ],
+    "d4_cap0.005_acc0.75_L30_loss_share": [
+      0.1888698595708541,
+      0.6069668904348909
+    ],
+    "d4_cap0.005_acc0.75_L30_false_declines": [
+      171.39962373428773,
+      1233.267042932379
+    ],
+    "d4_cap0.005_acc0.75_L60_money_cost": [
+      2273404.107254958,
+      29718793.09541171
+    ],
+    "d4_cap0.005_acc0.75_L60_loss_share": [
+      0.17870517554037982,
+      0.6088179133088472
+    ],
+    "d4_cap0.005_acc0.75_L60_false_declines": [
+      259.0778937541611,
+      743.5887729125055
+    ],
+    "d4_cap0.005_acc0.9_L0_money_cost": [
+      -1655070.8024529712,
+      14618996.950319637
+    ],
+    "d4_cap0.005_acc0.9_L0_loss_share": [
+      0.008249382538950023,
+      0.30751220097600396
+    ],
+    "d4_cap0.005_acc0.9_L0_false_declines": [
+      198.73973910944605,
+      278.5935942238873
+    ],
+    "d4_cap0.005_acc0.9_L30_money_cost": [
+      -914443.3783671558,
+      14451326.033567155
+    ],
+    "d4_cap0.005_acc0.9_L30_loss_share": [
+      0.011811964522800478,
+      0.32426985412494014
+    ],
+    "d4_cap0.005_acc0.9_L30_false_declines": [
+      173.05005672240486,
+      252.28327661092845
+    ],
+    "d4_cap0.005_acc0.9_L60_money_cost": [
+      1065384.5841329712,
+      10943019.034133695
+    ],
+    "d4_cap0.005_acc0.9_L60_loss_share": [
+      0.06474920021227466,
+      0.23263561753530654
+    ],
+    "d4_cap0.005_acc0.9_L60_false_declines": [
+      88.06817918779595,
+      339.2651541455374
+    ],
+    "d4_cap0.005_acc1.0_L0_money_cost": [
+      -1726474.4105269471,
+      9297799.726526946
+    ],
+    "d4_cap0.005_acc1.0_L0_loss_share": [
+      -0.01492979316780857,
+      0.19811683037961017
+    ],
+    "d4_cap0.005_acc1.0_L0_false_declines": [
+      27.450206975678917,
+      135.88312635765442
+    ],
+    "d4_cap0.005_acc1.0_L30_money_cost": [
+      388119.2802264481,
+      5325448.893906886
+    ],
+    "d4_cap0.005_acc1.0_L30_loss_share": [
+      0.005896194338356878,
+      0.1418926718558013
+    ],
+    "d4_cap0.005_acc1.0_L30_false_declines": [
+      -41.69201321111709,
+      144.35867987778377
+    ],
+    "d4_cap0.005_acc1.0_L60_money_cost": [
+      2374643.0191369434,
+      2811841.13859639
+    ],
+    "d4_cap0.005_acc1.0_L60_loss_share": [
+      0.0328796946495779,
+      0.10175784570378765
+    ],
+    "d4_cap0.005_acc1.0_L60_false_declines": [
+      -28.633567219039833,
+      93.3002338857065
+    ],
+    "d4_cap0.01_acc0.75_L0_money_cost": [
+      1354518.2690983173,
+      22181177.20156835
+    ],
+    "d4_cap0.01_acc0.75_L0_loss_share": [
+      0.11437965816367815,
+      0.4316658642282931
+    ],
+    "d4_cap0.01_acc0.75_L0_false_declines": [
+      814.6997661142934,
+      936.6335672190398
+    ],
+    "d4_cap0.01_acc0.75_L30_money_cost": [
+      -1891183.717519721,
+      28682993.388719723
+    ],
+    "d4_cap0.01_acc0.75_L30_loss_share": [
+      0.02791321458973617,
+      0.5722232672745481
+    ],
+    "d4_cap0.01_acc0.75_L30_false_declines": [
+      739.437820555069,
+      2901.8955127782647
+    ],
+    "d4_cap0.01_acc0.75_L60_money_cost": [
+      937433.6800668929,
+      24133865.109266438
+    ],
+    "d4_cap0.01_acc0.75_L60_loss_share": [
+      0.1083911509509056,
+      0.47338281345418154
+    ],
+    "d4_cap0.01_acc0.75_L60_false_declines": [
+      781.0298361243205,
+      987.6368305423463
+    ],
+    "d4_cap0.01_acc0.9_L0_money_cost": [
+      401617.72133433446,
+      7393800.165465664
+    ],
+    "d4_cap0.01_acc0.9_L0_loss_share": [
+      0.014089334929922565,
+      0.16763539001353728
+    ],
+    "d4_cap0.01_acc0.9_L0_false_declines": [
+      343.8591781970679,
+      413.4741551362655
+    ],
+    "d4_cap0.01_acc0.9_L30_money_cost": [
+      -1372486.6676740628,
+      11159064.133540729
+    ],
+    "d4_cap0.01_acc0.9_L30_loss_share": [
+      -0.015190629315394985,
+      0.24330445870780648
+    ],
+    "d4_cap0.01_acc0.9_L30_false_declines": [
+      302.42332297357405,
+      543.576677026426
+    ],
+    "d4_cap0.01_acc0.9_L60_money_cost": [
+      858243.2308204584,
+      7534305.751712875
+    ],
+    "d4_cap0.01_acc0.9_L60_loss_share": [
+      0.02670149938376233,
+      0.1704333790743061
+    ],
+    "d4_cap0.01_acc0.9_L60_false_declines": [
+      281.2967943353766,
+      448.03653899795677
+    ],
+    "d4_cap0.01_acc1.0_L0_money_cost": [
+      409792.9745312139,
+      996650.7578687859
+    ],
+    "d4_cap0.01_acc1.0_L0_loss_share": [
+      0.0038199446552908065,
+      0.029534784459511007
+    ],
+    "d4_cap0.01_acc1.0_L0_false_declines": [
+      20.50671972846318,
+      103.49328027153682
+    ],
+    "d4_cap0.01_acc1.0_L30_money_cost": [
+      665465.4787220274,
+      1052257.2332779728
+    ],
+    "d4_cap0.01_acc1.0_L30_loss_share": [
+      0.011023237308387699,
+      0.030049069165195248
+    ],
+    "d4_cap0.01_acc1.0_L30_false_declines": [
+      -42.81765396691924,
+      150.81765396691924
+    ],
+    "d4_cap0.01_acc1.0_L60_money_cost": [
+      777063.354183842,
+      1000347.4974161577
+    ],
+    "d4_cap0.01_acc1.0_L60_loss_share": [
+      0.009272801374515721,
+      0.0341862716182014
+    ],
+    "d4_cap0.01_acc1.0_L60_false_declines": [
+      -26.401367879279228,
+      95.73470121261255
+    ],
+    "d4_capinf_acc0.75_L0_money_cost": [
+      1582518.2654552069,
+      22470386.99881146
+    ],
+    "d4_capinf_acc0.75_L0_loss_share": [
+      0.11437965816367815,
+      0.4316658642282931
+    ],
+    "d4_capinf_acc0.75_L0_false_declines": [
+      1084.3230255494648,
+      1293.0103077838687
+    ],
+    "d4_capinf_acc0.75_L30_money_cost": [
+      1794580.9970256723,
+      22876790.71617433
+    ],
+    "d4_capinf_acc0.75_L30_loss_share": [
+      0.11258271113690216,
+      0.4253109768491878
+    ],
+    "d4_capinf_acc0.75_L30_false_declines": [
+      1581.3379979161493,
+      3096.662002083851
+    ],
+    "d4_capinf_acc0.75_L60_money_cost": [
+      1619334.0099468343,
+      22989724.23165316
+    ],
+    "d4_capinf_acc0.75_L60_loss_share": [
+      0.11826745327332736,
+      0.4344993154871053
+    ],
+    "d4_capinf_acc0.75_L60_false_declines": [
+      923.2739294408949,
+      2178.0594038924387
+    ],
+    "d4_capinf_acc0.9_L0_money_cost": [
+      501768.93658315204,
+      7502901.613016848
+    ],
+    "d4_capinf_acc0.9_L0_loss_share": [
+      0.014089334929922565,
+      0.16763539001353728
+    ],
+    "d4_capinf_acc0.9_L0_false_declines": [
+      441.9488094854174,
+      564.0511905145826
+    ],
+    "d4_capinf_acc0.9_L30_money_cost": [
+      852804.9155018702,
+      7502145.496231463
+    ],
+    "d4_capinf_acc0.9_L30_loss_share": [
+      0.02450186123367895,
+      0.1648632886661221
+    ],
+    "d4_capinf_acc0.9_L30_false_declines": [
+      283.2523720271519,
+      844.0809613061813
+    ],
+    "d4_capinf_acc0.9_L60_money_cost": [
+      814998.2982696765,
+      7572113.5166636575
+    ],
+    "d4_capinf_acc0.9_L60_loss_share": [
+      0.021932685849748917,
+      0.17062907597428267
+    ],
+    "d4_capinf_acc0.9_L60_false_declines": [
+      378.15017016721464,
+      615.8498298327854
+    ],
+    "d4_capinf_acc1.0_L0_money_cost": [
+      430262.8452451996,
+      1016660.8871548002
+    ],
+    "d4_capinf_acc1.0_L0_loss_share": [
+      0.0038199446552908065,
+      0.029534784459511007
+    ],
+    "d4_capinf_acc1.0_L0_false_declines": [
+      20.50671972846318,
+      103.49328027153682
+    ],
+    "d4_capinf_acc1.0_L30_money_cost": [
+      686761.0134907814,
+      1065931.6985092186
+    ],
+    "d4_capinf_acc1.0_L30_loss_share": [
+      0.011023237308387699,
+      0.030049069165195248
+    ],
+    "d4_capinf_acc1.0_L30_false_declines": [
+      -42.81765396691924,
+      150.81765396691924
+    ],
+    "d4_capinf_acc1.0_L60_money_cost": [
+      792236.2888335794,
+      1016534.5627664203
+    ],
+    "d4_capinf_acc1.0_L60_loss_share": [
+      0.009272801374515721,
+      0.0341862716182014
+    ],
+    "d4_capinf_acc1.0_L60_false_declines": [
+      -26.401367879279228,
+      95.73470121261255
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d4_runs.csv",
+      "sha256": "06fd0f104d5781dbfdf2e2c481ba9e3c16b59378ab283f2b36abbf8c7a85e793"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-8/experiments/results/a06-operations/dynamic/d4_retrains.csv",
+      "sha256": "06b428cf4ef82ec15fbdce85117ad5cdfa45d804fc531ccf3f289dbf83c571f0"
+    }
+  ],
+  "notes": "review capacity x analyst accuracy x label delay with retraining in the loop; three seeds, so every interval is a range; synthetic data only. These runs were made on branch sprint/a06-operations-r2 (commit f5f212e and earlier), before the merge with worktree-sprint; the commit recorded here is where the tables were regenerated. At the merged head 85 of 186 reruns are identical; the second set is recorded as dynamic_second_set_merged_head (docs/operational_realism_audit.md, 6.11)"
+}

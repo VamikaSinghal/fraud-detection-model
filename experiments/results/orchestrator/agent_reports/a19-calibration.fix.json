@@ -1,0 +1,76 @@
+{
+ "agent": "A19 Model calibration researcher \u2014 correction agent (resumed)",
+ "branch": "sprint/a19-calibration-fix",
+ "commits": [
+  "f2dd254 Calibration research corrected after independent verification (final; full suite and ruff pass on this tree)",
+  "167c5b6 WIP a19-calibration-fix: document says what the verification summary covers and that the Platt-against-isotonic gap under the served band is an average over refits; registry script states what its commit stamp means",
+  "d2a0b0f WIP a19-calibration-fix: the verifier's script and raw output kept under the study's results, a summary command that recomputes its quoted figures, result-file guards for the corrected statements, small number corrections in the document",
+  "c58eff0 WIP a19-calibration corrections: document and lib.py as they stood when the run was paused for low disk on 11 December (earlier agent)",
+  "3d62d25 WIP a19-calibration-fix: calibration document corrected after independent verification (earlier agent)",
+  "3431229 WIP a19-calibration-fix: log-loss decomposition in the summary script, with tests (earlier agent)"
+ ],
+ "fixes_applied": [
+  "Resume check: the earlier agent's three WIP commits already covered all eight required_fixes in docs/calibration_research.md. I checked each against the verdict and the result files, then tested the untested last commit (25 calibration tests, full suite, ruff: all pass).",
+  "Required fix 1 (already in place, checked): summary item 1, the CAL-01 row and the E2 text lead with cost and Brier, say the log-loss gap is the exact-zero frauds priced at the 1e-6 clip (0.27e-3 of 0.30e-3 here; -0.02e-3 without them in the verifier's replication), and replace 'dominated' with 'worse on Brier and on the cost of the 1/11 rule'. CAL-01 is downgraded to LOW at the shipped size. I added this study's own figure for a 1e-3 clip (+0.17e-3) beside the verifier's +0.14e-3.",
+  "Required fix 2 (already in place, checked): summary, Method, CAL-01 row, E2 and Open uncertainties say the cost comparison is for 'p >= 1/11', which the served band never applies alone, and that the served three-way decision was not costed for Platt against isotonic.",
+  "Required fix 3 (already in place, checked against e7_retrained.json): 'four retrained models agree in direction' replaced by log loss 4 of 4, cost 2 of 4 (-3.3, -0.9, +13.1, +4.6), Brier mixed.",
+  "Required fix 4 (already in place, tightened): summary item 5 and E4 drop 'isotonic fails hardest'; they say isotonic emits exact zeros and that realised cost and the share allowed unseen are the same or better for isotonic. I changed 'within 0.1 point' to 'within 0.11 point' (the largest difference in e4_adversarial.json).",
+  "Required fix 5 (already in place, checked against e3_prevalence.json): summary item 4 and CAL-05 say the plateau penalty was measured at 5x (+15.6) and 0.5x (+3.6), that corrected isotonic ties or beats Platt at 2x and 10x, and that it is one fitted map. CAL-05 is downgraded to LOW.",
+  "Required fix 6 (already in place): 'wins only from about 400 frauds' replaced by 'somewhere between 100 and 390 (no size tested in between)'.",
+  "Required fix 7 (already in place, extended): P1 lists the costs of switching to Platt under the served band (auto-blocked frauds 0.54 to 0.33, reviewed 0.42 to 0.64) and the sensitivity to the Platt variant; CAL-12's Platt ratio is labelled as specific to the smoothed-target fit. I added that the gap is an average over refits: for the shipped validation split the two block about the same share (0.431 isotonic, 0.440 Platt in e4_adversarial.json; 0.425 and 0.515 with the verifier's unsmoothed fit).",
+  "Required fix 8 (already in place, checked): 0.12%-0.63% is labelled 5th-95th percentile with the full range 0.07%-0.82%; models/policy.json is called a baseline artifact; Reproduction says E3-E8 were produced before 58efb16 with unchanged scripts (I confirmed the script diffs between bce7a32, 891cdc2 and 58efb16 are empty).",
+  "Independent verification section (already in place, made traceable): the verifier's script and raw output are now copied unchanged to experiments/results/a19-calibration/independent_verification/ (verify_a19.py, verify_a19.json). I re-ran the script once from this worktree (about 1 minute); the output is identical apart from runtime_s. A new 'summarise.py verification' command recomputes the verifier's quoted figures from that file; means, counts and percentiles match the verdict. The section no longer says those figures cannot be re-derived.",
+  "Small number corrections in the document from the result files (rounding slips in the original): worst isotonic set at 59 frauds 122 -> 121, beta 93 -> 92; E3 EM regrets 3.7 -> 3.6, 17.5 -> 17.4, 1.8 -> 1.7 (Platt 5x), 8.0 -> 7.9 (Platt 10x), and the same in the CAL-06 row; E4 optimum 154 -> 155 and 288 -> 289.",
+  "Verifier figures added where the document had only its own: summary item 6 (label-free prior: E/O 0.490, cost +34.4) and E5c (next month: E/O falls 0.109-0.112 in 5 of 5 files, cost change mixed sign, mean -1.9).",
+  "scripts/sprint/a19-calibration/record_results.py: docstring no longer says the recorded commit reproduces the files; it says the stamp is the commit at which the script ran and how to check the scripts are unchanged.",
+  "scripts/sprint/a19-calibration/lib.py and summarise.py (earlier agent, kept): zero_fraud_logloss helper, the log-loss decomposition in 'summarise.py e2' and 'e7', and notes that the 1e-6 clip and Platt's smoothed targets were not sensitivity-tested.",
+  "tests/test_sprint_calibration.py: the result-file guard now pins the corrected statements. E1: Platt's log-loss advantage is smaller than what the clip charges for isotonic's zeros. E4: zeros for isotonic only, share allowed unseen equal, isotonic dearer under one attack of five. E7: log loss 4 of 4, cost 2 of 4, Brier mixed. Verification file: cost +3.9, Brier +4.7e-6, log loss level without zeros, 60 of 60 in-sample equality, Platt 0.43 against isotonic 0.55 blocked, self-predicted cost ratios 1.13 and 1.18. The earlier agent's test for zero_fraud_logloss is kept."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Cost the served three-way decision under Platt against isotonic (the gap the verifier named)",
+   "reason": "A new experiment, not a correction. It needs a stated review cost and reviewer accuracy that the repository does not define. The document marks it 'not measured here' in the summary, Method, Open uncertainties and P1."
+  },
+  {
+   "fix": "Sensitivity runs inside the specialist's own code for the 1e-6 log-loss clip and for smoothed against unsmoothed Platt targets",
+   "reason": "Would mean re-running E1/E2 (9M-row population, 9-18 minutes) on a machine with 2.7 GB free disk. The clip is instead decomposed arithmetically from the committed fits (summarise.py e2), and the unsmoothed-Platt figures come from the verifier's output now kept in the repository. The document says neither variant was re-run in this study."
+  },
+  {
+   "fix": "An interval for the 'what is left' column of the E2 log-loss decomposition",
+   "reason": "Not computed; the document says so. The verifier's replication supplies an interval at 59 frauds (-0.02e-3 [-0.07e-3, +0.03e-3])."
+  },
+  {
+   "fix": "Re-running E3-E8 at the stamped commit, or rewriting the registry entries",
+   "reason": "The registry is outside the owned list and tracking.record refuses to overwrite; re-running is about 25 minutes of compute. Scripts are byte-identical between the run commits and 58efb16, and the document and record_results.py now say what the stamp means."
+  },
+  {
+   "fix": "Ablation for the E6 hour-of-day explanation",
+   "reason": "Needs model retraining; the document labels the attribution as an untested inference."
+  }
+ ],
+ "orchestrator_todos": [
+  "/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/STATUS.md line 81: replace 'isotonic is the weaker calibrator at 59 calibration frauds' with 'at 59 calibration frauds isotonic is a little worse than Platt on Brier (about 2%) and on the cost of the p >= 1/11 rule (about 4%, +3.7 [2.7, 4.6]; independent verification +3.9 [1.9, 5.9]); its higher log loss is its exact-zero frauds priced at the clip; the served three-way decision was not costed, and under the served band isotonic auto-blocks more frauds on average (0.54 against 0.33)'. Move calibration from 'unverified' to verified with corrections.",
+  "experiments/results/orchestrator/agent_reports/a19-calibration.report.json (and the copy at .claude/sprint/reports/a19-calibration.report.json): CAL-01 title -> 'At the shipped calibration size (59 frauds) isotonic is worse than Platt / beta on Brier and on the cost of the 1/11 rule by about 2% and 4%; not dominated; ahead on Brier from somewhere between 100 and 390 frauds', severity MEDIUM -> LOW at the shipped size; drop 'log loss +21%, worse in 98% of sets' as evidence (it is CAL-04's zeros at the 1e-6 clip) and 'four retrained models agree in direction' (log loss 4 of 4, cost 2 of 4, Brier mixed). CAL-05 severity MEDIUM -> LOW, add 'penalty against Platt measured at 5x and 0.5x only; ties or beats Platt at 2x and 10x; one fitted map'. CAL-08: add 'true of isotonic and Platt alike; neither is worse on a decision metric'. CAL-12: add 'Platt's 0.908 is specific to the smoothed-target fit; an unsmoothed fit is optimistic by about 13%'. claims_invalidated README.md:104 entry: label '0.12%-0.63%' as 5th-95th percentile (range 0.07%-0.82%). claims_survived: replace 'Isotonic is the better calibrator once there are about 400 or more calibration frauds' with 'ahead on Brier at 390 frauds and on cost at 1,170; crossover somewhere between 100 and 390'.",
+  "reports/calibration.md (generated, tracked): regenerate with fraud-calibrate so the CAL-B3 fix shows; lines 18 and 27 still print '29.0 test frauds' and '29.0 | 3.0 | 0.0'. No other number changes (bands at cost ratios 1-100 equal the pre-fix models/policy.json).",
+  "Any orchestrator summary, research dashboard entry or final sprint report that quotes A19: use the corrected wording above; do not write 'isotonic is dominated', 'isotonic fails hardest under attack' or 'wins only from about 400 frauds'."
+ ],
+ "statements_changed": [
+  "'Isotonic regression is the weaker calibrator at 59 frauds; log loss +21%, worse in 98% of sets' -> 'a little worse than Platt on Brier (+1.9%) and on the cost of the 1/11 rule (+3.7 [2.7, 4.6], about 4%, worse in 65% of sets; independent verification +3.9 [1.9, 5.9]); the log-loss gap is the exact-zero frauds priced at the 1e-6 clip (0.27e-3 of 0.30e-3; -0.02e-3 [-0.07e-3, +0.03e-3] without them in the independent replication)'",
+  "'isotonic is dominated by Platt / beta' -> 'worse on Brier and on the cost of the 1/11 rule; not dominated: best top-1% reliability, Brier tie for the shipped draw, and under the served band it auto-blocks 54% of frauds at 0.96 precision against Platt's 33% (average over refits)'; CAL-01 severity MEDIUM -> LOW at the shipped size",
+  "Cost evidence presented as evidence about the deployed choice -> 'the cost is for the rule p >= 1/11, which the served band [0.0091, 0.9) never applies on its own; the served three-way decision was not costed for Platt against isotonic'",
+  "'four retrained models agree in direction (E7)' -> 'log loss 4 of 4 (zero-driven), cost 2 of 4 (-3.3, -0.9, +13.1, +4.6), Brier mixed; E7 neither confirms nor contradicts E2'",
+  "'Under adversarial drift isotonic fails hardest' -> 'no calibrator is reliable; isotonic and Platt fail alike on decisions: share allowed unseen equal to within 0.11 point, realised cost equal or lower for isotonic under four of five attacks (119/119, 157/157, 1,398/1,460, 315/340; 479/472 under small_amounts); what is specific to isotonic is exact zeros'",
+  "'isotonic's plateaus limit the repair under prevalence shift' -> 'penalty against Platt measured at 5x (+15.6 [11.0, 20.3]) and 0.5x (+3.6); at 2x (-0.5) and 10x (-2.5) corrected isotonic ties or beats Platt; one fitted map, not replicated'; CAL-05 severity MEDIUM -> LOW",
+  "'isotonic wins only from about 400 calibration frauds' -> 'ahead on Brier from somewhere between 100 and 390 frauds (no size tested in between)'",
+  "P1 'expected effect' listing only gains -> 'a candidate to evaluate, not a recommendation to switch': adds auto-blocked frauds 0.54 -> 0.33 [0.12, 0.55], reviewed 0.42 -> 0.64, sensitivity to the Platt variant (unsmoothed: 0.43 blocked, queue 124 [91, 147]), and that for the shipped validation split the two block about the same share (0.431 against 0.440)",
+  "'Platt's own probabilities are not optimistic about itself (0.908)' -> 'specific to the smoothed-target fit; an unsmoothed fit predicts 76.1 against a realised 86.3 (ratio 1.13), optimistic like isotonic (1.146 here, 1.18 in the independent verification)'",
+  "'0.12% to 0.63%' as the range of the review share -> '5th to 95th percentile; full range over 180 refits 0.07% to 0.82%'",
+  "'the committed models/policy.json' -> 'the baseline artifact models/policy.json (gitignored, copied in by the setup script)'",
+  "Registry stamp 58efb16 read as run commit -> 'record time, not run time: E3-E6 and E8 were produced at or before bce7a32, E7 at 891cdc2, each run once; scripts byte-identical between those commits and 58efb16'",
+  "E6 'noise learned as signal' -> 'a likely cause; an inference, no ablation tests it'",
+  "'Statistically convincing' labels -> each qualified as conditional on the one shipped model and one generator, with no training-seed variance in any interval",
+  "Independent-verification figures 'cannot be re-derived from a committed file' -> verifier's script and raw output kept in experiments/results/a19-calibration/independent_verification/; re-run once here with identical output; 'summarise.py verification' recomputes them"
+ ],
+ "tests_status": "Full suite on the final commit f2dd254: 401 passed, 4 skipped, 37 xfailed in 109 s ($PY -m pytest -q). tests/test_sprint_calibration.py: 25 passed. No change to src/fraud_detection/calibration.py in this correction, so the four regression tests for CAL-B1/B2/B3 are untouched. Worktree clean; nothing pushed.",
+ "lint_status": "ruff check src tests: All checks passed (scripts/sprint/a19-calibration also clean). The verifier's script kept under experiments/results/ is an unmodified record and is outside the linted paths."
+}

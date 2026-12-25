@@ -165,3 +165,18 @@ def test_monitor_reference_covers_binary_features():
     model = DummyClassifier(strategy="prior").fit(X, (rng.random(2000) < 0.05).astype(int))
     ref = monitor.build_reference({"model": model, "threshold": 0.5}, X)
     assert "type_TRANSFER" in ref["features"]
+
+
+# --------------------------------------------------------------------------- CLI guard (independent verification)
+def test_cli_refuses_to_write_a_variant_to_the_canonical_path(tmp_path, monkeypatch):
+    from fraud_detection import config
+
+    monkeypatch.setattr(config, "RAW_DIR", tmp_path)
+    with pytest.raises(SystemExit):
+        synth.main(["--rows", "500", "--fraud-rate", "0.02", "--realism", "consistent"])
+    assert not (tmp_path / "synthetic.csv").exists()
+    out = tmp_path / "variant.csv"
+    synth.main(["--rows", "500", "--fraud-rate", "0.02", "--realism", "consistent", "--out", str(out)])
+    assert out.exists() and not (tmp_path / "synthetic.csv").exists()
+    synth.main(["--rows", "500", "--fraud-rate", "0.02"])  # the default generator still writes the default path
+    assert (tmp_path / "synthetic.csv").exists()

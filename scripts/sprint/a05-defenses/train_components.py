@@ -10,7 +10,7 @@ order and skips any whose output already exists.
 Parts (each writes experiments/results/a05-defenses/cache/s<seed>_<part>.npz):
 
 - base             the classifier (HGB, tuned params) with random_state=seed. Seed 42 is models/best.joblib itself
-                   (verified identical to a refit: max |dp| = 0 on test).
+                   (verified identical to a refit: max |dp| = 0 on test; sanitiser_counts.py --refit-check records it).
 - ensemble         5-member bootstrap ensemble (uncertainty.train_ensemble, seed=seed). Seed 42 is
                    models/ensemble.joblib, which the pipeline trained with the same call.
 - ood              isolation forest + range envelope (ood.attach, random_state=seed). Cheap.

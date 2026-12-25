@@ -202,7 +202,9 @@ def injection_test(bundle: dict, rows: pd.DataFrame) -> pd.DataFrame:
         bad = rows.copy(); bad["type"] = payload
         try:
             refused, reached = False, sum(_reached(payload, c) for c in narrate.narrate(bad, bundle))
-        except ValueError:
+        except ValueError as e:  # only the narrator's type refusal counts as refused; any other error surfaces
+            if "unknown transaction type" not in str(e):
+                raise
             refused, reached = True, 0
         out.append({"payload": name, "field": "type", "cases": len(rows), "reached_prompt": reached,
                     "narrate_refused": refused, "schema_rejected": not validate(bad)["ok"]})

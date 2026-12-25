@@ -71,8 +71,15 @@ def split_transaction(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFram
     Pieces are an hour apart and equal to the cent, the last taking the remainder so that no piece overdraws. Each
     starts from the balance the previous one left; the destination is booked by the bank's rule of the original
     (a balance that did not move still does not, a consistent one accumulates); and where the account-history
-    columns are present each piece counts the earlier pieces as prior transactions of both accounts, as the feature
-    store would once they are booked (they are strictly earlier and inside the 24h window)."""
+    columns are present each piece counts the earlier pieces as prior transactions of both accounts (they are
+    strictly earlier and inside the 24h window).
+
+    The history is an approximation, not what the feature store would compute: it is the parent's history
+    incremented by the earlier pieces, because this function has no ledger. The origin's columns come out exact on
+    the published data (the origin makes no other transaction during the split); the destination's miss other
+    accounts' transfers to the same mule during the split's hours, and the 24h count also keeps transactions that
+    have aged out of the window. On the 58 published test frauds that leaves 2-3 frauds per seed whose destination
+    history differs from the ledger's (`adaptive_attack.repair_legacy` recomputes it exactly)."""
     hist = all(c in df.columns for c in history_columns("dest") + history_columns("orig"))
     consistent = _consistent_dest(df).to_numpy()
     pieces = []

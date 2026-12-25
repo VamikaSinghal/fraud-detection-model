@@ -139,7 +139,10 @@ def test_paired_bootstrap_is_paired_reproducible_and_discriminates():
     assert D.ci(d_worse)[0] > 0 and D.boot_p(d_worse) < 0.01
     d_slight = D.metrics(bc["s"])["cost"] - D.metrics(bc["a"])["cost"]
     lo, hi = D.ci(d_slight)
-    assert lo <= 0 <= hi or lo > 0  # one fraud: either within noise or barely positive, never negative
+    # One fraud moved from block to allow costs 10 x its Poisson row weight in every replicate: never negative, and
+    # the interval must include 0 (the weight is 0 in ~37% of replicates), so one fraud is not called significant.
+    assert np.all(d_slight >= 0)
+    assert lo <= 0 < hi
     assert D.boot_p(d_slight) > 0.01
 
 
@@ -269,3 +272,25 @@ def test_model_card_does_not_say_ood_catches_combined_attack(ood_only_models):
     text = model_card.build()
     line = next(s for s in text.splitlines() if s.startswith("- Shifts it catches:"))
     assert "combined_attack" not in line.split("Shifts it mostly misses")[0]
+
+
+# ------------------------------------------------------------------------------------------ traceability of the audit
+def test_sanitiser_counts_cited_in_the_audit_trace_to_a_committed_file():
+    """Section 4.7 of docs/defense_effectiveness_audit.md cites sanitiser removal counts; they must come from the
+    committed sanitiser_counts.json (written by sanitiser_counts.py), not from the gitignored score cache."""
+    root = Path(__file__).resolve().parents[1]
+    counts = json.loads((root / "experiments" / "results" / "a05-defenses" / "sanitiser_counts.json").read_text())
+    doc = (root / "docs" / "defense_effectiveness_audit.md").read_text()
+    seeds = (42, 0, 1)
+    pois = [counts[f"s{s}_poisoned"] for s in seeds]
+    clean = [counts[f"s{s}_clean"] for s in seeds]
+    assert all(c["poison_rows"] == 2100 and c["genuine_frauds"] == 273 for c in pois)
+
+    def cited(rows, key):
+        return " / ".join(f"{r[key]:,}" for r in rows)
+
+    for phrase in (f"removed {cited(pois, 'removed_poison')} of the 2,100 planted rows",
+                   f"{cited(pois, 'removed_genuine')} genuine rows, {cited(pois, 'removed_genuine_frauds')} of them",
+                   f"it removed {cited(clean, 'removed_genuine')} genuine rows, "
+                   f"{cited(clean, 'removed_genuine_frauds')} of them frauds"):
+        assert phrase in " ".join(doc.split()), phrase

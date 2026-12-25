@@ -1,0 +1,91 @@
+{
+  "months": 7,
+  "quick": false,
+  "capacities": [
+    0.001,
+    0.0025,
+    0.005,
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    null
+  ],
+  "accuracies": [
+    0.6,
+    0.75,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "cost_models": {
+    "count": {
+      "loss_fixed": 10.0,
+      "loss_frac": 0.0,
+      "loss_cap": Infinity,
+      "decline_fixed": 1.0,
+      "decline_frac": 0.0,
+      "review": 0.0,
+      "friction": 0.0,
+      "wait": 0.0
+    },
+    "count_review025": {
+      "loss_fixed": 10.0,
+      "loss_frac": 0.0,
+      "loss_cap": Infinity,
+      "decline_fixed": 1.0,
+      "decline_frac": 0.0,
+      "review": 0.25,
+      "friction": 0.0,
+      "wait": 0.0
+    },
+    "money": {
+      "loss_fixed": 0.0,
+      "loss_frac": 1.0,
+      "loss_cap": Infinity,
+      "decline_fixed": 20.0,
+      "decline_frac": 0.02,
+      "review": 10.0,
+      "friction": 5.0,
+      "wait": 0.0
+    },
+    "money_cap10k": {
+      "loss_fixed": 0.0,
+      "loss_frac": 1.0,
+      "loss_cap": 10000.0,
+      "decline_fixed": 20.0,
+      "decline_frac": 0.02,
+      "review": 10.0,
+      "friction": 5.0,
+      "wait": 0.0
+    },
+    "money_decline4x": {
+      "loss_fixed": 0.0,
+      "loss_frac": 1.0,
+      "loss_cap": Infinity,
+      "decline_fixed": 80.0,
+      "decline_frac": 0.08,
+      "review": 10.0,
+      "friction": 5.0,
+      "wait": 0.0
+    },
+    "money_review50": {
+      "loss_fixed": 0.0,
+      "loss_frac": 1.0,
+      "loss_cap": Infinity,
+      "decline_fixed": 20.0,
+      "decline_frac": 0.02,
+      "review": 50.0,
+      "friction": 5.0,
+      "wait": 0.0
+    }
+  },
+  "reference": {
+    "capacity": 0.01,
+    "overflow": "allow",
+    "accuracy": 0.9
+  },
+  "runtime_s": 227.9
+}

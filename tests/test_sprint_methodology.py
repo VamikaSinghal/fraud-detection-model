@@ -80,9 +80,16 @@ def _tiny_matrices(seed: int = 3):
     return [(X.reindex(columns=cols, fill_value=0).astype(float), y) for X, y in parts]
 
 
-@open_issue("experiments.py:93 names the 'lowest cost' weighting scheme by TEST cost; the study records no "
-            "validation cost to choose with, so its recommendation is selected on the test split")
-def test_weighting_study_can_choose_without_test_labels():
+def _reverse(col: pd.Series) -> pd.Series:
+    """The same values in the opposite order of merit: what the test split would have said with other labels."""
+    return col.max() + col.min() - col
+
+
+@open_issue("experiments.py:93 names the 'lowest cost' weighting scheme by TEST cost, so its recommendation "
+            "changes when only the test split's results change")
+def test_weighting_study_recommendation_does_not_depend_on_test_results(tmp_path):
+    import re
+
     from sklearn.linear_model import LogisticRegression
 
     from fraud_detection import experiments
@@ -90,17 +97,36 @@ def test_weighting_study_can_choose_without_test_labels():
     (Xtr, ytr), (Xva, yva), (Xte, yte) = _tiny_matrices()
     w = experiments.weighting_study({"model": LogisticRegression(max_iter=200)}, Xtr, ytr, Xva, yva.to_numpy(), Xte,
                                     yte.to_numpy())
-    assert "val_cost" in w.columns
+    if w.test_cost.nunique() < 2:  # reversing equal test results would not change a test-based winner
+        pytest.fail("precondition: the tiny study's test costs are all equal")
+    lc = pd.DataFrame({"fraction": [1.0], "n_train": [len(Xtr)], "n_fraud": [int(ytr.sum())], "val_pr_auc": [0.5],
+                       "test_pr_auc": [0.5]})
+    w_other = w.assign(test_cost=_reverse(w.test_cost))  # every column measured on validation is unchanged
+    picks = []
+    for frame, name in ((w, "a.md"), (w_other, "b.md")):
+        experiments.write_report(frame, lc, "logistic_regression", path=tmp_path / name)
+        picks.append(re.search(r"Lowest cost: \*\*(.+?)\*\*", (tmp_path / name).read_text()).group(1))
+    assert picks[0] == picks[1], f"recommendation follows the test split: {picks}"
 
 
-@open_issue("privacy.py:140-141 picks the recommended leaf size by TEST PR-AUC and the test-based attack AUC; "
-            "the sweep records nothing measured on validation to pick with")
-def test_privacy_leaf_sweep_can_choose_without_test_labels():
+@open_issue("privacy.py picks the recommended leaf size by TEST PR-AUC and the test-based attack AUC "
+            "(near_best / idxmin in write_report), so the recommendation changes when only test results change")
+def test_privacy_leaf_recommendation_does_not_depend_on_test_results(tmp_path):
+    import re
+
     from fraud_detection import privacy
 
     (Xtr, ytr), (Xva, yva), (Xte, yte) = _tiny_matrices()
     sweep = privacy.leaf_sweep(Xtr, ytr, Xva, yva, Xte, yte, leaves=(5, 50))
-    assert "val_pr_auc" in sweep.columns
+    if sweep.test_pr_auc.nunique() < 2 or sweep.attack_auc_fraud.nunique() < 2:
+        pytest.fail("precondition: the two leaf sizes give equal test results")
+    # both columns are measured on test rows (PR-AUC on test; attack AUC of train members against test non-members)
+    other = sweep.assign(test_pr_auc=_reverse(sweep.test_pr_auc), attack_auc_fraud=_reverse(sweep.attack_auc_fraud))
+    picks = []
+    for frame, name in ((sweep, "a.md"), (other, "b.md")):
+        privacy.write_report(pd.DataFrame(), frame, path=tmp_path / name)
+        picks.append(re.search(r"leaf size (\d+) is", (tmp_path / name).read_text()).group(1))
+    assert picks[0] == picks[1], f"recommendation follows the test split: {picks}"
 
 
 # ------------------------------------------------------------------------------------------------ audit helpers
