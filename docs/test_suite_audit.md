@@ -1026,8 +1026,11 @@ Each holds on the code at the head, on synthetic data, under the checks named:
 - **Then against now compares two code bases.** Five mutants were re-anchored because their line was rewritten; for
   M15 the statistic itself changed (one-sample to two-sample). Each is the same mistake in the new code, by my
   reading.
-- **The mutation runs used a scratch copy of `26d24b8`.** The commits after it change no source file, and in
-  `tests/` only a docstring and the added pin in this audit's own file (`git diff 26d24b8 HEAD -- src tests`).
+- **The mutation runs used a scratch copy of `26d24b8`.** Up to the verified branch head `1775d4b` the commits after
+  it change no source file, and in `tests/` only a docstring and the added pin in this audit's own file (`git diff
+  26d24b8 1775d4b -- src tests`). The correction pass's merges of the later sprint branch do change source and test
+  files; of the files the mutants change, `api.py`, `narrate.py` and a docstring in `ood.py` (`git diff 26d24b8 HEAD
+  -- <the mutants' files>`; the note under the title), and the mutation runs were not repeated after them.
 - **Order dependence was sampled, not exhausted**: two full shuffles, two within-file shuffles, one reversal, and
   the earlier sessions' shuffles missed a failure these found. The cause of the AUD-09 pin's unexpected pass in
   one shuffle was not traced. The silent kind (a test that passes while skipping its main assertion) is visible
