@@ -12,8 +12,9 @@ src/fraud_detection/benchmark/report.py, which this branch does not own.
 
 The summary-table tests (scripts/sprint/a17-novelty/summarize.py) pin the corrections made after independent
 verification: the tables must show what isotonic regression does for the pre-specified unweighted comparators B and
-B2 (not only the post-hoc B3), which contrasts are significant on one seed only, the C5 runs where tuning is ahead,
-and the N1b gap in log loss as well as Brier.
+B2 (not only the post-hoc B3), how B2's raw probabilities compare with the calibrated benchmark model (not only
+B3's), which contrasts are significant on one seed only, the C5 runs where tuning is ahead, and the N1b gap in log
+loss as well as Brier. One more test checks that the document copies the generated N1 tables.
 """
 
 import importlib.util
@@ -120,13 +121,37 @@ def test_unweighted_table_shows_isotonic_for_the_prespecified_comparators():
 
 def test_per_run_table_shows_which_contrasts_hold_on_one_seed_only():
     """'B3's raw Brier beats the calibrated benchmark model on ULB' holds on seed 0 only; isotonic regression beyond
-    the label-free correction, and on B and B2, holds in every run."""
+    the label-free correction, and on B and B2, holds in every run, and so does B2's raw Brier being above the
+    calibrated benchmark model's."""
     rows = summ.per_run_rows(summ.load_n1())
     ulb = [r for r in rows if r.startswith("| `ulb_creditcard`")]
     last = [r.rstrip(" |").rsplit("|", 1)[-1].strip() for r in ulb]
     assert [cell.endswith("*") for cell in last] == [True, False, False]
-    assert rows[-1].startswith("| runs excluding zero |")
-    assert "| 8 of 8 | 8 of 8 | 8 of 8 | 2 of 8 | 5 of 8 |" in rows[-1]
+    assert rows[-1] == "| runs excluding zero | | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 | 2 of 8 | 5 of 8 |"
+
+
+def test_unweighted_tables_show_the_prespecified_raw_model_against_the_calibrated_benchmark():
+    """The tables showed only the post-hoc B3's 'raw minus benchmark calibrated', which favours B3 on ULB seed 0. The
+    pre-specified B2's version of the same contrast is recorded too, and its raw Brier is higher than the benchmark
+    model's after isotonic regression in every run (second correction pass)."""
+    runs = summ.load_n1()
+    table = "\n".join(summ.unweighted_rows(runs))
+    assert "| B2 isotonic - raw [95% CI] | B2 raw - A isotonic [95% CI] |" in table
+    assert "+0.000449 [+0.000247, +0.000666] (3 of 3)" in table  # ulb_creditcard, seed 0
+    assert "+0.001473 [+0.001190, +0.001762] (3 of 3)" in table  # synthetic_paysim, seed 0
+    header = summ.per_run_rows(runs)[0]
+    assert "| B2 isotonic - raw [95% CI] | B2 raw - A isotonic [95% CI] | B3 isotonic - raw [95% CI] |" in header
+
+
+def test_document_copies_the_generated_n1_tables():
+    """docs/research_novelty_audit.md section 5.1 copies the N1 tables that summarize.py writes. A row the script
+    prints but the document lacks means the document was not updated after the tables were corrected."""
+    doc = (REPO / "docs" / "research_novelty_audit.md").read_text()
+    runs = summ.load_n1()
+    for rows in (summ.c3_rows(runs), summ.unweighted_rows(runs), summ.per_run_rows(runs), summ.c5_rows(runs),
+                 summ.c5_per_seed_rows(runs), summ.c6_rows(runs)):
+        missing = [r for r in rows if r not in doc]
+        assert not missing, missing
 
 
 def test_c5_per_seed_table_shows_the_runs_where_tuning_is_ahead():

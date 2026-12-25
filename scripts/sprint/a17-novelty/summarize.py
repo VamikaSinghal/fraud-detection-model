@@ -7,7 +7,9 @@ intervals where significance differs between seeds, and how many runs have an in
 
 Corrected after independent verification: the unweighted-comparator table now shows what isotonic regression does
 for the pre-specified unweighted comparators B and B2 (the calibration script names B2 as the comparator), not only
-for the post-hoc B3, and per-run tables show which contrasts are significant on one seed only.
+for the post-hoc B3, and per-run tables show which contrasts are significant on one seed only. The second correction
+pass added B2's raw Brier against the benchmark model after isotonic regression, which the calibration script records
+next to B3's version of the same contrast.
 
     $PY scripts/sprint/a17-novelty/summarize.py
 """
@@ -26,6 +28,7 @@ NATURE = {"real-anonymized": "REAL (anonymized)", "synthetic-from-real": "SYNTHE
 K_ISO_CORR = "{}: A_iso - A_corr (what isotonic adds beyond it)"
 K_B_ISO = "brier: B_iso - B_raw (isotonic on an unweighted, early-stopped model)"
 K_B2_ISO = "brier: B2_iso - B2_raw (isotonic on an unweighted model)"
+K_B2_VS_A = "brier: B2_raw - A_iso (unweighted raw vs benchmark calibrated)"
 K_B3_ISO = "brier: B3_iso - B3_raw (isotonic on an L2-regularized unweighted model)"
 K_B3_VS_A = "brier: B3_raw - A_iso (regularized unweighted raw vs benchmark calibrated)"
 K_C5 = "cost: tuned - 0.5 (benchmark C5, per row)"
@@ -103,15 +106,16 @@ def c3_rows(runs: dict) -> list[str]:
 
 
 def unweighted_rows(runs: dict) -> list[str]:
-    """Isotonic minus raw Brier for every unweighted comparator: B and B2 (pre-specified) and B3 (post hoc). Each
-    interval is the first seed's; '(k of n)' counts the seeds whose interval excludes zero."""
+    """Isotonic minus raw Brier for every unweighted comparator: B and B2 (pre-specified) and B3 (post hoc), and the
+    raw unweighted Brier minus the benchmark model's after isotonic regression for B2 and B3. Each interval is the
+    first seed's; '(k of n)' counts the seeds whose interval excludes zero."""
     L = ["| Dataset | PR-AUC test A / B / B2 / B3 | PR-AUC validation A / B3 | B isotonic - raw [95% CI] | "
-         "B2 isotonic - raw [95% CI] | Brier B3 raw | Brier B3 isotonic | B3 isotonic - raw [95% CI] | "
-         "B3 raw - A isotonic [95% CI] |", "|---|---|---|---|---|---|---|---|---|"]
+         "B2 isotonic - raw [95% CI] | B2 raw - A isotonic [95% CI] | Brier B3 raw | Brier B3 isotonic | "
+         "B3 isotonic - raw [95% CI] | B3 raw - A isotonic [95% CI] |", "|---|---|---|---|---|---|---|---|---|---|"]
     for ds in (d for d in ORDER if d in runs):
         s = runs[ds]["seeds"]
         b = first(s)["paired_bootstrap"]
-        cells = " | ".join(f"{ci(b[k], fmt='+.6f')} ({n_sig(s, k)})" for k in (K_B_ISO, K_B2_ISO))
+        cells = " | ".join(f"{ci(b[k], fmt='+.6f')} ({n_sig(s, k)})" for k in (K_B_ISO, K_B2_ISO, K_B2_VS_A))
         L.append(f"| `{ds}` | {mean_pr(s, 'A'):.3f} / {mean_pr(s, 'B'):.3f} / {mean_pr(s, 'B2'):.3f} / "
                  f"{mean_pr(s, 'B3'):.3f} | {mean_pr(s, 'A_val_pr_auc'):.3f} / {mean_pr(s, 'B3_val_pr_auc'):.3f} | "
                  f"{cells} | {mean_summary(s, 'B3_raw'):.6f} | {mean_summary(s, 'B3_iso'):.6f} | "
@@ -121,8 +125,8 @@ def unweighted_rows(runs: dict) -> list[str]:
 
 
 PER_RUN = (("isotonic beyond label-free (A_iso - A_corr)", K_ISO_CORR.format("brier")),
-           ("B isotonic - raw", K_B_ISO), ("B2 isotonic - raw", K_B2_ISO), ("B3 isotonic - raw", K_B3_ISO),
-           ("B3 raw - A isotonic", K_B3_VS_A))
+           ("B isotonic - raw", K_B_ISO), ("B2 isotonic - raw", K_B2_ISO), ("B2 raw - A isotonic", K_B2_VS_A),
+           ("B3 isotonic - raw", K_B3_ISO), ("B3 raw - A isotonic", K_B3_VS_A))
 
 
 def per_run_rows(runs: dict) -> list[str]:
@@ -191,9 +195,10 @@ def n1_tables(runs: dict) -> list[str]:
     L += ["", "Unweighted comparators (same configuration, class_weight=None). B: the benchmark's early stopping. "
           "B2: no early stopping (the comparator the calibration script names for 'does isotonic help a model that "
           "was not reweighted?'). B3: early stopping and l2_regularization=1.0 (one untuned diagnostic setting, "
-          "added after B and B2 had been seen on test). Intervals are the first seed's; (k of n) counts the seeds "
-          "whose interval excludes zero. B2 is deterministic, so its seeds repeat one model (only the bootstrap "
-          "resamples differ).", ""]
+          "added after B and B2 had been seen on test). 'raw - A isotonic' compares an unweighted model's raw "
+          "probabilities with the benchmark model after isotonic regression (positive: the unweighted raw model has "
+          "the higher Brier). Intervals are the first seed's; (k of n) counts the seeds whose interval excludes zero. "
+          "B2 is deterministic, so its seeds repeat one model (only the bootstrap resamples differ).", ""]
     L += unweighted_rows(runs)
     L += ["", "Brier contrasts run by run (paired 95% intervals; * marks an interval that excludes zero; negative "
           "means the first-named variant has the lower Brier).", ""]
