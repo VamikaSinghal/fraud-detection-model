@@ -18,10 +18,19 @@ from sklearn.base import clone
 from fraud_detection import config
 from fraud_detection.evaluate import test_metrics, tune_threshold
 from fraud_detection.features import engineer, proba, to_matrix
+from fraud_detection.report import HARDENING_SCOPE
 from fraud_detection.sequence import WINDOW, history_columns
 from fraud_detection.train import fit
 
 ROBUSTNESS_PATH = config.ROOT / "reports" / "robustness.md"
+# Not measured by this module: the privacy audit's finding P-08 (docs/privacy_deep_audit.md, section 8), verified on a
+# small sample by its independent verification. Quoted with its source because no artifact written here holds it.
+HARDENING_PRIVACY_COST = (
+    "Hardening also raises membership-inference leakage, which this run does not measure: in "
+    "`docs/privacy_deep_audit.md` (P-08; the booster recipe in ten worlds of synthetic data) offline LiRA tells the "
+    "hardened model's training frauds from non-member frauds better than the served recipe's, AUC +0.180 "
+    "[+0.115, +0.249] as a difference of pooled AUCs and +0.158 [+0.094, +0.222] as the mean of the per-world "
+    "differences.")
 
 
 # --------------------------------------------------------------------------- attacks
@@ -183,6 +192,8 @@ def write_report(base_rows, base_clean, hard_rows=None, hard_clean=None, path=No
         if hard_rows:
             line += f" {hard_rows[name]['recall']:.3f} |"
         lines.append(line)
+    if hard_rows:  # `harden` trains on attacked copies of the training frauds for every attack in this table
+        lines += ["", f"Hardened recall is measured {HARDENING_SCOPE}."]
     lines += ["", "## Cost of hardening on clean traffic", "",
               "| Model | PR-AUC | Precision | Recall | F1 | FP | Threshold |", "|---|---|---|---|---|---|---|",
               (f"| baseline | {base_clean['pr_auc']} | {base_clean['precision']} | {base_clean['recall']} | "
@@ -190,6 +201,7 @@ def write_report(base_rows, base_clean, hard_rows=None, hard_clean=None, path=No
     if hard_clean:
         lines.append(f"| hardened | {hard_clean['pr_auc']} | {hard_clean['precision']} | {hard_clean['recall']} | "
                      f"{hard_clean['f1']} | {hard_clean['fp']} | {hard_clean['threshold']} |")
+        lines += ["", HARDENING_PRIVACY_COST]
     lines += ["", "Figure: `reports/figures/robustness.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines))

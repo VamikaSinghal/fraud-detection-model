@@ -9,7 +9,7 @@ residual risk. Where an artifact is missing the section says so and names the `m
 from datetime import date
 
 from fraud_detection import config
-from fraud_detection.report import GATE_SCOPE, Artifacts, make_hint
+from fraud_detection.report import GATE_SCOPE, HARDENING_SCOPE, Artifacts, make_hint, type_payload
 
 THREAT_MODEL_PATH = None  # output file; None means <config.ROOT>/THREAT_MODEL.md, looked up when main() runs
 
@@ -25,7 +25,7 @@ def _evasion(rob, cf, unc) -> dict:
         worst = min(b, key=lambda k: b[k]["recall"])
         line = f"Five scripted attacks: `{worst}` cuts recall {b['clean']['recall']:.2f} -> {b[worst]['recall']:.2f}"
         if h:
-            line += f"; adversarial training recovers it to {h[worst]['recall']:.2f}"
+            line += f"; adversarial training recovers it to {h[worst]['recall']:.2f} {HARDENING_SCOPE}"
         m.append(line + ".")
     if cf and cf["summary"].get("detected frauds/baseline"):
         tp = cf["summary"]["detected frauds/baseline"]
@@ -126,18 +126,22 @@ def _llm(ev) -> dict:
     m = []
     if ev:
         m.append(f"Narrative gate red team: catches {ev['gate_catch_rate']:.0%} of fabricated notes, rejects "
-                 f"{ev['gate_false_rejection']:.0%} of faithful ones ({GATE_SCOPE}).")
+                 f"{ev['gate_false_rejection']:.0%} of faithful ones, {GATE_SCOPE}.")
         inj = ev.get("injection")
         if inj:
             m.append(f"{inj['payloads']} injection payloads planted in identifier fields reached the LLM's facts "
                      f"{inj['reached_prompt']} times; a complying writer is rejected "
                      + ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in inj["containment"].items()) + ".")
+            if inj.get("type_refused_by_narrator") is not None:  # measured only by artifacts written since LLM-01
+                t = type_payload(inj)
+                m.append(t[0].upper() + t[1:] + ".")
     return {"title": "Prompt injection and fabrication: the language model as a decision surface",
             "capability": "Plants text in any free field an upstream system passes through; or the model itself "
                           "invents evidence.",
             "surface": "The case-note writer and what an analyst reads.",
             "measured": m,
-            "mitigations": ["Facts built from an allow-list of numeric fields; identifiers never reach the prompt.",
+            "mitigations": ["Facts built from an allow-list of numeric fields plus `type`, restricted to the schema's "
+                            "five values (refused otherwise); identifiers never reach the prompt.",
                             "Faithfulness gate: numbers, signals, action, meta-text, structured text; template "
                             "fallback.",
                             "The LLM never decides; it writes prose about a decision already made."],
