@@ -740,3 +740,50 @@ rerunning a cell regenerates them deterministically (fixed data, split, model an
 are regenerated from `synth.generate(300_000, 0.0013, seed)`. Timings on this shared machine: cells 104-417 s each,
 `summarise.py` 9 min, `scorecard_sensitivity.py` 5.5 min, `rules_addendum.py` 2.6 min (`finish.sh` 26 min in all,
 peak resident memory 0.6 GB).
+
+## 10. Independent verification
+
+A verifier tried to reproduce and refute the findings at `5ebeed9`. It found the full suite passing (696 passed, 4
+skipped, 42 xfailed), ruff clean on `src`, `tests` and `scripts/sprint/a18-baselines/`, all changed paths inside this
+study's own files, and a clean merge into `worktree-sprint`. Its recommendation: **merge with fixes**. The numbers
+reproduce; several statements were stronger than the evidence.
+
+| Verdict | Findings | The verifier's evidence, in brief |
+|---|---|---|
+| Confirmed | A18-02, A18-03, A18-04, A18-06, A18-07, A18-08, A18-09, A18-10, A18-13 | Recomputed from the committed cells and json files (for example HGB - `heuristic_3rule` cost -82.4, over datasets [-98.7, -66.1]; tuned - default PR-AUC +0.0283 [0.014, 0.042]; every A18-09 and A18-13 number); `xgboost_selection.py` rerun byte for byte; the three `experiments.py` regression tests fail on the unfixed module and pass on the fix |
+| Partially confirmed | A18-01, A18-12 | The numbers reproduce (its own 13-flag scorecard on the shipped split: PR-AUC 0.635, cost 81 against the HGB's 89). But the shipped-file comparison is a non-result read as parity (-8 [-53, +31], p = 0.76), and R_dest's test alerts are not matched (391 against the HGB's 374) |
+| Refuted | none | |
+| Not checked | A18-05, A18-11 | |
+
+What this version changed in response (each item is a required fix or an overstatement in the verdict):
+
+- **A18-01**: the title, summary item 1, the findings table, section 4.2, section 5 and recommendation 1 lead with the
+  four-dataset result (HGB cheaper in 10 of 12 cells, -27 [-40, -13] pooled, [-58, +4] over datasets, the interval
+  reaching zero because of dataset 42) and give the shipped file's per-cell intervals; "costs no more than" became
+  "cannot be told apart"; severity MEDIUM to LOW. Recommendation 1 now proposes the multi-draw paired comparison.
+- **Recommendation 2** no longer calls the scorecard an attack-robust fallback; the claim stays for the
+  destination-books rule and the R_dest identity only.
+- **A18-03**: summary item 2 carries section 4.3's caveat (the patience-200 model's lead over the shipped one is not
+  shown over datasets: PR-AUC [-0.005, 0.038], cost [-25, +12]; XGBoost has the lower mean cost) and "half of it is
+  early stopping" is withdrawn (patience alone gains the whole published gain; the effects overlap).
+- **A18-07**: the inflation mechanism is marked plausible, not measured; shipping XGBoost is not shown to be harmful;
+  selecting on validation cost would not change this pick (56 vs 66).
+- **A18-12**: the summary, the table row and section 4.2b state the test alert mismatch (391 against 374) and the
+  double counting, and call the R_dest part weak.
+- **Section 7**: the unsupported expectation that the HGB's margin would grow on real data is removed.
+- **`experiments.py`**: the new `ValueError` is confined to the weighting study, so the learning curve runs again for
+  a model without `class_weight`; a fourth regression test fails on `5ebeed9`'s module (section 4.9).
+
+One point where the evidence differs from the verdict: the verdict says that before the fix `fraud-experiments` ran
+when XGBoost was the served model. For `train.py`'s XGBoost it did not: both studies crashed in XGBoost's early
+stopping (`experiments_xgb_check.json`; REP-01 found the same error). The remark holds for a model without
+`class_weight` that does not early-stop, such as GaussianNB, and that is the case the narrowed fix restores. One
+code-review note applied in the text only: two scorecard flags, `origin_error` and `origin_consistent`, are exact
+complements. That is now stated in sections 2 and 4.1. The scorecard itself is left unchanged, because changing it
+would change every scorecard number in this document.
+
+After merging `worktree-sprint` (at `489e6bc`), no module this study's numbers depend on changed: `synth.generate`,
+`sequence`, `features`, `data`, `train`, `evaluate` and `stats` are untouched, and `adversarial.py` changed only in a
+docstring. So no number above moved. Full suite on this corrected version after the merge: 728 passed, 4 skipped, 42
+xfailed (no strict expected failure passes; A18-10's still fails as intended); ruff clean on `src`, `tests` and
+`scripts/sprint/a18-baselines/`.
