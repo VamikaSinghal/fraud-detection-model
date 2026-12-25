@@ -1,0 +1,59 @@
+{
+ "agent": "A02 correction agent (data realism)",
+ "branch": "sprint/a02-data-realism-fix",
+ "commits": [
+  "1b251ba a02-data-realism (fix): corrections after the independent verification complete - DR-12 marked refuted, DR-02 restated as a power statement with the verifier's fresh-data result, partial_drain undecided, drain fix covers both defects, row-order and real-fraud generalisations limited, pre-registration not verifiable; trust part rerun with the rewritten attacks of worktree-sprint; section 12 independent verification; synth CLI guard",
+  "c5855a4 WIP a02-data-realism (fix): trust part and E1 rerun with the rewritten attacks of worktree-sprint (sweep_sprint_head/, e1_signatures_default_42_sprint_head.json); section 12 independent verification",
+  "e0d9aef WIP a02-data-realism (fix): document corrected after independent verification (summary, findings table, sections 3, 5.1, 5.3-5.6, 5.11-5.13, 6-10); H1 docstring matches the document",
+  "ef1ada3 WIP a02-data-realism (fix): synth CLI refuses to write a non-default --realism variant to the canonical data/raw/synthetic.csv without --out (regression test)"
+ ],
+ "fixes_applied": [
+  "DR-02 (summary 1, findings row, sections 5.1, 5.3, 8): replaced 'cannot be told apart' and 'convincing that the gap is within noise' with a power statement. Added the verifier's fresh-data result: booster recall 0.930 vs H1 0.794 (198 vs 39 discordant); identity+type model 0.859 vs 0.886, paired -0.027 [-0.047, -0.007]. Kept the about-97% claim. New strength: statistically convincing that the booster beats both.",
+  "DR-12 marked REFUTED as worded (findings row, summary 8, sections 5.4, 5.5, 8, scorecard row 8). The harness seed moves generator, split and model together. Generator 43 alone gives 0.894. The model random state alone gives 0.752 -> 0.852 on the seed-43 data. The full set of verifier decompositions is listed. The seed-43 '+0.147' identity-model result now carries the training-seed caveat.",
+  "Section 3: the pre-registration is now described as an uncommitted note whose timing is not independently verifiable. Added a 'limit of the statistically convincing rule' paragraph: row bootstraps omit training-seed variance (about 0.10). zero_balance_frauds, mule_legit on harder and time at consistent seed 44 are downgraded to directionally suggestive. Section 5.11 notes that every one-knob row is single-seed.",
+  "Summary 4, DR-07, section 5.11 table and reading 2: consistent_drains fixes both drain defects together. The -0.09 is one generator/split seed. The verifier's four training seeds (-0.07 to -0.11) are added.",
+  "Section 7 summary, scorecard row 6, section 5.6: dropped 'strengthens', 'PaySim-like, stronger' and both 'would not transfer to real fraud' sentences. Reconciled with section 6 ('copies it, weaker') and with docs/dataset_research.md A16-02, where real PaySim's amount==oldbalanceOrg gives precision 1.0 and recall 0.978. The recalled PaySim figures in section 6 are marked 'not measured here'.",
+  "Section 5.13 / DR-13: the row-order conclusion is now limited to one temporal split with 53 frauds and 5 permutations (0.892-0.940, four in 0.925-0.940). The general 0.05 threshold was removed.",
+  "DR-04 (summary 3, findings row, sections 5.5, 8): partial_drain is now 'undecided' (underpowered: expected loss 1-4 of 17-26 caught frauds). combined at seeds 43/44 is now 'unchanged within one fraud'. Noted that the original numbers used the branch-base adversarial.py. Reran the trust part on worktree-sprint for default and consistent at seeds 42/43/44 (sweep_sprint_head/) and E1 for default 42 (e1_signatures_default_42_sprint_head.json). Model, OOD and temporal blocks are identical. small_amounts, consistent_dest and combined counts are unchanged. With the rewritten attack, split_transaction no longer survives consistent (losses 0.09/0.15, gain at seed 44), so it is now inconclusive; section 9 was updated to match. partial_drain still undecided.",
+  "DR-11 title changed to 'no detectable signal beyond bookkeeping'. Strength changed to 'no detectable effect (not shown to be zero)' on the variants. Section 5.3 reading 2 was reworded to match.",
+  "Section 5.4 E9: the model-ranking and logistic-regression statements are labelled seed-42 only, unpaired intervals, directionally suggestive.",
+  "DR-06 / section 5.5 temporal: noted that the non-overlapping intervals omit training-seed variance and so show instability, not a generator property.",
+  "DR-08: status updated. The PSI/monitor bug was fixed on worktree-sprint by the files' owner and the tests are ordinary regression tests now; the line references are marked as pre-fix.",
+  "Header: the registry records are disclosed as written after the runs, from summary.json. e1_signatures.py docstring changed so it no longer claims H1 was written 'before looking at any data'.",
+  "Added section 12 'Independent verification' with a verdict table (confirmed / partially confirmed / refuted / not checked), a map from each overstatement to where it was corrected, the post-verification rerun and the verifier's merge_with_fixes recommendation.",
+  "src/fraud_detection/synth.py: `python -m fraud_detection.synth --realism <non-default>` now errors without --out, so a variant cannot replace data/raw/synthetic.csv. main() accepts argv. The default output is unchanged and the byte-identity tests pass. Regression test test_cli_refuses_to_write_a_variant_to_the_canonical_path fails without the fix (checked)."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Commit the original pre-registration note",
+   "reason": "The note was never committed and no copy exists, so the document now says the timing is not independently verifiable (the verifier's alternative)."
+  },
+  {
+   "fix": "Re-run seeds 43/44 core and ablation, the harder variant, and DR-05/09/13/14/15",
+   "reason": "Not required by the verdict. These are left marked as 'not checked by the verifier' in sections 5 and 12. Only the trust-part rerun the verdict asked for, plus E1 default 42, was run."
+  },
+  {
+   "fix": "Remove the keep= out-parameter on synth._pooled_ids (verifier's minor note)",
+   "reason": "Not in required_fixes. Refactoring risks the byte-identical default path for no change in behaviour."
+  }
+ ],
+ "orchestrator_todos": [
+  ".claude/sprint/reports/a02-data-realism.report.json claims_invalidated[0]: drop 'The shipped 0.889 is the best of three generator draws.' Replace with: 'The 0.14 seed spread is mostly training-seed noise (generator seed 43 alone gives 0.894; model random state alone moves 0.752 to 0.852).'",
+  ".claude/sprint/reports/a02-data-realism.report.json claims_invalidated[2]: change 'consistent_dest, partial_drain and combined attacks cut recall ... combined raises it at every seed' to 'consistent_dest and combined do not lower recall on consistent (combined +8 at seed 42, within one fraud at 43/44); partial_drain is undecided (underpowered)'. In claims_survived[1] (split_transaction), add: 'branch-base attack only; with the attack rewritten on worktree-sprint it is inconclusive on consistent (recall rises at seed 44)'.",
+  "docs/autonomous_sprint_status.md (and STATUS.md, if it summarises A02's evasion verdicts): add that with the rewritten legacy attacks on worktree-sprint, split_transaction no longer survives the consistent variant (0.09 / 0.15 / -0.47 relative loss), and partial_drain costs nothing at default seeds 42 and 43."
+ ],
+ "tests_status": "Full suite at the final code state: 679 passed, 4 skipped, 41 xfailed (381 s). tests/test_sprint_data_realism.py: 19 passed, 2 strict xfails (the two open generator defects). The new CLI test fails with the original synth.py.",
+ "lint_status": "ruff check src tests: All checks passed. ruff --line-length 120 on scripts/sprint/a02-data-realism: All checks passed.",
+ "statements_changed": [
+  "DR-02 'The shipped booster cannot be told apart from bookkeeping rules; convincing that the gap is within noise' -> 'too little power on 58 test frauds; on 1,170 fresh frauds the booster's recall is 0.930 vs 0.794 for the rule, and the 14-input identity model reaches about 97% of PR-AUC (0.859 vs 0.886, paired -0.027 [-0.047, -0.007]); the booster is detectably better'",
+  "DR-12 'The default headline moves 0.14 with the generator seed alone; the shipped draw is the best of three' -> 'REFUTED: the harness seed moves generator, split and model together; generator 43 alone gives 0.894; most of the spread is one poor training-seed draw (0.752 -> 0.852 with the model random state alone)'",
+  "Seed-43 'identity model beats the full booster by +0.147' -> 'scores above a poor training-seed draw of the full model; the row-bootstrap interval ignores training-seed variance'",
+  "'Fixing the second defect alone lowers PR-AUC by 0.09' -> 'consistent_drains fixes both drain defects together: -0.09 at one generator/split seed, -0.07 to -0.11 over four training seeds (independent verification)'",
+  "partial_drain 'artifact' -> 'undecided (underpowered); with the rewritten attack it also costs nothing on default seeds 42/43'",
+  "split_transaction 'survives consistent' -> 'survives with the branch-base attack only; with the attack rewritten on worktree-sprint it is inconclusive (recall rises at seed 44)'",
+  "'copies and strengthens PaySim's bookkeeping artifacts' / 'none would transfer to real fraud' -> 'a different, weaker identity than real PaySim's (precision 1.0, recall 0.978 per docs/dataset_research.md); transfer to real fraud cannot be judged from synthetic data'",
+  "DR-11 'carry only bookkeeping artifacts' -> 'no detectable signal beyond bookkeeping'",
+  "Row order: 'a difference under about 0.05 between any two runs is within row-order noise' -> 'on one temporal split (53 frauds, 5 permutations) the number moves 0.892-0.940; not measured elsewhere'",
+  "'Decision rules fixed before any variant result was seen (written at 22:30)' -> 'written in an uncommitted note; the timing is not independently verifiable'"
+ ]
+}

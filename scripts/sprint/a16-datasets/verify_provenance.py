@@ -8,6 +8,10 @@ repository reports for small files). It compares them with:
 - independent re-uploads on Hugging Face (LFS SHA-256 or blob SHA-1, from the public API);
 - the counts the publishers state (Elliptic: nodes, edges, classes, time steps) or that the literature reports (PaySim).
 
+It reads every row of paysim.csv, including steps 355-743, which paysim_vs_generator.py reserves as a holdout that no
+model scores. The PaySim label statistics here (amount == oldbalanceOrg, isFlaggedFraud, merchant balances) therefore
+include the holdout: it is unscored, not unexamined.
+
     python3 -I scripts/sprint/a16-datasets/verify_provenance.py   # writes experiments/results/a16-datasets/
 """
 

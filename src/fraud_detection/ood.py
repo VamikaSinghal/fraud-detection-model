@@ -130,7 +130,11 @@ def shift_verdicts(rates: dict[str, dict], factor: float = 5.0) -> tuple[list[st
     """(caught, missed) shifts. A shift of legitimate traffic is caught when it is flagged at least `factor` times as
     often as legitimate traffic. A shift built from the test frauds (an evasion attack) must also be flagged more often
     than the same frauds were before the attack: unattacked frauds are already flagged far above the legitimate rate,
-    so comparing attacked frauds with legitimate traffic measures fraud, not the attack."""
+    so comparing attacked frauds with legitimate traffic measures fraud, not the attack.
+
+    Both comparisons are point comparisons of two flag rates without an interval. For an evasion attack the rates come
+    from the same ~58 test frauds, so one extra flagged fraud is enough to turn "missed" into "caught"; a "caught"
+    verdict on that few frauds is not evidence that the detector separates the attack from clean frauds."""
     legit = max(rates["test legit"]["flag_rate"], 1e-4)
     caught, missed = [], []
     for g, r in rates.items():

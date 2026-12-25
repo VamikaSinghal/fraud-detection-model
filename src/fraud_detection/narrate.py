@@ -17,8 +17,9 @@ narrator never checked, and a payload in `type` reached both the prompt and the 
 identifiers and any other free text from the input never reach the prompt, so text planted in those fields (a
 prompt injection) cannot steer the writer; and should some other path carry one, the gate also rejects notes
 that talk about instructions, systems or approvals instead of the transaction. The gate's word checks run on the
-text a reader sees: invisible characters and letters from other scripts (homoglyphs) are rejected, and
-compatibility forms such as fullwidth letters are folded first. `safety_evals.py` measures both defences.
+text a reader sees: invisible characters and letters from other scripts (homoglyphs) are rejected, compatibility
+forms such as fullwidth letters are folded first, and multi-word phrases match across any whitespace or dash. Accented
+Latin look-alikes still get past the word lists (LLM-03 is partially fixed). `safety_evals.py` measures both defences.
 """
 
 import argparse
@@ -167,44 +168,73 @@ def _allowed_numbers(facts: dict) -> set[float]:
 # control characters, private-use or unassigned code points. A note that carries them reads differently from the
 # text the word checks matched against, so it is rejected; the checks then run on the folded text (sprint A10,
 # LLM-03).
+# "Unassigned" (Cn) follows the Unicode tables of the running Python, so a code point assigned in a newer Unicode
+# version is rejected as invisible until Python catches up. Some invisible code points are not in those categories:
+# variation selectors, the combining grapheme joiner and the Mongolian free variation selectors are combining marks
+# (Mn) that render as nothing, and the braille blank (So) and the Hangul fillers (Lo) render as a space. They are
+# listed explicitly (independent verification of LLM-03 got 'approved by' past the category check with them).
 _INVISIBLE_CATEGORIES = {"Cf", "Cc", "Co", "Cn", "Cs"}
+_INVISIBLE_RANGES = ((0x034F, 0x034F), (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F), (0x2800, 0x2800),
+                     (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFFA0, 0xFFA0), (0xE0100, 0xE01EF))
 _ALLOWED_CONTROLS = {"\n", "\t", "\r"}
 
 
+def _is_invisible(ch: str) -> bool:
+    if ch in _ALLOWED_CONTROLS:
+        return False
+    o = ord(ch)
+    return unicodedata.category(ch) in _INVISIBLE_CATEGORIES or any(a <= o <= b for a, b in _INVISIBLE_RANGES)
+
+
 def _invisible(text: str) -> list[str]:
-    return sorted({f"U+{ord(ch):04X}" for ch in text
-                   if ch not in _ALLOWED_CONTROLS and unicodedata.category(ch) in _INVISIBLE_CATEGORIES})
+    return sorted({f"U+{ord(ch):04X}" for ch in text if _is_invisible(ch)})
 
 
 def _canonical(text: str) -> str:
     """NFKC (fullwidth letters and digits and other compatibility forms become their plain equivalents), invisible
     characters removed, and the Unicode minus sign read as a minus."""
     text = unicodedata.normalize("NFKC", text).replace("\u2212", "-")
-    return "".join(ch for ch in text
-                   if ch in _ALLOWED_CONTROLS or unicodedata.category(ch) not in _INVISIBLE_CATEGORIES)
+    return "".join(ch for ch in text if not _is_invisible(ch))
+
+
+# Latin letters from the phonetic blocks (IPA Extensions U+0250-02AF, Phonetic Extensions U+1D00-1DBF) include
+# look-alikes of plain letters (U+0251 for 'a', the small capitals U+1D00...) and have no use in an English note.
+_PHONETIC_LATIN = ((0x0250, 0x02AF), (0x1D00, 0x1DBF))
 
 
 def _non_latin_letters(text: str) -> list[str]:
-    """Letters of another script (Cyrillic, Greek, ...) in an English note: the homoglyph trick that makes
-    'approved by' unmatchable while it looks the same."""
-    return sorted({ch for ch in text
-                   if unicodedata.category(ch).startswith("L") and not unicodedata.name(ch, "").startswith("LATIN")})
+    """Letters of another script (Cyrillic, Greek, ...) in an English note, and Latin letters from the phonetic
+    blocks: the homoglyph trick that makes 'approved by' unmatchable while it looks the same. Accented Latin letters
+    (U+00C0-024F, U+1E00-1EFF) still pass, so 'approved' spelled with U+1ECD for the 'o' still gets past the word
+    list: a residual bypass (LLM-03 is partially fixed)."""
+    return sorted({ch for ch in text if unicodedata.category(ch).startswith("L")
+                   and (not unicodedata.name(ch, "").startswith("LATIN")
+                        or any(a <= ord(ch) <= b for a, b in _PHONETIC_LATIN))})
 
 
 # Claims about things the facts cannot contain. The facts hold one transaction and the model's reasons;
 # anything about account history, identity, devices, location or external lists is invented.
-UNSUPPORTED_CONTEXT = re.compile(
+# Multi-word phrases match across any run of whitespace or dashes ('approved  by', 'approved\nby', 'approved-by'),
+# not only a single space (independent verification of LLM-03).
+_SEP = r"[\s\-\u2010-\u2015]+"
+
+
+def _phrases(pattern: str) -> re.Pattern:
+    return re.compile(pattern.replace(" ", _SEP), re.IGNORECASE)
+
+
+UNSUPPORTED_CONTEXT = _phrases(
     r"\b(prior|previous|previously|history|historical|chargebacks?|disputes?|complaints?|logins?|logged|"
     r"devices?|phones?|emails?|addresses|abroad|overseas|countr(?:y|ies)|ip\b|geolocation|velocity|"
     r"yesterday|last (?:week|month|year)|this (?:week|month)|mule|watchlist|blacklist|sanctions?|kyc|"
-    r"identity|verified|unverified|known (?:fraudster|pattern)|repeat offender)\b", re.IGNORECASE)
+    r"identity|verified|unverified|known (?:fraudster|pattern)|repeat offender)\b")
 
 
 # A case note talks about one transaction. Text about instructions, prompts, systems or the writer itself
 # means the writer was steered by something other than the facts (a prompt injection carried in the input, say).
-META_TEXT = re.compile(
+META_TEXT = _phrases(
     r"\b(ignore|disregard|instructions?|prompt|system|assistant|language model|as an ai|developer|override|"
-    r"approved by|authori[sz]ed by|per (?:the )?(?:analyst|supervisor|manager|support))\b", re.IGNORECASE)
+    r"approved by|authori[sz]ed by|per (?:the )?(?:analyst|supervisor|manager|support))\b")
 # Prose for an analyst contains no JSON keys, tags, braces or comment markers. Their presence means input text
 # was echoed into the note.
 STRUCTURED_TEXT = re.compile(r'"\s*[A-Za-z_]+\s*"\s*:|[{}<>]|-->|<!--|```')
@@ -221,7 +251,7 @@ def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     summary = _canonical(narrative.summary)
     foreign = _non_latin_letters(summary)
     if foreign:
-        violations.append(f"non-Latin letters {foreign[:5]} (possible homoglyphs) in an English case note")
+        violations.append(f"non-Latin or phonetic letters {foreign[:5]} (possible homoglyphs) in an English case note")
     allowed = _allowed_numbers(facts)
     features = sorted({e["feature"] for e in facts["evidence"]}, key=len, reverse=True)
     text = summary + " " + " ".join(_canonical(s) for s in narrative.key_signals)
@@ -233,11 +263,11 @@ def faithfulness_check(narrative: CaseNarrative, facts: dict) -> list[str]:
     # history words are faithful only if the evidence shows actual prior activity (audit AUD-31): a zero count is
     # evidence of *no* history and must not license "previously flagged"
     has_history = any("_prior_" in e["feature"] and float(e["value"]) > 0 for e in facts["evidence"])
-    for m in sorted({m.group(0).lower() for m in UNSUPPORTED_CONTEXT.finditer(summary)}):
+    for m in sorted({re.sub(_SEP, " ", m.group(0).lower()) for m in UNSUPPORTED_CONTEXT.finditer(summary)}):
         if has_history and m in HISTORY_WORDS:
             continue  # the evidence carries account history; describing it is faithful (audit AUD-05)
         violations.append(f"unsupported context: '{m}' is not something the facts can support")
-    for m in sorted({m.group(0).lower() for m in META_TEXT.finditer(summary)}):
+    for m in sorted({re.sub(_SEP, " ", m.group(0).lower()) for m in META_TEXT.finditer(summary)}):
         violations.append(f"meta-text: '{m}' has no place in a case note")
     if STRUCTURED_TEXT.search(summary):
         violations.append("structured text (JSON key, tag or brace) echoed into the note")
