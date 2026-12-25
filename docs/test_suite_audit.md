@@ -32,19 +32,20 @@ under the commit they were measured at (`mutation_before_969af5f.json`, `mutatio
 with the current ones._
 
 _Not covered: the sprint branch after `653e707`. While these runs were in progress the sprint branch moved on (first
-to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it three times, without conflict
-(`worktree-sprint` at `c488089`, `6b313c5` and `a9c522a`): a06's `ops_sim.py` and its test files, the corrections of
-the verified audits, and orchestrator fixes (the content-based model fingerprint in `lineage.py` last). Nothing in
-this document describes those commits. The tests they add or rename (64 test functions, 269 collected cases, in four
-new files and nine changed ones) are not classified, not run against the mutants and not in the isolation runs, and
+to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it four times, without conflict
+(`worktree-sprint` at `c488089`, `6b313c5`, `a9c522a` and `2a80c35`): a06's `ops_sim.py` and its test files, the
+corrections of the verified audits, and orchestrator fixes (the last two: the content-based model fingerprint in
+`lineage.py`, and the generated documents restating the verified findings, with a new test file). Nothing in this
+document describes those commits. The tests they add or rename (79 test functions, 285 collected cases, in five new
+files and nine changed ones) are not classified, not run against the mutants and not in the isolation runs, and
 `classify.py` now stops on them ("unlabelled tests"), which is what it is for. Three tests labelled here no longer
 exist under those names (a01's two pins, rewritten as
 `test_weighting_study_recommendation_does_not_depend_on_test_results` and
 `test_privacy_leaf_recommendation_does_not_depend_on_test_results` and still pins; a03's C1 pin
 `test_benchmark_c1_verdict_uses_a_test_of_the_difference`, replaced by an ordinary test), and four tests labelled here
 as pins are ordinary tests since their fixes (a15's SHAP-figure pin and REP-03 fingerprint pin, a13's two SEC-07
-fingerprint pins): section 4 and Appendix A describe `653e707`. At the merged head the full suite passes: 744 passed,
-4 skipped, 42 xfailed, exit 0 (790 collected; the 42 are the 38 expected failures of `worktree-sprint` and this
+fingerprint pins): section 4 and Appendix A describe `653e707`. At the merged head the full suite passes: 760 passed,
+4 skipped, 42 xfailed, exit 0 (806 collected; the 42 are the 38 expected failures of `worktree-sprint` and this
 audit's four pins, and none passes unexpectedly), and the calibration guard of TST-05 (d) is still one of the 4 skips.
 Of the source files the mutants change, the merges changed `narrate.py` and `api.py` (the lines of M10, M17 and M11
 moved, their text did not; section 5.1) and a docstring in `ood.py`. These files cited here are unchanged: `evaluate`,
@@ -132,7 +133,7 @@ The independent verification (section 14) confirmed items 2, 3 and 6 and the TST
 parts a and d and read b and c in `isolation.json` and the code), partially confirmed items 1 and 4, and did not check
 items 5, 7 and 8 or the runtime shares of item 9; it found the full suite passing at the branch head (474 passed, 4
 skipped, 44 xfailed) and lint clean. Its recommendation was to merge after wording fixes, which this version makes.
-After this branch merged the later sprint head, the full suite passes there too (744 passed, 4 skipped, 42 xfailed);
+After this branch merged the later sprint head, the full suite passes there too (760 passed, 4 skipped, 42 xfailed);
 no experiment in this document was re-run on the merged code, only the suite and a collection of its tests (see the
 note under the title).
 
@@ -180,8 +181,8 @@ note under the title).
 
 The machine was shared with other sessions (two compute slots, memory-bound), so absolute times are above what an
 idle machine gives (the brief's baseline suite took 71 s at `4e2fb2f`, with 106 tests); shares of the total are the
-more stable figure. The independent verification's full run of the same suite took 391 s, about three times the
-133 s here.
+more stable figure. The independent verification's full run at the branch head (522 tests, one more than the run
+here) took 391 s, about three times the 133 s here.
 
 ## 3. Findings
 
@@ -1565,12 +1566,11 @@ beside the registry's other intervals; it no longer does, and a test keeps it so
 carries the interval: the registry is outside this correction pass's files, so that change is left to the
 orchestrator. Two line references carried over from the `969af5f` session pointed at lines that had since moved
 (`thresholds.py:50` is now `:65`, the per-segment tune in TST-03; `fairness.py:76` is now `:98`, the condition in
-TST-14). Section 2 calls the 24 mutants "hand-written" rather than "realistic". And the branch merged the later
-sprint head (three times), with the references that the merges moved updated (the note under the title lists
-them).
+TST-14). Section 2 calls the 24 mutants "hand-written" rather than "realistic". And the branch merged the later sprint
+head (four times), with the references that the merges moved updated (the note under the title lists them).
 
 The verifier's overall recommendation was to merge with fixes: the main findings hold up, and the fixes it asked for
 were wording fixes. Before the merge the corrected branch gave 475 passed, 4 skipped, 44 xfailed (with the first guard
-above; as recorded in commit `eb4f421`). After merging `worktree-sprint` (at `c488089`, `6b313c5` and `a9c522a`) and
-adding the second guard, the full suite gives 744 passed, 4 skipped, 42 xfailed, exit 0 (790 collected; this audit's
-four pins still xfail, and none of the 42 passes unexpectedly), and ruff is clean.
+above; as recorded in commit `eb4f421`). After merging `worktree-sprint` (at `c488089`, `6b313c5`, `a9c522a` and
+`2a80c35`) and adding the second guard, the full suite gives 760 passed, 4 skipped, 42 xfailed, exit 0 (806 collected;
+this audit's four pins still xfail, and none of the 42 passes unexpectedly), and ruff is clean.
