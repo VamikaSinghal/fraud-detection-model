@@ -654,7 +654,8 @@ PR-AUC: served 0.8887, unweighted refit 0.8519 (one split, 58 frauds; the audit'
     -0.000097 [-0.000469, +0.000249]).
   - The label-free correction recovers 77% of the Brier gain and 69% of the log-loss gain. Isotonic regression
     still improves on it significantly (Brier -0.000147 [-0.000248, -0.000045]). Its mean probability is half the
-    prevalence (0.00064 against 0.00129).
+    prevalence (0.00064 against 0.00129). On fresh data the calibration study measured a similar Brier share, 79%
+    (`docs/calibration_research.md`, "What matters most" item 6).
   - "Calibration genuinely helps" (audit claim 18) is measured on the class-weighted model the project chose. On
     this split an unweighted refit shows no detectable Brier difference without calibration, so the claim should
     not be read as a property of calibration in general. On the benchmark, by contrast, isotonic regression also
