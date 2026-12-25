@@ -1,0 +1,243 @@
+{
+  "experiment_id": "a18-baselines.hgb_vs_model_families.20261216T044854.594a90001f",
+  "study": "a18-baselines",
+  "name": "hgb_vs_model_families",
+  "timestamp": "2026-12-16T04:48:54+00:00",
+  "git": {
+    "commit": "fa83dad766b6c5ea17314d39036060d65d0d7aa0",
+    "branch": "sprint/a18-baselines-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random (project's 70/15/15) + temporal (steps <= q70 / q85 / later) + grouped by destination (70/15/15)",
+  "seeds": [
+    42,
+    2001,
+    2002,
+    2003
+  ],
+  "config": {
+    "pairs": [
+      "hgb_tuned-random_forest",
+      "hgb_tuned-xgboost",
+      "hgb_tuned-logreg_log",
+      "hgb_tuned-extra_trees",
+      "hgb_tuned-tree_depth6_unweighted",
+      "hgb_tuned-logreg_project"
+    ],
+    "n_boot": 1000,
+    "fpr_targets": [
+      0.001,
+      0.01
+    ],
+    "cost": "10*FN + FP"
+  },
+  "model": "several",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "hgb_tuned-random_forest|pr_auc|mean": 0.14298504558389913,
+    "hgb_tuned-random_forest|pr_auc|p_holm": 0.011988011988011988,
+    "hgb_tuned-random_forest|cost_cost|mean": -61.17908333333333,
+    "hgb_tuned-random_forest|cost_cost|p_holm": 0.011988011988011988,
+    "hgb_tuned-random_forest|recall_fpr0.01|mean": 0.042208705462050695,
+    "hgb_tuned-random_forest|recall_fpr0.01|p_holm": 0.011988011988011988,
+    "hgb_tuned-xgboost|pr_auc|mean": -0.007806374382628949,
+    "hgb_tuned-xgboost|pr_auc|p_holm": 0.1998001998001998,
+    "hgb_tuned-xgboost|cost_cost|mean": 8.756833333333335,
+    "hgb_tuned-xgboost|cost_cost|p_holm": 0.025974025974025976,
+    "hgb_tuned-xgboost|recall_fpr0.01|mean": 0.0039840242322484575,
+    "hgb_tuned-xgboost|recall_fpr0.01|p_holm": 0.1838161838161838,
+    "hgb_tuned-logreg_log|pr_auc|mean": 0.4204188934464339,
+    "hgb_tuned-logreg_log|pr_auc|p_holm": 0.011988011988011988,
+    "hgb_tuned-logreg_log|cost_cost|mean": -248.70641666666668,
+    "hgb_tuned-logreg_log|cost_cost|p_holm": 0.011988011988011988,
+    "hgb_tuned-logreg_log|recall_fpr0.01|mean": 0.07596637534122144,
+    "hgb_tuned-logreg_log|recall_fpr0.01|p_holm": 0.011988011988011988,
+    "hgb_tuned-extra_trees|pr_auc|mean": 0.7115175941896067,
+    "hgb_tuned-extra_trees|pr_auc|p_holm": 0.011988011988011988,
+    "hgb_tuned-extra_trees|cost_cost|mean": -388.0356666666667,
+    "hgb_tuned-extra_trees|cost_cost|p_holm": 0.011988011988011988,
+    "hgb_tuned-extra_trees|recall_fpr0.01|mean": 0.3180086701808342,
+    "hgb_tuned-extra_trees|recall_fpr0.01|p_holm": 0.011988011988011988,
+    "hgb_tuned-tree_depth6_unweighted|pr_auc|mean": 0.36355665287858097,
+    "hgb_tuned-tree_depth6_unweighted|pr_auc|p_holm": 0.011988011988011988,
+    "hgb_tuned-tree_depth6_unweighted|cost_cost|mean": -170.226,
+    "hgb_tuned-tree_depth6_unweighted|cost_cost|p_holm": 0.011988011988011988,
+    "hgb_tuned-tree_depth6_unweighted|recall_fpr0.01|mean": 0.25390935604610915,
+    "hgb_tuned-tree_depth6_unweighted|recall_fpr0.01|p_holm": 0.011988011988011988,
+    "hgb_tuned-logreg_project|pr_auc|mean": 0.5596166100525736,
+    "hgb_tuned-logreg_project|pr_auc|p_holm": 0.011988011988011988,
+    "hgb_tuned-logreg_project|cost_cost|mean": -295.8856666666666,
+    "hgb_tuned-logreg_project|cost_cost|p_holm": 0.011988011988011988,
+    "hgb_tuned-logreg_project|recall_fpr0.01|mean": 0.22302676035298435,
+    "hgb_tuned-logreg_project|recall_fpr0.01|p_holm": 0.011988011988011988
+  },
+  "ci": {
+    "hgb_tuned-random_forest|pr_auc|pooled": [
+      0.11868690865501241,
+      0.1660839400617564
+    ],
+    "hgb_tuned-random_forest|pr_auc|t_over_datasets": [
+      0.06921172582194128,
+      0.22020567614575665
+    ],
+    "hgb_tuned-random_forest|cost_cost|pooled": [
+      -75.66875,
+      -47.581250000000004
+    ],
+    "hgb_tuned-random_forest|cost_cost|t_over_datasets": [
+      -98.14166667251175,
+      -24.858333327488275
+    ],
+    "hgb_tuned-random_forest|recall_fpr0.01|pooled": [
+      0.028228983063801744,
+      0.057626573324782535
+    ],
+    "hgb_tuned-random_forest|recall_fpr0.01|t_over_datasets": [
+      0.0008159606632942018,
+      0.0837472935526765
+    ],
+    "hgb_tuned-xgboost|pr_auc|pooled": [
+      -0.020648919369068503,
+      0.0037494067120561075
+    ],
+    "hgb_tuned-xgboost|pr_auc|t_over_datasets": [
+      -0.025821097096854546,
+      0.009344317729960349
+    ],
+    "hgb_tuned-xgboost|cost_cost|pooled": [
+      0.9979166666666668,
+      16.837499999999995
+    ],
+    "hgb_tuned-xgboost|cost_cost|t_over_datasets": [
+      -6.10936073223025,
+      23.776027398896918
+    ],
+    "hgb_tuned-xgboost|recall_fpr0.01|pooled": [
+      -0.0015935099826917074,
+      0.010408342950017321
+    ],
+    "hgb_tuned-xgboost|recall_fpr0.01|t_over_datasets": [
+      -0.005565345894155468,
+      0.013717699633885024
+    ],
+    "hgb_tuned-logreg_log|pr_auc|pooled": [
+      0.38680777577129966,
+      0.45793008925689443
+    ],
+    "hgb_tuned-logreg_log|pr_auc|t_over_datasets": [
+      0.3958144387152379,
+      0.4510620041204385
+    ],
+    "hgb_tuned-logreg_log|cost_cost|pooled": [
+      -272.18333333333334,
+      -225.16666666666666
+    ],
+    "hgb_tuned-logreg_log|cost_cost|t_over_datasets": [
+      -274.5588284032719,
+      -223.4411715967281
+    ],
+    "hgb_tuned-logreg_log|recall_fpr0.01|pooled": [
+      0.0557758910623116,
+      0.09608544205073939
+    ],
+    "hgb_tuned-logreg_log|recall_fpr0.01|t_over_datasets": [
+      0.024363696275488768,
+      0.12830797932101895
+    ],
+    "hgb_tuned-extra_trees|pr_auc|pooled": [
+      0.683493473176617,
+      0.7392364526902965
+    ],
+    "hgb_tuned-extra_trees|pr_auc|t_over_datasets": [
+      0.6937729610755956,
+      0.7466012612377462
+    ],
+    "hgb_tuned-extra_trees|cost_cost|pooled": [
+      -421.25208333333336,
+      -355.15833333333336
+    ],
+    "hgb_tuned-extra_trees|cost_cost|t_over_datasets": [
+      -445.43536394348604,
+      -331.2313027231806
+    ],
+    "hgb_tuned-extra_trees|recall_fpr0.01|pooled": [
+      0.2840741939152286,
+      0.352564105751818
+    ],
+    "hgb_tuned-extra_trees|recall_fpr0.01|t_over_datasets": [
+      0.2544893699116858,
+      0.3816240817819737
+    ],
+    "hgb_tuned-tree_depth6_unweighted|pr_auc|pooled": [
+      0.3295203923844923,
+      0.3971879686752737
+    ],
+    "hgb_tuned-tree_depth6_unweighted|pr_auc|t_over_datasets": [
+      0.24967829776388287,
+      0.480405811428108
+    ],
+    "hgb_tuned-tree_depth6_unweighted|cost_cost|pooled": [
+      -194.16875,
+      -147.49791666666667
+    ],
+    "hgb_tuned-tree_depth6_unweighted|cost_cost|t_over_datasets": [
+      -220.31376635452216,
+      -120.35290031214447
+    ],
+    "hgb_tuned-tree_depth6_unweighted|recall_fpr0.01|pooled": [
+      0.22104382616090207,
+      0.2886334276806217
+    ],
+    "hgb_tuned-tree_depth6_unweighted|recall_fpr0.01|t_over_datasets": [
+      0.06137022540136272,
+      0.44749248931389773
+    ],
+    "hgb_tuned-logreg_project|pr_auc|pooled": [
+      0.5244280063873006,
+      0.5967948650104884
+    ],
+    "hgb_tuned-logreg_project|pr_auc|t_over_datasets": [
+      0.486873224882656,
+      0.6453276285945555
+    ],
+    "hgb_tuned-logreg_project|cost_cost|pooled": [
+      -326.3333333333333,
+      -267.1604166666667
+    ],
+    "hgb_tuned-logreg_project|cost_cost|t_over_datasets": [
+      -336.51185657595636,
+      -254.321476757377
+    ],
+    "hgb_tuned-logreg_project|recall_fpr0.01|pooled": [
+      0.19049987151351527,
+      0.2560758108067989
+    ],
+    "hgb_tuned-logreg_project|recall_fpr0.01|t_over_datasets": [
+      0.1557783335908548,
+      0.2913182086763237
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/summary.json",
+      "sha256": "23a88211369a142b4a0fd58083fd1607dc3c419b0b484e992fa62150ea1aee70"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/tables.md",
+      "sha256": "0d159f4aaf60c51af1d0369209dc68f192aad881f98993bb38b60131257c2e99"
+    }
+  ],
+  "notes": "12 cells = 4 datasets (shipped file + fresh draws 2001-2003) x 3 split designs; thresholds chosen on validation; pooled CI = mean of per-cell paired row-bootstrap draws (1,000 each); t CI over cells. xgboost trained with scikit-learn's bundled libomp on the dyld fallback path (see common.py)"
+}
