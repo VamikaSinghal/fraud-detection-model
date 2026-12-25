@@ -142,8 +142,8 @@ items 5, 7 and 8 or the runtime shares of item 9; it found the full suite passin
 skipped, 44 xfailed) and lint clean. Its recommendation was to merge after wording fixes, which this version makes.
 After this branch merged the later sprint head, the full suite passes there too (FULL-SUITE COUNTS PENDING); no
 experiment in this document was re-run on the merged code, only the suite and a collection of its tests (see the note
-under the title). One finding has been fixed upstream since: a09 made the change proposed for TST-14 (section 3), so
-that pin is an ordinary test now.
+under the title). One finding has been fixed upstream since the verification: a09 made the change proposed for TST-14
+(section 3), so that pin is an ordinary test now.
 
 ## 2. Method
 
