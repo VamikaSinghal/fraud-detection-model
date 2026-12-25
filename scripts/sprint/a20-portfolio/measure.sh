@@ -7,12 +7,14 @@
 #   post_runs.sh           executes the five notebooks (last: notebook 02 rewrites data/processed) and lineage --strict
 # Results go to experiments/results/a20-portfolio/ of this worktree. One process at a time.
 #
-# Usage (from the root of this worktree): [SIZE_AT=worktree-sprint] bash scripts/sprint/a20-portfolio/measure.sh BASE
+# Usage (from the root of this worktree): [SIZE_AT=COMMIT] bash scripts/sprint/a20-portfolio/measure.sh BASE
+# SIZE_AT defaults to 94907c2, the sprint head the committed facts.json counts (the run that wrote it passed
+# SIZE_AT=worktree-sprint, which was 94907c2 then); pass SIZE_AT=worktree-sprint to count the sprint head of today.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(git rev-parse --show-toplevel)
 BASE=${1:?usage: measure.sh BASE}
-SIZE_AT=${SIZE_AT:-worktree-sprint}
+SIZE_AT=${SIZE_AT:-94907c2}
 PY=${PY:-/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py}
 RES=$REPO/experiments/results/a20-portfolio
 ws=$BASE/tune_first

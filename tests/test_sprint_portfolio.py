@@ -6,6 +6,7 @@ registry records), so they behave the same on a fresh clone and in CI. Each test
 the README as it was at commit 31ce390.
 """
 
+import importlib.util
 import json
 import re
 import shutil
@@ -46,6 +47,11 @@ def hand_written(text: str | None = None) -> str:
     """The README without the block that fraud-report regenerates."""
     text = readme_text() if text is None else text
     return re.sub(r"<!-- summary:start -->.*?<!-- summary:end -->", "", text, flags=re.S)
+
+
+def flat(text: str) -> str:
+    """Whitespace collapsed, so a phrase matches wherever the paragraph happens to wrap."""
+    return " ".join(text.split())
 
 
 def section(title: str, text: str | None = None) -> str:
@@ -98,12 +104,34 @@ def anchors(path: Path) -> set[str]:
 
 
 # ------------------------------------------------------------------------------------------------ README: framing
-def test_readme_opening_says_the_numbers_are_synthetic_and_real_paysim_never_ran():
-    opening = readme_text().split("## How it fits together")[0]
-    assert "synthetic" in opening and "never been run" in opening
-    assert "58 frauds" in opening
+A16 = ROOT / "experiments" / "results" / "a16-datasets"
+
+
+def test_readme_opening_says_the_numbers_are_synthetic_and_what_the_open_paysim_copy_shows():
+    """The opening once said PaySim "needs a Kaggle account and has never been run". The dataset research on this
+    branch registered an open copy (`paysim_mirror`, A16-01) and measured it (A16-02, A16-03), and PaySim is itself a
+    simulator; the opening gives those numbers, checked here against the research's committed result files."""
+    opening = flat(readme_text().split("## How it fits together")[0])
+    assert "synthetic" in opening and "58 frauds" in opening
     # the deployed decision, not only the raw-threshold recall (AUD-09)
     assert "blocks 12 of the 58 test frauds" in opening and "sends 43" in opening
+    assert "never been run" not in opening and "needs a Kaggle account" not in opening
+    assert "itself synthetic" in opening and "`paysim_mirror`" in opening and "needs no Kaggle" in opening
+    assert "the documented pipeline has not been run on it" in opening
+    counts = json.loads((A16 / "provenance_checks.json").read_text())["datasets"]["paysim_mirror"]["counts"]
+    rule = counts["checks"]
+    assert rule["legit_tc_amount_eq_oldbalance"] == 0  # precision 1.0 on transfers and cash-outs
+    assert set(counts["fraud_types"]) == {"TRANSFER", "CASH_OUT"}  # the only types with fraud
+    assert f"{rule['fraud_amount_eq_oldbalance'] / counts['frauds']:.3f}" == "0.978"
+    assert "`amount == oldbalanceOrg`" in opening and "recall 0.978 at precision 1.0" in opening
+    runs = pd.read_csv(A16 / "paysim_vs_generator_runs.csv")
+    native = runs[(runs["features"] == "native") & (runs["eval"] == "paysim")]
+    transfer = native[(native["train"] == "synthetic_paysim") & (native["mode"] == "zero-shot")]["pr_auc"]
+    own = native[(native["train"] == "paysim") & (native["mode"] == "within")]["pr_auc"]
+    assert len(transfer) == 3 and len(own) == 3  # three model seeds
+    spread = f"({transfer.min():.2f} to {transfer.max():.2f} over three seeds"
+    assert f"PR-AUC {transfer.mean():.2f} on it {spread}" in opening
+    assert f"against {own.mean():.2f} for one trained on PaySim" in opening
 
 
 def test_readme_has_a_mermaid_architecture_diagram_naming_real_modules():
@@ -134,14 +162,22 @@ def test_readme_deployed_decision_numbers_match_the_audit_evidence():
     "privacy-safe request log",                        # the log is pseudonymous (AUD-21)
     "doubles as an evasion detector",                  # disagreement is a score proxy (AUD-11)
     "which moves the boundary ten times further away",  # different targets, saturating distance (AUD-13)
-    "rejects any note that cites a number",            # 28% caught on an independent corpus (A10)
+    "rejects any note that cites a number",            # 38% / 71% of what its checks cover (A10)
     "106 tests",                                       # stale count
     "Fraud detection on the PaySim mobile-money dataset, built",  # every artifact is synthetic (AUD-20, AUD-27)
     "fraud-train applies the winner",                  # it does not in the documented order (ARC-04)
     "a strict mode for CI",                            # CI runs the non-strict check
+    # found by this branch's independent verification (A20-12, A20-13); all were in the README at 453ce87
+    "needs a Kaggle account and has never been run",   # an open copy needs no account (A16-01)
+    "PaySim from Kaggle (never run)",                  # the diagram's raw-data node, same
+    "need Kaggle credentials, so they produce no numbers",  # the benchmark line, same
+    "6M-row PaySim file",                              # the dataset research computed the features there
+    "promoted retrains equivalent to the champion 0 times in 120",  # only against the shipped champion (STAT-01)
+    "recovers 87-100% of the log-loss gain",           # read as the Brier gain it is not (A17-01: 49-53%)
+    "ULB and BAF from OpenML, checksum-locked",        # the download also fetches the PaySim copy and Elliptic
 ])
 def test_readme_hand_written_text_drops_claims_the_audits_contradict(phrase):
-    assert phrase not in hand_written()
+    assert phrase not in flat(hand_written())
 
 
 # ------------------------------------------------------------------------------------------------ README: quick start
@@ -339,17 +375,185 @@ def registry_metric(study: str, name: str, metric: str):
 
 
 def test_readme_numbers_quoted_from_other_audits_match_their_registry_records():
-    text = hand_written()
+    text = flat(hand_written())
     assert round(registry_metric("a11-architecture", "readme_order_untuned_model", "test_pr_auc_readme_order"), 3) \
         == 0.855 and "0.855 instead of 0.889" in text
     assert round(100 * registry_metric("a10-llm-safety", "gate_independent_corpus_current", "detection_overall")) == 28
     assert round(100 * registry_metric("a10-llm-safety", "gate_independent_corpus_current",
                                        "false_rejection_overall")) == 18
-    assert "rejects 28% of the unfaithful ones and 18% of the faithful ones" in text
+    assert "rejects 18% of the faithful ones" in text and "catches 28% after the fixes" in text
     sims = [registry_metric("a03-statistics", "release_gate_simulation", f"seed_{i}") for i in (1, 2, 3, 4)]
     assert sims == [0.0, 0.0, 0.0, 0.0] and "0 times in 120" in text
     confidence = (ROOT / "reports" / "confidence.md").read_text()
     assert "Test split: 45,000 rows, 58 frauds" in confidence and "45,000 rows and 58 frauds" in text
+
+
+GATE_REPLAY = ROOT / "experiments" / "results" / "a03-statistics" / "corrections" / "corrections.json"
+
+
+def gate_scope() -> dict:
+    """STAT-01 as corrected: the shipped champion's threshold, and with each seed retrain as champion how often the
+    gate promoted the best challenger and challengers that are worse in population (A03's replay)."""
+    by = json.loads(GATE_REPLAY.read_text())["gate"]["by_champion"]
+    seeds = {k: v for k, v in by.items() if k.startswith("seed_")}
+    best = [max(c["promoted"] for c in v["challengers"]) for v in seeds.values()]
+    worse = max(seeds.values(), key=lambda v: v["worse_in_population"]["promoted"])["worse_in_population"]
+    return {"threshold": f"{by['champion']['threshold']:.3f}", "best": (min(best), max(best)),
+            "tests": {c["test_sets"] for v in seeds.values() for c in v["challengers"]},
+            "worse": (worse["promoted"], worse["decisions"])}
+
+
+@pytest.mark.parametrize("path", [README, DOCS["project_positioning.md"]], ids=lambda p: p.name)
+def test_release_gate_figure_is_quoted_with_its_champion_scope(path):
+    """'0 of 120' holds only against the shipped champion (STAT-01 as corrected): with a seed retrain as champion
+    the same gate promotes the best challenger 24-28 times in 30 and sometimes worse models, and it checks no FPR,
+    precision or cost (A20-13, found by the independent verification)."""
+    s = gate_scope()
+    assert s == {"threshold": "0.605", "best": (24, 28), "tests": {30}, "worse": (12, 180)}
+    text = flat(hand_written(path.read_text()))
+    assert "0 times in 120" in text or "0 of 120" in text
+    for phrase in ("shipped champion", f"({s['threshold']})", f"{s['best'][0]} to {s['best'][1]} times in 30",
+                   f"up to {s['worse'][0]} of {s['worse'][1]} decisions", "no FPR, precision or cost check"):
+        assert phrase in text, phrase
+
+
+A10_AFTER = ROOT / "experiments" / "results" / "a10-llm-safety" / "stage2_after_fixes" / "summary.json"
+
+
+def test_readme_case_note_gate_leads_with_the_contract_scope_rate():
+    """A10 as corrected: of the bad notes one of the gate's stated checks covers it caught 38% before the sprint's
+    fixes and 71% after; the 28% over all bad notes depends on the corpus's mix (62% of the bad notes are of kinds no
+    stated check covers), so the README labels it a corpus-composition figure."""
+    gates = json.loads(A10_AFTER.read_text())["gates"]
+
+    def by_scope(gate):
+        out = {}
+        for row in gates[gate]["by_label_scope"]:
+            if row["label"] != "supported":  # faithful notes
+                caught, n = out.get(row["scope"], (0, 0))
+                out[row["scope"]] = (caught + row["rejected"], n + row["n_notes"])
+        return out
+
+    before, after = by_scope("baseline")["contract"], by_scope("current")["contract"]
+    assert before[1] == after[1] == 407
+    bad = sum(n for _, n in by_scope("current").values())
+    assert bad == 1074 and round(100 * (bad - 407) / bad) == 62
+    row = next(ln for ln in readme_text().splitlines() if ln.startswith("| Can an LLM write the case note safely?"))
+
+    def pct(caught_n):
+        return f"{round(100 * caught_n[0] / caught_n[1])}%"
+
+    assert f"caught {pct(before)} of the unfaithful notes that one of its stated checks covers before the sprint's " \
+           f"fixes and {pct(after)} after" in row
+    assert "catches 28% after the fixes, a corpus-composition figure" in row and "62% of the corpus's bad notes" in row
+    safety = next(ln for ln in readme_text().splitlines() if ln.startswith("| Are the safety mechanisms"))
+    assert f"caught {pct(before)} of the errors its stated checks cover before the sprint's fixes and {pct(after)} " \
+           "after" in safety and "corpus-composition figure" in safety
+
+
+def test_readme_calibration_sentence_gives_the_brier_share_as_well_as_the_log_loss_share():
+    """A17-01's table gives the label-free correction's share of the isotonic gain as Brier / log loss per dataset;
+    the README's verdict is about Brier, where the share is about half on ULB and on this project's generator."""
+    table = (ROOT / "experiments" / "results" / "a17-novelty" / "summary.md").read_text()
+    row = r"^\| `(\w+)` \|.*\| ([01]\.\d\d) / ([01]\.\d\d) \|"  # dataset ... | Brier share / log-loss share |
+    shares = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(row, table, flags=re.M)}
+    assert set(shares) == {"ulb_creditcard", "baf_base", "handbook_sim", "synthetic_paysim"}
+    log_loss = sorted(v[1] for v in shares.values())
+    bench = flat(section("Multi-dataset benchmark"))
+    assert f"recovers {round(100 * log_loss[0])}-{round(100 * log_loss[-1])}% of the isotonic gain in log loss" in bench
+    ulb, generator = shares["ulb_creditcard"][0], shares["synthetic_paysim"][0]
+    assert f"({round(100 * ulb)}% and {round(100 * generator)}%)" in bench
+    assert shares["baf_base"][0] == shares["handbook_sim"][0] == 1.0 and "all of it on BAF and the Handbook" in bench
+
+
+def test_readme_benchmark_download_comment_names_every_dataset_it_fetches():
+    """`fraud-benchmark download` with no keys fetches every open-download dataset in the registry (benchmark/cli.py),
+    which since A16 includes the PaySim copy and Elliptic, not only the two that benchmark-v1 uses."""
+    from fraud_detection.benchmark.registry import REGISTRY
+
+    names = {"ulb_creditcard": "ULB", "baf_base": "BAF", "paysim_mirror": "PaySim", "elliptic": "Elliptic"}
+    fetched = [k for k, spec in REGISTRY.items() if spec.access == "open-download"]
+    assert set(fetched) <= set(names), fetched
+    lines = [ln for block in code_blocks(section("Multi-dataset benchmark")) for ln in block.splitlines()]
+    bare = next(ln for ln in lines if ln.split("#")[0].split() == ["uv", "run", "fraud-benchmark", "download"])
+    assert all(names[k] in bare.split("#", 1)[1] for k in fetched), bare
+    config = tomllib.loads((ROOT / "benchmarks" / "configs" / "benchmark.toml").read_text())
+    used = sorted(k for k in config["datasets"] if REGISTRY[k].access == "open-download")
+    commands = [ln.split("#")[0].split() for ln in lines]
+    assert any(c[:4] == ["uv", "run", "fraud-benchmark", "download"] and sorted(c[4:]) == used for c in commands), used
+
+
+# ------------------------------------------------------------------------------------------------ this branch's scripts
+def script_module(name: str):
+    spec = importlib.util.spec_from_file_location(f"a20_portfolio_{name}", STEPS.parent / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_facts_script_defaults_to_the_commit_its_committed_record_counts_and_can_write_elsewhere(tmp_path):
+    """The committed facts.json counts the project at 94907c2 (measure.sh passed SIZE_AT=worktree-sprint, then
+    94907c2), while facts.py defaulted to 31ce390 and could only overwrite the committed record, so a reader could
+    neither rerun it as documented nor compare a rerun with the record (noted by the independent verification)."""
+    facts = script_module("facts")
+    committed = json.loads(facts.OUT.read_text())["size"]["commit"]
+    assert facts.OUT == ROOT / "experiments" / "results" / "a20-portfolio" / "facts.json"
+    defaults = facts.parse_args([])
+    assert defaults.size_at == committed and defaults.out == facts.OUT
+    assert facts.parse_args(["--out", str(tmp_path / "facts.json")]).out == tmp_path / "facts.json"
+    assert f"--size-at, default {committed}" in " ".join(facts.__doc__.split())
+    assert f"SIZE_AT=${{SIZE_AT:-{committed}}}" in (STEPS.parent / "measure.sh").read_text()
+
+
+# ------------------------------------------------------------------------------------------------ positioning document
+def positioning() -> str:
+    return DOCS["project_positioning.md"].read_text()
+
+
+def positioning_section(number: str) -> str:
+    m = re.search(rf"^## {re.escape(number)}\. .*?\n(.*?)(?=^## |\Z)", positioning(), flags=re.S | re.M)
+    assert m, f"no section {number}"
+    return m.group(1)
+
+
+def test_positioning_resume_bullet_is_literally_true_and_names_who_wrote_the_audits():
+    """The bullet said it "audited its own claims" and "turned each finding into a fix or a pinned regression test":
+    AI agents wrote the audits, and many findings are open with no test (A20-08, A20-09, and many audit proposals)."""
+    framing = positioning_section("5")
+    bullet = flat(" ".join(ln[2:] for ln in framing.split("**One bullet**")[1].split("**Short project")[0].splitlines()
+                           if ln.startswith("> ")))
+    assert "turned each finding" not in bullet
+    assert "many of the findings into fixes or pinned regression tests" in bullet
+    assert "AI-agent audits" in bullet
+
+
+@pytest.mark.parametrize("phrase", [
+    "real data (PaySim",                          # PaySim is itself synthetic (A20-12)
+    "Anyone can regenerate every model number",   # only the test metrics, on these library versions (REP-01, A20-10)
+    "silently changes every downstream number",   # only the shipped model, the deployed rule and three retrains
+    "no real PaySim exists here",                 # PaySim is not real data
+    "promoted equivalent retrains 0 times in 120 (STAT-01)",  # against the shipped champion only
+    "a gate that catches 28% of unfaithful",      # a corpus-composition figure (A10)
+])
+def test_positioning_drops_statements_the_independent_verification_found_too_strong(phrase):
+    assert phrase not in flat(positioning())
+
+
+@pytest.mark.parametrize("path", [README, *DOCS.values()], ids=lambda p: p.name)
+def test_hand_written_text_does_not_call_paysim_real(path):
+    """PaySim is the output of an agent-based simulator (docs/dataset_research.md), so 'the real PaySim file' or 'real
+    data (PaySim ...)' reads as real transactions; each of these four files said so at 453ce87 (A20-12)."""
+    text = flat(hand_written(path.read_text()))
+    assert "real PaySim" not in text and "real data (PaySim" not in text
+
+
+def test_positioning_ends_with_the_independent_verification():
+    last = re.findall(r"^## (\d+)\. (.+)$", positioning(), flags=re.M)[-1]
+    assert last[1] == "Independent verification"
+    text = positioning_section(last[0])
+    for verdict in ("confirmed", "partially confirmed", "refuted", "not checked"):
+        assert f"| {verdict} |" in text or f"**{verdict}**" in text, verdict
+    assert "merge with fixes" in text
 
 
 # ------------------------------------------------------------------------------------------------ links in the docs

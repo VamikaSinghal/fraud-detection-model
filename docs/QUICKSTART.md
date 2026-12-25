@@ -141,7 +141,7 @@ rows, the flagged one among them, go to an analyst. On the whole test split, aft
 out-of-distribution check that also forces review), the three-way rule blocks 12 of the 58 frauds automatically,
 sends 43 to review and lets 3 through (audit AUD-09).
 
-The transaction in step 6 has the shape of a real PaySim fraud (a transfer of the sender's whole balance; on the
+The transaction in step 6 has the shape of a PaySim fraud (a transfer of the sender's whole balance; on the
 open PaySim copy `amount == oldbalanceOrg` alone finds 97.8% of frauds and no legitimate transfer or cash-out,
 `docs/dataset_research.md`)
 and gets `review`, not `fraud`, with a raw score of 0.30. The synthetic generator marks its frauds with a different

@@ -6,12 +6,15 @@
 2. The generator's bookkeeping signature (A02): `oldbalanceDest > 0 and newbalanceDest == oldbalanceDest`, counted
    on the raw synthetic CSV by class.
 3. How big the project is: source, test and document lines, modules, console scripts, Makefile targets, reports,
-   README length and its hand-written claims table. Counted from git at the commit this branch started from
-   (--size-at, default 31ce390), so the documents, tests and records this branch adds are not counted.
+   README length and its hand-written claims table. Counted from git at a sprint commit, so the documents, tests and
+   records this branch adds are not counted: --size-at, default 94907c2, the sprint head this branch had merged when
+   the committed facts.json was measured (measure.sh then passed SIZE_AT=worktree-sprint, which was 94907c2). The
+   branch itself started from 31ce390.
 
-Synthetic PaySim-shaped data only. Writes experiments/results/a20-portfolio/facts.json and prints it.
+Synthetic PaySim-shaped data only. Writes experiments/results/a20-portfolio/facts.json (or --out) and prints it.
+Running it without --out overwrites the committed record; give --out a scratch path to compare with it.
 
-Usage (from the worktree root): $PY scripts/sprint/a20-portfolio/facts.py [--size-at COMMIT]
+Usage (from the worktree root): $PY scripts/sprint/a20-portfolio/facts.py [--size-at COMMIT] [--out PATH]
 """
 
 import argparse
@@ -29,7 +32,7 @@ from fraud_detection.predict import score
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "experiments" / "results" / "a20-portfolio" / "facts.json"
-BASE = "31ce390"  # the sprint head this branch started from
+BASE = "94907c2"  # the sprint head whose tracked files the committed facts.json counts
 
 
 def deployed_decision() -> dict:
@@ -126,15 +129,20 @@ def size(commit: str) -> dict:
     }
 
 
-def main():
+def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--size-at", default=BASE, help="commit whose tracked files are counted for the size section")
-    a = p.parse_args()
+    p.add_argument("--out", type=Path, default=OUT, help="where to write the JSON (default: the committed record)")
+    return p.parse_args(argv)
+
+
+def main(argv=None):
+    a = parse_args(argv)
     res = {"data": "synthetic PaySim-shaped (fraud_detection.synth, 300,000 rows, seed 42); random 70/15/15 split",
            "deployed_decision": deployed_decision(), "bookkeeping_signature": bookkeeping_signature(),
            "size": size(a.size_at)}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(res, indent=2) + "\n")
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps(res, indent=2))
 
 

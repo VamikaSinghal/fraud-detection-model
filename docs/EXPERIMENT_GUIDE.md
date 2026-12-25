@@ -2,8 +2,8 @@
 
 How to run an experiment in this repository, record where its numbers came from, read the reports, and add a
 module. Everything here runs on the synthetic PaySim-shaped data from `fraud_detection.synth` unless you supply
-the real PaySim file; say which in every result you publish. For the shortest path to a first result, see
-[QUICKSTART.md](QUICKSTART.md).
+the PaySim file (itself synthetic: the output of another simulator); say which in every result you publish. For the
+shortest path to a first result, see [QUICKSTART.md](QUICKSTART.md).
 
 ## 1. The shape of every experiment
 
