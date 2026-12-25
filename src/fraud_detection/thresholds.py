@@ -92,7 +92,8 @@ def evaluate(test: pd.DataFrame, p_te: np.ndarray, segment: str, pols: dict) -> 
         tp = int(((pred == 1) & (y == 1)).sum()); fp = int(((pred == 1) & (y == 0)).sum())
         fn = int(((pred == 0) & (y == 1)).sum())
         _, summary = audit(test, pred, edges=edges)
-        seg = summary[summary.segment == segment]
+        # a policy that flags no legitimate row leaves the audit without a disparity summary (it has no columns)
+        seg = summary[summary.segment == segment] if len(summary) else summary
         rows.append({"policy": name, "test_cost": config.COST_FALSE_NEGATIVE * fn + config.COST_FALSE_POSITIVE * fp,
                      "precision": tp / max(tp + fp, 1), "recall": tp / max(tp + fn, 1), "fp": fp, "fn": fn,
                      "disparity_ratio": float(seg.disparity_ratio.iloc[0]) if len(seg) else float("nan"),
