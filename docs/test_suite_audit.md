@@ -32,14 +32,15 @@ under the commit they were measured at (`mutation_before_969af5f.json`, `mutatio
 with the current ones._
 
 _Not covered: the sprint branch after `653e707`. While these runs were in progress the sprint branch moved on (first
-to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it six times, without conflict
-(`worktree-sprint` at `c488089`, `6b313c5`, `a9c522a`, `2a80c35`, `b1e3d6b` and `8afcea0`): a06's `ops_sim.py` and
-its test files, the corrections of the verified audits, orchestrator fixes (the content-based model fingerprint in
-`lineage.py`, and the generated documents restating the verified findings, with a new test file), a18's baseline
-comparison (a new module, `baselines.py`, a change to `experiments.py` and a new test file) and a09's fairness
-corrections (in `thresholds.py`, which fixes TST-14, and in `fairness.py`). Nothing in this document describes those
-commits except where it says so. The tests they add or rename (103 test functions, 309 collected cases, in six new
-files and ten changed ones) are not classified, not run against the mutants and not in the isolation runs, and
+to `1431b4c`, a06's operations audit), and for the correction pass this branch merged it seven times, without
+conflict (`worktree-sprint` at `c488089`, `6b313c5`, `a9c522a`, `2a80c35`, `b1e3d6b`, `8afcea0` and `a5bfe11`): a06's
+`ops_sim.py` and its test files, the corrections of the verified audits, orchestrator fixes (the content-based model
+fingerprint in `lineage.py`, and the generated documents restating the verified findings, with a new test file),
+a18's baseline comparison (a new module, `baselines.py`, a change to `experiments.py` and a new test file), a09's
+fairness corrections (in `thresholds.py`, which fixes TST-14, and in `fairness.py`) and a20's portfolio review
+(README and documentation, and a new test file; no source change). Nothing in this document describes those commits
+except where it says so. The tests they add or rename (UNLABELLED COUNTS PENDING) are not classified, not run against
+the mutants and not in the isolation runs, and
 `classify.py` now stops on them ("unlabelled tests"), which is what it is for. Three tests labelled here no longer
 exist under those names (a01's two pins, rewritten as
 `test_weighting_study_recommendation_does_not_depend_on_test_results` and
@@ -47,10 +48,10 @@ exist under those names (a01's two pins, rewritten as
 `test_benchmark_c1_verdict_uses_a_test_of_the_difference`, replaced by an ordinary test), and five tests labelled here
 as pins are ordinary tests since their fixes (a15's SHAP-figure pin and REP-03 fingerprint pin, a13's two SEC-07
 fingerprint pins, and this audit's own TST-14 pin, whose marker was removed when a09's fix made it pass): section 4
-and Appendix A describe `653e707`. At the merged head the full suite passes: FULL-SUITE COUNTS PENDING (830
-collected). Of the source files the mutants change, the merges changed `narrate.py` and `api.py` (the lines of M10,
-M17 and M11 moved, their text did not; section 5.1) and a docstring in `ood.py`; the last two merges changed none of
-them. Three files cited here changed in those two merges: `thresholds.py` (a09's fix of TST-14, at the line this
+and Appendix A describe `653e707`. At the merged head the full suite passes: FULL-SUITE COUNTS PENDING. Of the
+source files the mutants change, the merges changed `narrate.py` and `api.py` (the lines of M10, M17 and M11 moved,
+their text did not; section 5.1) and a docstring in `ood.py`; the last three merges changed none of them. Three files
+cited here changed in those three merges: `thresholds.py` (a09's fix of TST-14, at the line this
 audit cites as `:95`; line 65, the per-segment tune of TST-03, did not move), `fairness.py` (a report footnote
 below line 98, which did not move) and `experiments.py` (a18; the line a01 cites as `:93` is now `:113`). These
 cited files are unchanged: `evaluate`, `release`, `monitor`, `replay`, `runlog`, `train`, the benchmark package and
@@ -1594,13 +1595,13 @@ carries the interval: the registry is outside this correction pass's files, so t
 orchestrator. Two line references carried over from the `969af5f` session pointed at lines that had since moved
 (`thresholds.py:50` is now `:65`, the per-segment tune in TST-03; `fairness.py:76` is now `:98`, the condition in
 TST-14). Section 2 calls the 24 mutants "hand-written" rather than "realistic". And the branch merged the later sprint
-head (six times), with the references that the merges moved updated (the note under the title lists them). The last
-of those merges brought a09's fix of TST-14, which made this audit's TST-14 pin pass and so fail the suite under
+head (seven times), with the references that the merges moved updated (the note under the title lists them). The
+sixth of those merges brought a09's fix of TST-14, which made this audit's TST-14 pin pass and so fail the suite under
 strict mode; its marker was removed and the test kept, and TST-14 is marked fixed upstream (section 3). The
 verifier's "confirmed" for TST-14 stands: it describes the code at the branch head it checked.
 
 The verifier's overall recommendation was to merge with fixes: the main findings hold up, and the fixes it asked for
 were wording fixes. Before the merge the corrected branch gave 475 passed, 4 skipped, 44 xfailed (with the first guard
 above; as recorded in commit `eb4f421`). After merging `worktree-sprint` (at `c488089`, `6b313c5`, `a9c522a`,
-`2a80c35`, `b1e3d6b` and `8afcea0`) and adding the second guard, the full suite gives FULL-SUITE COUNTS PENDING, and
-ruff FINAL LINT PENDING.
+`2a80c35`, `b1e3d6b`, `8afcea0` and `a5bfe11`) and adding the second guard, the full suite gives FULL-SUITE COUNTS
+PENDING, and ruff FINAL LINT PENDING.
