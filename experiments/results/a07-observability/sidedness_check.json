@@ -1,0 +1,106 @@
+{
+ "note": "one-sided = lower tail, as the study computed and reported them; two-sided added here",
+ "retrains": {
+  "first_batch_8001_8004": {
+   "false_positives_validation_vs_test": {
+    "k": 92,
+    "other": 127,
+    "share_under_h0": 0.4999944372128211,
+    "p_one_sided_low": 0.01069263321494283,
+    "p_two_sided": 0.02137597422358898
+   },
+   "misses_validation_vs_test": {
+    "k": 12,
+    "other": 20,
+    "share_under_h0": 0.5042735042735043,
+    "p_one_sided_low": 0.09894378757122042,
+    "p_two_sided": 0.15963846923553016
+   },
+   "validation_vs_fresh_stratified": {
+    "z": -2.928163508753046,
+    "p_one_sided_low": 0.0017048534089000775,
+    "p_two_sided": 0.003409706817800155
+   },
+   "test_vs_fresh_stratified": {
+    "z": 0.01865995598241254,
+    "p_one_sided_low": 0.5074438134074994,
+    "p_two_sided": 0.9851123731850011
+   },
+   "models": 4
+  },
+  "replication_8005_8012": {
+   "false_positives_validation_vs_test": {
+    "k": 296,
+    "other": 269,
+    "share_under_h0": 0.4999944372128211,
+    "p_one_sided_low": 0.8806615630145767,
+    "p_two_sided": 0.25639416281965677
+   },
+   "misses_validation_vs_test": {
+    "k": 27,
+    "other": 50,
+    "share_under_h0": 0.5042735042735043,
+    "p_one_sided_low": 0.00470719414569018,
+    "p_two_sided": 0.008384898434804767
+   },
+   "validation_vs_fresh_stratified": {
+    "z": 1.056144929385939,
+    "p_one_sided_low": 0.854548996881574,
+    "p_two_sided": 0.2909020062368519
+   },
+   "test_vs_fresh_stratified": {
+    "z": -0.44979166029787737,
+    "p_one_sided_low": 0.3264303358884395,
+    "p_two_sided": 0.652860671776879
+   },
+   "models": 8
+  },
+  "combined": {
+   "false_positives_validation_vs_test": {
+    "k": 388,
+    "other": 396,
+    "share_under_h0": 0.4999944372128211,
+    "p_one_sided_low": 0.4014238223762128,
+    "p_two_sided": 0.8026066613465328
+   },
+   "misses_validation_vs_test": {
+    "k": 39,
+    "other": 70,
+    "share_under_h0": 0.5042735042735043,
+    "p_one_sided_low": 0.0014471520192830495,
+    "p_two_sided": 0.0028122973208570884
+   },
+   "validation_vs_fresh_stratified": {
+    "z": -0.7333620731053265,
+    "p_one_sided_low": 0.23166881246132937,
+    "p_two_sided": 0.46333762492265873
+   },
+   "test_vs_fresh_stratified": {
+    "z": -0.3618433437797311,
+    "p_one_sided_low": 0.35873455002602744,
+    "p_two_sided": 0.7174691000520549
+   },
+   "models": 12
+  }
+ },
+ "shipped_model_false_positives_vs_fresh_rate": {
+  "validation": {
+   "k": 36,
+   "expected": 49.401092338157866,
+   "p_one_sided_low": 0.028674231286782734,
+   "p_two_sided_doubled_smaller_tail": 0.05734846257356547
+  },
+  "test": {
+   "k": 39,
+   "expected": 49.40219158143991,
+   "p_one_sided_low": 0.07554867882991491,
+   "p_two_sided_doubled_smaller_tail": 0.15109735765982982
+  },
+  "validation_plus_test": {
+   "k": 75,
+   "expected": 98.80328391959777,
+   "p_one_sided_low": 0.007560397038573858,
+   "p_two_sided_doubled_smaller_tail": 0.015120794077147715
+  }
+ }
+}
