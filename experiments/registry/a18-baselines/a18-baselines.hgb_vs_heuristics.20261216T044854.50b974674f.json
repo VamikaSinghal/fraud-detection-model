@@ -1,0 +1,181 @@
+{
+  "experiment_id": "a18-baselines.hgb_vs_heuristics.20261216T044854.50b974674f",
+  "study": "a18-baselines",
+  "name": "hgb_vs_heuristics",
+  "timestamp": "2026-12-16T04:48:54+00:00",
+  "git": {
+    "commit": "fa83dad766b6c5ea17314d39036060d65d0d7aa0",
+    "branch": "sprint/a18-baselines-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random (project's 70/15/15) + temporal (steps <= q70 / q85 / later) + grouped by destination (70/15/15)",
+  "seeds": [
+    42,
+    2001,
+    2002,
+    2003
+  ],
+  "config": {
+    "pairs": [
+      "hgb_tuned-heuristic_2rule",
+      "hgb_tuned-heuristic_3rule",
+      "hgb_tuned-cost_rule",
+      "hgb_tuned-rule_scorecard"
+    ],
+    "n_boot": 1000,
+    "fpr_targets": [
+      0.001,
+      0.01
+    ],
+    "cost": "10*FN + FP"
+  },
+  "model": "hist_gradient_boosting vs rules",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "hgb_tuned-heuristic_2rule|pr_auc|mean": 0.5673827621415137,
+    "hgb_tuned-heuristic_2rule|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_tuned-heuristic_2rule|cost_cost|mean": -188.2133333333333,
+    "hgb_tuned-heuristic_2rule|cost_cost|p_holm": 0.007992007992007992,
+    "hgb_tuned-heuristic_2rule|recall_fpr0.01|mean": 0.40645904065822525,
+    "hgb_tuned-heuristic_2rule|recall_fpr0.01|p_holm": 0.007992007992007992,
+    "hgb_tuned-heuristic_3rule|pr_auc|mean": 0.5146357473808808,
+    "hgb_tuned-heuristic_3rule|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_tuned-heuristic_3rule|cost_cost|mean": -82.40308333333333,
+    "hgb_tuned-heuristic_3rule|cost_cost|p_holm": 0.007992007992007992,
+    "hgb_tuned-heuristic_3rule|recall_fpr0.01|mean": 0.17749066142357492,
+    "hgb_tuned-heuristic_3rule|recall_fpr0.01|p_holm": 0.007992007992007992,
+    "hgb_tuned-cost_rule|pr_auc|mean": 0.6224682659829723,
+    "hgb_tuned-cost_rule|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_tuned-cost_rule|cost_cost|mean": -117.09633333333335,
+    "hgb_tuned-cost_rule|cost_cost|p_holm": 0.007992007992007992,
+    "hgb_tuned-cost_rule|recall_fpr0.01|mean": 0.17749066142357492,
+    "hgb_tuned-cost_rule|recall_fpr0.01|p_holm": 0.007992007992007992,
+    "hgb_tuned-rule_scorecard|pr_auc|mean": 0.24172922127114316,
+    "hgb_tuned-rule_scorecard|pr_auc|p_holm": 0.007992007992007992,
+    "hgb_tuned-rule_scorecard|cost_cost|mean": -26.684833333333337,
+    "hgb_tuned-rule_scorecard|cost_cost|p_holm": 0.007992007992007992,
+    "hgb_tuned-rule_scorecard|recall_fpr0.01|mean": 0.002055623517045957,
+    "hgb_tuned-rule_scorecard|recall_fpr0.01|p_holm": 0.6753246753246753
+  },
+  "ci": {
+    "hgb_tuned-heuristic_2rule|pr_auc|pooled": [
+      0.5320941129243663,
+      0.6013964299247615
+    ],
+    "hgb_tuned-heuristic_2rule|pr_auc|t_over_datasets": [
+      0.5368843655032162,
+      0.600843395886771
+    ],
+    "hgb_tuned-heuristic_2rule|cost_cost|pooled": [
+      -215.18124999999998,
+      -160.82291666666669
+    ],
+    "hgb_tuned-heuristic_2rule|cost_cost|t_over_datasets": [
+      -226.5430458774912,
+      -150.2902874558421
+    ],
+    "hgb_tuned-heuristic_2rule|recall_fpr0.01|pooled": [
+      0.3679401112719789,
+      0.4462373912578599
+    ],
+    "hgb_tuned-heuristic_2rule|recall_fpr0.01|t_over_datasets": [
+      0.3374048253436401,
+      0.47608005451058794
+    ],
+    "hgb_tuned-heuristic_3rule|pr_auc|pooled": [
+      0.4839557025445841,
+      0.5440621591842296
+    ],
+    "hgb_tuned-heuristic_3rule|pr_auc|t_over_datasets": [
+      0.4779741034903701,
+      0.5516715254066556
+    ],
+    "hgb_tuned-heuristic_3rule|cost_cost|pooled": [
+      -100.83333333333333,
+      -65.07708333333333
+    ],
+    "hgb_tuned-heuristic_3rule|cost_cost|t_over_datasets": [
+      -98.73263225842393,
+      -66.10070107490938
+    ],
+    "hgb_tuned-heuristic_3rule|recall_fpr0.01|pooled": [
+      0.147825418143284,
+      0.20783226491772222
+    ],
+    "hgb_tuned-heuristic_3rule|recall_fpr0.01|t_over_datasets": [
+      0.10404644001510688,
+      0.2510660326262105
+    ],
+    "hgb_tuned-cost_rule|pr_auc|pooled": [
+      0.5981251990701986,
+      0.6477201984846527
+    ],
+    "hgb_tuned-cost_rule|pr_auc|t_over_datasets": [
+      0.6099274411638734,
+      0.6355655777048005
+    ],
+    "hgb_tuned-cost_rule|cost_cost|pooled": [
+      -135.6875,
+      -98.74791666666667
+    ],
+    "hgb_tuned-cost_rule|cost_cost|t_over_datasets": [
+      -134.3674762819182,
+      -99.96585705141516
+    ],
+    "hgb_tuned-cost_rule|recall_fpr0.01|pooled": [
+      0.147825418143284,
+      0.20783226491772222
+    ],
+    "hgb_tuned-cost_rule|recall_fpr0.01|t_over_datasets": [
+      0.10404644001510688,
+      0.2510660326262105
+    ],
+    "hgb_tuned-rule_scorecard|pr_auc|pooled": [
+      0.2100689253370026,
+      0.2742354402189443
+    ],
+    "hgb_tuned-rule_scorecard|pr_auc|t_over_datasets": [
+      0.20366991979515325,
+      0.28954678394047306
+    ],
+    "hgb_tuned-rule_scorecard|cost_cost|pooled": [
+      -40.418749999999996,
+      -13.245833333333337
+    ],
+    "hgb_tuned-rule_scorecard|cost_cost|t_over_datasets": [
+      -57.56234673446196,
+      3.7290134011286327
+    ],
+    "hgb_tuned-rule_scorecard|recall_fpr0.01|pooled": [
+      -0.00797959348048508,
+      0.011942673811651674
+    ],
+    "hgb_tuned-rule_scorecard|recall_fpr0.01|t_over_datasets": [
+      -0.03306388051058268,
+      0.037450175751669965
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/summary.json",
+      "sha256": "23a88211369a142b4a0fd58083fd1607dc3c419b0b484e992fa62150ea1aee70"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/tables.md",
+      "sha256": "0d159f4aaf60c51af1d0369209dc68f192aad881f98993bb38b60131257c2e99"
+    }
+  ],
+  "notes": "12 cells = 4 datasets (shipped file + fresh draws 2001-2003) x 3 split designs; thresholds chosen on validation; pooled CI = mean of per-cell paired row-bootstrap draws (1,000 each); t CI over cells. rules are written from PaySim folklore, which the generator implements"
+}
