@@ -1,0 +1,150 @@
+{
+  "experiment_id": "a18-baselines.feature_groups.20261216T044854.bc14ea5bea",
+  "study": "a18-baselines",
+  "name": "feature_groups",
+  "timestamp": "2026-12-16T04:48:54+00:00",
+  "git": {
+    "commit": "fa83dad766b6c5ea17314d39036060d65d0d7aa0",
+    "branch": "sprint/a18-baselines-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "7c9eb6f251d45b6275fb2fbe85acd6924d7f69c0637f9da519e95cbeef0740f7",
+  "split": "random (project's 70/15/15) + temporal (steps <= q70 / q85 / later) + grouped by destination (70/15/15)",
+  "seeds": [
+    42,
+    2001,
+    2002,
+    2003
+  ],
+  "config": {
+    "pairs": [
+      "hgb_tuned-hgb_tuned_no_history",
+      "hgb_tuned-hgb_tuned_no_balance_errors",
+      "hgb_tuned-hgb_tuned_no_abs_time"
+    ],
+    "n_boot": 1000,
+    "fpr_targets": [
+      0.001,
+      0.01
+    ],
+    "cost": "10*FN + FP"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "hgb_tuned-hgb_tuned_no_history|pr_auc|mean": 0.06276156204096019,
+    "hgb_tuned-hgb_tuned_no_history|pr_auc|p_holm": 0.005994005994005994,
+    "hgb_tuned-hgb_tuned_no_history|cost_cost|mean": -22.783916666666666,
+    "hgb_tuned-hgb_tuned_no_history|cost_cost|p_holm": 0.005994005994005994,
+    "hgb_tuned-hgb_tuned_no_history|recall_fpr0.01|mean": 0.009976695740669244,
+    "hgb_tuned-hgb_tuned_no_history|recall_fpr0.01|p_holm": 0.007992007992007992,
+    "hgb_tuned-hgb_tuned_no_balance_errors|pr_auc|mean": 0.367312968988275,
+    "hgb_tuned-hgb_tuned_no_balance_errors|pr_auc|p_holm": 0.005994005994005994,
+    "hgb_tuned-hgb_tuned_no_balance_errors|cost_cost|mean": -205.04391666666666,
+    "hgb_tuned-hgb_tuned_no_balance_errors|cost_cost|p_holm": 0.005994005994005994,
+    "hgb_tuned-hgb_tuned_no_balance_errors|recall_fpr0.01|mean": 0.11743480275428117,
+    "hgb_tuned-hgb_tuned_no_balance_errors|recall_fpr0.01|p_holm": 0.005994005994005994,
+    "hgb_tuned-hgb_tuned_no_abs_time|pr_auc|mean": 0.005639698146410991,
+    "hgb_tuned-hgb_tuned_no_abs_time|pr_auc|p_holm": 0.0939060939060939,
+    "hgb_tuned-hgb_tuned_no_abs_time|cost_cost|mean": 2.638,
+    "hgb_tuned-hgb_tuned_no_abs_time|cost_cost|p_holm": 0.44955044955044954,
+    "hgb_tuned-hgb_tuned_no_abs_time|recall_fpr0.01|mean": 0.0,
+    "hgb_tuned-hgb_tuned_no_abs_time|recall_fpr0.01|p_holm": 1.0
+  },
+  "ci": {
+    "hgb_tuned-hgb_tuned_no_history|pr_auc|pooled": [
+      0.047237579714244665,
+      0.08082409180218154
+    ],
+    "hgb_tuned-hgb_tuned_no_history|pr_auc|t_over_datasets": [
+      0.03451316133744431,
+      0.09207266253753749
+    ],
+    "hgb_tuned-hgb_tuned_no_history|cost_cost|pooled": [
+      -33.668749999999996,
+      -11.997916666666669
+    ],
+    "hgb_tuned-hgb_tuned_no_history|cost_cost|t_over_datasets": [
+      -33.81586771309839,
+      -12.017465620234946
+    ],
+    "hgb_tuned-hgb_tuned_no_history|recall_fpr0.01|pooled": [
+      0.0031623303228787594,
+      0.018262702177976133
+    ],
+    "hgb_tuned-hgb_tuned_no_history|recall_fpr0.01|t_over_datasets": [
+      -0.008699981087651628,
+      0.028489454120841782
+    ],
+    "hgb_tuned-hgb_tuned_no_balance_errors|pr_auc|pooled": [
+      0.3325839671249125,
+      0.403679061960534
+    ],
+    "hgb_tuned-hgb_tuned_no_balance_errors|pr_auc|t_over_datasets": [
+      0.2575072030138366,
+      0.48267701536554924
+    ],
+    "hgb_tuned-hgb_tuned_no_balance_errors|cost_cost|pooled": [
+      -228.5875,
+      -181.91041666666666
+    ],
+    "hgb_tuned-hgb_tuned_no_balance_errors|cost_cost|t_over_datasets": [
+      -272.48806244870826,
+      -137.84527088462505
+    ],
+    "hgb_tuned-hgb_tuned_no_balance_errors|recall_fpr0.01|pooled": [
+      0.09263956381122097,
+      0.1428953641916015
+    ],
+    "hgb_tuned-hgb_tuned_no_balance_errors|recall_fpr0.01|t_over_datasets": [
+      0.03609786827587473,
+      0.1997661159897376
+    ],
+    "hgb_tuned-hgb_tuned_no_abs_time|pr_auc|pooled": [
+      -0.0006171830932016222,
+      0.012088838350156353
+    ],
+    "hgb_tuned-hgb_tuned_no_abs_time|pr_auc|t_over_datasets": [
+      -0.002080733585726546,
+      0.013159882671302324
+    ],
+    "hgb_tuned-hgb_tuned_no_abs_time|cost_cost|pooled": [
+      -4.502083333333333,
+      9.504166666666663
+    ],
+    "hgb_tuned-hgb_tuned_no_abs_time|cost_cost|t_over_datasets": [
+      -10.328851191658831,
+      15.328851191658831
+    ],
+    "hgb_tuned-hgb_tuned_no_abs_time|recall_fpr0.01|pooled": [
+      0.0,
+      0.0
+    ],
+    "hgb_tuned-hgb_tuned_no_abs_time|recall_fpr0.01|t_over_datasets": [
+      0.0,
+      0.0
+    ]
+  },
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/summary.json",
+      "sha256": "23a88211369a142b4a0fd58083fd1607dc3c419b0b484e992fa62150ea1aee70"
+    },
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_887c7cc3-421-1/experiments/results/a18-baselines/tables.md",
+      "sha256": "0d159f4aaf60c51af1d0369209dc68f192aad881f98993bb38b60131257c2e99"
+    }
+  ],
+  "notes": "12 cells = 4 datasets (shipped file + fresh draws 2001-2003) x 3 split designs; thresholds chosen on validation; pooled CI = mean of per-cell paired row-bootstrap draws (1,000 each); t CI over cells. history / balance errors / time"
+}
