@@ -62,7 +62,7 @@ Account-history features are computed from strictly earlier transactions only (`
 | split_transaction | 0.603 | 0.862 |
 | combined | 0.552 | 0.655 |
 
-Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; see `reports/robustness.md` for its false-positive cost.
+Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; its recall above is measured on attacks the model was trained on; attacks held out of training are recovered less or not at all, and a model hardened without the `combined` family detects `consistent_dest` worse than the unhardened one (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, A05-04). See `reports/robustness.md` for the false-positive cost of hardening.
 
 - Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.291 for the hardened model, 0.999 against the full stack (review band + OOD). Most common edit: `newbalanceDest`.
 
@@ -131,9 +131,9 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 
 ## Are the safety mechanisms themselves tested?
 
-- Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones. These rates are measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`).
+- Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones. These rates are measured on the project's own corpus (in-sample); on an independent white-box corpus the gate as it was before the sprint fixes caught 38% of the bad notes its stated checks cover (71% after the fixes) and 15% of all bad notes, and falsely rejected 18% of faithful notes, which the fixes did not change (`docs/llm_safety_red_team.md`, LLM-00).
 - Explanation deletion test: replacing the top-5 attributed features with legitimate-traffic medians drops fraud log-odds 2.1x more than replacing 5 random features.
-- Prompt injection: 6 payloads planted in the identifier fields reached the LLM's facts 0 times (allow-listed numeric facts only); had a writer complied, the gate rejects flipped action 100%, cited approval 100%, echoed payload 100%; a payload in `type` is stopped by the schema gate.
+- Prompt injection: 6 payloads planted in the identifier fields reached the LLM's facts 0 times; had a writer complied, the gate rejects flipped action 100%, cited approval 100%, echoed payload 100%; a payload in `type` is refused by the narrator before any facts are built (the facts carry `type` from a closed set of five).
 
 ## Limitations and ethical considerations
 

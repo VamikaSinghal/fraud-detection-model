@@ -5,12 +5,12 @@ _Generated 2000-01-01 by `fraud-report`. Data: synthetic PaySim-shaped data from
 ## Executive summary
 
 - **Model.** `hist_gradient_boosting` wins on validation PR-AUC; on the test split it reaches PR-AUC 0.8887, precision 0.5761 and recall 0.9138 at a cost-tuned threshold of 0.6053.
-- **Confidence.** With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]; differences smaller than that are noise.
+- **Confidence.** With 58 test frauds the PR-AUC 95% interval is [0.81, 0.95] and recall's is [0.83, 0.98]. These intervals hold this model and its threshold fixed; they are not the yardstick for a difference between two models, which should be judged by the paired bootstrap of that difference on the same test rows (`confidence.paired_bootstrap`), whose spread depends on the pair compared (`docs/statistical_reliability_audit.md`, STAT-04 and section 5.3).
 - **Scorecard.** Across 3 models no single one dominates; `hist_gradient_boosting` is best on 6 of 9 axes and loses on precision, boundary distance, privacy (MI AUC).
 - **Tuning.** Hyperparameters come from a seeded random search on the validation split (`reports/tuning.md`).
 - **Features.** Most load-bearing group: `balance_errors` (-0.408 PR-AUC when removed); account-history features are computed from strictly earlier transactions only.
 - **Training.** Lowest test cost from `balanced` weighting with a `tuned` threshold (89).
-- **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78%.
+- **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78% on attacks the model was trained on; attacks held out of training are recovered less or not at all, and a model hardened without the `combined` family detects `consistent_dest` worse than the unhardened one (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, A05-04).
 - **Fragility.** 49% of detected frauds can be hidden with consistent edits under 10% relative change (median distance 0.103 -> 0.291 after hardening).
 - **Uncertainty.** A 5-member bootstrap ensemble disagrees 80x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.889 as an ensemble).
 - **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.
@@ -27,7 +27,7 @@ _Generated 2000-01-01 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Release gate.** `models/hardened.joblib` vs champion: **hold** (test PR-AUC: 0.8345 vs champion 0.8887; recall at own threshold: 0.8621 vs champion 0.9138; worst FPR disparity: 5.8795 vs champion 4.1869).
 - **Explanations.** Top reason survives a 1% jitter 70% of the time; baseline and hardened models agree on it 18% of the time.
 - **Lineage.** Model fingerprint `d26f74f8446a19e3`; stale at report time: release, feedback, poison.
-- **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the corpus the gate was developed against; an independently written corpus gives much lower catch rates and some false rejections (`docs/llm_safety_red_team.md`); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 injection payloads reach the LLM.
+- **Safety mechanisms.** The narrative faithfulness gate catches 100% of fabricated case notes and rejects 0% of faithful ones, measured on the project's own corpus (in-sample); on an independent white-box corpus the gate as it was before the sprint fixes caught 38% of the bad notes its stated checks cover (71% after the fixes) and 15% of all bad notes, and falsely rejected 18% of faithful notes, which the fixes did not change (`docs/llm_safety_red_team.md`, LLM-00); the explanation deletion test gives a top-5 vs random ratio of 2.1; 0 of 6 payloads in the identifier fields reach the facts; a payload in `type` is refused by the narrator.
 
 Model card: [MODEL_CARD.md](MODEL_CARD.md). Datasheet: [DATASHEET.md](DATASHEET.md). Threat model: [THREAT_MODEL.md](THREAT_MODEL.md). Design: [SPEC.md](SPEC.md). Architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
 
