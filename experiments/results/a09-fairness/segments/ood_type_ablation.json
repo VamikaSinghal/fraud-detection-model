@@ -1,0 +1,141 @@
+{
+  "data": "synthetic PaySim-shaped; shipped test split (data/processed/test.parquet)",
+  "fit": {
+    "rows": 210000,
+    "validation_rows_for_cutoff": 45000,
+    "flag_rate": 0.01,
+    "trees": 200,
+    "seed": 42
+  },
+  "dropped_columns": [
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+  ],
+  "variants": {
+    "shipped": {
+      "legit_rows": 44942,
+      "legit_flagged": 379,
+      "legit_flag_rate": 0.008433091540207379,
+      "legit_flagged_by_isolation_forest": 379,
+      "legit_flagged_by_range_envelope": 2,
+      "fraud_flag_rate": 0.3275862068965517,
+      "by_type": {
+        "CASH_IN": {
+          "legit_rows": 9918,
+          "flagged": 61,
+          "flag_rate": 0.006150433555152248,
+          "ratio_to_all_legit": 0.7293213320201908
+        },
+        "CASH_OUT": {
+          "legit_rows": 15802,
+          "flagged": 91,
+          "flag_rate": 0.005758764713327427,
+          "ratio_to_all_legit": 0.6828770547397394
+        },
+        "DEBIT": {
+          "legit_rows": 423,
+          "flagged": 50,
+          "flag_rate": 0.1182033096926714,
+          "ratio_to_all_legit": 14.016604602132025
+        },
+        "PAYMENT": {
+          "legit_rows": 15221,
+          "flagged": 124,
+          "flag_rate": 0.008146639511201629,
+          "ratio_to_all_legit": 0.9660323823546796
+        },
+        "TRANSFER": {
+          "legit_rows": 3578,
+          "flagged": 53,
+          "flag_rate": 0.014812744550027948,
+          "ratio_to_all_legit": 1.7565022838188813
+        }
+      }
+    },
+    "refit_all_columns": {
+      "legit_rows": 44942,
+      "legit_flagged": 379,
+      "legit_flag_rate": 0.008433091540207379,
+      "legit_flagged_by_isolation_forest": 379,
+      "legit_flagged_by_range_envelope": 2,
+      "fraud_flag_rate": 0.3275862068965517,
+      "by_type": {
+        "CASH_IN": {
+          "legit_rows": 9918,
+          "flagged": 61,
+          "flag_rate": 0.006150433555152248,
+          "ratio_to_all_legit": 0.7293213320201908
+        },
+        "CASH_OUT": {
+          "legit_rows": 15802,
+          "flagged": 91,
+          "flag_rate": 0.005758764713327427,
+          "ratio_to_all_legit": 0.6828770547397394
+        },
+        "DEBIT": {
+          "legit_rows": 423,
+          "flagged": 50,
+          "flag_rate": 0.1182033096926714,
+          "ratio_to_all_legit": 14.016604602132025
+        },
+        "PAYMENT": {
+          "legit_rows": 15221,
+          "flagged": 124,
+          "flag_rate": 0.008146639511201629,
+          "ratio_to_all_legit": 0.9660323823546796
+        },
+        "TRANSFER": {
+          "legit_rows": 3578,
+          "flagged": 53,
+          "flag_rate": 0.014812744550027948,
+          "ratio_to_all_legit": 1.7565022838188813
+        }
+      }
+    },
+    "refit_without_type": {
+      "legit_rows": 44942,
+      "legit_flagged": 395,
+      "legit_flag_rate": 0.008789105958791331,
+      "legit_flagged_by_isolation_forest": 395,
+      "legit_flagged_by_range_envelope": 2,
+      "fraud_flag_rate": 0.27586206896551724,
+      "by_type": {
+        "CASH_IN": {
+          "legit_rows": 9918,
+          "flagged": 66,
+          "flag_rate": 0.006654567453115548,
+          "ratio_to_all_legit": 0.7571381531086555
+        },
+        "CASH_OUT": {
+          "legit_rows": 15802,
+          "flagged": 122,
+          "flag_rate": 0.007720541703581825,
+          "ratio_to_all_legit": 0.8784217347908212
+        },
+        "DEBIT": {
+          "legit_rows": 423,
+          "flagged": 5,
+          "flag_rate": 0.01182033096926714,
+          "ratio_to_all_legit": 1.3448843403058324
+        },
+        "PAYMENT": {
+          "legit_rows": 15221,
+          "flagged": 175,
+          "flag_rate": 0.011497273503711977,
+          "ratio_to_all_legit": 1.3081277615286675
+        },
+        "TRANSFER": {
+          "legit_rows": 3578,
+          "flagged": 27,
+          "flag_rate": 0.007546115148127445,
+          "ratio_to_all_legit": 0.8585759670560599
+        }
+      }
+    }
+  },
+  "control_reproduces_shipped_flags": true,
+  "control_rows_differing_from_shipped": 0
+}
