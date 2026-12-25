@@ -1,0 +1,72 @@
+{
+  "experiment_id": "a20-portfolio.ci_workflow_on_clean_copy_wip_373d705.20261216T045611.e1f3319ba4",
+  "study": "a20-portfolio",
+  "name": "ci_workflow_on_clean_copy_wip_373d705",
+  "timestamp": "2026-12-16T04:56:11+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "4706abc1867b01252f3815e955330c73615d8ae90b9cd88bed5bb05834e1f6f6",
+  "split": "the CI smoke run: 60,000 synthetic rows (synth --rows 60000), random 70/15/15 (stratified)",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "code_commit": "373d705280ecc53ec31fdd1ca731b37a341162d4",
+    "failed_steps": [
+      "pytest"
+    ],
+    "reruns": [],
+    "steps_file": "ci_replica.steps",
+    "steps_file_sha256_at_commit": "29573eb554dfa36d",
+    "scripts": {
+      "run_steps.sh": "ffb31dee92da8136",
+      "clean_copy.sh": "d0a35c6d9068887c",
+      "run_all.sh": "577eba3c5276dad3"
+    },
+    "data_fingerprint_from": "the 60,000-row CSV of the CI replica at 373d705"
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "steps": 20,
+    "steps_nonzero_exit": 1,
+    "steps_nonzero_exit_after_reruns": 1,
+    "total_wall_seconds": 537,
+    "max_peak_rss_mb": 829.5,
+    "test_pr_auc": 0.6984,
+    "test_precision": 0.2703,
+    "test_recall": 0.9091,
+    "threshold": 0.0,
+    "test_tp": 10,
+    "test_fp": 27,
+    "pytest_failed": 3,
+    "pytest_passed": 712,
+    "pytest_xfailed": 43
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/runs.json",
+      "sha256": "43caafc52a0a3fb5e1dcfe4da954ae93c51e97684e1e248159a61aced611d944"
+    },
+    {
+      "path": "experiments/results/a20-portfolio/runs.md",
+      "sha256": "1e4714c2c0f753313de0aa43493655cfe1cac3db039c2135f52e63e01896062a"
+    }
+  ],
+  "notes": ".github/workflows/ci.yml step by step on a clean copy of the commit; uv replaced by the shared virtualenv; the test metrics are the smoke pipeline's, on 60,000 rows"
+}

@@ -1,0 +1,175 @@
+{
+  "data": "synthetic PaySim-shaped, data/raw/synthetic.csv (300,000 rows); random 70/15/15 split",
+  "pipeline_splits": "data/processed/*.parquet written by fraud_detection.data (data.main)",
+  "notebook_splits": "notebooks/02_features.ipynb last cell, recomputed in memory",
+  "rows": {
+    "train": {
+      "rows_pipeline": 210000,
+      "rows_notebook": 210000,
+      "identical_row_sets": true,
+      "history_columns_in_notebook_file": []
+    },
+    "val": {
+      "rows_pipeline": 45000,
+      "rows_notebook": 45000,
+      "identical_row_sets": true,
+      "history_columns_in_notebook_file": []
+    },
+    "test": {
+      "rows_pipeline": 45000,
+      "rows_notebook": 45000,
+      "identical_row_sets": true,
+      "history_columns_in_notebook_file": []
+    }
+  },
+  "history_differs_share": {
+    "dest_prior_txns": {
+      "test_rows": 0.4338,
+      "test_frauds": 0.569
+    },
+    "dest_prior_amount": {
+      "test_rows": 0.433,
+      "test_frauds": 0.569
+    },
+    "dest_prior_txns_24h": {
+      "test_rows": 0.3228,
+      "test_frauds": 0.1379
+    },
+    "orig_prior_txns": {
+      "test_rows": 0.0001,
+      "test_frauds": 0.0
+    },
+    "orig_prior_amount": {
+      "test_rows": 0.0001,
+      "test_frauds": 0.0
+    },
+    "orig_prior_txns_24h": {
+      "test_rows": 0.0,
+      "test_frauds": 0.0
+    }
+  },
+  "shipped_model": {
+    "threshold": 0.6053,
+    "frauds": 58,
+    "pipeline": {
+      "pr_auc": 0.8886999600131764,
+      "recall": 0.9137931034482759,
+      "precision": 0.5760869565217391,
+      "flagged": 92
+    },
+    "notebook": {
+      "pr_auc": 0.8511576549745558,
+      "recall": 0.8793103448275862,
+      "precision": 0.5604395604395604,
+      "flagged": 91
+    },
+    "paired_bootstrap_notebook_minus_pipeline": {
+      "pr_auc_diff_ci95": [
+        -0.0706,
+        -0.0117
+      ],
+      "recall_diff_ci95": [
+        -0.0862,
+        0.0
+      ],
+      "boot": 1000,
+      "resampling": "rows, stratified by class, same rows in both arms"
+    },
+    "deployed_decision": {
+      "pipeline": {
+        "fraud": {
+          "fraud": 12,
+          "review": 43,
+          "legit": 3
+        },
+        "legit": {
+          "fraud": 0,
+          "review": 483,
+          "legit": 44459
+        }
+      },
+      "notebook": {
+        "fraud": {
+          "fraud": 8,
+          "review": 46,
+          "legit": 4
+        },
+        "legit": {
+          "fraud": 0,
+          "review": 428,
+          "legit": 44514
+        }
+      }
+    }
+  },
+  "retrain": {
+    "model": "hist_gradient_boosting with models/tuned_params.json",
+    "threshold": "cost-tuned on each version's own validation split",
+    "runs": [
+      {
+        "seed": 0,
+        "pipeline": {
+          "pr_auc": 0.8723,
+          "recall": 0.8966,
+          "precision": 0.52,
+          "threshold": 0.6308,
+          "tp": 52,
+          "fp": 48
+        },
+        "notebook": {
+          "pr_auc": 0.8236,
+          "recall": 0.8448,
+          "precision": 0.5,
+          "threshold": 0.7174,
+          "tp": 49,
+          "fp": 49
+        }
+      },
+      {
+        "seed": 1,
+        "pipeline": {
+          "pr_auc": 0.8785,
+          "recall": 0.8448,
+          "precision": 0.6622,
+          "threshold": 0.9393,
+          "tp": 49,
+          "fp": 25
+        },
+        "notebook": {
+          "pr_auc": 0.8213,
+          "recall": 0.7931,
+          "precision": 0.6479,
+          "threshold": 0.9471,
+          "tp": 46,
+          "fp": 25
+        }
+      },
+      {
+        "seed": 2,
+        "pipeline": {
+          "pr_auc": 0.8514,
+          "recall": 0.8103,
+          "precision": 0.662,
+          "threshold": 0.9736,
+          "tp": 47,
+          "fp": 24
+        },
+        "notebook": {
+          "pr_auc": 0.8071,
+          "recall": 0.8276,
+          "precision": 0.6076,
+          "threshold": 0.9595,
+          "tp": 48,
+          "fp": 31
+        }
+      }
+    ],
+    "pr_auc_diff_per_seed": [
+      -0.0487,
+      -0.0572,
+      -0.0443
+    ],
+    "pr_auc_diff_mean": -0.0501
+  },
+  "runtime_s": 122.9
+}
