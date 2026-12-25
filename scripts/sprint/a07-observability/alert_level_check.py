@@ -14,6 +14,8 @@ is rescored. Two questions:
   a 95% Clopper-Pearson interval on that count. Windows of one world are correlated and the 45k windows overlap, so
   a world bootstrap over 6 worlds that all alarm in every window returns the degenerate interval [1, 1].
 
+Per scenario it also stores the range of the hourOfDay PSI (the feature behind the daytime profile's warn verdicts).
+
 Same window selection as analyse.py (day-0 windows excluded as burn-in). Writes alert_level_check.json.
 Data: synthetic PaySim-shaped only.
 """
@@ -73,7 +75,10 @@ def main():
         bat = analyse.Battery(cal)
         out = {"null_held_out": levels(held)}
         for name, d in sc.groupby("scenario"):
-            out[name] = levels(d) | {"battery_by_world": by_world(bat.alarm(d), d)}
+            out[name] = levels(d) | {"battery_by_world": by_world(bat.alarm(d), d),
+                                     "psi_hourOfDay_min_median_max": [float(d.psi_hourOfDay.min()),
+                                                                      float(d.psi_hourOfDay.median()),
+                                                                      float(d.psi_hourOfDay.max())]}
         res["sizes"][int(size)] = out
         for name, v in out.items():
             bw = v.get("battery_by_world")
