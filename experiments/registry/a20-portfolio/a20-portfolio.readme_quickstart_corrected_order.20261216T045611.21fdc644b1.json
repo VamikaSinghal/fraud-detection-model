@@ -1,0 +1,80 @@
+{
+  "experiment_id": "a20-portfolio.readme_quickstart_corrected_order.20261216T045611.21fdc644b1",
+  "study": "a20-portfolio",
+  "name": "readme_quickstart_corrected_order",
+  "timestamp": "2026-12-16T04:56:11+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random 70/15/15 (stratified), test 45,000 rows / 58 frauds",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "code_commit": "c598b08d37eb41e2e5844bfbc68cc7ebe1a9699c",
+    "failed_steps": [
+      "monitor",
+      "demo"
+    ],
+    "reruns": [
+      {
+        "step": "demo",
+        "exit": 0,
+        "seconds": 182,
+        "peak_rss_bytes": "327434240",
+        "reason": "the check script, not the project, failed the first time: AppTest resolved the relative app path against the script folder; fixed in demo_smoke.py and re-run in the same finished copy while the notebooks ran there (the dashboard reads no processed split, so notebook 02 rewriting them does not touch it); the wall time includes about 170 s waiting for a compute slot (7 s of CPU)"
+      }
+    ],
+    "steps_file": "tune_first.steps",
+    "steps_file_sha256_at_commit": "bd5f9d65d7066d8b",
+    "scripts": {
+      "run_steps.sh": "ffb31dee92da8136",
+      "clean_copy.sh": "d0a35c6d9068887c",
+      "run_all.sh": "577eba3c5276dad3"
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "steps": 47,
+    "steps_nonzero_exit": 2,
+    "steps_nonzero_exit_after_reruns": 1,
+    "total_wall_seconds": 1899,
+    "max_peak_rss_mb": 499.2,
+    "lineage_strict_exit": 0,
+    "test_pr_auc": 0.8887,
+    "test_precision": 0.5761,
+    "test_recall": 0.9138,
+    "threshold": 0.6053,
+    "test_tp": 53,
+    "test_fp": 39,
+    "readme_bullets_identical": 16,
+    "readme_bullets_changed": 8
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/runs.json",
+      "sha256": "43caafc52a0a3fb5e1dcfe4da954ae93c51e97684e1e248159a61aced611d944"
+    },
+    {
+      "path": "experiments/results/a20-portfolio/runs.md",
+      "sha256": "1e4714c2c0f753313de0aa43493655cfe1cac3db039c2135f52e63e01896062a"
+    }
+  ],
+  "notes": "this branch's README quick start, both blocks, command for command on a clean copy; monitor exits 2 by design on an alert verdict; demo failed once because of the check script and passed when re-run (runs/tune_first/reruns.tsv)"
+}

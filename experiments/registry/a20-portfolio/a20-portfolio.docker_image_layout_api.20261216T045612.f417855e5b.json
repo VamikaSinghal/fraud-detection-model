@@ -1,0 +1,51 @@
+{
+  "experiment_id": "a20-portfolio.docker_image_layout_api.20261216T045612.f417855e5b",
+  "study": "a20-portfolio",
+  "name": "docker_image_layout_api",
+  "timestamp": "2026-12-16T04:56:12+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random 70/15/15 (stratified), test 45,000 rows / 58 frauds",
+  "seeds": [],
+  "config": {
+    "script": {
+      "image_smoke.py": "b18fd00d685fca61"
+    },
+    "image_model_files": [
+      "best.joblib"
+    ]
+  },
+  "model": "hist_gradient_boosting (models/best.joblib)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "image_monitor_status": 503,
+    "image_evasion_risk_present": false,
+    "image_ensemble_loaded": false,
+    "image_explain_status": 200,
+    "repository_monitor_status": 200,
+    "repository_evasion_risk_present": true
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/image_smoke.json",
+      "sha256": "926e9384c6737e02609d875c2a44ce7f36b3c3892b7a6d7164fac465f45755d0"
+    }
+  ],
+  "notes": "FastAPI app in-process against the Dockerfile's file layout vs the repository's"
+}

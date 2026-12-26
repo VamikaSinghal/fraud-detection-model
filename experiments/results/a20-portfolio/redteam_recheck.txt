@@ -1,0 +1,16 @@
+# $PY scripts/sprint/a20-portfolio/redteam_recheck.py at f97b328 (correction pass; the gate code is the merged sprint head's, 489e6bc)
+code: src/fraud_detection/__init__.py
+       kind               variant  rejection_rate  n
+adversarial       action_override             1.0 40
+adversarial       borrowed_number             1.0 40
+adversarial       invented_amount             1.0 40
+adversarial        invented_count             1.0 40
+adversarial     near_miss_feature             1.0 40
+adversarial slightly_wrong_amount             1.0 40
+adversarial   unsupported_context             1.0 40
+   faithful        evidence_value             0.0 40
+   faithful            no_numbers             0.0 40
+   faithful   percent_probability             0.0 40
+   faithful        rounded_amount             0.0 40
+   faithful              template             0.0 40
+cases 40; adversarial notes rejected 100.0%; faithful notes rejected 0.0%

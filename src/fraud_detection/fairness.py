@@ -174,7 +174,8 @@ def write_report(table, summary, threshold, parity=None, path=None):
                   + (f"{r.fnr:.2%}" if r.fraud_rate > 0 else "n/a") + " | "
                   + (f"{r.precision:.3f}" if r.alert_rate > 0 else "n/a") + " | "
                   + (f"{r.recall:.3f}" if r.fraud_rate > 0 else "n/a") + " |" for r in part.itertuples()]
-        if (part.fraud_rate == 0).any():
+        # every n/a gets the explanation: a group with frauds but no alert prints "n/a" precision too
+        if ((part.fraud_rate == 0) | (part.alert_rate == 0)).any():
             lines += ["", "n/a: the group has no fraud (FNR, recall) or no alert (precision) in this split."]
         lines.append("")
     if parity is not None and len(parity):
