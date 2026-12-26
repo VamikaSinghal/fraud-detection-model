@@ -104,6 +104,14 @@ def plot(psi_s: pd.Series, daily: pd.DataFrame, path):
     fig.tight_layout(); fig.savefig(path, dpi=120); plt.close(fig)
 
 
+UNDEFINED = "—"  # how the daily table prints a rate with no denominator that day
+
+
+def _daily_rate(v: float) -> str:
+    """Recall or precision for the daily table. NaN (no frauds, or no alerts, that day) used to print as 'nan'."""
+    return UNDEFINED if pd.isna(v) else f"{v:.2f}"
+
+
 def write_report(random_m, temporal_m, psi_s, daily, path=None):
     path = path or DRIFT_PATH
     flagged = psi_s[psi_s > 0.10]
@@ -132,7 +140,9 @@ def write_report(random_m, temporal_m, psi_s, daily, path=None):
               "| Day | Transactions | Fraud rate | Alert rate | Mean score | Recall | Precision |",
               "|---|---|---|---|---|---|---|"]
     lines += [f"| {d} | {r.transactions:,} | {r.fraud_rate:.4%} | {r.alert_rate:.4%} | {r.mean_score:.4f} | "
-              f"{r.recall:.2f} | {r.precision:.2f} |" for d, r in daily.iterrows()]
+              f"{_daily_rate(r.recall)} | {_daily_rate(r.precision)} |" for d, r in daily.iterrows()]
+    if daily[["recall", "precision"]].isna().to_numpy().any():
+        lines += ["", f"{UNDEFINED}: undefined (recall on a day without frauds, precision on a day without alerts)."]
     lines += ["", "Figure: `reports/figures/drift.png`.", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines))

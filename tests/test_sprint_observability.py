@@ -6,13 +6,16 @@ Regression tests for the bugs fixed in this sprint (each fails on the code befor
 - drift.psi: binary and near-constant features always got a PSI of 0.0;
 - monitor: the reference dropped those same features, so nine model inputs were never checked;
 - drift.daily_monitoring: recall read 0.00 on a day without frauds (and precision on a day without alerts);
+- drift.write_report: that undefined recall then printed as 'nan' in the daily table (found by independent
+  verification);
 - monitor/replay: the reference path was bound at import time (AUD-39 remainder).
 
 Tests of the study's own machinery (scripts/sprint/a07-observability): the window statistics reproduce
 monitor.check_features, the KS statistic matches scipy, incremental re-scoring equals full scoring, the scenario
 transforms change what they claim and nothing else, the max-statistic battery holds its family-wise false-alarm rate,
-the label-delay power calculation matches a simulation, the retrain check's stratified test is calibrated, and the
-coverage check measures the added inputs. Everything runs on small synthetic worlds.
+the label-delay power calculation matches a simulation, the retrain check's stratified test is calibrated, the
+coverage check measures the added inputs, and the two checks written for the corrections (power counted by world,
+two-sided p-values) compute what they say. Everything runs on small synthetic worlds.
 """
 
 import importlib
@@ -135,6 +138,23 @@ def test_daily_monitoring_leaves_recall_undefined_on_a_day_without_frauds():
     d = drift.daily_monitoring(test, np.array([0.9, 0.1, 0.7, 0.1, 0.2]), 0.5)
     assert d.loc[0, "recall"] == 1.0 and d.loc[0, "precision"] == 0.5
     assert np.isnan(d.loc[1, "recall"]) and np.isnan(d.loc[1, "precision"])  # were 0.00 and 0.00
+
+
+def test_drift_report_prints_undefined_daily_rates_as_a_dash(tmp_path):
+    """Once recall is NaN on a day without frauds, the daily table of reports/drift.md printed it as 'nan'. It prints
+    an em dash with a one-line legend; defined rates keep two decimals, and a table without gaps gets no legend."""
+    test = pd.DataFrame({"step": [1, 2, 3, 25, 26], config.TARGET: [1, 0, 0, 0, 0]})
+    daily = drift.daily_monitoring(test, np.array([0.9, 0.1, 0.7, 0.1, 0.2]), 0.5)
+    m = dict.fromkeys(("pr_auc", "roc_auc", "precision", "recall", "f1", "threshold"), 0.5)
+    path = tmp_path / "drift.md"
+    drift.write_report(m, m, pd.Series({"amount": 0.01}), daily, path)
+    lines = path.read_text().splitlines()
+    day = {line.split(" | ")[0]: line for line in lines if line.startswith(("| 0 |", "| 1 |"))}
+    assert day["| 0"].endswith("| 1.00 | 0.50 |")
+    assert day["| 1"].endswith("| — | — |"), day["| 1"]  # was '| nan | nan |'
+    assert sum(line.startswith("—: undefined") for line in lines) == 1
+    drift.write_report(m, m, pd.Series({"amount": 0.01}), daily.iloc[:1], path)
+    assert "undefined" not in path.read_text()
 
 
 def test_reference_path_follows_the_models_directory(tmp_path, monkeypatch):
@@ -363,3 +383,37 @@ def test_coverage_check_measures_the_inputs_the_reference_drops():
     assert a.loc[a["size"] == 45_000, "type_TRANSFER"].max() < 0.005
     assert b.loc[b["size"] == 45_000, "type_TRANSFER"].min() > 0.25
     assert a["orig_prior_txns_24h"].max() < 0.01
+
+
+def test_alert_level_check_counts_power_by_world():
+    """With worlds as the unit, 6 of 6 worlds alarming in every window is a 95% Clopper-Pearson interval of
+    [0.025 ** (1/6), 1] = [0.54, 1], not the degenerate [1, 1] a world bootstrap returns."""
+    alc = _module("alert_level_check")
+    lo, hi = alc.clopper_pearson(6, 6)
+    assert lo == pytest.approx(0.025 ** (1 / 6)) and lo == pytest.approx(0.54, abs=0.005) and hi == 1.0
+    d = pd.DataFrame({"seed": [1, 1, 2, 2, 3, 3]})
+    out = alc.by_world(np.array([True, True, True, False, False, False]), d)
+    assert (out["worlds"], out["worlds_every_window_alarmed"], out["worlds_any_window_alarmed"]) == (3, 1, 2)
+    assert out["alarm_share_per_world"] == {"1": 1.0, "2": 0.5, "3": 0.0}
+    assert out["any_window_clopper_pearson_95"] == alc.clopper_pearson(2, 3)
+    # 0 of 18 null worlds with a false alarm in the daily check: upper bound 1 - 0.025 ** (1/18) = 0.185
+    tr = alc.trailing_by_world({"10000": {"null": {"worlds": 18, "worlds_alarmed": 0, "median_first_alarm_day": None},
+                                          "adv_change_day15": {"worlds": 6, "worlds_alarmed": 6}}})
+    assert tr["10000"]["null"]["worlds_alarmed"] == 0
+    assert tr["10000"]["null"]["clopper_pearson_95"] == pytest.approx([0.0, 1 - 0.025 ** (1 / 18)])
+    assert tr["10000"]["adv_change_day15"]["clopper_pearson_95"][0] == pytest.approx(0.025 ** (1 / 6))
+    lv = alc.levels(pd.DataFrame({"seed": [1, 1, 2], "shipped_level": [0, 1, 2],
+                                  "shipped_level_after_fixes": [0, 0, 1]}))
+    # levels: 0 ok, 1 warn, 2 alert; a warn counts as an alarm only in the warn-or-alert rate
+    assert (lv["shipped_warn_or_alert"]["hits"], lv["shipped_alert"]["hits"]) == (2, 1)
+    assert (lv["after_fixes_warn_or_alert"]["hits"], lv["after_fixes_alert"]["hits"]) == (1, 0)
+
+
+def test_sidedness_check_gives_both_tails():
+    sc = _module("sidedness_check")
+    r = sc.conditional_binomial(39, 70, 0.5)
+    assert r["p_one_sided_low"] == pytest.approx(stats.binom.cdf(39, 109, 0.5))
+    assert r["p_two_sided"] == pytest.approx(2 * r["p_one_sided_low"])  # the binomial is symmetric at 0.5
+    q = sc.poisson_low(36, 49.4)
+    assert q["p_one_sided_low"] == pytest.approx(stats.poisson.cdf(36, 49.4))
+    assert q["p_two_sided_doubled_smaller_tail"] == pytest.approx(2 * q["p_one_sided_low"])
