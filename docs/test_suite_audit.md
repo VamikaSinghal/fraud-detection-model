@@ -49,8 +49,9 @@ labelled here no longer exist under those names (a01's two pins, rewritten as
 `test_benchmark_c1_verdict_uses_a_test_of_the_difference`, replaced by an ordinary test), and five tests labelled here
 as pins are ordinary tests since their fixes (a15's SHAP-figure pin and REP-03 fingerprint pin, a13's two SEC-07
 fingerprint pins, and this audit's own TST-14 pin, whose marker was removed when a09's fix made it pass): section 4
-and Appendix A describe `653e707`. The full suite was not run to completion after the last three merges (section 14
-says why and what was run instead). Of the source files the mutants change, the merges changed `narrate.py` and
+and Appendix A describe `653e707`. The full suite was not run to completion on this branch after the last three merges (section 14
+says why and what was run instead); at its merge into `worktree-sprint` (`352204a`, 26 December) it gave 879 passed,
+4 skipped, 45 xfailed, 0 failed. Of the source files the mutants change, the merges changed `narrate.py` and
 `api.py` (the lines of M10, M17 and M11 moved, their text did not; section 5.1) and a docstring in `ood.py`; the last
 three merges changed none of them. Three files cited here changed in those three merges: `thresholds.py` (a09's fix of
 TST-14, at the line this audit cites as `:95`; line 65, the per-segment tune of TST-03, did not move), `fairness.py`
@@ -142,7 +143,8 @@ parts a and d and read b and c in `isolation.json` and the code), partially conf
 items 5, 7 and 8 or the runtime shares of item 9; it found the full suite passing at the branch head (474 passed, 4
 skipped, 44 xfailed) and lint clean. Its recommendation was to merge after wording fixes, which this version makes.
 After this branch merged the later sprint head, the full suite passed there at the fourth merge (`2a80c35`: 760
-passed, 4 skipped, 42 xfailed); after the last three merges it could not be run to completion here (section 14). No
+passed, 4 skipped, 42 xfailed); after the last three merges it could not be run to completion here (section 14), and at the
+branch's merge into `worktree-sprint` (`352204a`) it gave 879 passed, 4 skipped, 45 xfailed, 0 failed. No
 experiment in this document was re-run on the merged code, only the suite and a collection of its tests (see the note
 under the title). One finding has been fixed upstream since the verification: a09 made the change proposed for TST-14
 (section 3), so that pin is an ordinary test now.
@@ -1613,4 +1615,8 @@ disk stayed below its 2 GB floor for more than two hours (the swap of other sess
 after those merges: after the merge of `8afcea0`, the TST-14 test, first with its strict marker (it passed, so strict
 mode failed it) and then without it (passed), this audit's two guards in `tests/test_sprint_testing_fix.py` (2 passed)
 and a collection of the suite (830 tests, exit 0); at the head, ruff (clean). Not run after them: the rest of
-`tests/test_sprint_testing.py` and every other test file.
+`tests/test_sprint_testing.py` and every other test file. (Orchestrator's note, 26 December: the full suite was run
+when this branch was merged into `worktree-sprint`, in one batch with the corrected a07 and a17 audits, the
+orchestrator's follow-up branch and a one-line `api.py` fix; on the batch's last commit, `352204a`, it gave 879
+passed, 4 skipped, 45 xfailed, 0 failed (928 tests, 4 min 16 s), and ruff was clean. The 45 expected failures
+include this audit's three remaining pins, TST-03, TST-07 and TST-05 (a).)

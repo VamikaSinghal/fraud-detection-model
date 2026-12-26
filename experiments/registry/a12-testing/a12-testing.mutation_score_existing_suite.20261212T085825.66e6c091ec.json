@@ -47,12 +47,7 @@
     ],
     "kills_lost_since_969af5f": []
   },
-  "ci": {
-    "mutation_score": [
-      0.5083,
-      0.8509
-    ]
-  },
+  "ci": {},
   "runtime_s": 3434.7000000000003,
   "artifacts": [
     {
@@ -60,5 +55,5 @@
       "sha256": "9ca17a803e3393783a9248c976ccefe39937997854728523761423c0861aa65d"
     }
   ],
-  "notes": "hand-picked mutants, so the interval describes sampling noise only; survivors: M01, M08, M09, M12, M16, M20, M21"
+  "notes": "a count over 24 bugs the auditor chose, partly at suspected gaps: not a detection rate, so no interval (held_out_mechanical_mutants is the less biased figure); survivors: M01, M08, M09, M12, M16, M20, M21. Corrected on 2026-12-26 after the independent verification (docs/test_suite_audit.md, section 14): this record first carried a Wilson interval, ci.mutation_score [0.5083, 0.8509], which presented the hand-picked count as a detection rate; the metrics are unchanged, so the id's content digest no longer matches the body."
 }
