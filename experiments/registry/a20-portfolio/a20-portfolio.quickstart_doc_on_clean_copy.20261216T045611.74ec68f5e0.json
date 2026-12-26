@@ -1,0 +1,66 @@
+{
+  "experiment_id": "a20-portfolio.quickstart_doc_on_clean_copy.20261216T045611.74ec68f5e0",
+  "study": "a20-portfolio",
+  "name": "quickstart_doc_on_clean_copy",
+  "timestamp": "2026-12-16T04:56:11+00:00",
+  "git": {
+    "commit": "d3b09a896a5b70ad32438bf97f792f74a9ed09c3",
+    "branch": "sprint/a20-portfolio-r4",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim",
+  "dataset_fingerprint": "cb437d0c95def4586fb3792e1d19dd4ac050a9927db3f7b99da8b27a93ad0987",
+  "split": "random 70/15/15 (stratified), test 45,000 rows / 58 frauds",
+  "seeds": [
+    42
+  ],
+  "config": {
+    "code_commit": "005737253bc8d71a1c522beada1df58469aedbe1",
+    "failed_steps": [],
+    "reruns": [],
+    "steps_file": "quickstart.steps",
+    "steps_file_sha256_at_commit": "e6cb5801f89b7642",
+    "scripts": {
+      "run_steps.sh": "ffb31dee92da8136",
+      "clean_copy.sh": "d0a35c6d9068887c",
+      "run_all.sh": "577eba3c5276dad3"
+    }
+  },
+  "model": "hist_gradient_boosting",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "steps": 8,
+    "steps_nonzero_exit": 0,
+    "steps_nonzero_exit_after_reruns": 0,
+    "total_wall_seconds": 150,
+    "max_peak_rss_mb": 445.2,
+    "test_pr_auc": 0.8887,
+    "test_precision": 0.5761,
+    "test_recall": 0.9138,
+    "threshold": 0.6053,
+    "test_tp": 53,
+    "test_fp": 39
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "experiments/results/a20-portfolio/runs.json",
+      "sha256": "43caafc52a0a3fb5e1dcfe4da954ae93c51e97684e1e248159a61aced611d944"
+    },
+    {
+      "path": "experiments/results/a20-portfolio/runs.md",
+      "sha256": "1e4714c2c0f753313de0aa43493655cfe1cac3db039c2135f52e63e01896062a"
+    }
+  ],
+  "notes": "docs/QUICKSTART.md command for command on a clean copy"
+}
