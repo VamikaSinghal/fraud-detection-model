@@ -1,12 +1,13 @@
 # Data realism audit: what makes fraud detectable here, and which conclusions survive without it
 
 _Specialist A02 (data scientist, data realism), branch `sprint/a02-data-realism`. Every result is on **synthetic
-PaySim-shaped data** from `src/fraud_detection/synth.py` unless it is labelled **ULB (real anonymized)**. Real
-PaySim was not available and nothing was downloaded. Numbers come from `experiments/results/a02-data-realism/`
-(tables in `summary.md`, everything in `summary.json`), produced by the scripts in `scripts/sprint/a02-data-realism/`
-in the order of `run_all.sh`, and the headline experiments are recorded in `experiments/registry/a02-data-realism/`
-(written in one batch after the runs by `record_results.py` from `summary.json`, so they carry the commit that holds
-the results, not a commit made before the runs).
+PaySim-shaped data** from `src/fraud_detection/synth.py` unless it is labelled **ULB (real anonymized)**. No
+experiment here used PaySim (itself synthetic), and nothing was downloaded; figures quoted from other sprint
+documents, such as A16's PaySim measurements in `docs/dataset_research.md`, are cited where they appear. Numbers
+come from `experiments/results/a02-data-realism/` (tables in `summary.md`, everything in `summary.json`), produced
+by the scripts in `scripts/sprint/a02-data-realism/` in the order of `run_all.sh`, and the headline experiments are
+recorded in `experiments/registry/a02-data-realism/` (written in one batch after the runs by `record_results.py` from
+`summary.json`, so they carry the commit that holds the results, not a commit made before the runs).
 Every test split has 58 frauds, so one fraud is 1.7 recall points. Commands below use
 `PY=/Users/vamikasinghal/new_project/.claude/worktrees/sprint/.claude/sprint/py` and
 `D=scripts/sprint/a02-data-realism`._
@@ -48,8 +49,12 @@ measured by the verifier with its own scripts, not by the commands in this docum
      as written at this audit's branch base. A rerun with the attacks as since rewritten on `worktree-sprint`
      (section 5.5) leaves `consistent_dest`, `combined` and `small_amounts` unchanged, but `split_transaction` no
      longer survives `consistent` (recall rises at one seed of three).
-   - The OOD detector's "flagged rows are about 50x as likely to be fraud" and "catches the combined attack" hold
-     only while frauds are behaviourally extreme: about 5x and never caught on the `harder` variant.
+   - The OOD detector's "flagged rows are about 50x as likely to be fraud" holds only while frauds are behaviourally
+     extreme: about 5x on the `harder` variant. "Catches the combined attack" holds on no variant once attacked frauds
+     are compared with the same frauds before the attack, as `ood.shift_verdicts` now requires (A05-03, STAT-09): the
+     attack does not raise their flag rate at any variant or seed (default: 0.33 / 0.24 / 0.28 of them flagged
+     before, 0.28 / 0.14 / 0.17 after; section 5.5). By the OOD report's old rule (attacked frauds against legitimate
+     traffic) it held on the default generator and on `consistent`, and never on `harder`.
    - "Temporal split beats random split" holds at all three default seeds but flips sign across seeds on both
      variants. The per-seed row-bootstrap intervals do not overlap in opposite directions, but they omit
      training-seed variance (about 0.10 of PR-AUC on one data set, independent verification), so they show that the
@@ -92,12 +97,12 @@ lines sit about 80 lines lower, unchanged. `generate(300_000, 0.0013, seed=42)` 
 
 | Field | Process | Consequence |
 |---|---|---|
-| type | Categorical: CASH_OUT 0.35, PAYMENT 0.34, CASH_IN 0.22, TRANSFER 0.08, DEBIT 0.01 (`:14-15, 39`) | close to the real PaySim mix (section 6) |
+| type | Categorical: CASH_OUT 0.35, PAYMENT 0.34, CASH_IN 0.22, TRANSFER 0.08, DEBIT 0.01 (`:14-15, 39`) | close to the PaySim mix (section 6) |
 | amount | LogNormal(6.5, 1.6), cents (`:40`); median 677 | independent of the balance |
 | oldbalanceOrg | 0 with probability 0.3, else LogNormal(9, 1.5) (`_balances`, `:18-19, 41`) | 30% of legit origins are empty |
 | newbalanceOrig | CASH_IN: old + amount; otherwise max(old - amount, 0) (`:42`) | a debit larger than the balance is clipped, so `errorBalanceOrig = amount - old > 0` on 37% of legit debits; frauds never have this |
 | destination balances | merchants (PAYMENT, DEBIT): 0 and 0; customers: old from `_balances`, new = old + amount (`:43-45`) | consistent bookkeeping |
-| destination noise | 25% of all legit rows: newbalanceDest replaced by an unrelated `_balances` draw (`:47-48`) | 17% of merchant rows go from 0 to a positive balance, while real PaySim merchants carry no balances |
+| destination noise | 25% of all legit rows: newbalanceDest replaced by an unrelated `_balances` draw (`:47-48`) | 17% of merchant rows go from 0 to a positive balance, while PaySim merchants carry no balances |
 | drains | 8% of legit TRANSFER/CASH_OUT: newbalanceOrig = 0 and amount = oldbalanceOrg (`:49-51`) | applied after the destination was credited with the original amount, so the destination never receives the recorded amount; for empty origins the amount becomes 0 (3,129 zero-amount legit transfers) |
 | nameDest | merchants: a pool of 500 ids with probability 0.9; customers: a pool of 20,000 with probability 0.3; else a fresh id (`:52-53`) | merchants median degree 188; customer destinations median degree 1, mean 1.9 |
 | step | Uniform{1, ..., 743} (`:56`) | no daily cycle, no trend |
@@ -213,7 +218,7 @@ uncertain / unsupported.
 | DR-12 | **Refuted as worded** (was: "the default headline moves 0.14 with the generator seed alone; the shipped draw is the best of three"). The harness seed changes generator, split and model together; the 0.14 spread is mostly one poor training-seed draw | LOW | default test PR-AUC 0.889 / 0.752 / 0.847 at joint seeds 42 / 43 / 44; OOD lift 55 / 29 / 35. Independent verification: generator 43 with split and model 42 gives 0.894 (above the shipped 0.889); on the seed-43 data and split, model random_state 43 / 42 / 0 gives 0.752 / 0.852 / 0.838 | core and trust parts; verifier's own runs | refuted (generator attribution); the training-seed noise it reveals extends AUD-16, AUD-17 | refuted |
 | DR-13 | The shipped temporal PR-AUC depends on the row order | LOW | same rows, features and hyperparameters: 0.9381 in `drift.py`'s order (reproduced exactly), 0.928 in the generator's order, 0.892-0.940 over five permutations (HGB's positional early-stopping split); one temporal split, 53 test frauds | `$PY $D/e7_temporal_row_order.py` | open; new | convincing that row order moves this number (deterministic); not checked by the verifier |
 | DR-14 | "A depth-3 tree gets most of the way" is not a marker of synthetic data | NOT AN ISSUE | depth-3 tree share of the booster: 0.24 synthetic default vs 0.93 on ULB (real anonymized, 3 seeds); the synthetic signature is an exact identity, not a shallow threshold | `$PY $D/e5_real_reference.py`; `$PY $D/e1_signatures.py` | closed (insight); new | convincing |
-| DR-15 | `dataset_provenance.md`'s "only 0.15% of accounts repeat, so no history" probably holds for origins only | LOW | matches the origin-id duplication I recall for the Kaggle file; destination ids are reported to repeat far more (about 2.7M unique in 6.36M rows; recalled, unverified) | needs real PaySim | open; new | highly uncertain |
+| DR-15 | `dataset_provenance.md`'s "only 0.15% of accounts repeat, so no history" probably holds for origins only | LOW | matches the origin-id duplication I recall for the Kaggle file; destination ids are reported to repeat far more (about 2.7M unique in 6.36M rows; recalled, unverified) | needs the PaySim file | open; new | highly uncertain |
 | DR-16 | "Balance arithmetic is the backbone" holds only where the generator writes the label into the balances; without that, the backbone becomes the mule history, the generator's other artifact | MEDIUM | drop balance_errors: default -0.408 / -0.277 / -0.395 (all CIs below 0); consistent -0.016 / +0.029 / -0.017 and harder -0.018 / +0.003 / +0.025 (all CIs contain 0); drop history on consistent -0.208 / -0.239 / -0.184 (all CIs below 0; top group on test and validation at every seed) | `$PY $D/e6_sweep.py --variant consistent --seed 42 --part ablation` | open; new (extends AUD-20) | convincing |
 
 ## 5. Experiments
@@ -486,12 +491,17 @@ rerun seed; only the evasion counts change. Frauds caught of 58 (relative recall
 | combined_attack flagged | 0.28 / 0.14 / 0.17 | 0.26 / 0.16 / 0.19 | **0.02 / 0.02 / 0.00** |
 
 - "Catches currency_x100" **survives** everywhere: it is a pure input-scale shift.
-- "Novel rows are about 50x as likely to be fraud" and "catches the combined attack" **survive** `consistent` and are
-  **artifacts** on `harder` (lift about 5x; the combined attack is flagged at most 1.7 times the legit rate, never near
-  the 5x line the OOD report uses for "caught"). The
-  detector's fraud signal is that the generator's frauds are behaviourally extreme (rich victims, whole-balance
-  drains), not that novelty and fraud go together. The published 50x is also the highest of the three joint seeds
-  (29x and 35x at the other two, which change the split and the model as well as the generator; section 5.4).
+- "Novel rows are about 50x as likely to be fraud" **survives** `consistent`, and so does "catches the combined
+  attack", but only by the OOD report's old rule (attacked frauds against legitimate traffic). Against the same frauds
+  before the attack (a comparison `ood.shift_verdicts` now also requires), the attack does not raise the flag rate at
+  any seed of any variant in the table above ("combined_attack flagged" is below "share of clean frauds flagged" in
+  every cell), so the detector catches `combined` on none of them (A05-03 in `docs/defense_effectiveness_audit.md`;
+  STAT-09 in `docs/statistical_reliability_audit.md`). On `harder` both claims fail, the second even by the old rule,
+  and both are **artifacts** (lift about 5x; the combined attack is flagged at most 1.7 times the legit rate, never
+  near the 5x line the OOD report uses for "caught"). The detector's fraud signal is that the generator's frauds are
+  behaviourally extreme (rich victims, whole-balance drains), not that novelty and fraud go together. The published
+  50x is also the highest of the three joint seeds (29x and 35x at the other two, which change the split and the model
+  as well as the generator; section 5.4).
 
 **Temporal split against random split** (`drift.temporal_split`: train on the earliest 70% of steps, test on the last
 15%; the random split as shipped; each with and without the history features):
@@ -546,7 +556,8 @@ So "balance arithmetic is the backbone" describes where the generator writes its
 the model's backbone becomes the destination history, which is the generator's other artifact: mules that never
 receive legitimate money (section 5.9). The ablation ranking moves from one generator artifact to the next. Whether
 any of these groups would carry signal on real fraud cannot be judged from synthetic data alone; mule reuse in
-particular is "unknown" for real PaySim (section 7, row 12). (One more cell: dropping the time features *helps* at
+particular was "unknown" for PaySim in this audit (section 7, row 12), and PaySim, itself synthetic, has since been
+found to have no mule pool (`docs/dataset_research.md`, A16-04). (One more cell: dropping the time features *helps* at
 consistent seed 44, +0.060 [+0.002, +0.112]. It is the only one of 63 intervals to exclude 0 in that direction, which
 is about what chance gives at this many comparisons, and it is smaller than the training-seed noise; directionally
 suggestive at most, though it agrees with AUD-07.)
@@ -598,10 +609,16 @@ rows, 390 frauds).
 
 The hourly fraud-rate range (0.06% to 0.20%, a 3.1x ratio) is the noise of about 16 frauds per bin. Neither `step`,
 `hourOfDay` nor `dayOfMonth` carries any signal. This confirms the latent half of AUD-07 with tests: the absolute time
-index costs nothing here (E05), and it would matter only on data with time structure. Real PaySim has some: its first
-two weeks are busier (documented), and its legit volume follows a daily cycle while fraud is roughly flat (recalled,
-unverified). A random-split model with `step` as an input would learn the fraud rate of each calendar position, which
-a deployment never revisits.
+index costs no ranking skill here (E05), and for ranking it would matter only on data with time structure. PaySim has
+some: its first two weeks are busier (documented), and its legit volume follows a daily cycle while fraud is roughly
+flat (recalled, unverified). A random-split model with `step` as an input would learn the fraud rate of each calendar
+position, which a deployment never revisits. The shipped model still uses `step` and `dayOfMonth`, so even here a
+calendar roll alone moves its scores: with `step` + 744 hours and nothing else changed, 17% of rows and 61% of frauds
+score differently, the calibrated level falls 11 points (E/O 1.085 to 0.973) and recall at the 1/11 rule 2.0 points,
+and the rule's cost does not move because false alarms fall too (CAL-09 in `docs/calibration_research.md`; measured
+for the shipped model only). A07's label-free alarm battery alarms on 40% of 45,000-row windows after the same roll
+and attributes 36 of its 41 alarms to adversarial adaptation (OBS-07 in `docs/observability_gap_study.md`;
+directionally suggestive, not independently checked).
 
 ### 5.9 Entities and what the history features encode (E4)
 
@@ -733,18 +750,20 @@ does not cover. How large it is on other splits, data sets or comparisons was no
 test set do not support a general threshold for single-run comparisons. (Not re-run by the verifier; the committed
 `e7_temporal_row_order.json` traces to these numbers.)
 
-## 6. Against what is documented about real PaySim
+## 6. Against what is documented about PaySim
 
+PaySim is itself synthetic: the published file is the output of an agent-based simulator (`docs/dataset_research.md`
+section 3), and "PaySim" here means that file, as opposed to this project's PaySim-shaped generator.
 Nothing was downloaded. "Documented" means the Kaggle data card for `ealaxi/paysim1` or Lopez-Rojas, Elmir and
 Axelsson (EMSS 2016) as summarised in `docs/dataset_provenance.md` section 2.1; "recalled" means figures widely
 reported in public analyses of the Kaggle file that I remember but could not check here. Recalled figures (the type
 mix, the per-type fraud counts 4,097 / 532,909 and 4,116 / 2,237,500, about 2.7M unique destinations, the hour-of-day
 profile) are **not measured here** and cannot be traced to any file or command in this audit; none of my conclusions
-rests on them alone. A later sprint study, `docs/dataset_research.md` (A16), measured real PaySim directly and
+rests on them alone. A later sprint study, `docs/dataset_research.md` (A16), measured PaySim directly and
 supersedes them where it overlaps: there, `amount == oldbalanceOrg` alone gives precision 1.0 and recall 0.978 on
 TRANSFER/CASH_OUT rows (A16-02).
 
-| Property | Real PaySim | Status | Synthetic default (measured) | Match? |
+| Property | PaySim | Status | Synthetic default (measured) | Match? |
 |---|---|---|---|---|
 | Size and time | 6,362,620 rows, 744 hourly steps (30 days) | documented (row count from secondary sources) | 300,000 rows, steps 1-743 | scaled down 21x; 58 test frauds |
 | Fraud share | 8,213 frauds, 0.13% | secondary, unverified | 390, 0.130% | yes |
@@ -757,21 +776,22 @@ TRANSFER/CASH_OUT rows (A16-02).
 | Zero-amount rows | not documented; I do not know the count | unknown | 3,129 legit (1.04%), all drains of empty accounts | generator defect (section 5.2) |
 | isFlaggedFraud | a 200,000 TRANSFER rule that the file applies to only 16 rows | documented / provenance doc | exactly the rule (36 rows) | no (dropped as leakage anyway) |
 | Origin reuse | about 0.15% of origin ids repeat | provenance doc | 0.015% | yes (no origin history in either) |
-| Destination reuse | destination ids repeat heavily (about 2.7M unique ids in 6.36M rows) | recalled | 166,358 unique destinations; 70% of frauds to 60 fraud-only mules | unknown for frauds; see AUD-08 |
+| Destination reuse | destination ids repeat heavily (about 2.7M unique ids in 6.36M rows) | recalled; fraud destinations measured by A16 | 166,358 unique destinations; 70% of frauds to 60 fraud-only mules | for frauds, no: PaySim's frauds go to practically unique destinations (2.1% to the 60 busiest; `docs/dataset_research.md`, A16-04); see AUD-08 |
 | Time | the first two weeks are busier; legitimate volume follows a daily cycle while fraud is roughly flat, so the fraud share is highest at night | first part provenance doc, second part recalled | uniform steps for both classes; no hour or day effect (section 5.8) | no |
 
 The provenance doc's "only about 0.15% of accounts appear more than once, so there is effectively no account
 history" matches the origin-id duplication I recall for the Kaggle file (about 6.35M unique `nameOrig` in 6.36M
 rows); destination ids are reported to repeat far more, so the sentence probably holds for origins only. This
-matters because the project's history features are destination features. It needs the real file to settle.
+matters because the project's history features are destination features. It needs the PaySim file to settle.
 
 ## 7. Realism scorecard
 
 Verdict column: **match** (the generator reproduces it), **artifact** (the generator has a property that makes the
 task easier and that real data is not known to have), **missing** (real data have structure the generator lacks),
-**unknown** (cannot be checked without real PaySim). "PaySim" entries are documented or recalled (section 6).
+**unknown** (cannot be checked without the PaySim file). "PaySim" entries are documented or recalled (section 6), or
+measured in `docs/dataset_research.md` (rows 6 and 12).
 
-| # | Property | Real PaySim | ULB (real anonymized) | Synthetic default | consistent | harder | Verdict for the default |
+| # | Property | PaySim | ULB (real anonymized) | Synthetic default | consistent | harder | Verdict for the default |
 |---|---|---|---|---|---|---|---|
 | 1 | fraud share, fraud types, type mix | 0.13%; TRANSFER/CASH_OUT only; mix 35/34/22/8/0.7% | 0.17%; no types | 0.13%; TRANSFER/CASH_OUT; 35/34/22/8/1% | same | same | match |
 | 2 | random split exchangeable (adversarial AUC) | (by construction) | 0.502 | 0.499 | - | 0.501 | match |
@@ -784,17 +804,20 @@ task easier and that real data is not known to have), **missing** (real data hav
 | 9 | what the post-transaction balances add (full minus decision-time model) | must not be used (data card) | n/a | +0.42 / +0.32 / +0.46 | +0.01 / -0.05 / -0.03 | +0.02 / 0.00 / -0.03 | **artifact** |
 | 10 | depth-3 tree share of the booster's PR-AUC (mean of 3 seeds) | ? | 0.93 | 0.24 | 0.51 | 0.24 (near the base rate) | not an artifact marker (real data is more shallow) |
 | 11 | origin accounts repeat | about 0.15% (provenance doc) | no ids | 0.015% | same | same | match |
-| 12 | mule reuse, mules receive legit money | unknown | no ids | 69% of frauds to 56 reused accounts; mules never receive legit money | same | same | **unknown / artifact** (purity) |
+| 12 | mule reuse, mules receive legit money | no mule pool: 2.1% of frauds go to the 60 busiest fraud destinations and 0.6% of fraud destinations receive a second fraud (`docs/dataset_research.md`, A16-04 and section 7.1); legit inflows not measured | no ids | 69% of frauds to 56 reused accounts; mules never receive legit money | same | same | **artifact** (mule pool and purity) |
 | 13 | zero-amount transactions | not documented | n/a | 3,129 legit (1.04%) | 0 | 0 | **artifact** (defect) |
 | 14 | merchant balances | none (documented) | n/a | 17% of merchant rows gain a balance | same | same | mismatch, harmless |
 | 15 | isFlaggedFraud | rule applied inconsistently (16 rows, recalled) | n/a | exactly the rule (36 rows) | - | - | mismatch, dropped as leakage |
 
 What the scorecard says: the generator matches PaySim on the marginal statistics it was calibrated to (rows 1, 2,
 11), has bookkeeping artifacts of the kind PaySim's documentation warns about (rows 6, 8, 9), though in a different
-and weaker form than real PaySim's own identity (row 6; section 6), adds a mule purity and a zero-amount defect of
-its own (rows 12, 13), and has none of the temporal structure that real data have (rows 3-5). Every row that makes
-the task easier is a bookkeeping or entity-purity property. Whether any of them would carry over to real fraud is
-not something synthetic data can show; mule reuse in particular is unknown for real PaySim in this audit (row 12).
+and weaker form than PaySim's own identity (row 6; section 6), adds a mule pool, a mule purity and a zero-amount
+defect of its own (rows 12, 13), and has none of the temporal structure that real data have (rows 3-5). Every row that
+makes the task easier is a bookkeeping or entity-purity property. Whether any of them would carry over to real fraud
+is not something synthetic data can show. Mule reuse was unknown for PaySim in this audit (row 12); A16 has since
+measured it: PaySim has no mule pool (2.1% of its frauds go to the 60 busiest fraud destinations, against 69.7% in the
+generator; `docs/dataset_research.md`, A16-04), so row 12 is an artifact, and so is the mule-history backbone found
+on `consistent` (section 5.6).
 
 ## 8. Claims invalidated
 
@@ -806,7 +829,7 @@ about fraud detection. All on synthetic data.
 | Test PR-AUC 0.8887 (and recall 0.914) describes the model's skill | About half of it is the generator's bookkeeping: 0.368 mean on the bookkeeping-consistent variant (paired drop significant at every seed; reproduced independently at seed 42 and over two more training seeds); a model of nine yes/no identities plus type recovers about 97% of its PR-AUC on fresh data (0.859 vs 0.886, the full model detectably better; independent verification). The single number is also sensitive to the training seed: on the seed-43 data and split the model's random state alone moves it 0.752 to 0.852 (independent verification) | statistically convincing (the bookkeeping share) |
 | "Removing balance-error features costs 0.408 PR-AUC": balance arithmetic is the backbone | The number reproduces (0.28-0.41 over three seeds), but the balance-error features are where the generator writes its fraud-only identities. On the bookkeeping-consistent variant dropping them costs nothing at any seed, and the mule-history group becomes the backbone instead (-0.18 to -0.24), which is the generator's other artifact | statistically convincing |
 | `consistent_dest` and `combined` attacks cut recall | Neither lowers recall on the consistent variant at any seed (attacks as at this audit's branch base); `combined` raises it by 8 frauds at seed 42 and is unchanged within one fraud at 43 and 44. `partial_drain` is undecided: underpowered at 17-26 caught frauds (section 5.5) | directionally suggestive (small counts); `partial_drain` highly uncertain |
-| OOD-flagged rows are about 50x as likely to be fraud; the detector catches the combined attack | Holds while frauds are behaviourally extreme (consistent: 28-52x; seed 42 reproduced independently, 52x); about 5x and never caught on `harder`; the 50x is the highest of three joint seeds (29x, 35x), which vary split and model as well as the generator | directionally suggestive (3 seeds, 58 frauds) |
+| OOD-flagged rows are about 50x as likely to be fraud; the detector catches the combined attack | Holds while frauds are behaviourally extreme (consistent: 28-52x; seed 42 reproduced independently, 52x); about 5x and never caught on `harder`; the 50x is the highest of three joint seeds (29x, 35x), which vary split and model as well as the generator. "Caught" here is the OOD report's old rule (attacked frauds against legitimate traffic): against the same frauds before the attack, which `ood.shift_verdicts` now also requires, the combined attack does not raise the flag rate at any variant or seed, so it is caught on none (A05-03, STAT-09; section 5.5) | directionally suggestive (3 seeds, 58 frauds) |
 | Temporal split PR-AUC 0.9381 vs random 0.8887 (time-based validation is at least as good) | Positive at all three default seeds, but the sign flips across seeds on both variants with non-overlapping intervals in opposite directions; there is no drift in the generator; late-window frauds carry more mule history | convincing that the comparison is unstable (the per-seed intervals omit training-seed variance); unsupported as evidence about drift |
 
 ## 9. Claims that survived
@@ -817,14 +840,22 @@ about fraud detection. All on synthetic data.
 | `split_transaction` cuts recall | with the branch-base attack: relative loss 0.24-0.55 on consistent vs 0.29-0.37 on default. With the attack as rewritten on `worktree-sprint`: 0.09 / 0.15 / -0.47 on consistent (recall rises at seed 44), so inconclusive (section 5.5) | directionally suggestive for the branch-base attack only |
 | The OOD detector catches a currency x100 shift | 0.87-0.88 flagged on every variant and seed | statistically convincing |
 | The random split is exchangeable (no train/test leakage by construction) | adversarial AUC 0.499 (default), 0.501 (harder), 0.502 (ULB) | statistically convincing |
-| Absolute time features are harmless on this data (AUD-07's "latent") | chi-square and KS tests in section 5.8; time-only ablation at the base rate | statistically convincing (for this generator only) |
+| Absolute time features cost no ranking skill on this data (AUD-07's "latent") | chi-square and KS tests in section 5.8; time-only ablation at the base rate | statistically convincing (for this generator only) |
 
 ## 10. Open uncertainties
 
-- **Real PaySim.** Every comparison with PaySim rests on the data card, the paper as summarised in
-  `docs/dataset_provenance.md`, and figures I recall from public analyses (labelled). The most important unknowns:
-  whether real fraud destinations are reused (mules) and whether real mule accounts also receive legitimate money;
-  how often a funded destination stays unchanged in real fraud rows; the real hour-of-day profile.
+- **PaySim** (itself synthetic). This audit's comparisons with PaySim rest on the data card, the paper as summarised
+  in `docs/dataset_provenance.md`, and figures I recall from public analyses (labelled), except where they cite A16's
+  measurements in `docs/dataset_research.md` (sections 5.6 and 6, scorecard rows 6 and 12, and below). The most
+  important unknowns: whether PaySim's fraud destinations are reused (mules) and whether its mule accounts also
+  receive legitimate money; how often a funded destination stays unchanged in its fraud rows; its hour-of-day profile.
+  A16 has since measured two of them on the open copy (`docs/dataset_research.md` section 7.1; steps 1-354). Fraud
+  destinations are almost never reused: 2.1% of frauds go to the 60 busiest fraud destinations (69.7% in the
+  generator), and 0.6% of fraud destinations receive a second fraud. A funded destination left unchanged is almost
+  absent: 49.2% of frauds leave the destination unchanged and 49.1% have both destination balances at zero, a
+  difference of one fraud in 3,955 (`experiments/results/a16-datasets/paysim_vs_generator.json`), against 227 of 390
+  frauds in the generator (DR-01). Legitimate inflows to fraud destinations and the hour-of-day profile remain
+  unmeasured.
 - **Is `harder` too hard?** It removes every class-specific bookkeeping identity at once and moves fraud amounts and
   balances towards legit ones. Real fraud could be easier (fraudsters behave more differently than this) or harder
   (no mule reuse). `harder` bounds the artifact effect; it does not estimate real performance. `consistent` is the
@@ -867,8 +898,10 @@ about fraud detection. All on synthetic data.
    drift in amounts or fraud tactics would make the temporal split test something; today it tests only history
    accumulation (section 5.7). Until then, do not cite "temporal vs random" as evidence about drift robustness.
 6. **Bin binary features by value in `drift.psi` and `monitor.build_reference`** (section 5.12; owner of those files).
-7. **Run the frozen pipeline once on real PaySim** (needs Kaggle credentials) and check the four PaySim unknowns in
-   section 10. This remains the single most valuable experiment for AUD-20.
+7. **Run the frozen pipeline once on PaySim** (itself synthetic; the open `paysim_mirror` copy needs no Kaggle
+   account, `docs/dataset_research.md` A16-01, and proposal 4 there keeps PaySim steps 355-743 for this run) and
+   check the four PaySim unknowns in section 10 (A16 has since measured two of them). This remains the single most
+   valuable experiment for AUD-20.
 8. **Evaluate attacks relative to the data.** An attack written against one generator's artifacts can make frauds
    easier on another (section 5.5). Define attacker capabilities on behaviour (amount, timing, splitting, choice of
    mule) and report recall changes as paired differences with intervals.
@@ -908,7 +941,7 @@ Overstatements the verifier listed, and where they were corrected: DR-02 "cannot
 table, sections 5.1, 5.3, 8); "generator seed alone" and "best of three draws" (summary 8, DR-12, sections 5.4, 5.5,
 8); the seed-43 "+0.147" (summary 1, section 5.3); "fixing the second defect alone" (summary 4, DR-07, section 5.11);
 "strengthens" PaySim's artifacts and "would not transfer to real fraud" (sections 5.6, 7, scorecard row 6; section 6
-now points to the real-PaySim measurement in `docs/dataset_research.md`); the row-order generalisation (section 5.13);
+now points to the PaySim measurement in `docs/dataset_research.md`); the row-order generalisation (section 5.13);
 `partial_drain` as an artifact and `combined` +1/+1 (summary 3, DR-04, sections 5.5, 8); DR-11's title; the model
 ranking from one seed (section 5.4); the uncommitted pre-registration (section 3); the "statistically convincing"
 rule applied to single-seed effects (section 3, section 5.11); recalled PaySim figures (section 6, "not measured
@@ -922,3 +955,23 @@ is unchanged (the byte-identity tests still pass).
 **Verifier's recommendation:** merge with fixes. The core results (the zero-false-positive identity, about half the
 headline being bookkeeping, the backbone moving to mule history, the generator defects, the PSI blind spot)
 reproduce; two headline framings (DR-02's "cannot be told apart" and DR-12's "generator seed alone") did not survive.
+
+## Cross-audit corrections (26 December 2026)
+
+Made after the sprint's cross-audit check, not by this audit or its verifier. Every figure they add is on synthetic
+data: this project's generator, or PaySim, which is itself synthetic.
+
+| Item | Where | What changed | Source that decided it |
+|---|---|---|---|
+| ADVERSARIAL-01, OPERATIONS-01 | Summary, item 3 (the OOD bullet) | "Catches the combined attack" no longer holds "while frauds are behaviourally extreme": the attack does not raise the flag rate of the same frauds at any variant or seed (the observed rate falls in all nine runs), so it holds on no variant under the rule `ood.shift_verdicts` now applies; the result of the old rule (attacked frauds against legitimate traffic) is kept and labelled as such | this audit's OOD table (section 5.5) and `sweep/<variant>_<seed>_trust.json` (`ood.flag_rates`, 58 test frauds: clean 19 / 14 / 16, 19 / 13 / 15 and 3 / 3 / 3 flagged on default, `consistent` and `harder`; under `combined` 16 / 8 / 10, 15 / 9 / 11 and 1 / 1 / 0); `src/fraud_detection/ood.py` (`shift_verdicts`); A05-03 in `docs/defense_effectiveness_audit.md`; STAT-09 in `docs/statistical_reliability_audit.md` |
+| ADVERSARIAL-01, OPERATIONS-01 | Section 5.5, the OOD verdicts | "survives `consistent`" now applies to the 50x lift, and to "catches the combined attack" only by the old rule; added that by the same-frauds comparison the detector catches `combined` on none of the nine runs; "Both are artifacts on `harder`" became "On `harder` both claims fail, the second even by the old rule, and both are artifacts" | as above; on `harder` the old rule's verdict, `ood.caught_5x` in `sweep/harder_<seed>_trust.json`, lists only `currency_x100` at seeds 42, 43 and 44 |
+| ADVERSARIAL-01, OPERATIONS-01 | Section 8, the OOD row | the same qualification added to the verdict | as above |
+| OPERATIONS-02 | Section 5.8 | "costs nothing here (E05), and it would matter only on data with time structure" became "costs no ranking skill here (E05), and for ranking it would matter only ..."; added what a calendar roll (`step` + 744) still does to the shipped model (scores, calibrated level and recall move; the rule's cost does not) and to A07's label-free alarm battery | CAL-09 and E5c in `docs/calibration_research.md`; OBS-07 in `docs/observability_gap_study.md`; E05 under AUD-07 in `docs/audit_findings.json` (PR-AUC 0.894 without the time features against 0.889) |
+| OPERATIONS-02 | Section 9, the time row | "are harmless" became "cost no ranking skill" | as above |
+| OPERATIONS-M2, POSITIONING-08 | Section 7, row 12 | the PaySim cell "unknown" became the measured absence of a mule pool (legit inflows not measured); the verdict "unknown / artifact (purity)" became "artifact (mule pool and purity)" | A16-04 and section 7.1 of `docs/dataset_research.md`; `experiments/results/a16-datasets/paysim_vs_generator.json` (`signature`: `fraud_to_top60_destinations` 0.021 in PaySim against 0.697 in the generator, `fraud_destinations_receiving_2plus_frauds` 0.006 against 0.315) |
+| OPERATIONS-M2 | Section 7, the closing paragraph; section 5.6 | mule reuse is no longer "unknown" for PaySim: A16 found no mule pool, so row 12 and the mule-history backbone on `consistent` are artifacts; the generator "adds a mule pool" as well as a mule purity | as above |
+| OPERATIONS-M2, POSITIONING-08 | Section 6, the destination-reuse row | "unknown for frauds" became "for frauds, no", with A16's figure; the Status cell "recalled" became "recalled; fraud destinations measured by A16" | as above |
+| POSITIONING-08, OPERATIONS-M2 | Section 10, the PaySim bullet | added that A16 has measured two of the four unknowns (fraud-destination reuse; a funded destination left unchanged, 1 of 3,955 frauds, against 227 of 390 in the generator) and that the other two remain unmeasured; the opening sentence, "Every comparison with PaySim rests on the data card, the paper ... and figures I recall", now says this of the audit's comparisons except where they cite A16's measurements (sections 5.6 and 6, scorecard rows 6 and 12, and the bullet itself) | DR-01 (this audit) for the generator; section 7.1 of `docs/dataset_research.md`; `paysim_vs_generator.json` (`signature.paysim`: `dest_balance_unchanged.fraud` 0.4915 and `dest_balances_both_zero.fraud` 0.4913 of 3,955 frauds on steps 1-354, both by exact equality in `scripts/sprint/a16-datasets/paysim_vs_generator.py`, and both-zero rows are a subset of unchanged ones) |
+| OPERATIONS-10, POSITIONING-08 | Section 11, item 7 | "(needs Kaggle credentials)" became the open `paysim_mirror` copy, which needs no Kaggle account, with a pointer to A16's proposal 4, which keeps PaySim steps 355-743 for this run; added that two of the four unknowns are measured | A16-01 and section 12 (proposal 4) of `docs/dataset_research.md` |
+| OPERATIONS-10, POSITIONING-09 | Header; section 2 (rows type and destination noise); section 4 (DR-15); sections 5.6 and 5.8; section 6 (heading, introduction, table header, closing paragraph); section 7 (verdict key, table header, closing paragraph); section 10; section 11 (item 7); section 12 | "real PaySim" became "PaySim" in all 16 places, and the other labels that called PaySim real changed with them: section 6's closing paragraph says "the PaySim file" where it said "the real file", and the unknowns in section 10 say "PaySim's" or "its" where they said "real" (four places); section 6 now opens by saying PaySim is itself the output of an agent-based simulator; the verdict key names `docs/dataset_research.md` as a source of the PaySim column | section 3 of `docs/dataset_research.md` (PaySim: an agent-based simulator, synthetic) and A16-01 (an open copy needs no credentials) |
+| OPERATIONS-10, POSITIONING-08 | Header | "Real PaySim was not available" became "No experiment here used PaySim (itself synthetic)"; added that figures quoted from other sprint documents, such as A16's PaySim measurements in `docs/dataset_research.md`, are cited where they appear, since the header's "Numbers come from `experiments/results/a02-data-realism/`" does not cover them | the document's own citations: A16-01, A16-02, A16-04 and section 7.1 of `docs/dataset_research.md` (sections 5.6, 6, 7, 10 and 11); CAL-09 and OBS-07 (section 5.8); A05-03 and STAT-09 (summary item 3, sections 5.5 and 8) |

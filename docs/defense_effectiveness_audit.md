@@ -44,9 +44,11 @@ importance:
    -24 [-46, -6] under `combined`).
 3. **"OOD catches combined_attack" is false** (README, REPORT, MODEL_CARD, THREAT_MODEL, `reports/ood.md`). The
    detector flags attacked frauds *less* often than the same frauds before the attack (17 vs 19 of 58 on seed 42; 0
-   gained, 2-3 lost on every seed); under `small_amounts` its flags fall from 18-19 to 3-4 frauds. The report compared
-   attacked frauds with legitimate traffic. **Fixed in `ood.py`** (`shift_verdicts`, regression test); the same rule in
-   `report.py`, `model_card.py` and `threat_model.py` is pinned by strict expected-failure tests.
+   gained, 2-3 lost on every seed; `reports/ood.md`'s own draw of the attack gives 16 vs 19, 27.6% vs 32.8%); under
+   `small_amounts` its flags fall from 18-19 to 3-4 frauds. The report compared attacked frauds with legitimate
+   traffic. **Fixed in `ood.py`** (`shift_verdicts`, regression test); the same rule in `report.py`, `model_card.py`
+   and `threat_model.py` is pinned by strict expected-failure tests (orchestrator's note, 26 December: fixed since,
+   section 5).
 4. **Adversarial training does not transfer to the held-out attack family; for one member of it, `consistent_dest`,
    it makes detection worse.** With `combined` and its two components held out (3 seeds, no same-size retrain
    control), the hardened model blocks fewer `consistent_dest` frauds than the undefended one (-9.0 [-15.7, -3.0];
@@ -56,7 +58,11 @@ importance:
    model's higher threshold (0.869 against 0.605): at the base model's threshold it blocks 31 of 58 against 32
    (independent verification). `partial_drain`, also held out, is unaffected (+1.7 blocked, interval spans 0). The
    published "recovery" on `combined` comes from training on its components. The prior audit held out
-   `small_amounts` and `split_transaction` only (E15); this extends AUD-14.
+   `small_amounts` and `split_transaction` only (E15); this extends AUD-14. `consistent_dest` itself asks the
+   attacker to set the recipient's booked balance, which a sender cannot do (AUD-15; as published 81% of its rows are
+   impossible and it changes nothing once the bank books the destination: `docs/adaptive_red_team_report.md`, E1), so
+   this negative transfer is measured on an upper-bound attack. The red team finds the same direction with a lever a
+   sender has, a fresh mule (RT-04 there, for the published `hardened.joblib`; it rests on the generator's mule pool).
 5. **The review band's benefit is real under attack and narrower than it looks.** It saves 96
    [57, 143] under `combined` (convincing) but only 21 [-2, +49] on clean data (suggestive) and costs +40 [+21, +54]
    on the forward-in-time split. It moves 22 of the ~50 frauds the model would have auto-blocked into review. Its
@@ -136,9 +142,19 @@ review cost** and a **break-even analyst accuracy**.
 
 **Conditions.** Clean test; the 58 test frauds replaced by attacked copies (`adversarial.small_amounts`, `combined`,
 `partial_drain`, `consistent_dest`, drawn with `np.random.default_rng(seed)` in `ATTACKS` order so seed 42 reproduces
-`models/robustness.json`), legitimate rows and every operating point unchanged (the defender does not know the
+`models/robustness.json` as published before the red team rewrote `partial_drain`, `small_amounts` and
+`split_transaction`), legitimate rows and every operating point unchanged (the defender does not know the
 attack); the forward-in-time split, clean and attacked; and, for D8, training data with 2,100 (1%) label-flipped
-CASH_OUT copies from `poison.craft_poison`.
+CASH_OUT copies from `poison.craft_poison`. Every attacked copy and every hardened model here, the loaded seed-42
+`hardened.joblib` included, uses the attacks as published: the rewrite (879b5e7) is on the red team's branch, which
+this audit's branch (cut at 2c9841a) does not contain. Regenerated with the rewritten attacks on `worktree-sprint`
+(1cfc926), `models/robustness.json` gives champion `partial_drain` recall 0.914 instead of 0.862, and the retrained
+`hardened.joblib` has test PR-AUC 0.8501 instead of 0.8345 (`reports/robustness.md`); the champion's
+`small_amounts`, `consistent_dest` and `combined` recalls are unchanged (0.224, 0.776, 0.552). Against the rewritten
+`small_amounts` the seed-42 `hardened.joblib` loaded here catches 0.707 instead of 0.776
+(`docs/adaptive_red_team_report.md`, section 4.1, independent verification; reproduced for this correction, which
+finds its `partial_drain`, `consistent_dest` and `combined` recalls unchanged); the retrained file catches 0.776 of
+it, as published, but 0.793 of `consistent_dest` and 0.724 of `combined` instead of 0.759 and 0.655.
 
 **Statistics.** Paired Poisson bootstrap over test rows, 2,000 replicates, with the same row weights for every system,
 seed and condition that share a test set. "Pooled" is the seed-average of the paired difference with the percentile
@@ -147,9 +163,10 @@ bootstrap p-values, Holm-adjusted within each family (single defenses, placebos,
 proposal) and condition. Verdicts: **convincing** = Holm p < 0.05, interval excludes 0 and every seed agrees in sign;
 **suggestive** = every seed agrees but the interval or Holm p does not exclude chance; **uncertain** = seeds disagree.
 These labels rest on a test-row bootstrap with the training seeds held fixed (one set of row weights shared by every
-system and seed), so they do not carry training-seed variance, which is large here (fresh-data PR-AUC 0.79-0.92 in the
-orchestrator's seed study). With 3-5 seeds, "convincing" means "convincing for these seeds' average at the stated
-(a, c_r)", not "convincing for any retrain".
+system and seed), so they do not carry training-seed variance (fresh-data PR-AUC 0.873-0.912 across model seeds on the
+shipped split and 0.79-0.92 on another random split, A01-15 in `docs/deep_methodology_audit.md`; test PR-AUC mean
+0.862, SD 0.016, over twenty seeds in the orchestrator's seed study). With 3-5 seeds, "convincing" means "convincing
+for these seeds' average at the stated (a, c_r)", not "convincing for any retrain".
 The test-row bootstrap holds operating points fixed; `pipeline_bootstrap.py` adds the uncertainty of *choosing* them by
 resampling validation rows and re-choosing everything in each replicate (section 4.9).
 
@@ -161,7 +178,7 @@ Severity is about the deployment decision and the published claims. "New" = not 
 |---|---|---|---|---|---|
 | A05-01 | The deployed decision (D2 + D3 + D6) costs more than the plain threshold B unless a review costs < ~5% of a false block. c_r = 0.25 is the author's assumption; at the repository's implicit c_r = 0 the deployed decision is cheaper than B on clean data | HIGH if a review costs >= ~5% of a false block; reverses at c_r = 0 | +104 [+72, +132] clean at c_r = 0.25, 5/5 seeds; pipeline bootstrap +115 [+90, +146]; break-even c_r 0.049 [0.002, 0.105]; never cheaper at c_r = 0.25 for any a <= 1; at c_r = 0, a = 0.95: -27 [-57, -1] clean; temporal +187 [+165, +206] | `ablation.py`, `pipeline_bootstrap.py` | open, new; confirmed by independent verification |
 | A05-02 | At the default costs the OOD override (D6) never pays; a same-volume score placebo beats it on clean data and under the `combined` attack it is credited with catching (every seed), and ties it under `small_amounts` and on the forward-in-time split; inside the deployed rule it steals ~13 auto-blocks per seed | HIGH | vs B +124 [+107, +140] clean, +99 [+79, +119] combined, +148 [+134, +163] temporal; vs placebo +55 [+20, +93] clean, +214 [+143, +293] combined; allow-only variant -10.1 [-15.4, -5.4] vs DEPLOYED | `ablation.py` | open, new |
-| A05-03 | "OOD catches combined_attack" is false: attacked frauds are flagged less often than the same frauds unattacked (the report compared them with legitimate traffic) | MEDIUM | 17 vs 19, 16 vs 18, 15 vs 18 of 58 (seeds 42/0/1), 0 gained; small_amounts 3-4 vs 18-19 (McNemar p < 0.001); attacked-vs-legit OOD AUC 0.82-0.84 vs clean-fraud-vs-legit 0.88 | `signals_given_score.py`; `tests/test_sprint_defenses.py` | fixed in `ood.py`; open in report.py:90, model_card.py:173, threat_model.py:150 (strict xfail) |
+| A05-03 | "OOD catches combined_attack" is false: attacked frauds are flagged less often than the same frauds unattacked (the report compared them with legitimate traffic) | MEDIUM | 17 vs 19, 16 vs 18, 15 vs 18 of 58 (seeds 42/0/1), 0 gained; small_amounts 3-4 vs 18-19 (McNemar p < 0.001); attacked-vs-legit OOD AUC 0.82-0.84 vs clean-fraud-vs-legit 0.88 | `signals_given_score.py`; `tests/test_sprint_defenses.py` | fixed in `ood.py`; open in report.py:90, model_card.py:173, threat_model.py:150 (strict xfail). Orchestrator's note, 26 December: those three fixed in 9e70ce6 (section 5) |
 | A05-04 | Adversarial training does not transfer to the held-out attack family; negative transfer to `consistent_dest` (at the threshold and threshold-free, 3/3 seeds); a weaker effect on `combined` that is mostly a threshold shift at the operating point; `partial_drain` unaffected | MEDIUM (3 seeds, no same-size retrain control) | without the combined family: consistent_dest -9.0 [-15.7, -3.0] blocked frauds, cost +95 [+34, +162], AP delta -0.17 / -0.18 / -0.15 (all CIs < 0); combined -5.0 [-9.7, -0.3] (seeds -6 / -9 / 0, Holm p 0.048), AP CI below 0 on 1 of 3 seeds, 31 vs 32 blocked at a common threshold on seed 42; partial_drain +1.7 (CI spans 0) | `ablation.py`, `loao_ranking.py` | open, new (extends AUD-14); partially confirmed by independent verification |
 | A05-05 | Inside the deployed three-way rule the hardened model costs more on clean data and does not help under `combined`; it helps a lot under `small_amounts` | MEDIUM | DEPLOYED+D7 vs DEPLOYED: +32 [-6, +73] clean (5/5 seeds positive), -23 [-63, +15] combined (seeds disagree), -286 [-396, -184] small_amounts | `ablation.py` | open, new |
 | A05-06 | The deployed band is one draw of an unstable choice, and auto-blocks only raw scores >= 0.999 | MEDIUM | 17-23 distinct bands per 200 validation resamples, deployed band in 10-22%; 12 isotonic levels, 0.867 -> 1.0 at raw 0.99903 (seed 42) | `pipeline_bootstrap.py`, `operating_points.json` | open, new (extends AUD-36) |
@@ -393,7 +410,8 @@ blocks 31 of 58 `combined` frauds at the base model's threshold against the base
 is unchanged (+1.7 blocked, interval spans 0; seed 42 AP 0.831 -> 0.835). Three seeds and no same-size retrain control
 (a model refitted on 211,259 clean rows without attack copies) separate "trained on other attacks" from "trained on
 more rows". The published recovery on `combined` (0.55 -> 0.66) is learned from its components, not robustness to a
-new attack, and hardening against one family can make a related attack easier (here, `consistent_dest`).
+new attack, and hardening against one family can make a related attack easier (here, `consistent_dest`, an
+upper-bound attack that a sender cannot perform: summary item 4).
 
 ### 4.7 Poisoning and the sanitiser (D8)
 
@@ -512,12 +530,19 @@ extra flagged fraud turns "missed" into "caught"; `shift_verdicts`' docstring no
 **The same rule is copied in three files I do not own** and still tells README, REPORT, MODEL_CARD and THREAT_MODEL
 that the detector catches `combined_attack`: `report.executive_summary` (report.py:90), `model_card.build`
 (model_card.py:173), `threat_model._novelty` (threat_model.py:150). Each has a strict expected-failure test in
-`tests/test_sprint_defenses.py` (`SPRINT-a05-defenses: ...`). Fix: call `ood.shift_verdicts`.
+`tests/test_sprint_defenses.py` (`SPRINT-a05-defenses: ...`). Fix: call `ood.shift_verdicts`. (Orchestrator's note,
+26 December: fixed in 9e70ce6, which makes all three share `ood.describe_shifts`; the three tests have been ordinary
+regression tests since ea1d1f0, and README, REPORT, MODEL_CARD and THREAT_MODEL as regenerated in 1cfc926 say that
+attacked frauds are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so the detector does not
+catch that evasion.)
 
 No other clear bug was found in `conformal.py`, `uncertainty.py`, `poison.py` or `ablation.py`. Two design gaps are
 recorded as findings, not fixed, because fixing them changes methodology: `poison.run` never measures the sanitiser at
 dose 0 (A05-14), and `uncertainty.write_report` still concludes "usable attack signal" from attacked-fraud vs legitimate
-disagreement (AUD-11, open).
+disagreement (AUD-11, open). (Orchestrator's note, 26 December: since 6b2e493, merged into `worktree-sprint` in
+161913e, `uncertainty.write_report` states the disagreement ratio and then, whatever the ratio, the audit's verdict
+on it, `uncertainty.SPREAD_VERDICT`: the ratio mostly reflects the score, so spread is not established as an attack
+signal.)
 
 ## 6. Claims invalidated
 
@@ -555,14 +580,21 @@ disagreement (AUD-11, open).
   at c_r = 0 the sign of the main comparison reverses: DEPLOYED is cheaper than B on clean data (-27 [-57, -1]), and
   FULL is within noise of B (-6 [-52, +37]).
 - **Training-seed variance** is not in any interval: the bootstrap resamples test rows with the seeds held fixed.
-  Fresh-data PR-AUC varies 0.79-0.92 across draws in the orchestrator's seed study, so a "convincing" label on 3-5
-  seeds is a statement about these seeds.
+  Fresh-data PR-AUC varies 0.873-0.912 across model seeds on the shipped split (0.79-0.92 on another random split;
+  A01-15), and test PR-AUC has SD 0.016 over twenty seeds in the orchestrator's seed study, so a "convincing" label on
+  3-5 seeds is a statement about these seeds.
 - **Poisoning** is one dose crafted in feature space from the defender's own frauds (AUD-34); the OOD detector and
   ensemble were not retrained on poisoned data.
 - **The forward-in-time split** has no ensemble and shares the absolute-time feature issue (AUD-07).
 - **The attacks** are the repository's five; the attacker may set the destination's booked balance (AUD-15). No attack
-  was designed against the deployed three-way rule; one that targets the band's 0.999 auto-block edge, or that keeps
-  OOD scores low as `small_amounts` does, would be the next test.
+  was designed against the deployed three-way rule here. The sprint's red team designed one
+  (`docs/adaptive_red_team_report.md`, section 4.4 and RT-09): against its white-box attacker the override cuts the
+  money moved from 97% to 69% (money-weighted; per fraud -4.9 points [-9.7, -1.6]), and an attacker who plans for the
+  band but not the detector moves 39% [22, 69] instead of 97%, mostly because of the `orig_prior_txns_24h` envelope.
+  In the operations study's simulator the flag is the only component that reaches a never-seen fraud type that is
+  unusual in feature space (OPS-07 in `docs/operational_realism_audit.md`; suggestive, one constructed archetype). So
+  recommendation 1 holds for clean and scripted traffic only. An attack that targets the band's 0.999 auto-block
+  edge, or that keeps OOD scores low as `small_amounts` does, would be the next test.
 - **The placebo** is one simple score-only router; a router that beats it may still not beat the best score-only one.
 
 ## 9. Recommendations (proposals; none is implemented in the pipeline)
@@ -576,7 +608,9 @@ artifacts (STATUS.md).
    reviews (break-even c_r -0.05 [-0.07, -0.02]); it pays only with free reviews and near-perfect analysts under
    `combined` (a = 0.99, c_r = 0: -24 [-46, -6]). Keep the detector as a daily monitor of the flagged share (a
    currency rescale moves it from 0.9% to 87%, which is an incident to investigate, not 87% of traffic to review).
-   If an override is kept, let it escalate only would-be allows (never worse than now, -10 on clean data).
+   If an override is kept, let it escalate only would-be allows (never worse than now, -10 on clean data). This holds
+   for clean and scripted traffic; against an adaptive attacker the override holds back part of the money (section
+   8, "The attacks").
 2. **Choose the review band for the cost of the whole decision**, with review cost and analyst accuracy stated
    (`decisions.band_total_cost` is the 15-line version), on a split that did not fit the calibrator, and report the
    band's stability over validation resamples.
@@ -586,7 +620,12 @@ artifacts (STATUS.md).
    (on this synthetic data it costs more than B in every condition tested at c_r = 0.25, and on clean data also at
    c_r = 0: +15.1 [+5.4, +21.4], `sensitivity.csv`).
 5. **Evaluate hardening only on attack families held out of training**, refit calibration and band on the hardened
-   model before comparing deployed costs, and test for negative transfer to other families.
+   model before comparing deployed costs, and test for negative transfer to other families. Do not let the refit
+   loosen the auto-allow edge: for the seed-42 `hardened.joblib` used here, the band the release process refits
+   auto-allows below calibrated 0.0909 instead of 0.0091 and leaves an adaptive white-box attacker slightly better off
+   than against the champion's deployed stack (+3.2 points per fraud [+1.8, +4.7]), while the same model with the
+   champion's band cuts that attacker's share (-22.6 points per fraud [-31.0, -14.6]) at 45% more reviews (1.89% vs
+   1.30% of validation traffic; `docs/adaptive_red_team_report.md`, sections 4.4 and 4.6, recommendation 4).
 6. **Do not present segment caps as a fairness fix** without an interval: the effect reverses across seeds.
 7. **Keep D1 or D2 for the threshold, not both**: they choose the same cut; D2's decision role is the band's scale.
 8. **Measure the sanitiser at dose 0** in `poison.run` and report its cost next to its benefit.
@@ -633,3 +672,21 @@ c_r = 0.25 (summary, A05-01). The sanitiser counts in 4.7 now trace to a committ
 Code review: the `ood.py` change is reporting-only and correct (both regression tests fail on the reverted file);
 `decisions.py`, `ablation.py` and `train_components.py` match the verifier's own implementation. Overall
 recommendation: **merge with fixes** (the wording fixes above; done on `sprint/a05-defenses-fix`).
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this audit with the other sprint audits, some of which ran in parallel with it. The rows
+below are the changes it led to in this document, some of them dated orchestrator's notes (ADVERSARIAL-01), plus one
+dated status note that did not come from it (LEFTOVER-4); everything else is the audit's own text. ADVERSARIAL-03
+and POSITIONING-05 asked for no change here (this audit's section 4.1 and its definitions of B and DEPLOYED in
+section 2 are the references).
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| EVALUATION-02 | 2 (Statistics); 8 (Training-seed variance) | the 0.79-0.92 spread is no longer attributed to the orchestrator's seed study or called large here: it is A01-15's spread over model seeds on another random split; on the shipped split the spread is 0.873-0.912, and the orchestrator's study gives test PR-AUC mean 0.862, SD 0.016, over twenty seeds | `docs/deep_methodology_audit.md` A01-15; `experiments/results/orchestrator/seed_optimism.log`; the orchestrator's STATUS.md (Corrections); `docs/statistical_reliability_audit.md` (training-seed SD 0.0149 widens a PR-AUC interval by about 10%) |
+| ADVERSARIAL-02 | 2 (Conditions) | "seed 42 reproduces `models/robustness.json`" is dated to the file as published before the red team rewrote `partial_drain`, `small_amounts` and `split_transaction`; every attacked copy and hardened model here, the loaded seed-42 `hardened.joblib` included, uses the attacks as published; the regenerated file gives champion `partial_drain` 0.914 instead of 0.862, with the champion's `small_amounts`, `consistent_dest` and `combined` recalls unchanged, and a retrained `hardened.joblib` with test PR-AUC 0.8501 instead of 0.8345 that catches 0.776 of `small_amounts` (as published), 0.793 of `consistent_dest` and 0.724 of `combined` (0.759 and 0.655 as published); against the rewritten `small_amounts` the loaded seed-42 `hardened.joblib` catches 0.707 instead of 0.776, its `partial_drain`, `consistent_dest` and `combined` recalls unchanged | git: 879b5e7 is not an ancestor of this audit's registry commit 24c74d5 (branch cut at 2c9841a), whose `adversarial.py` is byte-identical to the file at ac28766; `operating_points.json` (seed-42 hardened threshold 0.6776); `reports/robustness.md` before and after 1cfc926; `docs/adaptive_red_team_report.md` section 4.1 (independent verification: 0.707), reproduced for this correction with `adversarial.recall_under_attack` on the published seed-42 `best.joblib` and `hardened.joblib` and the `adversarial.py` of 1cfc926 |
+| ADVERSARIAL-01 | 1 (item 3); 3 (A05-03 status); 5 | item 3 adds the OOD report's own draw of the attack, 16 vs 19 of 58 (27.6% vs 32.8%), next to this audit's 17 vs 19 (another draw of the same rng-based attack); dated notes say that 9e70ce6 fixed `report.py`, `model_card.py` and `threat_model.py` through `ood.describe_shifts`, that ea1d1f0 made their three strict expected-failure tests ordinary regression tests, and that README, REPORT, MODEL_CARD and THREAT_MODEL as regenerated in 1cfc926 no longer credit the detector | `reports/ood.md` and `models/ood.json` (0.2759 vs 0.3276); `docs/statistical_reliability_audit.md` STAT-09 (19 before, 16 after); commits 9e70ce6 and ea1d1f0; the four documents at 1cfc926 |
+| ADVERSARIAL-07 | 8 (The attacks); 9 (recommendation 1) | the limitation now reports the red team's attack against the three-way rule (with the override the money moved falls from 97% to 69%, -4.9 points per fraud [-9.7, -1.6]; an attacker who ignores the detector moves 39% [22, 69]) and the operations study's OPS-07, and says recommendation 1 holds for clean and scripted traffic only; recommendation 1 says the same | `docs/adaptive_red_team_report.md` section 4.4 and RT-09; `docs/operational_realism_audit.md` OPS-07 |
+| ADVERSARIAL-09 | 9 (recommendation 5) | recommendation 5 adds: do not let the refit loosen the auto-allow edge (for the seed-42 `hardened.joblib`, the refit band auto-allows below 0.0909 instead of 0.0091 and leaves an adaptive white-box attacker +3.2 points per fraud [+1.8, +4.7] better off; with the champion's band -22.6 [-31.0, -14.6], at 45% more reviews) | `docs/adaptive_red_team_report.md` sections 4.4 and 4.6, RT-05 and recommendation 4 |
+| ADVERSARIAL-11 | 1 (item 4); 4.6 (Reading) | the `consistent_dest` negative transfer is marked as measured on an upper-bound attack that a sender cannot perform (it sets the recipient's booked balance; 81% of its rows are impossible as published, and it changes nothing once the bank books the destination); item 4 points to RT-04 as the same direction with a lever a sender has | `docs/adaptive_red_team_report.md` section 4.1 (E1) and RT-04; `docs/baseline_comparison.md` (`consistent_dest` is an upper bound); `docs/data_realism_audit.md` DR-04 |
+| LEFTOVER-4 | 5 | dated note after "still concludes "usable attack signal"": since 6b2e493, merged into `worktree-sprint` in 161913e, `uncertainty.write_report` states the disagreement ratio and then the audit's verdict, `uncertainty.SPREAD_VERDICT` | `src/fraud_detection/uncertainty.py` (`SPREAD_VERDICT`, `write_report`); `reports/uncertainty.md` as regenerated in 0f5aa0a |

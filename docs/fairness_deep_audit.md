@@ -163,7 +163,7 @@ or the merged sprint documents. The status column ends with the independent veri
 | FAIR-11 | INFO | The TRANSFER vs CASH_OUT gap is produced by the type feature itself and mirrors the base rates | section 5.8 | `policies/type_flip.csv` | not an error (new); not checked |
 | FAIR-12 | LOW | Gaming: choosing the type costs 1.4-2.9 recall points; capping the amount defeats the model under every policy alike | section 5.9 | `policies/side_effects.json` | open; the amount weakness is known (small_amounts); not checked |
 | FAIR-13 | LOW | The report printed "FNR 0.00%, precision 0.000, recall 0.000" for 8 of 19 test groups that hold no fraud; only 5 groups have 20 or more frauds | section 5.1; `fairness.py:171-179` | 2 tests | fixed (new); confirmed; the footnote for "n/a" without fraud-free groups fixed in the correction pass |
-| FAIR-14 | LOW | Per-group calibration is within about 17% in every group that has enough frauds to tell; the test split cannot tell | section 5.10 | `policies/calibration_by_group_pool.csv` | informational (new); not checked |
+| FAIR-14 | LOW | Per-group calibration is within about 17% (observed over expected) in every group with at least 50 pool frauds; the second amount quintile (27 pool frauds, under that cut) is under-predicted about threefold in A19's larger pool (`docs/calibration_research.md` E6); the test split cannot tell | section 5.10 | `policies/calibration_by_group_pool.csv` | informational (new); not checked |
 | FAIR-15 | INFO | Two strict expected-failure tests of another specialist passed unexpectedly at the commit this branch started from (31ce390) and so failed the suite | `tests/test_sprint_defenses.py::test_report_summary_does_not_say_ood_catches_combined_attack`, `::test_model_card_does_not_say_ood_catches_combined_attack`; they failed identically with the pre-fix `fairness.py` / `thresholds.py` (`gate/failures_on_head.txt`). Cause: commit 9e70ce6 (in this branch's base) fixed `report.py` and `model_card.py` but left the two `@open_issue` markers in place | `gate_and_run.py` | resolved on `worktree-sprint` (ea1d1f0 removed the markers); confirmed |
 | FAIR-16 | LOW | `thresholds.evaluate` raised AttributeError for a policy that flags no legitimate test row: the segment audit then has no disparity summary (pre-existing; found in the correction pass; also TST-14 in `docs/test_suite_audit.md`) | latent on the shipped split, where every policy has false positives; the pre-fix code hit it in the behavioural FAIR-02 and FAIR-03 tests until they were given rows every policy flags; now `thresholds.py:94-96` | 1 test | fixed (correction pass) |
 
@@ -645,9 +645,13 @@ frauds in the pool (`policies/calibration_by_group_pool.csv`):
 | night / morning / afternoon / evening | 818 / 808 / 741 / 753 | | 0.92 / 0.88 / 0.86 / 1.01 |
 
 - The calibrator (fitted on 59 validation frauds) overstates fraud by about 9% overall. No group with enough frauds
-  is off by more than 17%, far inside the report's 1.5x verdict line; CASH_OUT is overstated a little more than
-  TRANSFER (0.87 vs 0.96, intervals just apart). **Statistically convincing** that there is no large per-group
-  miscalibration; the CASH_OUT / TRANSFER difference is directionally suggestive.
+  is off by more than 17% (observed over expected; the third amount quintile's 0.830 is 1.20 as expected over
+  observed, the unit of `docs/calibration_research.md`), far inside the report's 1.5x verdict line. Groups under 50
+  frauds are not tested: in A19's 11,700-fraud pool (E6) the second amount quintile (27 frauds here, 99 there) gets
+  about a third of the probability it should (expected over observed 0.31 [0.26, 0.37]). CASH_OUT is overstated a
+  little more than TRANSFER (0.87 vs 0.96, intervals just apart). **Statistically convincing** that there is no
+  large per-group miscalibration among groups with at least 50 frauds; the CASH_OUT / TRANSFER difference is
+  directionally suggestive.
 - On the test split the same ratios are 0.95 to 0.99 with intervals as wide as [0.64, 1.44]
   (`calibration_by_group_test.csv`, five groups with 20 or more frauds): the test split cannot detect a 25%
   miscalibration in any group. The committed report's verdict "amount q4 understates" rested on 4 frauds against
@@ -740,7 +744,7 @@ verifier re-ran `thresholds.evaluate` on the test split and got 89, 124 / 2.844 
 | "Capped thresholds move disparity 4.19 to 2.84 at cost 89 to 124" | population for the shipped policy: 4.66 to 2.47 at cost 83.6 to 107.0; across validation draws -1.77 [-2.18, -1.36] at +40.3 [23.2, 57.4] (median +27.9, dearer in 25 of 25; independent verification +31.0 for type); no reduction for models that start near 3; a 2x cap does better for a third of the cost | statistically convincing |
 | "6 group(s) have their risk over- or understated by more than 1.5x" | none does: all six had 0 to 4 frauds; every group with at least 50 population frauds is within 17% | statistically convincing |
 | AUD-18's action "flag only when the bootstrap lower bound exceeds 1.25" | not a valid rule beyond 3-4 groups (the independent verification's null simulation agrees) | statistically convincing |
-| STAT-10 "origin balance is mechanical; high vs low is 1.17x" (1.18x in its first version) | the mechanical floor is 1.43, and behind it high vs low is 1.41 [1.30, 1.52] in the population | statistically convincing |
+| STAT-10 "origin balance is mechanical; high vs low is 1.17x" (1.18x in its first version) | corrected, not refuted: the 1.25 flag is mechanical (floor 1.43 from empty origins; among non-empty origins the worst-over-overall ratio is 1.17 in the population for the shipped model, under the line), but behind it high vs low is 1.41 [1.30, 1.52] in the population; the 1.17x is a test point estimate (1.18 [0.60, 2.34] here, with training-fitted bins) | statistically convincing |
 
 **Survived**
 
@@ -887,3 +891,16 @@ What the correction pass changed for each of the verifier's points:
 Found in this pass and fixed: `thresholds.evaluate` failed on a policy without false positives (FAIR-16, LOW). The
 verifier's numbers are labelled "independent verification" where the text uses them; every other number comes from
 the files in `experiments/results/a09-fairness/` or from the audit document cited next to it.
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this audit with the other sprint audits. The rows below are the changes it led to in this
+document; everything else is the audit's own text. OPERATIONS-04 (the README's "Who bears the errors?" row against
+FAIR-08) changed nothing here: its fix is to README.md, and FAIR-08 and the claims table are its source. Section 2's
+remark that the README's row does not give this reframing (kinds of transaction, not people) describes the README as it
+was when this audit was written.
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| OPERATIONS-06 | 7 (Invalidated or corrected, STAT-10 row) | The verdict read as refuting STAT-10. It now says the mechanical reading of the 1.25 flag stands (floor 1.43; among non-empty origins 1.17 in the population for the shipped model, under the line) and that the correction is to the size of the high-vs-low gap: 1.41 [1.30, 1.52] in the population, against a 1.17x test point estimate (1.18 [0.60, 2.34] here, with training-fitted bins) | this audit's section 5.2 (the origin_balance bullet, the fraud-bearing comparison table and the binning table's "origin, non-empty only" row) |
+| OPERATIONS-07 | 5.10 (first bullet); 4 (findings table, FAIR-14) | The 17% is labelled observed over expected, with the third amount quintile in the expected-over-observed unit of `docs/calibration_research.md` (0.830 is 1.20); the bullet states that groups under 50 frauds are not tested and names one the cut leaves out, the second amount quintile (27 frauds here; 99 in A19's pool, expected over observed 0.31 [0.26, 0.37]); "no large per-group miscalibration" carries the 50-fraud cut. The FAIR-14 row ("every group that has enough frauds to tell" before) now carries the same cut and unit, and names the second amount quintile as under-predicted about threefold in A19's pool: its 27 pool frauds are under the cut but enough to show an error that size (at A19's ratio, about 8 expected against 27 observed) | the table in 5.10 and the pool counts in 5.1 (`policies/calibration_by_group_pool.csv`); `docs/calibration_research.md` E6 (table, shipped isotonic column, and its first bullet, which converts 0.830 [0.653, 1.041] to 1.20 [0.96, 1.53]) |

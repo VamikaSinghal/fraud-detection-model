@@ -444,17 +444,26 @@ per row.
   nothing the system decides.
 - **`combined` empties the auto-block region**: 43% of frauds blocked automatically on clean data, 0.1% after the
   attack; 70% go to review, 30% pass unseen.
-- **A monitor of the probabilities' own forecast sees nothing.** The cost the calibrated probabilities predict for
-  the rule stays between 68 and 110 across all attacks while the realised cost is 119 to 1,460.
+- **A monitor that reads the probabilities' own forecast as a level sees nothing wrong.** The cost the calibrated
+  probabilities predict for the rule stays between 68 and 110 across all attacks while the realised cost is 119 to
+  1,460. Their expected fraud count does fall (E/O 1.09 to 0.50 under `small_amounts`), which, read as a level, says
+  there is less fraud, not that the model is being evaded. A change test against null windows is a different
+  monitor: there the calibrated mean detects `small_amounts` and `combined` in every 45,000-row window
+  (docs/observability_gap_study.md OBS-05; directionally suggestive, six synthetic scenario worlds and attackers who
+  ignore the monitor), unless the attacker adds caught decoys (OBS-06).
 - **Recalibration does not buy the cost back.** Refitting on a validation split whose frauds received the same
   attack restores E/O to 1.01-1.12, and leaves the cost within 0 to 16 of the attacked optimum, which is itself 118
   to 1,365. The stale threshold's own share of the damage is 1 to 11 for three attacks and 27 to 95 for
   `combined` and `split_transaction` (again smaller for isotonic because of its lucky low cut). The rest is ranking
   loss, which calibration cannot touch.
-- Three of these attacks exist only because of generator artifacts (docs/data_realism_audit.md) and the legacy
-  attacks are weaker than an adaptive attacker (docs/adaptive_red_team_report.md). Read the direction, not the
-  sizes. **Statistically convincing** on this population for these attack functions; **unsupported** as a statement
-  about real evasion. The verifier did not re-run E4; the table matches `e4_adversarial.json`.
+- Two of these attacks (`consistent_dest`, `combined`) work only against the generator's bookkeeping artifacts;
+  `partial_drain` is undecided and `split_transaction` inconclusive on the bookkeeping-consistent variant, with the
+  attacks as rewritten, which E4 uses (docs/data_realism_audit.md, DR-04 and section 5.5); `small_amounts` works
+  because the model depends on large fraud amounts, which the generator exaggerates (fraud median 28x the legitimate
+  one, against 2.4x in PaySim, itself synthetic; docs/dataset_research.md). The legacy attacks are also weaker than an
+  adaptive attacker (docs/adaptive_red_team_report.md). Read the direction, not the sizes. **Statistically
+  convincing** on this population for these attack functions; **unsupported** as a statement about real evasion. The
+  verifier did not re-run E4; the table matches `e4_adversarial.json`.
 
 ## E5. Temporal drift
 
@@ -525,7 +534,12 @@ PAYMENT, CASH_IN, DEBIT and the smallest amount quintile have 0 to 20 frauds in 
 four week blocks are tested too and are in E5a.
 
 - Every group of the shipped calibrator is "significant" because the whole map is 9% high. Relative to that, the
-  picture matches A09: nothing with at least 100 frauds is off by more than 27%.
+  pattern matches A09 (CASH_OUT more over-predicted than TRANSFER, evening the only period not over-predicted), and so
+  does the third amount quintile once the units agree: A09's observed over expected, 0.830 [0.653, 1.041] on 75
+  frauds, is 1.20 [0.96, 1.53] as E/O and contains the 1.27 here (0.79 as observed over expected, beyond A09's 17%
+  headline but inside its interval for this group). Nothing with at least 100 frauds is off by more than 27%, but
+  that cut leaves out the second amount quintile (99 frauds here; 27 in A09's pool, under its 50-fraud cut, so not
+  tested there), which is under-predicted about threefold (0.31 [0.26, 0.37]; 0.57 under the large Platt).
 - **Structural residue (large calibrator).** Evening (18-23) frauds are under-predicted by 9% and afternoon ones
   over-predicted by 7%. The generator draws the hour independently of fraud, so a likely cause is the model's
   `hourOfDay` splits fitted to 273 training frauds (noise learned as signal). That attribution is an inference:
@@ -613,9 +627,13 @@ are left as proposals.
   validation split of the same size gives 0.12% to 0.63% under the same band (5th to 95th percentile of 180
   refits; full range 0.07% to 0.82%), and a different band in 83% of cases (CAL-03). **Weakened: a point from a
   wide distribution.**
-- "A label-free prior-shift correction ... recovers 87-100% of the isotonic gain" (docs/research_novelty_audit.md,
-  A17-01). On the population it recovers 79% of the Brier and log-loss gain and gets the level wrong by a factor
-  of two (CAL-07). **Refined: true of Brier, false of the probabilities' level and of decisions.**
+- "A label-free prior-shift correction ... recovers 87-100% of the isotonic log-loss gain"
+  (docs/research_novelty_audit.md, A17-01; a share for the benchmark models over four datasets, not for the shipped
+  model, whose test split gave A17 77% of the Brier gain and 69% of the log-loss gain). On the population the shipped
+  model's correction recovers 79% of the Brier and log-loss gain and gets the level wrong by a factor of two
+  (CAL-07). **Refined: for the shipped model it recovers most of the Brier gain (79% here, 77% in A17's own check),
+  not the probabilities' level or the decisions; on the benchmark its Brier share is 0.49 to 1.00 by dataset (A17-01
+  as corrected).**
 - "ECE 0.0019 -> 0.0002" as evidence of calibration quality (already AUD-10). **Confirmed uninformative** with
   population numbers (CAL-11).
 
@@ -623,7 +641,8 @@ are left as proposals.
 
 - Brier 0.00097 -> 0.00034 after calibration: population 0.00109 -> 0.000359 [0.000351, 0.000368].
 - AUD-01 (band chosen on validation) is correctly fixed; the CAL-B1 fix does not change the chosen band.
-- A09's population result: no large per-group miscalibration among groups with at least 100 frauds.
+- A09's population result for the groups it could test (at least 50 frauds in its pool): no large per-group
+  miscalibration; amount Q2, too small there, is under-predicted about threefold here (E6).
 - The model card's instruction "recalibrate when the alert rate drifts" is sound; E3 shows what it buys and that a
   label-free prior update gets most of it for a parametric calibrator.
 - The shipped threshold 0.6053 and the shipped isotonic fit are ordinary-to-good draws on cost (regret 3.5 and
@@ -697,8 +716,10 @@ are left as proposals.
   measures the clip.
 - **P7. Time features.** Remove `step` and `dayOfMonth` (AUD-07) or clip them at training time; they shift the
   calibrated level by 11 points at the month boundary.
-- **P8. Under attack.** Do not use the calibrated probabilities' own forecast (expected cost, expected fraud
-  count) as a health signal; E4 shows it stays flat while the realised cost multiplies.
+- **P8. Under attack.** Do not read the calibrated probabilities' own forecast (expected cost, expected fraud
+  count) as a level of health; in E4 the expected cost stays flat while the realised cost multiplies, and the
+  expected fraud count falls with the attacked scores. A change test on the calibrated mean against null windows is
+  a different monitor (docs/observability_gap_study.md OBS-05; blind to caught decoys, OBS-06).
 
 ## Reproduction
 
@@ -805,3 +826,16 @@ the second was not re-run here.
 
 **Verifier's overall recommendation: merge with fixes (documentation only).** The numbers reproduce and the code
 changes are sound; the document's wording was stronger than the evidence in the places listed.
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this study with the other sprint audits. The rows below are the changes it led to in
+this document; everything else is the study's own text. OPERATIONS-02 asked for no change here (CAL-09 is the
+reference).
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| OPERATIONS-12 | E4 (monitor bullet); Recommended next steps (P8) | "A monitor of the probabilities' own forecast sees nothing" now says a monitor that reads the forecast as a level sees nothing wrong; the expected fraud count does fall (E/O 1.09 to 0.50 under `small_amounts`, from the E4 table), which read as a level says there is less fraud, not that the model is being evaded, and a change test of the calibrated mean against null windows detects `small_amounts` and `combined` in every 45,000-row window, except against caught decoys. P8 no longer says the expected fraud count stays flat | `docs/observability_gap_study.md` OBS-05 (single-signal power table) and OBS-06; this study's E4 table (`e4_adversarial.json`) |
+| ADVERSARIAL-13, OPERATIONS-09 | E4 (artifact bullet) | "Three of these attacks exist only because of generator artifacts" replaced: two (`consistent_dest`, `combined`) work only against the bookkeeping artifacts, `partial_drain` is undecided, `split_transaction` is inconclusive on the bookkeeping-consistent variant with the rewritten attacks that E4 uses, and `small_amounts` works because the model depends on large fraud amounts, which the generator exaggerates | `docs/data_realism_audit.md` DR-04 and section 5.5; `docs/dataset_research.md` section 7.1 (median fraud amount 28x the legitimate one, 2.4x in PaySim); the attack code E4 ran (`bce7a32`) contains the rewrite (`879b5e7`) |
+| EVALUATION-08, OPERATIONS-07 | E6 (first bullet); Claims that survived | "the picture matches A09: nothing with at least 100 frauds is off by more than 27%" now gives the shared pattern, puts A09's third-quintile ratio in this study's unit (observed over expected 0.830 [0.653, 1.041] is E/O 1.20 [0.96, 1.53], which contains 1.27) and this study's 1.27 in A09's (0.79, beyond A09's 17% headline but inside its interval for that group), and says the 100-fraud cut leaves out the second amount quintile, under-predicted about threefold (99 frauds; 27 in A09's pool, under its 50-fraud cut). The survived entry is limited to the groups A09 could test | `docs/fairness_deep_audit.md` sections 5.10 (`policies/calibration_by_group_pool.csv`) and 5.1 (pool counts); this study's E6 table (`e6_segments.json`) |
+| EVALUATION-07, POSITIONING-M1 | Claims invalidated or weakened (A17-01 entry) | the quotation restores "log-loss" (87-100% is A17's log-loss share for the benchmark models over four datasets), adds A17's served-model figures on its test split (77% of the Brier gain, 69% of the log-loss gain), and the verdict "true of Brier" is replaced by what holds for the shipped model and on the benchmark (Brier share 0.49 to 1.00 by dataset) | `docs/research_novelty_audit.md` A17-01 and N1b as corrected; `experiments/results/a17-novelty/main_pipeline_calibration.json` (shares 0.769 and 0.689, 58 test frauds); this study's `e1_methods.json` (population shares 0.792 Brier, 0.786 log loss) |

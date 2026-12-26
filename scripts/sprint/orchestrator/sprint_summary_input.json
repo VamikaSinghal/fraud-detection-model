@@ -85,7 +85,7 @@
     ],
     "state": "not merged; merging into main waits for the owner's approval, and the merged tree has not been tested"
   },
-  "fixed_since_note": "Each digest describes its document when it was digested. fixed_since lists the findings a digest still reports open that a later merge fixed or partly fixed; the builder copies each entry onto that finding in final.findings and leaves the digest's own fields as written. What a digest's bugs, open_issues, cross_links and next_tasks say is merged, open or still to do also describes that time (several are orchestrator to-dos done since); integration_fixes and fixed_since give the later state.",
+  "fixed_since_note": "Each digest describes its document when it was digested. fixed_since lists the findings a digest still reports open that a later merge fixed or partly fixed; the builder copies each entry onto that finding in final.findings and leaves the digest's own fields as written. What a digest's bugs, open_issues, cross_links and next_tasks say is merged, open or still to do also describes that time (several are orchestrator to-dos done since); integration_fixes, fixed_since and superseded give the later state.",
   "fixed_since": {
     "a01-methodology": {
       "A01-10": {
@@ -251,6 +251,1527 @@
         "commit": "221c108",
         "by": "merge of sprint/orch-portfolio-fix",
         "note": "the run log and tracking record the files the pipeline regenerated separately (git_regenerated) and no longer mark a fresh clone's run as dirty"
+      }
+    }
+  },
+  "superseded_note": "Each digest's open_issues, bugs, cross_links and next_tasks describe the state when the digest was written. superseded lists the entries a later commit fixed, did or made out of date, as {slug: {field: {index: {quote, status, commit, by, note}}}} with the index counted from 0; the builder checks that the entry contains the quote and attaches status, commit, by and note to it in final (a string entry becomes {text, superseded}), leaving the entry's text as written. The marks were checked against this branch at 61e142c and worktree-sprint at 0f5aa0a. Three worktree-sprint commits are not in this branch: 1cfc926 (the full regeneration from d7a0804), 161913e (the merge of this branch's 61e142c into worktree-sprint) and 0f5aa0a (the rerun of the privacy, uncertainty and document steps after that merge). What 1cfc926 and 0f5aa0a fixed is fixed in the generated documents on worktree-sprint; this branch's copies of those documents keep the old text.",
+  "superseded": {
+    "a01-methodology": {
+      "open_issues": {
+        "6": {
+          "quote": "Stale derived copies not yet updated by the orchestrator",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final and calls the report it copies 'the specialist's report before independent verification'; both report.json copies are unchanged"
+        },
+        "11": {
+          "quote": "A01-10's two selections on test labels remain open",
+          "status": "partly fixed",
+          "commit": "bea8d21",
+          "by": "merge of sprint/orch-leaf-fix",
+          "note": "the privacy leaf size is chosen on validation PR-AUC and its strict pin is an ordinary test; the weighting study still names its winner by test cost (experiments.py:113, strict pin)"
+        }
+      },
+      "bugs": {
+        "2": {
+          "quote": "Privacy leaf-size recommendation chosen by test PR-AUC",
+          "status": "fixed",
+          "commit": "bea8d21",
+          "by": "merge of sprint/orch-leaf-fix",
+          "note": "privacy.leaf_sweep records validation PR-AUC and recommends the leaf size on it; the strict pin is an ordinary test. reports/privacy.md shows the validation choice (leaf size 5) since the privacy step's rerun on worktree-sprint (0f5aa0a)"
+        }
+      },
+      "cross_links": {
+        "10": {
+          "quote": "the orchestrator fix is still open",
+          "status": "partly out of date",
+          "commit": "bea8d21",
+          "by": "merge of sprint/orch-leaf-fix",
+          "note": "the leaf size is chosen on validation and the pin is an ordinary test"
+        }
+      },
+      "next_tasks": {
+        "4": {
+          "quote": "choose the weighting-study winner and the privacy leaf size on validation",
+          "status": "partly done",
+          "commit": "bea8d21",
+          "by": "merge of sprint/orch-leaf-fix",
+          "note": "the privacy leaf size is chosen on validation and its strict xfail is an ordinary test; the weighting-study winner is still chosen on test cost (experiments.py:113, strict xfail)"
+        },
+        "9": {
+          "quote": "Orchestrator: update the A01 report JSON",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final; the report.json copies and the exp_tuning_gain_seeds registry record are not done; the README and MODEL_CARD lines are not checked here"
+        }
+      }
+    },
+    "a02-data-realism": {
+      "open_issues": {
+        "11": {
+          "quote": "README, REPORT and the generated reports still carry the invalidated claims",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final; the documents were regenerated on worktree-sprint (1cfc926), where the OOD sentence no longer counts combined_attack as caught but the 55x OOD lift remains; both report.json copies are unchanged"
+        }
+      },
+      "bugs": {
+        "4": {
+          "quote": "'catches combined_attack', 55x OOD lift",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated README.md:183 and reports/ood.md:21 no longer count combined_attack as caught (the documents' generators were fixed in 9e70ce6); the 55x OOD lift (reports/ood.md:46) and the temporal 0.9381 vs random 0.8887 line (README.md:190) remain; the other items are not checked here"
+        }
+      },
+      "cross_links": {
+        "11": {
+          "quote": "reports/ood.md:45 and REPORT.md:364 still state claims A02 invalidated",
+          "status": "partly out of date",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated README.md:183 and reports/ood.md:21 no longer count combined_attack as caught (the documents' generators were fixed in 9e70ce6); the 55x lift remains (reports/ood.md:46, REPORT.md:372)"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "Orchestrator: update experiments/results/orchestrator/agent_reports/a02",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final; both report.json copies are unchanged"
+        },
+        "2": {
+          "quote": "check that data/raw/synthetic.csv is still byte-identical",
+          "status": "done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the full regeneration found data/raw/synthetic.csv byte-identical to the pre-sprint baseline copy"
+        },
+        "9": {
+          "quote": "correct calibration_research.md's 'three of these attacks' citation",
+          "status": "partly done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "README, REPORT and the reports were regenerated on worktree-sprint (the OOD sentence is corrected; the 55x lift remains); docs/calibration_research.md:454 still says 'Three of these attacks'"
+        }
+      }
+    },
+    "a03-statistics": {
+      "open_issues": {
+        "0": {
+          "quote": "a03-statistics.fix.json does not exist",
+          "status": "fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": ".claude/sprint/reports/a03-statistics.fix.json exists, and c488089 copied it to experiments/results/orchestrator/agent_reports/"
+        },
+        "1": {
+          "quote": "Several copies still hold the pre-correction content",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final and the status document's A03 row reads 'verified, corrected, merged'; both report.json copies are unchanged"
+        },
+        "5": {
+          "quote": "The committed README still carries the three affected sentences",
+          "status": "partly fixed",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the C7 bullet follows the corrected verdict (d9dd058); the noise and OOD sentences come from corrected generators (2a80c35, 9e70ce6) and were regenerated on worktree-sprint (1cfc926), but this branch's README.md:175 and :183 keep the old text"
+        }
+      },
+      "bugs": {
+        "1": {
+          "quote": "Benchmark C7 compares a 3-seed SD with 0.02 without an interval",
+          "status": "fixed",
+          "commit": "ceead1f",
+          "by": "merge of sprint/orch-c7-fix",
+          "note": "C7 is decided by a chi-square 95% interval for the seed SD and both strict pins are ordinary tests; the README's C7 bullet follows (d9dd058)"
+        },
+        "2": {
+          "quote": "The OOD 'caught' verdict compared attacked frauds with legitimate traffic",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated README.md:183 and reports/ood.md:21 no longer count combined_attack as caught (the documents' generators were fixed in 9e70ce6); this branch's copies keep the old verdict"
+        },
+        "5": {
+          "quote": "uses one model's interval as the yardstick for differences",
+          "status": "fixed",
+          "commit": "2a80c35",
+          "by": "merge of sprint/orch-docs-fix",
+          "note": "the generated Confidence sentence points to the paired bootstrap instead of calling smaller differences noise; regenerated on worktree-sprint (1cfc926), while this branch's README.md:175 keeps the old sentence"
+        },
+        "9": {
+          "quote": "The release gate's disparity check calls fairness.audit without fitted edges",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "release.py and scorecard.py pass training-fitted edges to fairness.audit (FAIR-03, AUD-37)"
+        }
+      },
+      "cross_links": {
+        "4": {
+          "quote": "pins it with its own strict xfail",
+          "status": "partly out of date",
+          "commit": "ceead1f",
+          "by": "merge of sprint/orch-c7-fix",
+          "note": "C7 is fixed and A17's C7 pin is an ordinary test"
+        },
+        "13": {
+          "quote": "A12 (sprint/a12-testing-fix, not merged",
+          "status": "partly out of date",
+          "commit": "98d244d",
+          "by": "merge of sprint/a12-testing-fix",
+          "note": "A12 is merged and both C7 pins are ordinary tests (ceead1f); docs/test_suite_audit.md:49 says the C1 pin was replaced by an ordinary test, but its inventory row (:1454) still lists it"
+        },
+        "14": {
+          "quote": "A18 (sprint/a18-baselines-r4, not merged)",
+          "status": "out of date",
+          "commit": "b1e3d6b",
+          "by": "merge of sprint/a18-baselines-fix",
+          "note": "A18 is merged"
+        },
+        "15": {
+          "quote": "A20's README edit (sprint/a20-portfolio-r4, not merged)",
+          "status": "out of date",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "A20 merged in a5bfe11 with '0 times in 120' scoped to the shipped champion (README.md:94, f97b328); d9dd058 replaced the BAF 'contradicted there rather than inconclusive' sentence"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "Rewrite A03's report.json and its agent_reports copy",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final and the status document's A03 row reads 'verified, corrected, merged'; both report.json copies are unchanged"
+        },
+        "1": {
+          "quote": "Before merging sprint/a20-portfolio-fix: correct its README's BAF C1 sentence",
+          "status": "done",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "'against the shipped champion' came with the merge (f97b328, in a5bfe11); the BAF C1 sentence was corrected after it, in d9dd058"
+        },
+        "3": {
+          "quote": "Regenerate README, REPORT, MODEL_CARD and THREAT_MODEL so the OOD sentence",
+          "status": "done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the four documents were regenerated on worktree-sprint with the fixed OOD verdict"
+        },
+        "4": {
+          "quote": "replace 'differences smaller than that are noise'",
+          "status": "done",
+          "commit": "2a80c35",
+          "by": "merge of sprint/orch-docs-fix",
+          "note": "report.py's Confidence sentence points to the paired bootstrap (confidence.paired_bootstrap) instead"
+        },
+        "5": {
+          "quote": "decide C7 with a chi-square or bootstrap interval for the SD",
+          "status": "partly done",
+          "commit": "ceead1f",
+          "by": "merge of sprint/orch-c7-fix",
+          "note": "C7 is decided by a chi-square 95% interval for the SD over benchmark-v1's three seeds, with a note naming the five-seed minimum (a rerun with five seeds is open); both strict pins are ordinary tests and the README's C7 bullet follows (d9dd058)"
+        },
+        "12": {
+          "quote": "When merging a12-testing-fix, update its test inventory",
+          "status": "partly done",
+          "commit": "98d244d",
+          "by": "merge of sprint/a12-testing-fix",
+          "note": "docs/test_suite_audit.md:49 says the C1 pin was replaced by an ordinary test; the inventory row at :1454 still lists test_benchmark_c1_verdict_uses_a_test_of_the_difference"
+        }
+      }
+    },
+    "a04-redteam": {
+      "open_issues": {
+        "6": {
+          "quote": "Downstream artifacts are still stale at worktree-sprint d635276",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the full regeneration retrained models/hardened.joblib and models/robustness.json with the fixed attacks and regenerated README, reports/robustness.md, reports/counterfactual.md and THREAT_MODEL.md (hardened small_amounts 0.776, test PR-AUC 0.8501; counterfactual.md's fragility section leads with the realistic 2%); THREAT_MODEL.md:9 still names 'how the destination books the balance' as a capability"
+        }
+      },
+      "bugs": {
+        "9": {
+          "quote": "Published artefacts and claims are stale or invalid relative to the fixed attack code",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated on worktree-sprint with the fixed attacks (hardened small_amounts 0.776, so the README's 78% stands; test PR-AUC 0.8501; counterfactual.md leads its fragility section with the realistic 2% and calls the unrestricted 49% an upper bound); THREAT_MODEL.md:9 keeps the destination-books capability"
+        }
+      },
+      "next_tasks": {
+        "7": {
+          "quote": "Orchestrator: regenerate reports/robustness.md, models/robustness.json, hardened.joblib",
+          "status": "partly done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "robustness.md, models/robustness.json, hardened.joblib, the release gate, README.md and THREAT_MODEL.md were regenerated and counterfactual.md's fragility section leads with the realistic 2%; THREAT_MODEL.md:9 keeps the destination-books capability, a04-redteam.report.json is not updated, and STATUS.md's red-team line under 'Established so far' still says 50% with zero queries (its 25 December update gives 29-56% across six surrogate seeds)"
+        }
+      }
+    },
+    "a05-defenses": {
+      "open_issues": {
+        "1": {
+          "quote": "The published texts are still wrong until regenerated",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated README, REPORT, MODEL_CARD, THREAT_MODEL and reports/ood.md no longer say the detector catches combined_attack; the 85% line (README.md:185) and the 4.19 -> 2.84 line (README.md:192) are unchanged"
+        },
+        "2": {
+          "quote": "The uncorrected A05 report is still in",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final; both report.json copies still have the uncorrected A05-04 and 'most expensive system'"
+        }
+      },
+      "bugs": {
+        "0": {
+          "quote": "has not been regenerated and still lists combined_attack as caught",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated reports/ood.md (:21) and REPORT.md no longer list combined_attack as caught; this branch's copies still do"
+        },
+        "1": {
+          "quote": "The same 'caught' rule was copied into the document generators",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "README, REPORT, MODEL_CARD and THREAT_MODEL were regenerated from the fixed generators on worktree-sprint; this branch's copies keep the old sentence"
+        },
+        "6": {
+          "quote": "uncertainty.write_report still concludes 'usable attack signal'",
+          "status": "fixed",
+          "commit": "6b2e493",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "uncertainty.write_report states the disagreement ratio and AUD-11's verdict on it instead; reports/uncertainty.md and REPORT.md carry it since the rerun on worktree-sprint (0f5aa0a), while this branch's copies keep the old line"
+        },
+        "7": {
+          "quote": "Committed sprint artifacts still carry A05's uncorrected wording",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final; both report.json copies are unchanged"
+        }
+      },
+      "cross_links": {
+        "14": {
+          "quote": "Committed documents lag the code",
+          "status": "partly out of date",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the documents print the fixed OOD verdict since the regeneration on worktree-sprint; the gate cache remark still stands"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "so the OOD sentence comes from ood.describe_shifts",
+          "status": "done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated on worktree-sprint"
+        },
+        "2": {
+          "quote": "Apply the A05 orchestrator todos to",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final; the two report.json copies are not updated"
+        },
+        "13": {
+          "quote": "Reword uncertainty.write_report's 'usable attack signal' (AUD-11)",
+          "status": "done",
+          "commit": "6b2e493",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the report states the disagreement ratio and AUD-11's verdict; the out-of-bag hold-out came with the merge of sprint/orch-oob-fix (84e6050)"
+        }
+      }
+    },
+    "a06-operations": {
+      "open_issues": {
+        "10": {
+          "quote": "still describes A06 as unmerged",
+          "status": "fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the status document was rewritten for 16 December; its A06 row reads 'verified, corrected, merged'"
+        }
+      },
+      "cross_links": {
+        "12": {
+          "quote": "supports the open finding that the model fingerprint ignores the decision rule",
+          "status": "partly out of date",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "the served fingerprint is the decision fingerprint, which covers the decision rule (SEC-07 fixed)"
+        },
+        "14": {
+          "quote": "consistent with 'no component is novel'",
+          "status": "partly out of date",
+          "commit": "fa4300c",
+          "by": "merge of sprint/a17-novelty-fix",
+          "note": "the corrected novelty audit (b557534) says no component was found to be novel relative to the verified prior work (A17-06), and A17's wording rules forbid 'No component is novel'"
+        }
+      },
+      "next_tasks": {
+        "10": {
+          "quote": "Orchestrator: add or supersede the a06-operations registry records",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "c488089 rewrote the status document and copied the A06 report, verdict and fix JSONs to agent_reports; the a06-operations registry records are unchanged since 5e4984f"
+        }
+      }
+    },
+    "a07-observability": {
+      "open_issues": {
+        "1": {
+          "quote": "The full suite was not completed at the fix head 5c32f1f",
+          "status": "fixed",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the full suite ran on the batch tree that merged sprint/a07-observability-fix (c98d0a9), not at 5c32f1f: 879 passed, 4 skipped, 45 xfailed, 0 failed; ruff clean"
+        },
+        "5": {
+          "quote": "reports/drift.md has not been regenerated",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated reports/drift.md gives the binary features real PSI values (destIsNew 0.0217 first, hourOfDay 0.0148 second) and prints no dash legend; transaction counts still print as floats ('5,938.0')"
+        }
+      },
+      "bugs": {
+        "10": {
+          "quote": "reports/drift.md is not regenerated",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated on worktree-sprint: the binary features get real PSI values (destIsNew 0.0217 leads, hourOfDay 0.0148 second); the counts still print as floats, the part the entry calls cosmetic"
+        }
+      },
+      "cross_links": {
+        "9": {
+          "quote": "The full suite was not completed at 5c32f1f",
+          "status": "partly out of date",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the full suite has since run on the tree with A07 merged: 879 passed, 4 skipped, 45 xfailed, 0 failed; ruff clean"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "replace `ref_path = monitor.REFERENCE_PATH`",
+          "status": "done",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "api.py:391 calls monitor.reference_path() (tests/test_sprint_orch_monitor.py::test_monitor_endpoint_follows_a_moved_models_directory)"
+        },
+        "1": {
+          "quote": "and ruff on sprint/a07-observability-fix at 5c32f1f",
+          "status": "done",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "run on the batch's merged tree rather than on the fix branch at 5c32f1f: 879 passed, 4 skipped, 45 xfailed, 0 failed; ruff clean"
+        },
+        "2": {
+          "quote": "Regenerate reports/drift.md with the pipeline (fraud-drift)",
+          "status": "done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "fraud-drift regenerated reports/drift.md in the full regeneration (OBS-09 values; no day without frauds or alerts, so no dash)"
+        }
+      }
+    },
+    "a08-privacy": {
+      "open_issues": {
+        "2": {
+          "quote": "Published privacy lines are still stale on worktree-sprint",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated documents give 0.548 (README.md:193, MODEL_CARD.md:119, reports/privacy.md with [0.459, 0.644]; THREAT_MODEL.md:35 rounds it to 0.55), THREAT_MODEL.md no longer lists the log as a mitigation and reports/robustness.md:25 states the hardening leak; the README calls the request log pseudonymous (c2aac5a); this branch's generated copies keep the old values (README.md:193: 0.538)"
+        },
+        "3": {
+          "quote": "api.py request-log defects",
+          "status": "partly fixed",
+          "commit": "84e6050",
+          "by": "merge of sprint/orch-oob-fix",
+          "note": "the ensemble hold-out is fixed (P-09) and so is A01-10's leaf half (bea8d21); the request-log defects and A01-10's weighting half stay open, each with its strict pin"
+        }
+      },
+      "bugs": {
+        "4": {
+          "quote": "Each bootstrap-ensemble member early-stops on a hold-out drawn from its own resample",
+          "status": "fixed",
+          "commit": "84e6050",
+          "by": "merge of sprint/orch-oob-fix",
+          "note": "each early-stopping member stops on its out-of-bag rows and the strict pin is an ordinary test"
+        },
+        "8": {
+          "quote": "The committed THREAT_MODEL.md:36 still has the old wording until regenerated",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated THREAT_MODEL.md no longer lists the log as a mitigation and says the log is not anonymous (:37); this branch's THREAT_MODEL.md:36 keeps the old wording"
+        },
+        "10": {
+          "quote": "privacy.leaf_sweep picks the recommended leaf size on test PR-AUC",
+          "status": "fixed",
+          "commit": "bea8d21",
+          "by": "merge of sprint/orch-leaf-fix",
+          "note": "the leaf size is recommended on validation PR-AUC and the strict pin is an ordinary test; the privacy step's rerun on worktree-sprint (0f5aa0a) recommends leaf size 5"
+        },
+        "11": {
+          "quote": "Published privacy numbers are stale relative to the fixed attack",
+          "status": "fixed",
+          "commit": "0f5aa0a",
+          "by": "rerun of the privacy, uncertainty and document steps on worktree-sprint (not in this branch)",
+          "note": "reports/privacy.md prints 0.548 [0.459, 0.644], no longer says logistic_regression leaks least and points to docs/privacy_deep_audit.md; README, MODEL_CARD and THREAT_MODEL follow (0.548 since 1cfc926); models/privacy.json stays untracked; this branch's copies keep 0.538"
+        },
+        "12": {
+          "quote": "reports/robustness.md prices hardening in PR-AUC only",
+          "status": "fixed",
+          "commit": "2a80c35",
+          "by": "merge of sprint/orch-docs-fix",
+          "note": "robustness.md's generator states that hardening raises membership leakage (adversarial.HARDENING_PRIVACY_COST); the regenerated reports/robustness.md:25 on worktree-sprint (1cfc926) carries it"
+        },
+        "13": {
+          "quote": "README still advertises 'a privacy-safe request log'",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the README calls the request log pseudonymous (README.md:105)"
+        }
+      },
+      "cross_links": {
+        "0": {
+          "quote": "A01-10 is still open.",
+          "status": "partly out of date",
+          "commit": "bea8d21",
+          "by": "merge of sprint/orch-leaf-fix",
+          "note": "A01-10's leaf half is fixed (validation choice); its weighting half stays open"
+        },
+        "4": {
+          "quote": "(P-09, strict xfail)",
+          "status": "partly out of date",
+          "commit": "84e6050",
+          "by": "merge of sprint/orch-oob-fix",
+          "note": "P-09 is fixed: each member early-stops on its out-of-bag rows and the pin is an ordinary test"
+        },
+        "8": {
+          "quote": "carry stale privacy lines until regenerated",
+          "status": "out of date",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the documents were regenerated on worktree-sprint (privacy step rerun in 0f5aa0a); this branch's generated copies keep the stale lines"
+        },
+        "14": {
+          "quote": "README.md:54 ('a privacy-safe request log') are still on the branch",
+          "status": "partly out of date",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the README calls the request log pseudonymous; this branch's README.md:193 keeps 0.538 (0.548 since the regeneration on worktree-sprint, 1cfc926)"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "privacy lines in one step",
+          "status": "partly done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated on worktree-sprint: 0.548 [0.459, 0.644] in reports/privacy.md and the README, MODEL_CARD and THREAT_MODEL lines (privacy step rerun in 0f5aa0a), and reports/robustness.md:25 gives the hardening leak (+0.180 pooled, +0.158 per world); c2aac5a reworded 'privacy-safe'; the 0.71 strong-attack statement is not added (d9dd058 adds the 40-draw results after the README summary instead)"
+        },
+        "5": {
+          "quote": "Route to the uncertainty.py owner",
+          "status": "done",
+          "commit": "84e6050",
+          "by": "merge of sprint/orch-oob-fix",
+          "note": "out-of-bag hold-out in 84e6050; the leaf sweep chooses on validation PR-AUC since bea8d21 (merge of sprint/orch-leaf-fix); both pins are ordinary tests"
+        }
+      }
+    },
+    "a09-fairness": {
+      "open_issues": {
+        "1": {
+          "quote": "Published text the audit invalidates is still generated or committed",
+          "status": "partly fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the README's Segments and Thresholds lines add the population and out-of-sample results (README.md:191-192, regenerated on worktree-sprint in 1cfc926) and the regenerated reports/fairness.md gives 4.04, 1.55 and n/a cells; 'Who bears the errors?' (README.md:95), '5 of 5 segments exceed', '4.19 -> 2.84 at cost 89 -> 124' and the per_segment_cost row without 'no out-of-sample gain' remain"
+        },
+        "2": {
+          "quote": "release.py and scorecard.py still use per-frame bins",
+          "status": "partly fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "release.py and scorecard.py use training-fitted groups (FAIR-03, AUD-37) and decisions.py gives a type validation never saw the global threshold; the release gate's disparity check still has no noise estimate"
+        }
+      },
+      "bugs": {
+        "3": {
+          "quote": "release.py and scorecard.py call fairness.audit without fitted edges",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "release.py and scorecard.py pass training-fitted amount and balance edges to the audit (FAIR-03)"
+        },
+        "10": {
+          "quote": "Published claims invalidated by A09 are still generated",
+          "status": "partly fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the Segments and Thresholds lines add the population and out-of-sample results (regenerated on worktree-sprint, README.md:191-192) but keep '5 of 5 segments exceed' and '4.19 -> 2.84 at cost 89 -> 124'; 'Who bears the errors?' and the per_segment_cost row without 'no out-of-sample gain' remain"
+        },
+        "11": {
+          "quote": "The committed reports/fairness.md is stale relative to the fixed code",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated reports/fairness.md gives 4.04 and 1.55, n/a cells with a footnote and no verdict for 9 groups"
+        },
+        "12": {
+          "quote": "A sprint script repeats FAIR-02's fail-open lookup",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "seg_thresholds gives a type validation never saw the global threshold, not 1.0 (69eb23a)"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "append to the Segments sentence",
+          "status": "done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "report.py's Segments and Thresholds sentences carry the population and out-of-sample results, citing FAIR-05/07/09/10; README.md:191-192 was regenerated on worktree-sprint (1cfc926)"
+        },
+        "1": {
+          "quote": "Regenerate reports/fairness.md with the fixed fairness.py",
+          "status": "done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated reports/fairness.md gives amount_band 4.04, origin_balance 1.55, n/a cells with the footnote and the expected parity line; reports/threshold_policy.md came out unchanged"
+        },
+        "3": {
+          "quote": "pass training-fitted edges to fairness.audit",
+          "status": "partly done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "release.py and scorecard.py use training-fitted groups; the disparity check still has no noise estimate"
+        },
+        "4": {
+          "quote": "replace caps.get(g, 1.0) with the global threshold as default",
+          "status": "done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "seg_thresholds defaults to the global threshold (69eb23a)"
+        },
+        "5": {
+          "quote": "A09 becomes 'verified (5 fixes); corrected on sprint/a09-fairness-fix",
+          "status": "partly done",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the results JSON uses this digest as A09's final; docs/autonomous_sprint_status.md still says 'correction not started' for A09"
+        }
+      }
+    },
+    "a10-llm-safety": {
+      "open_issues": {
+        "10": {
+          "quote": "Stale text on worktree-sprint at 396f7ce",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "README, REPORT, MODEL_CARD, THREAT_MODEL and reports/safety_evals.md were regenerated on worktree-sprint from the corrected generators (2a80c35, c2aac5a): the gate rates are labelled in-sample and the injection run reads '10 flagged transactions'; ARCHITECTURE.md:103-104 and the narrate.py:8-9 docstring are unchanged"
+        },
+        "11": {
+          "quote": "still carry pre-correction titles",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "docs/autonomous_sprint_results.json gives the corrected digest as final and c488089 copied the fix JSON to agent_reports; both report.json copies are unchanged"
+        }
+      },
+      "bugs": {
+        "6": {
+          "quote": "LLM-13: the report printed 40 flagged transactions",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated reports/safety_evals.md reads '10 flagged transactions'; this branch's copy still says 40"
+        },
+        "14": {
+          "quote": "Stale published claims about the gate and the injection eval",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "on worktree-sprint the regenerated README, REPORT, MODEL_CARD, THREAT_MODEL and reports/safety_evals.md label the gate's 100%/0% in-sample, no longer carry the other quoted phrases and give '10 flagged transactions' (generators 2a80c35, c2aac5a); ARCHITECTURE.md:104 ('before anyone sees it') and the narrate.py docstring are unchanged"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "Orchestrator, per final_checklist.md 'From A10 fix'",
+          "status": "done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the generators were corrected (2a80c35; in-sample labels in c2aac5a) and the documents regenerated on worktree-sprint: reports/safety_evals.md reads '10 flagged transactions' and reports the narrator's refusal of the type payload"
+        },
+        "2": {
+          "quote": "Update .claude/sprint/reports/a10-llm-safety.report.json",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "c488089 copied the fix JSON to agent_reports and docs/autonomous_sprint_results.json gives the corrected digest as final; the two report.json copies are neither updated nor marked superseded"
+        }
+      }
+    },
+    "a11-architecture": {
+      "open_issues": {
+        "0": {
+          "quote": "ARC-04, ARC-05 and ARC-14 are still open at worktree-sprint 36dd9d3",
+          "status": "partly fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "ARC-04 is fixed: make real tunes before it trains and the README quick start tunes first (a5bfe11); ARC-05 (tune.py still merges the old parameters) and ARC-14 stay open, each with its strict pin"
+        },
+        "1": {
+          "quote": "ARC-03 open: there is still no fingerprint in the reference",
+          "status": "partly fixed",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "/monitor calls monitor.reference_path(); ARC-03 itself (no model identity in the reference) stays open"
+        },
+        "4": {
+          "quote": "The superseded report JSON",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "c488089 copied a11-architecture.fix.json to agent_reports and docs/autonomous_sprint_results.json gives the corrected digest as final; both report.json copies are unchanged"
+        }
+      },
+      "bugs": {
+        "6": {
+          "quote": "The README order and make real evaluate an untuned model (ARC-04)",
+          "status": "fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "make real tunes before it trains and the README quick start tunes first (a5bfe11); the ARC-04 pin is an ordinary test"
+        }
+      },
+      "cross_links": {
+        "3": {
+          "quote": "SEC-07 found lineage.model_fingerprint changes between loads",
+          "status": "partly out of date",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "lineage.model_fingerprint is the content-based decision fingerprint (SEC-07 fixed); ARC-03's fix is still open"
+        },
+        "9": {
+          "quote": "The ARC-04 and ARC-14 strict xfails flip only when",
+          "status": "partly out of date",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "the README quick start was corrected in a5bfe11 and make real tunes first, so the ARC-04 pin is an ordinary test; the ARC-14 pin stays"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "put tune before train in `make real` and the quick start",
+          "status": "partly done",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "make real tunes before it trains and the README quick start tunes first (a5bfe11), so the ARC-04 pin is an ordinary test; fraud-tune still merges the old parameters (ARC-05's strict pin)"
+        },
+        "2": {
+          "quote": "Store a stable model identity in monitor_reference.json",
+          "status": "partly done",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "/monitor calls monitor.reference_path() and the decision fingerprint is served (a9c522a), but monitor_reference.json still records no model identity (ARC-03's strict pin)"
+        },
+        "10": {
+          "quote": "Orchestrator: apply the fix report's todos to a11-architecture.report.json",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "c488089 copied a11-architecture.fix.json to agent_reports; the report.json copies are unchanged"
+        }
+      }
+    },
+    "a12-testing": {
+      "open_issues": {
+        "0": {
+          "quote": "The full suite was not run to completion at the final head 7e5264e",
+          "status": "fixed",
+          "commit": "db50e62",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the full suite ran at the branch's merge into worktree-sprint (352204a: 879 passed, 4 skipped, 45 xfailed, 0 failed; ruff clean), and docs/test_suite_audit.md gives those counts"
+        },
+        "4": {
+          "quote": "still carries the withdrawn Wilson interval",
+          "status": "fixed",
+          "commit": "db50e62",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the registry record's ci is empty and its note says what was removed"
+        }
+      },
+      "bugs": {
+        "8": {
+          "quote": "The API's /monitor endpoint reads the import-time monitor.REFERENCE_PATH",
+          "status": "fixed",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "api.py:391 calls monitor.reference_path()"
+        },
+        "15": {
+          "quote": "A published registry record gives the 17-of-24 hand-mutant count a Wilson interval",
+          "status": "fixed",
+          "commit": "db50e62",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the record no longer carries the Wilson interval; its note says what was removed"
+        }
+      },
+      "cross_links": {
+        "0": {
+          "quote": "/monitor still reads the import-time constant (api.py:391)",
+          "status": "partly out of date",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "/monitor calls monitor.reference_path()"
+        },
+        "8": {
+          "quote": "the /monitor endpoint's stale reference path (api.py:391)",
+          "status": "partly out of date",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the /monitor endpoint resolves its reference path at call time"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "When merging sprint/a12-testing-fix, run the full suite and ruff",
+          "status": "done",
+          "commit": "db50e62",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the full suite and ruff ran at the merge (352204a: 879 passed, 4 skipped, 45 xfailed, 0 failed; ruff clean) and db50e62 replaced the three sentences with those counts"
+        },
+        "1": {
+          "quote": "set ci to {} (or supersede the record)",
+          "status": "done",
+          "commit": "db50e62",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "ci is {} and the note says the interval was removed"
+        },
+        "2": {
+          "quote": "Update row A12 of docs/autonomous_sprint_status.md",
+          "status": "partly done",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the results JSON counts A12 as completed with this digest as final; row A12 of docs/autonomous_sprint_status.md is unchanged"
+        }
+      }
+    },
+    "a13-security": {
+      "open_issues": {
+        "1": {
+          "quote": "SEC-07 is still open in the API at 70e1b00",
+          "status": "fixed",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "model_fingerprint returns the decision fingerprint and the two strict pins are ordinary tests"
+        },
+        "2": {
+          "quote": "hint still starts a container that answers 503",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "make docker's hint is 'docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api' (Makefile:139)"
+        },
+        "3": {
+          "quote": "The invalidated claims are still in the generated text",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the threat_model.py lines behind THREAT_MODEL.md:12 and :60 were corrected (69eb23a) and THREAT_MODEL.md was regenerated on worktree-sprint (1cfc926); the README calls the request log pseudonymous; this branch's THREAT_MODEL.md keeps the old lines"
+        },
+        "12": {
+          "quote": "a13-security.fix.json is absent from .claude/sprint/reports",
+          "status": "partly fixed",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "a13-security.fix.json is in .claude/sprint/reports and, since 61e142c, in agent_reports; both report.json copies are unchanged"
+        }
+      },
+      "bugs": {
+        "2": {
+          "quote": "The run hint printed by `make docker`",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the hint binds 127.0.0.1 and passes FRAUD_API_KEY"
+        },
+        "10": {
+          "quote": "The served fingerprint depends on load order",
+          "status": "fixed",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "model_fingerprint is the content-based decision fingerprint; the two strict pins are ordinary tests"
+        },
+        "14": {
+          "quote": ".gitignore lacks .env.*",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": ".gitignore covers .env.*, *.pem, *.key, id_rsa*, credentials.json and .netrc"
+        },
+        "15": {
+          "quote": "Published claims contradicted by the code",
+          "status": "fixed",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the generator lines behind THREAT_MODEL.md:12 and :60 were corrected (69eb23a; regenerated on worktree-sprint, 1cfc926) and the README calls the request log pseudonymous; this branch's THREAT_MODEL.md keeps the old lines"
+        }
+      },
+      "cross_links": {
+        "11": {
+          "quote": "are invalidated here and are still in the generated text",
+          "status": "out of date",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the README calls the request log pseudonymous, and THREAT_MODEL.md:12 and :60 were corrected in the generator and regenerated on worktree-sprint (1cfc926); this branch's THREAT_MODEL.md keeps the old lines"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "Makefile:136: change the hint to",
+          "status": "done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "Makefile:139 prints that hint"
+        },
+        "1": {
+          "quote": "SEC-07: serve lineage.decision_fingerprint",
+          "status": "done",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "the three strict pins are plain tests (b2bff71), fingerprint_stability.py uses lineage.pickle_fingerprint and docs/security_audit.md and docs/reproducibility_audit.md have integration notes (33d2a2a); the documents that quote the fingerprint were regenerated on worktree-sprint (1cfc926: 7a18504a78e7ae0e), while this branch's copies keep the pickle hash 32dbb8fc4dbd2364"
+        },
+        "2": {
+          "quote": "threat_model.py:191 (THREAT_MODEL.md:60)",
+          "status": "done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "since SEC-07 is fixed, the line says /version and X-Model-Fingerprint serve the decision fingerprint (69eb23a; regenerated on worktree-sprint)"
+        },
+        "3": {
+          "quote": "threat_model.py:51 (THREAT_MODEL.md:12)",
+          "status": "done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the line states the API-key behaviour and that there is no rate or concurrency limit (69eb23a; regenerated on worktree-sprint)"
+        },
+        "4": {
+          "quote": "README.md:54: replace 'a privacy-safe request log'",
+          "status": "done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": "the README calls it a pseudonymous request log: no account identifiers; amounts, balances and step kept; never rotated; readable by other local users under the default umask"
+        },
+        "5": {
+          "quote": ".gitignore: add .env.*",
+          "status": "done",
+          "commit": "c2aac5a",
+          "by": "merge of sprint/orch-followups-fix",
+          "note": ".gitignore covers all six patterns"
+        }
+      }
+    },
+    "a14-performance": {
+      "open_issues": {
+        "7": {
+          "quote": "Generated outputs are stale: reports/bench.md",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "reports/bench.md, models/bench.json and REPORT.md were regenerated on worktree-sprint with OMP_NUM_THREADS=2 stated; they no longer give 63 ms or the reasons sentence"
+        },
+        "9": {
+          "quote": "The specialist report JSON (both copies) is not yet marked superseded",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the status document's A14 row reads 'verified, corrected, merged'; the report.json copies are not marked superseded (the results JSON calls its copy 'the specialist's report before independent verification')"
+        }
+      },
+      "bugs": {
+        "5": {
+          "quote": "The published benchmark text states '63 ms at the median'",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated with the corrected fraud-bench and OMP_NUM_THREADS=2 stated: no '63 ms', no reasons sentence, no batching sentence"
+        }
+      },
+      "next_tasks": {
+        "1": {
+          "quote": "Regenerate reports/bench.md and models/bench.json",
+          "status": "done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated on worktree-sprint with OMP_NUM_THREADS=2"
+        },
+        "7": {
+          "quote": "Mark both copies of the specialist report JSON as superseded",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the status document's A14 row reads 'verified, corrected, merged'; the report.json copies are not marked superseded"
+        }
+      }
+    },
+    "a15-reproducibility": {
+      "open_issues": {
+        "5": {
+          "quote": "Orchestrator follow-ups still pending at the worktree-sprint head (36dd9d3)",
+          "status": "partly fixed",
+          "commit": "beb2031",
+          "by": "merge of sprint/orch-candidates-fix",
+          "note": "the decision fingerprint is served and both strict pins are ordinary tests (a9c522a), the SHAP figure is seeded (2115f0c), training records skipped candidates and that pin is an ordinary test (beb2031), and the README quick start tunes first (a5bfe11); the 'hist_gradient_boosting wins' sentence is not qualified (README.md:174)"
+        },
+        "6": {
+          "quote": "The committed reports have not been regenerated since the sprint's code changes",
+          "status": "partly fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "every generated document and report was regenerated on worktree-sprint in make reproduce's order (lineage --strict: 0 stale, 0 missing); the sprint baseline splits (REP-10) were not part of it"
+        },
+        "7": {
+          "quote": "docs/autonomous_sprint_status.md still lists A15 as 'not started'",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the status document's A15 row reads 'verified, corrected, merged'; both report.json copies are unchanged"
+        }
+      },
+      "bugs": {
+        "0": {
+          "quote": "The candidate model set silently depends on whether xgboost can load",
+          "status": "partly fixed",
+          "commit": "beb2031",
+          "by": "merge of sprint/orch-candidates-fix",
+          "note": "models/metrics_val.json records the requested candidates and those skipped because their library could not load, and the strict pin is an ordinary test; the candidate set still depends on whether xgboost loads"
+        },
+        "2": {
+          "quote": "The README quick start order (train, evaluate, then tune",
+          "status": "fixed",
+          "commit": "a5bfe11",
+          "by": "merge of sprint/a20-portfolio-fix",
+          "note": "the README quick start tunes before training, regenerates the documents after release, feedback, poison and bench and ends with make lineage STRICT=1; make real tunes first (221c108)"
+        },
+        "4": {
+          "quote": "The legacy model fingerprint hashes pickle bytes",
+          "status": "fixed",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "model_fingerprint returns the decision fingerprint and the strict pins are ordinary tests; the pickle hash stays as lineage.pickle_fingerprint (this branch's generated documents still quote its old value 32dbb8fc4dbd2364)"
+        },
+        "8": {
+          "quote": "shap.summary_plot is called without rng",
+          "status": "fixed",
+          "commit": "2115f0c",
+          "by": "merge of sprint/orch-shap-fix",
+          "note": "shap.summary_plot gets a generator seeded from the seed argument; the strict pin is an ordinary test"
+        }
+      },
+      "cross_links": {
+        "1": {
+          "quote": "The one-line model_fingerprint fix must land together with removing SEC's",
+          "status": "partly out of date",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "the model_fingerprint fix landed together with the removal of SEC's strict xfails; docs/security_audit.md:451-452 still suggests joblib.hash without the forest caveat"
+        },
+        "16": {
+          "quote": "the 'hist_gradient_boosting wins' sentence (only among three candidates)",
+          "status": "partly out of date",
+          "commit": "a5bfe11",
+          "by": "merge of sprint/a20-portfolio-fix",
+          "note": "the quick start order was fixed and the regenerated documents on worktree-sprint show the decision fingerprint (1cfc926); the 'hist_gradient_boosting wins' sentence is unqualified (README.md:174)"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "Decide the candidate set explicitly in train.py",
+          "status": "partly done",
+          "commit": "beb2031",
+          "by": "merge of sprint/orch-candidates-fix",
+          "note": "metrics_val.json records the requested and skipped candidates and the strict pin is an ordinary test; xgboost is still used whenever it loads"
+        },
+        "1": {
+          "quote": "Replace the README quick start with `make reproduce`",
+          "status": "partly done",
+          "commit": "a5bfe11",
+          "by": "merge of sprint/a20-portfolio-fix",
+          "note": "the quick start was reordered (tune before train, documents last); the 'wins' sentence is not qualified"
+        },
+        "2": {
+          "quote": "Apply `return estimator_fingerprint(bundle)` in lineage.model_fingerprint",
+          "status": "partly done",
+          "commit": "a9c522a",
+          "by": "merge of sprint/orch-fingerprint-fix",
+          "note": "model_fingerprint returns the decision fingerprint (not the estimator fingerprint), /version serves it and both strict pins are ordinary tests; SEC-07's joblib.hash recommendation (docs/security_audit.md:451-452) is not qualified"
+        },
+        "3": {
+          "quote": "Pass rng=np.random.default_rng(seed) to shap.summary_plot",
+          "status": "done",
+          "commit": "2115f0c",
+          "by": "merge of sprint/orch-shap-fix",
+          "note": "explain.py seeds shap.summary_plot and the SHAP pin is an ordinary test"
+        },
+        "6": {
+          "quote": "Regenerate the committed reports once at the merged head",
+          "status": "partly done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated on worktree-sprint in make reproduce's order (36 steps; lineage --strict 0 stale, 0 missing); the sprint baseline splits were not refreshed"
+        },
+        "8": {
+          "quote": "Update docs/autonomous_sprint_status.md (A15 is listed as 'not started')",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the status document's A15 row reads 'verified, corrected, merged'; the report.json copies are not marked superseded"
+        }
+      }
+    },
+    "a16-datasets": {
+      "open_issues": {
+        "6": {
+          "quote": "Datasets bullet still says 'reaches PR-AUC 0.559 on PaySim'",
+          "status": "partly fixed",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the results JSON uses this digest as A16's final; STATUS.md:39 still says 'reaches PR-AUC 0.559 on PaySim' (its 25 December update gives 0.35-0.69 across three seeds, mean 0.559), and the two report.json copies and the paysim_vs_generator registry record (empty notes) are unchanged"
+        }
+      },
+      "bugs": {
+        "4": {
+          "quote": "Owner document still states an invalidated claim: ADR 0003",
+          "status": "partly fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "ADR 0003:7 adds that an open, checksum-locked copy needs no credentials (588cb4f) but keeps its first sentence; the 'reused mule accounts' clause is unchanged"
+        }
+      },
+      "cross_links": {
+        "13": {
+          "quote": "ADR 0003:7 was left to orch-portfolio and still says PaySim needs credentials",
+          "status": "partly out of date",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "ADR 0003:7 adds that an open, checksum-locked copy needs no credentials (588cb4f) but keeps its first sentence"
+        }
+      },
+      "next_tasks": {
+        "7": {
+          "quote": "Orchestrator clean-up: fix docs/adr/0003-synthetic-stand-in.md:7",
+          "status": "partly done",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "ADR 0003:7 was qualified (588cb4f, merged in 221c108) and the results builder uses this digest as A16's final (61e142c); the mule clause, STATUS.md's Datasets bullet (its 25 December update gives the corrected range) and the report.json copies are not done"
+        }
+      }
+    },
+    "a17-novelty": {
+      "open_issues": {
+        "0": {
+          "quote": "The final commit 0f77e01 has no clean full-suite run",
+          "status": "fixed",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the full suite ran on the batch tree that merged sprint/a17-novelty-fix (fa4300c): 879 passed, 4 skipped, 45 xfailed, 0 failed; ruff clean"
+        },
+        "1": {
+          "quote": "Verifier's required fix 6 was not applied",
+          "status": "fixed",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "both report.json copies were corrected: the two claims moved to claims_weakened_or_reinterpreted and A17-01 is LOW with its corrected title"
+        }
+      },
+      "bugs": {
+        "0": {
+          "quote": "The C7 seed-stability verdict compares the 3-seed point sd with 0.02",
+          "status": "fixed",
+          "commit": "ceead1f",
+          "by": "merge of sprint/orch-c7-fix",
+          "note": "C7 is decided by a chi-square 95% interval for the seed SD (ULB inconclusive); the README's C7 bullet follows (d9dd058)"
+        },
+        "2": {
+          "quote": "The membership-inference audit reports AUC on balanced 58 vs 58 frauds",
+          "status": "partly fixed",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "a sentence after the README summary gives the 40-draw result (AUC 0.583 [0.567, 0.598]) and the generated line gives 0.548 on worktree-sprint (1cfc926); the shipped attack still has 58 non-member frauds, so it cannot resolve an FPR below 1/58"
+        },
+        "3": {
+          "quote": "Published text kept claims the audit had invalidated (A17-07)",
+          "status": "partly fixed",
+          "commit": "6b2e493",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "'usable attack signal' is gone from uncertainty.write_report and from REPORT.md after the rerun on worktree-sprint (0f5aa0a); the conformal guarantee is still stated without its exchangeability condition (README.md:99)"
+        },
+        "5": {
+          "quote": "Superseded A17 wording persists in tracked files outside this branch",
+          "status": "partly fixed",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "both report.json copies and the results JSON were corrected, and STATUS.md (untracked) now says 'No component was found novel relative to the verified prior work'; docs/project_positioning.md:397-398 still says 'largely a consequence of class weighting'"
+        }
+      },
+      "cross_links": {
+        "0": {
+          "quote": "STAT-06 found the real-data C7 verdict unsupported independently",
+          "status": "partly out of date",
+          "commit": "ceead1f",
+          "by": "merge of sprint/orch-c7-fix",
+          "note": "C7 is fixed and STAT-06's pin is an ordinary test"
+        },
+        "6": {
+          "quote": "REPORT.md:303 and the conformal guarantee remain",
+          "status": "partly out of date",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the README's calibration bullet adds that isotonic still lowers Brier beyond the correction in all 8 dataset-seed runs, and REPORT.md's 'usable attack signal' is gone on worktree-sprint (0f5aa0a); the conformal guarantee remains unqualified (README.md:99)"
+        },
+        "14": {
+          "quote": "A17-04 is pinned by a strict expected-failure test",
+          "status": "out of date",
+          "commit": "ceead1f",
+          "by": "merge of sprint/orch-c7-fix",
+          "note": "A17-04 is fixed and its pin is an ordinary test"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "After merging, run the full suite on a machine with enough free disk",
+          "status": "done",
+          "commit": "352204a",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the full suite ran on the merged batch tree: 879 passed, 4 skipped, 45 xfailed, 0 failed; ruff clean"
+        },
+        "1": {
+          "quote": "Update the structured report (.claude/sprint/reports/a17-novelty.report.json",
+          "status": "done",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "61e142c applied the correction's edits to both copies (the two claims moved to claims_weakened_or_reinterpreted; A17-01 LOW with its corrected title)"
+        },
+        "2": {
+          "quote": "Rewrite STATUS.md:63.",
+          "status": "done",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "STATUS.md (untracked) no longer says 'No component is novel', and 61e142c added this digest and rebuilt the results JSON with it"
+        },
+        "3": {
+          "quote": "Correct docs/project_positioning.md:393-395",
+          "status": "partly done",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the README benchmark bullet adds the 8-of-8 Brier gain beyond the correction; docs/project_positioning.md:397-398 still says 'largely a consequence of class weighting'"
+        },
+        "5": {
+          "quote": "Make the C7 rule in src/fraud_detection/benchmark/report.py decide from an interval",
+          "status": "partly done",
+          "commit": "ceead1f",
+          "by": "merge of sprint/orch-c7-fix",
+          "note": "C7 is decided by a chi-square 95% interval over benchmark-v1's three seeds (a note names the five-seed minimum) and both strict pins are ordinary tests"
+        },
+        "7": {
+          "quote": "Fix the remaining README/REPORT items.",
+          "status": "partly done",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "d9dd058 adds the 40-draw privacy results after the README summary (the generated line gives 0.548 on worktree-sprint), and REPORT.md's 'usable attack signal' is gone on worktree-sprint (0f5aa0a); the conformal guarantee (README.md:99) and claim 18 (docs/independent_audit.md:168) are unchanged"
+        }
+      }
+    },
+    "a18-baselines": {
+      "open_issues": {
+        "8": {
+          "quote": "Neither .claude/sprint/reports/a18-baselines.verdict.json nor .fix.json exists",
+          "status": "partly fixed",
+          "commit": "61e142c",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the verdict and fix JSONs are in .claude/sprint/reports and, since 61e142c, in agent_reports; the report.json (both copies) keeps the pre-verification framing, e.g. 'costs 81 vs 89'"
+        },
+        "9": {
+          "quote": "The A01-10 line citations become stale at merge",
+          "status": "partly fixed",
+          "commit": "0ce67b6",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the strict pin's reason (tests/test_sprint_methodology.py:88) and docs/deep_methodology_audit.md cite experiments.py:113; STATUS.md:29 still cites :93"
+        }
+      },
+      "bugs": {
+        "3": {
+          "quote": "Which model train.py ships depends on whether xgboost can load",
+          "status": "partly fixed",
+          "commit": "beb2031",
+          "by": "merge of sprint/orch-candidates-fix",
+          "note": "training records which candidates could load and REP-01's pin is an ordinary test; XGBoost still early-stops on the validation split (train.py:108) and the 'wins' sentence is unqualified"
+        },
+        "4": {
+          "quote": "A01-10's line citations go stale when this branch merges",
+          "status": "partly fixed",
+          "commit": "0ce67b6",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the strict pin's reason and docs/deep_methodology_audit.md cite experiments.py:113; STATUS.md:29 still cites :93"
+        }
+      },
+      "cross_links": {
+        "2": {
+          "quote": "four citations in docs/deep_methodology_audit.md need updating at merge",
+          "status": "partly out of date",
+          "commit": "0ce67b6",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the xfail reason and the four citations in docs/deep_methodology_audit.md cite experiments.py:113"
+        },
+        "10": {
+          "quote": "which fits 'no component is novel; the contribution is the integration",
+          "status": "partly out of date",
+          "commit": "fa4300c",
+          "by": "merge of sprint/a17-novelty-fix",
+          "note": "the corrected novelty audit (b557534) says no component was found to be novel relative to the verified prior work (A17-06), and A17's wording rules forbid 'No component is novel'"
+        }
+      },
+      "next_tasks": {
+        "1": {
+          "quote": "early-stop XGBoost on a stratified slice of the training rows",
+          "status": "partly done",
+          "commit": "beb2031",
+          "by": "merge of sprint/orch-candidates-fix",
+          "note": "training records which candidates could load; XGBoost still early-stops on the validation split (train.py:108)"
+        },
+        "3": {
+          "quote": "At merge: update A01-10's citations from experiments.py:93 to experiments.py:113",
+          "status": "done",
+          "commit": "0ce67b6",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "tests/test_sprint_methodology.py:88 and docs/deep_methodology_audit.md cite experiments.py:113"
+        }
+      }
+    },
+    "a19-calibration": {
+      "open_issues": {
+        "10": {
+          "quote": "Pending orchestrator items: reports/calibration.md still prints '29.0 test frauds'",
+          "status": "partly fixed",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "the results JSON lists A19 as completed with this digest as final, the regenerated reports/calibration.md says '29 test frauds' (1cfc926 on worktree-sprint) and STATUS.md's 25 December update lists calibration as verified and corrected; the agent_reports copy of the report is unchanged since d475c69"
+        }
+      },
+      "bugs": {
+        "2": {
+          "quote": "CAL-B3: write_report printed counts as floats",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated reports/calibration.md says '29 test frauds'; this branch's copy keeps '29.0'"
+        }
+      },
+      "next_tasks": {
+        "11": {
+          "quote": "Orchestrator: regenerate reports/calibration.md (CAL-B3)",
+          "status": "partly done",
+          "commit": "c488089",
+          "by": "orchestrator commit on worktree-sprint",
+          "note": "reports/calibration.md was regenerated (1cfc926 on worktree-sprint), the A19 entry of the results JSON is filled from this digest and STATUS.md's 25 December update lists calibration as verified and corrected; the agent_reports copy is not marked superseded; README.md:104, MODEL_CARD.md:73-77 and the calibration.py docstring are not checked here"
+        }
+      }
+    },
+    "a20-portfolio": {
+      "open_issues": {
+        "6": {
+          "quote": "reports/safety_evals.md predates the merged gate changes",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "reports/safety_evals.md was regenerated in the full regeneration (its injection part gives '10 flagged transactions' and the refused type payload)"
+        },
+        "9": {
+          "quote": "README.md:233-235 repeats STAT-05's withdrawn 'contradicted on BAF' reading",
+          "status": "partly fixed",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the README's BAF reading follows the corrected STAT-05, so section 11's pointer leads to corrected text; README.md:91 still says the model fingerprint changes between loads"
+        },
+        "15": {
+          "quote": "A20-02, A20-03, A20-08 and A20-11 sit in files A20 did not own",
+          "status": "partly fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "orch-portfolio fixed A20-02, A20-03, A20-08 and A20-11; the README serving row followed (d7a0804) and the positioning document dates its Docker statements (5ce7cc5); A20-09 stays open"
+        }
+      },
+      "bugs": {
+        "0": {
+          "quote": "Notebook 02 rewrites data/processed/{train,val,test}.parquet",
+          "status": "fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "notebook 02 reads the splits make splits wrote; the strict pin is an ordinary test"
+        },
+        "1": {
+          "quote": "The image ships only models/best.joblib",
+          "status": "fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "the image copies models/ensemble.joblib and models/monitor_reference.json and the pin is an ordinary test; the README serving row followed in d7a0804; the image was never built"
+        },
+        "2": {
+          "quote": "The run log and tracking call a fresh clone dirty",
+          "status": "fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "the run log and tracking record the files the pipeline regenerated separately and no longer mark a fresh clone's run as dirty; the pin is an ordinary test"
+        },
+        "3": {
+          "quote": "The package description names XGBoost",
+          "status": "fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "pyproject.toml names Logistic Regression, Random Forest and HistGradientBoosting, with XGBoost only when it can be loaded (588cb4f; reworded in d7a0804)"
+        },
+        "5": {
+          "quote": "`make real` trains before it tunes",
+          "status": "partly fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "make real tunes before it trains and echoes 'PaySim run complete'; make all still never tunes (ARC-14)"
+        },
+        "12": {
+          "quote": "The committed README summary block is stale against the code that writes it",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the README summary block was regenerated on worktree-sprint (document steps rerun in 0f5aa0a); this branch's block is the old one"
+        },
+        "13": {
+          "quote": "predate the merged case-note gate changes",
+          "status": "fixed",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated in the full regeneration on worktree-sprint (models/ is untracked)"
+        },
+        "14": {
+          "quote": "Other documents still call PaySim real or say it needs Kaggle credentials",
+          "status": "partly fixed",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "SPEC.md:212 and the Makefile real comment call PaySim synthetic (588cb4f), ADR 0003:7 adds that the open copy needs no credentials but keeps its first sentence, and the novelty audit names PaySim synthetic (9b9cd56, merged in fa4300c)"
+        },
+        "15": {
+          "quote": "A20's README benchmark text says that on BAF 'random overstates'",
+          "status": "fixed",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the README's BAF reading follows the corrected STAT-05 ('inconclusive' stands)"
+        }
+      },
+      "cross_links": {
+        "2": {
+          "quote": "Confirms ARC-04 and ARC-14",
+          "status": "partly out of date",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "ARC-04 is fixed (make real and the README quick start tune first) and the image carries the monitoring reference (A20-03); ARC-14 stays"
+        },
+        "3": {
+          "quote": "Three new strict xfails pin open bugs",
+          "status": "partly out of date",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "the three strict xfails A20 added are ordinary tests since orch-portfolio fixed A20-02, A20-03 and A20-11; A20-09 stays open"
+        },
+        "6": {
+          "quote": "still says random-overstates is 'contradicted' on BAF citing STAT-05",
+          "status": "out of date",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the README's BAF reading follows the corrected STAT-05"
+        },
+        "11": {
+          "quote": "A20-03 adds that /monitor cannot work in the image at all",
+          "status": "partly out of date",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "the image copies models/monitor_reference.json (A20-03; the image was never built)"
+        },
+        "16": {
+          "quote": "still carries the segment-disparity bullet that A09 corrected",
+          "status": "partly out of date",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "the regenerated README summary on worktree-sprint adds the fairness audit's population and out-of-sample results to the Segments and Thresholds lines (generator c2aac5a), though they keep '5 of 5 segments exceed'"
+        }
+      },
+      "next_tasks": {
+        "0": {
+          "quote": "orch-portfolio: make notebooks/02_features.ipynb read the splits",
+          "status": "partly done",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "notebook 02 reads the splits and the strict pin is an ordinary test; the notebooks are still not executed in CI (A20-09)"
+        },
+        "1": {
+          "quote": "Ship models/monitor_reference.json and models/ensemble.joblib in the image",
+          "status": "done",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "the image copies both files and the pin is an ordinary test; the README serving row followed (d7a0804) and the positioning document dates its Docker statements (5ce7cc5)"
+        },
+        "2": {
+          "quote": "Make runlog.git_dirty and tracking.git_state ignore the tracked files",
+          "status": "done",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "runlog and tracking keep the pipeline's regenerated files apart and the pin is an ordinary test"
+        },
+        "3": {
+          "quote": "Makefile: tune before train in `real` and `all`",
+          "status": "partly done",
+          "commit": "221c108",
+          "by": "merge of sprint/orch-portfolio-fix",
+          "note": "make real tunes first and echoes 'PaySim run complete', pyproject.toml and SPEC.md:212 are fixed and ADR 0003:7 is qualified (588cb4f), and the novelty audit calls PaySim synthetic (9b9cd56, merged in fa4300c); make all still never tunes"
+        },
+        "4": {
+          "quote": "Fix README.md:233-235 (BAF stays inconclusive per corrected STAT-05)",
+          "status": "partly done",
+          "commit": "d9dd058",
+          "by": "batch1226c commit on sprint/batch1226c-fix",
+          "note": "the README's BAF bullet follows the corrected STAT-05; README.md:91 still says the model fingerprint changes between loads"
+        },
+        "5": {
+          "quote": "Regenerate the generated documents at the merged head",
+          "status": "partly done",
+          "commit": "1cfc926",
+          "by": "full regeneration on worktree-sprint (not in this branch)",
+          "note": "regenerated on worktree-sprint (document steps rerun in 0f5aa0a), including reports/safety_evals.md; A20-10 was not re-counted"
+        }
       }
     }
   }

@@ -585,7 +585,7 @@ second with "DID NOT RAISE ChecksumMismatch".
 | Claim | Where | What the data say |
 |---|---|---|
 | "Real PaySim needs Kaggle credentials and is not available" | Sprint brief; ADR 0003 ("PaySim is a Kaggle download that needs credentials"); `dataset_provenance.md` section 2.1 (before this branch) | A licence-compatible copy, verified as far as it can be without an account, downloads with no credentials (A16-01). It is still true that there is no *official* non-Kaggle copy |
-| The generator "mimics ... its [PaySim's] fraud signature (drained origin, unchanged destination balance, a pool of mule accounts)" | `benchmark/registry.py` (before this branch; corrected here) | PaySim has no mule pool. The drained origin and the untouched destination are there, but in different proportions (section 7.1) |
+| The generator "mimics ... its [PaySim's] fraud signature (drained origin, unchanged destination balance, a pool of mule accounts)" | `benchmark/registry.py` (before this branch; corrected here) | PaySim has no mule pool. The drained origin and the untouched destination are there, but in different proportions, and in PaySim almost every untouched destination has both balances at zero (0.492 of frauds leave the destination untouched and 0.491 have both balances at zero; in the generator 0.777 and 0.195), so the destination signal differs in kind (section 7.1) |
 | "Removing balance-error features costs 0.408 PR-AUC", read as a property of PaySim-like data | README headline (main pipeline, generator) | It is a property of the generator. Under one protocol, the same removal costs 0.61 on the generator and 0.002 [0.000, 0.006] on PaySim (A16-04), where the remaining balance columns still carry the equality `amount == oldbalanceOrg` (section 7.2). The broader dependence on balance columns does hold on PaySim, and more strongly (A16-02) |
 | "Temporal split PR-AUC 0.9381 vs random 0.8887", if read as "a random split is not optimistic" | README headline | On real data with temporal structure (Elliptic), a random split is optimistic by +0.17 PR-AUC on identical rows (A16-05; one random partition, and an independent partition gave +0.15). The synthetic comparison cannot speak to it, because the generator draws time independently |
 | "Only one dataset here is real" | `dataset_provenance.md` section 3 (before this branch) | Two now: `ulb_creditcard` and `elliptic`, both anonymized |
@@ -607,7 +607,9 @@ second with "DID NOT RAISE ChecksumMismatch".
   (-0.0104 [-0.0111, -0.0095]).
   - Whether it holds after the shift alone was not computed. Calibrated Brier is 0.014 worse after step 43 than
     before [+0.009, +0.018].
-  - A17-01 attributes most of C3 to class weighting; I did not separate the two here.
+  - A17-01 (as corrected) attributes part of C3's Brier gain to class weighting (about half on ULB and
+    `synthetic_paysim`, nearly all on BAF and Handbook; isotonic still lowers Brier beyond a label-free correction in
+    8 of 8 runs); I did not separate the two here.
 
 ## 11. Open uncertainties
 
@@ -732,3 +734,12 @@ Not checked by anyone but the specialist: A16-08, the survey behind A16-13 beyon
 the second independent Elliptic uploads. The follow-up ablation in section 7.2 was added by the correction pass and
 has not been independently verified; its two feature sets shared with `paysim_vs_generator.py` reproduce the
 committed per-seed values exactly.
+
+## Cross-audit corrections (26 December 2026)
+
+Made after the sprint's cross-audit check, not by this study or its verifier.
+
+| Item | Where | What changed | Source that decided it |
+|---|---|---|---|
+| POSITIONING-01 | Section 10, the C3 bullet | "A17-01 attributes most of C3 to class weighting" became A17-01's corrected reading: part of C3's Brier gain (about half on ULB and `synthetic_paysim`, nearly all on BAF and Handbook), with isotonic still lowering Brier beyond a label-free correction in 8 of 8 runs | A17-01 in `docs/research_novelty_audit.md` (LOW after its verification; label-free share of the isotonic Brier gain: ULB 0.53, BAF 1.00, Handbook 1.00, synthetic 0.49; isotonic beyond the correction: interval excludes zero in 8 of 8 runs) |
+| POSITIONING-12 | Section 9, the registry row | added that almost every untouched PaySim destination has both balances at zero, so the destination signal differs in kind | section 7.1 of this document (PaySim frauds: destination untouched 0.492, both balances zero 0.491; generator: 0.777 and 0.195) |

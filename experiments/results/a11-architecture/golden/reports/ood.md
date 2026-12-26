@@ -26,7 +26,7 @@ ROC-AUC for separating combined-attack frauds from legitimate test traffic:
 - ood score: 0.820
 - ensemble std: 0.987
 
-Ensemble disagreement is the stronger evasion signal here. They measure different things: the ensemble asks whether the training data pins down the answer, the detector asks whether the input is the kind of thing the training data contains at all.
+Ensemble disagreement separates the two groups better than the OOD score here. The independent audit found that ensemble disagreement mostly reflects the score and adds little beyond the score itself, so spread is not established as an attack signal (audit AUD-11, on the project's synthetic data). By design the two signals ask different things: the ensemble whether the training data pins down the answer, the detector whether the input is the kind of thing the training data contains at all.
 
 ## Reviewing out-of-distribution traffic
 

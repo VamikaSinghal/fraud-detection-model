@@ -23,8 +23,9 @@ destination account lives in one split only), chose every operating point on val
 and compared every model with the HGB on the same resampled test rows. 676 test frauds in total, 40-75 per cell.
 
 1. **Against the folklore rules the HGB wins by a statistically convincing margin; against the best simple model, a
-   13-flag scorecard, it is cheaper at the deployed operating point in 10 of 12 cells, but that margin is not
-   established over the four datasets.** Over 12 cells the HGB's test PR-AUC is 0.907 against 0.392 for the best 2-3
+   13-flag scorecard, it is cheaper at the deployed operating point (the validation cost threshold, a plain two-way
+   decision; not the three-way deployed decision, section 4.2) in 10 of 12 cells, but that margin is not established
+   over the four datasets.** Over 12 cells the HGB's test PR-AUC is 0.907 against 0.392 for the best 2-3
    rule heuristic (`heuristic_3rule`, which at its operating point is exactly the data-realism audit's hand rule H1)
    and its cost at the validation threshold (`10*FN + FP` per ~45,000 test rows) is 75 against 158: -82 [-101, -65],
    every cell, every interval. A points scorecard (a logistic regression on 13 hand-written 0/1 red flags: no
@@ -201,7 +202,7 @@ machine). Commands are in section 9.
 
 | ID | Severity | Finding | Evidence (12 cells, synthetic) | Reproduction | Status |
 |---|---|---|---|---|---|
-| A18-01 | LOW (was MEDIUM; downgraded after the independent verification) | At the deployed operating point the HGB is cheaper than a 13-flag points scorecard (no continuous inputs, no history, no tuning) in 10 of 12 cells, but the margin is not established over the four datasets: on the shipped file the two cannot be told apart (a non-result, not parity), on the three fresh draws the HGB is cheaper by about a third; at a 1% FPR budget the two have equal recall everywhere. PR-AUC overstates what the complexity buys for the decision | all 12 cells: cost 75 vs 102, HGB - scorecard -27 [-40, -13] pooled, [-58, +4] over datasets, HGB cheaper in 10/12; fresh draws -36 [-52, -21] (9/9 cells, over datasets [-57, -15]); shipped file, per-cell paired intervals as scorecard - HGB: -8 [-53, +31] on the project's random split (81 vs 89, p = 0.76), +10 [-1, +21] temporal, -2 [-36, +31] grouped; recall at 1% FPR 0.985 vs 0.983 (+0.002 [-0.008, 0.012]); PR-AUC +0.24 [0.21, 0.27] in 12/12; precision of the first 25 alerts 0.98 vs 0.71; higher PR-AUC came with higher test cost in 62 of 431 model pairs (14%) | `summarise.py`, `scorecard_sensitivity.py`, `tables.py` | open; new; partially confirmed (numbers reproduce; shipped-file framing corrected) |
+| A18-01 | LOW (was MEDIUM; downgraded after the independent verification) | At the deployed operating point (the validation cost threshold, a plain two-way decision; not the three-way deployed decision, section 4.2) the HGB is cheaper than a 13-flag points scorecard (no continuous inputs, no history, no tuning) in 10 of 12 cells, but the margin is not established over the four datasets: on the shipped file the two cannot be told apart (a non-result, not parity), on the three fresh draws the HGB is cheaper by about a third; at a 1% FPR budget the two have equal recall everywhere. PR-AUC overstates what the complexity buys for the decision | all 12 cells: cost 75 vs 102, HGB - scorecard -27 [-40, -13] pooled, [-58, +4] over datasets, HGB cheaper in 10/12; fresh draws -36 [-52, -21] (9/9 cells, over datasets [-57, -15]); shipped file, per-cell paired intervals as scorecard - HGB: -8 [-53, +31] on the project's random split (81 vs 89, p = 0.76), +10 [-1, +21] temporal, -2 [-36, +31] grouped; recall at 1% FPR 0.985 vs 0.983 (+0.002 [-0.008, 0.012]); PR-AUC +0.24 [0.21, 0.27] in 12/12; precision of the first 25 alerts 0.98 vs 0.71; higher PR-AUC came with higher test cost in 62 of 431 model pairs (14%) | `summarise.py`, `scorecard_sensitivity.py`, `tables.py` | open; new; partially confirmed (numbers reproduce; shipped-file framing corrected) |
 | A18-02 | NOT AN ISSUE | The HGB beats every folklore rule heuristic and the cost-aware rule search | vs `heuristic_3rule`: PR-AUC +0.515 [0.484, 0.544], cost -82 [-101, -65] (over datasets [-99, -66]), recall at cost +0.125 [0.095, 0.156]; vs `cost_rule` cost -117; vs `heuristic_2rule` cost -188; 12/12 cells each | `summarise.py` | claim survives; confirmed |
 | A18-03 | MEDIUM | Tuning gain is real in PR-AUC but not shown in cost; raising the early-stopping patience alone gains as much as the search | tuned - default PR-AUC +0.028 [0.016, 0.041] (over datasets [0.014, 0.042]); cost -11 [-21, -0.5], over datasets [-24, +2], Holm 0.15; patience 200 alone +0.029 [0.020, 0.038] (the whole published gain); tuning on top of patience 200 +0.015 [0.007, 0.024]; the two effects overlap, so the gain does not split into parts | `summarise.py` (family "tuning") | open; refines AUD-16, A01-05, A01-15; confirmed ("half of it is patience" withdrawn as a loose decomposition) |
 | A18-04 | NOT AN ISSUE | Account-history features add value on every design | PR-AUC +0.063 [0.047, 0.081] (over datasets [0.035, 0.092]); cost -23 [-34, -12] (over datasets [-34, -12]); 12/12 cells; grouped design +0.040 [0.018, 0.064] | `summarise.py` (family "features") | claim survives (README's -0.049 is one split); confirmed |
@@ -293,9 +294,11 @@ deployed operating point and absent at a generous alert budget** (A18-01). Three
   ~56 frauds of a test split, the two queues hold the same number of frauds.
 - *A generous alert budget (1% FPR)*: no difference (0.985 vs 0.983, +0.002 [-0.008, 0.012], 7 of 12 cells tied),
   and the scorecard realises only 0.55% test FPR at that point against the HGB's 1.03%.
-- *The deployed objective (cost at the validation threshold, 10:1)*: the HGB is cheaper on average by 27 per test
-  split (75 vs 102) and in 10 of 12 cells; pooled interval [-40, -13] (Holm p < 0.01), but over the four datasets
-  [-58, +4], and the per-cell interval excludes zero in only 4 of 12 cells. The dataset-level interval reaches zero
+- *The deployed objective (cost at the validation threshold, 10:1; the plain two-way decision, not the three-way
+  rule of calibration, review band and OOD override that the README and `docs/defense_effectiveness_audit.md` call
+  the deployed decision)*: the HGB is cheaper on average by 27 per test split (75 vs 102) and in 10 of 12 cells;
+  pooled interval [-40, -13] (Holm p < 0.01), but over the four datasets [-58, +4], and the per-cell interval
+  excludes zero in only 4 of 12 cells. The dataset-level interval reaches zero
   because of the shipped file: averaged over each dataset's three designs, HGB minus scorecard is -28, -35 and -45
   on the fresh draws 2001-2003 and 0 on the shipped file (the per-cell values in `summary.json`; the independent
   verification found the same). On the three fresh draws the HGB is cheaper in 9 of 9 cells, by 36 [21, 52]
@@ -387,9 +390,9 @@ Holm-adjusted p (tuning family, per metric): PR-AUC 0.008 for all four; cost 0.1
 
 - **Does tuning matter?** For ranking, yes: +0.028 PR-AUC with both intervals above zero, close to the
   orchestrator's +0.033 [0.025, 0.041] (twenty seeds, shipped split) and above A01-05's corrected fresh-data
-  +0.010-0.014 (statistically convincing). For the deployed decision it is not shown: -11 cost units per test split
-  with a dataset-level interval that includes zero (directionally suggestive). AUD-16's "not distinguishable from
-  noise" is wrong for PR-AUC and right for cost.
+  +0.010-0.014 (statistically convincing). For the cost at the validation threshold (the plain two-way decision) it
+  is not shown: -11 cost units per test split with a dataset-level interval that includes zero (directionally
+  suggestive). AUD-16's "not distinguishable from noise" is wrong for PR-AUC and right for cost.
 - **Raising the patience alone buys as much as the search.** The default stops after 66-85 iterations with patience
   50 and the tuned model after 116-289; raising the default's patience to 200 (216-235 iterations) buys as much
   PR-AUC as the random search (+0.029 vs +0.028). The patience control suggests that much of what the search's
@@ -648,8 +651,11 @@ The fresh draws alone give the same picture (`scorecard_sensitivity.json`, "fres
 - The HGB beats every folklore rule, the cost-aware rule search and every non-boosting family except the scorecard
   in PR-AUC, cost and recall at cost in 12 of 12 cells, and is better or tied at both FPR points in every cell
   (convincing; on this generator).
-- "Balance-error features are the most load-bearing group" (README): -0.367 [0.333, 0.404] on 12 cells; the published
-  -0.408 is one of them.
+- "Balance-error features are the most load-bearing group" (README): -0.367 [-0.404, -0.333] on 12 cells; the
+  published -0.408 is one of them. All 12 cells use the generator's default bookkeeping: on the bookkeeping-consistent
+  variant the group costs nothing detectable (three seeds: -0.016 / +0.029 / -0.017, every interval containing zero;
+  account history becomes the top group, DR-16 in `docs/data_realism_audit.md`), and on the open PaySim copy (itself
+  synthetic) removing it changes PR-AUC by -0.002 [-0.006, 0.000] (A16-04 in `docs/dataset_research.md`).
 - Account history helps (README states only that it is leakage-safe; the ablation's -0.049 is one split): +0.063
   [0.047, 0.081], 12 of 12 cells, all designs.
 - AUD-07's "removing step and dayOfMonth costs nothing": confirmed on 12 cells, including the temporal design.
@@ -787,3 +793,16 @@ After merging `worktree-sprint` (at `489e6bc`), no module this study's numbers d
 docstring. So no number above moved. Full suite on this corrected version after the merge: 728 passed, 4 skipped, 42
 xfailed (no strict expected failure passes; A18-10's still fails as intended); ruff clean on `src`, `tests` and
 `scripts/sprint/a18-baselines/`.
+
+## Cross-audit corrections (26 December 2026)
+
+Made after the sprint's cross-audit check, not by this study or its correction pass. No number was recomputed.
+
+| Item | Where | What changed | Source that decided it |
+|---|---|---|---|
+| POSITIONING-05 | Summary, item 1 | "the deployed operating point" defined where it is first used: "(the validation cost threshold, a plain two-way decision; not the three-way deployed decision, section 4.2)" | `experiments/results/orchestrator/digests/a18-baselines.json` (its wording rule: A18's "deployed operating point" and "deployed objective" mean the plain validation cost threshold, and next to the defenses and operations audits, whose deployed decision is calibration + review band + OOD, the text should say "at the validation cost threshold"); `docs/defense_effectiveness_audit.md` (DEPLOYED costs +104 [+72, +132] more than the two-way system B at c_r = 0.25); `docs/project_positioning.md` quotes this item and the A18-01 row (its POSITIONING-03 correction) |
+| POSITIONING-05 | Findings, A18-01 | The same definition added after "At the deployed operating point" | as for summary item 1 |
+| POSITIONING-05 | Section 4.2, third reading of the scorecard comparison | "The deployed objective" is defined as the plain two-way decision at the validation threshold, not the three-way rule that the README and the defense audit call the deployed decision | `docs/defense_effectiveness_audit.md` (system B: the raw score at the validation threshold, two-way; DEPLOYED: `predict.score`, isotonic calibration + review band + OOD override, which costs +104 [+72, +132] more than B at c_r = 0.25); README.md's opening (the three-way decision blocks 12 of 58 test frauds) and its note on the generated summary ("the deployed three-way decision described at the top") |
+| POSITIONING-05 | Section 4.3, first bullet | "For the deployed decision it is not shown" became "For the cost at the validation threshold (the plain two-way decision) it is not shown" | as above |
+| POSITIONING-M2 | Section 6, balance-error bullet | The interval printed beside -0.367 had the opposite sign; [0.333, 0.404] became [-0.404, -0.333] | `experiments/results/a18-baselines/summary.json`, `comparisons.all.features.pr_auc`, hgb_tuned minus hgb_tuned_no_balance_errors: pooled 0.3673 [0.3326, 0.4037]; the same numbers as full minus ablated in section 4.5's table (+0.367 [0.333, 0.404]) and as a fall of 0.367 in summary item 3 |
+| POSITIONING-11 | Section 6, balance-error bullet | Scope added: all 12 cells use the generator's default bookkeeping; on the bookkeeping-consistent variant the group costs nothing detectable, and on the open PaySim copy 0.002 [0.000, 0.006] PR-AUC | `docs/data_realism_audit.md`, DR-16 (consistent variant, three seeds: -0.016 / +0.029 / -0.017, every interval containing zero; the history group on top at every seed); `docs/dataset_research.md`, A16-04 (PaySim -0.002 [-0.006, 0.000], which its section 9, "Claims invalidated", states as a cost of 0.002 [0.000, 0.006]; its verification reproduced the seed-0 ablation) |
