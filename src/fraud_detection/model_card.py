@@ -8,7 +8,15 @@ place, so the card is honest about what was run.
 from datetime import date
 
 from fraud_detection import config
-from fraud_detection.report import GATE_SCOPE, HARDENING_SCOPE, Artifacts, make_hint, type_payload
+from fraud_detection.report import (
+    GATE_SCOPE,
+    HARDENING_SCOPE,
+    REVIEW_SCOPE,
+    SPREAD_SCOPE,
+    Artifacts,
+    make_hint,
+    type_payload,
+)
 
 CARD_PATH = None  # output file; None means <config.ROOT>/MODEL_CARD.md, looked up when main() runs
 
@@ -138,7 +146,12 @@ def build() -> str:
               f"ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f} after isotonic calibration.",
               f"- Cost-derived threshold on calibrated probability: {cal['cost_threshold']:.4f}.",
               f"- Review band [{cal['review_band'][0]:.4f}, {cal['review_band'][1]:.4f}) sends "
-              f"{cal['review_rate']:.2%} of traffic to a human instead of deciding automatically.", ""]
+              f"{cal['review_rate']:.2%} of traffic to a human instead of deciding automatically."
+              # the band alone: the deployed decision also reviews every row the OOD detector flags (below)
+              + (f" That is the band alone: the deployed decision also sends every row the OOD detector flags to "
+                 f"review ({ood['test_flag_rate']:.2%} of the test split), so at most "
+                 f"{cal['review_rate'] + ood['test_flag_rate']:.2%} goes to a human ({REVIEW_SCOPE})." if ood else ""),
+              ""]
     else:
         L += ["_Not available: run `make calibrate`._", ""]
     if pol_s:
@@ -160,8 +173,8 @@ def build() -> str:
         L += [f"- Bootstrap ensemble ({unc['k']} members): PR-AUC {unc['single_pr_auc']:.4f} -> "
               f"{unc['ensemble_pr_auc']:.4f}. "
               f"Members disagree {ratio:.0f}x more on combined-attack frauds than on legitimate traffic "
-              f"({d['combined']['share_std_over_0.1']:.0%} vs {d['legit']['share_std_over_0.1']:.1%} with std > 0.1), "
-              "so disagreement doubles as an evasion signal.", ""]
+              f"({d['combined']['share_std_over_0.1']:.0%} vs {d['legit']['share_std_over_0.1']:.1%} with std > 0.1); "
+              f"{SPREAD_SCOPE}.", ""]
     if pol:
         r = {x["policy"]: x for x in pol["results"]}
         g, c = r["global"], r["capped_fpr"]

@@ -2,6 +2,7 @@
 each markdown report in order. Missing artifacts are named, not hidden."""
 
 import json
+import os
 import re
 from datetime import date
 
@@ -357,7 +358,9 @@ def build() -> str:
 
 def sync_readme(path=None) -> bool:
     """Replace the block between the summary markers in README.md with the executive summary. Returns True if the
-    README changed."""
+    README changed. When the block is already current the file is left as it is but its modification time is
+    refreshed: lineage dates every document by its file time against the newest report, so an unchanged README left
+    with its old time reads as stale after a rerun that changed nothing it shows."""
     path = path or readme_path()
     if not path.exists():
         return False
@@ -373,6 +376,7 @@ def sync_readme(path=None) -> bool:
     if new != text:
         path.write_text(new)
         return True
+    os.utime(path)
     return False
 
 
