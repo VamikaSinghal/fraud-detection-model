@@ -388,7 +388,7 @@ def predict_batch(txns: list[Transaction], explain: bool = Query(False)):
 
 @app.get("/monitor", response_model=MonitorStatus, dependencies=[Depends(require_api_key)])
 def monitor_status(last: int = Query(1000, ge=10, le=100_000)):
-    ref_path = monitor.REFERENCE_PATH
+    ref_path = monitor.reference_path()  # follows a moved config.MODELS_DIR (OBS-12)
     if not ref_path.exists():
         raise HTTPException(status_code=503, detail="no monitoring reference; run fraud-monitor --reference")
     path = requests_log_path()
