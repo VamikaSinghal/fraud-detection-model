@@ -112,6 +112,19 @@ def test_one_seed_has_no_spread_to_estimate():
     assert "n/a" in report.c7_note(1)
 
 
+def test_c7_note_names_the_five_seed_minimum_only_below_it():
+    """The statistics audit asks for C7's interval over at least 5 seeds (P5); benchmark-v1 has 3. Below 5 the note
+    says so and gives the narrower interval 5 seeds would give; from 5 seeds on it does not."""
+    assert report.MIN_SEEDS == 5
+    assert report.sd_interval_factors(5) == pytest.approx((0.5991, 2.8736), abs=1e-4)
+    for n in (2, 3, 4):
+        note = report.c7_note(n)
+        assert "asks for at least 5 seeds" in note and "from 0.60 to 2.87 times the sample sd" in note, n
+    assert "from 0.52 to 6.28 times the sample sd, so C7 holds" in report.c7_note(3)
+    for n in (5, 10):
+        assert "asks for" not in report.c7_note(n), n
+
+
 # ------------------------------------------------------------------------------------------------ benchmark-v1
 @needs_v1
 def test_benchmark_v1_c7_verdict_on_every_dataset_and_c1_unchanged():
@@ -137,6 +150,18 @@ def test_benchmark_v1_report_states_the_c7_rule_and_intervals(tmp_path):
     for part in ("holds on 2", "contradicted on 1", "inconclusive on 1", "On real data: inconclusive."):
         assert part in bullet
     assert report.c7_note(3) in lines and "from 0.52 to 6.28 times the sample sd" in report.c7_note(3)
+
+
+@needs_v1
+def test_committed_report_carries_the_regenerated_c7_lines(tmp_path):
+    """reports/benchmark_datasets.md is not rebuilt by the central regeneration, so the committed file must already hold
+    the C7 row, the C7 note and the C7 summary bullet exactly as the report command writes them from benchmark-v1."""
+    def c7_lines(text):
+        return [ln for ln in text.splitlines()
+                if ln.startswith((f"| {C7} |", "C7 is decided", "- **PR-AUC is stable across seeds"))]
+    fresh = c7_lines(report.datasets_report(RESULTS, tmp_path / "benchmark_datasets.md").read_text())
+    assert len(fresh) == 3
+    assert c7_lines((config.ROOT / "reports" / "benchmark_datasets.md").read_text()) == fresh
 
 
 @needs_v1

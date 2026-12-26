@@ -20,6 +20,7 @@ NATURE_ORDER = ["real", "real-anonymized", "synthetic-from-real", "synthetic"]
 NATURE_LABEL = {"real": "real", "real-anonymized": "REAL (anonymized)", "synthetic-from-real": "SYNTHETIC (from real)",
                 "synthetic": "SYNTHETIC"}
 SD_BOUND = 0.02  # C7's claim: the standard deviation of test PR-AUC across seeds is below this
+MIN_SEEDS = 5  # the statistics audit asks for C7's interval over at least this many seeds (its proposal P5)
 
 
 def _load(results_dir: Path):
@@ -265,13 +266,18 @@ def c7_note(n_seeds: int) -> str:
         return "C7 needs at least two seeds: with one there is no spread to estimate, so it is n/a."
     lo, hi = sd_interval_factors(n_seeds)
     k = n_seeds - 1
+    few = ""
+    if n_seeds < MIN_SEEDS:
+        lo5, hi5 = sd_interval_factors(MIN_SEEDS)
+        few = (f" The statistics audit asks for at least {MIN_SEEDS} seeds (`docs/statistical_reliability_audit.md`, "
+               f"P5); with {MIN_SEEDS} the interval would run from {lo5:.2f} to {hi5:.2f} times the sample sd.")
     return (f"C7 is decided differently: from the spread of test PR-AUC over the {n_seeds} seeds (temporal split, "
             f"native features), with a chi-square 95% interval for the standard deviation (normal model, {k} "
             f"degree{'s' if k > 1 else ''} of freedom). The seeds change only the model's random state and every seed "
             "is scored on the same test set, so the spread is training randomness alone, without test-set sampling "
             f"noise. With {n_seeds} seeds the interval runs from {lo:.2f} to {hi:.2f} times the sample sd, so C7 holds "
             f"only when the whole interval is below {SD_BOUND:g}, is contradicted only when all of it is above, and is "
-            "otherwise inconclusive (the seeds cannot tell).")
+            "otherwise inconclusive (the seeds cannot tell)." + few)
 
 
 def answer(w: pd.DataFrame, C: pd.DataFrame) -> list[str]:
