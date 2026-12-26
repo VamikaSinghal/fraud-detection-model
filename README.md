@@ -102,7 +102,7 @@ control experiment limits what a module shows, the row says so.
 | Is it documented honestly? | A model card generated from the artifacts, with sections that say "not run" rather than disappearing. | `MODEL_CARD.md` |
 | What does a decision cost in milliseconds? | An in-process benchmark of the API: latency percentiles with and without SHAP reasons, batch throughput, with the attachments present named so runs can be compared. | `reports/bench.md` |
 | Who can hurt it, and what is left? | A threat model generated from the artifacts: seven adversaries, each with capability, surface, the measured number, mitigations and residual risk. | `THREAT_MODEL.md` |
-| Can it be served? | FastAPI with pydantic validation and a request-size limit, optional API-key auth (required by the Docker image), three-way decisions, an `evasion_risk` flag from ensemble disagreement (a proxy for the score, AUD-11), SHAP reasons on request, request IDs and the model fingerprint on every response, a pseudonymous request log (no account identifiers; amounts, balances and step are kept; never rotated, and readable by other local users under the default umask: `docs/security_audit.md` SEC-05), a `/version` route and a `/monitor` endpoint that runs the drift check on recent traffic. Serving computes account history from the request alone (AUD-25). The Docker image ships only `models/best.joblib`, so in the container `evasion_risk` is always null and `/monitor` answers 503. | `fraud_detection/api.py` |
+| Can it be served? | FastAPI with pydantic validation and a request-size limit, optional API-key auth (required by the Docker image), three-way decisions, an `evasion_risk` flag from ensemble disagreement (a proxy for the score, AUD-11), SHAP reasons on request, request IDs and the model fingerprint on every response, a pseudonymous request log (no account identifiers; amounts, balances and step are kept; never rotated, and readable by other local users under the default umask: `docs/security_audit.md` SEC-05), a `/version` route and a `/monitor` endpoint that runs the drift check on recent traffic. Serving computes account history from the request alone (AUD-25). The Docker image copies `models/best.joblib`, `models/ensemble.joblib` and `models/monitor_reference.json`, so `evasion_risk` and `/monitor` work in the container too (A20-03); the monitoring reference does not record which model it describes (ARC-03). | `fraud_detection/api.py` |
 | Can a reviewer read it in one sitting? | `fraud-report` compiles an executive summary from every artifact plus all reports into one file; `fraud-site` builds the same content as a single self-contained HTML page with every figure embedded. | `REPORT.md`, `site/index.html` |
 
 ## Quick start
@@ -136,7 +136,7 @@ make monitor BATCH=new.csv                   # rebuilds the monitoring reference
 make serve                                   # http://localhost:8000/docs (no API key: keep it on localhost)
 make demo                                    # Streamlit: score a transaction, see the decision, reasons, case note
 make runs                                    # the experiment log: every training run with git sha and metrics
-make docker                                  # the API image (it carries models/best.joblib only; see the table above)
+make docker                                  # the API image: needs models/ensemble.joblib (make trust) and the reference (make monitor)
 ```
 
 The order matters in two places. `fraud-train` applies `models/tuned_params.json` only if the file exists when it

@@ -13,9 +13,9 @@ Fixed here:
   library versions (REP-08).
 Fixed at integration: `model_fingerprint`, which `/version` and the generated documents quote, is now the
 content-based `decision_fingerprint`, so it no longer changes with the training machine's thread count (REP-03).
-Open (strict xfail): nothing records that xgboost was skipped (REP-01); no
-report names the data it was computed from (REP-07); the SHAP summary figure is drawn with an unseeded generator
-(REP-17).
+Fixed since: the SHAP summary figure is drawn with a seeded generator (REP-17, orch-shap), and training records
+the candidate models it skipped (REP-01, orch-candidates). Open (strict xfail): no report names the data it was
+computed from (REP-07).
 
 Added after independent verification of the audit (section 11 of the document): the decision fingerprint is tested for
 each of its six parts; an object whose pickled state is a plain number no longer crashes the walk; the documented

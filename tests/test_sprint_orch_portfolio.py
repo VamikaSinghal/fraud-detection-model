@@ -24,6 +24,7 @@ import tomllib
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from fraud_detection import config
 
@@ -71,8 +72,9 @@ def test_make_real_calls_paysim_synthetic_names_the_open_copy_and_tunes_before_i
 
 def test_package_description_names_the_models_fraud_train_fits():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert project["description"] == ("Fraud detection on PaySim transactions with Logistic Regression, Random Forest "
-                                      "and HistGradientBoosting (XGBoost when libomp is installed)")
+    # "when it can be loaded": train.HAS_XGB is whether xgboost imports (on macOS it fails without libomp)
+    assert project["description"] == ("Fraud detection on PaySim-format transactions with Logistic Regression, "
+                                      "Random Forest and HistGradientBoosting (XGBoost when it can be loaded)")
     from fraud_detection import train
 
     always = {"logistic_regression", "random_forest", "hist_gradient_boosting"}
@@ -349,3 +351,25 @@ def test_run_log_and_registry_say_unknown_outside_a_checkout(tmp_path, monkeypat
     entry = runlog.record(kind="orch-portfolio-test")
     assert entry["git_dirty"] is None and entry["git_regenerated"] is None
     assert tracking.git_state(tmp_path) == {"commit": None, "branch": None, "dirty": None, "regenerated": None}
+
+
+def test_make_docker_names_a_missing_model_file_before_it_builds(tmp_path):
+    # The image COPYs three model files, and docker build fails on the first one missing with only a COPY error, so
+    # the target checks them first and says which make targets write them (orch-portfolio review follow-up).
+    if shutil.which("make") is None:
+        pytest.skip("make is not installed")
+
+    def run():
+        r = subprocess.run(["make", "-f", str(ROOT / "Makefile"), "-C", str(tmp_path), "docker"],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    code, out = run()
+    assert code != 0 and "missing models/best.joblib" in out and "make monitor" in out, out
+    assert "docker build" not in out, out  # make echoes the build line only if it gets there
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / "best.joblib").write_bytes(b"")
+    (tmp_path / "models" / "ensemble.joblib").write_bytes(b"")
+    code, out = run()
+    assert code != 0 and "missing models/monitor_reference.json" in out and "docker build" not in out, out
+

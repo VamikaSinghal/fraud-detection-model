@@ -98,12 +98,13 @@ The id has the form `<study>.<name>.<UTC time>.<content hash>`. Workflow:
 2. Run it and call `tracking.record` (from a clean tree the record says `"dirty": false`).
 3. Keep larger tables next to it under `experiments/results/<study>/` and commit both.
 
-"Clean" means that no tracked file differs from the commit, and the pipeline itself rewrites tracked files: the five
-documents and more than half of `reports/` (`make tune` rewrites `reports/tuning.md` before `make train` starts). So
-in a tree where the pipeline has run, both a registry record and the run log's entry for each training run say the
-tree was dirty (`make runs` marks the commit with `*`), although the code is exactly the commit (A20-11 in
-`docs/project_positioning.md`). Run experiments in a separate clone, or restore the generated files first with
-`git checkout -- README.md REPORT.md MODEL_CARD.md THREAT_MODEL.md DATASHEET.md reports`.
+"Clean" means that no tracked file other than the pipeline's own outputs differs from the commit. The pipeline rewrites
+tracked files: the five documents and more than half of `reports/` (`make tune` rewrites `reports/tuning.md` before
+`make train` starts). Those outputs (`runlog.is_regenerated`, and README.md when only its generated summary block
+differs) do not make a record dirty: a registry record lists them under `git.regenerated`, the run log under
+`git_regenerated`, and `dirty` is true only when some other tracked file differs (A20-11 in
+`docs/project_positioning.md`, fixed). A hand edit to a generated document is listed as regenerated too, since the
+check goes by path.
 
 ### Reading the registry
 

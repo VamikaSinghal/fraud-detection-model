@@ -645,8 +645,13 @@ def test_notebook_02_writes_the_same_split_files_as_make_splits(trained_workspac
 
     workspace, raw = trained_workspace
     nb = json.loads((ROOT / "notebooks" / "02_features.ipynb").read_text())
-    writers = [c for c in ("".join(cell["source"]) for cell in nb["cells"] if cell["cell_type"] == "code")
-               if "PROCESSED_DIR" in c and "to_parquet" in c]
+    code = ["".join(cell["source"]) for cell in nb["cells"] if cell["cell_type"] == "code"]
+    writers = [c for c in code if "PROCESSED_DIR" in c and "to_parquet" in c]
+    # Since the orch-portfolio fix (A20-02) the notebook writes no split files and reads the ones make splits wrote
+    # (tests/test_sprint_orch_portfolio.py checks that cell). Without a writer this test would check nothing, so it
+    # requires the reading cell instead.
+    readers = [c for c in code if "PROCESSED_DIR" in c and "read_parquet" in c]
+    assert writers or readers, "notebook 02 neither writes nor reads data/processed, so this test checks nothing"
     monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "processed")
     expected = pd.read_parquet(workspace / "processed_dir" / "test.parquet")
     for code in writers:

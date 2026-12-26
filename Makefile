@@ -132,6 +132,9 @@ demo:
 	uv run streamlit run src/fraud_detection/dashboard.py
 
 docker:
+	@for f in models/best.joblib models/ensemble.joblib models/monitor_reference.json; do \
+		[ -f $$f ] || { echo "missing $$f, which the image copies: run make train evaluate trust, then make monitor (see the Dockerfile header)"; exit 1; }; \
+	done
 	docker build -t fraud-api .
 	@echo "run: docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api"
 
