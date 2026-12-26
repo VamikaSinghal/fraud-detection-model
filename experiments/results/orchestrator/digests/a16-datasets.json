@@ -1,0 +1,514 @@
+{
+ "slug": "a16-datasets",
+ "summary": "PaySim is the simulator the project imitates, and it is itself SYNTHETIC. It needs no Kaggle account: a CC BY-SA 4.0 Hugging Face copy is now the checksum-locked registry entry `paysim_mirror`. Its CSV has Kaggle's byte count (493,534,783) and the same SHA-256 as an independent upload. Elliptic (REAL, anonymized Bitcoin; CC BY-NC-ND 4.0) is also registered, and its members are byte-identical to two independent uploads (experiments/results/a16-datasets/provenance_checks.json). On the open PaySim copy, one equality of raw columns, `amount == oldbalanceOrg`, identifies 97.8% of frauds with precision 1.0 and no model (8,034 of 8,213 frauds and 0 of 2,762,196 legitimate TRANSFER/CASH_OUT rows, over all 743 steps; 0.981 on steps 1-354). The benchmark HGB scores PR-AUC 1.0000 with the balance columns and 0.154 without them. A model trained on this project's generator (SYNTHETIC) reaches PR-AUC 0.35 to 0.69 on PaySim across three seeds (mean 0.559), below the PaySim-trained 1.00 on every seed. The sign is established but the gap's size is not: per seed +0.654, +0.312 and +0.357, and the seeds-fixed row interval [+0.410, +0.472] covers none of them (paysim_seed_gaps.json). The generator's 60-account mule pool (0.697 of its frauds vs 0.021 in PaySim) and its 28x amount gap (2.4x in PaySim) are the generator's own. Dropping the balance-error group costs 0.61 on the generator but +0.002 [0.000, +0.006] on PaySim, because the remaining balance columns still carry the equality: the flag alone gives 0.995, amountToOrigBalance alone 0.991, the raw balances alone 0.920. That last ablation was added by the correction pass and nobody has verified it independently. On Elliptic, a random split overstates PR-AUC by +0.169 [+0.127, +0.213] on 3,359 identical transactions, measured on one random partition (an independent partition gave about +0.147). After the step-43 shutdown, recall falls from 0.870 to 0.034 while the calibrated expected illicit count stays within 7% (181 vs 169), which is directionally suggestive of a trap for label-free monitoring. The verifier recommended merge with fixes (four wording fixes) and refuted nothing. It partially confirmed A16-03 and A16-04 and did not check A16-08 or the survey. Two loader bugs were fixed with regression tests, and the orchestrator fixed the NATIVE KeyError (A16-09) in 25574c3.",
+ "verification": {
+  "verified": true,
+  "recommendation": "Verifier: merge_with_fixes, with four required fixes, all wording and no code. At the specialist head 8a6d748 the full suite gave 204 passed, 16 xfailed; ruff was clean; all 28 paths changed since fork point 4e58709 are owned, so there are no ownership violations. All four fixes were applied on sprint/a16-datasets-fix (4ac8889, d67b1a2, 807516f, 4d35bc1). The correction agent's final tree gave 687 passed, 3 skipped, 41 xfailed, and ruff was clean. Alone, tests/test_sprint_datasets.py gave 17 passed and 1 skipped (the Elliptic lock-hash test). The branch was merged into worktree-sprint at 1e0980b. The merged docs/dataset_research.md, results, scripts and tests are identical to 4d35bc1 (git diff empty). The verdict and fix reports are both present: .claude/sprint/reports/a16-datasets.verdict.json and .fix.json. The correction pass also added a new experiment, paysim_balance_isolation.py with seed_gaps.py; nobody has verified it independently. A16-08, the A16-13 survey and the second independent Elliptic uploads were checked only by the specialist.",
+  "confirmed": 9,
+  "partially_confirmed": 2,
+  "refuted": 0,
+  "not_reproducible": 0,
+  "not_checked": 2,
+  "main_corrections": [
+   "'PaySim's steps 355-743 were deliberately not examined' (section 7.1; report: 'were not examined') -> 'never scored by any model, but not unexamined'. verify_provenance.py's label statistics (rule, isFlaggedFraud, merchant balances, counts) read all 743 steps. 4,153 of the holdout's 4,258 frauds (97.5%) and none of its legitimate TRANSFER/CASH_OUT rows satisfy amount == oldbalanceOrg.",
+   "A16-03 '+0.441 [+0.410, +0.472] ... statistically convincing for the gap' -> 'mean +0.441; per seed +0.654, +0.312, +0.357'. The row interval holds the three model seeds fixed and covers none of them, so the sign holds on every seed and the size is uncertain. The 0.559 level is highly uncertain (seed sd 0.19). Every paired PaySim interval now carries its per-seed values (paysim_seed_gaps.json).",
+   "A16-04 'because amountToOrigBalance and the raw balances encode the same rule' (an untested cause) -> tested with a new ablation (paysim_balance_isolation.json). The flag amount == oldbalanceOrg alone restores 0.995 (vs 0.998; paired +0.004 [-0.002, +0.010]), amountToOrigBalance alone 0.991, the four raw balances alone 0.920. So the cause holds for amountToOrigBalance and only partly for the raw balances. This ablation is not independently verified.",
+   "A16-05 '+0.169 [+0.127, +0.213]' given without a partition caveat -> 'on one random partition (seed 0); partition variance is in neither the row nor the step-block interval'. Independent verification gave +0.149 and +0.145 (about +0.147) on 3,291 shared rows of a different partition.",
+   "Summary 'PaySim's fraud label is one equality' -> 'one equality of raw columns identifies 97.8% of PaySim's frauds; the other 179 (2.2%) do not satisfy it; 0.981 on steps 1-354'.",
+   "Report 'tests/test_sprint_datasets.py: 15 passed, plus 1 strict xfail' -> '14 passed and 1 strict xfail (15 items)'. The report JSON itself is the orchestrator's file and is not yet corrected.",
+   "Found by the correction pass, not by the verifier: two means had been rounded twice. PaySim without any balance column 0.155 -> 0.154 (0.15446); generator native PR-AUC 0.910 -> 0.909 (0.90947).",
+   "A16-09 'open, pinned by a strict xfail' -> 'fixed by the orchestrator on worktree-sprint (25574c3); the test is now an ordinary regression test'.",
+   "docs/dataset_provenance.md 'reaches PR-AUC 0.56 on PaySim' -> '0.35 to 0.69 across three model seeds (mean 0.56, a level three seeds cannot pin down)'."
+  ]
+ },
+ "findings": [
+  {
+   "id": "A16-01",
+   "title": "PaySim downloads legally without a Kaggle account, with provenance checks anyone can repeat (registry entry paysim_mirror)",
+   "severity": "INFO (removes a stated limitation)",
+   "strength": "No label in the document. The checks are deterministic: byte count and SHA-256 match, and the verifier confirmed them independently. The copy was not compared with Kaggle's own bytes.",
+   "claim": "Data: the open PaySim copy (SYNTHETIC). Licence CC BY-SA 4.0. The Hugging Face copy's paysim.csv is 493,534,783 bytes (Kaggle's figure), and its SHA-256 (16910f90...) equals the independent theman10/paysim upload. It has 6,362,620 rows, 8,213 frauds and 743 steps. The 185 MB archive is locked with SHA-256 75752bf7...79be4. Steps 355-743 are reserved (1,293,523 rows, 4,258 frauds, 52% of all frauds): no model was fitted on them or scored them. They are not unexamined: verify_provenance.py counted their labels. There is still no official non-Kaggle copy, and a shared altered ancestor of the two uploads is possible in principle.",
+   "evidence": "experiments/results/a16-datasets/provenance_checks.json; python3 -I scripts/sprint/a16-datasets/verify_provenance.py; benchmarks/datasets.lock.json; docs/dataset_research.md sections 2, 5, 11. The verifier checked the Kaggle metadata, the HF etag and size, the local SHA-256s and theman10's LFS oid.",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "context only: AUD-20, AUD-23 and AUD-27 assume a PaySim run needs Kaggle. Not a re-report."
+  },
+  {
+   "id": "A16-02",
+   "title": "One equality of raw columns, amount == oldbalanceOrg, identifies 97.8% of PaySim's frauds with precision 1.0 and no model",
+   "severity": "HIGH",
+   "strength": "statistically convincing (exact counts; the ablation agrees on every seed for this protocol)",
+   "claim": "Data: the open PaySim copy (SYNTHETIC). Over all 743 steps, holdout included, the rule holds for 8,034 of 8,213 frauds and for 0 of 2,762,196 legitimate TRANSFER/CASH_OUT rows: precision 1.0, recall 0.978. The other 179 frauds (2.2%) do not satisfy it. On steps 1-354 alone recall is 0.981 (3,881 of 3,955). Benchmark HGB setup: 26 native features, temporal split, TRANSFER/CASH_OUT rows, 3 seeds, steps 1-354. It scores PR-AUC 1.0000 with the balance columns (562 test frauds, zero false positives). Without any balance column, as the PaySim author instructs, it scores 0.154 (seed sd 0.012). The paired difference is +0.846 [+0.815, +0.873] (row bootstrap, seeds fixed); per seed +0.832, +0.850, +0.854. The flag scored alone on the test window has PR-AUC 0.989, precision 1.0, recall 0.989 (556 of 562).",
+   "evidence": "provenance_checks.json (checks.fraud_amount_eq_oldbalance 8034; legit_tc 2762196; legit_tc_amount_eq_oldbalance 0); paysim_vs_generator.json; paysim_seed_gaps.json; paysim_balance_isolation.json (rule_alone_on_test); docs/dataset_research.md section 2 and 7.2. The verifier counted all rows with its own code and reran seed 0 bit for bit (0.1677).",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "Not in audit_findings.json; it quantifies a qualitative remark in dataset_provenance.md. Context: AUD-20, which concerns the generator's own balance artefact."
+  },
+  {
+   "id": "A16-03",
+   "title": "The generator is not a stand-in for PaySim: a generator-trained model scores PR-AUC 0.35 to 0.69 on PaySim across three seeds, against 1.00 for a PaySim-trained one",
+   "severity": "HIGH (kept: the smallest per-seed gap is 0.31 and the reverse gap is stable)",
+   "strength": "highly uncertain for the transfer level and the gap's size (seed sd 0.19, three seeds). The sign holds on every seed in both directions; the correction removed 'statistically convincing' and gave no other label.",
+   "claim": "Data: the generator and the open PaySim copy (both SYNTHETIC). Both use the same 26 native features, a temporal 60/10/10/20 split, TRANSFER/CASH_OUT rows, the benchmark HGB and 3 seeds; PaySim uses steps 1-354 only. Generator -> PaySim PR-AUC is 0.346, 0.688 and 0.643 (mean 0.559), against PaySim -> PaySim 1.000. Own-minus-transfer on PaySim test rows is +0.654, +0.312 and +0.357 (mean +0.441). The row interval [+0.410, +0.472] holds the seeds fixed and covers none of the three, so it does not measure the gap's size. PaySim -> generator is 0.017 on every seed, with gaps +0.897, +0.885, +0.894 (mean +0.892; the row interval [+0.830, +0.941] covers all three). Zero-shot recall is 0.734 at precision 0.170; target-adapted recall is 0.566 at precision 0.776. The main pipeline's numbers, all measured on the generator, cannot be read as PaySim numbers.",
+   "evidence": "paysim_vs_generator.json; paysim_vs_generator_runs.csv; paysim_seed_gaps.json (python3 -I scripts/sprint/a16-datasets/seed_gaps.py); docs/dataset_research.md section 7.3. The verifier reproduced seed 0 exactly: transfer 0.3464, gap +0.654; reverse 0.0172, gap +0.897.",
+   "verification": "partially_confirmed",
+   "new": false,
+   "known_id": "AUD-20: confirms and quantifies its suspicion on PaySim. The document's table calls it 'New: the first direct measurement of what AUD-20 suspected'; the specialist's original report filed it as confirmed_prior, new=false."
+  },
+  {
+   "id": "A16-04",
+   "title": "The generator invents the mule pool and exaggerates the amount gap; the headline balance-error ablation does not carry over to PaySim, where the remaining balance columns still carry amount == oldbalanceOrg",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing for the counts and for this protocol's ablations: every per-seed difference agrees with its seeds-fixed interval. The cause was tested only by the correction pass's new ablation, which is not independently verified.",
+   "claim": "Data: both SYNTHETIC: PaySim steps 1-354 and all 300,000 generator rows. 0.697 of the generator's frauds go to its 60 busiest destinations, against 0.021 of PaySim's. Fraud destinations that receive two or more frauds: 0.315 vs 0.006. Median fraud/legit amount ratio: 28x vs 2.4x. Exact origin arithmetic: PaySim fraud 0.992 and legit 0.093; generator fraud 1.000 and legit 0.642. Dropping the balance-error group costs the generator -0.614 [-0.697, -0.520] (per seed -0.647, -0.555, -0.639) and PaySim -0.002 [-0.006, 0.000]. Follow-up ablation on PaySim, against the 21-column set at 0.998: amountToOrigBalance as the only balance column 0.991 (0.982 to 0.996 by seed); the four raw balances only 0.920 (paired +0.078 [+0.061, +0.097]); no balance column plus the flag 0.995 (paired +0.004 [-0.002, +0.010]); no balance column 0.154. amountToOrigBalance carries nearly all of the equality; the raw balances carry most of it, not all. On seed 0, the amountToOrigBalance-only difference (+0.016) lies just outside its interval [+0.001, +0.015]. Why the raw balances fall short was not tested.",
+   "evidence": "paysim_vs_generator.json (signature); paysim_seed_gaps.json; paysim_balance_isolation.json ($PY scripts/sprint/a16-datasets/paysim_balance_isolation.py --seeds 0 1 2 --boot 500; 137 s, 1.41 GB); docs/dataset_research.md sections 7.1-7.2. The verifier reproduced 0.021, 0.0058, 2.39 and 0.992/0.093, the generator's 0.647 and PaySim's +0.0018 on seed 0.",
+   "verification": "partially_confirmed",
+   "new": true,
+   "known_id": "Qualifies AUD-08: its mule-pool leak mechanism is absent from PaySim. Its ablation half confirms AUD-20's point that the ablation describes the generator."
+  },
+  {
+   "id": "A16-05",
+   "title": "Elliptic: on identical transactions, a random split overstates PR-AUC by +0.169 (one random partition)",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing for the sign (both intervals exclude zero, and a second partition agrees); the size +0.17 is one partition's",
+   "claim": "Data: Elliptic (REAL, anonymized). 3,359 random-split test rows fall in steps 35-49 (215 illicit). On them the random-split HGB scores 0.952 and the temporal HGB (trained on steps 1-30) 0.783, a difference of +0.169. Row bootstrap [+0.127, +0.213]; time-step block bootstrap [+0.059, +0.382]. The random model is higher at 12 of 14 steps and lower at step 37 (0.964 vs 0.979). Both intervals condition on one stratified partition (seed 0). Independent verification used its own code, partition seed 7 and two model seeds: +0.149 and +0.145 on 3,291 shared rows (209 illicit), with the random model higher at 14 and 13 evaluable steps. Overall PR-AUC: random/all 0.982 [0.977, 0.987], temporal/all 0.792 [0.771, 0.812]. The main pipeline still evaluates on a random split.",
+   "evidence": "experiments/results/a16-datasets/elliptic_results.json (E2_benchmark_protocol.paired_random_vs_temporal_same_rows); elliptic_step_robustness.json; $PY scripts/sprint/a16-datasets/elliptic_experiments.py --seeds 0 1 2 --boot 1000; elliptic_step_robustness.py --boot 2000; docs/dataset_research.md sections 6.2, 6.4",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": "Related to AUD-08 (the risk of a random split). This is real-data evidence through a different mechanism (shared time steps, neighbour aggregates), not a re-report."
+  },
+  {
+   "id": "A16-06",
+   "title": "Elliptic: after the step-43 shutdown recall falls from 0.870 to 0.034, while the calibrated expected illicit count stays within 7% only because per-step errors cancel",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing for the recall collapse; directionally suggestive for the volume-check trap (one shift, one model, a calibrator fitted on 60 illicit rows)",
+   "claim": "Data: Elliptic (REAL, anonymized); temporal/all HGB, 3 seeds, threshold from validation. Steps 35-42: 9,983 rows, 914 illicit, recall 0.870, PR-AUC 0.915. Steps 43-49: 6,687 rows, 169 illicit, recall 0.034, PR-AUC 0.040. Recall difference -0.836 (row [-0.866, -0.804], block [-0.911, -0.756]); PR-AUC difference -0.875 (block [-0.925, -0.802]). Over 43-49 the calibrated expected count is 181 against 169 observed. Per-step errors cancel: step 45 expects 33 and has 5; step 49 expects 13 and has 56. The alert rate was 0.9% to 5.3% per step after the shutdown and 4.2% to 15.3% before; the ranges overlap. Independent verification: recall 0.868 and 0.869 before, 0.041 and 0.030 after; PR-AUC 0.913 vs 0.039. monitor.py was not run on Elliptic.",
+   "evidence": "elliptic_results.json (E3_shift); elliptic_per_step.csv; elliptic_step_robustness.json; docs/dataset_research.md section 6.3",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "A16-07",
+   "title": "The Elliptic loader reproduces the dataset paper's random-forest baseline approximately, not exactly",
+   "severity": "INFO",
+   "strength": "directionally suggestive (the document's label for the inexact match and its unexplained causes)",
+   "claim": "Data: Elliptic (REAL, anonymized). Weber et al. protocol: RF with 50 trees and max_features 50, train steps 1-34, test steps 35-49, 3 seeds. AF with the time step: P/R/F1 0.927/0.723/0.812 [0.794, 0.829], against published 0.956/0.670/0.788. LF with the time step: F1 0.778 [0.759, 0.797], against 0.694. The published values lie outside the intervals. The cause (scikit-learn version, an unreported random state) was not established. Independent verification (seed 0): 0.815 and 0.790.",
+   "evidence": "elliptic_results.json (E1_replication); docs/dataset_research.md section 6.1",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "A16-08",
+   "title": "Elliptic: the absolute time step in the published feature set has no measurable effect",
+   "severity": "NOT AN ISSUE",
+   "strength": "statistically convincing for the null at this precision (document); not independently re-run",
+   "claim": "Data: Elliptic (REAL, anonymized). RF F1 with minus without the time step: AF [-0.004, +0.004], LF [-0.001, +0.011]. HGB PR-AUC with minus without: [-0.0000006, +0.0000016]; temporal/all is 0.792 both ways, equal to 4 decimals. The specialist refutes the AUD-07-style concern for this protocol.",
+   "evidence": "elliptic_results.json (E1_replication.paired; E2_benchmark_protocol.paired_with_minus_without_time_step_temporal_pr_auc_ci95); docs/dataset_research.md sections 6.1-6.2",
+   "verification": "not_checked",
+   "new": true,
+   "known_id": "An AUD-07-style concern on Elliptic. AUD-07 itself is about the main pipeline's step and dayOfMonth features. Not a re-report."
+  },
+  {
+   "id": "A16-09",
+   "title": "benchmark/features.py NATIVE had no builder for elliptic or paysim_mirror, so runner.prepare() raised KeyError",
+   "severity": "LOW",
+   "strength": "deterministic code fact: pinned by a strict xfail, now a passing regression test",
+   "claim": "NATIVE[spec.key](df) had no default. The specialist pinned the gap with a strict xfail because features.py was not its file. The orchestrator fixed it on worktree-sprint (25574c3) with NATIVE['elliptic'] = _native_raw and NATIVE['paysim_mirror'] = _native_paysim. test_every_registered_dataset_has_a_native_feature_builder is now an ordinary regression test. _native_paysim is still not memory-lean (proposal 2).",
+   "evidence": "src/fraud_detection/benchmark/features.py (commit 25574c3); tests/test_sprint_datasets.py:375; docs/dataset_research.md section 8",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "A16-10",
+   "title": "loaders.download() left a full-size temporary file after a checksum mismatch or a failed transfer",
+   "severity": "LOW",
+   "strength": "deterministic: the regression test fails when only the fix is reverted",
+   "claim": "The old download() wrote NamedTemporaryFile(delete=False) and raised ChecksumMismatch with no cleanup, which left a stray full-size file in data/benchmarks/<key>/. loaders._fetch now removes it in a finally block. The regression test fails on 4e58709's loaders.py (one stray tmp file). Per the verifier, it also fails when only the finally cleanup is reverted (a stray .download-* file).",
+   "evidence": "src/fraud_detection/benchmark/loaders.py (_fetch); tests/test_sprint_datasets.py::test_failed_single_file_download_leaves_no_temporary_file; docs/dataset_research.md section 8",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "A16-11",
+   "title": "load_ieee_cis() skipped the checksum check",
+   "severity": "LOW",
+   "strength": "deterministic: the regression test fails when the fix is removed",
+   "claim": "load_ieee_cis read train_transaction.csv without calling verify(), although the module promises every dataset is checked against the lock. verify('ieee_cis') was added. The check is trust on first use, a pre-existing behaviour every loader shares and which was not changed: with no ieee_cis entry in the lock, verify() records the local file's hash into the tracked lock file. A changed file is therefore caught only from the second load on.",
+   "evidence": "src/fraud_detection/benchmark/loaders.py (load_ieee_cis, verify); tests/test_sprint_datasets.py::test_ieee_cis_file_is_checksum_locked_like_every_other_dataset, which fails with 'DID NOT RAISE ChecksumMismatch' on the old code and when the line is deleted",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "A16-12",
+   "title": "PaySim documentation corrections: isFlaggedFraud, merchant balances, 743 steps",
+   "severity": "INFO",
+   "strength": "statistically convincing (exact counts over all rows, holdout included)",
+   "claim": "Data: the open PaySim copy (SYNTHETIC). isFlaggedFraud is set on 16 of the 409,110 transfers above 200,000, and all 16 are frauds (2,740 of the 409,110 are frauds). All 2,151,495 merchant-destination rows have zero destination balances. The file has 743 steps (1-743), not 744. 0.12% of origins repeat (steps 1-354). The row and fraud counts (6,362,620 / 8,213), previously unverified, are now verified. Fixed in docs/dataset_provenance.md.",
+   "evidence": "provenance_checks.json (counts.checks); paysim_vs_generator.json (origins_seen_more_than_once); python3 -I scripts/sprint/a16-datasets/verify_provenance.py; the verifier repeated the counts",
+   "verification": "confirmed",
+   "new": true,
+   "known_id": ""
+  },
+  {
+   "id": "A16-13",
+   "title": "Survey of 17 public fraud and AML datasets: only BankSim's open copy and BitcoinHeist also meet every condition",
+   "severity": "INFO",
+   "strength": "No label in the document. This is a metadata survey (Kaggle metadata fetched 2026-11-28) that only the specialist checked.",
+   "claim": "Selection rule: a licence allowing research use, no credentials, under 200 MB, at most two datasets. BankSim: a Hugging Face copy whose members total 81,651,988 bytes (Kaggle's figure), CC BY-NC-SA 4.0, contents not hashed. BitcoinHeist: UCI 526, CC BY 4.0, a 110.7 MB zip; its 'white' class is capped at 1,000 per day, so prevalence is a sampling choice. Excluded on credentials: IEEE-CIS, AMLworld, SAML-D. Excluded on size: Sparkov, TabFormer, AMLworld, SAML-D. Excluded on licence: Elliptic++ (none stated), YelpChi/Amazon (unclear), the e-commerce set ('Unknown'). Unverified: Sparkov's row count and BitcoinHeist's creators.",
+   "evidence": "docs/dataset_research.md sections 3-4; scripts/sprint/a16-datasets/hf_listing.py; scripts/sprint/a16-datasets/remote_zip_listing.py",
+   "verification": "not_checked",
+   "new": true,
+   "known_id": ""
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "'Real PaySim needs Kaggle credentials and is not available'",
+   "where": "Sprint brief; docs/adr/0003-synthetic-stand-in.md:7 ('PaySim is a Kaggle download that needs credentials', still present on worktree-sprint); docs/dataset_provenance.md 2.1 and the README (both corrected since)",
+   "evidence": "A16-01: a CC BY-SA 4.0 copy with Kaggle's byte count (493,534,783) and an independent upload's SHA-256 downloads with no account, registered as paysim_mirror (provenance_checks.json). There is still no official non-Kaggle copy, and only IEEE-CIS still needs an account."
+  },
+  {
+   "claim": "The generator 'mimics ... [PaySim's] fraud signature (drained origin, unchanged destination balance, a pool of mule accounts)'",
+   "where": "src/fraud_detection/benchmark/registry.py, before this branch (corrected). ADR 0003's Decision still lists 'reused mule accounts' among PaySim's main mechanics; I found no record of anyone raising it.",
+   "evidence": "0.021 of PaySim's frauds go to its 60 busiest destinations, against 0.697 in the generator, and 0.006 of PaySim fraud destinations receive a second fraud. The drained origin and untouched destination exist in PaySim but in different proportions (paysim_vs_generator.json signature; section 7.1)."
+  },
+  {
+   "claim": "'Removing balance-error features costs 0.408 PR-AUC', read as a property of PaySim-like data",
+   "where": "README headline (main pipeline, generator)",
+   "evidence": "It is a property of the generator. Under one protocol (temporal split, TRANSFER/CASH_OUT, benchmark HGB, 3 seeds) the same removal costs 0.61 on the generator and 0.002 [0.000, 0.006] on PaySim, where the remaining balance columns carry amount == oldbalanceOrg. Dependence on the balance columns as a whole holds on PaySim, and more strongly (+0.846 [+0.815, +0.873]) (A16-04, A16-02)."
+  },
+  {
+   "claim": "'Temporal split PR-AUC 0.9381 vs random 0.8887', read as 'a random split is not optimistic'",
+   "where": "README headline",
+   "evidence": "On Elliptic (REAL, anonymized) a random split is optimistic by +0.17 PR-AUC on identical rows (one random partition; an independent partition gave +0.15). The generator draws time independently of everything else, so its comparison cannot speak to random-split optimism (A16-05)."
+  },
+  {
+   "claim": "'Only one dataset here is real'",
+   "where": "docs/dataset_provenance.md section 3, before this branch",
+   "evidence": "There are now two: ulb_creditcard and elliptic, both anonymized."
+  },
+  {
+   "claim": "PaySim has '744 steps' and its counts are 'unverified'",
+   "where": "docs/dataset_provenance.md section 2.1, before this branch",
+   "evidence": "The file has 743 steps (1-743). 6,362,620 rows and 8,213 frauds were verified on the file (provenance_checks.json)."
+  },
+  {
+   "claim": "Earlier sprint wording of A16's own headlines: 'PaySim's label is one raw-column equality', 'the generator does not stand in for PaySim (0.559 vs 1.000 PR-AUC)', 'a generator-trained model reaches PR-AUC 0.559 on PaySim', 'steps 355-743 ... were not examined', 'the gap is statistically convincing'",
+   "where": "Merge commit 5428f26's message; .claude/sprint/STATUS.md 'Established so far' Datasets bullet; both copies of a16-datasets.report.json",
+   "evidence": "The verifier corrected these (verdict overstatements 1, 2 and 5). Use instead: 'identifies 97.8%'; '0.35 to 0.69 across three seeds (mean 0.559), below 1.00 on every seed, gap size uncertain'; 'unscored, but its labels were counted' (docs/dataset_research.md section 13)."
+  }
+ ],
+ "survived": [
+  {
+   "claim": "PaySim's documented artefacts are real, and stronger than stated. 'amount == oldbalanceOrg separates fraud almost perfectly' is exact: precision 1.0, recall 0.978 over all 743 steps (0.981 on steps 1-354). isFlaggedFraud is inconsistent (16 of 409,110). Merchant balances are empty. Origins rarely repeat (0.12%). The author's warning about the balance columns holds: without them PR-AUC is 0.154.",
+   "evidence": "provenance_checks.json; paysim_vs_generator.json; docs/dataset_research.md section 10; the verifier counted independently"
+  },
+  {
+   "claim": "Keeping absolute time out of the benchmark features (the AUD-07 design) costs nothing on Elliptic, in either direction",
+   "evidence": "RF F1 difference [-0.004, +0.004]; HGB PR-AUC [-0.0000006, +0.0000016] (elliptic_results.json; A16-08; not independently re-run)"
+  },
+  {
+   "claim": "The published qualitative findings on Elliptic (Weber et al.) hold with this project's code: neighbourhood aggregates help a little, and every detector fails after time step 43",
+   "evidence": "RF F1 +0.034 [+0.025, +0.044]. Booster PR-AUC +0.020, block interval [+0.010, +0.034], directionally suggestive because it depends on a few steps. Recall 0.870 -> 0.034 after step 43 (elliptic_results.json, elliptic_step_robustness.json)."
+  },
+  {
+   "claim": "Benchmark conclusion C3 ('isotonic calibration improves Brier') holds on Elliptic over the whole test window",
+   "evidence": "-0.0104 [-0.0111, -0.0095]. Raw against calibrated Brier after the shift alone was not computed. Calibrated Brier is +0.014 [+0.009, +0.018] worse after step 43 than before. A17-01's class-weighting explanation was not separated (docs/dataset_research.md section 10)."
+  },
+  {
+   "claim": "The generator copies PaySim's schema-level mechanics: frauds only in TRANSFER and CASH_OUT, split evenly; the type mix; origins that almost never repeat; and the direction of every balance signal",
+   "evidence": "Type shares .35/.34/.22/.08/.01 in both; origins seen more than once 0.00015 vs 0.0012 (paysim_vs_generator.json signature; section 7.1)"
+  }
+ ],
+ "bugs": [
+  {
+   "what": "A16-10: download() left a full-size temporary file in data/benchmarks/<key>/ after a checksum mismatch or a failed transfer",
+   "where": "src/fraud_detection/benchmark/loaders.py (download / _fetch)",
+   "evidence": "It wrote NamedTemporaryFile(delete=False) and raised ChecksumMismatch with no cleanup. The test fails on 4e58709's loaders.py (one stray tmp file) and when only the finally cleanup is reverted (stray .download-* file, per the verifier).",
+   "status": "fixed (regression test tests/test_sprint_datasets.py::test_failed_single_file_download_leaves_no_temporary_file)"
+  },
+  {
+   "what": "A16-11: load_ieee_cis() never called verify(), so a changed IEEE-CIS file went unnoticed",
+   "where": "src/fraud_detection/benchmark/loaders.py (load_ieee_cis)",
+   "evidence": "'DID NOT RAISE ChecksumMismatch' on the old loader, and when verify('ieee_cis') is deleted (verifier)",
+   "status": "fixed (regression test tests/test_sprint_datasets.py::test_ieee_cis_file_is_checksum_locked_like_every_other_dataset)"
+  },
+  {
+   "what": "A16-09: NATIVE had no builder for elliptic or paysim_mirror, so runner.prepare() raised KeyError",
+   "where": "src/fraud_detection/benchmark/features.py (NATIVE[spec.key](df), no default)",
+   "evidence": "It was pinned by a strict xfail on the specialist's branch. The orchestrator added NATIVE['elliptic'] = _native_raw and NATIVE['paysim_mirror'] = _native_paysim in commit 25574c3.",
+   "status": "fixed by the orchestrator (regression test tests/test_sprint_datasets.py::test_every_registered_dataset_has_a_native_feature_builder, formerly a strict xfail)"
+  },
+  {
+   "what": "Trust on first use in the checksum lock: when the lock has no entry for a key, verify() writes the local file's hash into the tracked lock file, so a file that was already altered is accepted and a change is caught only from the second load",
+   "where": "src/fraud_detection/benchmark/loaders.py (verify); benchmarks/datasets.lock.json",
+   "evidence": "Verifier code review (pre-existing behaviour, now also reached by ieee_cis); docs/dataset_research.md section 8. The correction agent declined to change it because the change would alter how every key is recorded.",
+   "status": "open, documented only"
+  },
+  {
+   "what": "Owner document still states an invalidated claim: ADR 0003 says 'PaySim is a Kaggle download that needs credentials'. Its Decision also reads as attributing 'reused mule accounts' to PaySim, which A16-04 contradicts; I found no record that anyone raised that clause.",
+   "where": "docs/adr/0003-synthetic-stand-in.md:7 and its Decision paragraph (worktree-sprint)",
+   "evidence": "A16-01 (an open, checksum-verified copy is registered as paysim_mirror) and A16-04 (0.021 of PaySim frauds go to the 60 busiest destinations). final_checklist.md lists the line-7 fix ('From A16 fix'; run 11 assigns ADR 0003 to orch-portfolio). The README was already corrected through A20.",
+   "status": "open, documented only (line 7); the mule clause is undocumented"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "Provenance of the two copies",
+   "design": "Kaggle's public metadata API (no account) gave licences and byte counts. The Hugging Face API and HTTP HEAD gave mirror sizes, and HTTP range reads gave zip layouts before anything was downloaded. Zip members were streamed and hashed without extraction, then compared with independent re-uploads. Counts were compared with published figures, using the standard library only (python3 -I).",
+   "data": "the open PaySim copy (SYNTHETIC); Elliptic (REAL, anonymized)",
+   "result": "The PaySim member is 493,534,783 bytes, equal to Kaggle's figure, and its SHA-256 equals theman10/paysim; 6,362,620 rows, 8,213 frauds, 743 steps. The Elliptic members total 697,459,499 bytes, equal to Kaggle's figure, and each is identical to two independent uploads; 203,769 transactions, 234,355 edges, 4,545 illicit, 42,019 licit, 157,205 unlabelled, 49 steps.",
+   "scale": "PaySim: one 185 MB archive; Elliptic: three archives, 153 MB",
+   "uncertainty": "Not compared with Kaggle's own bytes, which needs an account. For PaySim only two uploads agree, and one mislabels the licence. The verifier did not re-check the second Elliptic uploads.",
+   "artifacts": "experiments/results/a16-datasets/provenance_checks.json; scripts/sprint/a16-datasets/verify_provenance.py; benchmarks/datasets.lock.json; experiments/registry/a16-datasets/a16-datasets.provenance_*.json"
+  },
+  {
+   "name": "Loader cost on the real files",
+   "design": "Load each new dataset through the registry loader and measure the frame size, load time and peak RSS",
+   "data": "the open PaySim copy (SYNTHETIC); Elliptic (REAL, anonymized)",
+   "result": "elliptic: 46,564 labelled rows (4,545 positives), 64 MB frame, 10.7 s, 565 MB peak RSS. paysim_mirror: 6,362,620 rows, 766 MB frame, 13.4 s, 926 MB peak RSS. Both pass schema.validate_canonical.",
+   "scale": "one run each",
+   "uncertainty": "Single runs on a shared, swapping machine",
+   "artifacts": "scripts/sprint/a16-datasets/measure_loader.py; docs/dataset_research.md section 5"
+  },
+  {
+   "name": "E1: replication of Weber et al.'s random forest on Elliptic",
+   "design": "RF with 50 trees and max_features 50, trained on labelled steps 1-34 and tested on 35-49 with a default 0.5 decision. AF/LF feature sets, with and without the time step. 95% row bootstrap, seed-averaged.",
+   "data": "Elliptic (REAL, anonymized)",
+   "result": "AF with the time step: F1 0.812 [0.794, 0.829] vs published 0.788. LF with the time step: 0.778 [0.759, 0.797] vs 0.694. AF minus LF [+0.025, +0.044]. The time step makes no difference: AF [-0.004, +0.004]. Independent verification (seed 0): 0.815 / 0.790.",
+   "scale": "3 seeds; train 29,894 rows (3,462 illicit), test 16,670 rows (1,083 illicit); 1,000 bootstrap draws",
+   "uncertainty": "Row bootstrap only. The published values fall outside the intervals, and the cause is unexplained.",
+   "artifacts": "experiments/results/a16-datasets/elliptic_results.json; scripts/sprint/a16-datasets/elliptic_experiments.py; experiments/registry/a16-datasets/a16-datasets.elliptic_weber_rf_replication.20261128T102619.e86284b783.json"
+  },
+  {
+   "name": "E2: the benchmark protocol on Elliptic, temporal vs random split",
+   "design": "Benchmark HGB config (benchmarks/configs/benchmark.toml), cost-optimal threshold on validation, isotonic calibrator on the calibration partition. Temporal split: train 1-30 (26,905 rows / 2,954 illicit), validation 31-32 (2,033 / 448), calibration 33-34 (956 / 60), test 35-49 (16,670 / 1,083). Random split: stratified 60/10/10/20, seed 0 (test 9,314 / 910). The paired same-row comparison uses one resample for both models.",
+   "data": "Elliptic (REAL, anonymized)",
+   "result": "temporal/all PR-AUC 0.792 [0.771, 0.812]; temporal/local 0.772 [0.750, 0.793]; random/all 0.982 [0.977, 0.987]. On 3,359 identical rows (215 illicit): 0.952 vs 0.783, +0.169 [+0.127, +0.213]. All minus local [+0.015, +0.026]. Time step [-0.0000006, +0.0000016]. Brier 0.0362 -> 0.0258 ([-0.0111, -0.0095]).",
+   "scale": "3 model seeds; one random partition; 1,000 bootstrap draws; 760 s, peak RSS 603 MB",
+   "uncertainty": "One random partition, so partition variance is unmeasured. The row bootstrap is too narrow (see E4). The calibrator was fitted on 60 illicit rows.",
+   "artifacts": "experiments/results/a16-datasets/elliptic_results.json; experiments/registry/a16-datasets/a16-datasets.elliptic_benchmark_protocol.20261128T102619.8d0c48c337.json"
+  },
+  {
+   "name": "E3: the time-step-43 dark-market shift on Elliptic",
+   "design": "temporal/all model, threshold from validation; per-step recall, PR-AUC, flags and calibrated expected illicit count before (35-42) and after (43-49)",
+   "data": "Elliptic (REAL, anonymized)",
+   "result": "Recall 0.870 -> 0.034 (-0.836 [-0.866, -0.804]); PR-AUC 0.915 -> 0.040. Expected illicit count 181 vs 169 observed after the shift, because per-step errors cancel (step 45: 33 vs 5; step 49: 13 vs 56). Flags per step: 4 to 84 after, 31 to 242 before.",
+   "scale": "3 seeds; 9,983 rows / 914 illicit before; 6,687 rows / 169 illicit after",
+   "uncertainty": "One shift, one model family, a calibrator fitted on 60 illicit rows: the volume-check trap is directionally suggestive",
+   "artifacts": "experiments/results/a16-datasets/elliptic_per_step.csv; elliptic_results.json; experiments/registry/a16-datasets/a16-datasets.elliptic_dark_market_shift.20261128T102619.8ae3a0e364.json"
+  },
+  {
+   "name": "E4: time-step block bootstrap on Elliptic",
+   "design": "Refit the same models; the script asserts their PR-AUC equals elliptic_results.json. Resample whole test steps instead of rows.",
+   "data": "Elliptic (REAL, anonymized)",
+   "result": "Every comparison keeps its sign. temporal/all PR-AUC [0.578, 0.897]; random minus temporal on the same rows [+0.059, +0.382] (random higher at 12 of 14 steps); all minus local [+0.010, +0.034]; recall after minus before [-0.911, -0.756]; PR-AUC [-0.925, -0.802].",
+   "scale": "2,000 block draws over 15 test steps (8 before, 7 after step 43)",
+   "uncertainty": "Only 15 test steps. It resamples steps, not random partitions or model seeds.",
+   "artifacts": "experiments/results/a16-datasets/elliptic_step_robustness.json; scripts/sprint/a16-datasets/elliptic_step_robustness.py; experiments/registry/a16-datasets/a16-datasets.elliptic_step_block_intervals.20261128T102619.b7b6f036e1.json"
+  },
+  {
+   "name": "Independent Elliptic replication (verifier)",
+   "design": "The verifier's own zip reader, model and threshold code, with a different stratified partition (sklearn train_test_split, seed 7) and two model seeds; its own RF at seed 0",
+   "data": "Elliptic (REAL, anonymized)",
+   "result": "Temporal PR-AUC 0.789 / 0.788. Random own-test 0.985 / 0.983. On 3,291 shared rows (209 illicit): 0.940 / 0.935 vs 0.791 / 0.790, about +0.147. Recall 0.868 / 0.869 before step 43 and 0.041 / 0.030 after. RF F1 0.815 / 0.790.",
+   "scale": "2 model seeds, one other partition",
+   "uncertainty": "The scripts were not committed; the numbers are quoted from the verdict",
+   "artifacts": ".claude/sprint/reports/a16-datasets.verdict.json; docs/dataset_research.md section 13"
+  },
+  {
+   "name": "PaySim vs generator: the fraud signature",
+   "design": "Exact shares among frauds and among legitimate TRANSFER/CASH_OUT rows",
+   "data": "the open PaySim copy, steps 1-354, and the generator, all rows (both SYNTHETIC)",
+   "result": "amount == oldbalanceOrg: 0.981 / 0.000 (PaySim) vs 0.700 / 0.080 (generator). Exact origin arithmetic 0.992 / 0.093 vs 1.000 / 0.642. Destination unchanged 0.492 / 0.001 vs 0.777 / 0.022. Median amount ratio 2.4x vs 28x. Share of frauds to the top-60 destinations 0.021 vs 0.697. 86 PaySim frauds at exactly 10,000,000.",
+   "scale": "PaySim 5,069,097 rows / 3,955 frauds; generator 300,000 rows / 390 frauds",
+   "uncertainty": "Exact counts. The holdout's labels were counted elsewhere (verify_provenance.py) but are not in this table.",
+   "artifacts": "experiments/results/a16-datasets/paysim_vs_generator.json (signature)"
+  },
+  {
+   "name": "PaySim vs generator: within-dataset models, balance ablations and transfer",
+   "design": "TRANSFER/CASH_OUT rows, temporal 60/10/10/20 split, benchmark HGB, threshold on validation, calibrator on calibration. PaySim training keeps all 2,635 frauds plus a fixed 20% of legitimate rows (268,256 rows). Transfer runs in both directions, zero-shot and target-adapted. Paired Poisson bootstrap over test rows with the seeds fixed.",
+   "data": "the open PaySim copy, steps 1-354, and the generator (both SYNTHETIC)",
+   "result": "PaySim: native 1.0000; minus the balance-error group 0.9982; minus all balance columns 0.154. Generator: 0.909, 0.296, 0.356. Generator -> PaySim 0.346 / 0.688 / 0.643 (mean 0.559). PaySim -> generator 0.017.",
+   "scale": "3 seeds; PaySim test 451,532 rows / 562 frauds; generator test 25,945 / 71; 500 draws; 229 s, peak RSS 1,164 MB",
+   "uncertainty": "The intervals exclude seed variance, which dominates the transfer (seed sd 0.19). One fixed legitimate subsample (seed 12345). The main pipeline's protocol (random split, 28 features, all types) was not run on PaySim.",
+   "artifacts": "experiments/results/a16-datasets/paysim_vs_generator.json; paysim_vs_generator_runs.csv; scripts/sprint/a16-datasets/paysim_vs_generator.py; experiments/registry/a16-datasets/a16-datasets.paysim_vs_generator.20261128T102620.914d4af9bf.json"
+  },
+  {
+   "name": "Per-seed gaps behind every paired PaySim interval (correction pass)",
+   "design": "Standard-library script that derives the per-seed differences from the committed runs and checks that their mean equals each committed point estimate",
+   "data": "the committed PaySim/generator runs (both SYNTHETIC)",
+   "result": "Transfer gap on PaySim +0.654 / +0.312 / +0.357, which the interval [+0.410, +0.472] does not cover; reverse +0.897 / +0.885 / +0.894; generator balance-error ablation +0.647 / +0.555 / +0.639; PaySim no-balance +0.832 / +0.850 / +0.854. The sign holds on every seed in every comparison.",
+   "scale": "3 seeds; no new model runs",
+   "uncertainty": "Three seeds cannot give a seed-level interval; not independently verified",
+   "artifacts": "experiments/results/a16-datasets/paysim_seed_gaps.json; scripts/sprint/a16-datasets/seed_gaps.py"
+  },
+  {
+   "name": "PaySim balance-column isolation ablation (correction pass)",
+   "design": "Same data, split, model, seeds and reserved holdout as paysim_vs_generator.py. Feature sets keep only named balance columns, or replace them with the single flag amount == oldbalanceOrg. Its two feature sets shared with paysim_vs_generator.py reproduce the committed per-seed PR-AUC exactly.",
+   "data": "the open PaySim copy, steps 1-354 (SYNTHETIC)",
+   "result": "21-column set 0.998. amountToOrigBalance only 0.991 (0.982 to 0.996). Raw balances only 0.920 (paired +0.078 [+0.061, +0.097]). Flag with no balance column 0.995 (paired +0.004 [-0.002, +0.010]). No balance column 0.154. The flag alone with no model: PR-AUC 0.989, recall 0.989 (556 of 562).",
+   "scale": "3 seeds; 500 draws; 137 s, peak RSS 1.41 GB",
+   "uncertainty": "Not independently verified. Intervals hold the seeds fixed, and seed 0's amountToOrigBalance difference (+0.016) lies just outside [+0.001, +0.015]. Why the raw balances fall short was not tested.",
+   "artifacts": "experiments/results/a16-datasets/paysim_balance_isolation.json; scripts/sprint/a16-datasets/paysim_balance_isolation.py"
+  },
+  {
+   "name": "Regression tests against the pre-fix loader",
+   "design": "The pre-fix loaders.py from 4e58709 was placed in a scratch copy of the source tree and both regression tests were run. The verifier also reverted each fix in place on the current code.",
+   "data": "fake files and fake downloads (offline)",
+   "result": "Both tests fail on the old code: a stray tmpy7zw2boa file, and 'DID NOT RAISE ChecksumMismatch'. In-place reverts fail the same way (stray .download-* file; DID NOT RAISE). Both pass on the branch.",
+   "scale": "2 tests",
+   "uncertainty": "none",
+   "artifacts": "tests/test_sprint_datasets.py"
+  }
+ ],
+ "open_issues": [
+  "The copies were not compared with Kaggle's own bytes, which needs an account. For PaySim only two uploads agree, and one of them mislabels the licence; a shared altered ancestor is unlikely but possible (docs/dataset_research.md section 11).",
+  "Elliptic labels are Elliptic's heuristic attribution of transactions to entities, not confirmed crime. The 77% unlabelled transactions are dropped, and label noise is not estimated. It is unknown which of the 72 aggregate features look forward in time, so 'all features' overstates what a real-time scorer would have.",
+  "The replication gap (F1 0.812 vs 0.788 and 0.778 vs 0.694) is unexplained.",
+  "PaySim scope: the models saw only steps 1-354 and only TRANSFER/CASH_OUT rows, with one fixed 20% legitimate sample. The transfer level (0.35 to 0.69) and the gap (0.31 to 0.65) need more seeds. The main pipeline itself (random split, 28 features, all types, tuned model) has not been run on PaySim.",
+  "Every Elliptic random-split result rests on one random partition (seed 0); partition variance is in none of the intervals. Only one other partition was measured, giving +0.15 against +0.17.",
+  "The correction-pass balance-isolation ablation (and seed_gaps.py) has not been independently verified. Rerunning it needs data/benchmarks/paysim_mirror/paysim.zip, which is gitignored and exists only in worktree wf_de1883ce-433-11 (final_checklist.md: keep it). A16-08, the A16-13 survey and the second independent Elliptic uploads were checked only by the specialist.",
+  "Stale wording elsewhere. STATUS.md's 'Established so far' Datasets bullet still says 'reaches PR-AUC 0.559 on PaySim'; its 25 December headline supersedes it. Both copies of a16-datasets.report.json (.claude/sprint/reports/ and experiments/results/orchestrator/agent_reports/) still say the holdout 'were not examined', give '15 passed, plus 1 strict xfail' and 'The gap is statistically convincing', use 0.155 and 0.910, and list A16-09 as 'open'. The fix report's orchestrator_todos give the replacements. docs/autonomous_sprint_results.json has no final A16 digest yet (final.available false). The registry record a16-datasets.paysim_vs_generator...json stores the seeds-fixed interval [0.410, 0.472] for the transfer with an empty notes field.",
+  "Two minor numerical slips, found while checking; the verifier did not raise them and no conclusion changes. (1) Section 6.4 says the random-split model scores '0.36 to 1.00 against 0.03 to 0.36 at steps 43-49'. elliptic_step_robustness.json gives the random model 0.10 at step 45 (one illicit row) and the temporal model 0.025 at step 44. (2) Section 6.1 says F1 'lands within 0.02 (AF) and 0.08 (LF) of the paper', but 0.812 vs 0.788 and 0.778 vs 0.694 differ by slightly more than that.",
+  "Not discussed in the document: elliptic_results.json shows isotonic calibration raising log-loss on the temporal split while lowering Brier. temporal/all goes from 0.139 raw to 0.307 calibrated, and temporal/local from 0.172 to 0.308. The section-10 C3 survival is Brier-only.",
+  "Isotonic calibration fitted on 60 illicit rows gives calibrated probabilities that are uninformative after the shift. Raw against calibrated Brier after the shift alone was not computed, and A17-01's class-weighting explanation was not separated.",
+  "An alert-rate test like the one in monitor.py might notice the Elliptic shift (alert rate 0.9-5.3% after vs 4.2-15.3% before), but the ranges overlap, and monitor.py was not run on Elliptic."
+ ],
+ "cross_links": [
+  {
+   "area": "methodology",
+   "relation": "qualifies",
+   "note": "A01-01 (about 40% of PR-AUC from newbalanceDest) was measured only on the generator. On the open PaySim copy the destination-unchanged signature covers 0.492 of frauds vs 0.777, and the strongest signal, amount == oldbalanceOrg, uses pre-transaction columns. A01's 'temporal vs random consistent with noise' is a generator property; on Elliptic (real) a random split overstates by +0.17 on one partition (A16-05)."
+  },
+  {
+   "area": "data realism",
+   "relation": "supports",
+   "note": "PaySim also carries a zero-false-positive bookkeeping signature (8,034/8,213 frauds, 0/2,762,196 legitimate rows), so bookkeeping leakage is not generator-specific. Its form differs: 0.093 of PaySim's legitimate rows balance at the origin vs 0.642 in the generator. The generator's mule pool (0.697 vs 0.021) and amount gap (28x vs 2.4x) are invented (A16-04)."
+  },
+  {
+   "area": "statistics",
+   "relation": "supports",
+   "note": "A concrete case of the sprint rule that row-bootstrap intervals omit training-seed variance: the seeds-fixed [+0.410, +0.472] covers none of the per-seed gaps (+0.654, +0.312, +0.357). On Elliptic the step-block interval widens single-model PR-AUC from [0.771, 0.812] to [0.578, 0.897]."
+  },
+  {
+   "area": "red team",
+   "relation": "qualifies",
+   "note": "Evasion levers that use amount size or mule choice were measured on a generator with a 28x fraud/legit amount ratio (PaySim 2.4x) and a 60-account mule pool that PaySim lacks. Proposal 5 says to treat them as generator artefacts until re-measured; none has been re-measured."
+  },
+  {
+   "area": "defenses",
+   "relation": "qualifies",
+   "note": "Hardening and cost results that involve amount-based attacks (e.g. small_amounts) or destination history inherit the same generator artefacts. No defense result was run on PaySim or Elliptic."
+  },
+  {
+   "area": "monitoring",
+   "relation": "qualifies",
+   "note": "On Elliptic a calibrated predicted-vs-confirmed volume check over steps 43-49 is within 7% (181 vs 169) while recall is 0.034. Per-step alert rates after the shift overlap those before. This is directionally suggestive evidence that label-free volume and alert-rate checks can miss a real shift; monitor.py was not run on Elliptic."
+  },
+  {
+   "area": "calibration",
+   "relation": "qualifies",
+   "note": "Isotonic fitted on 60 illicit Elliptic rows lowers Brier over the whole window (-0.0104 [-0.0111, -0.0095]). But calibrated Brier is +0.014 [+0.009, +0.018] worse after step 43, and elliptic_results.json shows calibrated log-loss 0.307 vs 0.139 raw (temporal/all). That is a real-data counterpart to the exact-zero log-loss pattern A19 describes; A19 ran nothing on real data."
+  },
+  {
+   "area": "novelty",
+   "relation": "depends_on",
+   "note": "The 'C3 holds on Elliptic' result (Brier) did not separate A17-01's class-weighting explanation. The Elliptic baseline is a replication of Weber et al., not a novel result."
+  },
+  {
+   "area": "baselines",
+   "relation": "qualifies",
+   "note": "On the open PaySim copy the no-model flag amount == oldbalanceOrg reaches PR-AUC 0.989 on the test window (precision 1.0, recall 0.989), against the HGB's 1.0000. Any model-vs-rule comparison on PaySim must include it; A18's datasets do not include PaySim or Elliptic."
+  },
+  {
+   "area": "architecture",
+   "relation": "qualifies",
+   "note": "A16-09 (NATIVE map with no default) and proposal 3 (runner.split_spec reads only time_boundaries_months, so Elliptic's step split cannot be configured) are extension gaps in the benchmark layer. Per ARC-06, proposal 4's route (paysim.csv at config.RAW_CSV) flips every stamp to PaySim, and the Kaggle data step would spend the reserved holdout."
+  },
+  {
+   "area": "security",
+   "relation": "supports",
+   "note": "A16-10 and A16-11 are supply-chain integrity fixes with regression tests. The lock stays trust on first use: verify() writes an unknown key's hash into the tracked lock."
+  },
+  {
+   "area": "reproducibility",
+   "relation": "qualifies",
+   "note": "The new datasets are checksum-locked (multi-file lock), but their data exist only in worktree wf_de1883ce-433-11 (gitignored). A15 checked the ULB and BAF locks, not these two, and A16's experiments can be rerun only where that data is."
+  },
+  {
+   "area": "performance",
+   "relation": "qualifies",
+   "note": "The benchmark's native PaySim builder is not memory-lean for 6.4M rows: features.engineer copies the frame several times (proposal 2). The paysim_mirror frame alone is 766 MB (peak RSS 926 MB), and A16's lean experiment peaked at 1.16 GB."
+  },
+  {
+   "area": "portfolio",
+   "relation": "supports",
+   "note": "A20's corrected README calls PaySim synthetic, names the open paysim_mirror copy and gives 'PR-AUC 0.56 ... (0.35 to 0.69 over three seeds, so the level is uncertain)', consistent with the corrected A16 numbers. ADR 0003:7 was left to orch-portfolio and still says PaySim needs credentials."
+  }
+ ],
+ "wording": [
+  "MUST label data as the document does. `paysim_mirror` (the open PaySim copy) and `synthetic_paysim` (the generator) are SYNTHETIC. `elliptic` is REAL, anonymized Bitcoin data with heuristic entity-attribution labels. None of it is bank payment-card data. Prefer 'the open PaySim copy' to STATUS.md's 'open Kaggle copy': the copy is a Hugging Face upload of the Kaggle file.",
+  "MUST say: 'one equality of raw columns, amount == oldbalanceOrg, identifies 97.8% of PaySim's frauds with precision 1.0 and no model' (all 743 steps; 0.981 on steps 1-354). MUST NOT say 'PaySim's fraud label is one equality' or 'the label is one raw-column equality' (the wording of merge commit 5428f26).",
+  "MUST say: 'a generator-trained model reaches PR-AUC 0.35 to 0.69 on PaySim across three seeds (mean 0.559), below the PaySim-trained 1.00 on every seed; the sign holds, the gap's size is uncertain'. MUST NOT give '0.559' or '0.56 vs 1.00' without the seed range, present '+0.441 [+0.410, +0.472]' as the gap's size or precision, or call the gap 'statistically convincing'.",
+  "MUST say: 'the PaySim holdout (steps 355-743) was never scored by any model, but its labels were counted' (97.5% of its frauds satisfy the rule). MUST NOT say 'unexamined' or 'not examined'.",
+  "MUST say: 'on Elliptic a random split overstates PR-AUC by about 0.17 on identical transactions, on one random partition (0.15 on an independent one)'.",
+  "MUST label the volume-check trap 'directionally suggestive (one shift, one model, a calibrator fitted on 60 illicit rows)'. The recall collapse (0.87 -> 0.03 after step 43) can be called statistically convincing.",
+  "MUST use 0.154 (PaySim without balance columns) and 0.909 (generator native), never 0.155 or 0.910.",
+  "MUST attach to A16-04's cause: 'tested by a correction-pass ablation that has not been independently verified' (flag alone 0.995, amountToOrigBalance alone 0.991, raw balances alone 0.920; holds for amountToOrigBalance, only partly for the raw balances).",
+  "MUST say 'A16-09 fixed by the orchestrator (25574c3)', and 'tests/test_sprint_datasets.py gave 14 passed and 1 strict xfail at the specialist's head' (not 15 passed).",
+  "MUST NOT say 'real PaySim', or present PaySim results as evidence about real fraud. MUST NOT say 'the main pipeline was run on PaySim': only the benchmark HGB was run, on TRANSFER/CASH_OUT rows, steps 1-354, with a temporal split. MUST NOT say 'PaySim needs Kaggle credentials': say 'a checksum-verified open copy is registered as paysim_mirror; only IEEE-CIS still needs an account'.",
+  "MUST keep C3 to Brier: say 'isotonic calibration lowers Brier on Elliptic over the whole test window', not 'calibration helps on Elliptic'. Calibrated Brier is worse after step 43, and the result file shows higher calibrated log-loss. When cross-linking A19, use 'a little worse than Platt', never 'dominated'.",
+  "Avoid quoting section 6.4's '0.36 to 1.00 against 0.03 to 0.36' and section 6.1's 'within 0.02 (AF) and 0.08 (LF)'. The result files give the random model 0.10 at step 45, and differences slightly above 0.02 and 0.08."
+ ],
+ "next_tasks": [
+  "Independently verify the correction-pass balance-isolation ablation (scripts/sprint/a16-datasets/paysim_balance_isolation.py) and seed_gaps.py. This needs data/benchmarks/paysim_mirror/paysim.zip, which is only in worktree wf_de1883ce-433-11; keep that worktree's data.",
+  "Pin down the generator-to-PaySim transfer level (0.35 to 0.69) and gap (0.31 to 0.65): use more model seeds, resample the 20% legitimate training sample, and report intervals that include seed variance.",
+  "Proposal 4 / proposal 8 of docs/proposed_methodology_changes.md: freeze the main pipeline (code, hyperparameters, thresholds, report text), then evaluate it once on PaySim steps 355-743 (1,293,523 rows, 4,258 frauds), with and without the balance columns. The holdout is fresh for ranking and threshold, not for the label rule. Do not use the Kaggle `data` step, which reads all rows and spends the holdout.",
+  "Proposal 5: re-measure on PaySim every generator-based conclusion that involves destination history, mule accounts, amount size or the balance-error group: the ablation headline, the amount-based evasion results, AUD-08 and the destination-history features.",
+  "Proposal 6: use Elliptic steps 43-49 as the project's first real shift test for calibration, conformal coverage, the label-free monitor (run monitor.py) and the release gate. Re-measure per step every guarantee that assumes exchangeability.",
+  "Measure Elliptic random-split optimism over several random partitions; partition variance is unmeasured.",
+  "Proposal 2: make the native PaySim builder memory-lean before adding paysim_mirror to benchmarks/configs/benchmark.toml; scripts/sprint/a16-datasets/paysim_features.py computes identical features from compact arrays and is tested. Proposal 3: let runner.split_spec express step boundaries for Elliptic's split (train 1-30, val 31-32, cal 33-34, test 35-49).",
+  "Orchestrator clean-up: fix docs/adr/0003-synthetic-stand-in.md:7 and the 'reused mule accounts' clause; update STATUS.md's Datasets bullet; correct or mark superseded both a16-datasets.report.json copies, following the fix report's orchestrator_todos; let the results builder use this digest as A16's final.",
+  "Re-check A16-08 and the A16-13 survey. Next datasets: BankSim (hash its two members against a second copy first) and BitcoinHeist (CC BY 4.0; report prevalence as a design choice)."
+ ],
+ "files_changed": [
+  "src/fraud_detection/benchmark/loaders.py",
+  "src/fraud_detection/benchmark/registry.py",
+  "benchmarks/datasets.lock.json",
+  "docs/dataset_research.md",
+  "docs/dataset_provenance.md",
+  "tests/test_sprint_datasets.py",
+  "scripts/sprint/a16-datasets/elliptic_experiments.py",
+  "scripts/sprint/a16-datasets/elliptic_step_robustness.py",
+  "scripts/sprint/a16-datasets/hf_listing.py",
+  "scripts/sprint/a16-datasets/measure_loader.py",
+  "scripts/sprint/a16-datasets/paysim_features.py",
+  "scripts/sprint/a16-datasets/paysim_vs_generator.py",
+  "scripts/sprint/a16-datasets/record_results.py",
+  "scripts/sprint/a16-datasets/remote_zip_listing.py",
+  "scripts/sprint/a16-datasets/verify_provenance.py",
+  "scripts/sprint/a16-datasets/paysim_balance_isolation.py",
+  "scripts/sprint/a16-datasets/seed_gaps.py",
+  "experiments/results/a16-datasets/elliptic_per_step.csv",
+  "experiments/results/a16-datasets/elliptic_results.json",
+  "experiments/results/a16-datasets/elliptic_step_robustness.json",
+  "experiments/results/a16-datasets/provenance_checks.json",
+  "experiments/results/a16-datasets/paysim_vs_generator.json",
+  "experiments/results/a16-datasets/paysim_vs_generator_runs.csv",
+  "experiments/results/a16-datasets/paysim_balance_isolation.json",
+  "experiments/results/a16-datasets/paysim_seed_gaps.json",
+  "experiments/registry/a16-datasets/a16-datasets.elliptic_benchmark_protocol.20261128T102619.8d0c48c337.json",
+  "experiments/registry/a16-datasets/a16-datasets.elliptic_dark_market_shift.20261128T102619.8ae3a0e364.json",
+  "experiments/registry/a16-datasets/a16-datasets.elliptic_step_block_intervals.20261128T102619.b7b6f036e1.json",
+  "experiments/registry/a16-datasets/a16-datasets.elliptic_weber_rf_replication.20261128T102619.e86284b783.json",
+  "experiments/registry/a16-datasets/a16-datasets.paysim_vs_generator.20261128T102620.914d4af9bf.json",
+  "experiments/registry/a16-datasets/a16-datasets.provenance_elliptic.20261128T102616.f9bb656d7d.json",
+  "experiments/registry/a16-datasets/a16-datasets.provenance_paysim_mirror.20261128T102618.210fef3b83.json"
+ ]
+}

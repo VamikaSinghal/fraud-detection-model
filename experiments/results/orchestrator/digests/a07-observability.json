@@ -1,0 +1,638 @@
+{
+ "slug": "a07-observability",
+ "summary": "All data in this study is synthetic and PaySim-shaped: 24 calibration, 18 held-out null and 6 scenario worlds of 300,000 rows each, plus 12 worlds for retrains. Nothing is real data. The shipped label-free monitor was useless on sub-day windows: 1,728 of 1,728 held-out 1,000-row null windows alerted, with median hourOfDay PSI 10.5. At 10k-45k rows it was miscalibrated and insensitive but not blind: false alerts were 1.7% [0.8, 2.7] and 4.2% [1.6, 7.2] against 0.27% nominal. Seven fixes in monitor.py, drift.py and replay.py carry eight regression tests. Still open: api.py:391 reads monitor.REFERENCE_PATH, and the fixed 0.10/0.25 PSI lines stay uncalibrated (after the fixes, 0 of 102 45k windows flag 20% inflation or new merchants). A null-calibrated 13-signal battery held false alarms at 1.0% [0.6, 1.4], 0 of 522 and 1.0% [0, 2.6] at 1k, 10k and 45k rows on held-out worlds (statistically convincing). It caught each of three monitor-unaware adaptations in 102 of 102 45k windows, i.e. every window in 6 of 6 worlds (95% Clopper-Pearson [0.54, 1]; directionally suggestive), through the model's own decision counts (blocks, calibrated mean, alerts), not input distributions; so replay.md's 'adaptive fraud evades label-free monitoring' is false for that adversary once windows reach about 10k-45k rows. It held against the one monitor-aware adversary tested: 0.75 caught decoys per real fraud left the battery at 0 of 174 windows at 10k and 2 of 102 at 45k (0 of 6 worlds at 10k, [0, 0.46]; directionally suggestive; one decoy ratio fitted to one attack). No label-free signal tested helps against it, and labels of missed frauds are the remaining defence studied (model-based: random audits of 11.1% and 5.0% of allowed traffic for detection within 14 and 30 days at 12.6 frauds a day). Tuning the cost threshold on validation makes validation recall about 4.5 points optimistic (39 vs 70 misses over 12 retrains, one-sided p = 0.001, two-sided 0.003; statistically convincing as a replicated secondary endpoint), while the low monitoring reference stays unexplained after the first draft's winner's-curse reading failed its pre-specified replication (296 vs 269, one-sided p = 0.88). The verifier refuted nothing (7 confirmed, 4 partially confirmed, 5 not checked; merge with fixes) and every required correction is applied; but the full suite was not completed at the fix head 5c32f1f, no world was regenerated on the merged code (whose adversarial.py the red team rewrote), and replay.py and report.py still publish the invalidated replay claims.",
+ "verification": {
+  "verified": true,
+  "confirmed": 7,
+  "partially_confirmed": 4,
+  "refuted": 0,
+  "not_reproducible": 0,
+  "not_checked": 5,
+  "recommendation": "The verifier checked sprint/a07-observability-r2 at 0fca1e3 and recommended merge with fixes. Its verdict is .claude/sprint/reports/a07-observability.verdict.json, identical to experiments/results/orchestrator/agent_reports/a07-observability.verdict.json. At that commit the full suite gave 174 passed and 14 xfailed, ruff was clean, every changed path was owned, and each of the 7 original regression tests failed when only its own fix was reverted. The correction round applied all four required document fixes, all six overstatement corrections and the optional dash fix. The non-blocking api.py:391 follow-up is left to the orchestrator because api.py is not owned. .claude/sprint/reports/a07-observability.fix.json is missing, so this digest uses the correction agent's report from this run. That round did not complete the full suite at 5c32f1f (disk brake): 25 targeted tests passed and ruff was clean. Run the full suite at merge. Counts by finding: confirmed OBS-01, 02, 04, 04b, 09, 11, 12; partially confirmed OBS-05, 06, 08, 15; not checked OBS-03, 07, 10, 13, 14. The verifier regenerated no world and reran none of the 12 retrains.",
+  "main_corrections": [
+   "Summary point 3: 'The shipped monitor could not work at any window size' became 'was useless on sub-day windows, and miscalibrated and insensitive at larger ones'. That means 100% false alerts at 1k and 1.7% / 4.2% at 10k / 45k (7.1% on calibration worlds). It still flagged doubled traffic, 3x and 5x fraud volume and the daytime profile, the last at warn level only.",
+   "Summary point 2 and OBS-06: 'The only defence is labels of missed frauds' became 'No label-free signal tested here helps; labels of missed frauds are the remaining defence studied'. The scope is 13 signals and one decoy ratio fitted to one attack; a label-free defence not tested is not ruled out.",
+   "Summary point 2, label-free part: 'statistically convincing' became 'directionally suggestive' (0 of 6 worlds with an alarm at 10k, 95% Clopper-Pearson [0, 0.46]).",
+   "Summary point 1, OBS-05 and section 5.2, detection power: 'statistically convincing' with a world-bootstrap [1, 1] at 45k became every window alarming in 6 of 6 worlds, 95% Clopper-Pearson [0.54, 1], 'directionally suggestive'. The [1, 1] is marked degenerate. The false-alarm control stays statistically convincing (18 held-out worlds).",
+   "Headline 'It is true for an adversary who plays to the monitor' became 'It held against the one adversary tested who plays to the monitor'. OBS-06 'invisible ... at every window size' became 'at every window size tested (1k, 10k and 45k rows)'.",
+   "p-values without a side are now one-sided (lower tail) with their two-sided values: 0.001/0.003, 0.005/0.008, 0.008/0.015, 0.011/0.021, 0.36/0.72; also 0.03/0.06 and 0.88/0.26. The verifier's recomputation gave one-sided 0.0014 and 0.0047, two-sided 0.0028 and 0.0084.",
+   "'84% after 30 days' is now labelled an analytic calculation on the pooled averages of the twelve retrains, not a measurement. It sits next to the verifier's binomial approximation of 27% / 51% / 82% (the study gives 23% / 48% / 84% for 7 / 14 / 30 days).",
+   "Table 5.2 counted a shipped-monitor alarm at an unstated level; it now says 'a verdict of warn or worse'. Alert-level rates differ only under the daytime profile: 0.02 and 0.05 as found at 10k and 45k.",
+   "Section 5.1: the battery's '0.000 [0, 0]' at 10k is marked degenerate and counted by world: 0 of 18 worlds with a false alarm, [0, 0.19]. At 45k it is 2 of 18, [0.01, 0.35]; at 1k, 12 of 18.",
+   "Section 6, README monitor row: 'invalidated as shipped' became 'invalidated as shipped at its default window; at 10k-45k rows miscalibrated and insensitive, not blind'.",
+   "Code: drift.write_report printed an undefined daily recall or precision as 'nan'. It now prints an em dash with a legend (regression test test_drift_report_prints_undefined_daily_rates_as_a_dash; this was the verifier's optional fix).",
+   "Section 8.8: 'xfail markers should be removed' became done. The three formerly strict-xfail tests from the A02 and A04 studies run as plain tests and pass."
+  ]
+ },
+ "findings": [
+  {
+   "id": "OBS-01",
+   "title": "Shipped monitor alerts on every window that spans less than a day (hourOfDay compared with a whole-day profile)",
+   "severity": "HIGH",
+   "strength": "statistically convincing (section 5.1)",
+   "claim": "Synthetic data. As found, 2,304 of 2,304 calibration and 1,728 of 1,728 held-out 1,000-row null windows alerted (median hourOfDay PSI 10.5; above 0.25 in 100%). The median is 0.0071 on 10k windows, which span about one day. /monitor's default window is 1,000 requests. Fixed: time-of-day features are skipped when a window spans fewer than 24 steps. Residuals: a 36-hour window still gives PSI about 0.12 (analytic), and because the span is max minus min step plus 1, one out-of-order row defeats the skip. The verifier checked 45 contiguous 1k windows of the shipped test split: 45 of 45 alert as found and 1 of 45 after the fix (median hourOfDay PSI 2.56).",
+   "evidence": "experiments/results/a07-observability/analysis.json (sizes.1000.null); src/fraud_detection/monitor.py check_features; tests/test_sprint_observability.py::test_sub_day_window_is_not_compared_with_the_whole_day_hour_profile; verdict OBS-01",
+   "verification": "confirmed",
+   "known_id": "AUD-32 (related: it used random row samples spanning all hours, so it missed this)",
+   "new": true
+  },
+  {
+   "id": "OBS-02",
+   "title": "Alert-rate z treated the reference rate as exact, so false alarms grew with window size",
+   "severity": "HIGH",
+   "strength": "statistically convincing (section 5.1)",
+   "claim": "The standard error was too small by a factor of sqrt(1 + n/N). Held-out z-only false alarms: 1.0% at 1k, 1.7% [0.8, 2.7] at 10k and 4.2% [1.6, 7.2] at 45k (7.1% [4.2, 10.3] on calibration worlds), against 0.27% nominal. The two-sample z gives 1.0%, 0.0% and 0.0%. Part of the as-found 4-7% comes from the low reference (OBS-03). /monitor allows windows of 100,000 rows, more than the 45,000-row reference. Fixed: monitor.alert_rate_z is now a pooled two-sample test. Verifier: at n = N = 45k, |z| > 3 is |z| > 2.12 of the correct statistic, 3.4% two-sided.",
+   "evidence": "analysis.json (shipped_alert_z_only, two_sample_alert_z); tests test_alert_rate_z_counts_the_reference_sampling_error and test_alert_rate_z_is_standard_normal_under_no_change",
+   "verification": "confirmed",
+   "known_id": "AUD-32 (related: uncalibrated z threshold)",
+   "new": true
+  },
+  {
+   "id": "OBS-03",
+   "title": "Monitoring reference (validation) sits low against fresh traffic; cause not established; the draft's winner's-curse explanation is retracted",
+   "severity": "LOW",
+   "strength": "highly uncertain for the gap and its cause: unexplained, chance is sufficient, found post hoc. The refutation of the same-world explanation is statistically convincing, and the retraction rests on an 8-world pre-specified replication.",
+   "claim": "Alert rate 0.204% against 0.231% fresh. False-positive rate 0.080% (36 of 44,941) against 0.110% [0.108, 0.112] over 12.2M fresh rows: one-sided Poisson p = 0.03, two-sided 0.06; test 39, one-sided 0.08, two-sided 0.15; pooled one-sided 0.008, two-sided 0.015. In alerts that is 92 against 104 expected, 1.2 SD of a 45k sample. Same-world advantage refuted: own test split 396 against 403.8 expected over 12 retrains (x0.98; one-sided p = 0.36, two-sided 0.72). Winner's curse on false positives: 92 against 127 in the first 4 retrains (one-sided 0.011, two-sided 0.021), but 296 against 269 in the pre-specified replication on 8 new worlds (one-sided 0.88, two-sided 0.26), and 388 against 396 over all twelve. Retracted. A 45k reference carries about a 10% SD on its alert count. The hyperparameter search and the model choice on validation were not tested.",
+   "evidence": "experiments/results/a07-observability/same_world_summary.json; sidedness_check.json; analysis.json:reference_bias; scripts/sprint/a07-observability/same_world_check.py",
+   "verification": "not_checked (the verifier traced the numbers to same_world_summary.json; retrains were not rerun; the retraction is consistent with the file)",
+   "known_id": "none",
+   "new": true
+  },
+  {
+   "id": "OBS-04",
+   "title": "The monitor's fixed PSI lines miss legitimate drift and adaptation even after the fixes; 9 of 28 inputs were silently unmonitored (coverage fixed, thresholds open)",
+   "severity": "HIGH",
+   "strength": "directionally suggestive for the detection gap (6 scenario worlds of the study's design); the coverage counts are confirmed code behaviour",
+   "claim": "45k windows after both verdict fixes: 20% inflation 0 of 102, new merchants 0 of 102, small_amounts 21%, combined 2%, split 2%; the battery catches 102 of 102 for each. As found, 15 of 28 inputs were unmonitored: 6 by design and 9 silently, including the five type one-hots. Now 22 of 28 are covered. Coverage was not the limit: 0 of 14,484 windows outside day 0 cross 0.10 on an added input. Under new merchants the largest type-input PSI (type_PAYMENT) is 0.050 / 0.026 / 0.022 at 1k / 10k / 45k, and destIsNew reaches 0.074 / 0.053 / 0.044 against 0.074 / 0.054 / 0.023 with no change. A type-mix chi-square calibrated on its own (post hoc, one signal) sees the new merchants in 90% of 1k windows and every 10k and 45k window, at 1.0% / 1.7% / 0% held-out false alarms.",
+   "evidence": "analysis.json; coverage_check.json; type_mix_check.json; tests/test_sprint_observability.py::test_monitor_reference_covers_binary_and_near_constant_inputs",
+   "verification": "confirmed (22 of 28 inputs on the shipped bundle against 13 at base; coverage_check.py rerun gives identical values)",
+   "known_id": "none in audit_findings.json; the same binary-feature gap was found in parallel by the A02 data-realism and A04 red-team studies",
+   "new": true
+  },
+  {
+   "id": "OBS-04b",
+   "title": "Side effect of the coverage fix: a stream with no account history trips the new destIsNew check",
+   "severity": "LOW",
+   "strength": "not labelled by the document; a mechanical effect (every destination of a world without history is new), confirmed directly by the verifier",
+   "claim": "Held-out null windows that overlap a world's first day: 32 of 72 at 1k cross 0.10 (18 cross 0.25; largest destIsNew 1.20), 18 of 18 at 10k, 0 of 18 at 45k. These windows are excluded elsewhere as burn-in. Served traffic is permanently in this state (destIsNew is 1.0 on every request), so /monitor gains one more standing reason to alert; it already alerted there. Verifier: a 5,000-row test-split window built like served traffic alerts as found (dest_prior_txns_24h PSI 3.66) and after the fix (plus destIsNew PSI 6.03).",
+   "evidence": "coverage_check.json:windows_overlapping_day0; verdict OBS-04b",
+   "verification": "confirmed",
+   "known_id": "AUD-25, AUD-32 (depends on)",
+   "new": true
+  },
+  {
+   "id": "OBS-05",
+   "title": "replay.md's claim that adapted frauds leave the score distribution unmoved, so only labels reveal them, is false for monitor-unaware adaptation at about 10k-45k rows",
+   "severity": "HIGH",
+   "strength": "directionally suggestive (6 scenario worlds; adaptations designed by the study)",
+   "claim": "Synthetic data. Battery power at 45k: small_amounts, combined and split each 1.00 (102 of 102 windows; every window in 6 of 6 worlds, 95% Clopper-Pearson [0.54, 1]; the world bootstrap's [1, 1] is degenerate). At 10k: 0.50 [0.44, 0.56], 0.24 [0.17, 0.30] and 0.06 [0.03, 0.09]. At 1k: at most 0.01. The evidence comes from counts of the model's decisions: auto-blocks (97% of blocks are frauds, 573 of 593), the calibrated mean and alerts. Input-distribution signals stay at the null level. The daily trailing 10k check found the day-15 change on days 15, 15, 17, 15, 16 and 18 (6 of 6 worlds, [0.54, 1]) and raised no false alarm in 0 of 18 null worlds ([0, 0.19]). The replay's daily windows of about 1,450 rows are too small. The window needed is about 50,000 rows at this model's alert precision of 0.54, and about eleven times that at 0.05 (analytic, not measured). Windows within a world are correlated and overlap.",
+   "evidence": "analysis.json; alert_level_check.json (battery_by_world, trailing_daily_check_by_world); facts.json",
+   "verification": "partially_confirmed (every number reproduced from the packed tables; worlds not regenerated; the study's own rerun check covers 3 worlds)",
+   "known_id": "AUD-12 (refines)",
+   "new": true
+  },
+  {
+   "id": "OBS-06",
+   "title": "A monitor-aware adversary who adds caught decoys is invisible to every label-free signal tested",
+   "severity": "HIGH",
+   "strength": "directionally suggestive (6 worlds, one decoy ratio)",
+   "claim": "In adv_small_amounts_decoys, every fraud is adapted with small_amounts and 0.75 old-style decoys are added per real fraud, a ratio fitted to small_amounts. Battery alarm rate: 0.01 at 1k; 0 of 174 at 10k (no window in any of the 6 worlds; 95% Clopper-Pearson [0, 0.46]); 0.02 [0, 0.04] at 45k (one window in each of 2 worlds). Every mean signed z is within plus or minus 0.3. Window recall is 0.56 counting decoys and about 0.25 for real frauds, so about 75% of real frauds evade. This holds at every window size tested (1k, 10k, 45k) for the 13 signals; a label-free defence that was not tested is not ruled out.",
+   "evidence": "analysis.json; alert_level_check.json; scripts/sprint/a07-observability/run_worlds.py --extra",
+   "verification": "partially_confirmed (0.00 at 10k and 0.02 [0, 0.04] at 45k reproduced from the packed tables; worlds not regenerated)",
+   "known_id": "none",
+   "new": true
+  },
+  {
+   "id": "OBS-07",
+   "title": "A calendar-only change alarms, and its alarm pattern reads as evasion (absolute time in the model and the isolation forest)",
+   "severity": "MEDIUM",
+   "strength": "directionally suggestive (6 worlds; attribution in section 5.3)",
+   "claim": "calendar_next_month (step + 744; behaviour unchanged) at 45k: the battery alarms on 40% [33, 47] of windows, and 36 of 41 alarms are attributed 'adversarial'. Mean signed z: alerts -1.7, OOD +2.9, review +2.7, score PSI +2.7. Alerts per window are 88.6 against about 103 on the null. Score PSI alone has 0.99 power at a 1% per-signal false-alarm rate. The fix is AUD-07: drop absolute time from the model and the isolation forest.",
+   "evidence": "analysis.json (confusion); facts.json",
+   "verification": "not_checked",
+   "known_id": "AUD-07; AUD-04 residual",
+   "new": true
+  },
+  {
+   "id": "OBS-08",
+   "title": "Label-based detection is slow at this volume, and audit placement decides whether it works",
+   "severity": "MEDIUM",
+   "strength": "directionally suggestive (a model, section 5.6, not a simulation of the pipeline)",
+   "claim": "Model: recall 0.9 to 0.6, 80% power, one-sided exact test at alpha 1%, 12.6 frauds a day, label delay L = 1 day. A random audit needs 11.1% of allowed traffic for detection within 14 days and 5.0% within 30; 7 days is not reachable at 20% or less. Targeted by score: combined 0.19% / 0.09% / 0.03% and small_amounts 6.2% / 4.2% / 3.5% (7 / 14 / 30 days). At a 1% audit rate the targeted audit catches 79.6% of clean misses but 10.6% after small_amounts. At 265 frauds a day (the full PaySim file's volume; PaySim is itself synthetic) random audits need 1.1% / 0.49% / 0.23%, while targeted audits against small_amounts need 2.8%.",
+   "evidence": "experiments/results/a07-observability/label_delay.json, label_delay.png",
+   "verification": "partially_confirmed (traced to label_delay.json: random L = 1 needs 11.15% and 5.0%, targeted combined 0.085% and 0.032%, 131 and 155 times cheaper; label_delay.py not rerun)",
+   "known_id": "AUD-12 (related: label half)",
+   "new": true
+  },
+  {
+   "id": "OBS-09",
+   "title": "drift.psi reported PSI 0.0 for 9 binary or near-constant features whatever happened to them",
+   "severity": "LOW",
+   "strength": "confirmed code behaviour (regression test)",
+   "claim": "Before the fix, the five type one-hots, origEmptiedOut, destIsMerchant, destIsNew and orig_prior_txns_24h were all reported as 0.0. Fixed with a mode bin (drift.psi_edges); continuous features keep their decile bins. After the fix, destIsNew is the top temporal drift at 0.022 (57.5% to 50.2% new destinations; it drifts by construction because it comes from a cumulative count). No feature crosses 0.10, so drift.md's verdict holds, but its numbers for these 9 features change when it is regenerated.",
+   "evidence": "drift_checks.json; tests/test_sprint_observability.py::test_psi_measures_binary_and_near_constant_features",
+   "verification": "confirmed",
+   "known_id": "none in audit_findings.json; also found by the A02 data-realism study",
+   "new": true
+  },
+  {
+   "id": "OBS-10",
+   "title": "drift.md's largest 'drift' (hourOfDay 0.0148) is an artifact of the split boundary",
+   "severity": "LOW",
+   "strength": "not labelled; a single deterministic computation on the shipped temporal split",
+   "claim": "The last 15% of the split starts at step 633, mid-day: 5,938 rows that day against 9,693 on a full day. Day-aligned boundaries give 0.0003. Open; the proposal is a day-aligned temporal split.",
+   "evidence": "drift_checks.json (split_steps, hourOfDay_psi)",
+   "verification": "not_checked",
+   "known_id": "none",
+   "new": true
+  },
+  {
+   "id": "OBS-11",
+   "title": "drift.daily_monitoring showed recall 0.00 on a day without frauds (precision 0.00 on a day without alerts), and the report then printed the NaN as 'nan'",
+   "severity": "LOW",
+   "strength": "confirmed code behaviour (regression tests)",
+   "claim": "Fixed: these rates are now NaN, and since the correction round write_report prints them as an em dash with a legend. The shipped temporal test period (days 26-30) has frauds and alerts every day, so the shipped drift.md is unaffected. Not changed (cosmetic, older than the study): the daily table prints transaction counts as floats ('5,938.0').",
+   "evidence": "tests test_daily_monitoring_leaves_recall_undefined_on_a_day_without_frauds and test_drift_report_prints_undefined_daily_rates_as_a_dash; reports/drift.md line 39",
+   "verification": "confirmed",
+   "known_id": "none",
+   "new": true
+  },
+  {
+   "id": "OBS-12",
+   "title": "AUD-39 remainder: monitor.REFERENCE_PATH is bound at import",
+   "severity": "LOW",
+   "strength": "confirmed code behaviour (regression test)",
+   "claim": "Fixed in monitor.main and replay.main through monitor.reference_path(); an explicit patch of REFERENCE_PATH still wins. api.py:391 still reads monitor.REFERENCE_PATH (api.py is not owned by this study), so /monitor does not get the fix. This is an orchestrator to-do.",
+   "evidence": "src/fraud_detection/monitor.py:23-45; src/fraud_detection/api.py:391; tests/test_sprint_observability.py::test_reference_path_follows_the_models_directory",
+   "verification": "confirmed",
+   "known_id": "AUD-39",
+   "new": false
+  },
+  {
+   "id": "OBS-13",
+   "title": "AUD-12's label half, quantified",
+   "severity": "INFO",
+   "strength": "directionally suggestive (model-based)",
+   "claim": "At the replay's test-split volume of 1.87 frauds a day (58 over 31 days), even complete labels need 11 labelled post-change days for 80% power. With random audits of 20% or less, detection within 30 days is impossible at any delay.",
+   "evidence": "label_delay.json (replay volume)",
+   "verification": "not_checked",
+   "known_id": "AUD-12 (confirms)",
+   "new": false
+  },
+  {
+   "id": "OBS-14",
+   "title": "History-exact splitting trips the OOD envelope",
+   "severity": "INFO",
+   "strength": "directionally suggestive (not labelled; seen in passing, 6 worlds)",
+   "claim": "With history-exact splitting, 61% of split pieces are flagged OOD, because the origin's 24-hour count was never non-zero in training, and 67% go to review. The document's remark that 'adversarial.py copies stale history columns, so this effect is invisible there' describes adversarial.py at the study's base (85d8439). The merged split_transaction (red team, 879b5e7) increments each piece's history, so that remark is stale (found in digest checking, not by the verifier). Not studied further.",
+   "evidence": "facts.json:fraud_decisions_by_scenario (adv_split: ood 0.609, review 0.672); src/fraud_detection/adversarial.py split_transaction on the fix branch",
+   "verification": "not_checked",
+   "known_id": "none",
+   "new": true
+  },
+  {
+   "id": "OBS-15",
+   "title": "Validation recall at the cost-tuned threshold is about 4.5 points optimistic, so a recall baseline taken from that split manufactures a 'recall drop'",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing for the recall optimism (a replicated secondary endpoint, not the pre-specified test); directionally suggestive for the false-alarm probabilities (analytic)",
+   "claim": "Over 12 retrains on fresh worlds, misses were 39 on validation against 70 on the equally sized test split (exact conditional binomial, one-sided p = 0.001, two-sided 0.003). The replication batch alone gave 27 against 50 (one-sided 0.005, two-sided 0.008), which survives a Bonferroni factor of three. Recall is 0.945 on validation, 0.899 on test and 0.901 on fresh worlds. Tuned cost is 64.8 against 91.3 and lower on validation in 11 of 12. A baseline of 0.945 with a true, unchanged 0.899 would raise a false 'recall dropped' alarm with probability 23% / 48% / 84% after 7 / 14 / 30 days of complete labels (nominal 1%). That is an analytic calculation on the pooled averages of the 12 retrains; the verifier's approximation gives 27% / 51% / 82%. With a 5% random audit the rates are 1.0% / 2.2% / 4.4% (14% after 90 days). The shipped model's own counts (56 of 59 against 53 of 58) are too few to show the effect. The headline recall, measured on test, is unaffected.",
+   "evidence": "same_world_summary.json (label_baseline_optimism); sidedness_check.json; same_world_check.py --summarise",
+   "verification": "partially_confirmed (p-values recomputed: one-sided 0.0014 and 0.0047, two-sided 0.0028 and 0.0084; the 12 retrains not rerun)",
+   "known_id": "AUD-36 (related: in-sample choice on validation)",
+   "new": true
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "'The evasion shift is seen only by ood_rate, review, backlog grows'; README: 'Evasion shift: only ood_rate, review, backlog grows react'",
+   "where": "reports/replay.md:33 (written by replay.py:169); README.md:188 (written by report.py:224)",
+   "evidence": "Invalidated (already AUD-12): a null replay fires the same signals, and per-day battery power is 1% or less at 1k rows (section 6)."
+  },
+  {
+   "claim": "'Distributions of scores and features do not move while recall falls'",
+   "where": "reports/replay.md:33 (replay.py:170-171)",
+   "evidence": "Half true. Input features stay at the null level. Scores move: blocks, the calibrated mean and alerts move and are detected at 10k rows or more (OBS-05; directionally suggestive; synthetic)."
+  },
+  {
+   "claim": "'Label latency, not monitoring statistics, is the real time-to-detect for an adaptive adversary'",
+   "where": "reports/replay.md (replay.py:174)",
+   "evidence": "Invalidated for a monitor-unaware adversary: the daily label-free check detects within 0-3 days in 6 of 6 worlds, while random audits need at least 5-11% for 14-30 days. Supported for the one monitor-aware (decoy) adversary tested (OBS-06)."
+  },
+  {
+   "claim": "A frozen reference with PSI checks and an alert-rate z-test giving an ok/warn/alert verdict is how to watch the model without labels",
+   "where": "README.md:100",
+   "evidence": "Invalidated as shipped at its default window: 100% of null 1k windows alerted (OBS-01). At 10k-45k rows it was miscalibrated and insensitive, not blind: 1.7-7.1% false alerts against 0.27% nominal (OBS-02). After the fixes it is blind to inflation and new merchants at 45k (OBS-04)."
+  },
+  {
+   "claim": "'The monitoring reference is biased low by about a quarter because the threshold was tuned on it; statistically convincing'",
+   "where": "this study's first draft (commits b21b3d0, 338cc40)",
+   "evidence": "Not replicated: 92 against 127 in 4 worlds (one-sided p = 0.011), but 296 against 269 in the 8-world pre-specified replication (one-sided p = 0.88). Tuning biases recall instead (OBS-15)."
+  },
+  {
+   "claim": "'Held-out rows of the training world are easier than fresh traffic'",
+   "where": "this study, earlier draft",
+   "evidence": "12 retrains: each model's own test split is x0.98 of the fresh-world rate (396 against 403.8; one-sided p = 0.36)."
+  },
+  {
+   "claim": "This study's first complete version said the shipped monitor 'could not work at any window size', said 'the only defence is labels of missed frauds', and called the power 'statistically convincing' with a world-bootstrap [1, 1]",
+   "where": "docs/observability_gap_study.md at 0fca1e3 (sprint/a07-observability-r2), and the 4 December STATUS.md line built from it",
+   "evidence": "Independent verification found these stronger than the evidence. They are superseded by the per-window-size statement, the 'remaining defence studied' wording, and 6 of 6 worlds with Clopper-Pearson [0.54, 1], directionally suggestive (section 10)."
+  },
+  {
+   "claim": "drift.md reports PSI 0.0 for the type one-hots and other binary features",
+   "where": "reports/drift.md (drift.psi as found)",
+   "evidence": "An artifact of drift.psi collapsing quantile edges (OBS-09). After the fix, destIsNew is the top drift at 0.022; drift.md is not yet regenerated."
+  }
+ ],
+ "survived": [
+  {
+   "claim": "AUD-12: the replay's evasion 'detection' is a false alarm, and its label detector cannot fire",
+   "evidence": "Replay false alarms confirmed. At 1.87 frauds a day, even complete labels need 11 labelled days after the change (OBS-13)."
+  },
+  {
+   "claim": "README: 'Population shift: monitor lag 0 days'",
+   "evidence": "Survives: a x100 rescaling is trivially visible (test_replay_detects_population_shift)."
+  },
+  {
+   "claim": "drift.md: 'No feature crosses the 0.10 moderate-drift line'",
+   "evidence": "Survives with caveats: still true after measuring the 9 skipped features (largest 0.022), but the top line (hourOfDay 0.0148) is a split artifact, 0.0003 day-aligned (OBS-10)."
+  },
+  {
+   "claim": "The OOD detector flags about 1% of traffic",
+   "evidence": "0.949% per row on fresh null worlds (analysis.json:reference_bias)."
+  },
+  {
+   "claim": "drift.md: 'Alert rate and mean score are available without labels, so they are the signals to watch'",
+   "evidence": "Partly survives. They see fraud-only change at 10k rows or more, but the calibrated mean and the block count are stronger, and thresholds must come from null windows."
+  },
+  {
+   "claim": "replay.md's label-latency conclusion, for a monitor-aware adversary",
+   "evidence": "Supported: decoys defeat every label-free signal tested (OBS-06; one decoy ratio, 6 worlds)."
+  },
+  {
+   "claim": "The study's main numbers and its code fixes",
+   "evidence": "The verifier refuted nothing. analyse.py and type_mix_check.py rerun from the packed tables give JSON identical to the committed files, and coverage_check.py does too apart from runtime and memory. The exact p-values recompute. Each src fix was reviewed as correct, and each regression test fails only when its own fix is reverted."
+  },
+  {
+   "claim": "The headline recall measured on the test split",
+   "evidence": "Unaffected by OBS-15: the optimism concerns recall read off the split the threshold was tuned on."
+  }
+ ],
+ "bugs": [
+  {
+   "what": "The alert-rate z treated the reference rate as exact (one-sample z), so false alarms grew with window size (1.7% at 10k, 4.2% at 45k against 0.27% nominal)",
+   "where": "src/fraud_detection/monitor.py alert_rate_z (was inline)",
+   "status": "fixed (regression tests test_alert_rate_z_counts_the_reference_sampling_error and test_alert_rate_z_is_standard_normal_under_no_change)",
+   "evidence": "OBS-02; verdict code review: correct"
+  },
+  {
+   "what": "Sub-day windows were compared with a whole-day hourOfDay profile, so 100% of null 1k windows alerted",
+   "where": "src/fraud_detection/monitor.py check_features",
+   "status": "fixed (test_sub_day_window_is_not_compared_with_the_whole_day_hour_profile); residual open: the span is max minus min step plus 1, so one out-of-order row defeats the skip, and 1-3 day windows keep partial-day skew",
+   "evidence": "OBS-01; verifier: 45 of 45 shipped-split 1k windows alert as found, 1 of 45 after the fix"
+  },
+  {
+   "what": "The monitoring reference silently dropped binary and near-constant inputs (13 of 28 monitored, the whole type mix among the missing)",
+   "where": "src/fraud_detection/monitor.py build_reference (was len(edges) < 3)",
+   "status": "fixed (test_monitor_reference_covers_binary_and_near_constant_inputs; the formerly strict-xfail tests test_sprint_data_realism.py::test_monitor_reference_covers_binary_features and test_sprint_redteam.py::test_monitor_reference_watches_the_transaction_type_mix now pass as plain tests)",
+   "evidence": "OBS-04; 22 of 28 inputs on the shipped bundle"
+  },
+  {
+   "what": "drift.psi returned 0.0 for binary and near-constant features",
+   "where": "src/fraud_detection/drift.py psi / psi_edges",
+   "status": "fixed (test_psi_measures_binary_and_near_constant_features; formerly strict-xfail test_sprint_data_realism.py::test_psi_sees_a_shift_in_a_binary_feature passes)",
+   "evidence": "OBS-09; drift_checks.json"
+  },
+  {
+   "what": "Daily recall read 0.00 on days without frauds, and precision 0.00 on days without alerts",
+   "where": "src/fraud_detection/drift.py daily_monitoring",
+   "status": "fixed (test_daily_monitoring_leaves_recall_undefined_on_a_day_without_frauds)",
+   "evidence": "OBS-11"
+  },
+  {
+   "what": "The drift report printed undefined daily recall or precision as 'nan'",
+   "where": "src/fraud_detection/drift.py write_report",
+   "status": "fixed in the correction round (test_drift_report_prints_undefined_daily_rates_as_a_dash; it fails on drift.py as of bce4dfa and passes on the branch)",
+   "evidence": "Found by the verifier (code review nit); OBS-11"
+  },
+  {
+   "what": "The monitoring reference path was bound at import (AUD-39 remainder)",
+   "where": "src/fraud_detection/monitor.py, replay.py (fixed); src/fraud_detection/api.py:391 (open)",
+   "status": "fixed in monitor.main and replay.main (test_reference_path_follows_the_models_directory); OPEN in api.py:391, so /monitor still reads the import-time path (orchestrator to-do)",
+   "evidence": "OBS-12; api.py:391 'ref_path = monitor.REFERENCE_PATH' on the fix branch"
+  },
+  {
+   "what": "The shipped monitor's PSI lines (0.10/0.25) and |z| > 3 are not null-calibrated, and nothing corrects for the many checks per window; after the fixes 20% inflation and new merchants are flagged in 0 of 102 45k windows. /monitor accepts windows from 10 rows with a default of 1,000",
+   "where": "src/fraud_detection/monitor.py:26; src/fraud_detection/api.py:390",
+   "status": "open, documented only (proposals 8.1 and 8.3)",
+   "evidence": "OBS-04; section 2"
+  },
+  {
+   "what": "The coverage fix makes cold-start and served traffic trip destIsNew (served traffic already alerted on dest_prior_txns_24h)",
+   "where": "src/fraud_detection/monitor.py build_reference (with AUD-25 serving-side history)",
+   "status": "open, documented only (depends on AUD-25)",
+   "evidence": "OBS-04b"
+  },
+  {
+   "what": "Generated published text still states claims the study invalidated: evasion 'seen only by ood_rate, review, backlog grows', 'distributions of scores and features do not move while recall falls', and 'label latency ... is the real time-to-detect for an adaptive adversary'. The README also describes the frozen-reference PSI/z monitor as how to watch without labels",
+   "where": "src/fraud_detection/replay.py:169-176 -> reports/replay.md:33; src/fraud_detection/report.py:224 -> README.md:188; README.md:100",
+   "status": "open, documented only (section 6 invalidates these claims; no orchestrator to-do covers the generator text; found while checking for this digest)",
+   "evidence": "git show sprint/a07-observability-fix:reports/replay.md and README.md"
+  },
+  {
+   "what": "reports/drift.md is not regenerated: it still prints the 9 binary features at PSI 0.0 and leads with the split-artifact hourOfDay 0.0148; its daily table prints transaction counts as floats ('5,938.0')",
+   "where": "reports/drift.md (written by drift.write_report)",
+   "status": "open (orchestrator to-do: regenerate with fraud-drift; the float formatting is cosmetic and deliberately unchanged; the day-aligned split is proposal 8.6)",
+   "evidence": "OBS-09, OBS-10, OBS-11"
+  },
+  {
+   "what": "The model and the isolation forest use absolute time, so next month's traffic alarms and reads as evasion",
+   "where": "model inputs step/dayOfMonth; ood isolation forest (AUD-07, AUD-04 residual)",
+   "status": "open (pre-existing AUD-07)",
+   "evidence": "OBS-07"
+  },
+  {
+   "what": "Eight registry records hold stale notes: the reference_alert_rate_bias record says the splits 'share accounts with the training split' (refuted), and the false-alarm record says 12 signals (there are 13)",
+   "where": "experiments/registry/a07-observability/ (records at commit ac2ae43)",
+   "status": "open, documented only (section 9)",
+   "evidence": "registry notes read from the fix branch"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "Null false-alarm rates (section 5.1)",
+   "design": "A 13-signal max-|z| battery with one family-wise threshold per window size (alpha 1%; c = 3.38 / 3.58 / 3.34) set on calibration worlds. The shipped monitor's verdict is recomputed exactly as check_features does, as found and after both fixes. Windows are contiguous in time and day 0 is excluded as burn-in.",
+   "data": "synthetic (synth.generate(300_000, 0.0013, seed), history-exact)",
+   "scale": "24 calibration worlds (5001-5024; 2,304 / 696 / 408 windows at 1k / 10k / 45k) and 18 held-out null worlds (7001-7012 plus null versions of 6001-6006; 1,728 / 522 / 306 windows)",
+   "result": "Battery: 1.0% [0.6, 1.4], 0 of 522 and 1.0% [0, 2.6]. Shipped as found: 100%, 1.7% [0.8, 2.7] and 4.2% [1.6, 7.2] (calibration: 1.000, 0.023, 0.071). After the fixes: 1.0%, 0%, 0%. By world: 10k 0 of 18 [0, 0.19]; 45k 2 of 18 [0.01, 0.35]; 1k 12 of 18.",
+   "uncertainty": "95% world-bootstrap intervals (2,000 resamples). [0, 0] cells are degenerate and are also counted by world with Clopper-Pearson. Statistically convincing.",
+   "artifacts": "experiments/results/a07-observability/analysis.json; alert_level_check.json"
+  },
+  {
+   "name": "Detection power by scenario and window size (section 5.2)",
+   "design": "14 scenarios (legitimate, calendar, fraud volume, adversarial, monitor-aware decoys) applied to paired base worlds. For each: the battery, the shipped monitor as found and the shipped monitor after the fixes (alarm = warn or worse).",
+   "data": "synthetic",
+   "scale": "6 scenario worlds (6001-6006; 576 / 174 / 102 windows per scenario) plus 6 scale-up worlds of 600,000 rows (106001-106006)",
+   "result": "At 45k the battery catches small_amounts, combined and split in 102 of 102 windows (every window in 6 of 6 worlds); at 10k 0.50 / 0.24 / 0.06. The shipped monitor after the fixes catches 0.21 / 0.02 / 0.02 at 45k, and 0 of 102 for inflation and new merchants. Decoys: 0 of 174 at 10k and 0.02 at 45k. The strongest signals are alert rate, calibrated mean and block rate.",
+   "uncertainty": "Directionally suggestive: 6 worlds, scenarios designed by the study, overlapping windows. 6 of 6 worlds gives Clopper-Pearson [0.54, 1] and 0 of 6 gives [0, 0.46]. The window-size extrapolation to precision 0.05 is analytic.",
+   "artifacts": "analysis.json; alert_level_check.json; facts.json; power.png"
+  },
+  {
+   "name": "Cause attribution of alarms (section 5.3)",
+   "design": "A pre-specified rule: any input signal over c means legitimate drift, otherwise the sign of the alert, block and score z decides. Upper bound: a leave-one-world-out multinomial logistic regression on the 13 signed z-scores.",
+   "data": "synthetic",
+   "scale": "held-out null plus scenario windows at 1k / 10k / 45k (6 scenario worlds)",
+   "result": "At 10k and 45k: 100% of legitimate-drift alarms, 100% of fraud-volume alarms and 98-99% of adaptation alarms attributed correctly. Calendar: 36 of 41 45k alarms called adversarial. Logistic regression accuracy 0.61 / 0.84 / 0.90, but it calls 45 of 306 null windows adversarial.",
+   "uncertainty": "Directionally suggestive; counted only among alarms.",
+   "artifacts": "analysis.json (confusion, learned_confusion)"
+  },
+  {
+   "name": "Daily trailing check (section 5.4)",
+   "design": "At the end of each day, the last 10,000 or 45,000 rows are checked against a frozen reference with the battery thresholds.",
+   "data": "synthetic",
+   "scale": "6 scenario worlds; 18 null worlds",
+   "result": "Day-15 sudden adaptation found on days 15-18 at 10k and 17-18 at 45k (6 of 6 worlds). Slow drift: median first alarm day 14 (10k) and 13.5 (45k), caught when 25-75% of frauds are adapted. Null: 0 of 18 worlds at 10k; 2 of 18 at 45k (0.6% of daily checks).",
+   "uncertainty": "Clopper-Pearson [0.54, 1], [0, 0.19] and [0.01, 0.35]. The rolling-reference penalty (T_ramp / dt)^2 is analytic, not simulated. Directionally suggestive.",
+   "artifacts": "analysis.json:trailing; alert_level_check.json:trailing_daily_check_by_world"
+  },
+  {
+   "name": "Monitoring reference against fresh traffic, and retrain check (section 5.5)",
+   "design": "Shipped-model rates on fresh null worlds compared with the validation reference. Then the shipped recipe is retrained on each of 12 fresh worlds, its cost threshold tuned on that world's validation split, and errors counted on validation, test and the next world. The false-positive test of the replication was fixed in advance.",
+   "data": "synthetic",
+   "scale": "42 fresh null worlds (12,209,673 rows, day 0 out); 12 retrain worlds (8001-8004 first batch, 8005-8012 replication)",
+   "result": "Fresh alert rate 0.231% against 0.204% on the reference; false-positive rate 0.110% [0.108, 0.112] against 0.080%. Retrains: false positives 388 against 396 against 403.8 expected (validation / test / fresh rate); the first batch's 92 against 127 did not replicate (296 against 269). Misses 39 against 70 (one-sided p = 0.001, two-sided 0.003). Thresholds ranged from 0.33 to 0.98.",
+   "uncertainty": "Exact conditional binomial and Poisson tests, one-sided unless marked. The recall result is a replicated secondary endpoint. The first batch was rerun identically; the replication batch was never rerun.",
+   "artifacts": "same_world_check.json; same_world_check_replication.json; same_world_summary.json; sidedness_check.json"
+  },
+  {
+   "name": "Label delay and audit rate model (section 5.6)",
+   "design": "Poisson fraud arrivals at f a day. Missed frauds are labelled only by audits, L days after the transaction. One-sided exact test at alpha 1% with 80% power for recall falling from 0.9 to 0.6. The audit catch share h for targeted audits is measured on the scenario worlds. The audit-rate grid has 46 rates from 0.01% to 20%.",
+   "data": "synthetic (h measured on 6 scenario worlds); volumes of 12.6, 1.87 and 265 frauds a day, the last being the full PaySim file's fraud volume (8,213 frauds / 31 days) used as a parameter",
+   "scale": "137 clean missed frauds; 1,058 to 5,667 missed adapted frauds per attack",
+   "result": "Random audit at L = 1: 11.1% (14 days) and 5.0% (30 days); 7 days unreachable. Targeted combined: 0.19% / 0.09% / 0.03%. Targeted small_amounts: 6.2% / 4.2% / 3.5%. At 265 a day, random 1.1% / 0.49% / 0.23% and targeted small_amounts 2.8%. A label baseline read off the tuning split gives a false alarm with probability 23% / 48% / 84% after 7 / 14 / 30 days.",
+   "uncertainty": "Model-based and directionally suggestive. Fixed-horizon test; largest power dip 0.095; stylised recalls.",
+   "artifacts": "label_delay.json; label_delay.png; same_world_summary.json:label_baseline_optimism"
+  },
+  {
+   "name": "Coverage check of the nine added inputs",
+   "design": "Every world's inputs rebuilt to measure PSI of the 9 newly monitored inputs on the study windows.",
+   "data": "synthetic",
+   "scale": "14,484 windows outside day 0 (2,556 held-out null and 11,928 scenario); 18 null and 6 scenario worlds",
+   "result": "0 windows cross 0.10 (largest 0.098: orig_prior_txns_24h, split, 1k). Day-0 windows: 32 of 72 at 1k and 18 of 18 at 10k cross 0.10 on destIsNew.",
+   "uncertainty": "No model involved; measured on windows, not through rescored tables. The verifier's rerun was identical.",
+   "artifacts": "coverage_check.json"
+  },
+  {
+   "name": "Type-mix chi-square as a single signal (proposal 8.1)",
+   "design": "Post hoc: one chi-square on the type mix, calibrated alone at 1% per signal, with no family-wise correction. Compared with the battery's pooled categorical signal.",
+   "data": "synthetic",
+   "scale": "24 calibration, 18 held-out and 6 scenario worlds",
+   "result": "It sees new merchants in 90% of 1k windows and every 10k and 45k window, at 1.0% / 1.7% / 0% held-out false alarms. Pooled with the binary flags it reaches 53% / 79% / 100% at its own threshold, but at most 1% at the battery's family-wise threshold.",
+   "uncertainty": "Chosen after the fact; one signal.",
+   "artifacts": "type_mix_check.json"
+  },
+  {
+   "name": "Drift report checks (section 5.7)",
+   "design": "drift.psi before and after the fix on the shipped temporal split, plus a day-aligned boundary.",
+   "data": "synthetic (shipped data, seed 42)",
+   "scale": "shipped temporal split",
+   "result": "9 features read 0.0 before the fix; after it destIsNew is 0.022 and the others are below 4e-5 apart from type_DEBIT at 4e-5. hourOfDay is 0.0148 on the shipped split and 0.0003 day-aligned. No feature crosses 0.10.",
+   "uncertainty": "Deterministic; not checked by the verifier.",
+   "artifacts": "drift_checks.json"
+  },
+  {
+   "name": "Rerun and reproducibility checks",
+   "design": "Three worlds regenerated from the committed code (calibration 5001, held-out 7001, and scenario 6002 with every scenario plus decoys), repeated after the coverage fix. The first retrain batch was rerun with the committed script, and the packed tables were unpacked.",
+   "data": "synthetic",
+   "scale": "10 files; 122 per-world files restored; 4 retrain worlds",
+   "result": "Identical tables (maximum relative difference 0.0). The first batch gave identical thresholds and counts. pack.py --unpack restores the tables exactly.",
+   "uncertainty": "Done on the A07 branch's code (0fca1e3). Not repeated on the merged code, where adversarial.py, synth.py, sequence.py, ood.py and calibration.py have since changed (found in digest checking).",
+   "artifacts": "rerun_check.json; same_world_check.json"
+  },
+  {
+   "name": "Correction-round checks (post hoc, from saved tables)",
+   "design": "alert_level_check.py: warn-level against alert-level shipped verdicts, and battery power and false alarms counted with worlds as the unit (Clopper-Pearson). sidedness_check.py: one- and two-sided exact p-values.",
+   "data": "synthetic (saved tables)",
+   "scale": "all study windows; 12 retrains",
+   "result": "Alert-level rates differ only for the daytime profile (0.02 / 0.05 at 10k / 45k as found). World counts are as in sections 5.1, 5.2 and 5.4. Two-sided values: 0.003, 0.008, 0.015, 0.021, 0.72 and others. The correction agent reports that sidedness_check.json reproduces byte for byte and that the alert_level rerun leaves every earlier field identical.",
+   "uncertainty": "Nothing rescored; no registry records.",
+   "artifacts": "alert_level_check.json; sidedness_check.json"
+  },
+  {
+   "name": "Independent verifier's own measurements",
+   "design": "45 contiguous 1k windows of the shipped test split; a 5,000-row window built like served traffic; a check of the SE formula; reruns of analyse.py, type_mix_check.py and coverage_check.py; recomputed p-values with a binomial approximation of the false recall-drop alarm; per-fix mutation reverts; the full suite.",
+   "data": "synthetic (shipped split, seed 42; packed study tables)",
+   "scale": "45 windows; 1 window of 5,000 rows; 7 regression tests",
+   "result": "1k windows: 45 of 45 alert as found and 1 of 45 after the fix (median hourOfDay PSI 2.56). Served-traffic window: dest_prior_txns_24h PSI 3.66 and destIsNew PSI 6.03. |z| > 3 corresponds to |z| > 2.12, i.e. 3.4%. Reruns gave identical JSON. Approximation: 27% / 51% / 82%. Each test fails only when its own fix is reverted. Full suite at 0fca1e3: 174 passed, 14 xfailed.",
+   "uncertainty": "No world regenerated; retrains and label_delay.py not rerun.",
+   "artifacts": ".claude/sprint/reports/a07-observability.verdict.json"
+  }
+ ],
+ "open_issues": [
+  "api.py:391 still reads monitor.REFERENCE_PATH, so /monitor does not follow a moved config.MODELS_DIR (OBS-12 remainder; orchestrator to-do).",
+  "The full suite was not completed at the fix head 5c32f1f: two runs were stopped by the disk brake and a per-file rerun was held by the low-disk rule. Only 25 targeted tests ran (22 in tests/test_sprint_observability.py plus the 3 formerly strict-xfail tests). The full suite must run before merging.",
+  "Regeneration on the merged code is unverified. The study code calls adversarial.ATTACKS, synth.generate, sequence.add_account_history, calibration.decide and ood.flag. Since the code that produced and rerun-checked the tables (0fca1e3), adversarial.py has changed: small_amounts now rebooks the destination, and split_transaction now splits to the cent, accumulates the destination balance and increments history (879b5e7). synth.py, sequence.py, ood.py and calibration.py changed too. So run_all.sh on the merged branch is not shown to reproduce the committed tables; pack.py --unpack does restore them. combined is probably unaffected because consistent_dest overwrites the destination, but this is not checked. models/ and data/ are unchanged since 0fca1e3. Found in digest checking with git only; nothing was run.",
+  "OBS-14's remark that adversarial.py copies stale history columns describes the pre-rewrite attack; the merged split_transaction increments each piece's history.",
+  "replay.py:169-176 and report.py:224 still generate the invalidated replay claims into reports/replay.md and README.md:188, and README.md:100 still describes the shipped monitor as the way to watch without labels. No to-do covers them.",
+  "reports/drift.md has not been regenerated (OBS-09 values; the dash legend only appears when a day has no frauds or alerts; float transaction counts).",
+  "The shipped monitor's thresholds are still the fixed 0.10/0.25 PSI lines and |z| > 3, with no family-wise control. /monitor's minimum window is 10 rows and its default 1,000, while nothing fraud-related is visible below about 10,000 rows on this data.",
+  "OBS-01 residuals: one out-of-order row defeats the sub-day skip, and 1-3 day windows keep partial-day skew (36-hour window PSI about 0.12, analytic).",
+  "destIsNew trips on cold-start and served traffic (OBS-04b) until AUD-25 is fixed. Cold-start verdict changes were not scored.",
+  "AUD-07 is open, so calendar change alarms read as evasion (OBS-07).",
+  "The low monitoring reference (OBS-03) is unexplained. Selection steps on validation (hyperparameter search, model choice) were not tested in the retrains, and the replication batch was never rerun.",
+  "Scope of the monitor-aware adversary: one decoy ratio fitted to one attack. Mixing adaptation with volume growth was not tried. A label-free defence beyond the 13 signals was not tested.",
+  "Researcher degrees of freedom: the battery was revised once, after null diagnostics and a preliminary run that already included scenario world 6001. Day-0 exclusion and a separate hourOfDay signal lowered c at 1k from 6.64 to 3.38, which raised power. The decoy scenario was added after seeing which signals carry the evidence.",
+  "Transferability: fraud is easy to separate on this synthetic data (alert precision 0.54, block precision 0.97). At precision 0.05 the needed window grows about elevenfold (analytic). Worlds are independent months with fresh accounts, not the next month of the same accounts.",
+  "The battery's categorical signal pools the type mix with the binary flags, and destIsNew's within-month drift drowns it. The battery's thresholds are tied to this model and reference, so any retrain needs a new calibration.",
+  "The label model is stylised: no chargebacks or analyst errors, a fixed-horizon test, and h at very small audit rates rests on few missed frauds.",
+  "Eight registry records carry stale notes ('share accounts', '12 signals'), and the two correction-round checks have no registry record."
+ ],
+ "cross_links": [
+  {
+   "area": "red team",
+   "relation": "depends_on",
+   "note": "The study's adapted worlds used adversarial.py at its base (85d8439), before the red team's ledger-consistent rewrite of small_amounts and split_transaction (879b5e7, merged before A07). Power, decoy and audit numbers for those attacks were not re-measured with the rewritten attacks. OBS-14 (history-exact splitting trips OOD) is addressed to the red team."
+  },
+  {
+   "area": "reproducibility",
+   "relation": "qualifies",
+   "note": "The tables restore exactly (pack.py --unpack), and 3 worlds regenerated identically on A07's own code. Regenerating with run_all.sh on the merged code, where adversarial.py, synth.py, sequence.py, ood.py and calibration.py changed, was checked by nobody."
+  },
+  {
+   "area": "data realism",
+   "relation": "qualifies",
+   "note": "The label-free fraud-count signals work because alert precision is 0.54 and block precision 0.97 on synthetic data. The data-realism audit's generator-artifact findings bear on whether that purity transfers (about eleven times the window at precision 0.05, analytic)."
+  },
+  {
+   "area": "data realism",
+   "relation": "supports",
+   "note": "A07's drift.psi and monitor-reference fixes close the binary-feature gap the data-realism audit pinned with strict xfails. Those tests now pass as plain tests."
+  },
+  {
+   "area": "defenses",
+   "relation": "qualifies",
+   "note": "OBS-14 (61% of history-exact split pieces flagged OOD, 67% sent to review) should be compared with the defenses audit's finding that the OOD override rescues no fraud. 'Targeted by disagreement is about the same as by score' supports ensemble disagreement being a score proxy (AUD-11)."
+  },
+  {
+   "area": "statistics",
+   "relation": "supports",
+   "note": "Uncorrected per-signal 3-sigma and PSI checks are replaced by a null-calibrated max-statistic (family-wise) threshold. After verification the study reports one- and two-sided p-values and world-level Clopper-Pearson counts instead of degenerate world bootstraps."
+  },
+  {
+   "area": "methodology",
+   "relation": "supports",
+   "note": "OBS-15 (validation recall about 4.5 points optimistic at the threshold tuned on it; retrain thresholds 0.33 to 0.98) is another case of selection on the split being evaluated. OBS-07 depends on AUD-07 (absolute time as a model input)."
+  },
+  {
+   "area": "operations",
+   "relation": "qualifies",
+   "note": "A07's label budget (about 5% random audit of allowed traffic for 30-day detection at 12.6 frauds a day; model-based) is labelling load on top of the review queue the operations audit costed."
+  },
+  {
+   "area": "architecture",
+   "relation": "supports",
+   "note": "OBS-12 is an import-time path constant (monitor.REFERENCE_PATH, still read at api.py:391). The battery's thresholds are tied to one model and one reference."
+  },
+  {
+   "area": "testing",
+   "relation": "depends_on",
+   "note": "The full suite was not completed at 5c32f1f (disk brake; 25 targeted tests passed). A07's regression tests were mutation-checked by the verifier, and three strict xfails from other areas now pass."
+  },
+  {
+   "area": "security",
+   "relation": "qualifies",
+   "note": "/monitor accepts 10 to 100,000 rows with a default of 1,000. A07 finds nothing fraud-related visible below about 10,000 rows on this data and recommends a minimum window set from power."
+  },
+  {
+   "area": "datasets",
+   "relation": "qualifies",
+   "note": "No A07 result is on the open PaySim copy or any real dataset. The '265 frauds a day' is the full PaySim file's fraud volume (8,213 frauds / 31 days), used as a parameter of the label model."
+  },
+  {
+   "area": "novelty",
+   "relation": "supports",
+   "note": "A17-08 (the PSI 0.10/0.25 lines have no statistical basis) is measured here: after the fixes they flag 20% inflation and new merchants in 0 of 102 45k windows."
+  },
+  {
+   "area": "calibration",
+   "relation": "depends_on",
+   "note": "The calibrated-probability mean is one of the strongest label-free signals (power 1.00 at 45k under small_amounts). It uses the shipped isotonic calibrator, so changing the calibrator would require recalibrating the battery."
+  },
+  {
+   "area": "portfolio",
+   "relation": "qualifies",
+   "note": "After the portfolio merge, README.md:100 (monitor row) and README.md:188 ('Evasion shift: only ood_rate, review, backlog grows react') still state claims A07 invalidated."
+  }
+ ],
+ "wording": [
+  "MUST: say 'synthetic PaySim-shaped data only; nothing here is real data or a benchmark'.",
+  "MUST: describe the shipped monitor as 'useless on sub-day windows, and miscalibrated and insensitive at larger ones (10k-45k rows), not blind'. Numbers: 100% of null 1k windows alerted; 1.7% and 4.2% false alerts at 10k and 45k (7.1% on calibration worlds); it flagged doubled traffic, 3x and 5x fraud volume and the daytime profile (warn level).",
+  "MUST: 'It held against the one adversary tested who plays to the monitor'; 'No label-free signal tested here helps; labels of missed frauds are the remaining defence studied' (13 signals; one decoy ratio, 0.75 per real fraud, fitted to small_amounts); 'at every window size tested (1k, 10k and 45k rows)'.",
+  "MUST: give the detection power as 'every window alarmed in 6 of 6 worlds (95% Clopper-Pearson [0.54, 1]); directionally suggestive'. Only the false-alarm control is 'statistically convincing (18 held-out worlds)'.",
+  "MUST: mark p-values one-sided (lower tail) and give the two-sided value where one exists: 0.001/0.003, 0.005/0.008, 0.011/0.021, 0.36/0.72, 0.03/0.06, 0.008/0.015.",
+  "MUST: call the 23% / 48% / 84% false recall-drop alarm 'an analytic calculation on the pooled averages of the twelve retrains', next to the verifier's 27% / 51% / 82%.",
+  "MUST: say the shipped-monitor columns of table 5.2 count 'a verdict of warn or worse'.",
+  "MUST: OBS-03 is 'unexplained; chance is sufficient'; the winner's curse on false positives was 'not replicated' and is 'retracted'.",
+  "MUST: the window-size requirement (about 50,000 rows; about eleven times that at precision 0.05) and the audit rates are analytic or model-based, not measured or simulated through the pipeline.",
+  "MUST NOT: 'could not work at any window size'; 'the only defence is labels (of missed frauds)'.",
+  "MUST NOT: call the detection power, the decoy result or the attribution rule 'statistically convincing', or quote the world-bootstrap [1, 1] (or [0, 0]) as an uncertainty interval. Do not treat 102 windows as 102 independent trials.",
+  "MUST NOT: 'the monitoring reference is biased low by about a quarter (winner's curse)' or 'held-out rows of the training world are easier'.",
+  "MUST NOT: blanket statements either way, such as 'label-free monitoring cannot see adaptive fraud', 'adaptive fraud evades label-free monitoring' or 'label-free monitoring catches adaptive fraud'. The positive result is for the null-calibrated battery, not the shipped monitor, against monitor-unaware adaptations at 10k-45k-row windows.",
+  "MUST NOT: say '/monitor is fixed'. Seven bugs are fixed, but api.py:391 still reads the import-time path, the PSI/z thresholds stay uncalibrated, and the README and replay text still carry the invalidated claims.",
+  "MUST NOT: call 265 frauds a day 'real PaySim data'. It is the full PaySim file's fraud volume, and PaySim is itself synthetic (STATUS / A20 wording)."
+ ],
+ "next_tasks": [
+  "Orchestrator: in src/fraud_detection/api.py:391 replace `ref_path = monitor.REFERENCE_PATH` with `ref_path = monitor.reference_path()` (OBS-12).",
+  "Run the full suite (`$PY -m pytest -q`) and ruff on sprint/a07-observability-fix at 5c32f1f before merging it into worktree-sprint.",
+  "Regenerate reports/drift.md with the pipeline (fraud-drift), not by hand: OBS-09 values and the em-dash legend.",
+  "Reword the generated text in replay.py:169-176 (reports/replay.md) and report.py:224 (README 'Time to detect'), and README.md:100's monitor row, to the corrected conclusions. No to-do exists for this yet.",
+  "Before anyone regenerates worlds on the merged branch, repeat the rerun check: adversarial.py and the generator, history, OOD and calibration code changed after the tables were made. Otherwise cite the tables as restored by pack.py --unpack.",
+  "Replace the fixed PSI/z traffic lights with null-calibrated, per-window-size thresholds and one family-wise level. Add the block-count and calibrated-probability-sum signals, keep a type-mix chi-square apart from destIsNew, and compare hourOfDay against a span-matched reference (proposal 8.1).",
+  "Set /monitor's minimum window from power, not convenience (proposal 8.3). Build the reference from more traffic, ideally a post-deployment burn-in (8.2).",
+  "Fix AUD-07 (drop step and dayOfMonth from the model and the isolation forest, 8.5). Decide how destIsNew is handled on cold-start and served traffic once AUD-25 is addressed.",
+  "Take recall baselines for label-based monitoring from data the threshold was not tuned on (8.7). Plan labels as a budget: a small random audit plus a targeted near-threshold audit whose yield is tracked both ways (8.4).",
+  "Red team: re-examine OBS-14 with the rewritten split_transaction (it now increments history).",
+  "Use a day-aligned temporal split in drift.py and say that destIsNew drifts by construction (8.6; EXPECTED_SHIFT is also read by ood.py)."
+ ],
+ "files_changed": [
+  "src/fraud_detection/monitor.py",
+  "src/fraud_detection/drift.py (also changed in the correction round: write_report dash)",
+  "src/fraud_detection/replay.py",
+  "tests/test_sprint_observability.py (also changed in the correction round: three new tests)",
+  "docs/observability_gap_study.md",
+  "scripts/sprint/a07-observability/obs.py",
+  "scripts/sprint/a07-observability/run_worlds.py",
+  "scripts/sprint/a07-observability/run_all.sh",
+  "scripts/sprint/a07-observability/analyse.py",
+  "scripts/sprint/a07-observability/facts.py",
+  "scripts/sprint/a07-observability/label_delay.py",
+  "scripts/sprint/a07-observability/drift_checks.py",
+  "scripts/sprint/a07-observability/same_world_check.py",
+  "scripts/sprint/a07-observability/coverage_check.py",
+  "scripts/sprint/a07-observability/type_mix_check.py",
+  "scripts/sprint/a07-observability/check_rerun.py",
+  "scripts/sprint/a07-observability/pack.py",
+  "scripts/sprint/a07-observability/record_results.py",
+  "scripts/sprint/a07-observability/alert_level_check.py (correction round)",
+  "scripts/sprint/a07-observability/sidedness_check.py (correction round)",
+  "experiments/results/a07-observability/analysis.json",
+  "experiments/results/a07-observability/facts.json",
+  "experiments/results/a07-observability/label_delay.json",
+  "experiments/results/a07-observability/label_delay.png",
+  "experiments/results/a07-observability/power.png",
+  "experiments/results/a07-observability/drift_checks.json",
+  "experiments/results/a07-observability/rerun_check.json",
+  "experiments/results/a07-observability/same_world_check.json",
+  "experiments/results/a07-observability/same_world_check_replication.json",
+  "experiments/results/a07-observability/same_world_summary.json",
+  "experiments/results/a07-observability/coverage_check.json",
+  "experiments/results/a07-observability/type_mix_check.json",
+  "experiments/results/a07-observability/alert_level_check.json (correction round)",
+  "experiments/results/a07-observability/sidedness_check.json (correction round)",
+  "experiments/results/a07-observability/tables/daily.parquet",
+  "experiments/results/a07-observability/tables/frauds.parquet",
+  "experiments/results/a07-observability/tables/windows.parquet",
+  "experiments/results/a07-observability/tables/json_files.json",
+  "experiments/registry/a07-observability/ (13 JSON records)"
+ ]
+}

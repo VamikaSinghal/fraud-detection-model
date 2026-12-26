@@ -1,0 +1,72 @@
+{
+ "agent": "A13 security correction agent (resumed after the 15 Dec usage-limit stop; branch sprint/a13-security-fix)",
+ "branch": "sprint/a13-security-fix",
+ "commits": [
+  "70e1b00 a13-security (fix): corrections after the independent verification complete (section 11 verdict table and overstatement map; second pass over the WIP: revert checks of the three new tests, statements that did not match their files corrected, SEC-07 cites REP-03; merged worktree-sprint; full suite 712 passed, 4 skipped, 41 xfailed; ruff clean)",
+  "3be9334 WIP a13-security-fix: second correction pass - statements the first pass added checked against verification/ (334 of 349 rows, step=2**63-3 exception, untraceable load averages removed, CPU differences 10% to 45%), head references pinned to 75a61ee, refuted row, section 8 revert checks and full-suite result",
+  "9a4f35e Merge worktree-sprint into sprint/a13-security-fix",
+  "2e61489 WIP a13-security-fix: uncommitted state when the agent stopped at the weekly usage limit (2026-12-15); unfinished, unreviewed, full suite not run",
+  "35bad31 WIP a13-security (fix): security_audit.md corrected after the independent verification (SEC-01 extrapolation, SEC-03 batch-size sweep and rounding residual, SEC-02 make docker hint, 21 not 23 behavioural failures, section 11)",
+  "75a61ee WIP a13-security (fix): non-ASCII model pin refused with 503 instead of a 500, skipped ensemble logged, MAX_MONEY comment, regression tests, at_commit.sh and residual_check.py with the old-code runs"
+ ],
+ "fixes_applied": [
+  "Resumed from the WIP commits and checked each verdict item. The required fixes were already drafted; nothing had been tested.",
+  "Required fix 1 (21 behavioural failures, not 23): section 8 and the test docstring now say 23 of 27 fail on the original api.py but only 21 on behaviour. The other 2 fail only on the new constants.",
+  "Required fix 2 (SEC-03 depends on batch size): the summary, findings table and section 4 give the verifier's 77% at 300 rows and the original-code sweep: 28/78/94/98% of decisions at 100/300/500/999 rows. Every cell was checked against verification/batch_contamination_c23c827_b{100,300,500,999}.json. The 500-row rerun equals before/batch_contamination.json in all 30 records.",
+  "Required fix 3 (rounding residual): the api.py MAX_MONEY comment and SEC-03 say the bounds kept features finite but did not keep rows apart until sequence.py summed per account (eb8430f). Verifier figures: up to about 72 with 500 rows of 1e15, no decision changed. Correction-pass figures checked against residual_c23c827.json and residual_head.json: 0.12/7.2/58 on the original code, 0 changes in 27 configurations at 75a61ee.",
+  "Required fix 4 (make docker hint): SEC-02, section 9 and next step 9 say the printed run command now gives a container that answers 503 on scoring and still passes its HEALTHCHECK. Checked against Makefile:136, the Dockerfile and api._truthy ('0' restores the open behaviour). Handed to the Makefile's owner.",
+  "Optional code fixes, both in api.py and verified on 2026-12-25. Each test was run against a scratch copy of src with only its own fix undone, and failed for the intended reason. test_a_non_ascii_pin_is_refused_not_a_500 got 500 instead of 503 under the original str comparison. test_a_skipped_ensemble_is_logged saw no warning record without the log.warning calls. test_the_largest_accepted_amount_does_not_move_other_rows_in_a_batch failed with the c23c827 sequence.py (features differ), and the two former history xfails failed there too.",
+  "Overstatement SEC-01: the summary says memory exhaustion of a real server is an extrapolation (ASGI only, no uvicorn), with the verifier's 92.3 MB / 182.6 MB / 5.2 bytes per byte. HIGH is kept with that basis stated.",
+  "Overstatement SEC-10 timings: stated as ranges from 5 SHAP and 2 /monitor reruns and as an order of magnitude. The MEDIUM rests on there being no rate or concurrency limit.",
+  "Section 11 (Independent verification) is now a small table. Confirmed: SEC-01/02/03/04/05/07/08 and ownership. Partially confirmed: SEC-06 and the SEC-03 rounding residual. Refuted: none. Not checked: SEC-09 to SEC-16, Dockerfile and CI. Recommendation: merge with fixes. It also maps each overstatement to its correction and lists the second pass's corrections.",
+  "Second-pass correction: 'every row with a nonzero prior amount moved' (section 4 and section 6) now reads 334 of 349 with one 1e15 row and all 349 with 50 or 500 (residual_c23c827.json).",
+  "Second-pass correction: 'every decision the step rows moved went to review' now has its exception. step=2**63-3 at 999 rows sent one row from review to legit (o2l=1 in b999). The summary's 'does the same' was qualified to match.",
+  "Second-pass correction: the load averages quoted for the correction-pass reruns (4 to 18, about 5, 14 to 18) are in no file or memory log, so they were removed together with the 'lower load / if anything high' reading. The original runs' 27-49 is kept, and the registry's recorded ~29 is cited.",
+  "Second-pass correction: rerun CPU differences were recomputed from unrounded values: 10% to 45% overall (10-30% with SHAP, 16-45% without, 15-17% for /monitor on the same code), not 9-46% / 9-31%.",
+  "Second-pass correction: 'this head' / 'current head' for files that record no commit now say 'the corrected code'. The residual check is pinned to 75a61ee, the commit its file records. 'About a quarter of the batch at 100 rows' is now 28% (to 98% at 999).",
+  "SEC-07 now cites the reproducibility audit (REP-03, verified and merged) for its open question: 32dbb8fc4dbd2364 differs because of the training machine's thread count. The line reference was updated (model_fingerprint is now at lineage.py:42-52). The 2 strict xfails remain valid; A15 deliberately left model_fingerprint unchanged.",
+  "Merged worktree-sprint (489e6bc) with no conflicts. In src it changed only explain.py (summary figure), narrate.py, safety_evals.py and research_dashboard.py, none on a measured path, so nothing was rerun. No strict xfail turned into XPASS, so no marker was removed.",
+  "Also checked: registry records validate (12/12); the secret-scan, log-interleave, SEC-01 and SEC-05 numbers match their files; the root-cause claims match sequence.py, schema.py, predict.validate_or_raise and monitor.main."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Downgrade SEC-01 from HIGH",
+   "reason": "The verifier confirmed SEC-01's measured mechanism (unauthenticated, about 5 heap bytes per body byte, no body limit) and did not ask for a downgrade; the overstatement was the summary wording, now corrected. HIGH is kept, and the summary, table and section 11 say it rests on the measured cost plus a labelled linear extrapolation."
+  },
+  {
+   "fix": "Rerun the SHAP and /monitor timings with the machine load recorded",
+   "reason": "No conclusion depends on it, since SEC-10's MEDIUM rests on the absence of any limit. The task asks for no new lines of work, so the untraceable load figures were removed instead."
+  },
+  {
+   "fix": "Serve lineage.decision_fingerprint (or estimator_fingerprint) from api.py for SEC-07",
+   "reason": "Not among this verdict's required fixes. It changes /version, X-Model-Fingerprint and the generated documents that quote the fingerprint, and flips strict xfails in tests/test_sprint_security.py and tests/test_sprint_repro.py. Routed to the orchestrator (A15 todo)."
+  },
+  {
+   "fix": "Build the Docker image and run CI to verify the Dockerfile and ci.yml edits",
+   "reason": "No Docker on this machine and CI cannot run from here. Stated as not done in sections 9-11."
+  }
+ ],
+ "orchestrator_todos": [
+  "Makefile:136 (docker target): change the hint `@echo \"run: docker run -p 8000:8000 fraud-api\"` to `@echo \"run: docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api\"`. The image sets FRAUD_REQUIRE_API_KEY=1, so the current hint starts a container that answers 503 on /predict, /predict/batch and /monitor while its HEALTHCHECK passes (SEC-02; verifier's required fix 4).",
+  "SEC-07, still open in the API: make api.get_fingerprint return lineage.decision_fingerprint(bundle), or estimator_fingerprint per the A15 todo, for /version and X-Model-Fingerprint. Then remove the strict xfail markers on test_fingerprint_is_the_same_for_every_load_of_a_file and test_fingerprint_changes_when_the_decision_rule_changes in tests/test_sprint_security.py (a decision fingerprint is needed for the second one to pass), handle A15's xfail in tests/test_sprint_repro.py, and regenerate the documents that quote the legacy fingerprint.",
+  "src/fraud_detection/threat_model.py:191 (THREAT_MODEL.md:60): replace '`/version` and `X-Model-Fingerprint` tie every decision to a model.' with a statement that the served fingerprint (lineage.model_fingerprint) changes with load order and with the training machine's thread count, and ignores the threshold, review band, calibrator and OOD detector (SEC-07, REP-03). Then regenerate THREAT_MODEL.md.",
+  "src/fraud_detection/threat_model.py:51 (THREAT_MODEL.md:12): replace 'No raw score returned to end customers; API keys and rate limits are the deployer's job' with: the API returns raw and calibrated probabilities, ensemble spread, OOD score and SHAP reasons to any caller; auth is off unless FRAUD_API_KEY is set (FRAUD_REQUIRE_API_KEY=1, set in the Docker image, fails closed); there is no rate or concurrency limit (SEC-02/10). Then regenerate.",
+  "README.md:54: replace 'a privacy-safe request log' with 'a pseudonymous request log (exact amounts, balances and step, no account ids; unbounded, not rotated, created with the process umask)' (SEC-05, AUD-21).",
+  ".gitignore (lines 28-29 cover only kaggle.json and .env): add .env.*, *.pem, *.key, id_rsa*, credentials.json and .netrc (SEC-13).",
+  "Build the A13 digest under experiments/results/orchestrator/digests from the final docs/security_audit.md at 70e1b00 (the notes list A13 as to do after merges)."
+ ],
+ "tests_status": "Full suite at the final commit 70e1b00, after merging worktree-sprint at 489e6bc: 712 passed, 4 skipped, 41 xfailed, 0 XPASS, exit 0 in 136 s. It was also run at the merge commit 9a4f35e with the same result. tests/test_sprint_security.py: 33 passed, 2 xfailed (the two lineage strict xfails). Targeted reverts on 2026-12-25 in scratch copies of src: the three tests added by the correction pass each failed for the intended reason.",
+ "lint_status": "ruff check src tests: All checks passed. ruff check scripts/sprint/a13-security: All checks passed. bash -n at_commit.sh: ok.",
+ "statements_changed": [
+  "SEC-03 headline '2,343 of 2,473 legit decisions became review (review share 1.1% to 94.8%)' as a general rate -> batch-size dependent: 28% / 78% / 94% / 98% of decisions at 100 / 300 / 500 / 999 rows on the original code (verifier: about 77% at 300)",
+  "'23 of the 27 new tests fail on the original api.py' -> 23 fail, 21 of them on behaviour; 2 fail only because they read the new constants",
+  "api.py comment: bounds 'keep every engineered feature finite' (implying rows isolated) -> features finite, but rows were not isolated until per-account sums in sequence.py (eb8430f); up to about 72 with 500 rows of 1e15, no decision changed in the batches checked",
+  "SEC-01 summary 'can exhaust the server's memory' -> about 5 heap bytes per body byte measured at the ASGI level; exhausting a real server is a linear extrapolation, and no uvicorn or HTTP server was run",
+  "'every row with a nonzero prior amount moved (334 of 349 with one row of 1e15...)' -> of the 349 rows with a nonzero prior amount, 334 moved with one 1e15 row and all 349 with 50 or 500",
+  "'Every decision the step rows moved went to review' -> every decision step=2**62-2 moved went to review; for step=2**63-3, all but one, which went from review to legit at 999 rows",
+  "'reruns at load average 4 to 18 ... so those [first timings] are, if anything, high' -> machine load not recorded for the reruns; they show the timings move by tens of percent between runs",
+  "'9% to 46% lower (9% to 31% for SHAP)' -> 10% to 45% lower (10-30% with SHAP, 16-45% without, 15-17% for /monitor on the same code)",
+  "'from about a quarter of the batch at 100 rows to nearly all of it at 999' -> from 28% at 100 rows to 98% at 999",
+  "SEC-07 'I cannot tell whether 32dbb8fc4dbd2364 is a different estimator' -> traced by the reproducibility audit to the training machine's thread count (REP-03, bit-identical predictions)"
+ ]
+}

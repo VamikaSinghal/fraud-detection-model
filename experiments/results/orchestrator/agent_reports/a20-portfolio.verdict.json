@@ -1,0 +1,112 @@
+{
+ "agent": "verifier for A20 (portfolio and product engineer), branch sprint/a20-portfolio-r4 at 453ce87",
+ "branch_head": "453ce87",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite in the verifier worktree at 453ce87: 718 passed, 4 skipped, 44 xfailed, 0 failed (156 s). This matches the specialist's CI-replica count, and 718+4+44 = 766 matches the \"766 tests\" claim. ruff check src tests: all checks passed. tests/test_sprint_portfolio.py: 37 passed, 3 xfailed. The three are strict xfails with raises=AssertionError: Docker /monitor, notebook 02 splits and the run-log dirty flag. Each fails on the asserted condition, not by accident. The Docker test guards against a different failure with pytest.fail, and the run-log test checks the clean state first. There are no src/ changes, so there was nothing to revert. Section 7's checks: 5 passed (history causality) and 7 passed (security). fraud-registry validate --study a20-portfolio: 10/10 records have complete provenance.",
+ "findings": [
+  {
+   "id": "A20-02 notebook 02 rewrites splits without history",
+   "verdict": "confirmed",
+   "evidence": "Read the code: the notebook's last code cell calls data.split(df.drop(columns=LEAKAGE_COLS)) and writes the three parquet files. It never calls add_account_history, which data.main does. Re-ran notebook_split_skew.py --boot 200. Destination history differs on 0.4338 of test rows and 0.569 of test frauds. An independent check (add_account_history recomputed on test.parquet alone) gives the same 0.4338 / 0.569. Shipped model PR-AUC goes 0.8887 -> 0.8512, paired CI [-0.069, -0.013] with 200 resamples (committed: [-0.0706, -0.0117] with 1,000). Deployed rule: 12 -> 8 frauds blocked, 483 -> 428 legitimate rows reviewed. Re-ran retrain seed 1: -0.0572, matching the committed value exactly. Seeds 0 and 2 were not re-run. Small note: on seed 2 the notebook arm's recall is higher (0.8276 vs 0.8103), so 'every downstream number gets worse' would be too strong. The doc only claims PR-AUC drops, which holds."
+  },
+  {
+   "id": "A20-03 Docker image cannot serve /monitor or evasion_risk",
+   "verdict": "confirmed",
+   "evidence": "The Dockerfile copies only pyproject.toml, README.md, src and models/best.joblib, and .dockerignore excludes data and models/* except best.joblib. Re-ran image_smoke.py. Image layout: /health ensemble=false, /predict evasion_risk=null, GET /monitor 503 ('no monitoring reference; run fraud-monitor --reference'), and fraud-monitor --reference raises FileNotFoundError on data/processed/val.parquet. Repository layout: 200, evasion_risk 'low', ensemble=true. As the doc says, no image was actually built."
+  },
+  {
+   "id": "Deployed decision 12/43/3, 483 reviewed, 1.17%; bookkeeping signature 227/390 and 0/299,610",
+   "verdict": "confirmed",
+   "evidence": "Independent script (predict.score on data/processed/test.parquet with models/best.joblib): frauds 12 fraud / 43 review / 3 legit; legitimate rows 0 / 483 review / 44,459; review share 0.01169; threshold 0.6053; band [0.0091, 0.9]. A pandas count on data/raw/synthetic.csv finds the signature on 227 of 390 frauds and 0 of 299,610 legitimate rows. Both match facts.json, the README opening and section 7."
+  },
+  {
+   "id": "A20-11 run log calls a fresh clone dirty",
+   "verdict": "confirmed",
+   "evidence": "runlog.git_dirty (runlog.py:39-43) is True whenever `git status --porcelain --untracked-files=no` prints anything. tune.py writes the tracked reports/tuning.md (TUNING_PATH, tune.py:19). The strict-xfail test builds this exact case and fails on the second assertion."
+  },
+  {
+   "id": "A20-01 CI red at 31ce390",
+   "verdict": "partially_confirmed",
+   "evidence": "9e70ce6, which fixed the OOD 'caught' rule, is an ancestor of 31ce390. At 31ce390, tests/test_sprint_defenses.py still marked the model-card, report and threat-model tests strict-xfail. ea1d1f0 (not an ancestor of 31ce390) converts them. So unexpected passes at 31ce390 follow from the code. However, ea1d1f0's message says three tests failed as unexpected passes, while A20 reports two failed. The clean-copy run at 31ce390 was not re-run; runs.json records pytest exit 1."
+  },
+  {
+   "id": "A20-06 / A20-07 / A20-10 clean-copy quick-start runs (old order 0.8547; corrected order reproduces 0.8887 / 0.5761 / 0.9138 and lineage --strict exits 0; 8 of 24 summary bullets differ)",
+   "verdict": "not_checked",
+   "evidence": "The 30-minute clean-copy runs were not repeated (disk and compute are limited). The numbers are recorded in runs.json and the registry, and they agree with the already-verified ARC-04 and REP-02 (untuned 0.8547) and the sprint baseline. The summary-block diff (A20-10) rests only on summarize.py output; it was not independently regenerated."
+  },
+  {
+   "id": "README PaySim statements contradict the merged dataset audit (new, found by the verifier)",
+   "verdict": "confirmed",
+   "evidence": "The README's hand-written text, added in this branch's diff, says: 'The real PaySim file needs a Kaggle account and has never been run'; the mermaid node says 'PaySim from Kaggle (never run)'; and the benchmark section says 'PaySim and IEEE-CIS are registered but need Kaggle credentials, so they produce no numbers until supplied'. docs/dataset_research.md on this same branch says 'PaySim does not need a Kaggle account' (A16-01: open mirror registered as paysim_mirror, checksum-locked). A generator-trained model reaches PR-AUC 0.56 on it (seeds 0.35-0.69), against 1.00 for a PaySim-trained model, and `amount == oldbalanceOrg` alone gives precision 1.0 and recall 0.978 (A16-02). STATUS lists these as corrected headline figures. test_readme_opening_says_the_numbers_are_synthetic_and_real_paysim_never_ran enforces the wrong statement. Positioning 6a also calls PaySim 'real data', but PaySim is itself synthetic."
+  },
+  {
+   "id": "Release gate '0 times in 120' quoted without its scope (new, found by the verifier)",
+   "verdict": "confirmed",
+   "evidence": "The README release-gate row and positioning 6a/8 say the gate 'promoted retrains equivalent to the champion 0 times in 120 (STAT-01)'. The corrected STAT-01 on worktree-sprint, and STATUS, limit that figure to the shipped champion (threshold 0.605). With a seed retrain as champion, the same gate promotes the best challenger 24-28/30 and promotes models that are worse in population in up to 12 of 180 decisions. The gate also has no FPR, precision or cost check. The verifier noted that 'cannot promote' was stated too generally. A20 repeats the uncorrected reading."
+  },
+  {
+   "id": "Other numbers traced to sources",
+   "verdict": "confirmed",
+   "evidence": "Every figure below matches its source. OOD router +21 [7.3, 30.8] at c_r=0, a=0.95 (a05 sensitivity.csv). A05-01: +104 [+72, +132], break-even 0.049 [0.002, 0.105], -27 [-57, -1]. Ops: 3.08 [1.83, 5.94] money and 1.16 [1.11, 1.22] count. DR-02: 47/58 in 94 alerts vs 53 in 92, McNemar p=0.11; 0.930 vs 0.794 on 1,170 fresh frauds. DR-03: 0.829 -> 0.368. A01-15: 0.873-0.912 and 0.79-0.92. AUD-25: 0.845. STAT-13: Holm keeps 11 of 29. SEC-01: 78 MB body, 2.3 MB vs 387 MB. Architecture: 3.3e-16, and 30 path constants left on the branch. Conformal: 618 vs 30. LLM gate: 27.7% of 1,074 after fixes, 17.6% faithful rejected, 71% contract scope (autonomous_sprint_status.md:86). A17-01: 87-100% is the log-loss share. Size counts (49 modules, 39 scripts, 52 targets, 13,569 docs lines) are in facts.json at 94907c2."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/",
+   "verdict": "correct",
+   "note": "The branch makes no src/ changes, so there was nothing to revert-test. The bugs it found in files it does not own (Dockerfile, notebook 02, runlog/tracking) are pinned as strict xfails in tests/test_sprint_portfolio.py, as the brief requires."
+  },
+  {
+   "file": "tests/test_sprint_portfolio.py",
+   "verdict": "questionable",
+   "note": "The three strict xfails are well built: each fails on its stated condition, and the Docker test turns any other failure into pytest.fail. The README guard tests are useful. However, test_readme_opening_says_the_numbers_are_synthetic_and_real_paysim_never_ran asserts 'never been run', which contradicts docs/dataset_research.md (the open PaySim mirror was used), so it locks in an inaccurate claim."
+  },
+  {
+   "file": "scripts/sprint/a20-portfolio/notebook_split_skew.py",
+   "verdict": "correct",
+   "note": "It reproduces the notebook's cell faithfully and uses a paired, class-stratified bootstrap on the same rows. Results reproduce: seed 1 matches exactly, and the shipped-model interval matches within resampling noise."
+  },
+  {
+   "file": "scripts/sprint/a20-portfolio/image_smoke.py",
+   "verdict": "correct",
+   "note": "It replays the Dockerfile and .dockerignore layout in place of a Docker build, and uses the real app through TestClient with auth on. The output matches the claims. The limitation (no real image) is disclosed."
+  },
+  {
+   "file": "scripts/sprint/a20-portfolio/facts.py",
+   "verdict": "correct",
+   "note": "The counts match an independent re-implementation. When run, it overwrites the committed facts.json, so I did not run it. The size section was computed at --size-at 94907c2, not at the default 31ce390 named in its docstring. This is harmless but could confuse a reader."
+  },
+  {
+   "file": "README.md",
+   "verdict": "questionable",
+   "note": "Only the hand-written sections changed: the generated summary block between the markers has the same md5 on worktree-sprint and HEAD. Most corrections are accurate and well sourced. Remaining problems: the PaySim statements (contradict A16), the release gate's 0/120 without its scope, and the LLM gate's 28% given without noting that it is a corpus-composition figure."
+  },
+  {
+   "file": "docs/project_positioning.md",
+   "verdict": "questionable",
+   "note": "Careful, evidence-first and mostly traceable. It has the overstatements listed in this verdict, mainly in the resume bullet and in section 7 #3."
+  }
+ ],
+ "ownership_violations": [],
+ "overstatements": [
+  "Resume bullet: 'turned each finding into a fix or a pinned regression test'. Many findings are open with no pinned test (for example A20-08 and A20-09 here, and many audit proposals). The doc's own caveat admits this, but the bullet itself overstates.",
+  "Resume bullet: 'audited its own claims'. It reads as the candidate's own audit work, but the audits were written by AI agents. Section 5 advises disclosing this up front, yet the bullet does not.",
+  "Section 7 #3: 'Anyone can regenerate every model number'. Only the test metrics were shown to reproduce, on one machine with fixed library versions (REP-01). 8 of 24 summary bullets do not reproduce (A20-10).",
+  "README opening, mermaid diagram, Kaggle paragraph and benchmark line: 'PaySim needs a Kaggle account and has never been run' / 'produce no numbers until supplied'. docs/dataset_research.md (A16-01, A16-02) used an open mirror, which needs no Kaggle account, and reports PR-AUC 0.56 (0.35-0.69) for a generator-trained model and recall 0.978 at precision 1.0 for the one-line rule.",
+  "README release-gate row and positioning 6a/8: 'promoted equivalent retrains 0 times in 120 (STAT-01)' with no scope. The corrected STAT-01 limits this to the shipped champion. Against a seed-retrain champion the gate promotes the best challenger 24-28/30 and sometimes promotes worse models (up to 12/180).",
+  "Positioning 6a: 'evaluate once on real data (PaySim or IEEE-CIS)'. PaySim is itself synthetic.",
+  "README and positioning: 'the gate catches 28% of unfaithful notes'. The corrected LLM audit labels the all-bad-notes rate a corpus-composition figure and leads with contract scope (38% before the fixes, 71% after). The 71% is given alongside, but the 28% is not labelled as corpus-dependent.",
+  "Nit: README benchmark: 'Most of the calibration gain ... recovers 87-100%'. That range is the log-loss share. On Brier, the metric the same sentence names, it is 0.49-0.53 on ULB and synthetic (A17-01).",
+  "Nit: section 1 item 3: 'silently changes every downstream number'. Only the shipped model's metrics, the deployed decision and three retrains were measured, and the per-module effect is listed as unmeasured in section 12."
+ ],
+ "required_fixes": [
+  "Rewrite the README's PaySim statements: the opening sentence, the mermaid raw-data node, the Kaggle paragraph and the benchmark line 'PaySim and IEEE-CIS ... need Kaggle credentials'. They should say that the open PaySim mirror (itself synthetic) is registered as paysim_mirror and needs no Kaggle account, and that the documented pipeline has not been run on it. They should give A16's numbers: generator-trained model PR-AUC 0.56 (0.35-0.69 over three seeds), and `amount == oldbalanceOrg` alone at recall 0.978, precision 1.0. Update test_readme_opening_says_the_numbers_are_synthetic_and_real_paysim_never_ran to match, and change 'real data (PaySim or IEEE-CIS)' in positioning 6a.",
+  "Scope the STAT-01 figure wherever it is quoted (README release-gate row, positioning 6a and section 8). Write '0 of 120 against the shipped champion (threshold 0.605)', and add that with a seed-retrain champion the gate promotes the best challenger 24-28/30 and worse models in up to 12 of 180 decisions, and that it has no FPR, precision or cost check.",
+  "Resume bullet: change 'turned each finding into a fix or a pinned regression test' to wording that is literally true, for example 'turned many of the findings into fixes or pinned regression tests'. Also put the AI-agent authorship of the audits in the bullet or directly next to it, for example 'directed and checked AI-agent audits', not only in the advice paragraph.",
+  "Section 7 #3: replace 'Anyone can regenerate every model number' with 'the test metrics reproduce exactly on the same library versions (REP-01); 8 of 24 summary bullets differ (A20-10)'.",
+  "Label the LLM gate's 28% (27.7% of 1,074 after the fixes) as a corpus-composition figure, lead with the contract-scope rate (38% before the fixes, 71% after), and cite docs/llm_safety_red_team.md as corrected on worktree-sprint. On merge, rebase onto worktree-sprint (27 commits ahead) and re-check every cited figure against the corrected documents there."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "Merge with fixes. Every number I reproduced matches, and no ownership rules were broken, but the README and the resume framing repeat three claims that the project's corrected audits contradict or narrow. Tests and lint are green: 718 passed, 4 skipped, 44 xfailed, and ruff is clean, matching the specialist's CI replica.\n\n**Ownership:** the branch changes only README.md, and only its hand-written sections (the generated summary block has the same md5 on both branches). Everything else is in A20's own paths. There are no src/ changes, so there was nothing to revert-test.\n\n**Reproduced:**\n- The deployed decision and the bookkeeping signature, with an independent script: 12 frauds blocked, 43 reviewed, 3 allowed; 483 legitimate rows reviewed; 1.17% of traffic to review; the signature fires on 227 of 390 frauds and 0 of 299,610 legitimate rows.\n- A20-02: notebook 02 writes splits without the account-history columns (read from the code). Destination history differs on 43.4% of test rows and 56.9% of test frauds, also confirmed independently. Shipped-model PR-AUC falls 0.8887 to 0.8512 with a paired interval excluding zero; blocked frauds go from 12 to 8; the seed-1 retrain gives -0.0572, matching exactly.\n- A20-03: in the replayed Docker layout, /monitor answers 503, `fraud-monitor --reference` raises FileNotFoundError, and evasion_risk is null. No image was built.\n- A20-11: the run log calls a fresh clone dirty, confirmed from the code and a test.\n\n**Numbers traced:** most numbers quoted from other audits match their sources. That includes the OOD router's +21 at free review, A05-01's +104 and its 0.049 break-even, the operations audit's 3.08 and 1.16 cost ratios, DR-02 and DR-03, A01-15, STAT-13 and SEC-01.\n\n**Not re-run:** the 30-minute clean-copy runs (A20-06, -07, -10). They agree with the already-verified ARC-04 and REP-02. For A20-01, the commit ancestry supports it, but the fixing commit's message says three tests, not two.\n\n**Problems:**\n- **PaySim:** the README says PaySim \"needs a Kaggle account and has never been run\", and a test enforces that sentence. This contradicts docs/dataset_research.md on the same branch: the open PaySim mirror needs no account, and a generator-trained model reaches PR-AUC 0.56 on it.\n- **Release gate:** the figure \"0 of 120 equivalent retrains promoted\" is quoted without the corrected STAT-01's scope. It holds only against the shipped champion; against a seed-retrain champion the gate promotes the best challenger 24-28 times out of 30, and sometimes worse models.\n- **Resume bullet:** it overstates (\"turned each finding into a fix or a pinned regression test\") and does not say that AI agents wrote the audits.\n\nSection 7 #3's \"anyone can regenerate every model number\" is also too strong. No headline conclusion of A20's own findings is refuted: they are mostly documentation and product-hygiene findings and hold as stated."
+}

@@ -1,0 +1,86 @@
+{
+ "agent": "A09 fairness researcher, correction pass after independent verification",
+ "branch": "sprint/a09-fairness-fix",
+ "commits": [
+  "37c6b8a a09-fairness (fix): corrections after the independent verification complete (section 11 verdict table and fix mapping; FAIR-09 restated with medians and sign tests; FAIR-08 mechanism by ablation and scoped label; five bugs with the numbers that change; how each of 41 tests fails on pre-fix code; FAIR-15 resolved, FAIR-16 added; merged worktree-sprint; full suite 716 passed, 4 skipped, 41 xfailed; ruff clean)",
+  "b8c8dcf Merge branch 'worktree-sprint' into sprint/a09-fairness-fix",
+  "43aec05 a09-fairness (fix, WIP): audit document corrected after the independent verification",
+  "768ce01 a09-fairness (fix, WIP): log of the fairness tests against the specialist's versions of fairness.py and thresholds.py (75bdf09): exactly the two correction-pass tests fail",
+  "2575cd2 a09-fairness (fix, WIP): OOD type-column ablation, medians and sign tests for the policy comparison, behavioural FAIR-02/FAIR-03 tests, thresholds.evaluate fix, n/a footnote fix; pre-fix code: 41 of 46 tests fail"
+ ],
+ "fixes_applied": [
+  "Required fix 1 / overstatement 1 (section 1 item 6): now says 'Five bugs' and lists the published numbers that change once the reports are regenerated: amount-band ratio 3.99 to 4.04, origin balance 1.54 to 1.55, and the parity line '6 group(s) have their risk over- or understated' becomes 'every group with enough frauds is within 1.5x', with 9 groups getting no verdict. It also lists what stays the same: the 5-of-5 flags on the test split and the policy table (89 / 124 / 80, capped disparity 2.84).",
+  "Required fix 2 / overstatement 2 (FAIR-09): new script scripts/sprint/a09-fairness/paired_robustness.py writes experiments/results/a09-fairness/policies/paired_robustness.csv, with the median, a distribution-free CI, dearer/cheaper/same counts, an exact sign test and the four largest draws for every policy and model. Sections 1.4, 4, 5.5, 7 and 8 now give per_segment_cost[type] as median +2.3 [1.2, 3.3], dearer in 21 of 25 draws (p = 0.0009), with four draws carrying 65% of the +4.1 mean. They also give the verifier's independent draws (+0.5, 5 of 7 cheaper) and the replicate medians (-0.2 to -1.4 for m2-m4). 'No gain' stays statistically convincing (oracle bound 1%, 4 of 25 draws cheaper); 'dearer' is downgraded to directionally suggestive with a draw-sensitive size. The FAIR-09 title in section 4 is changed, and its status is now partially confirmed.",
+  "Required fix 3 / overstatement 3 (FAIR-08 mechanism): new script scripts/sprint/a09-fairness/ood_type_ablation.py writes experiments/results/a09-fairness/segments/ood_type_ablation.json. A refit with all columns reproduces the shipped flags exactly. Without the five type one-hot columns, the forest flags 5 of 423 legitimate DEBIT test rows instead of 50, overall 0.84% to 0.88%, and 16 of 58 frauds instead of 19. This matches the verifier's numbers. Sections 1.1, 4 and 5.4 cite this instead of asserting the mechanism, and the strict xfail reason in tests/test_sprint_fairness.py cites the ablation.",
+  "Overstatement 5 (FAIR-08 scope): the headline and the claims table now limit 'statistically convincing' to this shipped bundle on synthetic data, with its 1% OOD flag budget and DEBIT's 1% share (27x in the 100k refit). Severity stays HIGH because the finding was confirmed.",
+  "Required fix 4 / overstatement 4 (section 6): it now says how each of the 41 failing tests fails on the pre-fix code: 35 on behaviour, 4 only through the missing interface (named), 1 on the new ValueError contract, 1 on the FAIR-16 crash. Two behavioural tests were added that use only the pre-fix API and fail on the old behaviour with an AssertionError. test_old_signature_evaluate_flags_a_group_that_validation_never_saw: the old code gives 5 FPs where 15 are expected. test_old_signature_evaluate_judges_rows_the_same_whatever_they_are_scored_with: the old code gives 5 FPs alone and 796 with the crowd. The old-code log experiments/results/a09-fairness/gate/old_code_tests.txt was rerun: 41 failed, 3 passed, 2 xfailed.",
+  "New code fix FAIR-16 (LOW, predates the sprint) in src/fraud_detection/thresholds.py evaluate: a policy with no legitimate false positive raised AttributeError, because the audit summary has no columns. It now reports the policy with disparity NaN and worst_group ''. Regression test test_evaluate_reports_a_policy_without_false_positives_instead_of_failing fails on both the old and the specialist's code.",
+  "Verifier code-review nit fixed in src/fraud_detection/fairness.py write_report: the 'n/a' footnote was printed only when a group had no fraud; it now prints whenever a cell is n/a. Regression test test_report_explains_an_n_a_precision_in_a_segment_where_every_group_has_fraud fails on the specialist's code. The log experiments/results/a09-fairness/gate/specialist_code_tests.txt shows exactly these 2 tests fail against 75bdf09.",
+  "Required fix 5 (FAIR-15): already done on worktree-sprint by ea1d1f0. Marked resolved in section 4 and section 10. After the merge no strict xfail XPASSes, so no marker was removed.",
+  "Added section 11 'Independent verification'. It has a table of verdicts: confirmed FAIR-01/02/03/04/06/08/10/13/15; partially confirmed FAIR-07, FAIR-09; refuted none; not checked FAIR-05 (floor arithmetic only), FAIR-11, FAIR-12, FAIR-14. It gives the verifier's key numbers, maps every required fix, overstatement and code-review note to its correction, and states the recommendation 'merge with fixes'.",
+  "Added the verifier's numbers, labelled 'independent verification': section 5.2 (seed-101 file 4.71 / 4.32 / 1.79 / 1.54 / 1.17, 4 of 5); section 5.3 (null false-flag rates 10.7 / 35.5 / 57.9 / 88.8 / 100% and 1.2 / 9.4 / 30.2%); section 5.5 (+0.5 and -0.4 on independent draws, six draws reproduced, capped_fpr +31.0 / +46.5).",
+  "FAIR-07: the hourOfDay mechanism is marked as inferred, not ablated and not checked by the verifier (sections 1.2, 4, 5.2, 8); status set to partially confirmed.",
+  "FAIR-10: added the median +27.9 [21.0, 39.5] and 25 of 25 draws dearer, and noted that the verifier did not check the 2x-cap dominance or the per-group recall split (sections 1.5, 5.5).",
+  "Consistency corrections found while editing: FAIR-14 'within about 15%' changed to 17%, matching the section 5.10 table (amount q3 O/E 0.83). STAT-10 '1.18x' changed to 'high vs low 1.17x' to match the corrected statistics audit. Section 5.9 no longer puts small_amounts' realism down to the generator's bookkeeping signature; it cites docs/data_realism_audit.md DR-05 (the loss survives a bookkeeping-consistent generator). Test counts in section 4 corrected (FAIR-01 32, FAIR-02 4, FAIR-03 4, FAIR-13 2). Section 6 records the code-review notes (threshold_for_fpr returns 0.0 on empty input; apply raises without a default; a NaN amount falls in the top band). Section 10 lists the two new scripts and gives the final suite counts.",
+  "Merged worktree-sprint (b8c8dcf) with no conflicts. In src only api.py and research_dashboard.py changed, and neither is behind any number in the document, so no number needed rechecking. Full suite and ruff were rerun after the merge.",
+  "scripts/sprint/a09-fairness/ood_type_ablation.py docstring runtime corrected: 'about a minute' changed to 'a few seconds (about 5 s here)'."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Rewrite the README Segments/Thresholds summary lines ('5 of 5 segments exceed the 1.25x...', 'Capping per-segment FPR moves disparity 4.19 -> 2.84 at cost 89 -> 124')",
+   "reason": "README.md is not owned, and the lines are generated by src/fraud_detection/report.py:193-204, which is also not owned; exact change listed in orchestrator_todos"
+  },
+  {
+   "fix": "Regenerate reports/fairness.md and reports/threshold_policy.md with the fixed modules",
+   "reason": "regenerated reports are never committed by agents; the expected changes are documented in section 6 and listed in orchestrator_todos"
+  },
+  {
+   "fix": "Fix FAIR-08 in ood.py (fit the isolation forest without the type one-hot columns or use a per-type cutoff)",
+   "reason": "ood.py is not owned; the strict xfail test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often stays as the pending regression test"
+  },
+  {
+   "fix": "Change the NaN-amount mapping (with fitted edges a NaN amount falls in 'q5 largest', where pd.qcut gave NaN)",
+   "reason": "harmless per the verifier because schema validation rejects such rows before the audit; documented in section 6 instead of changing behaviour"
+  },
+  {
+   "fix": "Change threshold_for_fpr returning 0.0 on empty input, or apply raising ValueError without a default",
+   "reason": "both are intended: 0.0 is safe inside policies (max(global, cap)), and the only src caller (evaluate) passes a default; documented in section 6 as the verifier asked"
+  },
+  {
+   "fix": "Test the hourOfDay mechanism behind FAIR-07 by retraining without the feature, and independently check the 2x-cap dominance and per-group recall split for FAIR-10",
+   "reason": "needs retraining five models, beyond the small-experiment limits of this pass; the statements are now labelled inferred / not independently checked"
+  },
+  {
+   "fix": "Change the thresholds report text to label per_segment_cost 'no out-of-sample gain' (section 9 item 4)",
+   "reason": "a proposal, not a verifier requirement; changing generated report text would also touch tests outside the owned list (tests/test_trust.py checks the policy output)"
+  },
+  {
+   "fix": "Registry records for the two correction-pass experiments (paired_robustness, ood_type_ablation)",
+   "reason": "experiments/registry/a09-fairness/ is not in the owned list; the results are in committed files under experiments/results/a09-fairness/ and the doc says they have no registry record"
+  }
+ ],
+ "orchestrator_todos": [
+  "src/fraud_detection/report.py:197-204 (README summary block). Append to the Segments sentence: ' On the 2.4M-row population the shipped model exceeds it in 4 of 5 (hour band 1.16), and destination and origin balance exceed it largely by arithmetic (docs/fairness_deep_audit.md FAIR-05, FAIR-07).' Append to the Thresholds sentence: ' Out of sample the cap costs +40 [23, 57] per 45,000 transactions (median +28), and per-segment cost thresholds show no gain (cheaper in 4 of 25 validation draws; at most 1% to gain) (docs/fairness_deep_audit.md FAIR-09, FAIR-10).' Then regenerate README.md.",
+  "Regenerate reports/fairness.md with the fixed fairness.py. Expected: amount_band ratio 4.04 (was 3.99), origin_balance 1.55 (was 1.54), 'n/a' cells with the footnote, and the parity line becomes 'Every group with enough frauds has its mean predicted rate within 1.5x of its observed rate. 9 group(s) have fewer than 5 observed and expected frauds and get no verdict.' The 5-of-5 flags do not change. reports/threshold_policy.md should come out unchanged (89 / 124 / 80; capped disparity 2.84).",
+  "ood.py owner (FAIR-08): fit the isolation forest without the type one-hot columns (or use a per-type cutoff). On the shipped test split this takes legitimate DEBIT flags from 50 of 423 to 5 (overall 0.84% to 0.88%) but flags 16 of 58 frauds instead of 19 (experiments/results/a09-fairness/segments/ood_type_ablation.json). Measure the effect on deployed cost before shipping. Then remove the strict xfail marker on tests/test_sprint_fairness.py::test_ood_detector_does_not_hold_a_rare_legitimate_type_many_times_more_often and keep the test as the regression test.",
+  "src/fraud_detection/release.py and src/fraud_detection/scorecard.py call fairness.audit without edges (the AUD-37 remainder). Pass the training-fitted edges: edges = fairness.fit_edges(<training split frame>) or models/fairness.json['segment_edges'], then fairness.audit(df, pred, edges=edges).",
+  "scripts/sprint/a05-defenses/decisions.py:147-148: seg_thresholds uses caps.get(g, 1.0), which repeats FAIR-02 (a type missing from validation can never be flagged). Change it to np.array([caps.get(g, ops.t1) for g in types]), passing ops or t1 in, or use thresholds.apply(caps, types, p_raw, default=ops.t1). It changes nothing on the shipped split, where all five types are in validation.",
+  "docs/autonomous_sprint_status.md line 42 (and the note at line 106 and the resume list at line 122): change A09 'correction not started' to 'verified (5 fixes); corrected on sprint/a09-fairness-fix (merge with fixes)'. Build the a09 digest under experiments/results/orchestrator/digests/ from the corrected docs/fairness_deep_audit.md. In particular FAIR-09's strength is now 'no gain: statistically convincing; dearer: directionally suggestive', and FAIR-16 LOW is added.",
+  "docs/autonomous_sprint_results.json: two cross-link notes are now addressed in the doc. The fairness/A02 note (section 5.9 small_amounts realism) is corrected to cite DR-05. In the fairness/A03 note, 'A09 cites STAT-10's uncorrected 1.18x' is fixed: the doc now quotes 1.17x. Rebuild or adjust these notes when the results file is regenerated."
+ ],
+ "tests_status": "Full suite on the merged branch: 716 passed, 4 skipped, 41 xfailed, 0 failed, 266 s. It ran on b8c8dcf plus the final document and a script-docstring edit; src and tests are identical to the final commit 37c6b8a. tests/test_sprint_fairness.py: 44 passed, 2 strict xfailed (FAIR-05, FAIR-08), rerun after the final edits. Against the pre-fix fairness.py/thresholds.py (31ce390): 41 failed, 3 passed, 2 xfailed (gate/old_code_tests.txt). Against the specialist's versions (75bdf09): 2 failed (exactly the two correction-pass regression tests), 42 passed, 2 xfailed (gate/specialist_code_tests.txt).",
+ "lint_status": "ruff check src tests: All checks passed. ruff check scripts/sprint/a09-fairness: All checks passed.",
+ "statements_changed": [
+  "'Four bugs ... None of the published headline numbers changes' -> 'Five bugs ...; amount ratio 3.99 -> 4.04, origin 1.54 -> 1.55, parity verdicts change; the 5-of-5 flags and the policy table (89 / 124 / 80, 2.84) do not'",
+  "'per_segment_cost is more expensive on average, +4.1 [1.5, 6.8]; statistically convincing (m0)' -> 'no out-of-sample gain (statistically convincing: oracle bound 1%, cheaper in 4 of 25 draws); for m0 dearer in 21 of 25 draws, median +2.3 [1.2, 3.3], mean carried by four draws; independent verification +0.5 with 5 of 7 cheaper; replicates m2-m4 slightly negative medians; dearer is directionally suggestive, size draw-sensitive'",
+  "'the isolation forest isolates a rare one-hot column in few splits, so rarity alone reads as novelty' (asserted) -> 'shown by ablation: without the five type one-hot columns the forest flags 5 of 423 legitimate test DEBIT rows instead of 50 (overall 0.84% -> 0.88%; 16 of 58 frauds instead of 19)'",
+  "'FAIR-08 HIGH, statistically convincing' -> 'HIGH, statistically convincing for this one bundle on synthetic data; the ~10x depends on the 1% OOD flag budget and DEBIT's 1% share'",
+  "'37 of the 42 tests fail on the pre-fix code' -> '41 of 46 fail: 35 on the old behaviour (including two new behavioural FAIR-02/03 tests), 4 only through the missing interface, 1 on the new contract, 1 on the FAIR-16 crash'",
+  "'the hour disparity is learned noise' -> 'most likely learned noise through hourOfDay; inferred, not tested by ablation, not checked by the verifier'",
+  "'FAIR-15: not owned; for the orchestrator' -> 'resolved on worktree-sprint (ea1d1f0)'",
+  "'the attack's realism is that of the generator's bookkeeping signature' -> 'the data realism audit (DR-05) finds the small_amounts loss survives a bookkeeping-consistent generator: it reflects dependence on large fraud amounts; not rerun here'",
+  "'Per-group calibration within about 15%' -> 'within about 17%' (amount q3 O/E 0.83, as section 5.10 already showed)",
+  "'STAT-10 low vs high is 1.18x' -> 'high vs low 1.17x (1.18x in its first version)'",
+  "'Tests: 40 pass, 2 strict xfail; full suite 304 passed, 34 xfailed, 2 failed' -> '44 pass, 2 strict xfail; full suite after merging worktree-sprint 716 passed, 4 skipped, 41 xfailed'"
+ ]
+}

@@ -1,0 +1,117 @@
+{
+ "agent": "Verifier for A18 (ML baseline researcher), branch sprint/a18-baselines-r4 at 5ebeed9",
+ "branch_head": "5ebeed9295baf73f255d5f208f6083ba57097065",
+ "tests_pass": true,
+ "lint_pass": true,
+ "tests": "Full suite at 5ebeed9: 696 passed, 4 skipped, 42 xfailed, exit 0 (166 s). This matches the report. `ruff check src tests scripts/sprint/a18-baselines/` passes. tests/test_sprint_baselines.py gives 18 passed and 1 xfailed (the strict xfail for A18-10). I swapped in worktree-sprint's experiments.py, ran the three experiments.py regression tests, then restored the file. All three fail on the unfixed module: AssertionError 'balanced' is None; ValueError 'Pipeline.fit does not accept the sample_weight parameter'; 'DID NOT RAISE ValueError'. They pass with the fix.",
+ "findings": [
+  {
+   "id": "A18-01",
+   "verdict": "partially_confirmed",
+   "evidence": "The numbers reproduce. My own script (my own 13 red flags, LR balanced C=1, my own cost-threshold search on validation, scored against models/best.joblib) gives scorecard test PR-AUC 0.635 and cost 81 vs the HGB's 89 on the shipped split. From the cells: HGB minus scorecard has dataset means 2001 -28.0, 2002 -34.7, 2003 -45.0, 42 0.0. The t-interval over 4 datasets is [-57.6, +3.7] and over the 3 fresh draws [-57.2, -14.6]. The HGB is cheaper in 10/12 cells and in 9/9 fresh cells. Recall at 1% FPR is equal or near-equal in every cell, with the scorecard at about half the realised FPR. The framing is the problem. On the shipped split the cell's own paired bootstrap gives scorecard minus HGB cost -8 [-53, +31], p = 0.76. So 'on the shipped file the scorecard costs no more than the HGB' and 'on the project's own split the scorecard is the cheaper, 81 vs 89' read an absence of evidence as parity. The shipped file is one draw from the same generator as the three fresh draws, and on those the HGB is clearly cheaper. The finding should lead with the four-draw result, with the shipped-split interval next to it."
+  },
+  {
+   "id": "A18-02",
+   "verdict": "confirmed",
+   "evidence": "From the cells, HGB minus heuristic_3rule cost has pooled mean -82.4, dataset t-interval [-98.7, -66.1], and is negative in 12/12 cells. This matches the doc."
+  },
+  {
+   "id": "A18-03",
+   "verdict": "confirmed",
+   "evidence": "Recomputed from the cells. Tuned minus default PR-AUC is +0.0283, t4 [0.014, 0.042], 11/12 cells. Patience-200 only is +0.0294 [0.024, 0.035]. Tuned at patience 200 is +0.0155 [0.007, 0.023]. Cost over datasets is [-24.5, +2.1]. The 'half of it is early stopping' wording is a loose decomposition: patience alone equals the whole published gain, and the effects are not additive. The summary also says the patience-200 tuned model is 'the best configuration in the registry' without the caveat section 4.3 gives: its lead over the shipped model is not shown over datasets (PR-AUC [-0.005, 0.038]; cost -6.5, t4 [-24.9, +11.9]), and XGBoost has the lower mean cost."
+  },
+  {
+   "id": "A18-06",
+   "verdict": "confirmed",
+   "evidence": "HGB minus XGBoost cost is positive in 10/12 cells. Only 3 per-cell intervals exclude zero, all in XGBoost's favour (d2001_random, d2002_random, d2003_temporal). Dataset t-interval [-6.1, +23.8]. 'Directionally suggestive' is the right label."
+  },
+  {
+   "id": "A18-07",
+   "verdict": "confirmed",
+   "evidence": "I reran xgboost_selection.py and the output is byte-identical to the committed json (git diff empty). Validation PR-AUC 0.9100 vs 0.8859, test 0.8842 vs 0.8887, cost 93 vs 89, best_iteration 199 of 1000 with early stopping on the validation split. The 'inflated by early stopping' mechanism is plausible but not measured: on a single split with 58 frauds, a 0.026 val-to-test drop and 93 vs 89 are within noise. Validation cost also picks XGBoost (56 vs 66), so 'select on validation cost as well' would not change this selection."
+  },
+  {
+   "id": "A18-08",
+   "verdict": "confirmed",
+   "evidence": "The fix is at experiments.py:28-55. All three regression tests fail on worktree-sprint's module and pass on the fix, which I checked by revert and restore. The shipped HGB path is unchanged: prefix is '' and HGB has class_weight."
+  },
+  {
+   "id": "A18-09",
+   "verdict": "confirmed",
+   "evidence": "Pooled over 676 attacked frauds from the cells: small_amounts recall is HGB 0.27, XGB 0.33, RF 0.18, scorecard 0.24, logreg_log 0.20, rule_dest_unchanged 0.67 (clean 0.67). Under consistent_dest the rule drops to 0.00 while HGB keeps 0.83. Under combined the rule is 0.00, HGB 0.56, scorecard 0.26. Every number matches."
+  },
+  {
+   "id": "A18-10",
+   "verdict": "confirmed",
+   "evidence": "Code reading: evaluate.tune_threshold picks only among precision_recall_curve thresholds, so 'flag nothing' is never a candidate. The strict xfail test is in place and xfails."
+  },
+  {
+   "id": "A18-12",
+   "verdict": "partially_confirmed",
+   "evidence": "In rules_addendum.json, alert-matched H1 catches 546 and the HGB 633, with 16 vs 103 discordant, p = 9.5e-17, on well-matched test alerts (1138 vs 1133). This is convincing. For R_dest the rule catches 391 and the HGB 360, p = 0.03, but the test alert counts are not matched: 391 for the rule vs 374 for the HGB, so the HGB raised 17 fewer alerts. Pooled McNemar also double-counts frauds across designs, and the identity was found on the shipped file (fresh draws: p = 0.15). 'At least as good' at that budget is weak, and the doc correctly calls it directionally suggestive."
+  },
+  {
+   "id": "A18-13",
+   "verdict": "confirmed",
+   "evidence": "synth.py:152 draws partial-drain amounts as U(0.5, 0.95) of the balance, and half_or_more cuts at 0.5 (baselines.py:79). scorecard_sensitivity.json gives scorecard minus HGB cost of +26.9 (t over datasets [-3.7, 57.6]); no_half_or_more +49.6 [30.9, 68.3]; share 0.25/0.75/0.9 at +42.5/+37.2/+50.8 with every dataset interval above 0; with the identity flags +12.2 [5.9, 18.4]. All match. The table also discloses that removing the amount cuts lowers the scorecard's cost to +16."
+  },
+  {
+   "id": "A18-04",
+   "verdict": "confirmed",
+   "evidence": "HGB minus no_history PR-AUC +0.0633, t4 [0.035, 0.092], 12/12 cells. Cost -22.9, t4 [-33.8, -12.0]. The history features use no labels (sequence.py: counts and amounts only, strictly earlier steps)."
+  },
+  {
+   "id": "A18-05",
+   "verdict": "not_checked",
+   "evidence": "Not recomputed beyond seeing the hgb_tuned_no_abs_time row in the cell means."
+  },
+  {
+   "id": "A18-11",
+   "verdict": "not_checked",
+   "evidence": "The split-design effect intervals were not recomputed."
+  }
+ ],
+ "code_review": [
+  {
+   "file": "src/fraud_detection/experiments.py",
+   "verdict": "correct",
+   "note": "_final_step plus prefixed class_weight/sample_weight is a minimal and correct fix for Pipelines. It leaves the shipped HGB path identical. The regression tests fail on the unfixed module and pass on the fix."
+  },
+  {
+   "file": "src/fraud_detection/experiments.py",
+   "verdict": "questionable",
+   "note": "The new ValueError in _configured fires for any final estimator without class_weight, and learning_curve calls it too. If xgboost loads, train.py ships XGBClassifier, which has no class_weight. `fraud-experiments` would then crash outright. Before the fix it ran: the weighting rows were mislabeled, but the learning curve and the cost row were valid. Replacing a silent mislabel with a hard error is defensible, but it is a behaviour change beyond the Pipeline bug. Raising only in weighting_study, or marking the rows as not applicable and leaving learning_curve alone, would keep the change minimal."
+  },
+  {
+   "file": "src/fraud_detection/baselines.py",
+   "verdict": "correct",
+   "note": "New owned module. I checked the predicates against synth.py. The scorecard includes both origin_error and origin_consistent, which are exact complements; with L2 regularisation this works but is redundant. cost_threshold allows 'flag nothing' and matches evaluate.tune_threshold on continuous scores (tested)."
+  },
+  {
+   "file": "tests/test_sprint_baselines.py",
+   "verdict": "correct",
+   "note": "Tests are meaningful. The three experiments.py regression tests were checked by reverting the fix. The strict xfail correctly pins A18-10 in unowned evaluate.py."
+  }
+ ],
+ "overstatements": [
+  "A18-01 title and summary item 1: 'On the shipped file a 13-flag scorecard costs no more than the HGB' and 'on the project's own split the scorecard is the cheaper, 81 vs 89'. The cell's own paired interval is scorecard minus HGB -8 [-53, +31], p = 0.76. That is a non-result, not parity. The shipped file is one draw of the same generator, and on the three fresh draws the HGB is cheaper by 36 [21, 52], 9/9 cells.",
+  "Recommendation 1 proposes the headline 'a 13-flag scorecard: cost 81 vs 89 on the same split'. That is the single noisiest cell most favourable to the scorecard, with no interval. The four-draw result (HGB cheaper in 10/12 cells, -27 pooled) is the one to report.",
+  "Recommendation 2 says the scorecard is a useful fallback because it degrades 'differently under attack (A18-09)'. The doc's own A18-09 numbers contradict this. Under small_amounts the scorecard falls to 0.24, like the learned models (HGB 0.27). Under consistent_dest it keeps 0.71 vs the HGB's 0.83, and under combined 0.26 vs 0.56. Only the destination-books rules and the R_dest identity behave differently.",
+  "Summary item 2 says 'The best configuration in the registry is the tuned one with patience 200'. The caveat from section 4.3 is missing: the PR-AUC lead over the shipped model has dataset interval [-0.005, 0.038], the cost lead is not shown, and XGBoost has the lower mean cost (66 vs 69).",
+  "'Half of it is early-stopping patience' (A18-03): patience 200 alone gains +0.029, which is the whole published +0.028. The effects are not additive, so 'half' is a loose decomposition.",
+  "A18-07: 'a validation score inflated by early stopping on validation' is a mechanism inferred from one split with 58 test frauds. The 0.026 val-to-test drop and the 93 vs 89 cost are within noise. Also, A18-06 suggests an honestly early-stopped XGBoost is if anything cheaper, so shipping it is not shown to be harmful.",
+  "A18-12, R_dest at least as good as the HGB at its alert budget: on test the HGB raised 374 alerts vs the rule's 391, so the budgets are not matched on test. Pooled McNemar double-counts frauds shared across designs. The doc already labels this suggestive, but the summary wording 'catches at least as many' should carry the alert mismatch.",
+  "Section 7 says 'on real data rules are usually much weaker, and the HGB's margin would be expected to grow'. No evidence here supports this, and the same paragraph notes a near-perfect single rule on real PaySim."
+ ],
+ "ownership_violations": [],
+ "required_fixes": [
+  "A18-01 (title, findings table, summary item 1, section 5 row for README:94): put the per-cell interval next to every shipped-file number (scorecard minus HGB cost -8 [-53, +31] on the project's split, and the other two designs' intervals). Replace 'costs no more than' with 'not distinguishable from', and lead with the four-dataset result: HGB cheaper in 10/12 cells, -27 [-40, -13] pooled, [-58, +4] over datasets, driven by dataset 42.",
+  "Recommendation 1: do not propose 'cost 81 vs 89 on the same split' as the headline comparison without its interval. Propose the multi-draw paired comparison instead.",
+  "Recommendation 2: drop 'degrade differently under attack' for the scorecard. A18-09 shows it degrades like the learned models, and worse under combined. Keep the claim only for the destination-books rule and the R_dest identity.",
+  "Summary item 2: add that hgb_tuned_patience200's lead over the shipped model is not shown over datasets (PR-AUC [-0.005, 0.038]; cost not shown) and that XGBoost has the lower mean cost.",
+  "A18-12 summary: state that at the R_dest budget the HGB raised 374 test alerts against the rule's 391.",
+  "experiments.py: either confine the new ValueError to weighting_study, so learning_curve still runs for a model without class_weight such as XGBClassifier, or document in the finding that `fraud-experiments` will now fail outright when xgboost is the selected model (the A18-07 scenario)."
+ ],
+ "merge_recommendation": "merge_with_fixes",
+ "summary": "The main numbers reproduce and nothing is outside the owned paths, so this can merge once the wording fixes are made. Full suite: 696 passed, 4 skipped, 42 xfailed; ruff is clean. All 42 changed paths are in A18's allowed set. The branch merges cleanly into worktree-sprint, whose only overlapping change is synth.py's command-line main(); generate() is untouched.\n\nReproduced independently:\n- **A18-01:** on the shipped split my own scorecard gets PR-AUC 0.635 and cost 81, and models/best.joblib gets 0.8887 and 89. The dataset-level intervals recomputed from the cells match the report: HGB minus scorecard cost is [-58, +4] over 4 datasets and [-57, -15] over the 3 fresh draws.\n- **A18-07:** xgboost_selection.py reproduces byte for byte.\n- **A18-08:** all three regression tests fail when I swap in the unfixed experiments.py and pass after restoring it.\n- **A18-03, A18-04, A18-06, A18-09, A18-13:** the tuning, history, XGBoost, evasion and scorecard-sensitivity numbers all recompute from the committed cells and sensitivity json.\n\nThe problems are in framing, not numbers:\n1. **The shipped-file scorecard result is noise.** The headline that the scorecard costs no more than the HGB on the shipped file rests on one draw where the paired interval is -8 [-53, +31], p = 0.76. The three fresh draws from the same generator show the HGB clearly cheaper.\n2. **Recommendation 1 picks the wrong number.** It would make that noisiest, most scorecard-favourable cell the published headline, with no interval.\n3. **Recommendation 2 contradicts A18-09.** It calls the scorecard an attack-robust fallback, but A18-09 shows it degrades like the learned models and worse under combined.\n4. **The summary drops caveats** about the patience-200 model's lead and R_dest's test alert counts (374 vs 391).\n\nThe experiments.py fix is correct and leaves the shipped HGB path unchanged. Its new ValueError is stricter than the bug needed: it would make `fraud-experiments` crash outright if xgboost became the shipped model."
+}

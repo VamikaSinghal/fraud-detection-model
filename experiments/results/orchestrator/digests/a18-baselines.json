@@ -1,0 +1,522 @@
+{
+ "slug": "a18-baselines",
+ "summary": "All data is SYNTHETIC and PaySim-shaped: the shipped file plus three fresh draws from the same generator, giving 12 cells and 676 test frauds. On it, the shipped tuned HistGradientBoosting (HGB) clearly beats every folklore rule: cost -82 [-101, -65] against the 3-rule heuristic, 12/12 cells. It also beats the hand rule H1 at H1's alert budget (633 vs 546 frauds, p = 9.5e-17, rules_addendum.json), which overturns DR-02's 58-fraud 'cannot be told apart'. Against a 13-flag points scorecard the HGB is cheaper at the validation cost threshold in 10 of 12 cells (-27 [-40, -13] pooled), but the margin is not established over the four datasets ([-58, +4]). On the three fresh draws the HGB is cheaper by 36 [21, 52]; on the shipped file alone the two cannot be told apart (scorecard minus HGB -8 [-53, +31], p = 0.76), which is a non-result, not parity. What the complexity clearly buys is ranking (PR-AUC +0.24 [0.21, 0.27]; precision of the first 25 alerts 0.98 vs 0.71), while recall at a 1% FPR budget is indistinguishable (+0.002 [-0.008, 0.012]). The tuning gain is real in PR-AUC (+0.028 [0.016, 0.041]) but not shown in cost ([-24, +2] over datasets), and raising early-stopping patience alone gains as much (+0.029). small_amounts evasion hits every learned family (HGB 0.93 to 0.27, scorecard 0.91 to 0.24), while a destination-books rule keeps 0.67 but falls to 0 under consistent_dest. XGBoost would win train.py's selection if it could load (validation 0.9100 vs 0.8859), on a lead that did not carry over to test. The verifier recommended merge with fixes: 9 findings confirmed, 2 partially confirmed (A18-01 and A18-12; the framing was wrong, not the numbers), none refuted, 2 not checked. One experiments.py bug was fixed with four regression tests; an evaluate.tune_threshold defect is pinned by a strict xfail.",
+ "verification": {
+  "verified": true,
+  "recommendation": "merge_with_fixes. The verifier ran at 5ebeed9 on sprint/a18-baselines-r4: full suite 696 passed, 4 skipped, 42 xfailed; ruff clean; no ownership violations. The correction pass on sprint/a18-baselines-fix (head 4c5aad2) applied all six required fixes and every listed overstatement. Neither .claude/sprint/reports/a18-baselines.verdict.json nor a18-baselines.fix.json exists, so this digest uses the verdict and fix report that the run supplied inline. a18-baselines.report.json (16 Dec) is superseded wherever the corrected document differs. The correction pass's own additions have not been independently verified: the narrowed experiments.py fix, the fourth regression test, experiments_xgb_check.json, and the post-merge suite of 728 passed, 4 skipped, 42 xfailed.",
+  "confirmed": 9,
+  "partially_confirmed": 2,
+  "refuted": 0,
+  "not_reproducible": 0,
+  "not_checked": 2,
+  "main_corrections": [
+   "A18-01: 'On the shipped file a 13-flag scorecard costs no more than the HGB' and 'on the project's own split the scorecard is the cheaper, 81 vs 89' -> 'the HGB is cheaper than the scorecard in 10 of 12 cells (-27 [-40, -13] pooled, [-58, +4] over datasets; fresh draws -36 [-52, -21]); on the shipped file the two cannot be told apart (-8 [-53, +31], p = 0.76 random; +10 [-1, +21] temporal; -2 [-36, +31] grouped): a non-result, not parity'. Severity MEDIUM -> LOW.",
+   "Recommendation 1: the proposed headline 'a 13-flag scorecard: cost 81 vs 89 on the same split' -> a paired comparison over several draws (HGB cheaper in 10 of 12 cells, -27 [-40, -13] pooled, [-58, +4] over four datasets). One split cannot carry it.",
+   "Recommendation 2: the scorecard as a fallback that 'degrades differently under attack' -> 'standing baseline, not an attack-robust fallback'. It degrades like the learned models: small_amounts 0.24 vs HGB 0.27, consistent_dest 0.71 vs 0.83, and worse under combined, 0.26 vs 0.56. Only the destination-unchanged rule and R_dest degrade differently.",
+   "Summary item 2: 'the best configuration in the registry is the tuned one with patience 200' -> it has the highest mean PR-AUC (0.924), but its lead over the shipped configuration is not shown over datasets (PR-AUC [-0.005, 0.038]; cost -6 [-13, +0.2] pooled, [-25, +12] over datasets, cheaper in 7 of 12 cells), and XGBoost has the lower mean cost (66 vs 69).",
+   "A18-03: 'half of it is early-stopping patience' -> patience 200 alone gains +0.029, the whole published +0.028. The effects overlap (together +0.045 over the default by the means, less than their sum) and do not split the gain into parts.",
+   "A18-07: 'ships xgboost on a validation score inflated by early stopping on validation' -> it ships on a validation lead (0.910 vs 0.886) that did not carry over to test (0.884 vs 0.889, cost 93 vs 89). That is within noise on 58 frauds; the mechanism is plausible, not measured; shipping XGBoost is not shown to be harmful. Validation cost also picks XGBoost (56 vs 66), so cost-based selection would not change the pick.",
+   "A18-12: 'the identity is at least as good as the HGB / catches at least as many (391 vs 360)' -> 391 vs 360 caught, with 391 vs 374 test alerts. The budgets are matched on validation, not on test; the pooled McNemar double-counts frauds shared across designs; on the fresh draws p = 0.15. Weak evidence.",
+   "Section 7: 'on real data rules are usually much weaker, and the HGB's margin would be expected to grow' -> not measured here. The open-PaySim-copy rule result (amount == oldbalanceOrg: precision 1.0, recall 0.978) does not suggest rules are weaker there.",
+   "experiments.py: the first fix (5ebeed9) raised ValueError for a model without class_weight in the learning curve as well -> confined to the weighting study (learning_curve calls _configured(..., strict=False)), with a fourth regression test that fails on 5ebeed9's module.",
+   "Disputed point, resolved against the verdict: the verifier said fraud-experiments ran before the fix when XGBoost was the served model. experiments_xgb_check.json (correction pass) and REP-01's verified evidence show that train.py's XGBoost already exited 1 inside its early stopping ('Must have at least 1 validation dataset for early stopping'). The verifier's concern holds for a model without class_weight that does not early-stop, such as GaussianNB, and that is the case the narrowed fix restores."
+  ]
+ },
+ "findings": [
+  {
+   "id": "A18-01",
+   "title": "HGB vs a 13-flag points scorecard: cheaper at the validation cost threshold in 10 of 12 cells, but the margin is not established over four datasets; the shipped file alone is a non-result; the ranking gap is convincing",
+   "severity": "LOW (was MEDIUM; downgraded after verification)",
+   "strength": "directionally suggestive for the cost gap over four datasets; statistically convincing for the cost gap on the three fresh draws and for the PR-AUC and top-of-queue gap; a non-result for cost on the shipped file alone",
+   "claim": "SYNTHETIC, 12 cells. Cost at the validation threshold (10*FN + FP per ~45,000 test rows): HGB 75 vs scorecard 102. HGB minus scorecard is -27 [-40, -13] pooled and [-58, +4] over the four datasets; the HGB is cheaper in 10 of 12 cells, and the per-cell interval excludes zero in 4. Dataset means: 0 on the shipped file (42) and -28 / -35 / -45 on the fresh draws 2001-2003. Fresh draws only: the HGB is cheaper by 36 [21, 52] pooled and [15, 57] over the three datasets, in 9 of 9 cells. Shipped file, per-cell paired scorecard minus HGB: -8 [-53, +31] on the project's random split (81 vs 89, p = 0.76), +10 [-1, +21] temporal (p = 0.10), -2 [-36, +31] grouped (p = 0.94). That is absence of evidence, not parity. Recall at 1% FPR is 0.985 vs 0.983, +0.002 [-0.008, 0.012], tied in 7 of 12 cells; the scorecard realises 0.55% test FPR against the HGB's 1.03%. Ranking: PR-AUC +0.242 [0.210, 0.274] in 12 of 12 cells; precision of the first 25 alerts 0.98 vs 0.71. The model with the higher test PR-AUC had the higher test cost in 62 of 431 (cell, model pair) combinations (14%). At cost ratios of 50:1 and 100:1 the scorecard's excess is +11 [-39, 56] and +48 [-36, 125].",
+   "evidence": "experiments/results/a18-baselines/summary.json (comparisons.all.heuristics 'hgb_tuned-rule_scorecard'; cost_ratio_sensitivity); cells/d42_random.json, d42_temporal.json, d42_grouped.json (paired_vs_reference.delta.rule_scorecard.cost_cost); scorecard_sensitivity.json (pooled_vs_hgb_tuned.fresh_draws_only.rule_scorecard); tables.md; docs/baseline_comparison.md sections 1, 3, 4.2, 5",
+   "verification": "partially_confirmed. The numbers reproduce: the verifier's own scorecard scores PR-AUC 0.635 and cost 81 vs the HGB's 89. The framing that read the shipped-file non-result as parity has been corrected.",
+   "new": true,
+   "known_id": "none (related: AUD-20)"
+  },
+  {
+   "id": "A18-02",
+   "title": "The HGB beats every folklore rule heuristic and the cost-aware rule search",
+   "severity": "NOT AN ISSUE",
+   "strength": "statistically convincing",
+   "claim": "SYNTHETIC, 12 cells. HGB minus heuristic_3rule (which at its operating point is exactly H1): PR-AUC +0.515 [0.484, 0.544]; cost -82 [-101, -65] pooled and [-99, -66] over datasets (75 vs 158); recall at cost +0.125 [0.095, 0.156]. Against cost_rule the cost difference is -117 [-136, -99]; against heuristic_2rule it is -188 [-215, -161]. By sign the HGB is better in 12 of 12 cells for every heuristic and metric (Holm p < 0.01). Per-cell cost intervals against heuristic_3rule exclude zero in 10 of 12 cells; two have a lower bound of exactly 0. Three single folklore rules, including the earlier audit's E21 two-line rule, flag nothing at the cost point; rule_dest_unchanged saves 27 of 563 cost units.",
+   "evidence": "summary.json comparisons.all.heuristics (cells_ci_excludes_zero a_cheaper 10 for cost vs heuristic_3rule); cells/d2001_random.json and d2003_random.json (heuristic_3rule cost interval lower bound 0.0); docs/baseline_comparison.md section 4.2",
+   "verification": "confirmed (verifier: -82.4, dataset interval [-98.7, -66.1], negative in 12 of 12 cells)",
+   "new": false,
+   "known_id": "AUD-20 (re-tests its E21 rule-vs-model comparison on 12 cells)"
+  },
+  {
+   "id": "A18-03",
+   "title": "The tuning gain is real in PR-AUC but not shown in cost; raising early-stopping patience alone gains as much as the search",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing for the PR-AUC gain and the patience-only gain; directionally suggestive for cost; the patience-200 tuned model's lead over the shipped one is not shown over datasets",
+   "claim": "SYNTHETIC, 12 cells, one training run each. Tuned minus default: PR-AUC +0.028 [0.016, 0.041] pooled and [0.014, 0.042] over datasets, 11 of 12 cells; cost -11 [-21, -0.5] pooled and [-24, +2] over datasets (Holm 0.15). Raising the default's patience from 50 to 200 alone gives +0.029 [0.020, 0.038] ([0.024, 0.035]), the whole published gain. With patience 200 in both, the tuned parameters add +0.015 [0.007, 0.024]. Together the two give +0.045 over the default by the means, less than their sum: the effects overlap and do not split into a patience part and a search part. hgb_tuned_patience200 has the highest mean PR-AUC (0.924; cost 69), but its lead over the shipped model is +0.016 [0.009, 0.025] pooled and [-0.005, 0.038] over datasets. Its cost lead is -6 [-13, +0.2] pooled and [-25, +12] over datasets, cheaper in 7 of 12 cells, and XGBoost has the lower mean cost (66 vs 69). AUD-16 is wrong for PR-AUC and right for cost. The gain sits above A01-05's fresh-data +0.010 to +0.014 and close to the orchestrator's +0.033 [0.025, 0.041].",
+   "evidence": "summary.json comparisons.all.tuning; experiments/registry/a18-baselines/a18-baselines.tuning_vs_early_stopping.20261216T044854.8d135260fd.json; docs/baseline_comparison.md sections 1 item 2, 4.3",
+   "verification": "confirmed (verifier: +0.0283, t4 [0.014, 0.042]; 'half of it is early stopping' withdrawn as a loose decomposition; the caveat on the patience-200 model added)",
+   "new": false,
+   "known_id": "AUD-16 (refines; also A01-05, A01-15)"
+  },
+  {
+   "id": "A18-04",
+   "title": "Account-history features add value on every split design, including the destination-grouped split",
+   "severity": "NOT AN ISSUE",
+   "strength": "statistically convincing",
+   "claim": "SYNTHETIC, 12 cells. Removing the six *_prior_* counts and destIsNew lowers PR-AUC by 0.063 [0.047, 0.081] pooled ([0.035, 0.092] over datasets) and raises cost by 23 [12, 34] ([12, 34]), in 12 of 12 cells; the per-cell PR-AUC interval excludes zero in 11. By design: random +0.062 [0.038, 0.088], temporal +0.086 [0.052, 0.123], and grouped +0.040 [0.018, 0.064]. In the grouped design no test destination appears in training, so the gain is not memorised mule identity. The counts use strictly earlier steps only and no labels. The README's single-split -0.049 falls in this range. Balance-error features: -0.367 [0.333, 0.404], per cell 0.23 to 0.54; the README's -0.408 is the shipped split's value.",
+   "evidence": "summary.json comparisons.all.features; docs/baseline_comparison.md section 4.5",
+   "verification": "confirmed (verifier: +0.0633 [0.035, 0.092], 12 of 12 cells; cost -22.9 [-33.8, -12.0]; history features use no labels)",
+   "new": true,
+   "known_id": "none (related: AUD-08; A01-07, A01-14)"
+  },
+  {
+   "id": "A18-05",
+   "title": "Absolute time (step, dayOfMonth) adds nothing measurable, and does not hurt on the temporal split",
+   "severity": "LOW",
+   "strength": "statistically convincing per the document (summary item 3; a bounded null). The help on the temporal design is highly uncertain. The verifier did not check this finding.",
+   "claim": "SYNTHETIC, 12 cells. Removing step and dayOfMonth changes PR-AUC by +0.006 [-0.001, 0.012] pooled ([-0.002, 0.013] over datasets) and cost by +3 [-5, +10] ([-10, +15]); recall at 1% FPR is identical in 12 of 12 cells. On the temporal design (test steps 633-743 lie beyond training steps 1-521) the features help PR-AUC by +0.015 [0.000, 0.030] (over datasets [-0.006, 0.035]). This confirms AUD-07's E05. Recommendation: drop the features, which also removes a latent train/serve skew.",
+   "evidence": "summary.json comparisons.all.features 'hgb_tuned-hgb_tuned_no_abs_time'; docs/baseline_comparison.md section 4.5",
+   "verification": "not_checked",
+   "new": false,
+   "known_id": "AUD-07 (confirms E05)"
+  },
+  {
+   "id": "A18-06",
+   "title": "XGBoost early-stopped on 10% of its own training rows is cheaper than the shipped HGB in 10 of 12 cells",
+   "severity": "LOW",
+   "strength": "directionally suggestive",
+   "claim": "SYNTHETIC, 12 cells. HGB minus XGBoost cost is +9 [1, 17] pooled (Holm p = 0.026) and [-6, +24] over datasets. The per-cell interval excludes zero in 3 cells, all in XGBoost's favour; XGBoost is dearer in 2 cells (d42_random +4, d2001_grouped +27). By design: random +13 [1, 26], temporal +13 [2, 25], grouped 0 [-16, +16]. PR-AUC differs by -0.008 [-0.021, 0.004]. The advantage is confined to the deployed 10:1 cost ratio and below: XGBoost minus HGB is +59 [-3, +123] at 100:1. Fit time is 4.9 s vs 17.6 s. Random forest (-0.14 PR-AUC, +61 cost), extra trees, logistic regressions and depth-limited trees are convincingly worse. Note that the cells do not early-stop XGBoost on the validation split, as train.py:88 does.",
+   "evidence": "summary.json comparisons.all.families 'hgb_tuned-xgboost'; cost_ratio_sensitivity; docs/baseline_comparison.md section 4.4",
+   "verification": "confirmed (verifier: positive in 10 of 12 cells; 3 per-cell intervals exclude zero; dataset interval [-6.1, +23.8])",
+   "new": true,
+   "known_id": "none (related: REP-01, A01-12)"
+  },
+  {
+   "id": "A18-07",
+   "title": "With xgboost loadable, fraud-train ships XGBoost on a validation lead that does not carry over to test; harm and mechanism not shown",
+   "severity": "LOW",
+   "strength": "The selection flip is a deterministic single run: one split, one Mac, scikit-learn's bundled libomp as a stand-in OpenMP runtime, Linux not run. The effect on test performance is not distinguishable from zero. The inflation mechanism is plausible but unsupported (not measured).",
+   "claim": "SYNTHETIC, shipped split. train.py's own build_models/fit, with XGBoost early-stopped on the validation split (train.py:88): validation PR-AUC 0.9100 vs 0.8859, so train.py:157 picks XGBoost. On test: PR-AUC 0.8842 vs 0.8887, cost 93 vs 89, recall 0.914 for both, precision 0.552 vs 0.576; best_iteration 199 of 1,000. With 58 test frauds, the 0.026 validation-to-test drop and the 4-unit cost gap are within noise. Validation cost also picks XGBoost (56 vs 66), so selecting on cost as well would not change the pick, and A18-06 suggests an honestly early-stopped XGBoost is if anything cheaper. The fix is not to exclude XGBoost but to give it an honest early-stopping split and record which candidates could load.",
+   "evidence": "experiments/results/a18-baselines/xgboost_selection.json; scripts/sprint/a18-baselines/xgboost_selection.py; docs/baseline_comparison.md section 4.8",
+   "verification": "confirmed (byte-identical rerun; the mechanism wording was narrowed)",
+   "new": true,
+   "known_id": "REP-01 (re-reports this sprint's reproducibility finding, which is not in audit_findings.json); A01-12"
+  },
+  {
+   "id": "A18-08",
+   "title": "experiments.py could not reweight a scikit-learn Pipeline (fixed)",
+   "severity": "LOW",
+   "strength": "Not a statistical claim. It is deterministic: regression tests fail on the unfixed module and pass on the fix.",
+   "claim": "_configured looked for a top-level class_weight parameter, which a Pipeline exposes only as <step>__class_weight. So for train.py's logistic-regression Pipeline, the weighting study's 'none' row silently kept balanced weights, and the 'cost' row crashed (ValueError: Pipeline.fit does not accept the sample_weight parameter). A model without class_weight was reported under both 'none' and 'balanced' with its own weighting. The fix (experiments.py:28-61) sends class weighting and sample weights to the pipeline's final step. The weighting study now raises ValueError for a model without class_weight, while the learning curve keeps such a model's own weighting (strict=False, narrowed after verification). Consequence: fraud-experiments, which runs the weighting study first, exits 1 for any served model without class_weight. For train.py's XGBoost it already exited 1 before the fix, in early stopping (REP-01). The bug was latent for the shipped run, since the best model is the HGB; experiments.json is unaffected.",
+   "evidence": "src/fraud_detection/experiments.py:28-61; tests/test_sprint_baselines.py (four experiments.py tests); experiments/results/a18-baselines/experiments_xgb_check.json; docs/baseline_comparison.md section 4.9",
+   "verification": "confirmed. The verifier checked the first three tests by revert and restore at 5ebeed9. The narrowing, the fourth test and experiments_xgb_check.json come from the correction pass and are not independently verified.",
+   "new": true,
+   "known_id": "none"
+  },
+  {
+   "id": "A18-09",
+   "title": "small_amounts evasion holds for every learned family; robustness depends on whether the decision reads the destination's books, and the ranking reverses under consistent_dest",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing (the proposed mechanism is plausible but not tested)",
+   "claim": "SYNTHETIC, 676 attacked test frauds pooled over 12 cells, each model at its own validation cost threshold. Recall under small_amounts: HGB 0.93 -> 0.27, XGBoost 0.94 -> 0.33, random forest 0.85 -> 0.18, scorecard 0.91 -> 0.24, log-scaled logistic regression 0.64 -> 0.20 (relative losses 44-91% across ten learned models). The rule 'TRANSFER/CASH_OUT and the destination's balance did not move' keeps 0.67 -> 0.67, with 325 frauds only it catches vs 54 only the HGB catches (p = 3e-48), but it costs seven times as much on clean data (536 vs 75). Under consistent_dest every rule that reads the destination falls to 0, while the learned models keep 0.46-0.83 (HGB 0.83, scorecard 0.71). Under combined they keep 0.26-0.56 (HGB 0.56, scorecard 0.26), extra trees aside. The no-history HGB falls to 0.32 under combined. consistent_dest is an upper bound, since a real sender cannot book the destination's balance (AUD-15). Pooled frauds partly overlap across designs, so McNemar p-values are somewhat optimistic. Only the legacy adversarial.py attacks were used.",
+   "evidence": "summary.json evasion.all; tables.md; docs/baseline_comparison.md section 4.7",
+   "verification": "confirmed (every number matches)",
+   "new": true,
+   "known_id": "DR-05 (extends it to every family; this sprint's data-realism finding); related AUD-15"
+  },
+  {
+   "id": "A18-10",
+   "title": "evaluate.tune_threshold never considers flagging nothing",
+   "severity": "LOW",
+   "strength": "Not a statistical claim: a deterministic code defect, pinned by a strict xfail",
+   "claim": "tune_threshold chooses only among precision_recall_curve thresholds, so a constant or useless score is forced to flag every row. On a constant score it gives cost 5,000 instead of 100. No shipped model is affected, since each beats flagging nothing. A18's own baselines.cost_threshold adds 'flag nothing' as a candidate and matches tune_threshold on continuous scores (tested).",
+   "evidence": "src/fraud_detection/evaluate.py:31-41; strict xfail tests/test_sprint_baselines.py::test_tune_threshold_can_choose_to_flag_nothing",
+   "verification": "confirmed (code reading; the xfail is in place and fails as intended)",
+   "new": true,
+   "known_id": "none"
+  },
+  {
+   "id": "A18-11",
+   "title": "No split-design effect on the HGB across four datasets",
+   "severity": "NOT AN ISSUE",
+   "strength": "The document gives no label. This is a null result with wide intervals (3 degrees of freedom); this digest reads it as highly uncertain. The verifier did not check it.",
+   "claim": "SYNTHETIC. Temporal and grouped cells minus the random cell of the same dataset (t-interval over 4 datasets): HGB PR-AUC +0.023 [-0.052, 0.098] temporal and +0.026 [-0.024, 0.077] grouped; cost per test fraud -0.25 [-1.31, 0.81] and -0.09 [-0.53, 0.34]. One PR-AUC interval of 56 excludes zero (the scorecard on the temporal design, -0.063 [-0.116, -0.010]). On this generator, neither the random split's destination overlap (48% of test destinations seen in training, vs 0% under the grouped split) nor its interleaving in time inflates the HGB's numbers. AUD-08's concern remains valid for real data.",
+   "evidence": "summary.json design_effects; docs/baseline_comparison.md section 4.6",
+   "verification": "not_checked",
+   "new": false,
+   "known_id": "AUD-08 (re-tested on this generator); confirms A01-03, A01-09"
+  },
+  {
+   "id": "A18-12",
+   "title": "POST HOC: the HGB clearly beats hand rule H1 at H1's alert budget; at the tiny budget of the zero-false-positive identity R_dest, the identity caught more frauds, on weak evidence",
+   "severity": "LOW (post hoc)",
+   "strength": "statistically convincing for the H1 part. Highly uncertain for the R_dest part: the document calls it 'directionally suggestive at most' and 'weaker still' than the other post hoc material.",
+   "claim": "SYNTHETIC, 676 test frauds, HGB threshold alert-matched on validation. H1 vs HGB: 546 vs 633 caught, with 1,138 vs 1,133 test alerts (16 vs 103 discordant, exact McNemar p = 9.5e-17), HGB ahead in 12 of 12 cells. On the fresh draws alone: 394 vs 459, 10 vs 75 discordant, p = 2e-13. So DR-02's 'cannot be told apart' (47 vs 53 of 58, p = 0.11) was a sample-size effect. R_dest (about 33 alerts per test split) vs HGB: 391 vs 360 caught, with 391 vs 374 test alerts (111 vs 80 discordant, p = 0.03), rule ahead in 8 of 12 cells. Three things weaken this. The budgets are matched on validation, not on test, and the HGB raised 17 fewer test alerts. The pooled McNemar counts frauds twice when they sit in two designs' test splits. R_dest was found on the shipped file, so only the fresh draws are out of sample, and there: 275 vs 257 caught, 275 vs 271 alerts, 79 vs 61 discordant, p = 0.15. At the cost point R_dest alone costs +163 [136, 189] more than the HGB, and H1 costs +82 [65, 101] more.",
+   "evidence": "experiments/results/a18-baselines/rules_addendum.json (pooled.alert_matched; cells.*.alert_matched; pooled.comparisons); tables.md; docs/baseline_comparison.md section 4.2b",
+   "verification": "partially_confirmed (the H1 part is convincing on well-matched alerts; R_dest's test alerts are not matched, and pooling double-counts)",
+   "new": true,
+   "known_id": "DR-02 (confirms its verifier's correction), DR-01 (this sprint's data-realism findings)"
+  },
+  {
+   "id": "A18-13",
+   "title": "POST HOC: the scorecard owes part of its strength to a constant that matches the generator and all of it to the destination-ledger flags; with the identity flags added it comes within 12 cost units of the HGB",
+   "severity": "LOW (post hoc)",
+   "strength": "directionally suggestive (post hoc refits; the cuts were not compared with one another directly)",
+   "claim": "SYNTHETIC, 12 cells; scorecard minus HGB cost. The registry scorecard is at +27 [14, 40] ([-4, 58] over datasets). Its half_or_more flag cuts at 0.5 of the balance, exactly the lower bound of the generator's U(0.5, 0.95) partial drains (synth.py:152). Cut at 0.25 / 0.75 / 0.9 instead, the excess is +42 / +38 / +51, with every dataset interval above zero ([36, 49] / [14, 60] / [29, 73]). With the flag removed: +50 [35, 64] ([31, 68]). With the destination-ledger flags removed: +407 [373, 441]. With the round-number amount cuts removed, ranking gets worse (PR-AUC -0.305 vs -0.241) but cost drops (+16 [4, 27]). Adding dest_funded and the R_dest identity flag gives +12 [0, 23] ([6, 18]) and PR-AUC -0.056 [-0.075, -0.037], with the HGB cheaper in 8 of 12 cells; on the fresh draws +13 [-1, 27] ([2, 24]). Two of the flags, origin_error and origin_consistent, are exact complements (baselines.py:82-83); this is noted, and the scorecard is left unchanged.",
+   "evidence": "experiments/results/a18-baselines/scorecard_sensitivity.json (pooled_vs_hgb_tuned.all and .fresh_draws_only); src/fraud_detection/synth.py:152; docs/baseline_comparison.md section 4.10",
+   "verification": "confirmed (all values match scorecard_sensitivity.json)",
+   "new": true,
+   "known_id": "none (related: AUD-20, DR-01)"
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "AUD-16: 'Tuning gain is not distinguishable from noise'",
+   "where": "docs/audit_findings.json AUD-16",
+   "evidence": "Partly invalidated. Wrong for PR-AUC: +0.028 [0.016, 0.041] over 12 cells, 11 of 12, also over datasets [0.014, 0.042]. Right for the cost at the validation threshold: -11 [-21, -0.5] pooled, [-24, +2] over datasets, Holm 0.15. Raising patience alone gains as much PR-AUC (+0.029). Source: summary.json comparisons.all.tuning."
+  },
+  {
+   "claim": "Test 'PR-AUC 0.8887' read as the value the system's complexity adds",
+   "where": "README.md:94",
+   "evidence": "Weakened. On the same split a 13-flag scorecard has PR-AUC 0.635, and in cost the two cannot be told apart (81 vs 89; scorecard minus HGB -8 [-53, +31], p = 0.76). Over 12 cells the HGB is cheaper in 10 (-27 [-40, -13] pooled, [-58, +4] over datasets; fresh draws -36 [-52, -21]), and recall at 1% FPR is indistinguishable (+0.002 [-0.008, 0.012]). The complexity buys top-of-queue precision more than it changes the decision."
+  },
+  {
+   "claim": "'hist_gradient_boosting wins on validation PR-AUC' read as 'the HGB is the best model family'",
+   "where": "README.md:94; train.py:157",
+   "evidence": "True only among the three candidates train.py trains here (12 of 12 cells). With xgboost loadable, train.py ships XGBoost (validation 0.9100 vs 0.8859, xgboost_selection.json). XGBoost early-stopped honestly is cheaper in 10 of 12 cells (directionally suggestive)."
+  },
+  {
+   "claim": "Implicitly, 'the tuned model is the better configuration' (hyperparameters from a seeded random search)",
+   "where": "README.md:97",
+   "evidence": "Patience 200 alone matches the search (+0.029 vs +0.028 PR-AUC). Patience 200 plus the search beats the shipped configuration in PR-AUC pooled (+0.016 [0.009, 0.025]) but not over datasets ([-0.005, 0.038]), and in cost not at all (-6 [-13, +0.2] pooled, [-25, +12] over datasets)."
+  },
+  {
+   "claim": "'small_amounts cuts recall from 91% to 22%' read as a weakness of this model",
+   "where": "README.md:100",
+   "evidence": "It is a property of every learned family tested (HGB 0.93 -> 0.27, XGBoost 0.33, forest 0.18, scorecard 0.24, logistic regression 0.20), and not of a destination-books rule (0.67 -> 0.67). Source: summary.json evasion.all."
+  },
+  {
+   "claim": "POST HOC: the booster 'cannot be told apart' from the bookkeeping rule H1 (47 vs 53 of 58 frauds, p = 0.11)",
+   "where": "docs/data_realism_audit.md DR-02",
+   "evidence": "At H1's alert budget over 676 frauds: 633 vs 546 caught (103 vs 16 discordant, p = 9.5e-17; test alerts 1,133 vs 1,138), HGB ahead in 12 of 12 cells. It was a sample-size effect, as DR-02's own verifier already found on 1,170 fresh frauds (rules_addendum.json)."
+  },
+  {
+   "claim": "Implicitly, 'the validation PR-AUC ranking is the decision ranking' (model selection by validation PR-AUC)",
+   "where": "src/fraud_detection/train.py:157",
+   "evidence": "Over all baselines, validation PR-AUC and validation cost pick different models in 3 of 12 cells. Higher test PR-AUC came with higher test cost in 62 of 431 model pairs (14%). The scorecard trails by 0.24 PR-AUC in every cell, yet cannot be told apart from the HGB in cost on the shipped file. Directionally suggestive."
+  },
+  {
+   "claim": "A18's own pre-verification statements: the scorecard 'costs no more than the HGB' on the shipped file (MEDIUM); 'half of [the tuning gain] is early-stopping patience'; XGBoost's validation score 'inflated by early stopping'; R_dest 'at least as good' without the 391 vs 374 test alerts; 'a 13-flag scorecard costs 81 vs 89 on the same split' as an invalidation of README:94; 'on real data rules are usually much weaker'",
+   "where": ".claude/sprint/reports/a18-baselines.report.json and docs/baseline_comparison.md at 5ebeed9 (sprint/a18-baselines-r4)",
+   "evidence": "Overstatements listed in the verifier's verdict, all restated in the corrected document (section 10). The structured report was not updated, so it must not be quoted."
+  }
+ ],
+ "survived": [
+  {
+   "claim": "The HGB beats every folklore rule, the cost-aware rule search and every non-boosting family except the scorecard in PR-AUC, cost and recall at cost in 12 of 12 cells, and is better or tied at both FPR points in every cell (on this generator)",
+   "evidence": "summary.json comparisons.all.heuristics and .families; docs/baseline_comparison.md section 6"
+  },
+  {
+   "claim": "README: balance-error features are the most load-bearing group",
+   "evidence": "-0.367 [0.333, 0.404] PR-AUC over 12 cells (per cell 0.23 to 0.54); the published -0.408 is the shipped split's value (summary.json comparisons.all.features)"
+  },
+  {
+   "claim": "Account history helps, and is leakage-safe (README); the published ablation's -0.049 comes from one split",
+   "evidence": "+0.063 [0.047, 0.081] PR-AUC, 12 of 12 cells, every design including destination-grouped (+0.040 [0.018, 0.064])"
+  },
+  {
+   "claim": "AUD-07 E05: removing step and dayOfMonth costs nothing",
+   "evidence": "+0.006 [-0.001, 0.012] PR-AUC, cost +3 [-5, +10] over 12 cells, including the temporal design"
+  },
+  {
+   "claim": "A01-03 and A01-09: the random split's mule overlap and interleaving in time do not inflate performance on this generator",
+   "evidence": "Design effects over four datasets: +0.023 [-0.052, 0.098] temporal, +0.026 [-0.024, 0.077] grouped (wide 3-df intervals)"
+  },
+  {
+   "claim": "The shipped model reproduces exactly from the processed files and models/tuned_params.json",
+   "evidence": "d42_random: PR-AUC 0.8887, threshold 0.6053, precision 0.576, recall 0.914 (53/58), 161 iterations, small_amounts recall 0.224 (summary.json 'reproduction'). All 12 cells reproduce a second run to 2.2e-16 (rerun_check.json)."
+  },
+  {
+   "claim": "The project's own selection among logistic regression, random forest and the HGB picks the HGB",
+   "evidence": "Validation PR-AUC and validation cost both pick the HGB in 12 of 12 cells, and it is also the test-cheapest of the three in 12 of 12 (summary.json 'selection')"
+  },
+  {
+   "claim": "REP-01: with xgboost loadable, it wins train.py's validation selection, and fraud-experiments exits 1",
+   "evidence": "xgboost_selection.json: 0.9100 vs 0.8859, test 0.8842 vs 0.8887 (the verifier's rerun was byte-identical); experiments_xgb_check.json: 'Must have at least 1 validation dataset for early stopping' on the unfixed module"
+  },
+  {
+   "claim": "DR-02's verifier correction: the booster beats the bookkeeping rule once there are enough frauds",
+   "evidence": "633 vs 546 of 676 at H1's alert budget, p = 9.5e-17 (rules_addendum.json)"
+  },
+  {
+   "claim": "DR-05: small_amounts evades the booster but not a destination-books identity",
+   "evidence": "Holds, and extends to every learned family (A18-09); R_dest keeps 0.58 under small_amounts vs the HGB's 0.27 (tables.md)"
+  },
+  {
+   "claim": "A01-15: early stopping on the small hold-out is noisy, and patience 200 helps",
+   "evidence": "Patience 200 alone: +0.029 [0.020, 0.038] PR-AUC over 12 cells (summary.json comparisons.all.tuning)"
+  }
+ ],
+ "bugs": [
+  {
+   "what": "experiments.py could not reweight a scikit-learn Pipeline (A18-08). The weighting study's 'none' row kept balanced weights for train.py's logistic-regression Pipeline; its 'cost' row crashed ('Pipeline.fit does not accept the sample_weight parameter'); a model without class_weight was reported under weightings it does not use.",
+   "where": "src/fraud_detection/experiments.py:28-61 (_final_step, _fit, _configured; learning_curve passes strict=False)",
+   "status": "Fixed. Regression tests in tests/test_sprint_baselines.py: test_weighting_none_switches_off_class_weight_inside_a_pipeline, test_cost_weighting_reaches_the_final_step_of_a_pipeline, test_weighting_study_refuses_a_model_it_cannot_reweight, test_learning_curve_still_runs_for_a_model_without_class_weight.",
+   "evidence": "The first three tests fail on worktree-sprint's unfixed module (checked by the specialist and the verifier by swapping the file in and restoring it). The fourth fails on 5ebeed9's first fix (correction-pass check, not independently verified). See experiments_xgb_check.json."
+  },
+  {
+   "what": "evaluate.tune_threshold never considers 'flag nothing', so a constant or useless score flags every row: cost 5,000 instead of 100 on a constant score (A18-10)",
+   "where": "src/fraud_detection/evaluate.py:31-41",
+   "status": "Open (evaluate.py is not A18's file). Pinned by the strict xfail tests/test_sprint_baselines.py::test_tune_threshold_can_choose_to_flag_nothing. No shipped model is affected.",
+   "evidence": "Code reading, confirmed by the verifier; the strict xfail still fails as intended after the merge"
+  },
+  {
+   "what": "fraud-experiments exits 1 when the served model is train.py's XGBoost, because experiments._fit refits it without an eval_set ('Must have at least 1 validation dataset for early stopping'). Since the A18-08 fix it also exits 1 with a ValueError for any served model without class_weight, because the weighting study, which runs first, raises by design.",
+   "where": "src/fraud_detection/experiments.py (_fit; weighting_study; main calls weighting_study before learning_curve)",
+   "status": "Open, documented only (docs/baseline_comparison.md section 4.9; routed with REP-01). No test pins the crash.",
+   "evidence": "experiments/results/a18-baselines/experiments_xgb_check.json; REP-01 in docs/reproducibility_audit.md (its verifier reproduced the error)"
+  },
+  {
+   "what": "Which model train.py ships depends on whether xgboost can load. XGBoost early-stops on the validation split that then ranks it, and nothing records which candidates were skipped. So README:94 'hist_gradient_boosting wins on validation PR-AUC' holds only among three candidates. A18-07 confirms REP-01.",
+   "where": "src/fraud_detection/train.py:23-28, :88, :157; README.md:94",
+   "status": "Open. The unrecorded-candidates part is pinned by the strict xfail tests/test_sprint_repro.py::test_training_records_which_candidate_models_were_unavailable (REP-01). The README wording is an item on the final checklist (after A20).",
+   "evidence": "xgboost_selection.json: validation 0.9100 vs 0.8859; test 0.8842 vs 0.8887; validation cost 56 vs 66"
+  },
+  {
+   "what": "A01-10's line citations go stale when this branch merges. The weighting study's choice of its 'lowest cost' row by test cost moves from experiments.py:93 to experiments.py:113 (experiments.write_report).",
+   "where": "tests/test_sprint_methodology.py:88 (the strict xfail's reason string); docs/deep_methodology_audit.md lines 143, 160, 582, 704; the STATUS.md methodology line",
+   "status": "Open, documented only (fix report's orchestrator todos). The underlying A01-10 defect stays pinned by the strict xfail test_weighting_study_recommendation_does_not_depend_on_test_results.",
+   "evidence": "git show sprint/a18-baselines-fix:src/fraud_detection/experiments.py (line 113) vs worktree-sprint (line 93)"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "12-cell baseline comparison (26 registered models)",
+   "design": "4 datasets x 3 split designs: the project's stratified random 70/15/15; temporal by step quantiles (q70/q85); destination-grouped (70/15/15 of destinations). Every operating point is chosen on validation only: cost 10*FN + FP with 'flag nothing' allowed, plus tie-aware FPR points at 0.1% and 1%. Each test split is scored once, and every model is paired with hgb_tuned on the same resampled test rows. Comparison families were fixed before pooling, with Holm adjustment within each family.",
+   "data": "SYNTHETIC PaySim-shaped (fraud_detection.synth): the shipped file (dataset 42; 300,000 rows, 390 frauds) and fresh draws synth.generate(300_000, 0.0013, seed) for seeds 2001-2003",
+   "scale": "12 cells; 676 test frauds (40-75 per cell) among 42,600-45,000 test rows per cell; training sets of 263-285 frauds; one model seed per cell (42 on the shipped file, otherwise the data seed); 1,000 paired bootstrap resamples per cell",
+   "result": "Means over the 12 cells (PR-AUC / cost): hgb_tuned 0.907 / 75; xgboost 0.915 / 66; hgb_tuned_patience200 0.924 / 69; rule_scorecard 0.661 / 102; random_forest 0.762 / 137; heuristic_3rule 0.392 / 158. Flagging nothing costs 563.",
+   "uncertainty": "Three levels: a paired row bootstrap per cell (test-row noise only; thresholds held fixed); a pooled bootstrap over cells (treats the cells as independent, which they are not quite); a t-interval over the 4 datasets (3 degrees of freedom; covers data, split, training run and threshold). The row bootstrap omits training-seed variance (seed-to-seed PR-AUC SD ~0.015).",
+   "artifacts": "experiments/results/a18-baselines/cells/*.json, summary.json, tables.md; experiments/registry/a18-baselines/*.json; scripts/sprint/a18-baselines/run_cell.py, run_all.sh, summarise.py, tables.py"
+  },
+  {
+   "name": "Rerun determinism check",
+   "design": "Every cell computed twice (before and after a machine restart); the last four again after merging worktree-sprint",
+   "data": "SYNTHETIC (same 12 cells)",
+   "scale": "12 cells",
+   "result": "Every number agrees to 2.2e-16",
+   "uncertainty": "Deterministic",
+   "artifacts": "experiments/results/a18-baselines/rerun_check.json; scripts/sprint/a18-baselines/compare_cells.py"
+  },
+  {
+   "name": "Evasion by model family",
+   "design": "The five adversarial.py attacks, applied once per cell to the test frauds with recall_under_attack's order and random stream; every model flags at its own validation cost threshold; exact McNemar tests on the same attacked frauds",
+   "data": "SYNTHETIC",
+   "scale": "676 attacked frauds pooled over 12 cells",
+   "result": "small_amounts: HGB 0.93 -> 0.27, XGBoost 0.94 -> 0.33, random forest 0.85 -> 0.18, scorecard 0.91 -> 0.24, logreg_log 0.64 -> 0.20; rule_dest_unchanged 0.67 -> 0.67 (325 vs 54 discordant, p = 3e-48). consistent_dest: the destination rules fall to 0, HGB 0.83, scorecard 0.71. combined: HGB 0.56, scorecard 0.26, rules 0.",
+   "uncertainty": "Frauds overlap across designs, so the McNemar p-values are somewhat optimistic. Only the legacy (ledger-consistent) attacks were used; the adaptive attacker was not run.",
+   "artifacts": "summary.json 'evasion'; tables.md"
+  },
+  {
+   "name": "Cost-ratio sensitivity",
+   "design": "Thresholds re-chosen on validation at 2:1, 5:1, 10:1, 25:1, 50:1 and 100:1; 500 paired draws per cell, pooled; six models",
+   "data": "SYNTHETIC",
+   "scale": "12 cells",
+   "result": "Scorecard excess over the HGB: +20 [15, 24] at 2:1, +27 [16, 39] at 10:1, +11 [-39, 56] at 50:1, +48 [-36, 125] at 100:1. XGBoost minus HGB: -9 [-18, -1] at 10:1, +59 [-3, +123] at 100:1. Random forest excess: +23 at 2:1, +375 at 100:1.",
+   "uncertainty": "Pooled bootstrap only",
+   "artifacts": "summary.json 'cost_ratio_sensitivity'"
+  },
+  {
+   "name": "POST HOC scorecard sensitivity",
+   "design": "The scorecard refitted on every cell with one change at a time (same splits, thresholds on validation), paired with the stored HGB scores on the same bootstrap rows. The unchanged refit reproduces run_cell.py's scorecard exactly.",
+   "data": "SYNTHETIC",
+   "scale": "12 cells, plus the 9 fresh-draw cells reported separately",
+   "result": "Scorecard minus HGB cost: registry +27 [14, 40]; half_or_more cut at 0.25 / 0.75 / 0.9: +42 / +38 / +51; without half_or_more +50 [35, 64]; without the destination flags +407 [373, 441]; with the identity flags added +12 [0, 23] ([6, 18] over datasets). Fresh draws: registry +36 [21, 52]; with the identity flags +13 [-1, 27].",
+   "uncertainty": "Post hoc, chosen after the cells were seen; the identity was found on the shipped file",
+   "artifacts": "experiments/results/a18-baselines/scorecard_sensitivity.json; scripts/sprint/a18-baselines/scorecard_sensitivity.py"
+  },
+  {
+   "name": "POST HOC identity-rule addendum (R_dest, H1, heuristic_identity)",
+   "design": "The data-realism audit's rules scored on every cell against the stored HGB scores, plus an alert-matched comparison (the HGB threshold set on validation to raise the rule's validation alert count) and the same attacked frauds",
+   "data": "SYNTHETIC",
+   "scale": "676 test frauds over 12 cells",
+   "result": "H1 546 vs HGB 633 with 1,138 vs 1,133 test alerts, p = 9.5e-17. R_dest 391 vs HGB 360 with 391 vs 374 test alerts, p = 0.03. Fresh draws only for R_dest: 275 vs 257 with 275 vs 271 alerts, p = 0.15.",
+   "uncertainty": "The rules were found on the shipped file; budgets were matched on validation, not on test; the pooled McNemar double-counts frauds shared across designs",
+   "artifacts": "experiments/results/a18-baselines/rules_addendum.json; scripts/sprint/a18-baselines/rules_addendum.py"
+  },
+  {
+   "name": "XGBoost selection on the shipped split",
+   "design": "train.build_models and train.fit exactly as fraud-train would run them with xgboost present, loaded through scikit-learn's bundled libomp. XGBoost early-stops on the validation split (train.py:88).",
+   "data": "SYNTHETIC, the shipped processed split",
+   "scale": "One split, 58 test frauds",
+   "result": "Validation PR-AUC 0.9100 vs 0.8859; test 0.8842 vs 0.8887; test cost 93 vs 89; validation cost 56 vs 66; best_iteration 199",
+   "uncertainty": "A deterministic single run on one Mac with a stand-in OpenMP runtime; Linux not run; the test-side gaps are within noise",
+   "artifacts": "experiments/results/a18-baselines/xgboost_selection.json; scripts/sprint/a18-baselines/xgboost_selection.py"
+  },
+  {
+   "name": "experiments.py behaviour check (correction pass)",
+   "design": "weighting_study and learning_curve run from the unfixed (0adb38d), first-fix (5ebeed9) and corrected modules, with train.py's XGBoost, GaussianNB and train.py's logistic-regression Pipeline",
+   "data": "SYNTHETIC: synth.generate(6_000, 0.03, seed=11), split seed 11 (the tests' tiny data)",
+   "scale": "3 models x 2 studies x 3 module versions",
+   "result": "Unfixed: XGBoost crashes in early stopping in both studies; GaussianNB runs (mislabeled rows); the Pipeline's weighting study crashes. First fix: XGBoost and GaussianNB raise ValueError in both studies. Corrected: the weighting study raises for both; GaussianNB's learning curve runs; XGBoost's learning curve still crashes in early stopping.",
+   "uncertainty": "Deterministic; not independently verified",
+   "artifacts": "experiments/results/a18-baselines/experiments_xgb_check.json; scripts/sprint/a18-baselines/experiments_xgb_check.py"
+  }
+ ],
+ "open_issues": [
+  "Every result comes from one SYNTHETIC generator that writes the PaySim folklore red flags into its frauds (synth.py:150-170). Rule and scorecard strength are properties of this generator. Nothing was run on real data: not the open PaySim copy, ULB, BAF or Elliptic.",
+  "With four datasets, the dataset-level intervals have 3 degrees of freedom, so cost gaps of 10-30 units per test split can be neither established nor excluded. There is one model seed per cell, and the pooled bootstrap omits training-seed variance (A01-15, STAT-03).",
+  "The pooled bootstrap treats the 12 cells as independent, although the three designs of a dataset share its rows and model seed. The McNemar tests pool attacked frauds that partly overlap across designs.",
+  "The scorecard's flags were written with knowledge of PaySim folklore and of this generator; half_or_more matches synth.py:152. Two of its flags are exact complements (origin_error and origin_consistent, baselines.py:82-83). They were left in, because changing them would mean rerunning all 12 cells plus finish.sh (about 26 min, plus 2-7 min per cell).",
+  "The cost model is 10*FN + FP per transaction, with no review cost or amount weighting, and the ratio sweep covered six models only. Only the legacy adversarial.py attacks were used; the adaptive red-team attacker was not run against the baselines.",
+  "XGBoost ran through scikit-learn's bundled libomp as a stand-in OpenMP runtime; Linux was not run. In the cells, XGBoost early-stops on 10% of its training rows; train.py's own configuration appears only in xgboost_selection.json (one split).",
+  "fraud-experiments cannot run with a served model that lacks class_weight, including train.py's XGBoost. Fixing it needs a design decision together with REP-01 (which split to early-stop on). What the weighting study should report for such a model is still undecided.",
+  "The correction pass's evidence has not been independently verified: the narrowed experiments.py fix, the fourth regression test, experiments_xgb_check.json, the post-merge suite (728 passed, 4 skipped, 42 xfailed at 4c5aad2 with worktree-sprint 489e6bc merged), and the statement that no number moved after that merge. This digest's own check: since 489e6bc, worktree-sprint changed adversarial.py only in report text (HARDENING_SCOPE, HARDENING_PRIVACY_COST), not in its attacks, so the orchestrator's merge should not move any A18 number.",
+  "Neither .claude/sprint/reports/a18-baselines.verdict.json nor .fix.json exists. The structured report .claude/sprint/reports/a18-baselines.report.json still carries the pre-verification framing in five places (A18-01 title and MEDIUM severity; A18-03 'half'; A18-07 'inflated'; A18-12 'at least as good'; claims_invalidated 'costs 81 vs 89'). It should be regenerated or marked superseded before being copied to experiments/results/orchestrator/agent_reports/.",
+  "The A01-10 line citations become stale at merge (experiments.py:93 becomes :113).",
+  "Observation by the digest writer, not a finding of A18 and not tested: at thresholds where precision is 0, evaluate.tune_threshold sets FP to 0 (evaluate.py:37). Such a threshold is then costed as 'flag nothing' although it flags rows. This matters only for degenerate scores (the same case as A18-10), and the owner's fix for A18-10 should cover it.",
+  "Process note, not a finding: before switching to jq, this digest ran two read-only python3 -c JSON parses (system interpreter, no project code, nothing written). No other Python was run."
+ ],
+ "cross_links": [
+  {
+   "area": "methodology",
+   "relation": "qualifies",
+   "note": "A18-03's tuned-minus-default +0.028 [0.016, 0.041] (12 cells, one training run each, shipped tuned_params.json) sits above A01-05's fresh-data six-seed +0.010 [-0.001, +0.020] and +0.014 [0.011, 0.018]. The synthesis should reconcile the magnitudes. The patience control (+0.029 alone) supports A01-15's noisy-early-stopping account."
+  },
+  {
+   "area": "methodology",
+   "relation": "supports",
+   "note": "A18-11 confirms A01-03 and A01-09 (no split-design inflation) on four datasets, with wide intervals. A18-07 is consistent with A01-12's predicted selection bias but does not measure it."
+  },
+  {
+   "area": "methodology",
+   "relation": "depends_on",
+   "note": "A18's experiments.py change moves A01-10's cited line from experiments.py:93 to :113. A01's xfail reason string and four citations in docs/deep_methodology_audit.md need updating at merge."
+  },
+  {
+   "area": "data realism",
+   "relation": "supports",
+   "note": "A18-12 confirms DR-02's verifier correction on 676 frauds (633 vs 546). A18-09 extends DR-05 to every learned family. A18-13 shows that the scorecard's strength is the generator's destination-ledger signature (+407 without those flags) plus a constant at synth.py:152."
+  },
+  {
+   "area": "statistics",
+   "relation": "supports",
+   "note": "A18-01 is a worked example of the STAT-03 / AUD-17 warning. The shipped split alone (-8 [-53, +31]) cannot settle a comparison that four draws resolve only directionally ([-58, +4] over datasets vs [-40, -13] pooled)."
+  },
+  {
+   "area": "red team",
+   "relation": "qualifies",
+   "note": "'Rules hold up as well as the HGB under the realistic attacks' rests on the legacy adversarial.py attacks, applied once per cell. The adaptive attacker was not run against the baselines, and consistent_dest is an upper bound (AUD-15)."
+  },
+  {
+   "area": "defenses",
+   "relation": "qualifies",
+   "note": "A18's 'deployed operating point' is the plain validation cost threshold, which the defenses audit distinguishes from the deployed decision (calibration + review band + OOD; AUD-09). A18 proposes, but did not run, a rule-OR-model combination, because the destination-books rule and the booster fail on disjoint attacks."
+  },
+  {
+   "area": "operations",
+   "relation": "qualifies",
+   "note": "A18's costs are 10*FN + FP per transaction, with no review cost and no amount weighting, so the operations audit's review-cost results do not enter these comparisons."
+  },
+  {
+   "area": "reproducibility",
+   "relation": "supports",
+   "note": "A18-07 independently reproduces REP-01's selection flip (validation 0.9100 vs 0.8859, test 0.8842 vs 0.8887, threshold 0.0702) on the same stand-in OpenMP runtime. experiments_xgb_check.json reproduces REP-01's fraud-experiments early-stopping crash."
+  },
+  {
+   "area": "datasets",
+   "relation": "qualifies",
+   "note": "On the open PaySim copy (itself synthetic), amount == oldbalanceOrg alone gives precision 1.0 and recall 0.978, so 'rules are strong' may also hold off this generator, for a different rule. A18 ran nothing on real data."
+  },
+  {
+   "area": "novelty",
+   "relation": "supports",
+   "note": "The measured decision-level value of the complexity over a 13-flag scorecard is modest and not established over four datasets, which fits 'no component is novel; the contribution is the integration and the claim audit'."
+  },
+  {
+   "area": "portfolio",
+   "relation": "qualifies",
+   "note": "Any portfolio or README claim about model value should use the multi-draw wording (HGB cheaper in 10 of 12 cells; a non-result on the shipped split), not 'PR-AUC 0.8887' or 'cost 81 vs 89'. 'hist_gradient_boosting wins' holds only among three candidates."
+  },
+  {
+   "area": "testing",
+   "relation": "supports",
+   "note": "tests/test_sprint_baselines.py (19 passed, 1 strict xfail) includes regression tests checked against the unfixed module, and pins an evaluate.py defect with a strict xfail. That is the claim-level testing pattern AUD-40 asks for."
+  }
+ ],
+ "wording": [
+  "Data label: every A18 number is from SYNTHETIC PaySim-shaped data (fraud_detection.synth): the shipped file plus three fresh draws from the same generator (seeds 2001-2003). None of it is real PaySim, and nothing is about real fraud.",
+  "A18-01 headline, from the fix report's orchestrator todos and recommendation 1: 'the HGB is cheaper than a 13-flag scorecard in 10 of 12 cells (-27 [-40, -13] pooled, [-58, +4] over four datasets; fresh draws -36 [-52, -21]); on the shipped split alone the two cannot be told apart (-8 [-53, +31])'.",
+  "For the shipped file, say 'cannot be told apart', 'absence of evidence, not parity' or 'a non-result'. Never say 'costs no more than the HGB', 'the scorecard is the cheaper', 'parity', or 'cost 81 vs 89 on the same split' without its interval -8 [-53, +31], p = 0.76.",
+  "Say that the complexity buys ranking at the top of the queue (PR-AUC +0.24 [0.21, 0.27]; first 25 alerts 0.98 vs 0.71). For recall at 1% FPR say 'indistinguishable (+0.002 [-0.008, 0.012]; tied in 7 of 12 cells)', rather than 'equal everywhere'.",
+  "A18-02: say '12 of 12 cells; pooled and dataset-level intervals exclude zero'. Per cell, the cost intervals against heuristic_3rule exclude zero in 10 of 12 (two touch zero; summary.json), so the document's 'every interval' should not be repeated as a per-cell claim.",
+  "Tuning: say 'real in PR-AUC (+0.028 [0.016, 0.041]), not shown in cost ([-24, +2] over datasets); raising patience alone gains as much (+0.029); the effects overlap'. Never say 'half of the tuning gain is early stopping'.",
+  "hgb_tuned_patience200: 'highest mean PR-AUC (0.924), but its lead over the shipped configuration is not shown over datasets (PR-AUC [-0.005, 0.038], cost [-25, +12]); XGBoost has the lower mean cost (66 vs 69)'. Never call it 'the best configuration' without this caveat.",
+  "A18-07: 'a validation lead (0.910 vs 0.886) that did not carry over to test (0.884 vs 0.889, cost 93 vs 89)'. The inflation mechanism is 'plausible, not measured', and shipping XGBoost is 'not shown to be harmful'. Never 'a validation score inflated by early stopping' as a measured fact. The flip was seen on one Mac with a stand-in OpenMP runtime.",
+  "The scorecard is 'a standing baseline, not an attack-robust fallback'. It degrades like the learned models (small_amounts 0.24 vs 0.27) and worse under combined (0.26 vs 0.56). Only the destination-books rule and R_dest 'degrade differently'.",
+  "R_dest (A18-12): always give '391 vs 374 test alerts' and 'fresh draws p = 0.15', and call it weak. Never 'at least as good as the HGB' or 'catches at least as many' without the alert mismatch. For H1, 'statistically convincing (633 vs 546, test alerts 1,133 vs 1,138)'.",
+  "Keep the POST HOC label on A18-12, A18-13 and sections 4.2b and 4.10.",
+  "Never 'on real data rules are weaker' or 'the HGB's margin would grow on real data'. Say 'not measured here'.",
+  "A18-08: 'fraud-experiments now exits 1 with a ValueError for any served model without class_weight; for train.py's XGBoost it already exited 1 before the fix (early stopping without an eval set; REP-01)'. Never say the fix introduced the XGBoost crash.",
+  "A18's 'deployed operating point' / 'deployed objective' means the plain validation cost threshold (10*FN + FP). When comparing with the defenses and operations audits, whose 'deployed decision' is calibration + review band + OOD, write 'at the validation cost threshold'.",
+  "Strength labels: the pooled bootstrap omits training-seed variance and the dataset-level t-interval includes it. Quote both as 'pooled [a, b], over datasets [c, d]' (STATUS: row-bootstrap intervals omit training-seed variance).",
+  "Build any A18 summary from the corrected docs/baseline_comparison.md (sprint/a18-baselines-fix), never from .claude/sprint/reports/a18-baselines.report.json. final_checklist.md has no A18-specific wording rule; its README todo applies ('hist_gradient_boosting wins' only among three candidates; xgboost 0.9100 on validation when loadable)."
+ ],
+ "next_tasks": [
+  "evaluate.py owner (A18-10): let tune_threshold consider 'flag nothing' (threshold +inf, cost 10 x the number of positives), then remove the strict xfail test_tune_threshold_can_choose_to_flag_nothing, which will start passing (XPASS).",
+  "train.py owner (A18-06, A18-07, REP-01): early-stop XGBoost on a stratified slice of the training rows instead of the validation split (train.py:88), and record which candidates could load. Selecting on validation cost as well would not change the shipped split's pick (56 vs 66).",
+  "With REP-01: give experiments._fit an early-stopping split, or early_stopping_rounds=None with n_estimators taken from the served model's best_iteration, so fraud-experiments runs when XGBoost is the served model. Decide what the weighting study should report for a model without class_weight.",
+  "At merge: update A01-10's citations from experiments.py:93 to experiments.py:113, or cite experiments.write_report instead, in tests/test_sprint_methodology.py:88 and docs/deep_methodology_audit.md lines 143, 160, 582 and 704.",
+  "Report the decision, not only the ranking: next to test PR-AUC, publish cost at the validation threshold and recall at a fixed alert budget against the scorecard baseline, as a paired comparison over several draws or training seeds (recommendation 1).",
+  "Fix early stopping before tuning more (a larger stratified hold-out, or patience 200), then rerun the search with several seeds per trial. Expect about +0.015 PR-AUC from the search itself, not the +0.073 it reports on validation (recommendation 3).",
+  "Run a rule-OR-model combination under the five attacks, and run the adaptive red-team attacker against the baselines (recommendation 6; section 7).",
+  "Drop step and dayOfMonth (AUD-07, A18-05).",
+  "Repeat the 12 cells with several model seeds per cell, and on a real dataset if one becomes available.",
+  "Regenerate .claude/sprint/reports/a18-baselines.report.json, or mark it superseded, before copying it to experiments/results/orchestrator/agent_reports/.",
+  "README: state that 'hist_gradient_boosting wins' only among three candidates (final-checklist todo, after A20)."
+ ],
+ "files_changed": [
+  "docs/baseline_comparison.md",
+  "src/fraud_detection/baselines.py",
+  "src/fraud_detection/experiments.py",
+  "tests/test_sprint_baselines.py",
+  "scripts/sprint/a18-baselines/common.py",
+  "scripts/sprint/a18-baselines/compare_cells.py",
+  "scripts/sprint/a18-baselines/experiments_xgb_check.py",
+  "scripts/sprint/a18-baselines/finish.sh",
+  "scripts/sprint/a18-baselines/held.py",
+  "scripts/sprint/a18-baselines/record_results.py",
+  "scripts/sprint/a18-baselines/rules_addendum.py",
+  "scripts/sprint/a18-baselines/run_all.sh",
+  "scripts/sprint/a18-baselines/run_cell.py",
+  "scripts/sprint/a18-baselines/scorecard_sensitivity.py",
+  "scripts/sprint/a18-baselines/summarise.py",
+  "scripts/sprint/a18-baselines/tables.py",
+  "scripts/sprint/a18-baselines/xgboost_selection.py",
+  "experiments/results/a18-baselines/cells/d42_random.json",
+  "experiments/results/a18-baselines/cells/d42_temporal.json",
+  "experiments/results/a18-baselines/cells/d42_grouped.json",
+  "experiments/results/a18-baselines/cells/d2001_random.json",
+  "experiments/results/a18-baselines/cells/d2001_temporal.json",
+  "experiments/results/a18-baselines/cells/d2001_grouped.json",
+  "experiments/results/a18-baselines/cells/d2002_random.json",
+  "experiments/results/a18-baselines/cells/d2002_temporal.json",
+  "experiments/results/a18-baselines/cells/d2002_grouped.json",
+  "experiments/results/a18-baselines/cells/d2003_random.json",
+  "experiments/results/a18-baselines/cells/d2003_temporal.json",
+  "experiments/results/a18-baselines/cells/d2003_grouped.json",
+  "experiments/results/a18-baselines/experiments_xgb_check.json",
+  "experiments/results/a18-baselines/rerun_check.json",
+  "experiments/results/a18-baselines/rules_addendum.json",
+  "experiments/results/a18-baselines/scorecard_sensitivity.json",
+  "experiments/results/a18-baselines/summary.json",
+  "experiments/results/a18-baselines/tables.md",
+  "experiments/results/a18-baselines/xgboost_selection.json",
+  "experiments/registry/a18-baselines/a18-baselines.evasion_by_model_family.20261216T044854.79a5287754.json",
+  "experiments/registry/a18-baselines/a18-baselines.feature_groups.20261216T044854.bc14ea5bea.json",
+  "experiments/registry/a18-baselines/a18-baselines.hgb_vs_heuristics.20261216T044854.50b974674f.json",
+  "experiments/registry/a18-baselines/a18-baselines.hgb_vs_model_families.20261216T044854.594a90001f.json",
+  "experiments/registry/a18-baselines/a18-baselines.posthoc_identity_rules_vs_hgb.20261216T044854.b8b9f76579.json",
+  "experiments/registry/a18-baselines/a18-baselines.scorecard_sensitivity.20261216T044854.32e74454fe.json",
+  "experiments/registry/a18-baselines/a18-baselines.shipped_model_reproduction.20261216T044854.7c11c4306d.json",
+  "experiments/registry/a18-baselines/a18-baselines.tuning_vs_early_stopping.20261216T044854.8d135260fd.json"
+ ]
+}
