@@ -87,7 +87,10 @@ Strongest evidence first. Severity is about the project's conclusions and the de
    chains; customers (origins) never cross splits; no exact or near-duplicate frauds cross splits; calibration, the
    review band, conformal coverage and the OOD cutoff all hold on fresh data from the same generator (no shift tested).
    Two report recommendations are chosen with test labels (A01-10, LOW, new), contrary to the earlier audit's statement
-   that selection never touches test.
+   that selection never touches test. (Orchestrator's note, 26 December: the leaf-size half is fixed in the merge of
+   `sprint/orch-leaf-fix` (`bea8d21`): the privacy report now chooses the random forest's leaf size on validation
+   PR-AUC and the attack against validation frauds; the regenerated figures are pending. The weighting study's winner
+   is still chosen on test cost.)
 9. **A suspicion of mine that did not survive** (A01-02): near-duplicate leakage into the hardened model's early stopping
    is not why it runs 1,000 iterations; a group-disjoint hold-out runs as long. The clean-traffic cost of hardening is
    real on fresh data (0.855 vs 0.897), so the release gate's PR-AUC hold on the hardened model points the right way.
@@ -140,7 +143,7 @@ earlier transaction, whatever split an evaluation uses (serving is another matte
 | Early stopping on a tiny hold-out | yes | `train.py:55-57` | fresh PR-AUC 0.79-0.92 by model seed on one random split (split seed 0); 0.873-0.912 on the shipped split | HIGH | A01-15 |
 | Threshold | in-sample on val | `evaluate.py:31-41,157` | val cost 66 vs fresh 83.6 per 45k rows; threshold 0.605-0.974 across seeds | MEDIUM | A01-05 |
 | Hyperparameters | best of 13 on val | `tune.py:50-68` | selection excess +0.028; gain on fresh about +0.01 to +0.015 over six seeds vs +0.073 on val (one seed) | MEDIUM | A01-05 |
-| Test-set contamination | three choices use test labels | `release.py:175-178`, `experiments.py:93`, `privacy.py:225-226` (`write_report`; 140-141 when audited) | gate held 5 of 5 seed retrains (3 indistinguishable from the champion on fresh data, 2 worse; see STAT-01); the other two are report text | LOW | A01-06, A01-10 |
+| Test-set contamination | three choices use test labels (two since the merge of `sprint/orch-leaf-fix`, `bea8d21`, 26 December, which moved the leaf-size choice to validation) | `release.py:175-178`, `experiments.py:113` (93 when audited), `privacy.py:225-226` before that merge (`write_report`; 140-141 when audited) | gate held 5 of 5 seed retrains (3 indistinguishable from the champion on fresh data, 2 worse; see STAT-01); the other two are report text | LOW | A01-06, A01-10 |
 | Repeated holdout | yes | 24 modules read test rows, 23 use its labels | see A01-06; otherwise known | known (AUD-23) | A01-10 |
 | Multiple comparisons | yes | tuning (13), gate (6 checks), fairness (worst of 5), replay (10 signals) | gate: 3 of 5 holds are of models indistinguishable from the champion (one draw; STAT-01 has 0/120 promotions); tuning excess +0.028; others known (AUD-12, AUD-18) | MEDIUM | A01-05, A01-06 |
 
@@ -157,7 +160,7 @@ earlier transaction, whatever split an evaluation uses (serving is another matte
 | A01-03 | NOT AN ISSUE here | Mule overlap is real; no exposure effect detected on this generator, where none is expected by construction | 69% overlap, 178 label-pure destinations; paired R - G per dataset +0.018, -0.028, -0.025 (pooled -0.012, row interval [-0.037, +0.013]; bound about +/-0.03 with training randomness); seen/unseen recall pooled: unexposed model 110/116 vs 59/64 (gap 0.026), exposed 107/116 vs 55/64 (gap 0.063), neither distinguishable from zero | `exp_splits.py --part overlap paired` | no effect detected on this generator (directionally suggestive); AUD-08's impact neither confirmed nor refuted for real data |
 | A01-09 | LOW | "Temporal split 0.938 vs random 0.889" is consistent with test-set noise | paired R - T = -0.009 [-0.034, +0.014] (85 frauds, single-seed replicates); unpaired temporal - random +0.177, -0.053, +0.043 on three datasets; no late-month advantage (fresh, by step tercile: 0.883, 0.916, 0.903); null expected (no time dynamics in the generator) | `exp_splits.py --part paired unpaired gradient` | open (report text); new; directionally suggestive |
 | A01-08 | LOW | Bootstrap intervals cover test-row noise only | coverage 18/20 (PR-AUC), 20/20 (recall); PR-AUC unbiased at 58 frauds (+0.0003); re-tuned threshold widens recall +40%, precision +69%; truth of precision varies sd 0.064 across runs | `exp_bootstrap.py`, `exp_ap_bias.py`, `exp_split_seeds.py` | open (P4); new |
-| A01-10 | LOW | Two report recommendations are chosen with test labels | `experiments.py:93` (`sort_values("test_cost")`), `privacy.py:225-226` (test PR-AUC, test-based attack AUC; lines 140-141 at the audited commit) | strict xfail tests in `tests/test_sprint_methodology.py` that check the recommendation does not change when only test results change | open (P6); new |
+| A01-10 | LOW | Two report recommendations are chosen with test labels | `experiments.py:113` (`sort_values("test_cost")`; line 93 at the audited commit), `privacy.py:225-226` (test PR-AUC, test-based attack AUC; lines 140-141 at the audited commit) | strict xfail tests in `tests/test_sprint_methodology.py` that check the recommendation does not change when only test results change | weighting study: open (P6), strict xfail; leaf size: fixed in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December): `privacy.leaf_sweep` also records validation PR-AUC and the attack against validation frauds, `privacy.recommend_leaf` chooses on those alone, and the leaf test is an ordinary test; the regenerated privacy figures are pending (`reports/privacy.md` still shows the leaf size chosen on test); new |
 | A01-12 | LOW (latent) | If xgboost loads, it early-stops on the validation split that then picks the model class and its threshold | `train.py:88,147,157`; `HAS_XGB` is False here | code | open (P8); new |
 | A01-13 | LOW | The feedback simulation tunes every labelling policy's threshold on fully labelled validation | `feedback.py:104-108` | code (not measured) | open (P7); new |
 | A01-07 | LOW | History prior amount not exactly causal | 2,299 of 9,532 rows change at cut-off 24 before, 0 after; max change 3.4e-7; model scores bit-identical after the fix | `exp_history.py`, `exp_fix_effect.py`; 3 regression tests | fixed; new |
@@ -579,8 +582,8 @@ a payment's content is just (type, amount). Not an issue; confirms E07 with stri
 | Hardened model, threshold | `adversarial.py:104-119` | train + attacked train frauds; val | test | sound split (A01-02); attack selection (AUD-14) |
 | Poison sanitiser, threshold | `poison.py:58,86-87` | 3-fold CV on poisoned train; val | test | sound split |
 | Feedback-loop thresholds | `feedback.py:104-108` | val with **all** labels, for every policy | test | the selective-label policies get an oracle validation split (A01-13) |
-| Weighting-study winner | `experiments.py:93` | **test cost** | report text | selected on test (A01-10) |
-| Leaf-size recommendation | `privacy.py:225-226` (140-141 at the audited commit) | **test PR-AUC, test-based attack AUC** | report text | selected on test (A01-10) |
+| Weighting-study winner | `experiments.py:113` (93 at the audited commit) | **test cost** | report text | selected on test (A01-10) |
+| Leaf-size recommendation | `privacy.py:225-226` (140-141 at the audited commit) | **test PR-AUC, test-based attack AUC** | report text | selected on test (A01-10); fixed in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December): now chosen on validation PR-AUC and the attack against validation frauds (`privacy.recommend_leaf`, `privacy.py:154-166`); regenerated figures pending |
 | Release verdict | `release.py:175-178` | **test** | promotion | decides on test (AUD-33); cannot promote equivalent retrains (STAT-01; consistent with A01-06) |
 | Policy bands | `policy.py:47` | val | test | sound (AUD-29 fixed) |
 | Analyst break-even accuracy | `policy.py:154` | test rows inside the band | report | descriptive |
@@ -593,7 +596,9 @@ fairness, feedback, ood, poison, policy, privacy, release, replay, safety_evals,
 uncertainty); 23 use its labels (`bench` only times scoring); `datasheet` and `lineage` read it for counts and hashes.
 Three make a choice with test labels: the release verdict, the weighting-study winner and the leaf-size recommendation.
 The earlier audit's "selection never touches test ... the weighting study chooses on validation" is therefore partly
-wrong: the weighting study's *threshold* is chosen on validation, its *winner* on test.
+wrong: the weighting study's *threshold* is chosen on validation, its *winner* on test. (Orchestrator's note,
+26 December: since the merge of `sprint/orch-leaf-fix` (`bea8d21`) the leaf-size recommendation is chosen on
+validation, so two remain; `privacy` still reports test figures beside it.)
 
 ## 7. Claims: what changes
 
@@ -607,7 +612,7 @@ wrong: the weighting study's *threshold* is chosen on validation, its *winner* o
 | AUD-08's impact: "generalisation to a new mule ... is lower" (`audit_findings.json`) | No exposure effect detected on this generator, where none is expected by construction: per-dataset R - G +0.018, -0.028, -0.025, bound about +/-0.03. E06's seen/unseen gap: pooled, the unexposed model's gap (0.026) is under half the exposed model's (0.063), neither distinguishable from zero, so confound and memorization cannot be told apart here (A01-03) | directionally suggestive (this generator only) |
 | "Temporal split PR-AUC 0.9381 vs random 0.8887" (README) | Consistent with test-set noise; paired effect -0.009 [-0.034, +0.014] on 85 frauds, single-seed replicates; no time dynamics in the generator (A01-09) | directionally suggestive |
 | "Tuning raised test PR-AUC 0.855 -> 0.889"; AUD-16 "gain not distinguishable from noise" | Both off: over six paired seeds the fresh-data gain is about +0.01 to +0.015 (pool A +0.010 [-0.001, +0.020], pool B +0.014 [0.011, 0.018]), a seventh to a fifth of the validation +0.073; the seed-42 pair (+0.021 fresh, +0.034 test) is the largest of six (A01-05) | sign: supported on pool B; size: directionally suggestive |
-| Earlier audit: "Selection never touches test ... the weighting study chooses on validation" (`independent_audit.md`) | The weighting study's winner and the privacy leaf size are chosen on test (A01-10) | code fact |
+| Earlier audit: "Selection never touches test ... the weighting study chooses on validation" (`independent_audit.md`) | The weighting study's winner and the privacy leaf size are chosen on test (A01-10). Orchestrator's note, 26 December: the leaf size is chosen on validation since the merge of `sprint/orch-leaf-fix` (`bea8d21`); the weighting study's winner is still chosen on test | code fact |
 | Release-gate verdicts as evidence about a challenger (`release.md`) | The gate held 5 of 5 seed retrains of the identical configuration; on fresh data three are indistinguishable from the champion and two are worse, so two holds are right (A01-06). One draw; the stronger evidence is STAT-01 (0/120 equivalent retrains promoted) | directionally suggestive; corroborates STAT-01 |
 
 **Survived**
@@ -660,7 +665,7 @@ wrong: the weighting study's *threshold* is chosen on validation, its *winner* o
 | P3 | Tune with several seeds per trial and nested validation (or a separate tuning split); expect about +0.01 to +0.015 on fresh data, not +0.07 | A01-05, A01-15, AUD-16 | the tuned parameters |
 | P4 | Report the procedure's uncertainty: resample validation (re-tune the threshold) for every threshold-dependent metric, and repeat the pipeline over seeds for PR-AUC | A01-08, A01-15 | precision and cost intervals widen |
 | P5 | Release gate: decide on a dedicated gate set (fresh draws here), compare against the champion configuration's mean over seeds, not its best draw, and require a margin beyond noise to *hold* as well as to promote (see STAT-01's P1 for the fuller proposal) | A01-06, STAT-01, AUD-33 | the hardened-model verdict should survive (its deficit is real) |
-| P6 | Choose the weighting-study winner and the privacy leaf size on validation; keep test for the report | A01-10 | possibly both recommendations |
+| P6 | Choose the weighting-study winner and the privacy leaf size on validation; keep test for the report | A01-10 | possibly both recommendations. Orchestrator's note, 26 December: applied to the leaf size in the merge of `sprint/orch-leaf-fix` (`bea8d21`; regenerated figures pending); the weighting study is unchanged |
 | P7 | Feedback loop: label the validation split by the same policy as the training pool | A01-13 | the policy ranking (already within noise, AUD-17) |
 | P8 | If xgboost is enabled, early-stop on a split that is not the selection split | A01-12 | model-class choice |
 | P9 | Use fresh draws as the primary yardstick: the generator is free, so evaluate the frozen pipeline once on 900,000 untouched rows and keep the 58-fraud test split as a smoke test | A01-05, A01-06, A01-08, AUD-23 | point estimates move by about +0.01 to +0.04; intervals shrink about 4x |
@@ -683,6 +688,9 @@ $PY -m pytest -q tests/test_sprint_methodology.py       # 3 regression tests, 1 
 $PY scripts/sprint/a01-methodology/record_results.py    # registry entries
 ```
 
+Orchestrator's note, 26 December: since the merge of `sprint/orch-leaf-fix` (`bea8d21`) the test file holds one
+strict xfail (the weighting study); the leaf-size test passes as an ordinary test.
+
 In-script minutes on this shared 8-core machine (`runtime_s` in each result file): history 5.3, decision time 17.1,
 hardening 26.8, splits 79.8 (paired 70.3), optimism 22.7, duplicates 0.1, bootstrap 29.8, AP bias 0.3, fix effect 1.4,
 split seeds 4.8, model seeds 6.0, stopping rules 10.8, shipped-split stopping 3.6, tuning gain over seeds 9.1. Peak
@@ -701,7 +709,7 @@ reviewed the code changes. Full suite at that commit: 108 passed, 8 xfailed; ruf
 | A01-15 early-stopping lottery | confirmed | Split seed 0: seeds 6, 0, 42 give 0.789, 0.802, 0.920 (pool A) and 0.785, 0.799, 0.907 (pool B); patience 200 won all 8 paired (split, seed) runs on both pools, including split seed 7, which the audit did not study. Wording corrected: 0.79-0.92 belongs to split seed 0, not the shipped split (0.873-0.912); the privacy sweep trains a random forest and is not affected |
 | A01-07 history fix | confirmed | Pre-fix code changes 2,299 of 9,532 rows at cut-off 24 and 44,141 at 372; fixed code 0 at both; brute-force oracle on 400 rows: 0 mismatches; retraining reproduces threshold 0.6053, 161 iterations, test PR-AUC 0.8887; all three regression tests fail on the old code |
 | A01-05b threshold instability | confirmed | Thresholds 0.605-0.974 over seeds; recall 0.942 / precision 0.526 at 0.6053 on pool A, 0.944 / 0.524 on pool B. Intervals added here (6.5) |
-| A01-10 test-label selections | confirmed | `experiments.py:93` and the privacy leaf pick use test results. The old xfail tests only checked a column name; they now check that the recommendation does not change when only test results change |
+| A01-10 test-label selections | confirmed | `experiments.py:113` (93 when audited) and the privacy leaf pick use test results. The old xfail tests only checked a column name; they now check that the recommendation does not change when only test results change. Orchestrator's note, 26 December: the leaf pick is fixed in the merge of `sprint/orch-leaf-fix` (`bea8d21`) |
 | A01-12 xgboost early stopping on val | confirmed | code reading (latent) |
 | A01-13 feedback thresholds on fully labelled val | confirmed | code reading; effect not measured |
 | A01-05a tuning gain | partially confirmed | +0.021 is the largest of six seed pairs; over six paired seeds +0.010 [-0.001, +0.020] (pool A) and +0.014 [0.011, 0.018] (pool B). Reproduced exactly by `exp_tuning_gain_seeds.py` here; document corrected |

@@ -85,7 +85,7 @@ def _reverse(col: pd.Series) -> pd.Series:
     return col.max() + col.min() - col
 
 
-@open_issue("experiments.py:93 names the 'lowest cost' weighting scheme by TEST cost, so its recommendation "
+@open_issue("experiments.py:113 names the 'lowest cost' weighting scheme by TEST cost, so its recommendation "
             "changes when only the test split's results change")
 def test_weighting_study_recommendation_does_not_depend_on_test_results(tmp_path):
     import re
