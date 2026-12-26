@@ -76,9 +76,15 @@ the draw; the "advantage" was reported without its chance level (0.22 at the 95t
 published 0.155); the report named a model that "leaks least" from two intervals that both include 0.5. Added
 after verification: a model whose whole interval lies below 0.5 is no longer listed under "the interval includes
 0.5". The fix changes a published number: a regenerated report prints 0.548 [0.459, 0.644] for the booster where
-the README, `reports/privacy.md`, `models/privacy.json`, the model card and the threat model still show 0.538;
-they have to be regenerated together (not my files). Not fixed (not my files): the ensemble's early stopping on
-resampled rows (`uncertainty.py`) and the request log (`api.py`), each pinned by a strict expected-failure test.
+the README, `reports/privacy.md`, `models/privacy.json`, the model card and the threat model showed 0.538 (0.54 in
+the threat model) when this audit was written. They had to be regenerated together (not my files); since the
+regeneration on `worktree-sprint` (`1cfc926`, 26 December 2026; `models/privacy.json`, which git does not track,
+as that run wrote it) they show 0.548 (0.55 in the threat model). Not fixed (not my files): the ensemble's early
+stopping on resampled rows (`uncertainty.py`) and the request log (`api.py`), each pinned by a strict
+expected-failure test.
+(Fixed after this audit for the ensemble, in the merge of `sprint/orch-oob-fix` (`84e6050`, 26 December 2026): each
+member now early-stops on its out-of-bag rows, and its test is an ordinary test. The request log's strict
+expected-failure tests, P-13's and P-14's, still stand.)
 
 ## 2. What `privacy.py` did, read line by line
 
@@ -238,7 +244,8 @@ forest (section 5). So 0.713 and 0.929 are single draws from those ranges, not s
   0.696] (five clusters; members 0.605 to 0.714, with 133 to 237 trees). Frauds drawn twice or more leak more than
   frauds drawn once in all five members (0.626 to 0.763 against 0.580 to 0.685). Each member's early-stopping
   hold-out is drawn from its resample, so 59% of it (39% to 67% of its frauds) are rows the trees were also fitted
-  to (finding P-09).
+  to (finding P-09). These figures describe the shipped ensemble as audited, before the P-09 fix (`84e6050`, 26
+  December 2026: members now early-stop on their out-of-bag rows); the refitted ensemble was not re-measured here.
 - `ensemble_std`, which the API returns and bins into `evasion_risk`, is not a membership signal: training frauds against
   validation+test frauds 0.469 [0.408, 0.532].
 
@@ -500,8 +507,11 @@ does not say so.
 
 Why: `adversarial.harden` appends the output of its five attacks on every training fraud (about 2,000 rows, seven
 per fraud, because `split_transaction` returns several pieces) and refits with early stopping on a random tenth of
-the augmented rows, so copies of fitted frauds sit in the hold-out, the validation loss keeps
-falling, and the model trains three times as long (A01-02 found this and judged it harmless for PR-AUC). Is the
+the augmented rows, so copies of fitted frauds sit in the hold-out; the model trains three times as long. The
+copies in the hold-out are not why it trains longer: A01-02 found that a hold-out of whole fraud groups, which
+holds no copies of fitted frauds, trains as long or longer (1,000 / 772 / 790 rounds against 1,000 / 572 / 669;
+the shipped training split, three seeds) and is no better, and that the clean PR-AUC cost of hardening is real on
+fresh draws from the generator (means 0.855 against 0.897; `docs/deep_methodology_audit.md`, section 6.7). Is the
 extra leak just the extra trees? `extra_checks.py` compares, per world, with the served recipe run for 400 trees
 without early stopping: per-world mean LiRA AUC 0.657 (served, 167 trees), 0.761 (400 trees), 0.815 (hardened,
 512 trees); hardened minus 400 trees +0.054 [+0.013, +0.095], higher in 7 of 10 worlds. About two thirds of the
@@ -519,7 +529,9 @@ average); out-of-bag training frauds are non-members together with validation an
 loss-threshold AUC +0.048 [+0.008, +0.084], LiRA AUC +0.033 [-0.039, +0.115], PR-AUC -0.013 [-0.040, +0.009].
 A bootstrap member is not measurably leakier under the strong attack. Highly uncertain. The defect in its early
 stopping (finding P-09) is a correctness issue first: 59% of the rows the stopping rule is scored on were also
-fitted, which is why members train longer (225 against 167 trees on average, up to 537).
+fitted, which is why members train longer (225 against 167 trees on average, up to 537). (Fixed after this audit in
+`84e6050`, 26 December 2026: members early-stop on their out-of-bag rows. The ensemble-member figures in this
+section are for the recipe as audited; they were not rerun with the fix.)
 
 **Without class weights.** For the forest, dropping `class_weight="balanced_subsample"` raises PR-AUC by +0.040
 [+0.023, +0.058] in all ten worlds and lowers the leak (LiRA AUC -0.028 [-0.046, -0.009], loss threshold -0.085).
@@ -720,7 +732,7 @@ of the independent verification where it changed a finding; section 15 has the v
 | P-06 | MEDIUM | The served booster leaks membership of its training frauds under the repository's own attack: 0.583 [0.567, 0.598] over 40 worlds; AUD-21's "real for the forest only" was a power statement | Sections 4, 5 | as P-01 | open. New (refines AUD-21) |
 | P-07 | MEDIUM | Among frauds the leak is concentrated in atypical ones: hard frauds are 4.1% of the booster's frauds and 55% of LiRA's detections at 1% FPR. A randomly sampled legitimate row shows nothing under any attack. The earlier wording "confined to frauds ... legitimate rows show nothing under any attack" is withdrawn: atypical legitimate rows were not covered (71 instances in the sample, LiRA 0.499 [0.312, 0.675]) | Section 5; `by_difficulty`; `post_verification.json`. Independent verification, all legitimate rows of six worlds: hard legitimate rows LiRA 0.561 [0.518, 0.607] (booster, 6 of 6 worlds), 0.555 [0.497, 0.596] (forest) | as P-01; `post_verification.py --cache <score matrices>` | open. New. Partially confirmed: the fraud half stands (figures read from the file, not recomputed), the "only frauds" half does not |
 | P-08 | MEDIUM | Adversarial training raises the leak: LiRA AUC +0.180 [+0.115, +0.249] as a difference of pooled AUCs, +0.158 [+0.094, +0.222] as a mean of per-world differences (9 of 10 worlds), TPR at 1% FPR 19.5% against 5.3%; not mentioned in `reports/robustness.md` | Section 8; `worlds_hard.json`, `extra_checks.json`, `post_verification.json`; `adversarial.py:141-156`. Independent verification on four worlds: LiRA higher in 3 of 4, loss threshold in 4 of 4 | `run_worlds.py train --suite hard`; `analyze_worlds.py --suite hard`; `extra_checks.py`; `post_verification.py` | open. New. Direction confirmed by verification on a small sample |
-| P-09 | LOW | `uncertainty.train_ensemble` early-stops each member on a hold-out drawn from its bootstrap resample; 59% of it are rows also fitted | `uncertainty.py:36-40`; `shipped_audit.json` `ensemble_members` | strict xfail `test_ensemble_members_early_stop_on_rows_they_were_not_fitted_to` | open (not my file). New |
+| P-09 | LOW | `uncertainty.train_ensemble` early-stops each member on a hold-out drawn from its bootstrap resample; 59% of it are rows also fitted | `uncertainty.py:36-40`; `shipped_audit.json` `ensemble_members` | `test_ensemble_members_early_stop_on_rows_they_were_not_fitted_to` (strict xfail until the fix) | fixed after this audit, in the merge of `sprint/orch-oob-fix` (`84e6050`, 26 December 2026): each member early-stops on its out-of-bag rows. New |
 | P-10 | MEDIUM | The booster's leak tracks where early stopping lands (Spearman 0.80 with tree count over 40 worlds); on ten worlds, training to 400 trees buys PR-AUC (+0.026) with leak (+0.121 LiRA AUC). Not shown: that more accurate draws leak more (PR-AUC against LiRA AUC: Spearman 0.21, p = 0.19) | Sections 6, 9; `worlds_main.json` `per_world`; `post_verification.json` | `analyze_worlds.py --suite main`, `--suite mitig` | open. New. Partially confirmed: association reproduced on six worlds; the 400-tree intervention was not rerun |
 | P-11 | LOW | Rounding scores, calibration and decision-only output are weak mitigations; rounding costs the booster 0.02 to 0.09 PR-AUC | Section 9 | `analyze_worlds.py --suite main`; `extra_checks.py` | open (documented). New |
 | P-12 | MEDIUM | The request log is linkable: 97.7% of 300 logged rows (58 frauds, 242 legitimate) match one row of the 300,000-row ledger on (step, amount) and return both account ids; ledger-wide 98.8% of rows are unique on that pair, 98.2% in a 1,200,000-row draw; it stores the full-precision score with the features; on by default | Section 11 | `api_log_review.py`; `test_request_log_is_on_by_default_and_keeps_exact_money_values_and_the_raw_score` | open (not my file). Quantifies AUD-21 and SEC-05. Confirmed by verification (rerun identical); the caveat text was wrong and is corrected |
@@ -742,15 +754,20 @@ it would start passing and fail the suite. The fix is to have `leaf_sweep` recor
 it, together with removing that test's marker. (Orchestrator's note, 26 December: fixed that way in the merge of
 `sprint/orch-leaf-fix` (`bea8d21`). `leaf_sweep` also records validation PR-AUC and the attack AUC with validation
 frauds as the non-members (the forest is fitted on training rows alone), `recommend_leaf` chooses on those
-figures only, and the marker is removed. Until the privacy step is rerun, `reports/privacy.md` shows the leaf size
-the old rule chose on test and `models/privacy.json` has no validation columns. A01-10's other half, the weighting
-study's winner in `experiments.py`, is still chosen on test and pinned by its strict expected-failure test.)
+figures only, and the marker is removed. The privacy step was rerun on `worktree-sprint` after the merge of batch 3
+(`161913e`; the regenerated report is committed in `0f5aa0a`): `reports/privacy.md` now recommends leaf size 5,
+"the setting with the lowest attack AUC against validation frauds (0.773) among those within 0.005 PR-AUC of the
+best" (validation PR-AUC 0.7370), and says "The test split played no part in this choice; on it, leaf size 5
+scores PR-AUC 0.7439 and attack AUC 0.748 against test frauds"; before, it recommended leaf size 20, chosen on
+test. `models/privacy.json`, which git does not track, has the validation columns (`val_pr_auc`,
+`val_attack_auc_fraud`) as the rerun wrote it. A01-10's other half, the weighting study's winner in
+`experiments.py`, is still chosen on test and pinned by its strict expected-failure test.)
 
 ## 13. Claims invalidated, claims that survived
 
 | Claim | Where | Verdict |
 |---|---|---|
-| "Membership inference AUC 0.751 for random forest, 0.538 for the served HGB" | README, `reports/privacy.md` | Reproduces to four decimals. 0.538 is one draw of 58 of 273 members (0.46 to 0.63 over draws); with all members 0.548 [0.455, 0.633] against test, 0.583 [0.519, 0.652] against validation+test; under a per-example attack the shipped models give 0.929 [0.900, 0.955] and 0.713 [0.658, 0.768], each one trained model with a row-bootstrap interval that leaves out training-run variation (the booster's per-world value ranges from 0.545 to 0.782). After the fix a regenerated report prints 0.751 [0.678, 0.820] and 0.548 [0.459, 0.644] (independent verification ran the fixed attack on the shipped models); until the README, `reports/privacy.md`, `models/privacy.json`, the model card and the threat model are regenerated together they still show 0.538 |
+| "Membership inference AUC 0.751 for random forest, 0.538 for the served HGB" | README, `reports/privacy.md` | Reproduces to four decimals. 0.538 is one draw of 58 of 273 members (0.46 to 0.63 over draws); with all members 0.548 [0.455, 0.633] against test, 0.583 [0.519, 0.652] against validation+test; under a per-example attack the shipped models give 0.929 [0.900, 0.955] and 0.713 [0.658, 0.768], each one trained model with a row-bootstrap interval that leaves out training-run variation (the booster's per-world value ranges from 0.545 to 0.782). After the fix a regenerated report prints 0.751 [0.678, 0.820] and 0.548 [0.459, 0.644] (independent verification ran the fixed attack on the shipped models); the README, `reports/privacy.md`, `models/privacy.json`, the model card and the threat model showed 0.538 (0.54 in the threat model) until they were regenerated together on `worktree-sprint` (`1cfc926`, 26 December 2026); they now show 0.548 (0.55 in the threat model) |
 | "The leak is real for the forest only" (AUD-21); "the served booster leaks far less" read as no leak | `docs/audit_findings.json` | Invalidated: the booster's leak is real (P-06). "Less than the forest" survives in all 40 worlds |
 | "`logistic_regression` leaks least" | `reports/privacy.md` | Unsupported as published (intervals overlap 0.5 and each other); across 40 worlds it is true, and the sentence is no longer generated without intervals that support it |
 | Advantage 0.155 for the booster as evidence of leakage | `reports/privacy.md`, `models/privacy.json` | Invalidated: below the 95th percentile of chance (0.224) |
@@ -832,7 +849,8 @@ study's winner in `experiments.py`, is still chosen on test and pinned by its st
 1. Regenerate `models/privacy.json`, `reports/privacy.md` and the README, model-card and threat-model lines in one
    step with the fixed attack (0.548 [0.459, 0.644] replaces 0.538), and say that the strong attack reaches 0.71
    on the shipped booster (one model; across draws 0.55 to 0.78). Add the hardened model's leak to
-   `reports/robustness.md`.
+   `reports/robustness.md`. (The five were regenerated together on `worktree-sprint` in `1cfc926`, 26 December
+   2026, and show 0.548, 0.55 in the threat model; section 1.)
 2. Measure atypical legitimate rows properly: score every legitimate row of every world with the shadow models
    and stratify by difficulty, as the verifier did on six worlds. Until then no report should say that only
    frauds are exposed.
@@ -848,7 +866,8 @@ study's winner in `experiments.py`, is still chosen on test and pinned by its st
 7. If a guarantee is wanted, it needs a differentially private trainer and an accountant; nothing here is one.
 8. Fix A01-10 and P-09 in their owners' files (validation-based leaf choice; early-stopping hold-out drawn from
    out-of-bag rows). (Orchestrator's note, 26 December: the leaf choice is fixed in the merge of
-   `sprint/orch-leaf-fix` (`bea8d21`); section 12.)
+   `sprint/orch-leaf-fix` (`bea8d21`); section 12. The early-stopping hold-out is fixed in the merge of
+   `sprint/orch-oob-fix` (`84e6050`): each ensemble member early-stops on its out-of-bag rows; P-09.)
 9. Commit the main-suite score matrices (or a compressed fraud-rows-only subset) so that the 40-world numbers can
    be recomputed without retraining.
 
@@ -907,7 +926,7 @@ the changed interface rather than on a behavioural assertion; the two report tes
 | P-18 training-set size | not checked | Not rerun |
 | P-19 the attack needs the recipe | not checked | Not rerun |
 | Class-weight and lone-request (API path) suites of section 8 | not checked | Not rerun |
-| P-09 ensemble early stopping | not checked | `uncertainty.py:31-41` read and the strict expected-failure test seen to fail as expected; the 59% and the tree counts were not recomputed |
+| P-09 ensemble early stopping | not checked | `uncertainty.py:31-41` read and the strict expected-failure test seen to fail as expected; the 59% and the tree counts were not recomputed; fixed later in the merge of `sprint/orch-oob-fix` (`84e6050`, 26 December) |
 | P-15 `ensemble_std` | not checked | `shipped_audit.py` not rerun |
 | A01-10 leaf chosen on test PR-AUC | not checked | Known and deliberately unfixed here; fixed later in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December) |
 
@@ -949,3 +968,15 @@ strong. The measurements added in the correction pass (`post_verification.json`,
   legitimate rows. Not changed (it would need the full retrain); stated as a limit and as next step 2.
 - `api_log_review.py`: docstring corrected; it now also records the ledger size, the sample's composition, linkage
   by class and uniqueness by ledger size.
+
+## Cross-audit corrections (26 December 2026)
+
+Made after the sprint's cross-audit check, not by this study or its correction pass. No number of this study was
+recomputed.
+
+| Item | Where | What changed | Source that decided it |
+|---|---|---|---|
+| ADVERSARIAL-04 | Section 8, P-08 ("Why") | "so copies of fitted frauds sit in the hold-out, the validation loss keeps falling, and the model trains three times as long (A01-02 found this and judged it harmless for PR-AUC)" became: the copies sit in the hold-out; the model trains three times as long. The copies in the hold-out are not why it trains longer (a hold-out of whole fraud groups, with the same augmented rows, trains as long or longer and is no better), and the clean PR-AUC cost of hardening is real on fresh data. This study's leak figures and its 400-tree control are unchanged | `docs/deep_methodology_audit.md`, section 6.7 (A01-02, `exp_hardening_es.py`, seeds 42, 0, 1: 1,000 / 572 / 669 rounds with the random hold-out, 1,000 / 772 / 790 with the grouped one; fresh PR-AUC means 0.855 hardened against 0.897 clean) |
+| ENGINEERING-06, LEFTOVER-5 | Section 1 (last paragraph); section 4 (ensemble members); section 8 (ensemble member); section 12, P-09 status; section 14, next step 8; section 15, P-09 row | P-09 is recorded as fixed after this audit in the merge of `sprint/orch-oob-fix` (`84e6050`, 26 December 2026): each member early-stops on its out-of-bag rows, and its test is an ordinary test. The figures for the ensemble (59%, 133 to 237 trees, 225 against 167) are kept and marked as describing the recipe as audited, not re-measured | merge `84e6050` (an ancestor of this branch); `src/fraud_detection/uncertainty.py` (`train_ensemble` passes the out-of-bag rows as `X_val`); `tests/test_sprint_privacy.py::test_ensemble_members_early_stop_on_rows_they_were_not_fitted_to` (no xfail marker) |
+| LEFTOVER-6 | Section 12, A01-10 paragraph | "Until the privacy step is rerun, `reports/privacy.md` shows the leaf size the old rule chose on test and `models/privacy.json` has no validation columns" became what the regenerated report says: leaf size 5, chosen on validation (attack AUC against validation frauds 0.773, validation PR-AUC 0.7370), with the test split playing no part (on test 0.7439 and 0.748); it recommended leaf size 20 before. The text names the merge of batch 3 (`161913e`) and the commit of the rerun (`0f5aa0a`) separately, and says that git does not track `models/privacy.json` | `reports/privacy.md` as committed in `0f5aa0a` (its message: the privacy step, rerun through the sprint wrapper, exited 0), whose parent `161913e` is the merge of `sprint/batch1226c-fix` and still recommends leaf size 20; `models/privacy.json` as the rerun wrote it in the `worktree-sprint` checkout (`val_pr_auc` and `val_attack_auc_fraud` in all four sweep rows; `models/*` is in `.gitignore`, and `git show --stat 0f5aa0a` lists `reports/privacy.md`, not `models/privacy.json`) |
+| LEFTOVER-6 | Section 1 (last paragraph); section 13, first row; section 14, next step 1 | "the README, `reports/privacy.md`, `models/privacy.json`, the model card and the threat model still show 0.538; they have to be regenerated together" and, in section 13, "until [they] are regenerated together they still show 0.538" are dated: they showed 0.538 (0.54 in the threat model) when this audit was written, and since the regeneration on `worktree-sprint` (`1cfc926`, 26 December 2026) they show 0.548 (0.55 in the threat model). Next step 1 adds that this regeneration is done; its other parts are unchanged. This study's 0.548 [0.459, 0.644] is unchanged | commit `1cfc926` on `worktree-sprint` (an ancestor of `0f5aa0a`; its message: "models/ is not tracked"): `README.md` "scores 0.548", `MODEL_CARD.md` 0.548, `THREAT_MODEL.md` 0.55 (0.54 before), the booster row of `reports/privacy.md` 0.548 with 0.459 to 0.644; `models/privacy.json` in that checkout, booster `auc_fraud` 0.5477 |

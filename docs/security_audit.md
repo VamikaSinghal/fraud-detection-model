@@ -63,8 +63,10 @@ review, the sprint branch has also fixed the two root causes the review could no
    is on. The threat model's "No raw score returned to end customers" is not something the code enforces. Partial
    fix: `FRAUD_REQUIRE_API_KEY=1` makes the scoring endpoints answer 503 until a key is set, and the Docker image
    now sets it. A consequence the first version of this document did not spell out: the run command that
-   `make docker` prints (`docker run -p 8000:8000 fraud-api`) now starts a container that answers 503 on every
-   scoring call unless `-e FRAUD_API_KEY=...` is added (the Makefile is not this review's file; handed to its owner).
+   `make docker` printed when this review was written (`docker run -p 8000:8000 fraud-api`) started a container that
+   answers 503 on every scoring call unless `-e FRAUD_API_KEY=...` is added (the Makefile is not this review's file;
+   handed to its owner). Since `69eb23a` (merged in `c2aac5a`, 26 December 2026) `make docker` prints
+   `docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api`.
    The cost figures behind SEC-10 (roughly 8 to 12 explained 1000-row batches per second fill 8 cores) are a few
    timings on a shared machine: an order of magnitude, not a capacity figure.
 4. **The model fingerprint was not an identifier of the model (SEC-07, MEDIUM, new; fixed at integration, see the
@@ -73,10 +75,12 @@ review, the sprint branch has also fixed the two root causes the review could no
    later load. The cause is that `pickle.dumps` memoises by object identity. The fingerprint also ignores the
    threshold, review band, calibrator and OOD detector, which decide the outcome. `X-Model-Fingerprint` therefore
    neither ties a decision to a decision rule nor detects a tampered file. `joblib.hash` of the estimator is stable
-   (`717e60b3ac65d891` across loads and processes). The independent verification reproduced both fingerprints
-   exactly. Since the review, `lineage.py` has gained content identifiers that did not change with a reload in the
-   reproducibility audit's checks (`estimator_fingerprint`, and `decision_fingerprint`, which also covers the
-   decision rule), but the API still serves the legacy `model_fingerprint`.
+   (`717e60b3ac65d891` across loads and processes) for the served booster; for a random forest it gave a different
+   value in each of 4 fresh processes (REP-04 in `docs/reproducibility_audit.md`). The independent verification
+   reproduced both fingerprints exactly. Since the review, `lineage.py` has gained content identifiers that did not
+   change with a reload in the reproducibility audit's checks (`estimator_fingerprint`, and `decision_fingerprint`,
+   which also covers the decision rule), and since the integration of 25 December 2026 the API serves the second
+   (`model_fingerprint` returns `decision_fingerprint`).
 5. **Loading a model runs whatever is in the file, and nothing checks the file first (SEC-06, MEDIUM, opt-in fix).**
    A tampered `best.joblib` ran its payload, the API went on serving with status 200, and the fingerprint and
    estimator hash were identical to the genuine model's. `ensemble.joblib` was loaded whenever it existed, so
@@ -178,18 +182,18 @@ breaks a traceability claim the project makes. **LOW**, defence in depth, error 
 | ID | Severity | Finding | Evidence | Reproduce | Status | Independent verification |
 |---|---|---|---|---|---|---|
 | SEC-01 | HIGH | No request-body limit; the body is parsed before auth; the 1000-row cap runs after full validation | Wrong key: 1.95 / 19.5 / 78 MB bodies → 401 after 9.7 / 96.6 / 386.5 MB heap (4.96 bytes per body byte), 1.35 s CPU at 78 MB. Malformed JSON with a wrong key → 422, so parsing happens before auth. Authorised 100,000 rows (19.5 MB) → 413 after 186 MB. `api.py:214-217` (old). ASGI level only; that a real server runs out of memory is a linear extrapolation, not an observation | `dos_cost.py body --rows N --key wrong\|right`; `probe_api.py` (auth_order) | **fixed** (`BodySizeLimit`, 2 MiB). After: 19.5 and 78 MB → 413 after 2.3 MB heap and 0.01 s CPU. Parsing still precedes auth below the limit (at most ~10 MB heap per request) | **confirmed**: 17.8 MB body, wrong key → 401 after 92.3 MB heap (91.5 MB with a declared length); right key → 413 after 182.6 MB; after the fix 413 after 0 to 3.2 MB. No real server run |
-| SEC-02 | MEDIUM | Auth fails open when `FRAUD_API_KEY` is unset or empty; no rate or concurrency limit; the shipped container is open on 0.0.0.0 | Auth matrix: key unset or `""` → `/predict` 200, `/predict/batch` 200, `/monitor` reachable. `require_api_key` returns when `expected` is falsy (`api.py:92-95` old). Dockerfile and `make docker` set no key | `probe_api.py` (auth) | **partly fixed**: `FRAUD_REQUIRE_API_KEY=1` → 503 until a key is set, on by default in the image. Rate limiting is still open. The run command `make docker` prints now gets 503 on scoring unless `-e FRAUD_API_KEY` is added (Makefile not owned) | **confirmed** (the test fails on the original `api.py` and when only this fix is reverted) |
+| SEC-02 | MEDIUM | Auth fails open when `FRAUD_API_KEY` is unset or empty; no rate or concurrency limit; the shipped container is open on 0.0.0.0 | Auth matrix: key unset or `""` → `/predict` 200, `/predict/batch` 200, `/monitor` reachable. `require_api_key` returns when `expected` is falsy (`api.py:92-95` old). Dockerfile and `make docker` set no key | `probe_api.py` (auth) | **partly fixed**: `FRAUD_REQUIRE_API_KEY=1` → 503 until a key is set, on by default in the image. Rate limiting is still open. The run command `make docker` printed then got 503 on scoring unless `-e FRAUD_API_KEY` was added (Makefile not owned); since `69eb23a` (merged in `c2aac5a`, 26 December 2026) the printed command publishes the port on 127.0.0.1 only and passes `-e FRAUD_API_KEY=<secret>` | **confirmed** (the test fails on the original `api.py` and when only this fix is reverted) |
 | SEC-03 | MEDIUM | One row changes other rows' history features and decisions (+inf accepted; `step` unbounded; int64 key overflow and a global running sum in `sequence.add_history`) | 5 × 500-row batches: `step=2**62-2` → new-destination share 0.956 → 0.009, decisions changed 464-473 per batch (2,343 of 2,500, all legit → review); `step=2**63-3` → 2,346 changed, counts as low as -491; `amount=1e400` → all 500 rows NaN history amounts, 5 of 2,500 changed (3 to legit); control row → 0. **Batch-size dependent:** `step=2**62-2` moved 28% / 78% / 94% / 98% of decisions at 100 / 300 / 500 / 999 rows (5 batches each). Within the bounds, a 1e15 row still moved other accounts' prior amounts by rounding (up to 0.12 with one such row, 58 with 500; no decision changed in 21 API batches). `sequence.py:30-44`, `api.py:49-57` (old) | `batch_contamination.py --trials 5 --batch 500`; `at_commit.sh c23c827 batch_contamination.py --batch N`; `residual_check.py` | **fixed at the API** (finite, ≤1e15, `step` ≤1e9). Root causes **fixed on the sprint branch**: per-account sums (`eb8430f`), rank-based key and `schema.validate` refusing inf (`e058de3`). At the corrected head (`75a61ee`) 1, 50 or 500 rows of 1e15 move nothing of the other rows (27 configurations) | **confirmed**, at a smaller share: 233, 229 and 229 of 300 decisions (about 77%) on 3 other batches. Rounding residual: **partially confirmed** (the verifier's own finding: up to 0.17 / 10.2 / 71.5 with 1 / 50 / 500 rows of 1e15; 0 decisions changed in its 3 API batches with one such row) |
 | SEC-04 | LOW | Rejected inputs answered 500 instead of 422/200 | NaN in any money field or `step=Infinity` → the 422 handler cannot serialise NaN → 500 (`responses.py` render). `step ≥ 2**63-1` → OverflowError at `sequence.py:33`. `[]` → KeyError at `features.py:13`. 9 of 38 probe cases → 500 | `probe_api.py` (inputs) | **fixed** (JSON-safe 422 handler; bounds; `[]` → 200 `[]`) | **confirmed** (tests fail on the original and under each revert) |
 | SEC-05 | MEDIUM | `/monitor` reads the whole, never-rotated log; one truncated line → 500; non-finite values written as `Infinity` | 888 B per row; 100,000-row log: `last=10` → 183 MB heap, `last=100000` → 562 MB, 11.5 s CPU (single runs on a loaded machine). Truncated line → 500 JSONDecodeError. An `Infinity` token was logged (`api.py:229`, old) | `dos_cost.py monitor --log-rows 100000 --last 10\|100000`; `probe_api.py` (monitor_poison) | **fixed** (tail read, malformed lines skipped and counted). After: `last=10` → 0.18 MB heap; a truncated line → 200. `last=100000` still costs 512 MB and 8.5 to 10.2 s CPU (3 runs). Rotation, retention and a smaller maximum window: proposals | **confirmed** by code review and a 300-file fuzz of the tail reader (0 mismatches); heap and CPU not rerun |
 | SEC-06 | MEDIUM | Model pickles loaded without an integrity check; `ensemble.joblib` can be dropped in; container ran as root with a writable model | The tampered `best.joblib` ran its payload, `/predict` 200, fingerprint and estimator hash unchanged (rerun on the corrected code: same, without a pin). The old API ignored a pin. `api.py:98-103, 136-139` (old); `Dockerfile` (no `USER`) | `pickle_load_demo.py` | **fixed, opt-in** (`FRAUD_MODEL_SHA256`, `FRAUD_ENSEMBLE_SHA256`; non-root image). A non-ASCII pin is now refused with 503 (was 500) and a skipped ensemble is logged. The release gate still unpickles the challengers it vets | **partially confirmed**: code review and reverts (tests fail); the payload demo was not rerun by the verifier |
-| SEC-07 | MEDIUM | `model_fingerprint` depends on load order and ignores the decision rule | First load `d26f74f8446a19e3`; second and later loads `14d996807a2b53a1`; two fresh subprocesses `d26f74f8446a19e3`. Threshold, review band, calibrator and OOD removed → same fingerprint. `joblib.hash` stable. `lineage.py:41-45` when reviewed (`model_fingerprint`, now lines 42-52) | `fingerprint_stability.py` | **open** in the API, which still serves `lineage.model_fingerprint` (2 strict xfail tests). `lineage.estimator_fingerprint` and `decision_fingerprint` now exist (reproducibility audit) | **confirmed** exactly (same two fingerprints; unchanged when the decision rule changes) |
+| SEC-07 | MEDIUM | `model_fingerprint` depends on load order and ignores the decision rule | First load `d26f74f8446a19e3`; second and later loads `14d996807a2b53a1`; two fresh subprocesses `d26f74f8446a19e3`. Threshold, review band, calibrator and OOD removed → same fingerprint. `joblib.hash` stable. `lineage.py:41-45` when reviewed (`model_fingerprint`, now lines 42-52) | `fingerprint_stability.py` | **fixed at integration** (25 December 2026: `lineage.model_fingerprint` returns `decision_fingerprint`, which the API serves in `/version` and `X-Model-Fingerprint`; the 2 strict xfail tests are ordinary tests; see the integration note at the end of SEC-07). `lineage.estimator_fingerprint` and `decision_fingerprint` come from the reproducibility audit | **confirmed** exactly (same two fingerprints; unchanged when the decision rule changes) |
 | SEC-08 | LOW | Request-id check uses `match` with `$`, so `"id\n"` passes; caller-chosen ids are not unique | `request_id_for("case-1\n") == "case-1\n"`. Not reachable over HTTP/1.1, where h11 never delivers a newline in a header value. Two different transactions were logged under one id | `probe_api.py` (request_id) | **fixed** (`fullmatch`). Server-side unique id: proposal | **confirmed** |
 | SEC-09 | LOW | Unauthenticated disclosure: threshold, review band, attachments, auth status, fingerprint, `promoted_from` path; `X-Model-Fingerprint` on 401s; `/docs` and `/openapi.json` (env var names, log path) | `probe_api.py` (disclosure) | same | **open** (`test_api.py` relies on an open `/health`); proposal | not checked |
 | SEC-10 | MEDIUM | CPU amplification without rate limits | A 208 KB, 1000-row batch costs 0.32 s CPU, or 0.86 s with SHAP reasons (`explain=true`) in the first run; 0.41 / 0.97 s in the after run; 0.22-0.27 / 0.67-0.78 s in 5 later reruns, machine load not recorded (2 OpenMP threads, the sprint wrapper's setting). Roughly 8 to 12 explained batches per second fill 8 cores. The severity rests on there being no rate or concurrency limit at all; the cost is an order of magnitude | `dos_cost.py explain --rows 1000` | **open**; proposal (cap explain batch size, `--limit-concurrency`, proxy rate limit) | not checked; flagged the timings as single measurements on a loaded machine |
 | SEC-11 | MEDIUM | Image and CI ignore `uv.lock`; uv unpinned; base image tag-pinned; floors admit vulnerable versions | Dockerfile `uv pip install -e ".[serve]"` and CI `uv pip install -e ".[dev,serve,llm]"` do not read the lock, and there are no hashes. `pip install uv` was unpinned. `fastapi>=0.115` permits Starlette < 1.0.1 (CVE-2026-48710). The shared venv differs from the lock (numpy 2.4.6 vs 2.5.5, shap 0.51.0 vs 0.54.1, xgboost 3.2.0 vs 3.4.1) | `lock_closure.py`; reading | **partly fixed** (uv pinned to 0.13.8); lock-based install is a proposal | not checked (installed fastapi 0.165.0, starlette 1.10.0, uvicorn 0.54.0 confirmed) |
 | SEC-12 | LOW | CI token permissions default; actions pinned by tag | No `permissions:` block; `actions/checkout@v4`, `astral-sh/setup-uv@v5` (third party), `actions/upload-artifact@v4`; no secrets used; `pull_request`, not `pull_request_target` | reading | **partly fixed** (`permissions: contents: read`, `persist-credentials: false`). SHA pinning is a proposal. CI not run | not run; read: `contents: read` covers checkout and upload-artifact |
-| SEC-13 | NOT AN ISSUE (LOW gaps) | Secrets in the tree or history | 0 high-signal and 0 generic hits in 96 commits on all branches (4.7 MB of history) and 179 files. The scanner's self-test found 6 of 6 planted fakes. `.gitignore` covers `.env` and `kaggle.json` but not `.env.*`, `*.pem`, `id_rsa`, `credentials.json` or `.netrc` | `secret_scan.py` | `.dockerignore` now excludes them and `.claude/`; `.gitignore` is a proposal (not owned) | not checked |
+| SEC-13 | NOT AN ISSUE (LOW gaps) | Secrets in the tree or history | 0 high-signal and 0 generic hits in 96 commits on all branches (4.7 MB of history) and 179 files. The scanner's self-test found 6 of 6 planted fakes. `.gitignore` covers `.env` and `kaggle.json` but not `.env.*`, `*.pem`, `id_rsa`, `credentials.json` or `.netrc` | `secret_scan.py` | `.dockerignore` now excludes them and `.claude/`; `.gitignore` was a proposal (not owned), done since `69eb23a` (merged in `c2aac5a`, 26 December 2026) | not checked |
 | SEC-14 | NOT AN ISSUE | Concurrent writers corrupt request-log lines (hypothesis) | 5 trials × 8 threads × 2,000 rows and 3 × 4 concurrent 1000-row requests: 0 unparseable lines, 0 lost. CPython flushes whole `write()` calls (raw writes of 8,880 bytes = 10 lines) and each `_log` write is one line | `log_interleave.py`; `probe_api.py` | refuted | not checked |
 | SEC-15 | NOT AN ISSUE | CORS, CSRF, downloads, site | No CORS headers; preflight 405; `text/plain`, form and missing content-type posts → 422 (not parsed as JSON). Benchmark downloads: HTTPS, sha256 lock, parquet/CSV only. Site: mistune `escape=True` | `probe_api.py` (cors); reading | fine | not checked |
 | SEC-16 | INFO | Known advisories against locked versions | None found for the serving closure or the dev extras (section 7); medium confidence | section 7 | none | not checked |
@@ -244,7 +248,7 @@ read), and `test_a_full_1000_row_batch_still_fits_under_the_limit`.
 
 `require_api_key` checks only `if expected and ...`, so an unset or empty `FRAUD_API_KEY` disables auth for
 `/predict`, `/predict/batch` and `/monitor`. The README calls this "optional API-key auth". The deployable artifact,
-the Docker image, runs `uvicorn --host 0.0.0.0` with no key, and `make docker` suggests
+the Docker image, runs `uvicorn --host 0.0.0.0` with no key, and `make docker` suggested (until `69eb23a`)
 `docker run -p 8000:8000 fraud-api`, which publishes the port on every host interface. Every caller then gets
 `fraud_probability`, `calibrated_probability`, `ensemble_std`, `ood_score` and, on request, SHAP reasons. That is
 the oracle the threat model's evasion section assumes the attacker has ("Can probe the API"), and the one the
@@ -256,14 +260,17 @@ a new environment, and there is no window in which an old and a new key both wor
 Fix (opt-in, backward compatible): with `FRAUD_REQUIRE_API_KEY=1` and no key, the three protected routes answer 503
 "this server requires an API key and none is configured". `/health` reports `auth_required`. The Dockerfile sets
 `FRAUD_REQUIRE_API_KEY=1`, so the image fails closed. **Behaviour change:** `docker run` without
-`-e FRAUD_API_KEY=...` now scores nothing; `-e FRAUD_REQUIRE_API_KEY=0` restores the old behaviour. That includes the
-command `make docker` prints after building, `docker run -p 8000:8000 fraud-api`: it now starts a container that
-answers 503 on `/predict`, `/predict/batch` and `/monitor`. The image's `HEALTHCHECK` calls `/health`, which never
-needs the key, so such a container reports itself healthy while refusing to score (`/health` does say
-`"auth": false, "auth_required": true`). The Makefile is not this review's file, so its hint is unchanged; the
-working command is in the Dockerfile's header comment (`-p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret>`), and the
-Makefile change is handed to its owner (section 10). The independent verification found this by reading; the image
-was never built. Local `make serve` and the tests are unchanged. Tests:
+`-e FRAUD_API_KEY=...` now scores nothing; `-e FRAUD_REQUIRE_API_KEY=0` restores the old behaviour. That included the
+command `make docker` printed after building until `69eb23a`, `docker run -p 8000:8000 fraud-api`: it started a
+container that answers 503 on `/predict`, `/predict/batch` and `/monitor`. The image's `HEALTHCHECK` calls `/health`,
+which never needs the key, so such a container reports itself healthy while refusing to score (`/health` does say
+`"auth": false, "auth_required": true`). The Makefile is not this review's file, so this review left its hint
+unchanged; the working command is in the Dockerfile's header comment
+(`-p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret>`), and the Makefile change was handed to its owner (section 10).
+Since `69eb23a` (merged in `c2aac5a`, 26 December 2026) `make docker` prints that command,
+`docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api`; a container started without a key still
+reports itself healthy. The independent verification found this by reading; the image was never built. Local
+`make serve` and the tests are unchanged. Tests:
 `test_require_api_key_fails_closed_without_a_key` and `test_without_the_switch_the_api_stays_open_as_documented`.
 
 ### SEC-03: one row rewrites its neighbours
@@ -375,8 +382,10 @@ The independent verification confirmed that each fails when only its own fix is 
   and `/monitor` answers 500 for as long as that line is inside the window, which can be up to 100,000 rows.
 - Strict JSON: non-finite features were written as `Infinity`, which RFC 8259 parsers (`jq`, browsers, most log
   pipelines) reject. After the SEC-03 fix the API can no longer produce them.
-- Privacy (confirms AUD-21): rows hold exact amounts, balances and `step`; identifiers are not logged. The file is
-  created with the process umask (0644 here), so any local user can read it.
+- Privacy (confirms AUD-21): rows hold exact amounts, balances and `step`; account identifiers are not among the
+  logged features, but a caller's `X-Request-ID` is logged verbatim and can carry one (P-13 in
+  `docs/privacy_deep_audit.md`; SEC-08). The file is created with the process umask (0644 here), so any local user
+  can read it.
 
 Fix: `_tail_lines` reads backwards in 64 KiB blocks until it has `last + 1` newlines, so memory follows the window.
 `_parse_log` skips and counts lines that are not valid JSON objects with `features` and `decision`. `MonitorStatus`
@@ -449,8 +458,12 @@ by that interned object while the value stays a fresh copy. Consequences:
   estimator at best, and not for the decision.
 
 `joblib.hash(bundle["model"])` gave `717e60b3ac65d891` on every load and in a fresh process, because joblib's hasher
-does not memoise strings. Suggested fix in `lineage.py`: hash `joblib.hash` of the estimator together with the
-decision parameters, and keep the file SHA-256 separately as the integrity value (SEC-06). Pinned by
+does not memoise strings. (That holds for this booster, not for forests: one random forest file gave 4 `joblib.hash`
+values in 4 fresh processes, because padding bytes in its tree nodes differ per process; REP-04 in
+`docs/reproducibility_audit.md`, which says the fix suggested here would not have worked for the OOD detector's
+isolation forest either. The content fingerprints `lineage.py` now has read the node arrays field by field instead.)
+Suggested fix in `lineage.py`: hash `joblib.hash` of the estimator together with the decision parameters, and keep
+the file SHA-256 separately as the integrity value (SEC-06). Pinned by
 `test_fingerprint_is_the_same_for_every_load_of_a_file` (runs in a fresh subprocess) and
 `test_fingerprint_changes_when_the_decision_rule_changes`.
 
@@ -492,7 +505,10 @@ does not report `file_sha256` yet (next step 2).
   (0.41 s) in the after run, both single timings at load average 27 to 49; five reruns at the corrected head (machine
   load not recorded) gave 0.67 to 0.78 s (0.22 to 0.27 s). All with 2 OpenMP threads per process, the sprint
   wrapper's setting. At 0.67 to 0.97 s per call, roughly 8 to 12 explained batches per second fill this 8-core
-  machine, and `/monitor?last=100000` costs 8.5 to 11.5 s of CPU per call (four runs, two versions of the code). These
+  machine, and `/monitor?last=100000` costs 8.5 to 11.5 s of CPU per call (four runs, two versions of the code; each
+  run timed one call, as process CPU time with `tracemalloc` running). The performance audit's warm, untraced timings
+  of up to 20,000 rows extrapolate to about 1.5 s of wall time for that window (PERF-10 in
+  `docs/performance_audit.md`); the two were measured differently, and the gap between them is not explained. These
   are orders of magnitude, not capacity figures (strength: directionally suggestive). The MEDIUM rating rests on
   there being no rate or concurrency limit anywhere and on a caller being able to buy about a CPU-second per request,
   not on the exact rate. Proposals: allow `explain=true` only for small batches (e.g. ≤ 50 rows), run uvicorn with
@@ -522,7 +538,7 @@ does not report `file_sha256` yet (next step 2).
 | "max 1000 transactions per request" bounds a request's cost | `api.py`, `/predict/batch` | Invalid: enforced after the whole body is parsed and validated (SEC-01) |
 | "validated input" | SPEC.md, "Can it be served safely?" | Partly: +inf, 1e300 and unbounded `step` were accepted, and NaN gave 500 (SEC-03/04); fixed |
 | "No raw score returned to end customers; API keys and rate limits are the deployer's job" | THREAT_MODEL.md | Not a property of the code: the API returns raw scores and reasons to any caller, auth is off by default and there is no rate limiting (SEC-02/10) |
-| "`/version` and `X-Model-Fingerprint` tie every decision to a model" | THREAT_MODEL.md, api.py | Overstated: the fingerprint changes with load order (and, the reproducibility audit found, with the training machine's thread count, REP-03) and ignores the decision rule (SEC-07) |
+| "`/version` and `X-Model-Fingerprint` tie every decision to a model" | THREAT_MODEL.md, api.py | Overstated as reviewed: the fingerprint changed with load order (and, the reproducibility audit found, with the training machine's thread count, REP-03) and ignored the decision rule (SEC-07). Fixed at integration (25 December 2026): `model_fingerprint` returns `decision_fingerprint`, a content hash that covers the decision parameters, leaves out the thread count and gave one value per file in the reproducibility audit's checks (one machine, one set of library versions; SEC-07, its last two paragraphs) |
 | "a privacy-safe request log" | README.md | Overstated: pseudonymous (AUD-21, confirmed), unbounded, world-readable by default (SEC-05) |
 | Infrastructure security of the serving host is out of scope | THREAT_MODEL.md | Reasonable for the host, but the repo ships the container, and it ran as root, open, without limits (SEC-02/06) |
 | With the bounds, "one row can no longer rewrite the history features of the rest of its batch" | this review: the message of fix commit `328df35`, and implied by the `api.py` comment on `MAX_MONEY` | Overstated (independent verification): the bounds stopped overflow and NaN, but until `sequence.py` summed within each account (`eb8430f`) an accepted 1e15 still moved other accounts' prior amounts by rounding (up to about 72 with 500 such rows; no decision changed in the batches checked). True at the corrected head (SEC-03) |
@@ -533,7 +549,7 @@ does not report `file_sha256` yet (next step 2).
 
 | Claim | Evidence |
 |---|---|
-| Account identifiers are never logged (`api.py` docstring) | Logged rows hold only engineered features. `nameOrig`/`nameDest` are dropped in `features.engineer` (`destIsMerchant` is a boolean), and `tests/test_api.py` checks it |
+| Account identifiers are never logged (`api.py` docstring) | True for the feature payload only. Logged rows hold only engineered features: `nameOrig`/`nameDest` are dropped in `features.engineer` (`destIsMerchant` is a boolean), and `tests/test_api.py` checks it. But the caller's `X-Request-ID` is logged verbatim, so an account id used as the request id is written to every row logged under it (P-13 in `docs/privacy_deep_audit.md`, open, pinned by a strict expected failure; it extends SEC-08) |
 | AUD-06 fixed: the key comparison is constant-time | `hmac.compare_digest` on both sides (`api.py:require_api_key`) |
 | Out-of-distribution inputs go to review | All 20 single-row cases with an infinite or 1e39/1e300 money value came back `review` with the original code: the OOD range envelope caught them. (Batch contamination goes around it: history counts are exempt from the envelope by design, AUD-04) |
 | Downloaded benchmark data is treated as untrusted | HTTPS URLs, sha256 lock verified before reading, parquet and CSV only (`benchmark/loaders.py`) |
@@ -663,8 +679,8 @@ branch on 2026-12-25 (merge `9a4f35e`): 712 passed, 4 skipped, 41 xfailed, no un
 - The Dockerfile changes were not built (no Docker here, for me or for the verifier). They are standard (`useradd`,
   `USER`, a pinned uv, extra `ENV` lines), but a build is the real test. `NUMBA_CACHE_DIR` and `MPLCONFIGDIR` point
   at `/tmp`, so libraries that cache to the home directory still work as the unprivileged user. The image fails
-  closed, so the run command `make docker` prints gives a container that answers 503 on scoring and still passes its
-  health check (SEC-02).
+  closed, so a container started without `-e FRAUD_API_KEY` (as the run command `make docker` printed until
+  `69eb23a`) answers 503 on scoring and still passes its health check (SEC-02).
 - The CI changes were not run. `permissions: contents: read` is enough for checkout and `upload-artifact@v4`, which
   uses the runtime token, but nobody has seen a run.
 - The first timing figures come from a machine shared with many agents (load average 27-49, swap nearly full); the
@@ -690,13 +706,15 @@ branch on 2026-12-25 (merge `9a4f35e`): 712 passed, 4 skipped, 41 xfailed, no un
    11.5 s of CPU per call) or compute it on a sample.
 6. Shrink unauthenticated `/health` to status only, put `/version` behind the key when one is set, and disable
    `/docs` in production.
-7. Extend `.gitignore` with `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `credentials.json` and `.netrc`.
+7. Extend `.gitignore` with `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `credentials.json` and `.netrc`. (Done in
+   `69eb23a`, merged in `c2aac5a` on 26 December 2026.)
 8. Treat the release gate's input as untrusted: refuse a challenger whose file digest is not on an allow-list
    written by the training job, or move the estimator to a non-executable format (skops, ONNX).
 9. Make the Makefile's `docker` hint match the fail-closed image (owner of the Makefile), for example
    `docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api`, and consider a health check that
    reports a server which refuses to score as unhealthy, or at least says so in `/health` (it already reports
-   `auth_required` and `auth`).
+   `auth_required` and `auth`). (The hint is done: `make docker` prints that command since `69eb23a`, merged in
+   `c2aac5a` on 26 December 2026. The health check is unchanged.)
 10. Build the image and run CI once: neither the Dockerfile nor the workflow changes have been executed anywhere.
 
 ## 11. Independent verification
@@ -744,3 +762,18 @@ were removed together with the explanation that rested on them ("lower load"). T
 from unrounded values, are 10% to 45%, not 9% to 46%. Statements about reruns whose files record no commit now say
 "the corrected code" rather than a commit. SEC-07 now cites the reproducibility audit's answer to its open question
 about `32dbb8fc4dbd2364` (the training machine's thread count, REP-03).
+
+## Cross-audit corrections (26 December 2026)
+
+Made after the sprint's cross-audit check, not by this review or its correction passes. No number was recomputed.
+
+| Item | Where | What changed | Source that decided it |
+|---|---|---|---|
+| ENGINEERING-01 | Section 3, SEC-07 status | "**open** in the API, which still serves `lineage.model_fingerprint` (2 strict xfail tests)" became "**fixed at integration** (25 December 2026: `lineage.model_fingerprint` returns `decision_fingerprint`, which the API serves ...; the 2 strict xfail tests are ordinary tests)" | `src/fraud_detection/lineage.py` (`model_fingerprint` returns `decision_fingerprint(bundle)`); `src/fraud_detection/api.py` (`/version` and `X-Model-Fingerprint` call `model_fingerprint`); `tests/test_sprint_security.py` (`test_fingerprint_is_the_same_for_every_load_of_a_file`, `test_fingerprint_changes_when_the_decision_rule_changes`: no xfail marker); this review's integration note at the end of SEC-07 |
+| ENGINEERING-01 | Section 1, summary item 4 | "but the API still serves the legacy `model_fingerprint`" became "and since the integration of 25 December 2026 the API serves the second (`model_fingerprint` returns `decision_fingerprint`)" | as above |
+| ENGINEERING-01 | Section 5, invalidated or overstated, the `/version` and `X-Model-Fingerprint` row | "Overstated: the fingerprint changes with load order (...) and ignores the decision rule (SEC-07)" became "Overstated as reviewed", in the past tense, followed by "Fixed at integration (25 December 2026): `model_fingerprint` returns `decision_fingerprint`, a content hash that covers the decision parameters, leaves out the thread count and gave one value per file in the reproducibility audit's checks (one machine, one set of library versions ...)", so the row agrees with the SEC-07 status and summary item 4 | as above; `lineage.py` (`DECISION_KEYS`: threshold, cost threshold, review band, calibrator, conformal, OOD; `EXECUTION_ONLY`, skipped by the content hash, includes `n_threads`); commit `b2bff71` (25 December 2026, the switch of `model_fingerprint`) |
+| ENGINEERING-M1 | Section 1, summary item 4; section 4, SEC-07 | The stability of `joblib.hash` (`717e60b3ac65d891`) is scoped to the served booster: for a random forest it gave a different value in each of 4 fresh processes; the suggested `joblib.hash` fix is marked as not stable for forests, with the reproducibility audit's statement about the OOD detector's isolation forest attributed to it | `docs/reproducibility_audit.md`, REP-04 (one `random_forest.joblib`: 4 `joblib.hash` values in 4 fresh processes, 7 padding bytes per 64-byte tree node; its verification: 3 values in 3 processes, 1 content fingerprint); `lineage.py` (`_feed` reads record arrays field by field) |
+| ENGINEERING-05 | Section 1, summary item 3; section 3, SEC-02 status; section 4, SEC-02 (two places); section 9, Dockerfile bullet; section 10, next step 9 | The run command `make docker` prints is no longer `docker run -p 8000:8000 fraud-api`: each place now says the old hint was printed until `69eb23a` (merged in `c2aac5a`, 26 December 2026), and section 1, the SEC-02 status, the SEC-02 behaviour-change paragraph and next step 9 add what the Makefile now prints, `docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api` (section 4's opening of SEC-02 and the section 9 bullet give the date only). Kept: a container started without a key still answers 503 on scoring and passes the image's health check | `Makefile:139`; `git log -S'docker run -p 8000:8000 fraud-api' -- Makefile` (`69eb23a`); merge `c2aac5a` (`sprint/orch-followups-fix`), an ancestor of this branch; `Dockerfile` (`HEALTHCHECK` on `/health`; `FRAUD_REQUIRE_API_KEY=1`) |
+| none (seen while checking ENGINEERING-05) | Section 3, SEC-13 status; section 10, next step 7 | "`.gitignore` is a proposal (not owned)" became "`.gitignore` was a proposal (not owned), done since `69eb23a` (merged in `c2aac5a`, 26 December 2026)", and next step 7 (extend `.gitignore` with `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `credentials.json` and `.netrc`) now says it was done in `69eb23a`, merged in `c2aac5a`. SEC-13's evidence, which describes `.gitignore` at the time of the review, is unchanged | `.gitignore` (its `# secrets` block lists all six patterns); `git log -- .gitignore` (`69eb23a` added them); merge `c2aac5a`'s message (".gitignore covers common secret files"), an ancestor of this branch; `tests/test_sprint_orch_followups.py::test_gitignore_covers_common_secret_files` |
+| ENGINEERING-11 | Section 4, SEC-10 | The 8.5 to 11.5 s of CPU for `/monitor?last=100000` is described as one call per run, timed as process CPU time with `tracemalloc` running, next to the performance audit's extrapolation of about 1.5 s of wall time; no cause is given for the difference | `scripts/sprint/a13-security/dos_cost.py` (`tracemalloc.start()` before the single timed `/monitor` call; `time.process_time()`); `docs/performance_audit.md`, PERF-10 (16 / 72 / 301 ms for 1,000 / 5,000 / 20,000 rows, extrapolated to about 1.5 s; median of warm calls, `scripts/sprint/a14-performance/extras.py`) |
+| OPERATIONS-03, ENGINEERING-04 | Section 4, SEC-05 (privacy bullet); section 5, survived claims | "identifiers are not logged" and the surviving claim "Account identifiers are never logged" are scoped to the feature payload: the caller's `X-Request-ID` is logged verbatim, so an account id used as the request id reaches the log | `docs/privacy_deep_audit.md`, P-13 (open) and section 13; `src/fraud_detection/api.py` (`request_id_for` returns any header matching `[A-Za-z0-9._-]{1,64}`; every logged row carries `"request_id"`); `tests/test_sprint_privacy.py::test_an_account_id_sent_as_request_id_does_not_reach_the_log` (strict expected failure) |
