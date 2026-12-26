@@ -200,10 +200,14 @@ not proof of novelty.
   itself (Carlini & Wagner 2017).
 
 **This project.** It applies five fixed, hand-designed transformations to raw transactions and re-featurizes them,
-so the attacks are feasible by construction, and adds a greedy counterfactual search that keeps the ledger
-consistent. The fixed attacks are a stress test, not an optimized attack. They are not adaptive to the ensemble or
-the OOD signals the project then uses as detectors; only the full-stack counterfactual search targets the deployed
-decision.
+so the features always match the edited row, though the edit itself need not be possible (as published,
+`split_transaction` was invalid for every fraud and `consistent_dest` / `combined` for 81%;
+docs/adaptive_red_team_report.md, RT-07 and section 4.1). It adds a greedy counterfactual search meant to keep the
+ledger consistent, although none of its 53 published flips could exist: 41 set the recipient's booked balance, which
+no sender can do, and 12 send nothing (RT-06). The fixed attacks are a stress test, not an optimized attack. They are
+not adaptive to the ensemble or the OOD signals the project then uses as detectors; when this audit ran, only the
+full-stack counterfactual search targeted the deployed decision (the sprint's `adaptive_attack.py`, merged after this
+audit, also does; docs/adaptive_red_team_report.md).
 
 **New.** Nothing. The ledger-consistency rules are a domain instance of known constraint frameworks, and the most
 used capability, booking the recipient's balance, is unrealistic (AUD-15, known).
@@ -223,7 +227,14 @@ the recovery on `small_amounts` from 0.78 to 0.43 (AUD-14). That replicates the 
 known attacks and to held-out ones.
 
 **New.** Nothing. The project could answer Dyrmishi et al.'s question for fraud, because it already has an
-unrealistic capability set and the audit proposes a realistic one, but it has not.
+unrealistic capability set and the audit proposes a realistic one, but it had not when this audit ran. The sprint's
+red team, merged after this audit, answers it in part, on one synthetic generator and 3-5 seeds
+(docs/adaptive_red_team_report.md, section 4.1, RT-04, RT-05 and E4 in section 4.5): the published hardening, trained
+on the partly invalid legacy attacks, still catches realistic `small_amounts` 0.690 of the time (champion 0.231) and
+protects against the adaptive attacker only while the champion's review band is kept (-22.6 points per fraud, at 45%
+more reviews; none once the band is refit, +3.2 points), but it makes a fresh-mule transfer 31 points more likely to
+succeed (+3 to +38 over three retrain seeds); hardening on realistic plans halves full-amount evasions (24% vs 44%),
+measured on the levers it was trained on.
 
 ### 4.3 Selective labels, delayed feedback and verification latency
 
@@ -331,8 +342,9 @@ metric `privacy.py` reported at `8cbd19a` is the one Carlini et al. argue agains
   Defences separate instructions from data (StruQ, Chen et al. 2025) or limit what untrusted input can influence
   (Beurer-Kellner et al. 2025, preprint).
 
-**This project.** An allow-list of numeric facts in the prompt, structured output, a gate that checks words and
-numbers, a template fallback, a hand-written red-team corpus and an injection corpus.
+**This project.** An allow-list of numeric facts plus `type` (restricted to five values since the LLM-01 fix) in
+the prompt, structured output, a gate that checks words and numbers, a template fallback, a hand-written red-team
+corpus and an injection corpus.
 
 **New.** Nothing in method. The gate is a rule-based relative of the record-checking metrics above, and the
 allow-list is the data-isolation pattern. The part that would be informative, a held-out evaluation on real model
@@ -885,7 +897,7 @@ Line numbers are for commit `8cbd19a`, where this audit ran. README.md, REPORT.m
 | 19 | Per-segment threshold policies (README.md:47) | supported | none | Hardt et al. 2016; Corbett-Davies et al. 2017. |
 | 20 | Conformal sets "with a per-class coverage guarantee" (README.md:48) | supported on the exchangeable random split only | none | Vovk 2012; Sadinle et al. 2019. The guarantee does not cover future traffic (A17-09). |
 | 21 | Label-free monitoring (README.md:49) | overstated | none | Always alerts on API traffic; noisy on small windows (AUD-32). Consistent with Yurdakul & Naranjo 2020, read from its abstract and secondary citations (A17-08). |
-| 22 | Gate "catches 100% ... rejects 0%"; "0 of 6 injection payloads reach the LLM" (README.md:117) | catch rates unsupported out of sample; isolation supported by construction | none | In-sample corpus (AUD-24). Isolation is the data-isolation pattern (StruQ; Beurer-Kellner et al. 2025). |
+| 22 | Gate "catches 100% ... rejects 0%"; "0 of 6 injection payloads reach the LLM" (README.md:117) | catch rates unsupported out of sample; isolation supported by construction for the identifier fields only (free text in `type` reached the facts on the narrator path until the LLM-01 fix, `docs/llm_safety_red_team.md`) | none | In-sample corpus (AUD-24). Isolation is the data-isolation pattern (StruQ; Beurer-Kellner et al. 2025). |
 | 23 | Model card, datasheet and threat model generated from artifacts with "not run" sections (README.md:51, 53) | supported | minor | Mitchell et al. 2019; Gebru et al. 2021; Model Card Toolkit. |
 | 24 | API with "a privacy-safe request log" and "an evasion-risk flag from ensemble disagreement" (README.md:54) | overstated | none | The log is pseudonymous (AUD-21); the flag adds little beyond the score (AUD-11). |
 | 25 | Benchmark: "Robust everywhere, including on real data": calibration and abstention help on all four datasets (README.md:142-144) | supported as stated; overstated as evidence of robustness | modest (the protocol) | Both hold, but part of their support is construction. A label-free correction recovers about half of C3's Brier gain on ULB and synthetic and nearly all on BAF and Handbook, although isotonic regression still adds a significant gain beyond it in 8 of 8 runs. C6's sign follows from its ordering rule and calibration. See A17-01 and A17-03. |
@@ -1278,3 +1290,16 @@ Verified on 2026-11-27 (fields confirmed per entry in `experiments/results/a17-n
 
 **Not cited, could not be verified:** "Can reject inference ever work?" (attributed to Hand and Henley, 1993); the
 authors and venue were not confirmed.
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this audit with the other sprint audits, several of which ran or were merged after it.
+The rows below are the changes it led to in this document; everything else is the audit's own text. EVALUATION-07,
+POSITIONING-01, POSITIONING-03 and POSITIONING-M1 asked for no change here (this document's corrected A17-01 is the
+reference, and it makes no baseline claim).
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| ADVERSARIAL-14 | 4.1 (This project) | "the attacks are feasible by construction" replaced: the features match the edited row, but the edit need not be possible (as published, `split_transaction` invalid for every fraud, `consistent_dest` / `combined` for 81%); the counterfactual search's 53 published flips could not exist (41 set the recipient's booked balance, 12 send nothing); "only the full-stack counterfactual search targets the deployed decision" dated to this audit, since `adaptive_attack.py` also does | `docs/adaptive_red_team_report.md` RT-06, RT-07 and section 4.1 (E1); merge order on `worktree-sprint` (A17 in `85d8439`, the red team in `4e58709`) |
+| ADVERSARIAL-14 | 4.2 (New) | "but it has not" now says it had not when this audit ran, and gives the red team's partial answer: the published hardening still catches realistic `small_amounts` 0.690 (champion 0.231) and protects against the adaptive attacker only with the champion's band (-22.6 points per fraud), but makes a fresh-mule transfer 31 points more likely to succeed; realistic hardening halves full-amount evasions (24% vs 44%), measured on the levers it was trained on | `docs/adaptive_red_team_report.md` section 4.1, RT-04, RT-05 and section 4.5 (E4) |
+| ENGINEERING-03 | 4.7 (This project); 7 (row 22) | the facts are an allow-list of numeric fields plus `type`, restricted to five values since the LLM-01 fix; isolation is supported by construction for the identifier fields only, since free text in `type` reached the facts on the narrator path until that fix | `docs/llm_safety_red_team.md` section 1 (LLM-01) and its claims table |

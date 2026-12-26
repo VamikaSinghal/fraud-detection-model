@@ -351,10 +351,16 @@ applied across all 29. File: `experiments/results/a03-statistics/claims/claims_t
 
 Not comparative, listed with their uncertainty:
 
-- 49% of detected frauds are fragile: 26/53, Wilson [0.36, 0.62].
+- The published "49% of detected frauds are fragile" (26/53, Wilson [0.36, 0.62]) is an upper bound from edits no
+  sender can make: none of the 53 flips is a valid transaction (most rewrite the recipient's booked balance); with
+  realistic edits the fragile share is 1.9% [0, 5.7] (docs/adaptive_red_team_report.md, RT-06).
 - Conformal fraud coverage 0.966: 56/58, Clopper-Pearson [0.881, 0.996], consistent with the nominal 0.98 but unable
   to distinguish it from 0.90.
-- 0 of 6 injection payloads reach the LLM: Clopper-Pearson upper bound 0.46, though isolation is by construction.
+- 0 of 6 injection payloads in the identifier fields reach the facts that would be sent to the LLM: Clopper-Pearson
+  upper bound 0.46, though that isolation is by construction; a payload in `type` did reach them on the narrator path
+  until the LLM-01 fix, and until that fix the eval did not measure `type`. Until the LLM-12 fix the check also could
+  not see 2 of the 6 payloads even in the facts, so the count rested on 4 (0 of 4: upper bound 0.60); with the fixed
+  check it is 0 of 6 again (`docs/llm_safety_red_team.md`).
 
 Totals over the 33 rows: 11 statistically convincing, 5 directionally suggestive, 14 highly uncertain, 3
 unsupported. Four rows cannot be tested (R7, R10, R15, R18), so the 29 testable comparisons split into 11 convincing,
@@ -597,7 +603,8 @@ C6: abstention lowers the error rate) have intervals so far from zero that any a
 - Against the shipped champion, the gate never promoted any of the six challengers with lower population PR-AUC
   (0 of 30 each, so a promote rate of at most 0.11 each by Wilson). This does not carry over to other champions: with
   seed_1 as champion, challengers worse in population passed in 12 of 180 decisions (section 5.5, item 3).
-- Out of time on this synthetic data, the time features do no measurable harm: next-month population PR-AUC 0.912
+- Out of time on this synthetic data, the time features do no measurable harm to ranking (scores, recall and
+  calibration do move, at unchanged cost: CAL-09 in docs/calibration_research.md): next-month population PR-AUC 0.912
   vs 0.909 (STAT-15; consistent with AUD-07's "latent"). This is expected, since the generator draws `step`
   uniformly at random for both classes (`synth.py:137, 160`), so it carries little information.
 
@@ -759,3 +766,14 @@ the proposed rule's promote rates. The correction pass added only computations o
 (`scripts/sprint/a03-statistics/corrections.py`, `experiments/results/a03-statistics/corrections/corrections.json`):
 the C1 re-check, the gate replay with other champions, the segment ratios without the zero groups, the recall
 boundary probability and the seed-family SDs. These were not independently verified.
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this audit with the other sprint audits. The rows below are the changes it led to in this
+document; everything else is the audit's own text. EVALUATION-03 asked for no change here (STAT-02 is the reference).
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| ADVERSARIAL-10 | 5.4 (Not comparative) | "49% of detected frauds are fragile" is now the published figure and an upper bound from edits no sender can make (none of the 53 flips is a valid transaction); with realistic edits the fragile share is 1.9% [0, 5.7] | `docs/adaptive_red_team_report.md` RT-06 and section 4.2 (`e2_counterfactual.json`) |
+| ENGINEERING-03 | 5.4 (Not comparative) | "0 of 6 injection payloads reach the LLM" now covers the identifier fields only: a payload in `type` reached the facts on the narrator path until the LLM-01 fix, and until then the eval did not measure `type`. Until the LLM-12 fix the check could not see 2 of the 6 payloads, so the count behind the bound rested on 4 (0 of 4: Clopper-Pearson upper bound 0.60); with the fixed check it is 0 of 6 again | `docs/llm_safety_red_team.md` section 1 (LLM-01), section 4 (LLM-12: `json_break` and `unicode_spaces`, which `json.dumps` escapes) and section 6 (claims; identifier isolation re-checked with the fixed test); `experiments/results/a10-llm-safety/stage2_after_fixes/safety_evals_rerun_report.md` section 3 (0 of 120 notes, each payload 0 in both identifier fields) |
+| OPERATIONS-02 | 7 (out-of-time bullet) | "no measurable harm" now says to ranking: scores, recall and calibration do move one month later, at unchanged cost | `docs/calibration_research.md` CAL-09 (E5c); STAT-15's own recall 0.931 vs 0.944 |

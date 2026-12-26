@@ -47,8 +47,11 @@ Strongest evidence first. Severity is about the project's conclusions and the de
    them are indistinguishable from the champion (pool A margins +0.004 to +0.010, no interval; on pool B the champion
    is first of the six) and two are worse on both pools (seed 2 about -0.03, seed 3 about -0.02), so two of the five
    holds are right. The five verdicts share one champion and one test split, so they are one draw, not five. The
-   stronger evidence that the gate cannot promote an equivalent model is STAT-01 in
-   `docs/statistical_reliability_audit.md` (0 of 120 equivalent retrains promoted); this finding is consistent with it.
+   stronger evidence that, against the shipped champion (threshold 0.605), the gate holds equivalent retrains is STAT-01
+   in `docs/statistical_reliability_audit.md` (0 of 120 equivalent retrains promoted against this champion; with a seed
+   retrain as champion it promotes the best challenger 24-28 times in 30, worse challengers 12 of 180 times against
+   seed_1, and the shipped champion itself, as a challenger to seed_1, 13 times in 30, a correction-pass replay not
+   independently verified); this finding is consistent with it.
    The champion is the best of six seeds on the test split, and one of six noisy checks failing is enough to hold.
 4. **Validation is optimistic exactly about what it chose, and the threshold is mostly noise** (A01-05, MEDIUM). Over
    six paired model seeds the tuning gain on fresh data is about +0.01 to +0.015: +0.010 (t-interval over seeds [-0.001,
@@ -74,10 +77,13 @@ Strongest evidence first. Severity is about the project's conclusions and the de
    0.938 vs random 0.889" is not evidence of a temporal advantage (A01-09; directionally suggestive; this generator has
    no time dynamics, so the null is again expected). Both results are about same-distribution draws from this
    generator and say nothing about real data or shift.
-6. **The published bootstrap intervals are honest about what they cover, which is less than they are read for**
-   (A01-08, LOW). Over 20 independent replicates the row bootstrap covered the model's new-data PR-AUC 18 times and its
-   recall 20 times, and PR-AUC on 58 frauds is unbiased (bias +0.0003, sd 0.030). They omit the threshold's error
-   (recall interval +40%, precision +69% wider when validation is resampled) and the training lottery of item 2.
+6. **The published bootstrap intervals cover test-row noise only, less than they are read for, and the recall
+   interval under-covers even that** (A01-08, LOW). Over 20 independent replicates the row bootstrap covered the
+   model's new-data PR-AUC 18 times and its recall 20 times, but 20 runs are too few to exclude the 87% coverage that
+   STAT-02 (`docs/statistical_reliability_audit.md`) measures for the shipped model's recall interval over 360 fresh
+   sets, where the percentile bootstrap fails whenever 57 or 58 of the 58 frauds are caught. PR-AUC on 58 frauds is
+   unbiased (bias +0.0003, sd 0.030). They omit the threshold's error (recall interval +40%, precision +69% wider when
+   validation is resampled) and the training lottery of item 2.
 7. **One bug fixed** (A01-07, LOW): the account-history prior amount was not exactly causal. It was the difference of two
    entries of one running sum over every account, so its last bits depended on other accounts' later rows: truncating
    the file after step 24 changed 2,299 of the 9,532 earlier rows (by at most 7e-8). Now summed within the account;
@@ -89,8 +95,10 @@ Strongest evidence first. Severity is about the project's conclusions and the de
    Two report recommendations are chosen with test labels (A01-10, LOW, new), contrary to the earlier audit's statement
    that selection never touches test. (Orchestrator's note, 26 December: the leaf-size half is fixed in the merge of
    `sprint/orch-leaf-fix` (`bea8d21`): the privacy report now chooses the random forest's leaf size on validation
-   PR-AUC and the attack against validation frauds; the regenerated figures are pending. The weighting study's winner
-   is still chosen on test cost.)
+   PR-AUC and the attack against validation frauds. Regenerated on `worktree-sprint` (`0f5aa0a`), `reports/privacy.md`
+   now recommends leaf size 5, "the setting with the lowest attack AUC against validation frauds (0.773) among those
+   within 0.005 PR-AUC of the best", and says "The test split played no part in this choice"; before, it recommended
+   leaf size 20, chosen on test. The weighting study's winner is still chosen on test cost.)
 9. **A suspicion of mine that did not survive** (A01-02): near-duplicate leakage into the hardened model's early stopping
    is not why it runs 1,000 iterations; a group-disjoint hold-out runs as long. The clean-traffic cost of hardening is
    real on fresh data (0.855 vs 0.897), so the release gate's PR-AUC hold on the hardened model points the right way.
@@ -160,7 +168,7 @@ earlier transaction, whatever split an evaluation uses (serving is another matte
 | A01-03 | NOT AN ISSUE here | Mule overlap is real; no exposure effect detected on this generator, where none is expected by construction | 69% overlap, 178 label-pure destinations; paired R - G per dataset +0.018, -0.028, -0.025 (pooled -0.012, row interval [-0.037, +0.013]; bound about +/-0.03 with training randomness); seen/unseen recall pooled: unexposed model 110/116 vs 59/64 (gap 0.026), exposed 107/116 vs 55/64 (gap 0.063), neither distinguishable from zero | `exp_splits.py --part overlap paired` | no effect detected on this generator (directionally suggestive); AUD-08's impact neither confirmed nor refuted for real data |
 | A01-09 | LOW | "Temporal split 0.938 vs random 0.889" is consistent with test-set noise | paired R - T = -0.009 [-0.034, +0.014] (85 frauds, single-seed replicates); unpaired temporal - random +0.177, -0.053, +0.043 on three datasets; no late-month advantage (fresh, by step tercile: 0.883, 0.916, 0.903); null expected (no time dynamics in the generator) | `exp_splits.py --part paired unpaired gradient` | open (report text); new; directionally suggestive |
 | A01-08 | LOW | Bootstrap intervals cover test-row noise only | coverage 18/20 (PR-AUC), 20/20 (recall); PR-AUC unbiased at 58 frauds (+0.0003); re-tuned threshold widens recall +40%, precision +69%; truth of precision varies sd 0.064 across runs | `exp_bootstrap.py`, `exp_ap_bias.py`, `exp_split_seeds.py` | open (P4); new |
-| A01-10 | LOW | Two report recommendations are chosen with test labels | `experiments.py:113` (`sort_values("test_cost")`; line 93 at the audited commit), `privacy.py:225-226` (test PR-AUC, test-based attack AUC; lines 140-141 at the audited commit) | strict xfail tests in `tests/test_sprint_methodology.py` that check the recommendation does not change when only test results change | weighting study: open (P6), strict xfail; leaf size: fixed in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December): `privacy.leaf_sweep` also records validation PR-AUC and the attack against validation frauds, `privacy.recommend_leaf` chooses on those alone, and the leaf test is an ordinary test; the regenerated privacy figures are pending (`reports/privacy.md` still shows the leaf size chosen on test); new |
+| A01-10 | LOW | Two report recommendations are chosen with test labels | `experiments.py:113` (`sort_values("test_cost")`; line 93 at the audited commit), `privacy.py:225-226` (test PR-AUC, test-based attack AUC; lines 140-141 at the audited commit) | strict xfail tests in `tests/test_sprint_methodology.py` that check the recommendation does not change when only test results change | weighting study: open (P6), strict xfail; leaf size: fixed in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December): `privacy.leaf_sweep` also records validation PR-AUC and the attack against validation frauds, `privacy.recommend_leaf` chooses on those alone, and the leaf test is an ordinary test; `reports/privacy.md`, regenerated on `worktree-sprint` (`0f5aa0a`), now recommends leaf size 5 on validation ("The test split played no part in this choice"; it recommended leaf size 20, chosen on test, before); new |
 | A01-12 | LOW (latent) | If xgboost loads, it early-stops on the validation split that then picks the model class and its threshold | `train.py:88,147,157`; `HAS_XGB` is False here | code | open (P8); new |
 | A01-13 | LOW | The feedback simulation tunes every labelling policy's threshold on fully labelled validation | `feedback.py:104-108` | code (not measured) | open (P7); new |
 | A01-07 | LOW | History prior amount not exactly causal | 2,299 of 9,532 rows change at cut-off 24 before, 0 after; max change 3.4e-7; model scores bit-identical after the fix | `exp_history.py`, `exp_fix_effect.py`; 3 regression tests | fixed; new |
@@ -235,9 +243,11 @@ HIGH rather than CRITICAL because the docs never say when a decision is taken; f
 the full model is the right one. But the model card's intended use is to "auto-block only above the high band"
 (`MODEL_CARD.md:14`) and `/predict` takes `newbalanceDest` from the caller (`api.py:57`): an authorization flow does not
 have it, and for that use the measured performance is about half. Statistically convincing on this generator
-(independent verification: the same drop on pool B, -0.39 to -0.40). Real PaySim carries a weaker form of the
-signature: 49% of its frauds leave the destination balance unchanged against 0.1% of legitimate TRANSFER and CASH_OUT
-rows, where the generator has 78% against 2% (`docs/dataset_research.md` section 7.1, PaySim steps 1-354). So the
+(independent verification: the same drop on pool B, -0.39 to -0.40). PaySim (itself synthetic) has a destination
+pattern of a different kind: 49% of its frauds leave the destination balance unchanged against 0.1% of legitimate
+TRANSFER and CASH_OUT rows, where the generator has 78% against 2%, but almost all of PaySim's have both destination
+balances at zero, while 227 of the generator's 390 frauds leave a funded destination unchanged, which no legitimate
+row does (`docs/dataset_research.md` section 7.1, PaySim steps 1-354; `docs/data_realism_audit.md` DR-01). So the
 question transfers; the size does not necessarily, and there are signs it does not: on PaySim, dropping the whole
 balance-error group costs -0.002 PR-AUC against -0.614 on the generator (A16-04 in the same document), and PaySim's
 strongest signature, `amount == oldbalanceOrg` (precision 1.0, recall 0.978; A16-02), uses only pre-transaction
@@ -474,7 +484,8 @@ share one champion and one test split, which makes them one draw rather than fiv
 rate can be estimated from them. Two mechanisms make holds likely: the champion is the best of six seeds on test (6.5),
 so retrains tend to fall short of it there; and one failing check of six is enough, with the disparity check
 (`release.py:99-103`: challenger <= max(champion, 1.25)) failing for all five. The "within noise" annotation does not
-change a verdict. The evidence that the gate cannot promote an equivalent model is STAT-01
+change a verdict. The evidence that the gate holds equivalent retrains against this champion (not against a
+seed-retrain champion, thresholds 0.85 to 0.97) is STAT-01
 (`docs/statistical_reliability_audit.md`: 0 of 120 equivalent retrains promoted); this
 section is consistent with it and adds nothing beyond it. Whether the gate "would hold almost anything", as an earlier
 version said, was not tested here. On the hardened model its PR-AUC hold points the right way (6.7). Strength: the five
@@ -482,9 +493,10 @@ verdicts reproduce; as evidence about the gate, directionally suggestive and sub
 
 ### 6.7 A01-02: near duplicates in the hardened model's early stopping (my hypothesis, refuted)
 
-`adversarial.harden` (`adversarial.py:104-119`) appends five attacked copies of each of the 273 training frauds and
-refits a model that early-stops on a random 10% of the rows, so the hold-out holds copies whose originals and siblings
-are being fitted, and the shipped hardened model ran to `max_iter` (1,000 rounds; the clean model stopped at 161).
+`adversarial.harden` (`adversarial.py:104-119`) appends the output of all five attacks on each of the 273 training
+frauds (about seven rows per fraud, because `split_transaction` returns several pieces) and refits a model that
+early-stops on a random 10% of the rows, so the hold-out holds copies whose originals and siblings are being fitted,
+and the shipped hardened model ran to `max_iter` (1,000 rounds; the clean model stopped at 161).
 Hypothesis: near-duplicate leakage keeps validation loss falling and the "cost of hardening" (test PR-AUC 0.8345 vs
 0.8887) is overfitting. `exp_hardening_es.py`, seeds 42 (the shipped run), 0, 1:
 
@@ -532,12 +544,16 @@ chunks of 45,000 rows gives mean chunk PR-AUC 0.9021 against 0.9017 for the pool
 95% [0.840, 0.953]; `exp_ap_bias.py`). With the model seed fixed, seven random splits of the shipped file give test PR-AUC
 0.869-0.924 (sd 0.023; `exp_split_seeds.py`), inside the published interval.
 
-**Reading.** The published intervals are honest about what they claim (one model, one threshold, test-row noise):
-coverage 18 or 20 of 20, binomially consistent with 95%, and clustering by destination changes nothing (the earlier
-audit's E08 survives). What they leave out: the threshold's error from 59 validation frauds (recall interval +40%,
-precision +69%; the *truth* of precision varies across runs with sd 0.064, more than the test noise of 0.030), and the
-training lottery of 6.3, which no test-row resample can see. Coverage directionally suggestive (20 runs, binomial
-standard error about 5 points); unbiasedness statistically convincing.
+**Reading.** The published PR-AUC interval covers about what it claims (one model, one threshold, test-row noise):
+18 of 20 here, binomially consistent with 95%, and 92.5% [89.3%, 94.8%] for the shipped model over the 360 fresh sets
+of STAT-07 (`docs/statistical_reliability_audit.md`), the misses mostly on one side. The recall interval does not: over
+the same sets STAT-02 measures 87% [83%, 90%] for it, because the percentile bootstrap fails whenever 57 or 58 of the
+58 frauds are caught, and the 20 of 20 here is too few runs to exclude that (0.869^20 is about 0.06). Clustering by
+destination changes nothing (the earlier audit's E08 survives). What the published intervals leave out: the
+threshold's error from 59 validation frauds (recall interval +40%, precision +69%; the *truth* of precision varies
+across runs with sd 0.064, more than the test noise of 0.030), and the training lottery of 6.3, which no test-row
+resample can see. Coverage here directionally suggestive (20 runs, binomial standard error about 5 points);
+unbiasedness statistically convincing.
 
 ### 6.9 Check 6: duplicates between train and test (A01-04)
 
@@ -583,8 +599,8 @@ a payment's content is just (type, amount). Not an issue; confirms E07 with stri
 | Poison sanitiser, threshold | `poison.py:58,86-87` | 3-fold CV on poisoned train; val | test | sound split |
 | Feedback-loop thresholds | `feedback.py:104-108` | val with **all** labels, for every policy | test | the selective-label policies get an oracle validation split (A01-13) |
 | Weighting-study winner | `experiments.py:113` (93 at the audited commit) | **test cost** | report text | selected on test (A01-10) |
-| Leaf-size recommendation | `privacy.py:225-226` (140-141 at the audited commit) | **test PR-AUC, test-based attack AUC** | report text | selected on test (A01-10); fixed in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December): now chosen on validation PR-AUC and the attack against validation frauds (`privacy.recommend_leaf`, `privacy.py:154-166`); regenerated figures pending |
-| Release verdict | `release.py:175-178` | **test** | promotion | decides on test (AUD-33); cannot promote equivalent retrains (STAT-01; consistent with A01-06) |
+| Leaf-size recommendation | `privacy.py:225-226` (140-141 at the audited commit) | **test PR-AUC, test-based attack AUC** | report text | selected on test (A01-10); fixed in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December): now chosen on validation PR-AUC and the attack against validation frauds (`privacy.recommend_leaf`, `privacy.py:154-166`); regenerated on `worktree-sprint` (`0f5aa0a`), `reports/privacy.md` recommends leaf size 5 and reports the test figures as outcomes only |
+| Release verdict | `release.py:175-178` | **test** | promotion | decides on test (AUD-33); holds equivalent retrains against the shipped champion, not against a seed-retrain champion (STAT-01; consistent with A01-06) |
 | Policy bands | `policy.py:47` | val | test | sound (AUD-29 fixed) |
 | Analyst break-even accuracy | `policy.py:154` | test rows inside the band | report | descriptive |
 | Fairness flags, parity | `fairness.py:164-176` | test | report | descriptive (AUD-18) |
@@ -614,6 +630,7 @@ validation, so two remain; `privacy` still reports test figures beside it.)
 | "Tuning raised test PR-AUC 0.855 -> 0.889"; AUD-16 "gain not distinguishable from noise" | Both off: over six paired seeds the fresh-data gain is about +0.01 to +0.015 (pool A +0.010 [-0.001, +0.020], pool B +0.014 [0.011, 0.018]), a seventh to a fifth of the validation +0.073; the seed-42 pair (+0.021 fresh, +0.034 test) is the largest of six (A01-05) | sign: supported on pool B; size: directionally suggestive |
 | Earlier audit: "Selection never touches test ... the weighting study chooses on validation" (`independent_audit.md`) | The weighting study's winner and the privacy leaf size are chosen on test (A01-10). Orchestrator's note, 26 December: the leaf size is chosen on validation since the merge of `sprint/orch-leaf-fix` (`bea8d21`); the weighting study's winner is still chosen on test | code fact |
 | Release-gate verdicts as evidence about a challenger (`release.md`) | The gate held 5 of 5 seed retrains of the identical configuration; on fresh data three are indistinguishable from the champion and two are worse, so two holds are right (A01-06). One draw; the stronger evidence is STAT-01 (0/120 equivalent retrains promoted) | directionally suggestive; corroborates STAT-01 |
+| Recall's 95% interval [0.83, 0.98] as a 95% interval for test-row noise (README, `confidence.md`) | Over 360 fresh test-sized sets the shipped model's recall interval covers 87% [83%, 90%]: the percentile bootstrap fails whenever 57 or 58 of the 58 frauds are caught (STAT-02). The 20/20 here (6.8) is too few runs to tell | statistically convincing (STAT-02's 360 sets, not this audit's 20 runs) |
 
 **Survived**
 
@@ -625,13 +642,14 @@ validation, so two remain; `privacy` still reports test figures beside it.)
 | Conformal coverage at alpha 0.02 (after AUD-02/03) | fresh data from the same generator: legit 0.980, fraud 0.989 | convincing without shift; shift not tested |
 | The booster is the right model class | fresh data: LR 0.35, RF 0.78, HGB 0.90 | convincing |
 | Hardening costs clean PR-AUC and buys recall on its own attack families | fresh: 0.855 vs 0.897 clean; small_amounts 0.25 -> 0.81, combined 0.57 -> 0.72 (6.7) | convincing for the cost; the gain is in-distribution (AUD-14) |
-| The published intervals for PR-AUC and recall | coverage 18/20 and 20/20 for what they claim (6.8); E08's clustering check reproduced | directionally suggestive (20 runs) |
+| The published PR-AUC interval, for what it claims (test-row noise) | coverage 18/20 (6.8), and 92.5% [89.3%, 94.8%] for the shipped model over 360 fresh sets (STAT-07); E08's clustering check reproduced. The recall interval is under "Invalidated or reframed" (STAT-02) | directionally suggestive (20 runs) |
 
 ## 8. Open uncertainties
 
 - **Everything is synthetic.** The generator writes label-pure destinations, no time dynamics, no TRANSFER -> CASH_OUT
-  chains and an 80% "destination balance unchanged" signature. A01-01's question transfers to real PaySim, which has the
-  signature in a weaker form (49% of frauds against 78% here; `docs/dataset_research.md` 7.1), but its size may not
+  chains and an 80% "destination balance unchanged" signature. A01-01's question transfers to PaySim (itself
+  synthetic), which has a destination pattern of a different kind (49% of frauds leave the destination unchanged
+  against 78% here, almost all with both balances at zero; `docs/dataset_research.md` 7.1), but its size may not
   (6.2). A01-03 and A01-09 do not transfer: their nulls are expected by construction here, and on real data mule
   exposure and time interleaving could matter. The fresh-data checks of calibration, conformal coverage and the OOD
   cutoff (6.5) use same-distribution draws and say nothing about shift.
@@ -665,7 +683,7 @@ validation, so two remain; `privacy` still reports test figures beside it.)
 | P3 | Tune with several seeds per trial and nested validation (or a separate tuning split); expect about +0.01 to +0.015 on fresh data, not +0.07 | A01-05, A01-15, AUD-16 | the tuned parameters |
 | P4 | Report the procedure's uncertainty: resample validation (re-tune the threshold) for every threshold-dependent metric, and repeat the pipeline over seeds for PR-AUC | A01-08, A01-15 | precision and cost intervals widen |
 | P5 | Release gate: decide on a dedicated gate set (fresh draws here), compare against the champion configuration's mean over seeds, not its best draw, and require a margin beyond noise to *hold* as well as to promote (see STAT-01's P1 for the fuller proposal) | A01-06, STAT-01, AUD-33 | the hardened-model verdict should survive (its deficit is real) |
-| P6 | Choose the weighting-study winner and the privacy leaf size on validation; keep test for the report | A01-10 | possibly both recommendations. Orchestrator's note, 26 December: applied to the leaf size in the merge of `sprint/orch-leaf-fix` (`bea8d21`; regenerated figures pending); the weighting study is unchanged |
+| P6 | Choose the weighting-study winner and the privacy leaf size on validation; keep test for the report | A01-10 | possibly both recommendations. Orchestrator's note, 26 December: applied to the leaf size in the merge of `sprint/orch-leaf-fix` (`bea8d21`; `reports/privacy.md`, regenerated on `worktree-sprint` in `0f5aa0a`, recommends leaf size 5 on validation); the weighting study is unchanged |
 | P7 | Feedback loop: label the validation split by the same policy as the training pool | A01-13 | the policy ranking (already within noise, AUD-17) |
 | P8 | If xgboost is enabled, early-stop on a split that is not the selection split | A01-12 | model-class choice |
 | P9 | Use fresh draws as the primary yardstick: the generator is free, so evaluate the frozen pipeline once on 900,000 untouched rows and keep the 58-fraud test split as a smoke test | A01-05, A01-06, A01-08, AUD-23 | point estimates move by about +0.01 to +0.04; intervals shrink about 4x |
@@ -732,3 +750,17 @@ corrected); `exp_optimism.py`'s comment "every hold is a false hold" was wrong f
 **Verifier's recommendation: merge with fixes.** The three findings that matter most (A01-01, A01-15, A01-07) hold on
 data the audit never used; the fixes it asked for were wording in this document plus the multi-seed rerun of the tuning
 gain, all applied here.
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this audit with the other sprint audits. The rows below are the changes it led to in this
+document; everything else is the audit's own text. EVALUATION-02 and ADVERSARIAL-03 checked statements of this audit
+against other documents and needed no change here.
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| EVALUATION-01 | 1 (item 3); 6.6; 6.10 (release verdict row) | "the gate cannot promote an equivalent model" now says the gate holds equivalent retrains against the shipped champion (threshold 0.605), and item 3 adds the replay with a seed retrain as champion: best challenger 24-28 times in 30, worse challengers 12 of 180 times against seed_1, the shipped champion itself 13 times in 30 as a challenger to seed_1 (a correction-pass replay, not independently verified) | STAT-01 as corrected (`docs/statistical_reliability_audit.md` sections 1 and 5.5; `experiments/results/a03-statistics/corrections/corrections.json`, `gate.by_champion`) |
+| EVALUATION-03 | 1 (item 6, heading and text); 6.8 (Reading); 7 (Survived: published intervals row; Invalidated or reframed: new recall-interval row) | the published intervals are no longer all called honest about what they claim. The PR-AUC interval covers about what it claims (18 of 20 here; 92.5% [89.3%, 94.8%] for the shipped model over STAT-07's 360 fresh sets); the recall interval does not: STAT-02 measures 87% [83%, 90%] for it over the same sets, because the percentile bootstrap fails whenever 57 or 58 of the 58 frauds are caught, and this audit's 20 of 20 is too few runs to exclude that (0.869^20 is about 0.06). Item 6's heading now says the recall interval under-covers even test-row noise; in 7 the Survived row keeps the PR-AUC interval only and the recall interval is listed under "Invalidated or reframed" | STAT-02 and STAT-07 (`docs/statistical_reliability_audit.md` section 5.1; `experiments/results/a03-statistics/coverage/summary.json`, `recall/project` and `pr_auc/project`); this audit's `bootstrap_coverage.json` |
+| ADVERSARIAL-04 | 6.7 | "five attacked copies of each of the 273 training frauds" replaced by the output of all five attacks, about seven rows per fraud | `adversarial.harden` and `split_transaction` (2 to 5 pieces) in `src/fraud_detection/adversarial.py`; `docs/privacy_deep_audit.md` section 8 (P-08) |
+| POSITIONING-12 | 6.2; 8 (Everything is synthetic) | "Real PaySim carries a weaker form of the signature" replaced: PaySim (itself synthetic) has a destination pattern of a different kind, since almost all of its unchanged-destination frauds have both destination balances at zero, while the generator's signature is a funded destination left unchanged | `docs/dataset_research.md` section 7.1 and `experiments/results/a16-datasets/paysim_vs_generator.json` (PaySim, 3,955 frauds: destination unchanged 0.4915, both balances zero 0.4913); `docs/data_realism_audit.md` DR-01 (227 of 390 frauds, 0 legitimate rows) |
+| LEFTOVER-7 | 1 (item 8); 5 (A01-10 row); 6.10 (leaf-size row); 9 (P6) | "regenerated figures pending" replaced by what the regenerated privacy report recommends: leaf size 5, chosen on validation; the test split played no part (before: leaf size 20, chosen on test) | `reports/privacy.md` as regenerated on `worktree-sprint` in `0f5aa0a` |
