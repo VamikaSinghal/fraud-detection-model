@@ -450,7 +450,7 @@
   {
    "area": "datasets",
    "relation": "qualifies",
-   "note": "Real PaySim's own identity (amount == oldbalanceOrg: precision 1.0, recall 0.978) is stronger than the generator's, so bookkeeping leakage is not generator-specific. PaySim's fraud/legit median amount ratio is 2.4x against the generator's 28x. DR-05's surviving small_amounts effect, and the roughly 0.33 PR-AUC A02 attributes to behaviour (summary item 7), rest partly on that exaggerated amount gap and on pure mules (docs/dataset_research.md)."
+   "note": "PaySim's own identity (amount == oldbalanceOrg: precision 1.0, recall 0.978) is stronger than the generator's, so bookkeeping leakage is not generator-specific. PaySim's fraud/legit median amount ratio is 2.4x against the generator's 28x. DR-05's surviving small_amounts effect, and the roughly 0.33 PR-AUC A02 attributes to behaviour (summary item 7), rest partly on that exaggerated amount gap and on pure mules (docs/dataset_research.md)."
   },
   {
    "area": "red team",
@@ -510,7 +510,7 @@
   "OOD: '50x' and 'catches the combined attack' survive the consistent variant and fail on harder (about 5x, never caught). The 55x is the highest of three joint seeds (29x, 35x). Attribute the result to the generator's behaviourally extreme frauds, not to bookkeeping alone.",
   "Write 'Realism(consistent_drains=True) fixes both drain defects together: -0.09 at one generator/split seed, -0.07 to -0.11 over four training seeds'. Never write 'fixing the second defect alone'.",
   "For the post-transaction balances on the variants, write 'no detectable signal beyond bookkeeping', never 'carry only bookkeeping artifacts'.",
-  "Write that the generator's identity is 'different from, and weaker than, real PaySim's' (amount == oldbalanceOrg: precision 1.0, recall 0.978, docs/dataset_research.md). Never write 'copies and strengthens PaySim's artifacts' or 'would not transfer to real fraud': transfer cannot be judged from synthetic data.",
+  "Write that the generator's identity is 'different from, and weaker than, PaySim's own' (amount == oldbalanceOrg: precision 1.0, recall 0.978, docs/dataset_research.md). Never write 'copies and strengthens PaySim's artifacts' or 'would not transfer to real fraud': transfer cannot be judged from synthetic data.",
   "Row order: write 'on one temporal split (53 frauds, 5 permutations) the temporal PR-AUC moves 0.892-0.940'. Never state a general 'differences under about 0.05 are row-order noise'.",
   "Pre-registration: write 'decision rules written in an uncommitted note; timing not independently verifiable'. Never write 'fixed before any variant result was seen'.",
   "Model ranking on consistent (LR 0.373 above RF 0.196): call it 'directionally suggestive (seed 42 only, unpaired intervals)'. STATUS.md's 'the model ranking changes' needs this qualifier. Never write 'the model ranking is itself an artifact'.",
@@ -527,7 +527,7 @@
   "Report every headline next to its realism='consistent' value (proposal DR-P1). Make a decision-time model (no post-transaction balances) the honest default; on this generator it costs 0.32-0.46 PR-AUC on default and nothing on the variants.",
   "Make mules imperfect (drawn from ordinary, already-active legit accounts) before crediting the history features. A16 found that PaySim has no mule pool at all.",
   "Give the generator time structure (daily legit cycle, slow drift) before citing temporal vs random as evidence about drift.",
-  "Run the frozen pipeline once on real PaySim. The document says this needs Kaggle credentials, but A16 registered an open, verified copy (paysim_mirror), so it is now feasible.",
+  "Run the frozen pipeline once on PaySim (itself synthetic). The document says this needs Kaggle credentials, but A16 registered an open, verified copy (paysim_mirror), so it is now feasible.",
   "Define attacks on behaviour (amount, timing, splitting, choice of mule) and report recall changes as paired differences with intervals. Stop treating consistent_dest as an attacker capability (AUD-15).",
   "Regenerate the README, REPORT and reports (ood.md, drift.md, robustness.md) with the section 8 wording, and correct calibration_research.md's 'three of these attacks' citation.",
   "Optional further verification: seeds 43/44 core and ablation, the harder variant, DR-05/09/13/14/15 and the post-verification reruns were never re-run independently."

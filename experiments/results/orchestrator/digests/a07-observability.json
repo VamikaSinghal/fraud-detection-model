@@ -1,6 +1,6 @@
 {
  "slug": "a07-observability",
- "summary": "All data in this study is synthetic and PaySim-shaped: 24 calibration, 18 held-out null and 6 scenario worlds of 300,000 rows each, plus 12 worlds for retrains. Nothing is real data. The shipped label-free monitor was useless on sub-day windows: 1,728 of 1,728 held-out 1,000-row null windows alerted, with median hourOfDay PSI 10.5. At 10k-45k rows it was miscalibrated and insensitive but not blind: false alerts were 1.7% [0.8, 2.7] and 4.2% [1.6, 7.2] against 0.27% nominal. Seven fixes in monitor.py, drift.py and replay.py carry eight regression tests. Still open: api.py:391 reads monitor.REFERENCE_PATH, and the fixed 0.10/0.25 PSI lines stay uncalibrated (after the fixes, 0 of 102 45k windows flag 20% inflation or new merchants). A null-calibrated 13-signal battery held false alarms at 1.0% [0.6, 1.4], 0 of 522 and 1.0% [0, 2.6] at 1k, 10k and 45k rows on held-out worlds (statistically convincing). It caught each of three monitor-unaware adaptations in 102 of 102 45k windows, i.e. every window in 6 of 6 worlds (95% Clopper-Pearson [0.54, 1]; directionally suggestive), through the model's own decision counts (blocks, calibrated mean, alerts), not input distributions; so replay.md's 'adaptive fraud evades label-free monitoring' is false for that adversary once windows reach about 10k-45k rows. It held against the one monitor-aware adversary tested: 0.75 caught decoys per real fraud left the battery at 0 of 174 windows at 10k and 2 of 102 at 45k (0 of 6 worlds at 10k, [0, 0.46]; directionally suggestive; one decoy ratio fitted to one attack). No label-free signal tested helps against it, and labels of missed frauds are the remaining defence studied (model-based: random audits of 11.1% and 5.0% of allowed traffic for detection within 14 and 30 days at 12.6 frauds a day). Tuning the cost threshold on validation makes validation recall about 4.5 points optimistic (39 vs 70 misses over 12 retrains, one-sided p = 0.001, two-sided 0.003; statistically convincing as a replicated secondary endpoint), while the low monitoring reference stays unexplained after the first draft's winner's-curse reading failed its pre-specified replication (296 vs 269, one-sided p = 0.88). The verifier refuted nothing (7 confirmed, 4 partially confirmed, 5 not checked; merge with fixes) and every required correction is applied; but the full suite was not completed at the fix head 5c32f1f, no world was regenerated on the merged code (whose adversarial.py the red team rewrote), and replay.py and report.py still publish the invalidated replay claims.",
+ "summary": "All data in this study is synthetic and PaySim-shaped: 24 calibration, 18 held-out null and 6 scenario worlds of 300,000 rows each, plus 12 worlds for retrains. Nothing is real data. The shipped label-free monitor was useless on sub-day windows: 1,728 of 1,728 held-out 1,000-row null windows alerted, with median hourOfDay PSI 10.5. At 10k-45k rows it was miscalibrated and insensitive but not blind: false alerts were 1.7% [0.8, 2.7] and 4.2% [1.6, 7.2] against 0.27% nominal. Seven fixes in monitor.py, drift.py and replay.py carry eight regression tests. Still open: the fixed 0.10/0.25 PSI lines stay uncalibrated (after the fixes, 0 of 102 45k windows flag 20% inflation or new merchants). The api.py:391 remainder of OBS-12 was fixed since by the orchestrator: /monitor has called monitor.reference_path() since 352204a. A null-calibrated 13-signal battery held false alarms at 1.0% [0.6, 1.4], 0 of 522 and 1.0% [0, 2.6] at 1k, 10k and 45k rows on held-out worlds (statistically convincing). It caught each of three monitor-unaware adaptations in 102 of 102 45k windows, i.e. every window in 6 of 6 worlds (95% Clopper-Pearson [0.54, 1]; directionally suggestive), through the model's own decision counts (blocks, calibrated mean, alerts), not input distributions; so replay.md's 'adaptive fraud evades label-free monitoring' is false for that adversary once windows reach about 10k-45k rows. It held against the one monitor-aware adversary tested: 0.75 caught decoys per real fraud left the battery at 0 of 174 windows at 10k and 2 of 102 at 45k (0 of 6 worlds at 10k, [0, 0.46]; directionally suggestive; one decoy ratio fitted to one attack). No label-free signal tested helps against it, and labels of missed frauds are the remaining defence studied (model-based: random audits of 11.1% and 5.0% of allowed traffic for detection within 14 and 30 days at 12.6 frauds a day). Tuning the cost threshold on validation makes validation recall about 4.5 points optimistic (39 vs 70 misses over 12 retrains, one-sided p = 0.001, two-sided 0.003; statistically convincing as a replicated secondary endpoint), while the low monitoring reference stays unexplained after the first draft's winner's-curse reading failed its pre-specified replication (296 vs 269, one-sided p = 0.88). The verifier refuted nothing (7 confirmed, 4 partially confirmed, 5 not checked; merge with fixes) and every required correction is applied; but the full suite was not completed at the fix head 5c32f1f, no world was regenerated on the merged code (whose adversarial.py the red team rewrote), and replay.py and report.py still publish the invalidated replay claims.",
  "verification": {
   "verified": true,
   "confirmed": 7,
@@ -162,7 +162,7 @@
    "title": "AUD-39 remainder: monitor.REFERENCE_PATH is bound at import",
    "severity": "LOW",
    "strength": "confirmed code behaviour (regression test)",
-   "claim": "Fixed in monitor.main and replay.main through monitor.reference_path(); an explicit patch of REFERENCE_PATH still wins. api.py:391 still reads monitor.REFERENCE_PATH (api.py is not owned by this study), so /monitor does not get the fix. This is an orchestrator to-do.",
+   "claim": "Fixed in monitor.main and replay.main through monitor.reference_path(); an explicit patch of REFERENCE_PATH still wins. api.py:391 still read monitor.REFERENCE_PATH when this study was written (api.py is not owned by this study), so /monitor did not get the fix; fixed since by the orchestrator (352204a: api.py:391 calls monitor.reference_path()).",
    "evidence": "src/fraud_detection/monitor.py:23-45; src/fraud_detection/api.py:391; tests/test_sprint_observability.py::test_reference_path_follows_the_models_directory",
    "verification": "confirmed",
    "known_id": "AUD-39",
@@ -317,8 +317,8 @@
   },
   {
    "what": "The monitoring reference path was bound at import (AUD-39 remainder)",
-   "where": "src/fraud_detection/monitor.py, replay.py (fixed); src/fraud_detection/api.py:391 (open)",
-   "status": "fixed in monitor.main and replay.main (test_reference_path_follows_the_models_directory); OPEN in api.py:391, so /monitor still reads the import-time path (orchestrator to-do)",
+   "where": "src/fraud_detection/monitor.py, replay.py (fixed); src/fraud_detection/api.py:391 (fixed since by the orchestrator, 352204a)",
+   "status": "fixed in monitor.main and replay.main (test_reference_path_follows_the_models_directory); api.py:391 was open when this study was written (orchestrator to-do) and was fixed since by the orchestrator in 352204a (tests/test_sprint_orch_monitor.py::test_monitor_endpoint_follows_a_moved_models_directory)",
    "evidence": "OBS-12; api.py:391 'ref_path = monitor.REFERENCE_PATH' on the fix branch"
   },
   {
@@ -469,7 +469,7 @@
   }
  ],
  "open_issues": [
-  "api.py:391 still reads monitor.REFERENCE_PATH, so /monitor does not follow a moved config.MODELS_DIR (OBS-12 remainder; orchestrator to-do).",
+  "api.py:391 still read monitor.REFERENCE_PATH when this study was written, so /monitor did not follow a moved config.MODELS_DIR (OBS-12 remainder; orchestrator to-do, done in 352204a: api.py:391 calls monitor.reference_path()).",
   "The full suite was not completed at the fix head 5c32f1f: two runs were stopped by the disk brake and a per-file rerun was held by the low-disk rule. Only 25 targeted tests ran (22 in tests/test_sprint_observability.py plus the 3 formerly strict-xfail tests). The full suite must run before merging.",
   "Regeneration on the merged code is unverified. The study code calls adversarial.ATTACKS, synth.generate, sequence.add_account_history, calibration.decide and ood.flag. Since the code that produced and rerun-checked the tables (0fca1e3), adversarial.py has changed: small_amounts now rebooks the destination, and split_transaction now splits to the cent, accumulates the destination balance and increments history (879b5e7). synth.py, sequence.py, ood.py and calibration.py changed too. So run_all.sh on the merged branch is not shown to reproduce the committed tables; pack.py --unpack does restore them. combined is probably unaffected because consistent_dest overwrites the destination, but this is not checked. models/ and data/ are unchanged since 0fca1e3. Found in digest checking with git only; nothing was run.",
   "OBS-14's remark that adversarial.py copies stale history columns describes the pre-rewrite attack; the merged split_transaction increments each piece's history.",
@@ -531,7 +531,7 @@
   {
    "area": "architecture",
    "relation": "supports",
-   "note": "OBS-12 is an import-time path constant (monitor.REFERENCE_PATH, still read at api.py:391). The battery's thresholds are tied to one model and one reference."
+   "note": "OBS-12 is an import-time path constant (monitor.REFERENCE_PATH; api.py:391 has called monitor.reference_path() since 352204a). The battery's thresholds are tied to one model and one reference."
   },
   {
    "area": "testing",
@@ -578,7 +578,7 @@
   "MUST NOT: call the detection power, the decoy result or the attribution rule 'statistically convincing', or quote the world-bootstrap [1, 1] (or [0, 0]) as an uncertainty interval. Do not treat 102 windows as 102 independent trials.",
   "MUST NOT: 'the monitoring reference is biased low by about a quarter (winner's curse)' or 'held-out rows of the training world are easier'.",
   "MUST NOT: blanket statements either way, such as 'label-free monitoring cannot see adaptive fraud', 'adaptive fraud evades label-free monitoring' or 'label-free monitoring catches adaptive fraud'. The positive result is for the null-calibrated battery, not the shipped monitor, against monitor-unaware adaptations at 10k-45k-row windows.",
-  "MUST NOT: say '/monitor is fixed'. Seven bugs are fixed, but api.py:391 still reads the import-time path, the PSI/z thresholds stay uncalibrated, and the README and replay text still carry the invalidated claims.",
+  "MUST NOT: say '/monitor is fixed'. Seven bugs are fixed and /monitor now resolves its reference at call time (352204a), but the PSI/z thresholds stay uncalibrated, and the README and replay text still carry the invalidated claims.",
   "MUST NOT: call 265 frauds a day 'real PaySim data'. It is the full PaySim file's fraud volume, and PaySim is itself synthetic (STATUS / A20 wording)."
  ],
  "next_tasks": [

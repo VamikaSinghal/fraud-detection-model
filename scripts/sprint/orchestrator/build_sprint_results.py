@@ -19,6 +19,15 @@ finding the digest still reports open, the input's `fixed_since` map, {slug: {fi
 entry; the digest's own fields (severity, claim) are left as written. An entry that names no agent or no finding of
 that agent's digest stops the build.
 
+The digest's open_issues, bugs, cross_links and next_tasks describe that time too. The input's `superseded` map,
+{slug: {field: {index: {"quote": ..., "status": ..., "commit": ..., "by": ..., "note": ...}}}}, records the entries a
+later commit fixed, did or made out of date; index counts from 0 and is written as a string ("0", "1", ...), and quote
+is a phrase of that entry, so a mark cannot land on another entry unnoticed. Each mark goes next to its entry in
+"final": a dict entry (bugs, cross_links) gets a `superseded` key, and a string entry (open_issues, next_tasks) becomes
+{"text": <the entry as written>, "superseded": ...}. The entry's text is unchanged. A mark that names no agent, another
+field, an entry the digest does not have, a status outside SUPERSEDED_STATUS or a quote the entry does not contain
+stops the build. The tests are in test_build_sprint_results.py next to this file.
+
 Run from the repository root:  python scripts/sprint/orchestrator/build_sprint_results.py [--tests "<pytest summary>"]
 (standard library and git only; it also runs on Python 3.9, such as the system python3 on macOS)
 """
@@ -64,6 +73,10 @@ AGENTS = [
     ("A20", "a20-portfolio", "Portfolio and product engineer", "docs/project_positioning.md"),
 ]
 
+SUPERSEDABLE = ("open_issues", "bugs", "cross_links", "next_tasks")
+SUPERSEDED_STATUS = ("fixed", "partly fixed", "done", "partly done", "out of date", "partly out of date")
+SUPERSEDED_KEYS = ("quote", "status", "commit", "by", "note")
+
 
 def git(*args) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -88,11 +101,47 @@ def with_fixed_since(findings: list[dict], fixed: dict, slug: str) -> list[dict]
     return [{**f, "fixed_since": fixed[f["id"]]} if f["id"] in fixed else f for f in findings]
 
 
-def agent_entry(aid: str, slug: str, role: str, doc: str, fixed_since: dict | None = None) -> dict:
+def entry_text(entry) -> str:
+    """The text a superseded mark's quote must occur in: a string entry, or a dict entry's values joined by ' | '."""
+    return entry if isinstance(entry, str) else " | ".join(str(v) for v in entry.values())
+
+
+def with_superseded(entries: list, marks: dict, slug: str, field: str) -> list:
+    """One field of the digest (open_issues, bugs, cross_links or next_tasks), each later change the input's
+    `superseded` map records for an entry attached next to that entry; the entries' text is kept as written."""
+    out = list(entries)
+    for key, mark in marks.items():
+        where = f"superseded {slug} {field}[{key}]"
+        if not (isinstance(key, str) and key.isdigit() and key == str(int(key))) or int(key) >= len(entries):
+            raise SystemExit(f"{where}: {slug}'s digest has {len(entries)} {field} entries, numbered from 0")
+        if sorted(mark) != sorted(SUPERSEDED_KEYS) or not all(isinstance(mark[k], str) and mark[k] for k in mark):
+            raise SystemExit(f"{where}: a mark needs exactly {', '.join(SUPERSEDED_KEYS)}, each a non-empty string")
+        if mark["status"] not in SUPERSEDED_STATUS:
+            raise SystemExit(f"{where}: status {mark['status']!r} is not one of {', '.join(SUPERSEDED_STATUS)}")
+        entry = entries[int(key)]
+        if mark["quote"] not in entry_text(entry):
+            raise SystemExit(f"{where}: the entry does not contain the quote {mark['quote']!r}")
+        note = {k: mark[k] for k in SUPERSEDED_KEYS if k != "quote"}
+        if isinstance(entry, dict):
+            out[int(key)] = {**entry, "superseded": note}
+        else:
+            out[int(key)] = {"text": entry, "superseded": note}
+    return out
+
+
+def agent_entry(aid: str, slug: str, role: str, doc: str, fixed_since: dict | None = None,
+                superseded: dict | None = None) -> dict:
     report = load(REPORTS / f"{slug}.report.json")
     verdict = load(REPORTS / f"{slug}.verdict.json")
     fix = load(REPORTS / f"{slug}.fix.json")
     digest = load(DIGESTS / f"{slug}.json") or {}
+    superseded = superseded or {}
+    unknown = sorted(set(superseded) - set(SUPERSEDABLE))
+    if unknown:
+        raise SystemExit(f"superseded names fields of {slug} other than {', '.join(SUPERSEDABLE)}: "
+                         f"{', '.join(unknown)}")
+    marked = {field: with_superseded(digest.get(field, []), superseded.get(field, {}), slug, field)
+              for field in SUPERSEDABLE}
     candidates = tuple(f"sprint/{slug}{suffix}" for suffix in ("-r4", "-r3", "-r2", "-resume", ""))
     branch = next((b for b in candidates if git("rev-parse", "--verify", "--quiet", b)), None)
     fix_branch = f"sprint/{slug}-fix" if git("rev-parse", "--verify", "--quiet", f"sprint/{slug}-fix") else None
@@ -121,12 +170,12 @@ def agent_entry(aid: str, slug: str, role: str, doc: str, fixed_since: dict | No
             "findings": with_fixed_since(digest.get("findings", []), fixed_since or {}, slug),
             "claims_invalidated": digest.get("invalidated", []),
             "claims_survived": digest.get("survived", []),
-            "bugs": digest.get("bugs", []),
+            "bugs": marked["bugs"],
             "experiments": digest.get("experiments", []),
-            "open_issues": digest.get("open_issues", []),
+            "open_issues": marked["open_issues"],
             "wording_rules": digest.get("wording", []),
-            "next_tasks": digest.get("next_tasks", []),
-            "cross_links": digest.get("cross_links", []),
+            "next_tasks": marked["next_tasks"],
+            "cross_links": marked["cross_links"],
         },
         # The specialist's own report, before verification. Superseded by "final" wherever they differ.
         "original_report_note": "the specialist's report before independent verification; where it differs from "
@@ -166,7 +215,11 @@ def main():
     unknown = sorted(set(fixed) - {slug for _, slug, _, _ in AGENTS})
     if unknown:
         raise SystemExit(f"fixed_since names agents that do not exist: {', '.join(unknown)}")
-    agents = [agent_entry(*x, fixed_since=fixed.get(x[1])) for x in AGENTS]
+    marks = orch.get("superseded", {})
+    unknown = sorted(set(marks) - {slug for _, slug, _, _ in AGENTS})
+    if unknown:
+        raise SystemExit(f"superseded names agents that do not exist: {', '.join(unknown)}")
+    agents = [agent_entry(*x, fixed_since=fixed.get(x[1]), superseded=marks.get(x[1])) for x in AGENTS]
     all_findings = [f for ag in agents for f in ag["findings"]]
     severity = Counter(f["severity"] for f in all_findings if f["new"])
     final_findings = [f for ag in agents for f in ag["final"]["findings"]]
@@ -197,6 +250,9 @@ def main():
             "final_findings_by_verification": dict(Counter(f.get("verification") for f in final_findings)),
             "final_findings_fixed_since_digest": dict(Counter(f["fixed_since"]["status"] for f in final_findings
                                                               if "fixed_since" in f)),
+            "final_entries_superseded_since_digest": {
+                field: dict(Counter(e["superseded"]["status"] for ag in agents for e in ag["final"][field]
+                                    if isinstance(e, dict) and "superseded" in e)) for field in SUPERSEDABLE},
             "new_findings_by_severity": dict(severity),
             "findings_total": len(all_findings),
             "findings_checked_by_verifier": sum(v not in (None, "not_checked") for v in verdicts),
