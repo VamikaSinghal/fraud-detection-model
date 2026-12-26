@@ -1,12 +1,12 @@
 """`fraud-train` records which candidate models competed (REP-01 in docs/reproducibility_audit.md).
 
-The model `fraud-train` selects depends on whether the xgboost library can load, and nothing it wrote said so. The
-winner's entry in models/metrics_val.json now carries `candidates`: the candidates train.py defines, the names
-requested, each candidate whose library could not be imported with the import error, and each requested name that
-did not train with the reason. These tests pin that record and that adding it changed neither which models train nor
-what the file's readers see: `fraud-evaluate` and `fraud-model-card` read every top-level key other than `best` as a
-trained model, so the record cannot be a top-level key. Training runs write to their own directory on the splits of
-the shared tiny workspace (tests/conftest.py).
+The model `fraud-train` selects depends on whether the xgboost library can load, and it said so only in a line
+printed to the terminal. The winner's entry in models/metrics_val.json now carries `candidates`: the candidates
+train.py defines, the names requested, each candidate whose library could not be imported with the import error, and
+each requested name that did not train with the reason. These tests pin that record and that adding it changed
+neither which models train, nor their metrics, nor the file's top-level keys: `fraud-evaluate` and `fraud-model-card`
+read every top-level key other than `best` as a trained model, so the record cannot be a top-level key. Training runs
+write to their own directory on the splits of the shared tiny workspace (tests/conftest.py).
 """
 
 import importlib
