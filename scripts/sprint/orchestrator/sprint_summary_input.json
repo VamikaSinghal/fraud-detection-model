@@ -1,29 +1,257 @@
 {
-  "status": "paused",
-  "paused": "2026-11-28, at the owner's request, to save usage; the sprint is not finished",
+  "status": "finished",
+  "finished": "2026-12-26. All 20 specialist audits are verified, corrected, digested and merged (A12 and A20 without a structured report), and the nine orchestrator fix branches (sprint/orch-*-fix) are merged; what is left is in not_done. The sprint stopped four times before it finished: at usage limits on 28 November, 4 December and 15 December, and when the machine went down on 25 December.",
   "not_done": [
-    "Six specialist reports are unfinished or unstarted: operations (A06, near complete, on sprint/a06-operations-r2), testing (A12, near complete, on sprint/a12-testing-r2), baselines (A18, draft, on sprint/a18-baselines-resume), portfolio (A20, draft, on sprint/a20-portfolio-resume); privacy (A08), calibration (A19), performance (A14) and reproducibility (A15) were never started",
-    "Independent verification is done for 6 of the 12 merged specialist branches (A01, A02, A04, A05, A10, A11); A03, A13, A16, A17, A07 and A09 are merged but unverified",
-    "The wording corrections the six verifiers required have not been applied to the six audited documents; until then prefer the verifier fields in this file over the documents where they disagree",
-    "The generated documents (README summary block, REPORT.md, MODEL_CARD.md, THREAT_MODEL.md, reports/*.md) have not been regenerated from the merged code, so they still show the pre-sprint numbers",
-    "docs/autonomous_research_synthesis.md and docs/autonomous_sprint_final_report.md are not written; docs/autonomous_sprint_status.md is the interim account"
+    "Regeneration at this branch's head: 1cfc926 on worktree-sprint (local, not pushed) regenerated every generated document and report from d7a0804 in make reproduce's order (36 steps, all exit 0; lineage --strict 0 stale, 0 missing), but it is not in this branch, and this branch's merges (orch-leaf bea8d21, orch-c7 ceead1f) and documentation to-dos change the privacy study and the generated texts. After this branch and worktree-sprint are merged, rerun the privacy step, then lineage, model card, threat model, report, site, lineage --strict and the research dashboard. Until then this branch's committed copies keep STAT-04's noise sentence (README.md:175, REPORT.md:8), '40 flagged transactions' (reports/safety_evals.md:44, REPORT.md; LLM-13), float counts in reports/calibration.md (CAL-B3), the test-chosen leaf size in reports/privacy.md and REPORT.md (A01-10; also the untracked models/privacy.json) and the old model fingerprint 32dbb8fc4dbd2364 in README.md, MODEL_CARD.md and REPORT.md (REP-03, SEC-07)",
+    "The full suite and ruff have not run on this branch's final head; the last full run is 911 passed, 4 skipped, 39 xfailed, 0 failed at d7a0804 (tests.final is filled in at the end)",
+    "docs/autonomous_research_synthesis.md and docs/autonomous_sprint_final_report.md are not written, and docs/autonomous_sprint_status.md still describes the state on 16 December",
+    "This branch (sprint/batch1226c-fix) is neither pushed nor merged into worktree-sprint; origin/worktree-sprint is at d7a0804",
+    "Merging into main waits for the owner's approval; a trial merge conflicts in Makefile and pyproject.toml (merge_with_main)",
+    "Never run in the sprint: a real LLM call (no real model output was evaluated, so every narrative-gate rate is for one white-box corpus); the pipeline on Linux or with a system OpenMP runtime (xgboost was loaded through scikit-learn's bundled runtime); a Docker build (Docker is not installed); make, uv and CI themselves (each make target was checked by running the command it runs)",
+    "No real transaction data beyond ULB (PCA-anonymized, 75 test frauds): IEEE-CIS was excluded because it needs credentials, and PaySim (itself synthetic) was not run through the pipeline; its steps 355-743 stay reserved for one frozen evaluation",
+    "Benchmark C7's interval rule (ceead1f) asks for five seeds (P5, MIN_SEEDS 5); benchmark-v1 has three, so it needs a rerun with seeds 0-4",
+    "Open code findings, pinned by strict expected-failure tests: tune_threshold never considers flagging nothing (TST-03, A18-10); the weighting study names its winner by test cost (A01-10's other half, experiments.py:113); the API request log keeps the caller's X-Request-ID and is created with the process umask (A08); the monitor reference records no model identity (ARC-03); make real writes the documents before feedback and poison (ARC-14); tune keeps a rejected search's old parameters (ARC-05); no report names the commit, data or model it was computed from (REP-07); FAIR-05; FAIR-08; the generator's legitimate drains (A02); the OOD flag turns confident automatic blocks into reviews (A06); LLM-03's residual, LLM-04, LLM-05, LLM-06, LLM-07 and LLM-10; PERF-01, PERF-04 and PERF-07; TST-05 and TST-07; six AUD pins from the pre-sprint audit. Open without a pin: XGBoost early-stops on the validation split it is selected on (A18-06, A01-12), and the API has no rate or concurrency limit (SEC-02, SEC-10)",
+    "The notebooks are not run in CI (A20-09)",
+    "A12 and A20 have no structured report (both stopped at a usage limit before returning one); their documents were verified, corrected and digested, so 'final' carries their findings",
+    "Several specialists' report.json copies keep pre-verification wording that their corrections changed in the documents (for example A01-06's severity and title, A05-04 at HIGH, A02's 'best of three generator draws'); 'final' (the digests) supersedes them",
+    "The six a06-operations registry records carry commit b0c89db and absolute paths"
   ],
   "orchestrator_findings": [
-    {"id": "ORC-01", "title": "The pipeline reproduces exactly from a clean checkout when tune runs before train", "evidence": "experiments/baseline/2026-11-28-4e2fb2f: synthetic CSV byte-identical, tuned parameters and test metrics identical; 893 s", "status": "confirmed"},
-    {"id": "ORC-02", "title": "Following the README order leaves the model card and report stale, and lineage --strict fails", "evidence": "baseline step lineage_strict exit 1; fixed order is to regenerate documents after release, feedback and poison", "status": "open"},
-    {"id": "ORC-03", "title": "The operating point does not move for false-negative : false-positive cost ratios from 10 to 50", "evidence": "experiments/results/orchestrator/cost_sweep.csv: threshold 0.6053 at 10, 20 and 50", "status": "confirmed"},
-    {"id": "ORC-04", "title": "Across 20 other training seeds the tuned model scores test PR-AUC 0.862 +/- 0.016 on the shipped split; tuned beats default on every seed there (+0.033 [0.025, 0.041])", "evidence": "experiments/results/orchestrator/seed_optimism.csv; the methodology verifier measured the tuning gain on fresh data at +0.010 [-0.001, +0.020] and +0.014 [0.011, 0.018], so the shipped-split gain is the optimistic one", "status": "confirmed, with the fresh-data correction"},
-    {"id": "ORC-05", "title": "Test PR-AUC on fresh draws is 0.41, 0.82, 0.98 and 1.00 at 0.05%, 0.13%, 0.5% and 2% fraud", "evidence": "experiments/results/orchestrator/prevalence_sweep.csv, three data seeds each", "status": "confirmed"},
-    {"id": "ORC-06", "title": "The cost-optimal threshold (1/11) lies inside the review band [0.009, 0.900), so the deployed rule auto-blocks only at calibrated probability 0.9 or more", "evidence": "models/calibration.json and calibration.decide", "status": "open"}
+    {
+      "id": "ORC-01",
+      "title": "The pipeline reproduces exactly from a clean checkout when tune runs before train",
+      "evidence": "experiments/baseline/2026-11-28-4e2fb2f: synthetic CSV byte-identical, tuned parameters and test metrics identical; 893 s. On the merged code, 1cfc926 (worktree-sprint) ran make reproduce's order: 36 steps, all exit 0, 791 s, data/raw/synthetic.csv byte-identical to the baseline copy, lineage --strict 0 stale. The reproducibility audit limits this to one Mac: the shipped model depends on whether xgboost can load (REP-01, partly fixed in beb2031), and the pickle-byte fingerprint changed between loads (REP-03, REP-04; the served fingerprint is content-based since a9c522a)",
+      "status": "confirmed, on one Mac"
+    },
+    {
+      "id": "ORC-02",
+      "title": "Following the README order leaves the model card and report stale, and lineage --strict fails",
+      "evidence": "baseline step lineage_strict exit 1 (README order at 4e2fb2f). Since a5bfe11 (A20's correction) the README quick start tunes first and regenerates the documents after release, feedback, poison and bench; checked step by step from a clean copy, the strict lineage check passes. make reproduce (A15) does the same. make real (tuning first since 221c108) still writes the documents before feedback and poison, and make all never tunes (ARC-14, open)",
+      "status": "fixed for the README order and make reproduce; open for make real and make all (ARC-14)"
+    },
+    {
+      "id": "ORC-03",
+      "title": "The operating point does not move for false-negative : false-positive cost ratios from 10 to 50",
+      "evidence": "experiments/results/orchestrator/cost_sweep.csv: threshold 0.6053 at 10, 20 and 50 (the pre-sprint model; not rerun on the merged code)",
+      "status": "confirmed"
+    },
+    {
+      "id": "ORC-04",
+      "title": "Across 20 other training seeds the tuned model scores test PR-AUC 0.862 +/- 0.016 on the shipped split; tuned beats default on every seed there (+0.033 [0.025, 0.041])",
+      "evidence": "experiments/results/orchestrator/seed_optimism.csv; the methodology audit measured the tuning gain on fresh data at +0.010 [-0.001, +0.020] and +0.014 [0.011, 0.018], so the shipped-split gain is the optimistic one; in population the shipped champion is third of five seeds (STAT-16: 0.9085 against 0.9116 and 0.9103 on a 1.2M-row pool)",
+      "status": "confirmed, with the fresh-data correction"
+    },
+    {
+      "id": "ORC-05",
+      "title": "Test PR-AUC on fresh draws is 0.41, 0.82, 0.98 and 1.00 at 0.05%, 0.13%, 0.5% and 2% fraud",
+      "evidence": "experiments/results/orchestrator/prevalence_sweep.csv, three data seeds each",
+      "status": "confirmed"
+    },
+    {
+      "id": "ORC-06",
+      "title": "The cost-optimal threshold (1/11) lies inside the review band [0.009, 0.900), so the deployed rule auto-blocks only at calibrated probability 0.9 or more",
+      "evidence": "models/calibration.json and calibration.decide; reports/calibration.md: threshold 0.0909, band [0.0091, 0.9). Measured consequences: the deployed decision costs +104 [+72, +132] more than the plain validation threshold when a review costs a quarter of a false block, and is cheaper (-27 [-57, -1]) only with free review and 95% accurate analysts (A05-01); the 0.9 edge is where the candidate grid in calibration.py ends (OPS-04); with the OOD override the deployed rule auto-blocks 8.2% [5.3, 11.1] of fraud value (OPS-01) and, with 90% accurate analysts, costs 3.08 [1.83, 5.94] times the plain threshold in money over seven months (in month 1006 the threshold was dearer, ratio 0.88; A06); the band's block, review and allow shares are one draw from a wide distribution over validation splits (CAL-03)",
+      "status": "open"
+    }
   ],
   "integration_fixes": [
-    "sequence.add_history: overflow-safe sort key (SEC-03b); features bit-identical on the 300k-row data",
-    "schema.validate rejects infinite money values (SEC-03c)",
-    "report, model card and threat model share ood.describe_shifts and no longer say the OOD detector catches the combined attack (A05-03b)",
-    "benchmark native feature builders for paysim_mirror and elliptic (A16-09)",
-    "fraud-counterfactual also runs the sender-only search and the summary leads with it (RT-06)",
-    "the faithfulness gate's rates are labelled in-sample in every generated document (LLM-00)",
-    "nine strict expected-failure tests turned into ordinary regression tests once their bugs were fixed"
+    "e058de3: account history sorts on the step's dense rank, so the int64 key cannot overflow or mix accounts (features bit-identical on the 300k-row data), and schema.validate rejects infinite money values; closes SEC-03b, SEC-03c",
+    "9e70ce6, ea1d1f0: report, model card and threat model share ood.describe_shifts and count an attack as caught only if flagged more often than the same frauds unattacked; the three strict pins are regression tests; closes A05-03b (the documents follow on regeneration)",
+    "25574c3: benchmark native feature builders for paysim_mirror and elliptic; closes A16-09",
+    "7dc185f: fraud-counterfactual also runs the sender-only search and its summary leads with it, the unrestricted figure called an upper bound (RT-06); the faithfulness gate's rates are stated as in-sample (LLM-00)",
+    "3ae01ff: the strict pins on the monitor's binary-feature blind spot are regression tests since drift.psi and the monitor reference cover binary features (DR-08, RT-11; fixed by A07)",
+    "36dd9d3: the threat model no longer lists the request log as a privacy mitigation and says it is not anonymous (P-12); scorecard.measure asks privacy.attack for no bootstrap (A11 to-do)",
+    "2115f0c, merge of sprint/orch-shap-fix: shap.summary_plot gets a generator seeded from the seed argument, so reports/figures/shap_summary.png is the same file on every run; closes REP-17",
+    "a9c522a, merge of sprint/orch-fingerprint-fix: lineage.model_fingerprint, served by /version and X-Model-Fingerprint, is the content-based decision fingerprint, the pickle hash kept as lineage.pickle_fingerprint; closes REP-03, REP-04 (served value), SEC-07",
+    "2a80c35, merge of sprint/orch-docs-fix: the generated documents state the verified findings: hardened recall is on the attacks the model was trained on and held-out attacks are recovered less or not at all (A05-04), the Confidence sentence points to the paired bootstrap (STAT-04), the gate's 100%/0% is labelled in-sample (LLM-00), injection counts identifier payloads, and robustness.md says hardening raises membership leakage (P-08)",
+    "c2aac5a, merge of sprint/orch-followups-fix: make docker's hint binds 127.0.0.1 and passes FRAUD_API_KEY and THREAT_MODEL says there is no rate limit (SEC-02, part); .gitignore covers common secret files (SEC-13); THREAT_MODEL names the served fingerprint (SEC-07); the README calls the request log pseudonymous (AUD-21 re-check); the gate scope gives 28% after the fixes and reports/safety_evals.md labels the gate rates in-sample (LLM-00); the README summary gives the fairness audit's population and out-of-sample results (FAIR-05, FAIR-07, FAIR-09, FAIR-10); the release gate and the scorecard use training-fitted groups (FAIR-03, AUD-37); the decision study gives a type validation never saw the global threshold (FAIR-02's bug, in A05's study)",
+    "352204a, tip of sprint/batch1226-fix (the batch that merged orch-followups, A07, A17 and A12): /monitor reads monitor.reference_path(), so it follows a moved config.MODELS_DIR; closes OBS-12",
+    "db50e62: A12 to-dos: docs/test_suite_audit.md gives the suite count at the merge (879 passed, 4 skipped, 45 xfailed, 0 failed), and the hand-mutant registry record drops the withdrawn Wilson interval",
+    "beb2031, merge of sprint/orch-candidates-fix: models/metrics_val.json records the requested candidate models and those skipped because their library could not load; partly closes REP-01 and A18-07",
+    "221c108, merge of sprint/orch-portfolio-fix: make real tunes before it trains and calls PaySim synthetic (ARC-04, A20-06 part); pyproject names HistGradientBoosting (A20-08); the Docker image copies ensemble.joblib and monitor_reference.json (A20-03); notebook 02 reads the splits (A20-02); the run log no longer calls a fresh clone's run dirty (A20-11); SPEC.md and ADR 0003 name the open paysim_mirror copy (A16-01)",
+    "84e6050, merge of sprint/orch-oob-fix: early-stopping ensemble members stop on their out-of-bag rows; closes P-09",
+    "d7a0804, tip of sprint/batch1226b-fix and of origin/worktree-sprint: follow-ups from the orch-portfolio and orch-candidates reviews (README serving row and make docker's file check for A20-03, ARC-03 noted in the README, pyproject wording, the notebook test, REP-01 marked partly addressed); batch result 911 passed, 4 skipped, 39 xfailed, 0 failed, ruff clean",
+    "bea8d21, merge of sprint/orch-leaf-fix: the privacy leaf sweep records validation PR-AUC and recommends on it; closes A01-10's leaf half (the weighting-study half stays open)",
+    "ceead1f, merge of sprint/orch-c7-fix: benchmark C7 is decided by a chi-square 95% interval for the seed SD (ULB inconclusive, synthetic_paysim still contradicted); closes STAT-06, A17-04",
+    "969af5f, c1e1736, dc25183, f4153a7, 489e6bc: this results builder (branch discovery, the final digests next to the original reports, A12 and A20 counted as completed without a structured report) and the research dashboard's severity counts from the digests; no finding ids",
+    "6b2e493 to aa48673 (documentation to-dos on this branch, written while this file was updated): the uncertainty report states the disagreement ratio and AUD-11's verdict; the methodology, privacy, statistics and novelty audits record A01-10's leaf half, STAT-06 and A17-04 as fixed; the red-team report dates its ensemble-gate figures (P-09); FAIR-16 cross-references TST-14; the README's benchmark bullets follow STAT-05 and the new C7 verdicts; the positioning document dates its Docker statements (A20-03)"
   ],
-  "merge_with_main": "main moved to e72611b during the sprint (defense framework and red-team packages from other sessions). A trial merge of worktree-sprint into main conflicts only in pyproject.toml ([project.scripts] entries added on both sides)."
+  "merge_with_main": {
+    "main": "334f432 (11 December): 17 commits since the sprint's base 4e2fb2f (defense framework, red-team study, operations simulator, defense evaluation v1 and v2); none of them is in the sprint branches",
+    "trial_merge": "git merge-tree --write-tree --name-only main ceead1f (26 December): exit 1, tree 68fb667d13b1; content conflicts in Makefile and pyproject.toml only; .github/workflows/ci.yml, .gitignore, README.md and SPEC.md merge cleanly. The same two conflicts at aa48673",
+    "conflicts": [
+      "Makefile: main adds the defense, defense-smoke, opsim, opsim-smoke, redteam and redteam-smoke targets next to its old `real` (train before tune); the sprint rewrites `real` (tune before train, PaySim called synthetic) and adds .NOTPARALLEL and `reproduce`. Keep main's new targets and the sprint's `real` and `reproduce`",
+      "pyproject.toml [project.scripts]: main adds fraud-defense, fraud-opsim and fraud-redteam, the sprint adds fraud-registry; keep all four"
+    ],
+    "state": "not merged; merging into main waits for the owner's approval, and the merged tree has not been tested"
+  },
+  "fixed_since_note": "Each digest describes its document when it was digested. fixed_since lists the findings a digest still reports open that a later merge fixed or partly fixed; the builder copies each entry onto that finding in final.findings and leaves the digest's own fields as written. What a digest's bugs, open_issues, cross_links and next_tasks say is merged, open or still to do also describes that time (several are orchestrator to-dos done since); integration_fixes and fixed_since give the later state.",
+  "fixed_since": {
+    "a01-methodology": {
+      "A01-10": {
+        "status": "partly fixed",
+        "commit": "bea8d21",
+        "by": "merge of sprint/orch-leaf-fix",
+        "note": "privacy.leaf_sweep records validation PR-AUC and recommends the leaf size on it; the weighting study still names its winner by test cost (experiments.py:113, strict pin). Until the privacy step is rerun, reports/privacy.md and REPORT.md show the test-chosen leaf"
+      }
+    },
+    "a03-statistics": {
+      "STAT-04": {
+        "status": "fixed",
+        "commit": "2a80c35",
+        "by": "merge of sprint/orch-docs-fix",
+        "note": "the generated Confidence sentence points to the paired bootstrap (confidence.paired_bootstrap) instead of calling smaller differences noise; this branch's README.md:175 and REPORT.md:8 keep the old sentence until they are regenerated (1cfc926 on worktree-sprint regenerated them)"
+      },
+      "STAT-06": {
+        "status": "fixed",
+        "commit": "ceead1f",
+        "by": "merge of sprint/orch-c7-fix",
+        "note": "C7 is decided by a chi-square 95% interval for the seed SD: reports/benchmark_datasets.md gives ULB inconclusive (0.0213 [0.0111, 0.1337]), synthetic_paysim contradicted, baf_base and handbook_sim holding. P5's five seeds need a benchmark rerun (benchmark-v1 has three)"
+      }
+    },
+    "a07-observability": {
+      "OBS-12": {
+        "status": "fixed",
+        "commit": "352204a",
+        "by": "orchestrator commit on worktree-sprint",
+        "note": "api.py's /monitor reads monitor.reference_path(), so it follows a moved config.MODELS_DIR"
+      }
+    },
+    "a08-privacy": {
+      "P-08": {
+        "status": "partly fixed",
+        "commit": "2a80c35",
+        "by": "merge of sprint/orch-docs-fix",
+        "note": "reports/robustness.md's generator says that hardening raises membership leakage (adversarial.HARDENING_PRIVACY_COST); hardening still raises it, and this branch's reports/robustness.md gets the line when it is regenerated"
+      },
+      "P-09": {
+        "status": "fixed",
+        "commit": "84e6050",
+        "by": "merge of sprint/orch-oob-fix",
+        "note": "each early-stopping ensemble member stops on its out-of-bag rows; the red team's deployed_ens figures and the attacker's surrogate ensemble (adaptive_attack.build_surrogate) were measured with the old ensemble"
+      },
+      "A01-10": {
+        "status": "fixed",
+        "commit": "bea8d21",
+        "by": "merge of sprint/orch-leaf-fix",
+        "note": "the leaf size is recommended on validation PR-AUC and the strict pin is an ordinary test; reports/privacy.md and REPORT.md show the test-chosen leaf until the privacy step is rerun"
+      }
+    },
+    "a09-fairness": {
+      "FAIR-03": {
+        "status": "fixed",
+        "commit": "c2aac5a",
+        "by": "merge of sprint/orch-followups-fix",
+        "note": "the remainder: release.py and scorecard.py pass training-fitted amount and balance edges to the audit"
+      }
+    },
+    "a11-architecture": {
+      "ARC-04": {
+        "status": "fixed",
+        "commit": "221c108",
+        "by": "the README quick start in a5bfe11 (merge of sprint/a20-portfolio-fix); make real in 221c108 (merge of sprint/orch-portfolio-fix)",
+        "note": "both tune before training; make all still never tunes (ARC-14, open)"
+      }
+    },
+    "a13-security": {
+      "SEC-02": {
+        "status": "partly fixed",
+        "commit": "c2aac5a",
+        "by": "merge of sprint/orch-followups-fix",
+        "note": "make docker's run hint binds 127.0.0.1 and passes FRAUD_API_KEY, and THREAT_MODEL.md says there is no rate or concurrency limit; still open: no rate or concurrency limit, and one shared key with no scopes or rotation"
+      },
+      "SEC-07": {
+        "status": "fixed",
+        "commit": "a9c522a",
+        "by": "merge of sprint/orch-fingerprint-fix",
+        "note": "/version and X-Model-Fingerprint serve lineage.model_fingerprint, now the content-based decision fingerprint; the two strict pins are ordinary tests; the pickle hash stays as lineage.pickle_fingerprint. This branch's README.md, MODEL_CARD.md and REPORT.md quote the old value until they are regenerated"
+      },
+      "SEC-13": {
+        "status": "fixed",
+        "commit": "c2aac5a",
+        "by": "merge of sprint/orch-followups-fix",
+        "note": ".gitignore covers .env.*, *.pem, *.key, id_rsa*, credentials.json and .netrc"
+      },
+      "AUD-21 (re-check)": {
+        "status": "partly fixed",
+        "commit": "c2aac5a",
+        "by": "merge of sprint/orch-followups-fix",
+        "note": "the README calls the request log pseudonymous; the log itself is unchanged (exact amounts, balances and step, never rotated, created with the process umask)"
+      }
+    },
+    "a15-reproducibility": {
+      "REP-01": {
+        "status": "partly fixed",
+        "commit": "beb2031",
+        "by": "merge of sprint/orch-candidates-fix",
+        "note": "models/metrics_val.json records the requested candidates and those skipped because their library could not load; which model ships still depends on whether xgboost loads"
+      },
+      "REP-02": {
+        "status": "fixed",
+        "commit": "a5bfe11",
+        "by": "merge of sprint/a20-portfolio-fix",
+        "note": "the README quick start tunes before training, regenerates the documents after release, feedback, poison and bench, and ends with make lineage STRICT=1"
+      },
+      "REP-03": {
+        "status": "fixed",
+        "commit": "a9c522a",
+        "by": "merge of sprint/orch-fingerprint-fix",
+        "note": "/version, X-Model-Fingerprint, the dashboard and the generated documents use the decision fingerprint; this branch's documents show it once regenerated"
+      },
+      "REP-17": {
+        "status": "fixed",
+        "commit": "2115f0c",
+        "by": "merge of sprint/orch-shap-fix",
+        "note": "shap.summary_plot gets a generator seeded from the seed argument (explain.py:122), so reports/figures/shap_summary.png is the same file on every run"
+      }
+    },
+    "a17-novelty": {
+      "A17-04": {
+        "status": "fixed",
+        "commit": "ceead1f",
+        "by": "merge of sprint/orch-c7-fix",
+        "note": "C7's verdict accounts for the uncertainty of a three-seed SD: ULB is inconclusive and synthetic_paysim stays contradicted (reports/benchmark_datasets.md)"
+      }
+    },
+    "a18-baselines": {
+      "A18-07": {
+        "status": "partly fixed",
+        "commit": "beb2031",
+        "by": "merge of sprint/orch-candidates-fix",
+        "note": "training records which candidates could load; XGBoost still early-stops on the validation split it is selected on (train.py:108; A18-06)"
+      }
+    },
+    "a20-portfolio": {
+      "A20-02": {
+        "status": "fixed",
+        "commit": "221c108",
+        "by": "merge of sprint/orch-portfolio-fix",
+        "note": "notebook 02 reads the splits make splits wrote instead of rewriting data/processed"
+      },
+      "A20-03": {
+        "status": "fixed",
+        "commit": "221c108",
+        "by": "merge of sprint/orch-portfolio-fix (follow-ups in d7a0804)",
+        "note": "the image copies models/ensemble.joblib and models/monitor_reference.json, .dockerignore admits them, and make docker names a missing file before it builds; the image was never built"
+      },
+      "A20-06": {
+        "status": "partly fixed",
+        "commit": "221c108",
+        "by": "merge of sprint/orch-portfolio-fix",
+        "note": "make real tunes before it trains; make all still never tunes (ARC-14)"
+      },
+      "A20-08": {
+        "status": "fixed",
+        "commit": "221c108",
+        "by": "merge of sprint/orch-portfolio-fix (wording in d7a0804)",
+        "note": "pyproject.toml names Logistic Regression, Random Forest and HistGradientBoosting (XGBoost when it can be loaded)"
+      },
+      "A20-11": {
+        "status": "fixed",
+        "commit": "221c108",
+        "by": "merge of sprint/orch-portfolio-fix",
+        "note": "the run log and tracking record the files the pipeline regenerated separately (git_regenerated) and no longer mark a fresh clone's run as dirty"
+      }
+    }
+  }
 }

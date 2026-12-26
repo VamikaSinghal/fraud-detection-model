@@ -64,7 +64,10 @@ corrected below (A20-12, A20-13, section 15).
    says to run `fraud-monitor --reference`, which fails inside the image with `FileNotFoundError` because the image
    has no `data/`; and `evasion_risk` is always null (`/health` reports `"ensemble": false`). Shown in-process with
    the real app on the merged head's artifacts (`image_smoke.py`), and pinned by a strict expected-failure test. No
-   image was built.
+   image was built. Fixed in the merge of `sprint/orch-portfolio-fix` (`221c108`, 26 December): the image copies
+   `models/best.joblib`, `models/ensemble.joblib` and `models/monitor_reference.json`, so `evasion_risk` and
+   `/monitor` work in the container too (no image was built: the tests replay its layout, and the pin is an ordinary
+   test now); the monitoring reference still does not record which model it describes (ARC-03).
 5. **The hand-written README repeated claims the project's own audits had already invalidated.** Eight came from the
    README this branch started from, among them a "privacy-safe" request log (AUD-21), disagreement that "doubles as
    an evasion detector" (AUD-11), a stack that "moves the boundary ten times further away" (AUD-13), a gate that
@@ -337,7 +340,8 @@ the three changes that would most improve the impression.
   fraud types (3.08, day-block interval [1.83, 5.94]; 1.16 [1.11, 1.22] under the project's count costs), while the
   novelty review it carries was the only part that reached the one unseen pattern that audit built
   (`docs/operational_realism_audit.md`). The served system differs from the evaluated one (AUD-25), and the image
-  has no working monitoring (A20-03).
+  has no working monitoring (A20-03; fixed in the merge of `sprint/orch-portfolio-fix` (`221c108`, 26 December): the
+  image copies `models/monitor_reference.json`, so `/monitor` works in the container).
 - **Three changes.** (1) One deployable path whose online numbers match the offline ones: a feature store or no
   history features, and a model that ships with its monitoring reference. (2) A five-minute demo on realistic data
   (`docs/QUICKSTART.md` is the synthetic version). (3) Report value against the simplest baseline (a rule, a plain
@@ -405,12 +409,13 @@ Recommendations only; nothing was moved.
   `c598b08` 8 of them no longer matched what the code writes (A20-10).
 - **Cut the resume section from the README** (replaced in this branch by a neutral summary that links here).
 - **Demote to "experiments" rather than "features":** the OOD override (rescues no missed fraud on the shipped test
-  split), the ensemble `evasion_risk` flag (a score proxy, and absent from the image), conformal sets (618 against
-  30), the scorecard ranks (single runs), the release gate (STAT-01: it held all 120 equivalent retrains against the
-  shipped champion (0.605), but with a seed retrain as champion it promotes the best challenger 24 to 28 times in 30
-  and sometimes worse models, up to 12 of 180 decisions, and it has no FPR, precision or cost check), and the LLM
-  case notes (no real model output evaluated; on an independent corpus the gate caught 38% of the errors its stated
-  checks cover before the sprint's fixes and 71% after, and 28% of all bad notes, a corpus-composition figure).
+  split), the ensemble `evasion_risk` flag (a score proxy, and absent from the image; fixed in the merge of
+  `sprint/orch-portfolio-fix` (`221c108`, 26 December): the image copies `models/ensemble.joblib`), conformal sets
+  (618 against 30), the scorecard ranks (single runs), the release gate (STAT-01: it held all 120 equivalent retrains
+  against the shipped champion (0.605), but with a seed retrain as champion it promotes the best challenger 24 to 28
+  times in 30 and sometimes worse models, up to 12 of 180 decisions, and it has no FPR, precision or cost check), and
+  the LLM case notes (no real model output evaluated; on an independent corpus the gate caught 38% of the errors its
+  stated checks cover before the sprint's fixes and 71% after, and 28% of all bad notes, a corpus-composition figure).
 - **Merge the generated documents.** REPORT.md, MODEL_CARD.md, THREAT_MODEL.md, the README block, `site/` and the
   research dashboard restate the same JSON. Keep the model card and one report; generate the rest only in CI.
 - **Cut duplicate entry points.** 39 console scripts and 52 Makefile targets for one model; one `fraud <step>` CLI and
@@ -444,7 +449,7 @@ suggestive / highly uncertain / unsupported. "Independent verification" marks wh
 | E1 | Does running notebook 02 change the pipeline's results? (A20-02) | `notebook_split_skew.py --boot 1000 --retrain-seeds 0 1 2` | Same rows, no history columns; destination history differs on 43.4% of test rows and 56.9% of test frauds. Shipped model: PR-AUC 0.8887 to 0.8512 (paired, class-stratified bootstrap of the difference, 1,000 resamples: [-0.0706, -0.0117]); recall 0.9138 to 0.8793 ([-0.0862, 0.0000]); the deployed rule blocks 8 frauds instead of 12 and reviews 428 legitimate rows instead of 483. Retrained on each version's splits: -0.049, -0.057 and -0.044 PR-AUC on seeds 0 to 2; recall lower on seeds 0 and 1, higher on seed 2 (0.8276 against 0.8103). Independent verification (200 resamples): the same shares, [-0.069, -0.013], seed 1 -0.0572 | The feature change is deterministic. The shipped model's PR-AUC drop on this test split: statistically convincing (the paired interval excludes zero; reproduced). The PR-AUC drop for a retrained model: directionally suggestive (3 of 3 seeds, no interval; seed 1 reproduced, seeds 0 and 2 not re-run). The recall change: highly uncertain (the shipped model's interval reaches zero, and the retrains disagree in sign) |
 | E2 | Does the old README order evaluate a different model? (A20-06) | `run_all.sh DIR literal_core quickstart` | Untuned 0.8547 / 0.7385 / 0.8276 at 0.2471 against tuned 0.8887 / 0.5761 / 0.9138 at 0.6053 | That the order changes the evaluated model: deterministic, reproduced on two clean copies and by REP-02 (not repeated by the independent verification). That tuning helps in general: directionally suggestive at most; on fresh data A01 measured +0.010 [-0.001, +0.020] and +0.014 [0.011, 0.018] over six paired model seeds on two pools |
 | E3 | Does the corrected quick start reproduce the published results? (A20-07, A20-10) | `run_all.sh DIR tune_first`; `summarize.py` | Test metrics identical to the fourth decimal; data and model fingerprints identical to A15's independent run; `lineage --strict` exit 0; summary block: data line and 16 of 24 bullets identical, 8 written by code changed since | Test metrics: deterministic on this machine and these library versions; other versions or a loadable xgboost change the numbers (REP-01). The 8 of 24: one run at `c598b08`, compared by `summarize.py`, not regenerated independently or at the merged head (whose merged commits change `narrate.py` and `safety_evals.py`, behind the Safety mechanisms bullet, already one of the 8). Not repeated by the independent verification |
-| E4 | What does the Docker image serve? (A20-03) | `image_smoke.py` | Image layout: `/monitor` 503, `fraud-monitor --reference` raises `FileNotFoundError`, `evasion_risk` null, `/health` ensemble false. Repository layout: 200, "low", true | Deterministic for the layout, and reproduced by the independent verification; no image was built (no Docker here), so a Docker-specific difference would not show |
+| E4 | What does the Docker image serve? (A20-03) | `image_smoke.py` | Image layout: `/monitor` 503, `fraud-monitor --reference` raises `FileNotFoundError`, `evasion_risk` null, `/health` ensemble false. Repository layout: 200, "low", true. Fixed in the merge of `sprint/orch-portfolio-fix` (`221c108`, 26 December): the image copies `models/best.joblib`, `models/ensemble.joblib` and `models/monitor_reference.json`; in its replayed layout `tests/test_sprint_orch_portfolio.py` gets `/health` ensemble true, an `evasion_risk` for every scored row and `/monitor` 200 | Deterministic for the layout, and reproduced by the independent verification; no image was built (no Docker here), so a Docker-specific difference would not show |
 | E5 | Do the notebooks run, and does any check notice what 02 does? (A20-09) | `post_runs.sh` (`notebooks_smoke.py`, then `fraud-lineage --strict`) | All five run; 02 rewrites the three splits; strict lineage then exits 1 with 23 stale artifacts | Deterministic; one run, not repeated by the independent verification (it confirmed from the code that 02 writes the splits without history) |
 | E6 | The deployed decision and the bookkeeping signature at the merged head | `facts.py` | 12 frauds blocked, 43 reviewed, 3 allowed; 483 legitimate rows reviewed (1.17% of traffic to review); signature on 227 of 390 frauds and 0 of 299,610 legitimate rows | Exact counts, reproduced by the independent verification with its own script. As rates they are uncertain: auto-block recall 12/58 has a Wilson 95% interval of [0.12, 0.33], raw-threshold recall 53/58 [0.81, 0.96] |
 | E7 | Does the run log describe a documented run correctly? (A20-11) | `make runs` in the `tune_first` copy; the strict expected failure in `tests/test_sprint_portfolio.py` | The only training run of a fresh clone is marked as run from a modified tree, because `make tune` had already rewritten `reports/tuning.md` | Deterministic (the report's timing column changes every run); confirmed by the independent verification from the code and the test |

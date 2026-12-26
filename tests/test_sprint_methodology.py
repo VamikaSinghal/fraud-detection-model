@@ -85,7 +85,7 @@ def _reverse(col: pd.Series) -> pd.Series:
     return col.max() + col.min() - col
 
 
-@open_issue("experiments.py:93 names the 'lowest cost' weighting scheme by TEST cost, so its recommendation "
+@open_issue("experiments.py:113 names the 'lowest cost' weighting scheme by TEST cost, so its recommendation "
             "changes when only the test split's results change")
 def test_weighting_study_recommendation_does_not_depend_on_test_results(tmp_path):
     import re
@@ -109,8 +109,6 @@ def test_weighting_study_recommendation_does_not_depend_on_test_results(tmp_path
     assert picks[0] == picks[1], f"recommendation follows the test split: {picks}"
 
 
-@open_issue("privacy.py picks the recommended leaf size by TEST PR-AUC and the test-based attack AUC "
-            "(near_best / idxmin in write_report), so the recommendation changes when only test results change")
 def test_privacy_leaf_recommendation_does_not_depend_on_test_results(tmp_path):
     import re
 

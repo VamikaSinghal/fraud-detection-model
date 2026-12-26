@@ -13,15 +13,26 @@ Inputs, all generated or hand-reviewed, nothing invented here:
 - git (which specialist branches are merged, local commits since the sprint's base commit)
 - experiments/registry (provenance records per study)
 
+A digest describes its document as it stood when the digest was written. Where a later merge fixed or partly fixed a
+finding the digest still reports open, the input's `fixed_since` map, {slug: {finding id: {"status": "fixed" or
+"partly fixed", "commit": ..., "by": ..., "note": ...}}}, is copied onto that finding in "final" as its `fixed_since`
+entry; the digest's own fields (severity, claim) are left as written. An entry that names no agent or no finding of
+that agent's digest stops the build.
+
 Run from the repository root:  python scripts/sprint/orchestrator/build_sprint_results.py [--tests "<pytest summary>"]
+(standard library and git only; it also runs on Python 3.9, such as the system python3 on macOS)
 """
+
+from __future__ import annotations
 
 import argparse
 import json
 import subprocess
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
+
+UTC = timezone.utc  # noqa: UP017 (datetime.UTC needs Python 3.11; the builder also runs on the system python3)
 
 ROOT = Path(__file__).resolve().parents[3]
 REPORTS = ROOT / "experiments" / "results" / "orchestrator" / "agent_reports"
@@ -68,7 +79,16 @@ def load(path: Path):
     return json.loads(path.read_text()) if path.exists() else None
 
 
-def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
+def with_fixed_since(findings: list[dict], fixed: dict, slug: str) -> list[dict]:
+    """The digest's findings, each fix made after the digest (the input's `fixed_since` entries for this agent)
+    attached to the finding it names."""
+    unknown = sorted(set(fixed) - {f["id"] for f in findings})
+    if unknown:
+        raise SystemExit(f"fixed_since names findings that {slug}'s digest does not have: {', '.join(unknown)}")
+    return [{**f, "fixed_since": fixed[f["id"]]} if f["id"] in fixed else f for f in findings]
+
+
+def agent_entry(aid: str, slug: str, role: str, doc: str, fixed_since: dict | None = None) -> dict:
     report = load(REPORTS / f"{slug}.report.json")
     verdict = load(REPORTS / f"{slug}.verdict.json")
     fix = load(REPORTS / f"{slug}.fix.json")
@@ -98,7 +118,7 @@ def agent_entry(aid: str, slug: str, role: str, doc: str) -> dict:
             "available": bool(digest),
             "summary": digest.get("summary"),
             "verification": digest.get("verification"),
-            "findings": digest.get("findings", []),
+            "findings": with_fixed_since(digest.get("findings", []), fixed_since or {}, slug),
             "claims_invalidated": digest.get("invalidated", []),
             "claims_survived": digest.get("survived", []),
             "bugs": digest.get("bugs", []),
@@ -141,8 +161,12 @@ def main():
     p.add_argument("--tests", default=None, help="final pytest summary line")
     p.add_argument("--lint", default=None, help="final ruff summary line")
     a = p.parse_args()
-    agents = [agent_entry(*x) for x in AGENTS]
     orch = load(INPUT) or {}
+    fixed = orch.get("fixed_since", {})
+    unknown = sorted(set(fixed) - {slug for _, slug, _, _ in AGENTS})
+    if unknown:
+        raise SystemExit(f"fixed_since names agents that do not exist: {', '.join(unknown)}")
+    agents = [agent_entry(*x, fixed_since=fixed.get(x[1])) for x in AGENTS]
     all_findings = [f for ag in agents for f in ag["findings"]]
     severity = Counter(f["severity"] for f in all_findings if f["new"])
     final_findings = [f for ag in agents for f in ag["final"]["findings"]]
@@ -171,6 +195,8 @@ def main():
             "final_new_findings_by_severity": dict(Counter(f.get("severity") for f in final_findings
                                                            if f.get("new"))),
             "final_findings_by_verification": dict(Counter(f.get("verification") for f in final_findings)),
+            "final_findings_fixed_since_digest": dict(Counter(f["fixed_since"]["status"] for f in final_findings
+                                                              if "fixed_since" in f)),
             "new_findings_by_severity": dict(severity),
             "findings_total": len(all_findings),
             "findings_checked_by_verifier": sum(v not in (None, "not_checked") for v in verdicts),

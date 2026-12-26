@@ -1,8 +1,9 @@
 """Regression tests for statistics bugs found in the a03-statistics sprint audit.
 
 The one bug fixed in this sprint (confidence.py, STAT-11) gets an ordinary test that fails without the fix. Bugs in
-files this sprint does not own get a strict expected-failure test, so they start failing loudly on the day they are
-fixed (STAT-06, benchmark C7).
+files this sprint does not own got a strict expected-failure test, so that they would fail loudly on the day they were
+fixed (STAT-06, benchmark C7). The orchestrator fixed C7 in the merge of sprint/orch-c7-fix (ceead1f): the verdict is
+decided by a chi-square 95% interval for the seed SD, and its test is an ordinary test.
 
 The strict expected-failure test for benchmark C1 on baf_base was withdrawn after the independent verification:
 it asserted that the verdict should be 'contradicted', and that conclusion was refuted (the gap does not survive
@@ -66,11 +67,6 @@ def test_benchmark_c1_baf_base_gap_is_not_evidence_that_temporal_beats_random():
 
 
 @pytest.mark.skipif(not WITHIN.exists(), reason="benchmark-v1 results not present")
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "SPRINT-a03-statistics: benchmark C7 compares a 3-seed sample SD with 0.02 without an interval. On "
-    "ulb_creditcard sd = 0.0213 and its chi-square 95% interval is about [0.011, 0.134], so 'contradicted' (and the "
-    "README's 'PR-AUC is not stable across seeds on the real data') is not supported; the verdict should be "
-    "'inconclusive'."))
 def test_benchmark_c7_verdict_accounts_for_three_seed_uncertainty():
     within, verdict = _benchmark_conclusions()
     tt = within[(within.dataset == "ulb_creditcard") & (within.featureset == "native")

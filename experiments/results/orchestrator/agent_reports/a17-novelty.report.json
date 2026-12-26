@@ -10,8 +10,8 @@
  "discoveries": [
   {
    "id": "A17-01",
-   "title": "Benchmark C3 ('isotonic calibration improves Brier', 'robust everywhere, including on real data') and the audit's claim 18 ('calibration genuinely helps') are largely consequences of class-weighted training",
-   "severity": "MEDIUM",
+   "title": "Part of C3's Brier gain (about half on ULB and synthetic_paysim, nearly all on BAF and Handbook) is the undoing of class-weighted training; isotonic beyond the label-free correction is significant in 8 of 8 runs; isotonic also helps the pre-specified unweighted comparators B and B2 in 8 of 8 runs (B2: 4 distinct models); only the post-hoc B3 shows no gain",
+   "severity": "LOW",
    "evidence": "Every benchmark model uses class_weight='balanced' (benchmarks/configs/benchmark.toml:15); so does the served HGB (src/fraud_detection/train.py:54). The C3 verdict compares calibrated with raw scores only (src/fraud_detection/benchmark/report.py:111-114). A label-free prior correction p=q/(q+r(1-q)), r=n0/n1, recovers this share of the isotonic gain (Brier / log loss): ULB (real, 75 test frauds, 3 seeds) 0.53/0.97, BAF 1.00/0.99, Handbook 1.00/1.00, synthetic_paysim 0.49/0.87. For an unweighted model with l2=1.0 (B3), isotonic regression does not improve Brier on ULB (+0.000024 [-0.000015,+0.000069]) or Handbook (+0.000001), worsens it on synthetic_paysim (+0.000052 [+0.000022,+0.000089]) and helps slightly on BAF (-0.000082). Re-scored this way, C3 holds on 1 dataset, is inconclusive on 2 and contradicted on 1. On ULB, B3's raw Brier is 0.000459 against 0.000516 for the benchmark model after isotonic regression, at equal PR-AUC (0.771 vs 0.768). Main pipeline (N1b, synthetic, 58 test frauds): an unweighted refit has raw Brier 0.000343 against 0.000338 for the served model after isotonic regression (difference CI [-0.00011,+0.00012]); the label-free correction recovers 77% of the Brier gain. Caveats: B3 is one untuned setting added after B and B2 failed (validation numbers are recorded), and the benchmark's l2=0 configuration collapses without the weights (B2 PR-AUC 0.34 on ULB, 0.016 on synthetic).",
    "status": "open",
    "new": true,
@@ -19,7 +19,7 @@
   },
   {
    "id": "A17-02",
-   "title": "Benchmark C5 ('a cost-tuned threshold beats 0.5') tests against a weak baseline, and threshold tuning adds nothing over calibration plus the Bayes rule",
+   "title": "Benchmark C5 ('a cost-tuned threshold beats 0.5') tests against a weak baseline, and threshold tuning is never significantly better than the calibrated rule (point estimates favour tuning on Handbook +71, synthetic seed 0 +23, ULB seed 1 +15)",
    "severity": "LOW",
    "evidence": "Under class weighting, 0.5 on the raw score flags whenever p > 1/(1+r), about the training prevalence (0.21% on ULB). The tuned thresholds (0.79-0.98) sit near the Bayes threshold on the reweighted scale (0.979 ULB, 0.911 BAF, 0.924 Handbook, 0.987 synthetic). Tuned minus 0.5 is inconclusive on ULB (+18 [-31,+77]) and synthetic (+10 [-32,+59]). The calibrated rule p_cal >= 1/11 (the deployed decision without its review band, calibration.py:75-77) is never significantly worse than the tuned threshold: ULB 215 vs 228, BAF 22,574 vs 23,219 (-645 [-897,-398]), Handbook 8,851 vs 8,780 (+71 [-14,+149]), synthetic 125 vs 134. The Bayes threshold applied to the raw score is unreliable: on synthetic_paysim seeds 1-2 it flags nothing (cost 710 vs 137-145). Code: report.py:118-121, runner.py:82-83.",
    "status": "open",
@@ -55,7 +55,7 @@
   },
   {
    "id": "A17-06",
-   "title": "No component of the project is novel relative to verified prior work; the candidate contribution is the integration plus the claim audit, a claim-validity case study",
+   "title": "No component of the project was found novel relative to the verified prior work; the candidate contribution is the integration plus the claim audit, a claim-validity case study",
    "severity": "INFO",
    "evidence": "Closest precedents (section 4 of the doc): Singh et al. 2026 preprint (Mondrian conformal sets, cost-controlled abstention and break-even deferral thresholds); Carcillo et al. 2018 and Revelas et al. 2025 preprint (audit and selection strategies in fraud); Explingo 2024, SHAPstories (DSS 2025), Ichmoukhamedov et al. 2024 (LLM narratives of SHAP with hallucination metrics); Kireev et al. NDSS 2023 (cost-aware tabular attacks); Dyrmishi et al. S&P 2023 (unrealistic hardening); Lebichot et al. IEEE Access 2021 (fraud transfer); Model Card Toolkit; Yurdakul & Naranjo 2020 (PSI). 34 claims rated in section 7.",
    "status": "confirmed_prior",
@@ -106,11 +106,13 @@
  "doc_path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_de1883ce-433-5/docs/research_novelty_audit.md",
  "bugs_fixed": [],
  "claims_invalidated": [
-  "'Robust everywhere, including on real data' (README.md:142-144): C3 holds largely by construction of class-weighted training, and C6 restates calibration; they are not evidence of cross-dataset robustness",
   "'Contradicted: PR-AUC is not stable across seeds on the real data' (README.md:147-148): inconclusive, sd 0.0213 with 95% CI [0.011, 0.134] over 3 seeds",
-  "'Calibration genuinely helps' (independent_audit.md:168, claim 18, class A) read as a property of calibration: an unweighted refit is already as well calibrated (synthetic, main pipeline)",
-  "C5 as evidence that threshold tuning matters: weak 0.5 baseline; the label-free calibrated Bayes rule is never significantly worse",
-  "No component is novel relative to verified prior work: attacks, hardening, selective labels/targeted audit, conformal/abstention/break-even, shift monitoring, membership inference, LLM faithfulness gate, benchmark suite, model cards and scorecard, release gate"
+  "C5 as evidence that threshold tuning matters: weak 0.5 baseline; the calibrated Bayes rule is never significantly worse",
+  "No component was found novel relative to the verified prior work: attacks, hardening, selective labels/targeted audit, conformal/abstention/break-even, shift monitoring, membership inference, LLM faithfulness gate, benchmark suite, model cards and scorecard, release gate"
+ ],
+ "claims_weakened_or_reinterpreted": [
+  "'Robust everywhere, including on real data' (README.md:142-144): weakened, not invalidated; the literal claim survives (C3 and C6 hold on all four datasets). Part of C3's Brier gain is the undoing of class-weighted training; isotonic still helps beyond a label-free correction in 8 of 8 runs and helps the pre-specified unweighted models; C6's sign is nearly guaranteed by its ordering rule",
+  "'Calibration genuinely helps' (independent_audit.md:168, claim 18, class A): weakened as a statement about calibration in general; for the served class-weighted model it survives (isotonic minus raw Brier -0.000636 [-0.000829, -0.000436], N1b). An unweighted refit shows no detectable Brier difference from the served model after isotonic regression (+0.000004 [-0.000114, +0.000122]); log-loss point estimate favours the calibrated model by about a fifth of the isotonic gain, not significant (synthetic, main pipeline)"
  ],
  "claims_survived": [
   "The benchmark reproduces exactly: Brier and PR-AUC to within 5e-11 on every dataset and seed run; frozen test hashes match",
@@ -131,7 +133,7 @@
   {
    "name": "N1b main_pipeline_calibration",
    "command": "$PY scripts/sprint/a17-novelty/main_pipeline_calibration.py --record",
-   "result": "Served model Brier: raw 0.000974, isotonic 0.000338, label-free 0.000485 (77% of the gain). Unweighted refit: raw 0.000343, which equals isotonic within CI [-0.00011, +0.00012]; isotonic regression on the refit +0.000032 [-0.000004, +0.000067]. PR-AUC 0.889 served vs 0.852 unweighted (difference not tested).",
+   "result": "Served model Brier: raw 0.000974, isotonic 0.000338, label-free 0.000485 (77% of the gain). Unweighted refit: raw 0.000343, no detectable Brier difference from isotonic (+0.000004 [-0.000114, +0.000122]); log-loss point estimate favours the calibrated model by about a fifth of the isotonic gain, not significant; isotonic regression on the refit +0.000032 [-0.000004, +0.000067]. PR-AUC 0.889 served vs 0.852 unweighted (difference not tested).",
    "results_path": "experiments/results/a17-novelty/main_pipeline_calibration.json",
    "uncertainty": "One split, one seed, 58 test frauds, 2,000 paired bootstrap resamples; synthetic data; directionally suggestive"
   },

@@ -1,0 +1,671 @@
+{
+ "slug": "a13-security",
+ "summary": "A13's security review of the FastAPI scoring service was independently verified (merge with fixes, nothing refuted) and then corrected. It used synthetic PaySim-shaped data and the baseline HGB bundle, and every measurement was taken at the ASGI/TestClient level: no real HTTP server, Docker build or CI run. SEC-01 (HIGH, fixed): with no body limit, FastAPI parsed the whole body before the API-key check, costing about 5 heap bytes per body byte before the 401 (a 78 MB body cost 386.5 MB; the verifier's 17.8 MB body cost 92.3 MB). That a real server runs out of memory is a labelled linear extrapolation; a 2 MiB pure-ASGI limit now answers 413 after about 2.3 MB. SEC-03 (MEDIUM, fixed at the API; the root causes were later fixed in sequence.py and schema.py by eb8430f and e058de3): on the original code, one extra row with step=2**62-2 sent 28% / 78% / 94% / 98% of decisions to review in 100 / 300 / 500 / 999-row batches (5 batches per size; verifier about 77% at 300), so the first version's 94.8% is a 500-row figure. The API bounds kept features finite but did not keep rows apart until history was summed per account (rounding residual up to about 72 with 500 rows of 1e15, no decision changed; nothing moved at 75a61ee in 27 configurations). SEC-07 (MEDIUM, still open in the API, pinned by 2 strict xfails): the served fingerprint of one file is d26f74f8446a19e3 on a first load and 14d996807a2b53a1 on later loads; it changes with the training machine's thread count (REP-03) and ignores the threshold, review band, calibrator and OOD detector. Fail-closed auth (SEC-02) and model digest pins (SEC-06, whose two verifier-found defects are fixed) are opt-in. Because the image fails closed, the run command `make docker` prints now starts a container that answers 503 on scoring while reporting healthy. /monitor's whole-log read and its 500 on a truncated line are fixed (SEC-05). SEC-09 to SEC-16 were not independently checked, and SEC-10's timings are orders of magnitude from a loaded shared machine.",
+ "verification": {
+  "verified": true,
+  "recommendation": "Verifier (at 926c49b): merge with fixes. It refuted nothing and reproduced SEC-01, SEC-03 and SEC-07 with its own scripts. Each regression test failed under a targeted revert of its own fix. Its run: 131 passed, 11 xfailed, ruff clean, all 39 changed paths owned. All four required fixes (21 behavioural failures, SEC-03's batch-size dependence, the rounding residual, the make docker hint) and both optional code fixes (non-ASCII pin, logged ensemble skip) are applied on sprint/a13-security-fix (75a61ee, 35bad31, 2e61489, 9a4f35e merge, 3be9334, 70e1b00). The correction agent reports, at 70e1b00: 712 passed, 4 skipped, 41 xfailed, 0 XPASS, ruff clean. The branch is already merged unchanged into worktree-sprint (6b313c5; empty diff to 70e1b00). No severity changed. The verdict file is present. a13-security.fix.json is missing from .claude/sprint/reports and agent_reports, so this digest uses the correction agent's report from this run. The specialist's report.json is superseded wherever the document differs. Counts are over this digest's 19 findings: SEC-01 to SEC-16, the SEC-03 rounding residual, and the AUD-06 and AUD-21 re-checks. not_checked = SEC-09 to SEC-16 plus the two AUD re-checks.",
+  "confirmed": 7,
+  "partially_confirmed": 2,
+  "refuted": 0,
+  "not_reproducible": 0,
+  "not_checked": 10,
+  "main_corrections": [
+   "SEC-03. Before: '2,343 of 2,473 legit decisions became review (review share 1.1% to 94.8%)' as a general rate. Now: depends on batch size. On the original code it is 28% / 78% / 94% / 98% of decisions at 100 / 300 / 500 / 999 rows (verifier: about 77% on three 300-row batches).",
+   "Tests. Before: '23 of the 27 new tests fail on the original api.py'. Now: 23 fail, 21 of them on behaviour. test_a_full_1000_row_batch_still_fits_under_the_limit and test_largest_accepted_values_still_score fail only with AttributeError on the new constants.",
+   "SEC-03 bounds. Before: the api.py MAX_MONEY comment ('keep every engineered feature finite') and the message of fix commit 328df35 ('one row can no longer rewrite the history features of the rest of its batch'). Now: features stay finite, but rows were not isolated until sequence.py summed per account (eb8430f). The residual was up to 0.17 / 10.2 / 71.5 (verifier, 1 / 50 / 500 rows of 1e15), with no decision changed, and is 0 at 75a61ee. The comment was rewritten.",
+   "SEC-01. Before: the summary said the flaw 'can exhaust the server's memory', as fact. Now: about 5 heap bytes per body byte, measured at the ASGI level; exhausting a real server is a linear extrapolation and no uvicorn was run. HIGH kept, with that basis stated.",
+   "SEC-10. Before: single timings and 'about 10 requests/s saturate 8 cores' fed the MEDIUM. Now: ranges from 5 SHAP and 2 /monitor reruns, and 'roughly 8 to 12 explained batches per second fill 8 cores' as an order of magnitude. The MEDIUM rests on there being no rate or concurrency limit.",
+   "SEC-02 (added). The run command `make docker` prints now gives a container that answers 503 on scoring while its HEALTHCHECK passes. The Makefile is unchanged and was handed to its owner.",
+   "Second pass. 'Every row with a nonzero prior amount moved' -> 334 of 349 with one 1e15 row, all 349 with 50 or 500.",
+   "Second pass. 'Every decision the step rows moved went to review' -> one exception: step=2**63-3 at 999 rows moved one row from review to legit.",
+   "Second pass. The rerun load averages (4 to 18) and the 'if anything high' reading were removed because they appear in no file. Rerun CPU differences recomputed unrounded: 10% to 45% lower (10-30% with SHAP, 16-45% without, 15-17% for /monitor), not 9-46%.",
+   "SEC-07. Before: 'I cannot tell whether 32dbb8fc4dbd2364 is a different estimator'. Now: the reproducibility audit traces it to the training machine's thread count (REP-03).",
+   "SEC-06. Two code defects found by the verifier are fixed with regression tests: a non-ASCII pin now gets 503 instead of a 500, and a skipped ensemble is now logged.",
+   "Files that record no commit are described as 'the corrected code' rather than 'this head'. The residual check is pinned to 75a61ee. 'About a quarter of the batch at 100 rows' -> 28%."
+  ]
+ },
+ "findings": [
+  {
+   "id": "SEC-01",
+   "known_id": "none (not in docs/audit_findings.json)",
+   "title": "No request-body limit: FastAPI reads and JSON-parses the whole body before the API-key check, and the 1000-row cap runs after full validation",
+   "severity": "HIGH (kept; rests on the measured per-request cost plus a labelled linear extrapolation)",
+   "strength": "Mechanism and per-byte cost: statistically convincing (deterministic, reproduced independently). Real-server memory exhaustion: directionally suggestive (linear extrapolation, ASGI level only).",
+   "claim": "Synthetic data; ASGI driver with a streamed body; tracemalloc peak heap. Original api.py, wrong key: 1.95 / 19.5 / 78 MB bodies got 401 after 9.7 / 96.6 / 386.5 MB of heap (4.96 heap bytes per body byte), and the 78 MB body cost 1.35 s CPU. Malformed JSON with a wrong key got 422, so parsing comes before auth. An authorised 19.5 MB (100,000-row) batch got its 413 only after 186.0 MB. Verifier, with its own driver: a 17.8 MB body with a wrong key got 401 after 92.3 MB and 1.47 s CPU (91.5 MB with Content-Length; about 5.2 bytes per byte); with the right key, 413 after 182.6 MB. Exhausting an 8 GB host (one 1.6 GB body, or a handful of concurrent 300 MB ones) is a linear extrapolation: bodies were measured only up to 78 MB, and nobody ran uvicorn or any HTTP server. Fixed by a pure-ASGI BodySizeLimit (2 MiB default, FRAUD_MAX_BODY_BYTES). It refuses an oversized body before it is read or authenticated, and cuts a chunked upload off after 2 of 40 chunks. The 19.5 and 78 MB bodies now get 413 after 2.3 MB of heap and 0.01 s CPU (verifier: 0 to 3.2 MB). Below the limit, parsing still comes before auth: a 1.95 MB body still costs 9.7 MB (about 10 MB worst case per request).",
+   "evidence": "docs/security_audit.md sections 1 (item 1), 3, 4 (SEC-01), 8, 9 and 11; experiments/results/a13-security/before/dos_cost.jsonl and after/dos_cost.jsonl; `scripts/sprint/a13-security/dos_cost.py body --rows N --key wrong|right`; probe_api.py (auth_order); old api.py:214-217; fastapi/routing.py get_request_handler; verdict SEC-01; tests test_oversized_body_is_refused_before_parsing_or_auth and test_streamed_body_is_cut_off_at_the_limit",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "SEC-02",
+   "known_id": "none",
+   "title": "Auth fails open when FRAUD_API_KEY is unset or empty; no rate or concurrency limit; the shipped container listens on 0.0.0.0",
+   "severity": "MEDIUM",
+   "strength": "Statistically convincing (deterministic auth matrix). The document gives no label; this one is inferred.",
+   "claim": "With the key unset or empty, /predict and /predict/batch answer 200 and /monitor is reachable: require_api_key returns whenever the expected key is falsy (old api.py:92-95). Any caller gets raw and calibrated probabilities, ensemble spread, OOD score and SHAP reasons. THREAT_MODEL's 'No raw score returned to end customers' is not enforced by the code. Partly fixed, opt-in: FRAUD_REQUIRE_API_KEY=1 makes the three scoring routes answer 503 until a key is set. The Dockerfile sets it, so the image fails closed; without the switch the API stays open by design. As a result, the run command `make docker` prints (Makefile:136, `docker run -p 8000:8000 fraud-api`) now starts a container that answers 503 on /predict, /predict/batch and /monitor while its HEALTHCHECK on /health passes. The verifier found this by reading; the image was never built and the Makefile is unchanged. Still open: no rate or concurrency limit, and a single shared key with no scopes and no rotation window.",
+   "evidence": "docs/security_audit.md sections 1 (item 3), 3 and 4 (SEC-02); probe_api.py (auth) -> experiments/results/a13-security/before/api_probe.json and after/api_probe.json; Dockerfile lines 5, 13 and 23; Makefile:136; tests test_require_api_key_fails_closed_without_a_key and test_without_the_switch_the_api_stays_open_as_documented; verdict SEC-02/SEC-04/SEC-08 and its Dockerfile code review",
+   "verification": "confirmed (the make docker consequence by reading only)",
+   "new": true
+  },
+  {
+   "id": "SEC-03",
+   "known_id": "new; related to AUD-25 (serving computes history from the request) and AUD-04 (history counts exempt from the OOD envelope); not a re-report. The original report's SEC-03b and SEC-03c (root causes) are folded in here.",
+   "title": "One row changes other rows' history features and decisions in its batch: +inf accepted, step unbounded, and sequence.add_history used an int64 key plus one running sum over all accounts",
+   "severity": "MEDIUM",
+   "strength": "Mechanism: statistically convincing (deterministic, independently reproduced). Decision counts: convincing for this model, this synthetic data and each batch size; directionally suggestive elsewhere.",
+   "claim": "Synthetic data, baseline model, paired design: the extra row uses fresh accounts and goes first. In 500-row batches (seeds 0-4), step=2**62-2 dropped the new-destination share from 0.956 to 0.009 and changed 2,343 of 2,500 decisions (464-473 per batch), all legit -> review (2473/27/0 -> 130/2370/0; review share 1.1% -> 94.8%). step=2**63-3 changed 2,346, with prior counts down to -477 to -491 (the 500-row minimum; the 999-row sweep reaches -991, verification/batch_contamination_c23c827_b999.json). amount=1e400 put NaN prior amounts in all 500 rows and changed 5 decisions (3 to legit, 2 from legit). amount=1e308, step=10**17 and the control changed 0. The effect depends on batch size (original code, 5 batches per size). step=2**62-2 moved 141/500 (28%), 1,167/1,500 (78%), 2,343/2,500 (94%) and 4,886/4,995 (98%) at 100 / 300 / 500 / 999 rows, all to review (2 of them from fraud at 999). step=2**63-3 moved 52% / 89% / 94% / 96%, all to review except one row at 999 rows (review -> legit). amount=1e400 moved 0 / 2 / 5 / 5, in both directions. The verifier saw about 77% (233, 229, 229 of 300) on three other 300-row batches. The 500-row rerun equals the first run in all 30 records. Fixed at the API: money must be finite and <= 1e15, step <= 1e9, otherwise 422. The root causes were later fixed on the sprint branch by other commits: per-account sums (eb8430f), a dense-rank sort key and schema.validate refusing inf (e058de3). Which history features carry the growth with batch size was not measured.",
+   "evidence": "docs/security_audit.md sections 1 (item 2), 3, 4 (SEC-03), 8 and 9; experiments/results/a13-security/before/batch_contamination.json, after/batch_contamination.json, verification/batch_contamination_c23c827_b100.json, _b300.json, _b500.json, _b999.json; `batch_contamination.py --trials 5 --batch N` (via `at_commit.sh c23c827`); old sequence.py:30-44 and api.py:49-57; verdict SEC-03; tests test_non_finite_and_out_of_range_numbers_are_refused (8 cases), test_an_extreme_row_cannot_ride_along_in_a_batch, test_history_of_unrelated_accounts_survives_a_huge_step, test_history_amounts_of_other_accounts_stay_finite and test_schema_rejects_infinite_amounts",
+   "verification": "confirmed (at a smaller share at 300 rows)",
+   "new": true
+  },
+  {
+   "id": "SEC-03-residual",
+   "known_id": "verifier's own observation",
+   "title": "Within the API bounds, accepted 1e15 amounts still moved other accounts' prior amounts by floating-point rounding, until history was summed per account",
+   "severity": "not rated separately (part of SEC-03, MEDIUM); minor: no decision changed",
+   "strength": "Statistically convincing as a mechanism (exact, deterministic comparison); small and decision-neutral in the batches checked",
+   "claim": "Verifier, on 999 synthetic rows: one 1e15 row moved the prior_amount of 672 rows by up to 0.17; 50 such rows moved it by up to 10.2, and 500 by up to 71.5. Counts were unchanged and 0 decisions changed in its 3 API batches with one such row. Correction pass on the original code (3 seeds x test batches of 300 / 500 / 999 rows): of the 349 rows with a nonzero prior amount, 334 moved with one 1e15 row and all 349 with 50 or 500. The shifts were up to 0.12 / 7.2 / 58 (the file maximum for one row is 0.11499999999068677). 0 counts and 0 decisions changed in 21 API batches. At 75a61ee, with per-account sums (eb8430f), nothing changed at all, bit for bit, in 27 configurations. The api.py MAX_MONEY comment and commit 328df35's message had overstated row isolation; the comment is corrected.",
+   "evidence": "docs/security_audit.md sections 3 (SEC-03), 4 ('The bounds did not keep rows apart'), 5 and 6; experiments/results/a13-security/verification/residual_c23c827.json and residual_head.json; scripts/sprint/a13-security/residual_check.py; verdict SEC-03-residual; test test_the_largest_accepted_amount_does_not_move_other_rows_in_a_batch (fails with the old sequence.py; checked 2026-12-25)",
+   "verification": "partially_confirmed",
+   "new": true
+  },
+  {
+   "id": "SEC-04",
+   "known_id": "none",
+   "title": "Inputs the schema rejected were answered with 500 instead of 422/200",
+   "severity": "LOW",
+   "strength": "Statistically convincing (deterministic probes; label inferred)",
+   "claim": "Before the fix, 9 of 38 probe cases answered 500. NaN in any money field, or step=Infinity: the default 422 handler cannot serialise the NaN echo. step >= 2**63-1 or 10**30: OverflowError in sequence.py. An empty batch []: KeyError in features.engineer. The bodies carried no traceback and nothing persisted. Fixed with a JSON-safe 422 handler, the bounds, and [] -> 200 []; after the fix, 0 of 38 answer 500.",
+   "evidence": "docs/security_audit.md sections 3, 4 (SEC-04) and 8; probe_api.py (inputs) -> before/api_probe.json and after/api_probe.json; tests test_nan_input_is_a_422_not_a_500 (3 fields) and test_empty_batch_is_an_empty_answer_not_a_500",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "SEC-05",
+   "known_id": "new; its privacy bullet confirms AUD-21 (listed separately)",
+   "title": "/monitor read the whole never-rotated request log; one truncated line made it answer 500; non-finite values were logged as Infinity",
+   "severity": "MEDIUM",
+   "strength": "Mechanism: statistically convincing (deterministic; code review, a 300-file fuzz and a revert). Heap figures reliable; CPU times an order of magnitude (single runs on a loaded machine).",
+   "claim": "The log grows 888.5 bytes per scored row (about 4x the bytes received), with no rotation or retention, and is created 0644 under the process umask. On a 100,000-row (88.8 MB) log, last=10 peaked at 183.3 MB of heap; last=100000 used 562.3 MB and 11.5 s CPU (23.5 s wall). A line cut short made /monitor answer 500 (JSONDecodeError) for as long as the line stayed in the window. 10 rows with Infinity tokens were logged. Fixed: the log is read backwards from the tail in 64 KiB blocks, and malformed lines are skipped and counted (malformed_lines). After the fix, last=10 peaks at 0.18 MB and a truncated line gives 200. last=100000 still costs 511.7 MB and 10.2 s CPU (after run), and 511.6 MB with 8.7 and 8.5 s CPU in two reruns (load not recorded), because that is the window itself. The verifier found 0 mismatches between the tail reader and a naive reference on 300 random files; it did not rerun heap or CPU. Rotation, retention, mode 0600 and a smaller maximum window are proposals.",
+   "evidence": "docs/security_audit.md sections 1 (item 6), 3, 4 (SEC-05) and 8; `dos_cost.py monitor --log-rows 100000 --last 10|100000` -> before/dos_cost.jsonl, after/dos_cost.jsonl and verification/dos_cost_monitor_head.jsonl; probe_api.py (monitor_poison); old api.py:229; tests test_monitor_skips_a_line_cut_short_by_a_crash, test_monitor_memory_follows_the_window_not_the_log and test_monitor_window_is_the_last_rows",
+   "verification": "confirmed (heap and CPU not rerun by the verifier)",
+   "new": true
+  },
+  {
+   "id": "SEC-06",
+   "known_id": "none",
+   "title": "Model pickles loaded without an integrity check; an ensemble.joblib can be dropped in; the container ran as root with a writable model",
+   "severity": "MEDIUM",
+   "strength": "Statistically convincing as a mechanism (deterministic demo, n=1, rerun on the corrected code by the correction pass). The verifier checked by code review and reverts only.",
+   "claim": "A tampered best.joblib (a harmless payload that then returns the genuine bundle) ran its payload. /predict kept answering 200, and the served fingerprint (14d996807a2b53a1) and the estimator's joblib.hash matched the genuine model's. The old API ignored a pin. No model path comes from request input. Fixed, opt-in: FRAUD_MODEL_SHA256 and FRAUD_ENSEMBLE_SHA256 are checked on the file's bytes before those same bytes are unpickled (no check-then-load race). An unpinned ensemble is skipped when the model is pinned. The image runs as uid 10001 with code and model read-only. Rerun on the corrected code (verification/pickle_load_demo_head.json): unpinned, the payload ran, the API answered 200 and the fingerprint and hash were unchanged; pinned to the genuine digest, the API answered 503 and the payload did not run. Two defects the verifier found were fixed in 75a61ee. A non-ASCII pin made hmac.compare_digest raise TypeError, so every request got a 500; digests are now compared as bytes and the API answers 503. A skipped ensemble left no log line; it now logs a warning. Residual: pins are off by default, and release.promote / fraud-release still unpickle the challengers they vet.",
+   "evidence": "docs/security_audit.md sections 1 (item 5), 3, 4 (SEC-06), 8 and 11; pickle_load_demo.py -> before/pickle_load_demo.json, after/pickle_load_demo.json and verification/pickle_load_demo_head.json; old api.py:98-103 and 136-139; Dockerfile (useradd uid 10001, USER app); tests test_model_pin_refuses_a_tampered_file_before_it_runs, test_model_pin_accepts_the_genuine_file, test_unpinned_ensemble_is_not_loaded_next_to_a_pinned_model, test_pinned_ensemble_is_loaded, test_a_non_ascii_pin_is_refused_not_a_500 and test_a_skipped_ensemble_is_logged",
+   "verification": "partially_confirmed",
+   "new": true
+  },
+  {
+   "id": "SEC-07",
+   "known_id": "none (extended by REP-03 and REP-04 in docs/reproducibility_audit.md)",
+   "title": "The served model fingerprint (lineage.model_fingerprint) depends on load order and ignores the decision rule",
+   "severity": "MEDIUM",
+   "strength": "Statistically convincing (deterministic, reproduced exactly by the verifier). The string-interning cause is inferred, not traced; observed only with CPython 3.11.16, numpy 2.4.6 and scikit-learn 1.9.1.",
+   "claim": "One best.joblib fingerprints as d26f74f8446a19e3 on its first load in a process (and in 2 fresh subprocesses) and as 14d996807a2b53a1 on every later load. pickle memoises by object identity, which makes a 23-byte frame difference. The API serves 14d996807a2b53a1 whenever the bundle has been loaded more than once in its process. The reproducibility audit traced the committed 32dbb8fc4dbd2364 to the training machine's thread count (REP-03: n_threads 8 vs 2, bit-identical predictions). Changing the threshold and review band and removing the calibrator and OOD detector leave the fingerprint unchanged. So X-Model-Fingerprint neither ties a decision to a decision rule nor detects a tampered file. joblib.hash of the HGB estimator was stable (717e60b3ac65d891). lineage.estimator_fingerprint, decision_fingerprint and file_sha256 now exist (reproducibility audit), but /version and X-Model-Fingerprint still serve model_fingerprint (lineage.py:42-52; api.py:224-225). Open, pinned by 2 strict xfails.",
+   "evidence": "docs/security_audit.md sections 1 (item 4), 3 and 4 (SEC-07); fingerprint_stability.py -> experiments/results/a13-security/fingerprint.json; verdict SEC-07; tests/test_sprint_security.py:374-390 (strict xfails test_fingerprint_is_the_same_for_every_load_of_a_file and test_fingerprint_changes_when_the_decision_rule_changes); docs/reproducibility_audit.md REP-03",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "SEC-08",
+   "known_id": "none (later extended by privacy P-13)",
+   "title": "The request-id check used re.match with `$`, so 'id\\n' passed; caller-chosen ids are echoed verbatim and are not unique",
+   "severity": "LOW",
+   "strength": "Statistically convincing (deterministic; label inferred)",
+   "claim": "request_id_for('case-1\\n') returned 'case-1\\n'. This cannot be reached over HTTP/1.1, where h11 never delivers a newline in a header value, so it is defence in depth. Two different transactions were logged under one caller-chosen id (case-4711). Fixed with fullmatch; a server-generated unique id is a proposal.",
+   "evidence": "docs/security_audit.md sections 3 and 4 (SEC-08); probe_api.py (request_id) -> before/api_probe.json (rows_logged_under_one_caller_chosen_id 2); test test_request_id_with_a_trailing_newline_is_replaced",
+   "verification": "confirmed",
+   "new": true
+  },
+  {
+   "id": "SEC-09",
+   "known_id": "none",
+   "title": "Unauthenticated disclosure of operating parameters",
+   "severity": "LOW",
+   "strength": "Statistically convincing (deterministic probe; label inferred); not independently checked",
+   "claim": "Without a key, /health and /version publish the threshold (0.6053428547829771), the review band ([0.0091, 0.9]), attachments, auth status, the fingerprint, and promoted_from (the challenger path as typed, which can be absolute). 401 responses carry X-Model-Fingerprint. /docs loads swagger-ui-dist@5 from cdn.jsdelivr.net without subresource integrity. The OpenAPI description names the env vars and runs/requests.jsonl. Streamlit (`make demo`) binds to every interface by default. Open: /health was left alone because tests/test_api.py relies on it being open. Fixes are proposals.",
+   "evidence": "docs/security_audit.md sections 3 and 4 (SEC-09); probe_api.py (disclosure); fastapi/openapi/docs.py",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "SEC-10",
+   "known_id": "none",
+   "title": "CPU amplification with no rate or concurrency limit (SHAP batches, large /monitor windows)",
+   "severity": "MEDIUM (rests on there being no rate or concurrency limit anywhere, not on the measured rate)",
+   "strength": "Directionally suggestive (the document's label: timings are orders of magnitude on a shared machine)",
+   "claim": "A 208 KB, 1000-row batch cost 0.32 s CPU plain and 0.86 s with explain=true in the first run, 0.41 / 0.97 s in the after run, and 0.22-0.27 / 0.67-0.78 s in 5 reruns on the corrected code (load not recorded), all with 2 OpenMP threads per process. Roughly 8 to 12 explained batches per second fill 8 cores. /monitor?last=100000 costs 8.5 to 11.5 s CPU per call (four runs, two versions of the code). A caller can buy about a CPU-second per request. Open; proposed fixes: cap the explain batch size, uvicorn --limit-concurrency, a rate limit at a proxy.",
+   "evidence": "docs/security_audit.md sections 1 (item 3), 3, 4 (SEC-10) and 6; `dos_cost.py explain --rows 1000` -> before/dos_cost.jsonl, after/dos_cost.jsonl and verification/dos_cost_explain_head.jsonl; verification/dos_cost_monitor_head.jsonl",
+   "verification": "not_checked (the verifier flagged the timings as single measurements on a loaded machine)",
+   "new": true
+  },
+  {
+   "id": "SEC-11",
+   "known_id": "none (confirmed by the reproducibility audit)",
+   "title": "The image and CI ignore uv.lock; uv was unpinned; the base image is pinned by tag; dependency floors admit vulnerable versions",
+   "severity": "MEDIUM",
+   "strength": "Statistically convincing as a reading of the Dockerfile and ci.yml (deterministic; confirmed independently by the reproducibility audit). The advisory part is medium confidence.",
+   "claim": "The Dockerfile runs `uv pip install -e \".[serve]\"` and CI runs `uv pip install -e \".[dev,serve,llm]\"`; both resolve fresh from the >= floors and check no hashes. The lock (170 packages) is used by nobody except an implicit uv run sync in CI (documented by uv, not verified here). fastapi>=0.115 permits Starlette < 1.0.1 (CVE-2026-48710). The shared venv differs from the lock: numpy 2.4.6 vs 2.5.5, shap 0.51.0 vs 0.54.1, xgboost 3.2.0 vs 3.4.1. Partly fixed: uv is pinned to 0.13.8 in the Dockerfile, which was never built. Installing from the lock, pinning the base image by digest and raising the fastapi floor are proposals.",
+   "evidence": "docs/security_audit.md sections 3, 4 (SEC-11) and 7; lock_closure.py -> experiments/results/a13-security/lock_closure.json; Dockerfile:14; .github/workflows/ci.yml; docs/reproducibility_audit.md (SEC-11 confirmed by env_audit.py)",
+   "verification": "not_checked (the verifier confirmed only the installed fastapi 0.165.0, starlette 1.10.0 and uvicorn 0.54.0)",
+   "new": true
+  },
+  {
+   "id": "SEC-12",
+   "known_id": "none",
+   "title": "CI used default token permissions and kept the checkout token; actions are pinned by tag",
+   "severity": "LOW",
+   "strength": "Statistically convincing as a reading of ci.yml (label inferred); the edit was never run",
+   "claim": "There was no permissions: block. actions/checkout@v4, astral-sh/setup-uv@v5 (third party) and actions/upload-artifact@v4 are pinned by tag. CI uses no secrets, and the trigger is pull_request, not pull_request_target. Partly fixed with `permissions: contents: read` and `persist-credentials: false`; CI was never run. Pinning actions by commit SHA is a proposal.",
+   "evidence": "docs/security_audit.md sections 3 and 4 (SEC-12); .github/workflows/ci.yml",
+   "verification": "not_checked (read only: contents: read covers checkout and upload-artifact)",
+   "new": true
+  },
+  {
+   "id": "SEC-13",
+   "known_id": "none",
+   "title": "Secrets in the tree or history: none found; .gitignore misses common credential file names",
+   "severity": "NOT AN ISSUE (LOW gaps)",
+   "strength": "Directionally suggestive (an absence claim from a regex scan; the self-test found 6 of 6 planted fakes)",
+   "claim": "0 high-signal hits (13 patterns) and 0 generic hits in 96 commits on all branches (4.7 MB of history) and 179 files. The scanner's self-test found 6 of 6 planted fakes. .gitignore covers .env and kaggle.json but not .env.*, *.pem, id_rsa, credentials.json or .netrc. .dockerignore now excludes them and .claude/. The .gitignore change was handed to its owner and not made.",
+   "evidence": "docs/security_audit.md sections 2 and 3; secret_scan.py -> experiments/results/a13-security/secret_scan.json; .gitignore:28-29",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "SEC-14",
+   "known_id": "none",
+   "title": "Hypothesis that concurrent writers corrupt request-log lines: refuted",
+   "severity": "NOT AN ISSUE",
+   "strength": "Statistically convincing for CPython 3.11 on APFS (80,000 concurrent lines, 0 bad); not shown for other filesystems or Python builds",
+   "claim": "5 trials x 8 threads x 2,000 rows, plus 3 x 4 concurrent 1000-row requests: 0 unparseable lines and 0 lost. CPython flushes whole write() calls (raw writes of 8,880 bytes = 10 lines), and each _log write is one line.",
+   "evidence": "docs/security_audit.md sections 3 and 6; `log_interleave.py --trials 5` -> experiments/results/a13-security/log_interleave.json; probe_api.py (concurrent_log)",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "SEC-15",
+   "known_id": "none",
+   "title": "CORS, CSRF, benchmark downloads and the results site: fine",
+   "severity": "NOT AN ISSUE",
+   "strength": "Statistically convincing (deterministic probes and reading; label inferred)",
+   "claim": "No CORS headers are sent and a preflight gets 405. text/plain, form and missing-content-type posts get 422 and are not parsed as JSON. Benchmark downloads use HTTPS, a sha256 lock checked before reading, and parquet/CSV only (no pickles). The site renders with mistune escape=True and html.escape on titles.",
+   "evidence": "docs/security_audit.md sections 3 and 5 (Survived); probe_api.py (cors); benchmark/loaders.py; site.py",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "SEC-16",
+   "known_id": "none",
+   "title": "Known advisories against the locked versions: none found",
+   "severity": "INFO",
+   "strength": "Directionally suggestive (the document says medium confidence: knowledge to mid-2026 plus targeted searches on 2026-11-28; no vulnerability database queried)",
+   "claim": "No advisory was found for the serving closure or the dev extras. For example, starlette 1.10.0 is above the CVE-2026-48710/48817/48818/54282/54283 fixes, and h11 0.16.0, jinja2 3.1.6, urllib3 2.8.0 and tornado 6.6.1 were checked. Absence means 'none found', not 'none exist'. Not confirmed: PYSEC-2026-1475's fixed version for jinja2, and two urllib3 GHSAs reported fixed in 2.8.0. The image does not install the locked versions anyway (SEC-11).",
+   "evidence": "docs/security_audit.md section 7; lock_closure.py -> experiments/results/a13-security/lock_closure.json",
+   "verification": "not_checked",
+   "new": true
+  },
+  {
+   "id": "AUD-21 (re-check)",
+   "known_id": "AUD-21",
+   "title": "The request log stores quasi-identifiers (exact amounts, balances, step): confirmed; it is also unbounded and readable by every local user by default",
+   "severity": "MEDIUM (AUD-21's rating)",
+   "strength": "Statistically convincing (deterministic reading of logged rows; label inferred)",
+   "claim": "Logged rows hold exact amounts, balances and step. Account identifiers are not logged in the feature payload. The file is created with the process umask (0644 here), so any local user can read it, and it is never rotated. README's 'a privacy-safe request log' is overstated; the accurate term is 'pseudonymous'.",
+   "evidence": "docs/security_audit.md sections 4 (SEC-05, privacy bullet) and 5; probe_api.py; README.md:54",
+   "verification": "not_checked",
+   "new": false
+  },
+  {
+   "id": "AUD-06 (re-check)",
+   "known_id": "AUD-06",
+   "title": "Constant-time API-key comparison: still fixed",
+   "severity": "NOT AN ISSUE (AUD-06 was LOW, fixed)",
+   "strength": "Statistically convincing (code reading; label inferred)",
+   "claim": "require_api_key compares with hmac.compare_digest on both sides, in the old and the new api.py.",
+   "evidence": "docs/security_audit.md section 5 (Survived); src/fraud_detection/api.py require_api_key",
+   "verification": "not_checked",
+   "new": false
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "'max 1000 transactions per request' bounds a request's cost",
+   "where": "src/fraud_detection/api.py, /predict/batch",
+   "evidence": "Invalid: the cap is enforced only after the whole body is parsed and validated. An authorised 19.5 MB batch used 186.0 MB of heap before its 413 (SEC-01; experiments/results/a13-security/before/dos_cost.jsonl)."
+  },
+  {
+   "claim": "'validated input'",
+   "where": "SPEC.md, 'Can it be served safely?'",
+   "evidence": "Partly false: +inf, 1e300 and an unbounded step were accepted, and NaN gave 500 (SEC-03/04). Now fixed in api.py, and later in schema.validate (e058de3)."
+  },
+  {
+   "claim": "'No raw score returned to end customers; API keys and rate limits are the deployer's job'",
+   "where": "THREAT_MODEL.md:12 (generated by src/fraud_detection/threat_model.py:51)",
+   "evidence": "Not a property of the code: the API returns raw and calibrated scores, ensemble spread, OOD score and SHAP reasons to any caller; auth is off by default and there is no rate limit (SEC-02/10). The text is still in the generated document."
+  },
+  {
+   "claim": "'`/version` and `X-Model-Fingerprint` tie every decision to a model'",
+   "where": "THREAT_MODEL.md:60 (threat_model.py:191); api.py docstring",
+   "evidence": "Overstated: the fingerprint changes with load order (d26f74f8446a19e3 vs 14d996807a2b53a1) and with the training machine's thread count (REP-03), and it ignores the decision rule (SEC-07). The text is still in the generated document."
+  },
+  {
+   "claim": "'a privacy-safe request log'",
+   "where": "README.md:54",
+   "evidence": "Overstated: the log is pseudonymous (AUD-21, confirmed), unbounded, never rotated, and created with the process umask (0644 here) (SEC-05). Still in README."
+  },
+  {
+   "claim": "Infrastructure security of the serving host is out of scope",
+   "where": "THREAT_MODEL.md",
+   "evidence": "Qualified, not refuted: reasonable for the host, but the repo ships the container, which ran as root, open and without limits (SEC-02/06)."
+  },
+  {
+   "claim": "With the bounds, 'one row can no longer rewrite the history features of the rest of its batch' (this review's first version)",
+   "where": "message of fix commit 328df35; the api.py MAX_MONEY comment",
+   "evidence": "Overstated: until sequence.py summed per account (eb8430f), an accepted 1e15 still moved other accounts' prior amounts by rounding (up to about 72 with 500 such rows; no decision changed). It holds at the corrected head (SEC-03 residual)."
+  },
+  {
+   "claim": "'2,343 of 2,473 legit decisions became review (review share 1.1% to 94.8%)' as a general rate (this review's first version)",
+   "where": "first version of the summary of docs/security_audit.md",
+   "evidence": "True for 500-row batches only. The share of decisions moved is 28% to 98% from 100 to 999 rows (verification/batch_contamination_c23c827_b*.json); the verifier saw about 77% at 300."
+  },
+  {
+   "claim": "'23 of the 27 new tests fail on the original api.py', read as 23 regressions (this review's first version)",
+   "where": "docs/security_audit.md section 8 and the docstring of tests/test_sprint_security.py",
+   "evidence": "21 fail on behaviour; 2 fail only because they read the new constants (verifier)."
+  },
+  {
+   "claim": "SEC-01 'can exhaust the server's memory' stated as fact (this review's first version)",
+   "where": "first version of the summary",
+   "evidence": "Only the ASGI-level cost was measured (about 5 heap bytes per body byte, bodies up to 78 MB). Exhausting a real server is a linear extrapolation; no uvicorn or HTTP server was run."
+  }
+ ],
+ "survived": [
+  {
+   "claim": "Account identifiers are never logged (api.py docstring)",
+   "evidence": "Logged rows hold only engineered features: nameOrig/nameDest are dropped in features.engineer, destIsMerchant is a boolean, and tests/test_api.py checks it. This holds for the feature payload; the privacy audit (P-13, docs/privacy_deep_audit.md) qualifies it for caller-chosen request ids."
+  },
+  {
+   "claim": "AUD-06 is still fixed: the API key is compared in constant time",
+   "evidence": "hmac.compare_digest on both sides in api.py require_api_key, old and new"
+  },
+  {
+   "claim": "Out-of-distribution inputs go to review",
+   "evidence": "With the original code, all 20 single-row cases with an infinite, 1e39 or 1e300 money value came back 'review' (caught by the OOD range envelope). Batch contamination goes around it, because history counts are exempt from the envelope by design (AUD-04)."
+  },
+  {
+   "claim": "Downloaded benchmark data is treated as untrusted",
+   "evidence": "HTTPS URLs, a sha256 lock verified before reading, parquet and CSV only (benchmark/loaders.py)"
+  },
+  {
+   "claim": "The results site escapes report text",
+   "evidence": "mistune.create_markdown(escape=True), and html.escape on titles (site.py)"
+  }
+ ],
+ "bugs": [
+  {
+   "what": "No request-body limit; the body was parsed and validated before the API-key check; the 1000-row cap was enforced after full validation (SEC-01)",
+   "where": "src/fraud_detection/api.py (old api.py:214-217; FastAPI's routing order)",
+   "status": "fixed (BodySizeLimit, 2 MiB) with regression tests test_oversized_body_is_refused_before_parsing_or_auth and test_streamed_body_is_cut_off_at_the_limit. Below the limit, parsing before auth (about 10 MB heap at most) is documented.",
+   "evidence": "experiments/results/a13-security/before/dos_cost.jsonl and after/dos_cost.jsonl; verifier revert check 2 of 2"
+  },
+  {
+   "what": "Auth fails open when FRAUD_API_KEY is unset or empty (SEC-02)",
+   "where": "src/fraud_detection/api.py require_api_key (old api.py:92-95); Dockerfile",
+   "status": "partly fixed: opt-in FRAUD_REQUIRE_API_KEY=1 (set in the image), regression test test_require_api_key_fails_closed_without_a_key. Open by default by design; rate and concurrency limits open, documented only.",
+   "evidence": "before/api_probe.json (auth); verdict SEC-02"
+  },
+  {
+   "what": "The run hint printed by `make docker` (`docker run -p 8000:8000 fraud-api`) now starts a container that answers 503 on every scoring route while its HEALTHCHECK passes",
+   "where": "Makefile:136 (with Dockerfile lines 13 and 23)",
+   "status": "open, documented only (the Makefile is not A13's file; orchestrator todo)",
+   "evidence": "docs/security_audit.md SEC-02 and next step 9; verdict, Dockerfile review"
+  },
+  {
+   "what": "+inf accepted (ge=0) and step unbounded, so one row could rewrite other rows' history features and decisions in a batch (SEC-03)",
+   "where": "src/fraud_detection/api.py request schema (old api.py:49-57)",
+   "status": "fixed with regression tests test_non_finite_and_out_of_range_numbers_are_refused (8 cases) and test_an_extreme_row_cannot_ride_along_in_a_batch",
+   "evidence": "before/after batch_contamination.json; verification/batch_contamination_c23c827_b*.json"
+  },
+  {
+   "what": "Root causes: int64 sort-key overflow and one running sum over all accounts in sequence.add_history; schema.validate accepted infinite money values (the original report's SEC-03b and SEC-03c)",
+   "where": "src/fraud_detection/sequence.py (old :30-44); src/fraud_detection/schema.py",
+   "status": "fixed by other commits (eb8430f, methodology; e058de3, orchestrator). The former strict xfails are now regression tests: test_history_of_unrelated_accounts_survives_a_huge_step, test_history_amounts_of_other_accounts_stay_finite, test_schema_rejects_infinite_amounts. fraud-monitor's CSV path still skips schema.validate (documented).",
+   "evidence": "docs/security_audit.md section 4, 'Root causes'; commits eb8430f and e058de3"
+  },
+  {
+   "what": "Rounding residual within the bounds: accepted 1e15 rows moved other accounts' prior amounts under the global running sum, and the api.py MAX_MONEY comment claimed row isolation",
+   "where": "src/fraud_detection/sequence.py (global cumsum); api.py comment",
+   "status": "fixed (eb8430f; comment rewritten in 75a61ee) with regression test test_the_largest_accepted_amount_does_not_move_other_rows_in_a_batch, which fails with the old sequence.py (checked 2026-12-25)",
+   "evidence": "verification/residual_c23c827.json and residual_head.json"
+  },
+  {
+   "what": "Inputs the schema rejected were answered with 500 (NaN echo in the 422 handler, OverflowError for a huge step, KeyError for [])",
+   "where": "src/fraud_detection/api.py; features.engineer; sequence.py",
+   "status": "fixed with regression tests test_nan_input_is_a_422_not_a_500 (3 fields) and test_empty_batch_is_an_empty_answer_not_a_500",
+   "evidence": "before/api_probe.json 9 of 38 cases answered 500; after/api_probe.json 0 of 38"
+  },
+  {
+   "what": "/monitor read the whole log; a truncated line gave 500; Infinity tokens were logged (SEC-05)",
+   "where": "src/fraud_detection/api.py /monitor (_tail_lines, _parse_log; old api.py:229)",
+   "status": "fixed with regression tests test_monitor_skips_a_line_cut_short_by_a_crash and test_monitor_memory_follows_the_window_not_the_log. Rotation, retention and mode 0600 are open; 0644 is pinned by the privacy audit's strict xfail test_request_log_is_readable_by_its_owner_only.",
+   "evidence": "before/after dos_cost.jsonl; verifier 300-file fuzz, 0 mismatches"
+  },
+  {
+   "what": "Model pickles loaded with no integrity check; a dropped-in ensemble was loaded; the container ran as root (SEC-06)",
+   "where": "src/fraud_detection/api.py _load_pickle and get_ensemble (old api.py:98-103, 136-139); Dockerfile",
+   "status": "fixed, opt-in, with regression tests test_model_pin_refuses_a_tampered_file_before_it_runs and test_unpinned_ensemble_is_not_loaded_next_to_a_pinned_model. Open, documented only: the unpinned default, and the release gate (release.promote, fraud-release) still unpickling challengers.",
+   "evidence": "before/after pickle_load_demo.json; verification/pickle_load_demo_head.json"
+  },
+  {
+   "what": "Defects in the SEC-06 fix found by the verifier: a non-ASCII pin made hmac.compare_digest raise TypeError (500 on every request); a skipped ensemble left no log line",
+   "where": "src/fraud_detection/api.py _load_pickle and get_ensemble",
+   "status": "fixed (75a61ee) with regression tests test_a_non_ascii_pin_is_refused_not_a_500 and test_a_skipped_ensemble_is_logged; each fails with only its own fix undone (checked 2026-12-25)",
+   "evidence": "docs/security_audit.md sections 4 (SEC-06) and 8; verdict code review"
+  },
+  {
+   "what": "The served fingerprint depends on load order and the training machine's thread count, and ignores the decision rule (SEC-07)",
+   "where": "src/fraud_detection/lineage.py:42-52 (model_fingerprint); api.py:224-225 (get_fingerprint, served in /version and X-Model-Fingerprint)",
+   "status": "open, pinned by 2 strict xfails in tests/test_sprint_security.py (test_fingerprint_is_the_same_for_every_load_of_a_file, test_fingerprint_changes_when_the_decision_rule_changes). A fix sits on the unmerged branch sprint/orch-fingerprint-fix (b2bff71).",
+   "evidence": "experiments/results/a13-security/fingerprint.json; verdict SEC-07"
+  },
+  {
+   "what": "Request ids were matched with re.match and `$`, so a trailing newline was accepted; caller-chosen ids are not unique (SEC-08)",
+   "where": "src/fraud_detection/api.py request_id_for",
+   "status": "fixed (fullmatch) with regression test test_request_id_with_a_trailing_newline_is_replaced. Uniqueness is open, documented only.",
+   "evidence": "before/api_probe.json (request_id)"
+  },
+  {
+   "what": "Unauthenticated disclosure (SEC-09), and CPU amplification with no rate or concurrency limit (SEC-10)",
+   "where": "src/fraud_detection/api.py /health, /version, /docs, OpenAPI description; the uvicorn invocation",
+   "status": "open, documented only",
+   "evidence": "probe_api.py (disclosure); dos_cost.py explain"
+  },
+  {
+   "what": "The image and CI do not install from uv.lock and check no hashes; base image and actions are tag-pinned; the fastapi floor admits a vulnerable Starlette (SEC-11/SEC-12)",
+   "where": "Dockerfile; .github/workflows/ci.yml; pyproject.toml",
+   "status": "partly fixed (uv==0.13.8; permissions: contents: read; persist-credentials: false), never built or run. The rest is open, documented only.",
+   "evidence": "lock_closure.json; reading"
+  },
+  {
+   "what": ".gitignore lacks .env.*, *.pem, *.key, id_rsa*, credentials.json and .netrc (SEC-13 gap)",
+   "where": ".gitignore:28-29",
+   "status": "open, documented only (.dockerignore fixed; orchestrator todo)",
+   "evidence": "experiments/results/a13-security/secret_scan.json gitignore_covers"
+  },
+  {
+   "what": "Published claims contradicted by the code: 'No raw score returned to end customers; API keys and rate limits are the deployer's job', '/version and X-Model-Fingerprint tie every decision to a model', 'a privacy-safe request log'",
+   "where": "THREAT_MODEL.md:12 and :60 (generated by threat_model.py:51 and :191); README.md:54",
+   "status": "open, documented only (orchestrator todos)",
+   "evidence": "docs/security_audit.md section 5"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "API probe (before/after)",
+   "design": "FastAPI TestClient against the real app and baseline bundle, with the log and monitoring reference redirected to a temp dir. Covered: auth matrix, disclosure, malformed and extreme inputs, auth order, CORS, request ids, a truncated log line, concurrent batches. Each 500 was replayed to name the exception.",
+   "data": "synthetic PaySim-shaped data (fraud_detection.synth), baseline model",
+   "scale": "38 input cases; 3 key modes x 7 routes; deterministic",
+   "result": "Before (c23c827): 9 of 38 cases answered 500; 10 of 11 non-finite and 12 of 13 huge values were accepted with 200; 10 rows with Infinity were logged; an empty batch gave 500; /monitor gave 500 after a truncated line; with no key, /predict, /predict/batch and /monitor were open. After (328df35): 0 of 38 answered 500; all extreme values got 422; [] -> 200 []; /monitor 200 with malformed_lines 1.",
+   "uncertainty": "Deterministic; TestClient/ASGI level, not a real HTTP server",
+   "artifacts": "experiments/results/a13-security/before/api_probe.json, after/api_probe.json; registry api_input_validation_before/after; scripts/sprint/a13-security/probe_api.py"
+  },
+  {
+   "name": "Batch contamination, 500-row batches (before/after)",
+   "design": "Paired: each test batch scored alone, then with one extra row on fresh accounts put first; decisions and engineered features compared over the original rows; a control row with ordinary values",
+   "data": "synthetic test rows, no labels sent; baseline model",
+   "scale": "5 batches x 500 rows (seeds 0-4); about 0.65 frauds per batch at 0.13%",
+   "result": "step=2**62-2: 2,343 of 2,500 decisions changed (464-473 per batch), all legit -> review (2473/27/0 -> 130/2370/0); new-destination share 0.956 -> 0.009. step=2**63-3: 2,346 changed, minimum counts -477 to -491. amount=1e400: NaN prior amounts in all 500 rows, 5 changed (3 to legit, 2 from legit). amount=1e308, step=10**17 and control: 0. After the fix every extreme row gets 422 and the control still changes 0.",
+   "uncertainty": "Mechanism deterministic; counts for one model, one synthetic dataset and one batch size; no accuracy claim",
+   "artifacts": "experiments/results/a13-security/before/batch_contamination.json, after/batch_contamination.json; registry batch_cross_row_contamination_before/after; scripts/sprint/a13-security/batch_contamination.py"
+  },
+  {
+   "name": "Batch contamination by batch size (correction pass, original code)",
+   "design": "The same script run against c23c827's src through at_commit.sh at 100, 300, 500 and 999 rows",
+   "data": "synthetic test rows, no labels",
+   "scale": "5 batches per size (seeds 0-4); verifier: 3 other 300-row batches (seed 123)",
+   "result": "step=2**62-2 moved 141/500 (28%), 1,167/1,500 (78%), 2,343/2,500 (94%) and 4,886/4,995 (98%), all to review. Review share went 1.0% -> 29.2%, 1.1% -> 78.9%, 1.1% -> 94.8% and 1.4% -> 99.2%. step=2**63-3 moved 259 (52%), 1,329 (89%), 2,346 (94%) and 4,789 (96%), all to review except one row at 999 that went review -> legit. amount=1e400 moved 0 / 2 / 5 / 5, both directions. The control row and step=10**17 moved 0 at every size. The 500-row rerun equals the first run in 30 of 30 records. Verifier: 233, 229, 229 of 300 (about 77%).",
+   "uncertainty": "Deterministic per batch; one model, one synthetic dataset; no registry records; not rerun by the verifier, whose own 300-row check agrees; which history features carry the growth was not measured",
+   "artifacts": "experiments/results/a13-security/verification/batch_contamination_c23c827_b100.json, _b300.json, _b500.json, _b999.json; scripts/sprint/a13-security/at_commit.sh"
+  },
+  {
+   "name": "Rounding residual within the bounds (correction pass)",
+   "design": "residual_check.py puts 1, 50 or 500 rows of 1e15 on fresh accounts in front of test batches and compares the other rows' history features exactly; run on c23c827 and at 75a61ee, through the API where the batch fits",
+   "data": "synthetic test rows",
+   "scale": "3 seeds x batches of 300 / 500 / 999 rows x 1 / 50 / 500 extra rows = 27 configurations (21 through the API); 349 rows with a nonzero prior amount (82 to 85 per 999-row batch)",
+   "result": "Original code: 334 / 349 / 349 of the 349 rows moved, by up to 0.12 / 7.2 / 58 (file maxima 0.11499999999068677, 7.169999999998254, 58.02000000001863); 0 counts and 0 decisions changed. At 75a61ee: no change of any kind in 27 configurations. Verifier, on 999 synthetic rows: up to 0.17 (672 rows) / 10.2 / 71.5; 0 decisions changed in its 3 API batches.",
+   "uncertainty": "Exact and deterministic; one dataset. The test batches have few rows with prior amounts, so errors are smaller than the verifier's.",
+   "artifacts": "experiments/results/a13-security/verification/residual_c23c827.json, residual_head.json; scripts/sprint/a13-security/residual_check.py"
+  },
+  {
+   "name": "Pre-auth request cost (SEC-01)",
+   "design": "One request per process through the ASGI interface with a streaming receive (the client holds no copy); tracemalloc peak heap and process CPU",
+   "data": "synthetic rows serialised as JSON",
+   "scale": "1 request per size: 10, 10,000, 100,000 and 400,000 rows; wrong and right key",
+   "result": "Before, wrong key: 401 after 0.07 / 9.7 / 96.6 / 386.5 MB heap (4.96 x the body). Right key, 19.5 MB: 413 after 186.0 MB. After: 413 after 2.3 MB and 0.01 s CPU for 19.5 and 78 MB; the 1.95 MB body is unchanged (401 after 9.7 MB). Verifier: 92.3 / 91.5 / 182.6 MB before, 0 to 3.2 MB after.",
+   "uncertainty": "Python allocations only (RSS can be higher); CPU on a loaded machine; no real server; extrapolation beyond 78 MB",
+   "artifacts": "experiments/results/a13-security/before/dos_cost.jsonl, after/dos_cost.jsonl; registry request_cost_before/after; scripts/sprint/a13-security/dos_cost.py"
+  },
+  {
+   "name": "/monitor cost on a large log (SEC-05)",
+   "design": "dos_cost.py monitor on a log of replicated rows with last=10 and last=100000",
+   "data": "synthetic logged rows",
+   "scale": "100,000 rows (88.8 MB); 1 run each before and after; 2 reruns of last=100000 on the corrected code",
+   "result": "Before: last=10 used 183.3 MB heap and 0.39 s CPU; last=100000 used 562.3 MB and 11.5 s CPU (23.5 s wall). After: last=10 0.18 MB and 0.05 s; last=100000 511.7 MB and 10.2 s. Reruns: 511.6 MB with 8.7 and 8.5 s.",
+   "uncertainty": "Heap stable; CPU a range (load not recorded for the reruns)",
+   "artifacts": "experiments/results/a13-security/before/dos_cost.jsonl, after/dos_cost.jsonl, verification/dos_cost_monitor_head.jsonl"
+  },
+  {
+   "name": "SHAP and plain batch cost (SEC-10)",
+   "design": "dos_cost.py explain --rows 1000, timed after a warm-up, 2 OpenMP threads per process",
+   "data": "synthetic 208 KB, 1000-row batch",
+   "scale": "1 run before, 1 after, 5 reruns on the corrected code",
+   "result": "Plain / SHAP CPU: 0.32 / 0.86 s (first run), 0.41 / 0.97 s (after run, same code path), 0.22-0.27 / 0.67-0.78 s (reruns). The reruns were 10% to 30% lower with SHAP and 16% to 45% lower without. Roughly 8 to 12 explained batches per second fill 8 cores.",
+   "uncertainty": "Shared machine (load average 27-49 for the first runs; not recorded for the reruns); order of magnitude only",
+   "artifacts": "experiments/results/a13-security/before/dos_cost.jsonl, after/dos_cost.jsonl, verification/dos_cost_explain_head.jsonl"
+  },
+  {
+   "name": "Tampered pickle load (SEC-06)",
+   "design": "A harmless payload (it writes a marker file) wrapped around the genuine bundle in a temporary models/, served with and without a SHA-256 pin",
+   "data": "baseline bundle",
+   "scale": "n = 1 per condition: before, after, and a rerun on the corrected code",
+   "result": "Before: the payload ran, /predict answered 200, the fingerprint (14d996807a2b53a1) and estimator joblib.hash were unchanged, and the pin was ignored. After, and on the corrected code: unpinned, the payload ran with 200 and unchanged fingerprint and hash; pinned to the genuine digest, the API answered 503 and the payload did not run.",
+   "uncertainty": "Deterministic; the verifier did not rerun it",
+   "artifacts": "experiments/results/a13-security/before/pickle_load_demo.json, after/pickle_load_demo.json, verification/pickle_load_demo_head.json; registry model_pickle_load_before/after"
+  },
+  {
+   "name": "Fingerprint stability (SEC-07)",
+   "design": "Fingerprints of one best.joblib on first and later in-process loads, in fresh subprocesses and after predict; pickletools inspection; decision-rule edits",
+   "data": "baseline best.joblib",
+   "scale": "2 in-process loads, 2 subprocesses (verifier: 3 loads)",
+   "result": "d26f74f8446a19e3 on the first load and in fresh subprocesses; 14d996807a2b53a1 on later loads. Unchanged by threshold, band, calibrator or OOD edits. joblib.hash of the HGB estimator was stable (717e60b3ac65d891). The verifier got identical values.",
+   "uncertainty": "Deterministic on CPython 3.11.16, numpy 2.4.6 and scikit-learn 1.9.1; the cause (string interning) is inferred",
+   "artifacts": "experiments/results/a13-security/fingerprint.json; registry model_fingerprint_stability; scripts/sprint/a13-security/fingerprint_stability.py"
+  },
+  {
+   "name": "Concurrent request-log writers (SEC-14)",
+   "design": "Threads appending log lines concurrently, plus concurrent 1000-row API requests; every line parsed back",
+   "data": "synthetic logged rows",
+   "scale": "5 trials x 8 threads x 2,000 rows (80,000 lines), plus 3 x 4 concurrent requests",
+   "result": "0 unparseable lines, 0 lost: the corruption hypothesis is refuted",
+   "uncertainty": "CPython 3.11 on APFS only",
+   "artifacts": "experiments/results/a13-security/log_interleave.json; registry request_log_concurrent_writers"
+  },
+  {
+   "name": "Secret scan (SEC-13)",
+   "design": "Redacted regex scan of every added line of git log -p --all and of every tracked or unignored file (13 high-signal patterns plus a generic rule), a planted-fake self-test, and a .gitignore coverage check",
+   "data": "the repository and its full history",
+   "scale": "96 commits (all branches, 4.7 MB), 179 files, 6 planted fakes",
+   "result": "0 high-signal and 0 generic hits; 6 of 6 fakes found; .gitignore misses .env.*, *.pem, id_rsa, credentials.json and .netrc",
+   "uncertainty": "Regex-based: split strings and unusual formats would be missed; repository only",
+   "artifacts": "experiments/results/a13-security/secret_scan.json; registry secret_scan (2 records)"
+  },
+  {
+   "name": "Locked dependency closure and advisory check (SEC-11, SEC-16)",
+   "design": "lock_closure.py on uv.lock (the base + serve closure), plus advisory checks from knowledge and targeted searches on 2026-11-28; no vulnerability database",
+   "data": "uv.lock, Dockerfile, ci.yml, the shared venv",
+   "scale": "170 locked packages",
+   "result": "No advisory found against the locked versions. The image and CI do not install the locked versions. The venv differs from the lock (numpy 2.4.6 vs 2.5.5, shap 0.51.0 vs 0.54.1, xgboost 3.2.0 vs 3.4.1).",
+   "uncertainty": "Medium confidence; not a scan",
+   "artifacts": "experiments/results/a13-security/lock_closure.json; scripts/sprint/a13-security/lock_closure.py"
+  }
+ ],
+ "open_issues": [
+  "Nothing was run against a real HTTP server, a built Docker image or a CI run, by A13 or by the verifier (no Docker on the machine). SEC-01's real-server behaviour and the Dockerfile and ci.yml edits are unverified.",
+  "SEC-07 is still open in the API at 70e1b00 (2 strict xfails). The fix sits on the unmerged branch sprint/orch-fingerprint-fix (b2bff71), which makes model_fingerprint the decision fingerprint.",
+  "The Makefile:136 `make docker` hint still starts a container that answers 503 on scoring while its HEALTHCHECK passes.",
+  "The invalidated claims are still in the generated text: THREAT_MODEL.md lines 12 and 60 (threat_model.py:51, :191) and README.md:54.",
+  "The verifier did not check SEC-09 to SEC-16, the Dockerfile, CI, or section 5's claims (AUD-06, AUD-21, the survived list).",
+  "The correction-pass reruns (batch-size sweep, residual check, pickle demo and timing reruns) have no registry records and were not independently verified. Only residual_head.json records its commit (75a61ee). Checked against the files for this digest, their headline figures are consistent, and the 500-row rerun equals the first run in 30 of 30 records.",
+  "SEC-03's decision effect comes from one model on one synthetic dataset. Real PaySim was not tested, and which history features carry the growth with batch size was not measured.",
+  "fraud-monitor's CSV path does not call schema.validate. With per-account sums, an infinite amount stays in its own account's history.",
+  "SEC-07's two-fingerprint mechanism was seen only with CPython 3.11.16, numpy 2.4.6 and scikit-learn 1.9.1. Its cause, string interning during unpickling, is inferred.",
+  "Model pins are off by default, so an unpinned tampered model still runs. The release gate still unpickles the challengers it vets.",
+  "The dependency review is not a vulnerability scan. The image installs whatever resolves at build time, and the test venv is not the lock.",
+  "Minor precision points in the final document. 'Up to 0.12' for one 1e15 row is 0.11499999999068677 in verification/residual_c23c827.json (0.11 at two decimals); the new test's docstring repeats it. 'Drives counts as low as -491' is the 500-row minimum; the 999-row sweep reaches -991 (verification/batch_contamination_c23c827_b999.json). Neither changes a conclusion.",
+  "a13-security.fix.json is absent from .claude/sprint/reports. The specialist's report.json is superseded: it still says the bounds isolate rows, gives 94.8% as a general rate, calls SEC-03b/03c open, and gives SEC-02/09/10/12 statuses that differ from the document."
+ ],
+ "cross_links": [
+  {
+   "area": "reproducibility",
+   "relation": "qualifies",
+   "note": "REP-03 explains SEC-07's committed 32dbb8fc4dbd2364 (the training machine's thread count) and confirms both fingerprints. REP-04 finds that joblib.hash, which SEC-07's section 4 still suggests as the fix, is not stable for forests, so the replacement should be lineage.estimator_fingerprint/decision_fingerprint. The reproducibility audit also confirms SEC-11 (the lock is unused by image and CI)."
+  },
+  {
+   "area": "methodology",
+   "relation": "depends_on",
+   "note": "SEC-03's rounding residual disappeared only through the methodology commit eb8430f (per-account history sums). Separately, /predict takes newbalanceDest from the caller, and A13's bounds stop overflow and NaN, not caller-supplied post-transaction balances."
+  },
+  {
+   "area": "privacy",
+   "relation": "qualifies",
+   "note": "A13's surviving 'account identifiers are never logged' holds only for the feature payload. The privacy audit (P-13) shows a caller's X-Request-ID can put an account id on the logged rows, and P-12 shows the 'pseudonymous' log links back to the ledger. P-14 pins A13's 0644 log-file finding with a strict xfail."
+  },
+  {
+   "area": "red team",
+   "relation": "supports",
+   "note": "SEC-02/09/10: by default any caller gets raw and calibrated probabilities, ensemble spread, OOD score and SHAP reasons with no key, rate or concurrency limit, and /health publishes the threshold and band. That is the oracle the red team's query and white-box attacks assume."
+  },
+  {
+   "area": "operations",
+   "relation": "supports",
+   "note": "SEC-03 floods the review queue: one row took the review share from 1.1% to 94.8% in 500-row batches on the original code, an attack on analyst capacity, which operations shows drives cost. SEC-07's fingerprint ignoring the decision rule matters because the rule decides outcomes."
+  },
+  {
+   "area": "data realism",
+   "relation": "qualifies",
+   "note": "SEC-03's decision effect rests on the generator's repeat-destination (mule) signal and one baseline model, so the 28%-98% flip sizes are synthetic-data figures. The overflow and NaN mechanism does not depend on the data."
+  },
+  {
+   "area": "defenses",
+   "relation": "qualifies",
+   "note": "The OOD envelope sent all 20 extreme single-row cases to review, but batch contamination bypasses it because history counts are exempt by design (AUD-04). A defense-stack accounting should not credit the OOD detector against SEC-03-style inputs."
+  },
+  {
+   "area": "performance",
+   "relation": "qualifies",
+   "note": "SEC-10's CPU figures used 2 OpenMP threads per process on a loaded machine. The performance audit finds the thread setting changes per-decision cost several-fold and notes the Dockerfile sets no thread variable, so a container's per-request cost need not match A13's numbers."
+  },
+  {
+   "area": "monitoring",
+   "relation": "qualifies",
+   "note": "Candidate: SEC-05 changed /monitor to read only the log's tail and to skip and count malformed lines (the new malformed_lines field), and found the log is never rotated. Monitoring results that read /monitor or the request log should be checked against this behaviour."
+  },
+  {
+   "area": "architecture",
+   "relation": "supports",
+   "note": "ARC-03's proposed model identity in monitor_reference.json needs a stable identifier, which SEC-07 shows lineage.model_fingerprint is not. THREAT_MODEL.md's invalidated lines are generated (threat_model.py:51 and :191) and must be fixed in the generator."
+  },
+  {
+   "area": "testing",
+   "relation": "supports",
+   "note": "Each A13 regression test was shown to fail under a targeted revert of its own fix (by the verifier, and on 2026-12-25 for the three new ones), and 2 of the 23 'failing' new tests were compatibility checks: an instance of test counts overstating what is pinned (AUD-40)."
+  },
+  {
+   "area": "portfolio",
+   "relation": "contradicts",
+   "note": "README.md:54 'a privacy-safe request log' and THREAT_MODEL.md:12/:60 ('No raw score returned to end customers'; '/version and X-Model-Fingerprint tie every decision to a model') are invalidated here and are still in the generated text. Portfolio and resume wording must not repeat them."
+  }
+ ],
+ "wording": [
+  "Always say: synthetic PaySim-shaped data, baseline HGB bundle, ASGI/TestClient level only; no real HTTP server, Docker image or CI run; not a benchmark.",
+  "SEC-01: say 'about 5 heap bytes per body byte before authentication, measured at the ASGI level with bodies up to 78 MB' and 'exhausting a real server is a linear extrapolation (no uvicorn or HTTP server was run)'. Never say it exhausts or takes down a server as an observation. HIGH stays, on that stated basis.",
+  "SEC-03: never quote 94.8% or '2,343 of 2,473' without '500-row batches'. Give 28% / 78% / 94% / 98% of decisions at 100 / 300 / 500 / 999 rows (original code, 5 batches per size; verifier about 77% at 300).",
+  "SEC-03: do not say the API bounds stopped one row from affecting the others. Say they kept features finite and prevented overflow and NaN, and that rows were isolated only once sequence.py summed per account (eb8430f). The residual (up to about 72 with 500 rows of 1e15) changed no decision in the batches checked and is zero at 75a61ee in 27 configurations.",
+  "SEC-03: 'all to review' needs its exception (step=2**63-3 at 999 rows sent one row from review to legit). The infinite-amount row moved 0 to 5 decisions per 5 batches, in both directions.",
+  "SEC-03: A13 fixed the API boundary. The root causes were fixed by other commits (eb8430f, methodology; e058de3, orchestrator).",
+  "Tests: '23 of the 27 new tests fail on the original api.py, 21 of them on behaviour'. Never '23 regression tests'.",
+  "SEC-07: say 'open in the API' (as of 70e1b00, the merged state): the legacy fingerprint changes with load order and with the training machine's thread count (REP-03), and ignores the decision rule. If sprint/orch-fingerprint-fix (b2bff71) is merged before the final report, say the orchestrator fixed it after the audit.",
+  "Never call joblib.hash a stable model identifier in general. It was stable for the shipped HGB in A13's checks, and it is not stable for forests (REP-04). The replacement is lineage.estimator_fingerprint / decision_fingerprint.",
+  "SEC-10 and all timings: orders of magnitude from a shared machine (load average 27-49 for the first runs); the reruns came out 10% to 45% lower with load not recorded. Never quote rerun load averages (4 to 18) or a 'lower load' explanation. Never present 'about ten requests per second saturate 8 cores' as a capacity figure. The MEDIUM rests on there being no rate or concurrency limit.",
+  "SEC-02 and SEC-06 are 'partly fixed / fixed, opt-in'. Without a key the API is still open by default, and an unpinned tampered model still runs. The image fails closed, so `make docker`'s printed command gives a container that answers 503 on scoring while reporting healthy.",
+  "SEC-06: 'partially confirmed'. The payload demo was rerun by the correction pass, not by the verifier.",
+  "SEC-05: the largest /monitor window still costs about 0.5 GB of heap and 8.5 to 10.2 s CPU on the fixed code. Do not call the cost fixed for large windows.",
+  "Request log: say 'pseudonymous', never 'privacy-safe' or 'anonymous'. 'Account identifiers are never logged' holds for the feature payload only (privacy P-13).",
+  "Advisories: say 'none found (medium confidence; no vulnerability database queried)', never 'no known vulnerabilities'. Secrets: say '0 hits in a regex scan of 96 commits and 179 files', not 'no secrets exist'.",
+  "Verifier result: 'merge with fixes; nothing refuted; SEC-09 to SEC-16 not checked'. final_checklist.md's wording rules name no A13 item; the rules above come from the verdict, the correction report and the document."
+ ],
+ "next_tasks": [
+  "Makefile:136: change the hint to `docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api` (SEC-02; the verifier's required fix 4, handed to the Makefile's owner).",
+  "SEC-07: serve lineage.decision_fingerprint (or estimator_fingerprint) in /version and X-Model-Fingerprint. sprint/orch-fingerprint-fix (b2bff71) does this. After merging it: turn the 2 strict xfails in tests/test_sprint_security.py and A15's in tests/test_sprint_repro.py into plain tests; switch scripts/sprint/a13-security/fingerprint_stability.py to lineage.pickle_fingerprint; add integration notes where docs/security_audit.md and docs/reproducibility_audit.md call model_fingerprint open; regenerate the documents that quote the legacy fingerprint.",
+  "threat_model.py:191 (THREAT_MODEL.md:60): replace '`/version` and `X-Model-Fingerprint` tie every decision to a model' with a statement that the served fingerprint changes with load order and the training machine's thread count and ignores the threshold, band, calibrator and OOD detector (SEC-07, REP-03); regenerate.",
+  "threat_model.py:51 (THREAT_MODEL.md:12): replace 'No raw score returned to end customers; API keys and rate limits are the deployer's job'. Say instead what any caller gets back, that auth is off unless FRAUD_API_KEY is set (FRAUD_REQUIRE_API_KEY=1, set in the image, fails closed), and that there is no rate or concurrency limit (SEC-02/10); regenerate.",
+  "README.md:54: replace 'a privacy-safe request log' with 'a pseudonymous request log (exact amounts, balances and step, no account ids; unbounded, not rotated, created with the process umask)' (SEC-05, AUD-21), taking the privacy audit's linkage finding into account.",
+  ".gitignore: add .env.*, *.pem, *.key, id_rsa*, credentials.json and .netrc (SEC-13).",
+  "Build the Docker image and run CI once. The Dockerfile edits (non-root user, pinned uv, fail-closed default) and the ci.yml edits (permissions, persist-credentials) have never been executed.",
+  "Measure SEC-01 against a real uvicorn server, with and without a proxy body limit; nobody has.",
+  "Request log (SEC-05/SEC-08, privacy P-13/P-14): server-generated id, keyed hash of X-Request-ID, mode 0600, rotation and retention; lower /monitor's maximum window (final_checklist: only if small and safe, otherwise leave as a documented open item).",
+  "Proposals, not implemented: fail-closed auth everywhere, several keys for rotation, per-key rate limits, uvicorn --limit-concurrency, explain=true capped to small batches, a minimal unauthenticated /health, /version behind the key, docs_url=None in production. The /health change needs a decision on tests/test_api.py's open /health assertion.",
+  "Install from uv.lock with hash checking (uv sync --frozen / --locked), pin the base image by digest and the actions by SHA, and raise the fastapi floor (SEC-11/12).",
+  "Release gate: refuse a challenger whose file digest is not on an allow-list written by the training job, or move the estimator to skops/ONNX (SEC-06 residual).",
+  "Optional: measure which history features carry SEC-03's growth with batch size. Rerunning the SEC-10 timings with machine load recorded is not needed for any conclusion."
+ ],
+ "files_changed": [
+  "src/fraud_detection/api.py",
+  "tests/test_sprint_security.py",
+  "Dockerfile",
+  ".dockerignore",
+  ".github/workflows/ci.yml",
+  "docs/security_audit.md",
+  "scripts/sprint/a13-security/probe_api.py",
+  "scripts/sprint/a13-security/batch_contamination.py",
+  "scripts/sprint/a13-security/dos_cost.py",
+  "scripts/sprint/a13-security/pickle_load_demo.py",
+  "scripts/sprint/a13-security/fingerprint_stability.py",
+  "scripts/sprint/a13-security/log_interleave.py",
+  "scripts/sprint/a13-security/secret_scan.py",
+  "scripts/sprint/a13-security/lock_closure.py",
+  "scripts/sprint/a13-security/record_results.py",
+  "scripts/sprint/a13-security/at_commit.sh",
+  "scripts/sprint/a13-security/residual_check.py",
+  "experiments/results/a13-security/before/api_probe.json",
+  "experiments/results/a13-security/before/batch_contamination.json",
+  "experiments/results/a13-security/before/dos_cost.jsonl",
+  "experiments/results/a13-security/before/pickle_load_demo.json",
+  "experiments/results/a13-security/after/api_probe.json",
+  "experiments/results/a13-security/after/batch_contamination.json",
+  "experiments/results/a13-security/after/dos_cost.jsonl",
+  "experiments/results/a13-security/after/pickle_load_demo.json",
+  "experiments/results/a13-security/fingerprint.json",
+  "experiments/results/a13-security/lock_closure.json",
+  "experiments/results/a13-security/log_interleave.json",
+  "experiments/results/a13-security/secret_scan.json",
+  "experiments/results/a13-security/verification/batch_contamination_c23c827_b100.json",
+  "experiments/results/a13-security/verification/batch_contamination_c23c827_b300.json",
+  "experiments/results/a13-security/verification/batch_contamination_c23c827_b500.json",
+  "experiments/results/a13-security/verification/batch_contamination_c23c827_b999.json",
+  "experiments/results/a13-security/verification/dos_cost_explain_head.jsonl",
+  "experiments/results/a13-security/verification/dos_cost_monitor_head.jsonl",
+  "experiments/results/a13-security/verification/pickle_load_demo_head.json",
+  "experiments/results/a13-security/verification/residual_c23c827.json",
+  "experiments/results/a13-security/verification/residual_head.json",
+  "experiments/registry/a13-security/ (12 provenance records, commits 9039376-926c49b, merged as 1943ed2)"
+ ]
+}

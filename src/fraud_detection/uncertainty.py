@@ -29,6 +29,12 @@ from fraud_detection.features import matrix
 from fraud_detection.train import fit, load_split
 
 UNCERTAINTY_PATH = config.ROOT / "reports" / "uncertainty.md"
+# What the independent audit concluded about the disagreement ratio the report gives (docs/audit_findings.json AUD-11,
+# evidence E10 of scripts/audit_reproduce.py). The ratio alone supports no conclusion, so the report draws none.
+SPREAD_VERDICT = ("The independent audit found that the ratio mostly reflects the score (the members' spread is near "
+                  "zero when their mean score is near 0 or 1, and attacked frauds get intermediate scores) and that "
+                  "the disagreement adds little beyond the score itself, so spread is not established as an attack "
+                  "signal (audit AUD-11, on the project's synthetic data).")
 
 
 def train_ensemble(bundle: dict, X_tr, y_tr, X_val, y_val, k: int = 5, seed: int = config.SEED) -> list:
@@ -136,8 +142,7 @@ def write_report(summary, dis, abst, others, path=None):
     base = dis.set_index("group")
     ratio = base.loc["combined", "mean_std"] / max(base.loc["legit", "mean_std"], 1e-9)
     lines += ["", f"Disagreement on the `combined` attack is {ratio:.0f}x the disagreement on legitimate traffic. "
-              + ("That makes ensemble spread a usable attack signal." if ratio > 3 else
-                 "Spread alone is not a reliable attack signal here."), "",
+              + SPREAD_VERDICT, "",
               "## Abstaining by disagreement", "",
               "| Review % | Std cutoff | Frauds in review | Auto FN | Auto FP | Auto cost |",
               "|---|---|---|---|---|---|"]

@@ -1,0 +1,108 @@
+{
+ "agent": "A18 correction agent (ML baseline comparison, docs/baseline_comparison.md)",
+ "branch": "sprint/a18-baselines-fix",
+ "commits": [
+  "4c5aad2 a18-baselines (fix): corrections after the independent verification complete (A18-01 led by the four-dataset result with the shipped file's per-cell intervals, severity MEDIUM to LOW; recommendations 1 and 2; tuning caveats; A18-07 mechanism; A18-12 alert counts; section 7; experiments.py narrowed; section 10; merged worktree-sprint; full suite 728 passed, 4 skipped, 42 xfailed; ruff clean)",
+  "ec325a9 WIP a18-baselines (fix): document corrected after the independent verification",
+  "e080d27 WIP a18-baselines (fix): check of what fraud-experiments' two studies do with a model that has no class_weight under the unfixed module, the first fix and the correction",
+  "48842ea WIP a18-baselines (fix): experiments.py raises for a model without class_weight only in the weighting study; the learning curve keeps such a model's own weighting again (regression test fails on 5ebeed9's module)",
+  "03b324d Merge branch 'worktree-sprint' into sprint/a18-baselines-fix",
+  "489e6bc Orchestrator fixes before the final documents ... (merged from worktree-sprint)",
+  "c488089 Sprint paused at the weekly usage limit ... (merged)",
+  "2115f0c Merge sprint/orch-shap-fix ... (merged)",
+  "1e0980b Merge sprint/a16-datasets-fix ... (merged)",
+  "4d35bc1 a16-datasets (fix): corrections after the independent verification complete ... (merged)",
+  "807516f a16-datasets (fix, WIP) ... (merged)",
+  "afd4bfa Seeded SHAP summary figure (REP-17) (merged)",
+  "d67b1a2 a16-datasets (fix, WIP) ... (merged)",
+  "4ac8889 a16-datasets (fix, WIP) ... (merged)",
+  "f4153a7 Sprint results: report each audit's findings as they stand after verification and correction ... (merged)",
+  "396f7ce Merge sprint/a03-statistics-fix ... (merged)",
+  "2231a21 Merge sprint/a10-llm-safety-fix ... (merged)",
+  "6c1f2f9 a03-statistics (fix) ... (merged)",
+  "3cd23bd Merge sprint/a02-data-realism-fix ... (merged)",
+  "d635276 Merge sprint/a05-defenses-fix ... (merged)",
+  "1b251ba a02-data-realism (fix) ... (merged)",
+  "0ab0f28 WIP a03-statistics (fix) ... (merged)",
+  "94907c2 Merge sprint/a01-methodology-fix ... (merged)",
+  "f5107cc Merge sprint/a04-redteam-fix ... (merged)",
+  "6d858d6 Defense audit: apply the independent verification's corrections (merged)",
+  "f2af396 WIP a10 correction ... (merged)",
+  "6fd5fe5 WIP a10 correction ... (merged)",
+  "fac5862 WIP a03-statistics (fix) ... (merged)",
+  "9dd6f1d WIP a10 correction ... (merged)",
+  "c5855a4 WIP a02-data-realism (fix) ... (merged)",
+  "12cfdb6 a01-methodology (fix) ... (merged)",
+  "36dd9d3 Threat model no longer lists the request log as a privacy mitigation; scorecard skips unused bootstrap replicates (merged)",
+  "e20c5f0 WIP a03-statistics (fix) ... (merged)",
+  "3588a7c WIP a01-methodology (fix) ... (merged)",
+  "ba2c6cb Merge sprint/a11-architecture-fix ... (merged)",
+  "6111a97 Red team report (WIP) ... (merged)",
+  "97f03e5 WIP a01-methodology (fix) ... (merged)",
+  "af2d958 Red team fixes (WIP) ... (merged)",
+  "ba167fb WIP a10 correction ... (merged)",
+  "74f6240 WIP a05 fixes ... (merged)",
+  "e0d9aef WIP a02-data-realism (fix) ... (merged)",
+  "cbdafe9 A11 architecture review: apply independent verification ... (merged)",
+  "ef1ada3 WIP a02-data-realism (fix) ... (merged)",
+  "7a9b93a WIP a01-methodology (fix) ... (merged)"
+ ],
+ "fixes_applied": [
+  "A18-01 (required fix 1): the title, summary item 1, findings-table row, section 4.2, section 5 (README:94 and train.py:157 rows) and section 10 now lead with the four-dataset result. The HGB is cheaper than the 13-flag scorecard in 10 of 12 cells: -27 [-40, -13] pooled, [-58, +4] over datasets. The dataset-level interval reaches zero because of dataset 42; its dataset means are 0 (shipped) and -28 / -35 / -45 on the fresh draws, from summary.json per_cell. Every shipped-file number now carries its per-cell paired interval (scorecard minus HGB): -8 [-53, +31] p = 0.76 random, +10 [-1, +21] temporal, -2 [-36, +31] grouped, recomputed from cells/d42_*.json. 'Costs no more than' became 'cannot be told apart (a non-result, not parity)'. Severity downgraded MEDIUM -> LOW. 'happens to land well' removed.",
+  "Recommendation 1 (required fix 2): it no longer proposes 'cost 81 vs 89 on the same split' as a headline. It proposes the multi-draw paired comparison and says one split cannot carry it (-8 [-53, +31]).",
+  "Recommendation 2 (required fix 3): retitled 'standing baseline, not an attack-robust fallback'. It now gives the scorecard's attack numbers: small_amounts 0.24 vs HGB 0.27, consistent_dest 0.71 vs 0.83, combined 0.26 vs 0.56. 'Degrade differently' is kept only for the destination-unchanged rule and R_dest. The post hoc identity ladder was dropped from this recommendation.",
+  "Summary item 2 (required fix 4): adds that hgb_tuned_patience200's lead over the shipped configuration is not shown over datasets. PR-AUC is +0.016 [0.009, 0.025] pooled and [-0.005, 0.038] over datasets; cost is -6 [-13, +0.2] pooled and [-25, +12] over datasets, cheaper in 7 of 12 cells (summary.json, family 'tuning'). It also notes that XGBoost has the lower mean cost (66 vs 69). The section 4.3 bullet was retitled to match.",
+  "A18-03: 'half of it is early-stopping patience' is withdrawn in summary item 2, the table row, section 4.3 and section 5. Patience 200 alone gains +0.029, the whole published +0.028. The two effects overlap: together +0.045 over the default by the means, less than their sum.",
+  "A18-12 (required fix 5): summary item 1, the table row and section 4.2b now give the test alert counts (rule 391, HGB 374) and say the budgets are matched on validation, not on test. They also note the pooled McNemar double counting and that p = 0.15 on the out-of-sample fresh draws, and call the R_dest part weak. The H1 part keeps 'statistically convincing', with its well-matched alerts (1,133 vs 1,138).",
+  "A18-07: the table row, summary item 6, section 4.8 and recommendation 4 now say the inflation mechanism is plausible but not measured. The val-to-test drop of 0.026 and the 93 vs 89 cost are within noise on 58 frauds, so shipping XGBoost is not shown to be harmful. They also state that validation cost picks XGBoost too (56 vs 66, xgboost_selection.json), so cost-based selection would not change the pick.",
+  "Section 7: removed 'on real data rules are usually much weaker, and the HGB's margin would be expected to grow'. Replaced with 'not measured here', and the PaySim rule result cited as pointing the other way.",
+  "experiments.py (required fix 6, code): `_configured(base, weighting, strict=True)`. Only the weighting study raises ValueError for a model without class_weight. `learning_curve` passes strict=False and keeps the model's own weighting, as before the Pipeline fix. The shipped HGB path is unchanged.",
+  "New regression test tests/test_sprint_baselines.py::test_learning_curve_still_runs_for_a_model_without_class_weight. It fails on 5ebeed9's experiments.py (ValueError from learning_curve) and passes on the correction; the old module was swapped in and then restored to check this.",
+  "New check scripts/sprint/a18-baselines/experiments_xgb_check.py, result in experiments/results/a18-baselines/experiments_xgb_check.json (runs in seconds). It runs weighting_study and learning_curve from the unfixed (0adb38d), first-fix (5ebeed9) and corrected modules, with train.py's XGBoost, GaussianNB and train.py's LR Pipeline. With the unfixed module, train.py's XGBoost already crashed in XGBoost's early stopping ('Must have at least 1 validation dataset for early stopping') in both studies. Section 4.9 has the full behaviour table and documents that fraud-experiments exits 1 for any served model without class_weight.",
+  "Sections 2 and 4.1 now note the verifier's code-review point: origin_error and origin_consistent are exact complements (baselines.py:82-83). The weight -11.4 is now sourced to scorecard_sensitivity.json, alongside its complement's -3.7.",
+  "The findings table marks each finding's verification verdict; A18-05 and A18-11 are marked not checked.",
+  "New section 10 'Independent verification': a small verdict table (confirmed / partially confirmed / refuted: none / not checked), the verifier's recommendation (merge with fixes), a map of what changed for each required fix and overstatement, the evidence that differs from the verdict, and the post-merge test status.",
+  "Merged worktree-sprint (489e6bc) cleanly, with no conflicts. Checked that no module the numbers depend on changed: synth.generate, sequence, features, data, train, evaluate and stats are untouched, and adversarial.py changed only in a docstring. No document number moved.",
+  "No XPASS(strict) after the merge, so no xfail marker was removed."
+ ],
+ "fixes_not_applied": [
+  {
+   "fix": "Accept the verdict's statement that `fraud-experiments` ran before the fix when XGBoost was the served model (so the new ValueError turns a working run into a crash)",
+   "reason": "Contradicted by evidence. experiments_xgb_check.json shows the unfixed module crashing in XGBoost's early stopping in both studies for train.py's XGBoost (early_stopping_rounds=50, refit without an eval_set), and REP-01 (verified) found the same exit 1. The concern does hold for a model without class_weight that does not early-stop (GaussianNB), and that is what the narrowed fix restores. Documented in sections 4.9 and 10."
+  },
+  {
+   "fix": "Make `fraud-experiments` actually run when XGBoost is the served model (give experiments._fit an early-stopping split)",
+   "reason": "Not a required fix and not a clear bug in A18's own change. It needs a design decision tied to train.py's XGBoost configuration and REP-01/A01-12 (which split to stop on). Routed in orchestrator_todos."
+  },
+  {
+   "fix": "Drop one of the two complementary scorecard flags (origin_error / origin_consistent)",
+   "reason": "The verifier rated baselines.py correct and the redundancy harmless under L2. Changing the scorecard would change every scorecard number and need a rerun of all 12 cells plus finish.sh (about 26 min plus 2-7 min per cell), which is beyond a cheap rerun. Noted in the text instead."
+  },
+  {
+   "fix": "Update the specialist's structured report (.claude/sprint/reports/a18-baselines.report.json) to the corrected framing",
+   "reason": "Outside the owned paths. Listed in orchestrator_todos."
+  }
+ ],
+ "orchestrator_todos": [
+  "Build A18's digest from the corrected docs/baseline_comparison.md, not from .claude/sprint/reports/a18-baselines.report.json. That report still carries the pre-verification framing in five places: (1) A18-01 title 'costs no more than the HGB', severity MEDIUM (now LOW); (2) A18-03 'half of it is early-stopping patience'; (3) A18-07 'validation score inflated by early stopping'; (4) A18-12 'at least as good' without the 391 vs 374 test alerts; (5) claims_invalidated 'README:94 ... a 13-flag scorecard costs 81 vs 89 on the same split'. Its next_tasks item 'select on validation cost as well' would not change the shipped split's pick (56 vs 66).",
+  "If README.md or STATUS.md gets an A18 headline, use: 'the HGB is cheaper than a 13-flag scorecard in 10 of 12 cells (-27 [-40, -13] pooled, [-58, +4] over four datasets; fresh draws -36 [-52, -21]); on the shipped split alone the two cannot be told apart (-8 [-53, +31])'. Do not use 'cost 81 vs 89 on the same split'.",
+  "A18's experiments.py change moves the weighting study's test-cost selection (A01-10) from experiments.py:93 to experiments.py:113 (`best = w.sort_values(\"test_cost\").iloc[0]` in write_report). Update the reason string at tests/test_sprint_methodology.py:88 and the citations in docs/deep_methodology_audit.md lines 143, 160, 582 and 704, or cite `experiments.write_report` instead of a line number.",
+  "evaluate.py owner (A18-10): make tune_threshold consider 'flag nothing' (threshold +inf, cost 10 * number of positives) as a candidate. Then remove the strict xfail on tests/test_sprint_baselines.py::test_tune_threshold_can_choose_to_flag_nothing, which will XPASS.",
+  "train.py owner (A18-06, A18-07, REP-01): early-stop XGBoost on a stratified slice of the training rows instead of the validation split (train.py:88), and record which candidate models could load. Selecting on validation cost as well as PR-AUC is fine, but on the shipped split it also picks XGBoost (56 vs 66).",
+  "With REP-01: for `fraud-experiments` to run when XGBoost is the served model, experiments._fit needs either an eval_set (a stratified slice of the training rows) or early_stopping_rounds=None with n_estimators set from the served model's best_iteration. Until then it exits 1 at the weighting study with 'cannot set class weighting on XGBClassifier'. Also decide what the weighting study should report for a model without class_weight; today it raises by design."
+ ],
+ "tests_status": "Full suite after merging worktree-sprint, on the final code: 728 passed, 4 skipped, 42 xfailed, exit 0 (252 s). The final commit only changed docs/baseline_comparison.md, which no test reads. No strict expected failure passed, so no marker was removed. tests/test_sprint_baselines.py: 19 passed, 1 xfailed (the strict xfail for A18-10 still fails as intended). The new test fails on 5ebeed9's experiments.py and passes on the correction. On worktree-sprint's unfixed module all four experiments.py tests fail.",
+ "lint_status": "ruff check src tests: All checks passed. ruff check scripts/sprint/a18-baselines/: All checks passed.",
+ "statements_changed": [
+  "A18-01 title: 'On the shipped file a 13-flag scorecard costs no more than the HGB' -> 'the HGB is cheaper than the scorecard in 10 of 12 cells (-27 [-40, -13] pooled, [-58, +4] over datasets); on the shipped file the two cannot be told apart (-8 [-53, +31], p = 0.76): a non-result, not parity'. Severity MEDIUM -> LOW.",
+  "Summary item 1: 'on the project's own split the scorecard is the cheaper, 81 vs 89' -> '81 vs 89, scorecard minus HGB -8 [-53, +31], p = 0.76; +10 [-1, +21] temporal; -2 [-36, +31] grouped'. It now leads with the 12-cell result and the fresh draws' -36 [-52, -21].",
+  "Recommendation 1: headline 'a 13-flag scorecard: cost 81 vs 89 on the same split' -> 'a paired comparison over several draws: HGB cheaper in 10 of 12 cells, -27 [-40, -13] pooled, [-58, +4] over four datasets'.",
+  "Recommendation 2: 'the scorecard ... degrades differently under attack' -> 'it degrades like the learned models (small_amounts 0.24 vs HGB 0.27) and worse under combined (0.26 vs 0.56); only the destination-books rule and R_dest degrade differently'.",
+  "Summary item 2: 'the best configuration in the registry is the tuned one with patience 200' -> 'highest mean PR-AUC, but its lead over the shipped one is not shown over datasets (PR-AUC [-0.005, 0.038], cost [-25, +12]), and XGBoost has the lower mean cost (66 vs 69)'.",
+  "A18-03: 'half of it is early-stopping patience' -> 'patience 200 alone gains +0.029, as much as the whole published +0.028; the effects overlap and do not split the gain'.",
+  "A18-07: 'ships xgboost on a validation score inflated by early stopping on validation' -> 'ships xgboost on a validation lead that does not carry over to test; the inflation mechanism is plausible, not measured, and shipping it is not shown to be harmful; validation cost also picks it (56 vs 66)'.",
+  "A18-12: 'the identity catches at least as many frauds as the HGB (391 vs 360)' -> '391 vs 360 caught with 391 vs 374 test alerts (budgets matched on validation, not on test; pooled McNemar double-counts; fresh draws p = 0.15): weak evidence'.",
+  "Section 7: 'on real data rules are usually much weaker, and the HGB's margin would be expected to grow' -> 'how the margin would change on real data is not measured here; the PaySim rule result does not suggest that rules are weaker'.",
+  "A18-08 / section 4.9: 'a model whose weighting cannot be set raises' (both studies) -> 'only the weighting study raises; the learning curve keeps the model's own weighting'. fraud-experiments exits 1 for any served model without class_weight, and for train.py's XGBoost it already exited 1 before the fix (early stopping)."
+ ]
+}

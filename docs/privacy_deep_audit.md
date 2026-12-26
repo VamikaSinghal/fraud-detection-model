@@ -93,7 +93,7 @@ The module (as found, commit c94feb0) runs one attack on one trained model and o
 | Metrics | ROC-AUC and advantage for all rows, frauds, legitimate rows; mean loss on train and test over all rows | No intervals. The "all rows" AUC is the legitimate-row AUC (99.87% of rows). The train/test loss columns hide the fraud gap for the same reason |
 | Attacker knowledge | The exact engineered feature vector including account-history features, the label, the raw probability at full precision, no shadow models | A reasonable weak attacker. The report said the numbers are "a lower bound"; it did not say how loose |
 | Members of the booster | Every training-split row | `HistGradientBoostingClassifier(early_stopping=True, validation_fraction=0.1)` holds out a stratified tenth of what it is given and grows no tree on it: 27 of the 273 "member" frauds are in no tree (finding P-05) |
-| Leaf-size sweep | Random forest with 100 trees (the saved forest has 150), one seed, attack on the same 58 test frauds, recommended leaf picked by test PR-AUC | Already reported by A01 (test-selected, A01-10) and AUD-17 (underpowered). Section 9 measures it across ten worlds |
+| Leaf-size sweep | Random forest with 100 trees (the saved forest has 150), one seed, attack on the same 58 test frauds, recommended leaf picked by test PR-AUC | Already reported by A01 (test-selected, A01-10) and AUD-17 (underpowered). Section 9 measures it across ten worlds. Orchestrator's note, 26 December: since the merge of `sprint/orch-leaf-fix` (`bea8d21`) the recommended leaf is chosen on validation (section 12) |
 
 ## 3. Method of this study
 
@@ -739,7 +739,12 @@ that the labels in section 15 can be traced.
 A01-10 (the leaf-size recommendation is chosen with test labels) is still open in `privacy.py`. I did not fix it:
 the strict expected-failure test that pins it lives in `tests/test_sprint_methodology.py`, which I may not edit, and
 it would start passing and fail the suite. The fix is to have `leaf_sweep` record validation PR-AUC and pick on
-it, together with removing that test's marker.
+it, together with removing that test's marker. (Orchestrator's note, 26 December: fixed that way in the merge of
+`sprint/orch-leaf-fix` (`bea8d21`). `leaf_sweep` also records validation PR-AUC and the attack AUC with validation
+frauds as the non-members (the forest is fitted on training rows alone), `recommend_leaf` chooses on those
+figures only, and the marker is removed. Until the privacy step is rerun, `reports/privacy.md` shows the leaf size
+the old rule chose on test and `models/privacy.json` has no validation columns. A01-10's other half, the weighting
+study's winner in `experiments.py`, is still chosen on test and pinned by its strict expected-failure test.)
 
 ## 13. Claims invalidated, claims that survived
 
@@ -842,7 +847,8 @@ it, together with removing that test's marker.
    configuration: the two goals pull in opposite directions.
 7. If a guarantee is wanted, it needs a differentially private trainer and an accountant; nothing here is one.
 8. Fix A01-10 and P-09 in their owners' files (validation-based leaf choice; early-stopping hold-out drawn from
-   out-of-bag rows).
+   out-of-bag rows). (Orchestrator's note, 26 December: the leaf choice is fixed in the merge of
+   `sprint/orch-leaf-fix` (`bea8d21`); section 12.)
 9. Commit the main-suite score matrices (or a compressed fraud-rows-only subset) so that the 40-world numbers can
    be recomputed without retraining.
 
@@ -903,7 +909,7 @@ the changed interface rather than on a behavioural assertion; the two report tes
 | Class-weight and lone-request (API path) suites of section 8 | not checked | Not rerun |
 | P-09 ensemble early stopping | not checked | `uncertainty.py:31-41` read and the strict expected-failure test seen to fail as expected; the 59% and the tree counts were not recomputed |
 | P-15 `ensemble_std` | not checked | `shipped_audit.py` not rerun |
-| A01-10 leaf chosen on test PR-AUC | not checked | Known and deliberately unfixed here |
+| A01-10 leaf chosen on test PR-AUC | not checked | Known and deliberately unfixed here; fixed later in the merge of `sprint/orch-leaf-fix` (`bea8d21`, 26 December) |
 
 No finding was refuted outright. Two were partially confirmed (P-07, P-10) and one label (P-16) was judged too
 strong. The measurements added in the correction pass (`post_verification.json`, the new fields of

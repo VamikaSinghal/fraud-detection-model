@@ -53,7 +53,11 @@ section 10)._
    sections 5.3-5.4.)
 5. **One benchmark verdict is unsupported; a second suspicion was refuted.** C7 says PR-AUC is "not stable across
    seeds on the real data" from three seeds (sd 0.0213 against a 0.02 line; the 95% interval of the SD is
-   [0.011, 0.134]), which is unsupported; a strict expected-failure test pins it (STAT-06). C1 calls a difference only
+   [0.011, 0.134]), which is unsupported; a strict expected-failure test pins it (STAT-06). (Orchestrator's note,
+   26 December: fixed in the merge of `sprint/orch-c7-fix` (`ceead1f`). C7 is now decided by that interval, and the
+   regenerated `reports/benchmark_datasets.md` calls `ulb_creditcard` inconclusive and `synthetic_paysim`
+   contradicted, its interval [0.027, 0.323] excluding 0.02; the test is an ordinary test. P5 is half met: the
+   benchmark still has three seeds, not the five P5 asks for, until it is rerun.) C1 calls a difference only
    when two 95% intervals do not overlap, a test at about alpha 0.006 rather than 0.05. On `baf_base` a z-test of the
    difference gives p = 0.013 with temporal ahead, and the first version of this audit called the published
    "inconclusive" wrong. The independent verification refuted that: the result fails Holm (0.051) and
@@ -130,7 +134,7 @@ cut.
 | `release.noise` + `checks` (`release.py:73-110`) | "within noise" flag on the PR-AUC and recall margins | via `paired_bootstrap` | no | 200 | +/- 2 SD | thresholds fixed | paired; **informational only**: `decide` ignores it; attack recall, ECE and disparity have no noise estimate |
 | `benchmark.metrics.bootstrap_ci` (`metrics.py:86-95`) | 95% CI of PR-AUC per dataset and split (seed-0 run only) | test row | no; resamples without a positive or a negative are dropped | 200 | percentile | n/a | n/a |
 | `benchmark.runner.paired_cis` (`runner.py:88-111`) | 95% CIs of Brier(cal) - Brier(raw), cost(tuned) - cost(0.5), risk@95% - risk@100%, PR-AUC late - early | test row; late and early halves resampled within themselves | by time half (late - early only) | 200 | percentile | calibrator and threshold fixed (fitted on held-out partitions) | paired within a model; halves unpaired |
-| `benchmark.report._three` / `_unpaired` / C7 / C8 (`benchmark/report.py:62-138`) | the eight "holds / contradicted / inconclusive" verdicts | n/a | n/a | n/a | C3, C5, C6: interval of a difference vs 0; **C1, C2: non-overlap of two 95% intervals** (about alpha 0.006); **C7: a 3-seed SD vs 0.02 with no interval**; C8: lower bound > -0.05 | n/a | C1, C2 unpaired |
+| `benchmark.report._three` / `_unpaired` / C7 / C8 (`benchmark/report.py:62-138`) | the eight "holds / contradicted / inconclusive" verdicts | n/a | n/a | n/a | C3, C5, C6: interval of a difference vs 0; **C1, C2: non-overlap of two 95% intervals** (about alpha 0.006); **C7: a 3-seed SD vs 0.02 with no interval** (a chi-square 95% interval for the SD since `ceead1f`, STAT-06); C8: lower bound > -0.05 | n/a | C1, C2 unpaired |
 | `monitor` (`monitor.py:26, 53-67, 98-140`) | alert-rate shift; drift | n/a | n/a | n/a | binomial z with \|z\| > 3 (two-sample since the monitoring study A07; one-sample when this audit was written); PSI > 0.10 / 0.25 with no sampling distribution | n/a | n/a |
 | `fairness.audit` (`fairness.py:83-102`) | disparity flag | n/a | n/a | n/a | point ratio > 1.25, no interval (AUD-18) | n/a | n/a |
 | `conformal.fit_quantiles` | split-conformal sets | n/a | class-conditional | n/a | finite-sample quantile (a coverage guarantee, not a CI) | raw score | n/a |
@@ -153,7 +157,7 @@ Severity is about the effect on conclusions or decisions. "New" means not in `do
 | STAT-03 | Rerun variability is not in any reported interval: training seed alone moves population PR-AUC with SD 0.015 and recall at own threshold by up to 0.07; the validation-tuned threshold ranges from 0.40 to 0.98 over 11 runs of the shipped recipe and costs 2-20% over the population-optimal one | MEDIUM (new; extends AUD-16 / AUD-17) | `seed_variance/summary.json` | `seed_variance.py run / analyse` | open: proposal P3 | partially confirmed: thresholds and population PR-AUCs traced to the files; SD and its interval not recomputed by the verifier (recomputed in the correction pass from the stored values: 0.0149 [0.0090, 0.0429], `corrections.json`, `seed_sd`) |
 | STAT-04 | README: "differences smaller than that are noise" compares a difference with one model's interval (width 0.145); the paired SD of a difference between equivalent retrains is 0.015 (95% band +/- 0.03); an unpaired difference has SD sqrt(2) x 0.032 = 0.046 (band +/- 0.09) | MEDIUM (new) | `report.py:89-93`; `gate/summary.json` (`sd_test_delta_pr_auc`) | `gate_sim.py analyse` | open (report text not owned) | confirmed |
 | STAT-05 | Benchmark C1 decides by interval overlap, a test at about alpha 0.006 (this point stands). **Refuted**: the first version's conclusion that `baf_base` should be "contradicted" (p = 0.013, same sign on 3 seeds). The gap fails Holm (0.051) and BH across the four C1 tests; the test sets differ in fraud prevalence (temporal 1.40%, random 1.10%) and ROC-AUC favours random (0.894-0.895 vs 0.889-0.891); the 3 seeds reuse the same frozen test sets. No C1 verdict changes under an adjusted difference test | LOW (was MEDIUM; conclusion withdrawn) | `benchmark/report.py:72-76`; `claims/claims.json` (`benchmark_verdicts`); `corrections/corrections.json` (`c1`) | `corrections.py`; `pytest tests/test_sprint_stats_regressions.py -k c1` (ordinary test of the evidence) | conclusion withdrawn; strict xfail removed | refuted (as a conclusion); arithmetic reproduced |
-| STAT-06 | Benchmark C7 has no interval: the README's "not stable across seeds on the real data" rests on sd 0.0213 from 3 seeds, 95% CI [0.011, 0.134]; the 3 seeds vary only the model, on fixed test sets | MEDIUM (new) | `benchmark/report.py:126-128`; README line 147 | `pytest ... -k c7` (strict xfail) | open, pinned | confirmed |
+| STAT-06 | Benchmark C7 has no interval: the README's "not stable across seeds on the real data" rests on sd 0.0213 from 3 seeds, 95% CI [0.011, 0.134]; the 3 seeds vary only the model, on fixed test sets | MEDIUM (new) | `benchmark/report.py:126-128`; README line 147 | `pytest ... -k c7` (strict xfail until `ceead1f`, an ordinary test since) | fixed in the merge of `sprint/orch-c7-fix` (`ceead1f`, 26 December): C7 is decided by a chi-square 95% interval for the SD (`benchmark/report.py:150-154`, `sd_interval` at lines 89-97); the regenerated `reports/benchmark_datasets.md` gives `ulb_creditcard` inconclusive and `synthetic_paysim` contradicted (95% CI [0.027, 0.323], excluding 0.02); P5's five seeds wait for a rerun of the benchmark, which has three | confirmed |
 | STAT-07 | PR-AUC CI covers 0.925 [0.893, 0.948]; misses one-sided (truth below the interval 6.1%, above 1.4%); SE accurate; BCa 0.942 | LOW (new) | `coverage/summary.json` | as STAT-02 | open: proposal P2 | partially confirmed: traced to the file, not rerun |
 | STAT-08 | Precision CI 34% too wide (coverage 0.989): unstratified bootstrap vs stratified split; stratified bootstrap 0.944 | LOW (new) | `coverage/summary.json` | as STAT-02 | open: proposal P2 | partially confirmed: traced to the file, not rerun |
 | STAT-09 | "OOD catches combined_attack" used legitimate traffic as the baseline; on the same 58 frauds the attack does not raise the flag count (19 flagged before it, 16 after; McNemar 0 vs 3, p = 0.25) | LOW (new) | `claims/claims.json` (`ood_combined_attack`); `models/ood.json` | `claims.py` | rule fixed by the defense study A05 (`ood.shift_verdicts`, `ood.py:129-143`: an attack built from the test frauds counts as caught only if flagged more often than the same frauds unattacked; commits 467e3c9, 9e70ce6); the committed README still says it "catches ... combined_attack" (line 103) until the documents are regenerated | confirmed (wording corrected from "lowers" to "does not raise") |
@@ -528,6 +532,14 @@ vary only the model, on fixed test sets. Chi-square 95% intervals for the SD (no
 The README's "PR-AUC is not stable across seeds on the real data" is unsupported. Pinned by
 `test_benchmark_c7_verdict_accounts_for_three_seed_uncertainty`.
 
+Orchestrator's note, 26 December: fixed in the merge of `sprint/orch-c7-fix` (`ceead1f`). `benchmark.report` now
+decides C7 from this interval (holds when the whole interval is below 0.02, contradicted when all of it is above,
+otherwise inconclusive), and the regenerated `reports/benchmark_datasets.md` gives the verdicts of the column
+"Verdict with the interval": `ulb_creditcard` inconclusive (sd 0.0213, 95% CI [0.0111, 0.1337]), `synthetic_paysim`
+contradicted (sd 0.0514, [0.0268, 0.3233]), `baf_base` and `handbook_sim` hold. The test above is now an ordinary
+test. P5 is half met: the interval is in place, but `benchmark-v1` has three seeds, not the five P5 asks for, and
+the report says so; that half waits for a rerun of the benchmark.
+
 The 32 verdicts are not adjusted for multiplicity. The ones that "hold everywhere" (C3: calibration improves Brier;
 C6: abstention lowers the error rate) have intervals so far from zero that any adjustment keeps them.
 
@@ -650,7 +662,8 @@ C6: abstention lowers the error rate) have intervals so far from zero that any a
   (BAF 1.10% against 1.40%), so report ROC-AUC or a prevalence-adjusted PR-AUC beside PR-AUC. Give C7 a chi-square or
   bootstrap interval for the SD with at least 5 seeds. Adjust the 32 verdicts with BH, or report them as descriptive.
   On benchmark-v1, an adjusted difference test changes no C1 verdict (section 5.6); the change matters for C7 and for
-  how the verdicts are read.
+  how the verdicts are read. (Orchestrator's note, 26 December: C7's chi-square interval is in `benchmark.report`
+  since the merge of `sprint/orch-c7-fix` (`ceead1f`); the five seeds need a rerun of the benchmark, which has three.)
 - **P6. README comparative claims (STAT-13).** Print each comparison's p-value or interval next to it. Drop or
   qualify the 14 highly uncertain ones and the 3 unsupported ones (over all 33 rows of the table in 5.4). Hold the
   family-wise error with Holm when a bullet claims a ranking.
@@ -692,7 +705,9 @@ Monte-Carlo or exact coverage on known distributions: Wilson / Clopper-Pearson, 
 binormal PR-AUC, Holm FWER, BH FDR and McNemar power. `tests/test_sprint_stats_regressions.py` holds the
 STAT-11 regression test, one strict expected-failure test (STAT-06, benchmark C7) and one ordinary test that pins the
 evidence against the first version's STAT-05 conclusion. The strict expected-failure test for C1 on `baf_base` was
-removed in the correction pass, because the verdict it asserted ("contradicted") was refuted.
+removed in the correction pass, because the verdict it asserted ("contradicted") was refuted. (Orchestrator's
+note, 26 December: the STAT-06 test lost its strict expected-failure marker in the merge of `sprint/orch-c7-fix`
+(`ceead1f`), which fixed C7; it is an ordinary test now.)
 
 ## 11. Independent verification
 

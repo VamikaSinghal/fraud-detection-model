@@ -1,0 +1,704 @@
+{
+ "slug": "a20-portfolio",
+ "summary": "A20 ran the README's documented paths literally on clean copies (synthetic PaySim-shaped data, 300,000 rows, test split 45,000 rows with 58 frauds). The old order (train before tune) evaluates an untuned model: test PR-AUC 0.8547 against the published 0.8887, which confirms ARC-04/REP-02. The corrected order reproduces 0.8887 / 0.5761 / 0.9138 at 0.6053 exactly on this machine's library versions, and `make lineage STRICT=1` exits 0, but the committed summary block does not reproduce: 8 of 24 bullets differ, from one run at c598b08. Its two main new product findings, both confirmed by the independent verifier: (1) notebooks/02_features.ipynb silently rewrites data/processed without the account-history columns. The shipped model's PR-AUC falls 0.8887 to 0.8512, paired 95% interval of the difference [-0.0706, -0.0117] (statistically convincing); the deployed rule blocks 8 instead of 12 of 58 frauds; retrained models lose 0.044 to 0.057 on three seeds (directionally suggestive); the recall change is highly uncertain. (2) The Docker image layout cannot serve /monitor (503) or evasion_risk (always null); this was shown by an in-process layout replay, and no image was built. The verifier recommended merge with fixes: nothing refuted, A20-01 partially confirmed, and the 30-minute clean-copy runs behind A20-06, A20-07 and A20-10 not repeated. It found that A20's own README and resume framing overstated. The corrected text now says: PaySim is itself synthetic, its open copy needs no Kaggle account, and the pipeline has never been run on it; the release gate's 0 of 120 holds only against the shipped champion (threshold 0.605); the case-note gate caught 38% of the errors its stated checks cover before the sprint's fixes and 71% after, while its 28% over all bad notes is a corpus-composition figure; the resume bullet says 'directed AI-agent audits' and 'many of the findings'. The positioning judgement is that the verifiable self-audit is the strongest asset: a bookkeeping signature on 227 of 390 frauds and 0 of 299,610 legitimate rows, and a deployed decision that blocks 12 of 58 test frauds automatically (Wilson [0.12, 0.33]) where the headline says 91% recall. The main liability is breadth without depth on one synthetic dataset. Checking for this digest found two of A20's own README sentences that are stale on the merged head and that both the verifier and the correction missed: the BAF 'contradicted' verdict that cites STAT-05, which A03 withdrew (README.md:233-235), and the SEC-07 fingerprint sentence, outdated by orchestrator commit a9c522a (README.md:91).",
+ "verification": {
+  "verified": true,
+  "recommendation": "Merge with fixes (verifier at 453ce87): no finding refuted, every number it reproduced matched, and the problems were wording. It also confirmed, with its own scripts, the deployed decision (12 / 43 / 3 frauds, 483 legitimate rows reviewed) and the bookkeeping signature (227 of 390, 0 of 299,610), and it traced the quoted cross-audit figures. The correction agent applied the five required fixes and two nits on sprint/a20-portfolio-fix (881bf0e: 771 passed, 4 skipped, 44 xfailed, ruff clean, per the fix report). The corrected branch was not re-verified, and it is already merged into worktree-sprint as a5bfe11. Verdict file: .claude/sprint/reports/a20-portfolio.verdict.json. Fix report: .claude/sprint/reports/a20-portfolio.fix.json. The specialist's original report (a20-portfolio.report.json) does not exist; A20 never returned one.",
+  "main_corrections": [
+   "README PaySim (opening, mermaid node, Kaggle paragraph, benchmark line). Before: 'The real PaySim file needs a Kaggle account and has never been run'. After: PaySim is itself synthetic; an open copy registered as paysim_mirror needs no account; the documented pipeline has not been run on it; on that copy amount == oldbalanceOrg gives recall 0.978 at precision 1.0, and a generator-trained model reaches PR-AUC 0.56 (0.35 to 0.69 over three seeds) against 1.00 for one trained on PaySim (A20-12).",
+   "Positioning 6a. Before: 'evaluate once on real data (PaySim or IEEE-CIS)'. After: PaySim's reserved steps 355-743 (a second simulator, not real fraud) and, for real transactions, a dataset such as IEEE-CIS.",
+   "Release gate (README row, positioning 6a and 8). Before: 'promoted retrains equivalent to the champion 0 times in 120 (STAT-01)'. After: 0 of 120 against the shipped champion only (threshold 0.605); with a seed retrain as champion the gate promotes the best challenger 24 to 28 times in 30 and challengers worse in population in up to 12 of 180 decisions; it has no FPR, precision or cost check (A20-13).",
+   "Case-note gate. Before: 'rejects 28% of the unfaithful ones'. After: on an independent corpus it caught 38% (155 of 407) of the bad notes its stated checks cover before the sprint's fixes and 71% (289 of 407) after; the 28% (27.7% of 1,074) over all bad notes is a corpus-composition figure (A20-13).",
+   "Resume bullet. Before: '...and audited its own claims...; turned each finding into a fix or a pinned regression test'. After: '...then directed AI-agent audits of its claims...; turned many of the findings into fixes or pinned regression tests'. A20-08 and A20-09 are named as open findings with no test.",
+   "Section 7 #3. Before: 'Anyone can regenerate every model number'. After: 'the test metrics reproduce exactly on the same library versions (REP-01); 8 of 24 summary bullets differ (A20-10)'.",
+   "Calibration (nit). Before: 'Most of the calibration gain ... 87-100%'. After: 'Much of'. 87-100% is the label-free correction's share of the isotonic gain in log loss; in Brier, the verdict's metric, it is 0.53 on ULB (real, anonymized) and 0.49 on the generator (A17-01).",
+   "Section 1 item 3 (nit). Before: notebook 02 'silently changes every downstream number'. After: it changes the pipeline's inputs and the numbers measured with them move; the measurement covers the shipped model, the deployed decision and three retrains, and seed 2's retrain recall rises (0.8103 to 0.8276).",
+   "A20-01. Before: two failures, which did not match ea1d1f0's message ('three'). After: rerunning on 31ce390's own code gives 2 XPASS(strict) and 1 XFAIL, so two is right (correction pass, not re-verified).",
+   "facts.py. Before: docstring and default --size-at 31ce390, while the committed facts.json counts 94907c2, and a run overwrote the committed record. After: default 94907c2, plus --out (regression test added).",
+   "Found by the correction pass, not the verifier. Before: README's `fraud-benchmark download` comment named only ULB and BAF. After: it names all four open datasets (ULB, BAF, the PaySim copy, Elliptic)."
+  ],
+  "confirmed": 5,
+  "partially_confirmed": 1,
+  "refuted": 0,
+  "not_reproducible": 0,
+  "not_checked": 7
+ },
+ "findings": [
+  {
+   "id": "A20-01",
+   "title": "CI test step was red at 31ce390: two strict expected-failure markers passed",
+   "severity": "MEDIUM (at 31ce390); fixed",
+   "strength": "statistically convincing (deterministic clean-copy CI replica and a commit-level rerun; the count of two rests on the correction pass's rerun, which was not re-verified)",
+   "claim": "On a clean copy of 31ce390 (CI workflow; the pipeline steps use synthetic 60,000-row smoke data) the test step gave 2 failed, 264 passed, 32 xfailed. The failures were [XPASS(strict)] for test_report_summary_does_not_say_ood_catches_combined_attack and test_model_card_does_not_say_ood_catches_combined_attack in tests/test_sprint_defenses.py: commit 9e70ce6 had fixed what they pinned. Orchestrator commit ea1d1f0 made the three OOD-caught tests ordinary tests, and its message says three failed. Rerun on 31ce390's own code they give 2 XPASS(strict) and 1 XFAIL (the threat-model test's old assertion still failed), so two. The CI replica of 4ed7b3d is green: lint, 718 passed, 4 skipped, 44 xfailed, every smoke step exits 0.",
+   "evidence": "experiments/results/a20-portfolio/runs.md (ci_31ce390, ci_4ed7b3d); experiments/results/a20-portfolio/a20_01_recheck.txt; scripts/sprint/a20-portfolio/recheck_a20_01.sh; docs/project_positioning.md section 4 A20-01 and section 10 E9",
+   "verification": "partially_confirmed (verifier: 9e70ce6 is an ancestor of 31ce390 and ea1d1f0 is not, so the unexpected passes follow; the run was not repeated, and two against three was left open; the correction pass settled it at two, which was not independently re-checked)",
+   "known_id": "none (sprint commits 9e70ce6, ea1d1f0)",
+   "new": true
+  },
+  {
+   "id": "A20-02",
+   "title": "notebooks/02_features.ipynb rewrites data/processed without account history; every later step silently reads different features",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing for the feature change (deterministic) and for the shipped model's PR-AUC drop (paired interval excludes zero; reproduced); directionally suggestive for retrained models (3 of 3 seeds, no interval); highly uncertain for recall (interval reaches zero; retrains disagree in sign)",
+   "claim": "Data: synthetic, test split 45,000 rows with 58 frauds. The notebook's last cell writes the three split files with data.split alone: the same rows, but none of the six account-history columns `make splits` adds. Nothing fails afterwards, because features.engineer recomputes history inside each split. Destination history then differs on 43.4% of test rows and 56.9% of test frauds. Shipped model: PR-AUC 0.8887 to 0.8512, paired class-stratified bootstrap of the difference (1,000 resamples) [-0.0706, -0.0117], verifier with 200 resamples [-0.069, -0.013]; recall 0.9138 to 0.8793 [-0.0862, 0.0000]. The deployed rule blocks 8 frauds instead of 12 and reviews 428 legitimate rows instead of 483. Retrained on each version's splits (seeds 0 to 2): -0.049, -0.057, -0.044 PR-AUC (verifier re-ran seed 1: -0.0572); recall falls on seeds 0 and 1 and rises on seed 2 (0.8103 to 0.8276). Executed in a finished clean copy, the notebook rewrote all three files, and only `make lineage STRICT=1` noticed (23 stale artifacts). The effect on each trust module's report was not measured.",
+   "evidence": "experiments/results/a20-portfolio/notebook_split_skew.json; `$PY scripts/sprint/a20-portfolio/notebook_split_skew.py --boot 1000 --retrain-seeds 0 1 2`; experiments/results/a20-portfolio/notebooks_smoke.json and lineage_after_notebooks.log; tests/test_sprint_portfolio.py::test_notebook_02_writes_the_same_split_files_as_make_splits (strict xfail)",
+   "verification": "confirmed (verifier read the cell, re-ran with 200 resamples, recomputed add_account_history independently, re-ran retrain seed 1; seeds 0 and 2 not re-run)",
+   "known_id": "none (no audit examined the notebooks)",
+   "new": true
+  },
+  {
+   "id": "A20-03",
+   "title": "The Docker image cannot serve /monitor and never returns evasion_risk",
+   "severity": "MEDIUM",
+   "strength": "statistically convincing (deterministic replay of the image layout from the Dockerfile and .dockerignore, reproduced by the verifier); no image was built, so a Docker-specific difference would not show",
+   "claim": "The Dockerfile copies only models/best.joblib, and .dockerignore drops data/ and the rest of models/. The real FastAPI app was replayed in-process on the merged head's artifacts (synthetic test rows). In the image layout: GET /monitor answers 503 ('no monitoring reference; run fraud-monitor --reference'); that command fails there with FileNotFoundError (no data/processed/val.parquet); /health reports ensemble false; /predict returns evasion_risk null. In the repository layout: 200, evasion_risk 'low', ensemble true. Docker is not installed on this machine.",
+   "evidence": "experiments/results/a20-portfolio/image_smoke.json; `$PY scripts/sprint/a20-portfolio/image_smoke.py`; tests/test_sprint_portfolio.py::test_monitor_endpoint_works_in_the_docker_image_layout (strict xfail)",
+   "verification": "confirmed (verifier re-ran image_smoke.py)",
+   "known_id": "related to ARC-03 (the reference records no model identity); not a re-report",
+   "new": true
+  },
+  {
+   "id": "A20-04",
+   "title": "The README's hand-written text repeated eight claims the audits had invalidated",
+   "severity": "LOW; fixed",
+   "strength": "statistically convincing (deterministic text check against the cited audits; the guard test fails on the old README)",
+   "claim": "The README at 31ce390 said: 'privacy-safe request log' (AUD-21); 'doubles as an evasion detector' (AUD-11); 'moves the boundary ten times further away' (AUD-13); 'rejects any note that cites a number or a signal not in the evidence' (AUD-24; on A10's independent corpus the gate caught 38% of the bad notes its stated checks cover before the sprint's fixes and 71% after); 'fraud-train applies the winner' (ARC-04); 'a strict mode for CI' (CI runs fraud-lineage without --strict); 'Fraud detection on the PaySim mobile-money dataset' as the opening line (every artifact is synthetic); and '106 tests'. All are fixed.",
+   "evidence": "tests/test_sprint_portfolio.py::test_readme_hand_written_text_drops_claims_the_audits_contradict (fails on the old README); docs/project_positioning.md section 4",
+   "verification": "not_checked (beyond the verdict's README review, which found the corrections accurate and well sourced apart from A20-12 and A20-13)",
+   "known_id": "AUD-22 class (stale hand-written README text); repeats claims invalidated by AUD-11, AUD-13, AUD-21, AUD-24 and ARC-04; opening line as in AUD-27",
+   "new": false
+  },
+  {
+   "id": "A20-05",
+   "title": "Smaller README inaccuracies (layout and benchmark descriptions)",
+   "severity": "LOW; fixed",
+   "strength": "statistically convincing (deterministic text check against committed reports; guarded by tests)",
+   "claim": "The Layout section omitted adaptive_attack.py, research_dashboard.py, stats.py and tracking.py. The benchmark text said every dataset gets an entity-grouped split, but only the two simulators have entities. It said 'warm-start fine-tuning mostly hurts', but 8 of 18 settings hurt, 2 help and 8 show no clear gain. It filed 'cost-tuned threshold beats 0.5' and 'no decay' under 'inconclusive', although both hold on 2 of 4 datasets.",
+   "evidence": "reports/benchmark_datasets.md; reports/benchmark_transfer.md; tests/test_sprint_portfolio.py::test_readme_layout_lists_only_modules_that_exist_and_every_module_at_31ce390, ::test_readme_transfer_counts_match_the_committed_report",
+   "verification": "not_checked (README review only)",
+   "known_id": "same class as AUD-22; the specific items are not in audit_findings.json",
+   "new": true
+  },
+  {
+   "id": "A20-06",
+   "title": "The old README order evaluates an untuned model (confirmed prior: ARC-04, REP-02)",
+   "severity": "MEDIUM (confirmed prior)",
+   "strength": "statistically convincing that the order changes the evaluated model (deterministic, two clean copies, agrees with REP-02); directionally suggestive at most that tuning helps in general",
+   "claim": "Train before tune at the merged head, on a clean copy (synthetic): HGB test PR-AUC 0.8547, precision 0.7385, recall 0.8276 at threshold 0.2471 (48 of 58 frauds, 17 false positives). Tune first: 0.8887, 0.5761, 0.9138 at 0.6053 (53 of 58, 39 false positives). On fresh data A01 measured tuning gains of +0.010 [-0.001, +0.020] and +0.014 [0.011, 0.018] over six paired seeds. The README is fixed, but `make real` still trains before it tunes and `make all` never tunes (ARC-14).",
+   "evidence": "experiments/results/a20-portfolio/runs.md (literal_core and quickstart at 0057372); `run_all.sh DIR literal_core quickstart`",
+   "verification": "not_checked (the clean-copy runs were not repeated; the verifier found the numbers consistent with ARC-04 and REP-02's untuned 0.8547)",
+   "known_id": "ARC-04, REP-02, ARC-14 (sprint findings, not in audit_findings.json)",
+   "new": true
+  },
+  {
+   "id": "A20-07",
+   "title": "The old README order writes the documents before the modules they quote, so make lineage STRICT=1 exits 1 (confirmed prior)",
+   "severity": "LOW (confirmed prior)",
+   "strength": "statistically convincing (deterministic; sprint baseline snapshot and REP-02)",
+   "claim": "In the sprint baseline, lineage_strict exits 1 after release, feedback, poison and bench run past the documents; REP-02 found a stale model card, report and README summary. With the corrected order at the merged head, `make lineage STRICT=1` exits 0 (0 stale, 0 missing). Data: synthetic.",
+   "evidence": ".claude/sprint/baseline/steps.tsv (orchestrator worktree); experiments/results/a20-portfolio/runs.md (tune_first)",
+   "verification": "not_checked (not repeated by the verifier)",
+   "known_id": "REP-02, ARC-14, sprint baseline",
+   "new": true
+  },
+  {
+   "id": "A20-08",
+   "title": "pyproject.toml describes the project as Logistic Regression, Random Forest and XGBoost",
+   "severity": "LOW; open",
+   "strength": "statistically convincing (deterministic: a file line and an import error on this machine)",
+   "claim": "XGBoost cannot load here (XGBoostError: libomp missing), and HistGradientBoosting is the selected model in every run. Where xgboost does load, it changes the selected model (REP-01). The file is not owned by A20, and no test pins it.",
+   "evidence": "pyproject.toml:4; train.py prints 'xgboost unavailable'",
+   "verification": "not_checked (the verdict names it only as open with no test)",
+   "known_id": "related to REP-01",
+   "new": true
+  },
+  {
+   "id": "A20-09",
+   "title": "The notebooks are outside every check",
+   "severity": "LOW; open",
+   "strength": "statistically convincing (deterministic; one execution run, not repeated by the verifier)",
+   "claim": "No test, CI step or Makefile target executes a notebook, and no audit examined them. Executed in the finished clean copy (synthetic), all five run without error (4.6, 8.0, 50.9, 11.5 and 2.5 s). Notebook 02 rewrote the three processed splits, after which `fraud-lineage --strict` exits 1 with 23 stale artifacts, the only check that noticed. The risk is silent drift such as A20-02, not breakage. No test pins it.",
+   "evidence": "experiments/results/a20-portfolio/notebooks_smoke.json, notebooks_smoke.log, lineage_after_notebooks.log; scripts/sprint/a20-portfolio/post_runs.sh",
+   "verification": "not_checked (the verifier confirmed from the code that 02 writes the splits without history, but did not re-execute the notebooks)",
+   "known_id": "none",
+   "new": true
+  },
+  {
+   "id": "A20-10",
+   "title": "The README said its quick start reproduces the summary block; at the merged head it reproduces the model, not the block (confirmed prior)",
+   "severity": "LOW (confirmed prior; this count from one run)",
+   "strength": "directionally suggestive for the exact 8 of 24 (one run at c598b08, compared by summarize.py, not regenerated independently or at the merged head); the qualitative non-reproduction agrees with REP-02",
+   "claim": "On a clean copy of c598b08 with the documents regenerated last (synthetic), the data line and 16 of 24 bullets are identical to the committed block and 8 differ: Explanations, Fragility, Lineage, Novelty, Privacy, Release gate, Safety mechanisms, Time. The block has not changed since 8eb1d49 (27 November), and each of the eight is written by code a later commit changed. REP-02 counted 7 of 24 at its head. The README wording is fixed; the block itself is regenerated output and was not touched.",
+   "evidence": "experiments/results/a20-portfolio/runs.md (tune_first: 'Regenerated README summary vs the block committed'); scripts/sprint/a20-portfolio/summarize.py",
+   "verification": "not_checked (the verifier did not regenerate the block)",
+   "known_id": "REP-02",
+   "new": true
+  },
+  {
+   "id": "A20-11",
+   "title": "The run log marks every documented run from a fresh clone as run from a modified tree",
+   "severity": "LOW; open",
+   "strength": "statistically convincing (deterministic; confirmed from code and the strict xfail)",
+   "claim": "runlog.git_dirty and tracking.git_state call the tree dirty whenever any tracked file differs. `make tune` rewrites the tracked reports/tuning.md, whose Seconds column changes every run, before `make train` writes its run-log entry. In tune_first, `make runs` lists the clone's only training run with its commit marked `*`. After the run and the notebooks, 20 tracked files differed from the commit (the five documents and 15 reports). So the REP-08 flag cannot tell a run of committed code from a run of edited code, and a registry record made where the pipeline ran draws a dirty-tree warning from `fraud-registry validate`.",
+   "evidence": "experiments/results/a20-portfolio/run_log_dirty.json; src/fraud_detection/runlog.py:39-43; tune.py:19; tests/test_sprint_portfolio.py::test_run_log_does_not_call_a_fresh_clone_dirty_because_the_pipeline_rewrote_a_report (strict xfail)",
+   "verification": "confirmed",
+   "known_id": "REP-08 (the flag it empties of meaning)",
+   "new": true
+  },
+  {
+   "id": "A20-12",
+   "title": "A20's own README, guides and positioning text said PaySim needs a Kaggle account, has never been run, and is real data",
+   "severity": "LOW (found by the independent verification, in A20's own text); fixed",
+   "strength": "statistically convincing (deterministic text check against A16's result files)",
+   "claim": "The README's opening, raw-data diagram node, Kaggle paragraph and benchmark section said PaySim needs a Kaggle account and was never run. The guides and this document called PaySim real, and the download comment named only ULB and BAF. Yet docs/dataset_research.md on the same branch registered and measured an open copy (A16-01). PaySim is an agent-based simulator, so it is synthetic. On the open PaySim copy (paysim_mirror), amount == oldbalanceOrg holds for 8,034 of 8,213 frauds and 0 of 2,762,196 legitimate transfers and cash-outs (recall 0.978, precision 1.0). A model trained on this project's generator reaches PR-AUC 0.35, 0.69 and 0.64 on three seeds (mean 0.56) against 1.00 for one trained on PaySim; A16 says that level is not established. With no arguments, `fraud-benchmark download` fetches every open dataset, the PaySim copy and Elliptic included. The documented pipeline has still not been run on PaySim.",
+   "evidence": "experiments/results/a16-datasets/provenance_checks.json; experiments/results/a16-datasets/paysim_vs_generator_runs.csv; tests/test_sprint_portfolio.py::test_readme_opening_says_the_numbers_are_synthetic_and_what_the_open_paysim_copy_shows, ::test_hand_written_text_does_not_call_paysim_real, ::test_readme_benchmark_download_comment_names_every_dataset_it_fetches",
+   "verification": "confirmed (found by the verifier; the download-comment part was found by the correction pass)",
+   "known_id": "evidence from A16-01 and A16-02; related to AUD-27 (earlier real-PaySim claim)",
+   "new": true
+  },
+  {
+   "id": "A20-13",
+   "title": "Figures quoted from other audits without the scope their corrected versions give them (release gate, case-note gate, calibration share)",
+   "severity": "LOW (found by the independent verification, in A20's own text); fixed",
+   "strength": "statistically convincing (deterministic text check against the corrected sources)",
+   "claim": "Release gate (synthetic): '0 of 120' holds against the shipped champion only (threshold 0.605). With a seed retrain as champion the same gate promotes the best challenger 24 to 28 times in 30, and challengers worse in population in up to 12 of 180 decisions; it has no FPR, precision or cost check (STAT-01 as corrected). Case-note gate (independent hand-written corpus): the 28% over all bad notes (27.7% of 1,074 after the fixes) is a corpus-composition figure. The like-for-like contract-scope rate is 155 of 407 (38%) before the sprint's fixes and 289 of 407 (71%) after, and 17.6% of faithful notes are falsely rejected. Calibration: 87-100% is the label-free correction's share of the isotonic gain in log loss; in Brier it is 0.53 on ULB (real, anonymized) and 0.49 on the generator (A17-01).",
+   "evidence": "experiments/results/a03-statistics/corrections/corrections.json; experiments/results/a10-llm-safety/stage2_after_fixes/summary.json; experiments/results/a17-novelty/summary.md; tests/test_sprint_portfolio.py::test_release_gate_figure_is_quoted_with_its_champion_scope, ::test_readme_case_note_gate_leads_with_the_contract_scope_rate, ::test_readme_calibration_sentence_gives_the_brier_share_as_well_as_the_log_loss_share",
+   "verification": "confirmed (the release-gate scope was a confirmed new verifier finding; the 28% label and the 87-100% nit were among its listed overstatements)",
+   "known_id": "scopes taken from STAT-01, LLM-00/A10 and A17-01",
+   "new": true
+  }
+ ],
+ "invalidated": [
+  {
+   "claim": "'Fraud detection on the PaySim mobile-money dataset' as the description of what was evaluated",
+   "where": "README.md opening at 31ce390",
+   "evidence": "every artifact is synthetic (docs/project_positioning.md section 11; A20-04)"
+  },
+  {
+   "claim": "Following the old quick start (train, evaluate, then tune) reproduces the README summary",
+   "where": "README.md quick start at 31ce390",
+   "evidence": "it evaluates an untuned model (0.8547 / 0.7385 / 0.8276 at 0.2471; experiments/results/a20-portfolio/runs.md, literal_core) and fails its own lineage check (sprint baseline steps.tsv); A20-06, A20-07"
+  },
+  {
+   "claim": "'fraud-train applies the winner' in the old order; 'privacy-safe request log'; disagreement 'doubles as an evasion detector'; 'moves the boundary ten times further away'; the gate 'rejects any note that cites a number or a signal not in the evidence'; 'a strict mode for CI'; '106 tests'",
+   "where": "README.md hand-written text at 31ce390",
+   "evidence": "ARC-04, AUD-21, AUD-11, AUD-13, AUD-24; CI runs fraud-lineage without --strict; test_readme_hand_written_text_drops_claims_the_audits_contradict (A20-04)"
+  },
+  {
+   "claim": "'Warm-start fine-tuning mostly hurts'; 'cost-tuned threshold beats 0.5' and 'no decay' are inconclusive; every dataset gets an entity-grouped split; the Layout lists every module",
+   "where": "README.md benchmark and Layout sections at 31ce390",
+   "evidence": "8 of 18 settings hurt, 2 help, 8 no clear gain; both claims hold on 2 of 4 datasets; only the two simulators have entities (reports/benchmark_transfer.md, reports/benchmark_datasets.md; A20-05)"
+  },
+  {
+   "claim": "The corrected quick start is 'the order that reproduces the summary below'",
+   "where": "README.md (this branch, before correction)",
+   "evidence": "true of the model and the lineage check; 8 of 24 bullets differ at c598b08 (runs.md; A20-10)"
+  },
+  {
+   "claim": "The README API row's implication that the Docker image serves the same features as make serve",
+   "where": "README.md serving row at 31ce390",
+   "evidence": "experiments/results/a20-portfolio/image_smoke.json (A20-03)"
+  },
+  {
+   "claim": "The case-note gate 'catches 28% of bad notes', without the 71% (contract scope) and without labelling 28% as corpus-composition",
+   "where": "A20's own wording at a337b67 and 453ce87 (README LLM and safety rows, positioning sections 1, 4, 6c, 8)",
+   "evidence": "experiments/results/a10-llm-safety/stage2_after_fixes/summary.json; A20-13"
+  },
+  {
+   "claim": "PaySim needs a Kaggle account and has never been run; PaySim is real data; `fraud-benchmark download` fetches only ULB and BAF",
+   "where": "README.md (opening, diagram, Kaggle paragraph, benchmark section), docs/QUICKSTART.md, docs/EXPERIMENT_GUIDE.md, positioning header and 6a, at 453ce87",
+   "evidence": "A16-01/A16-02: experiments/results/a16-datasets/provenance_checks.json, paysim_vs_generator_runs.csv; benchmark/cli.py (A20-12)"
+  },
+  {
+   "claim": "The release gate promoted equivalent retrains '0 times in 120' (unscoped)",
+   "where": "README.md release-gate row; positioning 6a and 8, at 453ce87",
+   "evidence": "STAT-01 as corrected: holds only against the shipped champion (0.605); experiments/results/a03-statistics/corrections/corrections.json (A20-13)"
+  },
+  {
+   "claim": "'Most of the calibration gain' with 87-100% beside a Brier verdict",
+   "where": "README.md benchmark section; positioning section 7 honourable mention",
+   "evidence": "87-100% is the log-loss share; the Brier share is 0.53 (ULB) and 0.49 (generator); experiments/results/a17-novelty/summary.md (A20-13)"
+  },
+  {
+   "claim": "Resume bullet: 'audited its own claims ... turned each finding into a fix or a pinned regression test' (silent on AI-agent authorship)",
+   "where": "docs/project_positioning.md section 5 at 453ce87",
+   "evidence": "many findings are open with no test (A20-08, A20-09); the audits were written by AI agents (verdict overstatements); now guarded by test_positioning_resume_bullet_is_literally_true_and_names_who_wrote_the_audits"
+  },
+  {
+   "claim": "'Anyone can regenerate every model number'",
+   "where": "docs/project_positioning.md section 7 #3 at 453ce87",
+   "evidence": "the test metrics reproduce on the same library versions only (REP-01); 8 of 24 summary bullets do not (A20-10)"
+  },
+  {
+   "claim": "Notebook 02 'silently changes every downstream number'",
+   "where": "docs/project_positioning.md section 1 item 3 at 453ce87",
+   "evidence": "only the shipped model, the deployed decision and three retrains were measured; seed 2's retrain recall rises 0.8103 to 0.8276 (experiments/results/a20-portfolio/notebook_split_skew.json)"
+  },
+  {
+   "claim": "Three tests failed as unexpected passes at 31ce390",
+   "where": "commit message of ea1d1f0",
+   "evidence": "rerun on 31ce390's own code: 2 XPASS(strict), 1 XFAIL (experiments/results/a20-portfolio/a20_01_recheck.txt)"
+  },
+  {
+   "claim": "The project is 'Logistic Regression, Random Forest and XGBoost'",
+   "where": "pyproject.toml:4 (still open)",
+   "evidence": "XGBoostError here; HistGradientBoosting is selected in every run (A20-08)"
+  }
+ ],
+ "survived": [
+  {
+   "claim": "With the order fixed, the documented pipeline reproduces the published test metrics from a clean copy (synthetic): 0.8887 / 0.5761 / 0.9138 at 0.6053, TP 53, FP 39, on the same library versions",
+   "evidence": "twice: quickstart at 0057372 and tune_first at c598b08 (experiments/results/a20-portfolio/runs.md); the CSV matches the sprint baseline's SHA-256 (experiments/baseline/2026-11-28-4e2fb2f/snapshot.json); not repeated by the verifier"
+  },
+  {
+   "claim": "The deployed decision differs from the headline (AUD-09): of 58 test frauds, 12 blocked automatically, 43 reviewed and 3 allowed; 483 legitimate rows reviewed; 1.17% of traffic to review (synthetic)",
+   "evidence": "experiments/results/a20-portfolio/facts.json; reproduced by the verifier with its own script (threshold 0.6053, band [0.0091, 0.9])"
+  },
+  {
+   "claim": "The generator's bookkeeping signature (oldbalanceDest > 0 and newbalanceDest == oldbalanceDest) fires on 227 of 390 frauds and 0 of 299,610 legitimate rows (synthetic)",
+   "evidence": "experiments/results/a20-portfolio/facts.json; verifier's own pandas count"
+  },
+  {
+   "claim": "History features are causal (truncation, future rewrite, label permutation checks)",
+   "evidence": "5 passed at c598b08 and 4ed7b3d (experiments/results/a20-portfolio/section7_checks.json); the verifier also got 5 passed"
+  },
+  {
+   "claim": "The API refuses an oversized body before reading or authenticating it (78 MB body: 2.3 MB heap after the fix, 387 MB before), fails closed without a key in the image, and refuses a tampered model file",
+   "evidence": "7 passed (section7_checks.json; verifier also 7 passed); docs/security_audit.md"
+  },
+  {
+   "claim": "The README's in-sample red-team figures (all fabrications caught, no faithful note rejected) still hold with the merged case-note gate, in-sample only",
+   "evidence": "280 of 280 adversarial and 0 of 200 faithful notes rejected on the first 40 flagged test cases, in memory (experiments/results/a20-portfolio/redteam_recheck.txt; correction pass, not independently verified); prompt-injection and deletion parts not rerun"
+  },
+  {
+   "claim": "Every count in the README's 'What is in it' table: five attacks, seven fabrication styles, nine scorecard axes, five labelling policies, the 1.25x line, the 1% jitter, seven adversaries, ten ADRs, a PR-AUC interval 0.14 wide (0.1446), 'no model dominates'",
+   "evidence": "robustness.json, safety_evals.json, scorecard.json, feedback.py, fairness.py, stability.json, THREAT_MODEL.md, confidence.json (docs/project_positioning.md section 11)"
+  },
+  {
+   "claim": "Benchmark numbers: forward-in-time PR-AUC from 0.188 to 0.844, 75 test frauds on ULB's forward split, seed SDs 0.021 and 0.051, calibration and abstention holding on all four datasets",
+   "evidence": "within.json; the interpretation is narrowed by A17-01 and STAT-06 (the README's STAT-05 sentence uses A03's withdrawn reading; see open issues)"
+  },
+  {
+   "claim": "The OOD row: 'costs more than it saves even when a review is free, if analysts are 95% accurate'",
+   "evidence": "A05 sensitivity table: OOD router +21 [7.3, 30.8] at a free review and 95% accuracy (traced by the verifier)"
+  },
+  {
+   "claim": "The cross-audit figures A20 quotes match their corrected sources: A05-01 +104 [+72, +132] at an assumed review cost of 0.25, break-even 0.049 [0.002, 0.105], -27 [-57, -1] with free reviews; operations 3.08 [1.83, 5.94] and 1.16 [1.11, 1.22]; DR-02 and DR-03 (0.829 to 0.368); A01-15; AUD-25's 0.845; STAT-13's 11 of 29; SEC-01; 3.3e-16; 30 path constants; conformal 618 against 30",
+   "evidence": "verdict 'Other numbers traced to sources' (confirmed); the correction pass re-checked them after merging 489e6bc"
+  },
+  {
+   "claim": "XGBoost note: XGBoostError names the missing OpenMP runtime, and the other three models run",
+   "evidence": "train.py output on this machine (docs/project_positioning.md section 11)"
+  }
+ ],
+ "bugs": [
+  {
+   "what": "Notebook 02 rewrites data/processed/{train,val,test}.parquet with data.split alone (no account-history columns, no schema check), so downstream steps silently score different features (A20-02)",
+   "where": "notebooks/02_features.ipynb (last code cell)",
+   "evidence": "experiments/results/a20-portfolio/notebook_split_skew.json; notebooks_smoke.json",
+   "status": "open, pinned by a strict xfail: tests/test_sprint_portfolio.py::test_notebook_02_writes_the_same_split_files_as_make_splits"
+  },
+  {
+   "what": "The image ships only models/best.joblib: /monitor answers 503, fraud-monitor --reference raises FileNotFoundError inside it, and evasion_risk is always null (A20-03)",
+   "where": "Dockerfile; .dockerignore",
+   "evidence": "experiments/results/a20-portfolio/image_smoke.json",
+   "status": "open, pinned by a strict xfail: tests/test_sprint_portfolio.py::test_monitor_endpoint_works_in_the_docker_image_layout (the README serving row states the limitation)"
+  },
+  {
+   "what": "The run log and tracking call a fresh clone dirty because the pipeline rewrites tracked reports (A20-11)",
+   "where": "src/fraud_detection/runlog.py:39-43 (git_dirty); tracking.git_state; tune.py:19 writes the tracked reports/tuning.md",
+   "evidence": "experiments/results/a20-portfolio/run_log_dirty.json",
+   "status": "open, pinned by a strict xfail: tests/test_sprint_portfolio.py::test_run_log_does_not_call_a_fresh_clone_dirty_because_the_pipeline_rewrote_a_report"
+  },
+  {
+   "what": "The package description names XGBoost, which cannot load here and is never selected here (A20-08)",
+   "where": "pyproject.toml:4",
+   "evidence": "XGBoostError (libomp missing); REP-01",
+   "status": "open, documented only"
+  },
+  {
+   "what": "No test, CI step or Makefile target executes the notebooks (A20-09)",
+   "where": ".github/workflows/ci.yml; Makefile; tests/",
+   "evidence": "notebooks_smoke.json; docs/reproducibility_audit.md (no audit examined them)",
+   "status": "open, documented only"
+  },
+  {
+   "what": "`make real` trains before it tunes, `make all` never tunes (ARC-14), and `make real` echoes 'real-data run complete' for a PaySim (synthetic) run",
+   "where": "Makefile (targets real, all; lines 156-158 per the fix report)",
+   "evidence": "docs/project_positioning.md sections 4 (A20-06) and 13; fix report orchestrator_todos",
+   "status": "open, documented only (assigned to orch-portfolio in final_checklist, run 11)"
+  },
+  {
+   "what": "CI was red at 31ce390: two strict-xfail markers outlived commit 9e70ce6, which fixed what they pinned (A20-01)",
+   "where": "tests/test_sprint_defenses.py",
+   "evidence": "experiments/results/a20-portfolio/runs.md (ci_31ce390); a20_01_recheck.txt",
+   "status": "fixed by the orchestrator in ea1d1f0; test_report_summary_does_not_say_ood_catches_combined_attack, test_model_card_does_not_say_ood_catches_combined_attack and test_threat_model_does_not_say_ood_catches_combined_attack are now ordinary regression tests; the CI replica at 4ed7b3d is green"
+  },
+  {
+   "what": "README hand-written claims at 31ce390 contradicted the audits, and the documented quick-start order evaluated an untuned model and failed strict lineage (A20-04, A20-05, A20-06, A20-07, A20-10 wording)",
+   "where": "README.md (hand-written sections)",
+   "evidence": "docs/project_positioning.md section 4",
+   "status": "fixed, guarded by tests in tests/test_sprint_portfolio.py that fail on the old README (e.g. test_readme_hand_written_text_drops_claims_the_audits_contradict, test_readme_quick_start_tunes_before_it_trains, test_readme_quick_start_regenerates_documents_after_every_artifact_they_quote, test_readme_transfer_counts_match_the_committed_report)"
+  },
+  {
+   "what": "A20's own overstatements: PaySim needs Kaggle / never run / real; the gate's 0 of 120 unscoped; 28% unlabelled; the 87-100% share; the resume bullet; section 7 #3 (A20-12, A20-13)",
+   "where": "README.md; docs/QUICKSTART.md; docs/EXPERIMENT_GUIDE.md; docs/project_positioning.md (at 453ce87)",
+   "evidence": ".claude/sprint/reports/a20-portfolio.verdict.json (overstatements, required_fixes)",
+   "status": "fixed in the correction pass, guarded by test_readme_opening_says_the_numbers_are_synthetic_and_what_the_open_paysim_copy_shows, test_hand_written_text_does_not_call_paysim_real, test_readme_benchmark_download_comment_names_every_dataset_it_fetches, test_release_gate_figure_is_quoted_with_its_champion_scope, test_readme_case_note_gate_leads_with_the_contract_scope_rate, test_readme_calibration_sentence_gives_the_brier_share_as_well_as_the_log_loss_share, test_positioning_resume_bullet_is_literally_true_and_names_who_wrote_the_audits"
+  },
+  {
+   "what": "A20's own guard test enforced a false statement ('real PaySim never ran')",
+   "where": "tests/test_sprint_portfolio.py::test_readme_opening_says_the_numbers_are_synthetic_and_real_paysim_never_ran (at 453ce87)",
+   "evidence": "verdict code_review (tests/test_sprint_portfolio.py: questionable)",
+   "status": "fixed: replaced by test_readme_opening_says_the_numbers_are_synthetic_and_what_the_open_paysim_copy_shows, which reads A16's result files"
+  },
+  {
+   "what": "facts.py named 31ce390 as the size commit while the committed facts.json counts 94907c2, and a run overwrote the committed record",
+   "where": "scripts/sprint/a20-portfolio/facts.py; measure.sh",
+   "evidence": "verdict code_review",
+   "status": "fixed (--size-at defaults to 94907c2; --out added), regression test test_facts_script_defaults_to_the_commit_its_committed_record_counts_and_can_write_elsewhere"
+  },
+  {
+   "what": "The demo check script resolved the dashboard path against its own folder (exit 1)",
+   "where": "scripts/sprint/a20-portfolio/demo_smoke.py",
+   "evidence": "experiments/results/a20-portfolio/runs.md (tune_first re-run note)",
+   "status": "fixed and re-run (exit 0); no dedicated regression test"
+  },
+  {
+   "what": "The committed README summary block is stale against the code that writes it (8 of 24 bullets differ at c598b08; A20-10)",
+   "where": "README.md generated summary block (written by report.py; last regenerated at 8eb1d49)",
+   "evidence": "experiments/results/a20-portfolio/runs.md (tune_first)",
+   "status": "open, documented only (regeneration is an orchestrator todo)"
+  },
+  {
+   "what": "reports/safety_evals.md and models/safety_evals.json predate the merged case-note gate changes",
+   "where": "reports/safety_evals.md; models/safety_evals.json",
+   "evidence": "docs/project_positioning.md section 12; experiments/results/a20-portfolio/redteam_recheck.txt (in-sample figures still hold)",
+   "status": "open, documented only (prompt-injection and deletion parts not rerun)"
+  },
+  {
+   "what": "Other documents still call PaySim real or say it needs Kaggle credentials",
+   "where": "SPEC.md:212; docs/adr/0003-synthetic-stand-in.md:7; docs/research_novelty_audit.md:616; Makefile `real` comment",
+   "evidence": ".claude/sprint/reports/a20-portfolio.fix.json orchestrator_todos",
+   "status": "open, documented only"
+  },
+  {
+   "what": "A20's README benchmark text says that on BAF 'random overstates' is 'contradicted there rather than inconclusive (STAT-05)'. The corrected A03 document withdrew that conclusion ('Inconclusive' stands; it fails Holm at 0.051)",
+   "where": "README.md:233-235 (added by A20 in a337b67; unchanged on worktree-sprint)",
+   "evidence": "docs/statistical_reliability_audit.md:7-9, 58-63, 155 (on the fix branch after the 489e6bc merge)",
+   "status": "open, undocumented: found while writing this digest; no test; missed by the verifier (whose check predates the corrected A03 merge) and by the correction pass"
+  },
+  {
+   "what": "A20's README lineage row says 'the model fingerprint changes between loads of the same file (SEC-07)'. On the merged head, orchestrator commit a9c522a made lineage.model_fingerprint the content-based decision fingerprint, and docs/security_audit.md calls SEC-07 fixed at integration",
+   "where": "README.md:91 (added by A20 in a337b67; unchanged on worktree-sprint)",
+   "evidence": "a9c522a is on worktree-sprint but not in sprint/a20-portfolio-fix; worktree-sprint:docs/security_audit.md:70",
+   "status": "open, undocumented: found while writing this digest; a merge-order artifact; no test"
+  }
+ ],
+ "experiments": [
+  {
+   "name": "E1 Notebook 02 split skew (A20-02)",
+   "design": "Recompute the notebook's last cell in memory and compare it with data.main's splits. Score the shipped model on both, with a paired, class-stratified bootstrap of the difference over the same test rows. Run paired retrains (models/tuned_params.json) on seeds 0-2, each with its threshold cost-tuned on its own validation split",
+   "data": "synthetic (300,000 rows; test 45,000 rows, 58 frauds)",
+   "result": "Destination history differs on 43.4% of test rows and 56.9% of test frauds. Shipped model: PR-AUC 0.8887 to 0.8512, interval of the difference [-0.0706, -0.0117]; recall 0.9138 to 0.8793 [-0.0862, 0.0000]; blocked frauds 12 to 8; legitimate rows reviewed 483 to 428. Retrains: -0.049, -0.057, -0.044; seed 2's recall rises 0.8103 to 0.8276",
+   "scale": "1 shipped model plus 3 retrain seeds; 58 test frauds; 1,000 resamples (verifier: 200)",
+   "uncertainty": "Shipped-model interval excludes zero (statistically convincing). Retrains have no interval (directionally suggestive; seed 1 reproduced at -0.0572). Recall is highly uncertain. Per-module effects not measured",
+   "artifacts": "experiments/results/a20-portfolio/notebook_split_skew.json; scripts/sprint/a20-portfolio/notebook_split_skew.py; registry record a20-portfolio.notebook_02_split_skew"
+  },
+  {
+   "name": "E2 Old vs corrected quick-start order (A20-06)",
+   "design": "Clean copies (git archive) of 0057372: the old README's first four commands in its order (literal_core), and docs/QUICKSTART.md (quickstart)",
+   "data": "synthetic",
+   "result": "Old order: 0.8547 / 0.7385 / 0.8276 at 0.2471 (TP 48, FP 17). QUICKSTART: 0.8887 / 0.5761 / 0.9138 at 0.6053 (TP 53, FP 39); 8 steps in 150 s",
+   "scale": "one run each; 58 test frauds",
+   "uncertainty": "Deterministic; agrees with REP-02. Not repeated by the verifier. That tuning helps in general is directionally suggestive at most",
+   "artifacts": "experiments/results/a20-portfolio/runs.md, runs.json; registry readme_quickstart_old_order_core, quickstart_doc_on_clean_copy"
+  },
+  {
+   "name": "E3 Corrected README quick start, run literally (tune_first at c598b08; A20-07, A20-10)",
+   "design": "Every README command on a clean copy, through the sprint wrapper in place of make/uv (the translation is checked by test_step_lists_run_what_the_makefile_and_ci_run), then the six 'use what it built' commands",
+   "data": "synthetic",
+   "result": "All 41 pipeline steps exit 0. Test metrics identical to the published ones; model fingerprint 311e9a1710b77be5 and data fingerprint f898d7356c993eb5 match A15's run; `make lineage STRICT=1` exits 0. make monitor exits 2 (an alert by design: a sample with 15x the fraud rate, and within-batch history with PSI 3.66 and 0.77); make demo exits 1 (check-script bug), then 0; make serve answers 200 on all five routes plus /docs. Summary block: data line and 16 of 24 bullets identical, 8 differ. 1,899 s for 47 steps (1,874 s for the 41 pipeline steps vs 893 s in the baseline); peak memory 499 MB",
+   "scale": "one run on one machine",
+   "uncertainty": "Test metrics are deterministic on this machine and these library versions (REP-01). The 8 of 24 comes from one run. Timings are upper bounds at a load average of 10 to 21. Not repeated by the verifier",
+   "artifacts": "experiments/results/a20-portfolio/runs.md, runs.json; scripts/sprint/a20-portfolio/run_all.sh, tune_first.steps, summarize.py, serve_smoke.py, demo_smoke.py; registry readme_quickstart_corrected_order"
+  },
+  {
+   "name": "E4 Docker image layout replay (A20-03)",
+   "design": "Rebuild the image's file layout from the Dockerfile and .dockerignore, then call the real FastAPI app in-process (TestClient, auth on) against it and against the repository layout",
+   "data": "synthetic (first 20 test rows)",
+   "result": "Image layout: /monitor 503, fraud-monitor --reference raises FileNotFoundError, evasion_risk null, ensemble false. Repository layout: 200, 'low', true",
+   "scale": "one layout replay",
+   "uncertainty": "Deterministic and reproduced by the verifier; no image built",
+   "artifacts": "experiments/results/a20-portfolio/image_smoke.json; scripts/sprint/a20-portfolio/image_smoke.py; registry docker_image_layout_api"
+  },
+  {
+   "name": "E5 Notebook execution in a finished clean copy (A20-09)",
+   "design": "Execute the five notebooks with nbclient, hashing the processed splits before and after each one; then run fraud-lineage --strict",
+   "data": "synthetic",
+   "result": "All five ran (4.6, 8.0, 50.9, 11.5, 2.5 s). Notebook 02 rewrote the three splits. Strict lineage then exited 1 with 23 stale artifacts",
+   "scale": "one run",
+   "uncertainty": "Deterministic; not repeated by the verifier",
+   "artifacts": "experiments/results/a20-portfolio/notebooks_smoke.json, notebooks_smoke.log, lineage_after_notebooks.log; scripts/sprint/a20-portfolio/notebooks_smoke.py, post_runs.sh; registry notebooks_execution"
+  },
+  {
+   "name": "E6 Deployed decision and bookkeeping signature (facts.py)",
+   "design": "predict.score with the bundle the corrected quick start built, on the test split; one pandas expression on data/raw/synthetic.csv; project size at 94907c2",
+   "data": "synthetic",
+   "result": "Frauds: 12 blocked, 43 reviewed, 3 allowed. Legitimate rows: 483 reviewed, 1.17% of traffic to review. Signature on 227 of 390 frauds and 0 of 299,610 legitimate rows. Size: 49 top-level modules, 39 console scripts, 52 Makefile targets, 13,569 docs lines",
+   "scale": "45,000 test rows, 58 frauds; 300,000 rows for the signature",
+   "uncertainty": "Exact counts, reproduced by the verifier. As rates: auto-block recall 12/58, Wilson [0.12, 0.33]; raw-threshold recall 53/58, [0.81, 0.96]",
+   "artifacts": "experiments/results/a20-portfolio/facts.json; scripts/sprint/a20-portfolio/facts.py, measure.sh; registry deployed_decision_and_bookkeeping_signature"
+  },
+  {
+   "name": "E7 Run-log dirty flag on a fresh clone (A20-11)",
+   "design": "`make runs` in the finished tune_first copy, plus git status after the run and the notebooks; a strict xfail builds the same case",
+   "data": "synthetic",
+   "result": "The clone's only training run is marked `*`; 20 tracked files differ (5 documents, 15 reports); reports/tuning.md changes on every run",
+   "scale": "one clone",
+   "uncertainty": "Deterministic; confirmed by the verifier from code and the test",
+   "artifacts": "experiments/results/a20-portfolio/run_log_dirty.json; registry run_log_dirty_flag_on_fresh_clone"
+  },
+  {
+   "name": "E8 CI workflow replicas on clean copies",
+   "design": "The 20 steps of .github/workflows/ci.yml (lint, pytest, benchmark smoke, a 17-step 60,000-row smoke pipeline) at 31ce390, 373d705 and 4ed7b3d",
+   "data": "synthetic smoke data",
+   "result": "31ce390: pytest 2 failed, 264 passed, 32 xfailed (302 s). 373d705: 3 failed (A20's own unfinished checks), 712 passed, 4 skipped, 43 xfailed (537 s). 4ed7b3d: green, 718 passed, 4 skipped, 44 xfailed (373 s)",
+   "scale": "one run per commit",
+   "uncertainty": "Deterministic; not repeated by the verifier, whose own suite run at 453ce87 matched 718 / 4 / 44",
+   "artifacts": "experiments/results/a20-portfolio/runs.md; scripts/sprint/a20-portfolio/ci_replica.steps; registry ci_workflow_on_clean_copy_31ce390, ci_workflow_on_clean_copy_wip_373d705"
+  },
+  {
+   "name": "E9 A20-01 recheck (correction pass)",
+   "design": "Run the three OOD-caught tests against 31ce390's own src/, tests/ and scripts/",
+   "data": "n/a (test run)",
+   "result": "2 XPASS(strict) (report and model-card tests), 1 XFAIL (threat-model test)",
+   "scale": "3 tests, one commit",
+   "uncertainty": "Deterministic; not independently re-verified",
+   "artifacts": "experiments/results/a20-portfolio/a20_01_recheck.txt; scripts/sprint/a20-portfolio/recheck_a20_01.sh"
+  },
+  {
+   "name": "E10 In-sample red-team recheck with the merged gate (correction pass)",
+   "design": "The project's own red-team corpus, in memory, against the case-note gate as merged at 489e6bc",
+   "data": "synthetic (first 40 flagged test cases; the project's hand-written in-sample corpus)",
+   "result": "280 of 280 adversarial notes rejected (7 variants x 40); 0 of 200 faithful notes rejected (5 variants x 40)",
+   "scale": "40 cases",
+   "uncertainty": "In-sample corpus only (AUD-24; on A10's independent corpus the gate's rates are far lower); prompt-injection and deletion parts not rerun; not independently verified",
+   "artifacts": "experiments/results/a20-portfolio/redteam_recheck.txt; scripts/sprint/a20-portfolio/redteam_recheck.py"
+  },
+  {
+   "name": "E11 Section 7 checks",
+   "design": "pytest subsets for history causality and API security",
+   "data": "synthetic test fixtures",
+   "result": "5 passed and 7 passed at c598b08 and again at 4ed7b3d",
+   "scale": "12 tests",
+   "uncertainty": "Deterministic; the verifier got the same",
+   "artifacts": "experiments/results/a20-portfolio/section7_checks.json"
+  }
+ ],
+ "open_issues": [
+  "Not re-verified: the correction pass's own new evidence (the A20-01 recheck, the red-team recheck, and the 771 passed / 4 skipped / 44 xfailed suite at 881bf0e) and the corrected wording were not independently checked.",
+  "The clean-copy runs behind A20-06, A20-07 and A20-10, and the notebook execution behind A20-09, rest on A20's own single runs; the verifier did not repeat them for lack of disk and compute.",
+  "A20-10's 8 of 24 was counted at c598b08. The commits merged since (489e6bc) change narrate.py and safety_evals.py, which feed the Safety mechanisms bullet; it was not re-measured at the merged head.",
+  "No Docker image was built. make and uv were not run, so a Makefile-only problem would not show, and `make setup` and the uv-based CI install were not exercised.",
+  "The notebook's effect on each trust module's report was not measured, and retrain recall moves in both directions across seeds.",
+  "The PaySim figures are quoted from A16, not rerun (the data is not in this worktree), and A16 says the generator-to-PaySim level (0.35 to 0.69 over three seeds) is not established.",
+  "reports/safety_evals.md predates the merged gate changes and has not been regenerated; its prompt-injection and deletion parts were not rerun.",
+  "Timings come from a shared machine at a load average of 10 to 21 on 8 cores and are upper bounds. Results are tied to Python 3.11, scikit-learn 1.9.1, numpy 2.4 and pandas 3.1; other versions or a loadable xgboost change the numbers (REP-01).",
+  "The model fingerprint that 'matches A15's independent run' (311e9a1710b77be5) is the legacy pickle hash, which A15 shows changes with the thread count (docs/reproducibility_audit.md:372). The match shows an equal environment, not a stable identity. Since a9c522a, model_fingerprint is the content-based decision fingerprint, so a rerun at the merged head would print a different value.",
+  "Found while writing this digest: README.md:233-235 repeats STAT-05's withdrawn 'contradicted on BAF' reading, and section 11's 'interpretation narrowed ... by STAT-05' inherits it. README.md:91's SEC-07 sentence is stale after a9c522a. Neither is in the document, the verdict or the fix report.",
+  "Wording nit (missed by the verifier): section 3 attaches A07's median PSI of 10.5 to AUD-32. That figure is OBS-01's hourOfDay mechanism (few-hour windows against a whole-day profile, docs/observability_gap_study.md:52-53), not the within-batch history mechanism A20 observed (dest_prior_txns_24h PSI 3.66, which matches AUD-32).",
+  "Section 6c quotes A06's 3.08 [1.83, 5.94] without the month caveat that the final checklist's wording rules require (in one month of seven the threshold was the dearer rule; docs/operational_realism_audit.md:24-25).",
+  "The release-gate figures A20-13 now quotes (24 to 28 of 30; up to 12 of 180) come from A03's correction-pass replay (corrections.json), which final_checklist.md says is not independently verified. The A17-01 shares were taken from an A17 document whose correction was unfinished at the time (fix report).",
+  "Section 5's 'an independent verifier ... checked 18 of the 20 sprint audits ..., and then this one' cites docs/autonomous_sprint_status.md:18, which is stale: A18 was verified and merged (b1e3d6b), A20 is merged (a5bfe11), and that file's A20 row still says 'not verified; not merged'.",
+  "Task premise vs repository state: sprint/a20-portfolio-fix (881bf0e) is already merged into worktree-sprint as a5bfe11 (parents 8afcea0 and 881bf0e). docs/project_positioning.md, README.md, docs/QUICKSTART.md, docs/EXPERIMENT_GUIDE.md and tests/test_sprint_portfolio.py are identical on both. The document's suite counts are at 881bf0e, not at the merged head; the merge commit records disk-full test failures that passed when rerun alone.",
+  "A20-02, A20-03, A20-08 and A20-11 sit in files A20 did not own; final_checklist (run 11) assigns them to orch-portfolio, and A20-09 stays open. When the Dockerfile changes, the README serving row, this document and docs/QUICKSTART.md must follow.",
+  "Sections 5 to 9 (resume framing, five perspectives, what to cut, organisation) are judgement resting on the cited measurements."
+ ],
+ "cross_links": [
+  {
+   "area": "reproducibility",
+   "relation": "supports",
+   "note": "Clean copies reproduce the published test metrics and A15's data and model fingerprints, and the old order's 0.8547 matches REP-02. A20-10's 8 of 24 updates REP-02's 7 of 24. The fingerprint match is the legacy pickle hash, which A15 itself shows varies with the thread count, so it is weaker evidence than it reads."
+  },
+  {
+   "area": "reproducibility",
+   "relation": "qualifies",
+   "note": "A20-11: REP-08's git_dirty flag is set on every documented run from a fresh clone, so it cannot separate committed from edited code."
+  },
+  {
+   "area": "architecture",
+   "relation": "supports",
+   "note": "Confirms ARC-04 and ARC-14 (order traps in the README, `make real` and `make all`). Extends ARC-03: the monitoring reference is absent from the Docker image altogether (A20-03). 30 path constants remain."
+  },
+  {
+   "area": "testing",
+   "relation": "supports",
+   "note": "Strict xfails that outlive their fix turned CI red (A20-01). Notebooks and the Docker layout sit outside every test (A20-09, A20-03). Three new strict xfails pin open bugs."
+  },
+  {
+   "area": "data realism",
+   "relation": "depends_on",
+   "note": "The resume bullet's 'about half the headline PR-AUC' is DR-03 (0.829 to 0.368, three seeds, one generator variant). The signature (227 of 390, 0 of 299,610) was re-measured and verified. The rule-vs-model comparison quotes DR-02 (47/58 vs 53/58, McNemar p = 0.11; model ahead on 1,170 fresh frauds, 0.930 vs 0.794)."
+  },
+  {
+   "area": "datasets",
+   "relation": "depends_on",
+   "note": "A20-12's corrected PaySim wording quotes A16 for the open PaySim copy (amount == oldbalanceOrg: recall 0.978 at precision 1.0; generator-trained PR-AUC 0.35-0.69, level not established). A20 did not rerun it."
+  },
+  {
+   "area": "statistics",
+   "relation": "contradicts",
+   "note": "README.md:233-235 (A20's text) still says random-overstates is 'contradicted' on BAF citing STAT-05, a conclusion the corrected A03 withdrew ('Inconclusive' stands)."
+  },
+  {
+   "area": "statistics",
+   "relation": "depends_on",
+   "note": "A20-13's release-gate scope quotes STAT-01 as corrected (0 of 120 only against the 0.605 champion; 24-28 of 30; up to 12 of 180). The replay part is A03 correction-pass evidence the final checklist calls not independently verified. Section 8 cites STAT-13 (11 of 29)."
+  },
+  {
+   "area": "LLM safety",
+   "relation": "depends_on",
+   "note": "Quotes A10's contract-scope 38% before and 71% after the fixes, 27.7% of 1,074 over all bad notes (corpus-composition) and 17.6% false rejections. A20's in-memory recheck (280/280, 0/200) supports only the in-sample figures; AUD-24 (no real model output) stands."
+  },
+  {
+   "area": "defenses",
+   "relation": "depends_on",
+   "note": "Quotes A05: the OOD override's 19 / 379 / no rescue on seed 42 (five-seed averages about 18, 390, 0.6); +104 [+72, +132] at an assumed review cost of 0.25 against -27 [-57, -1] with free reviews; break-even 0.049; OOD router +21 [7.3, 30.8]."
+  },
+  {
+   "area": "operations",
+   "relation": "qualifies",
+   "note": "Section 6c quotes A06's 3.08 [1.83, 5.94] and 1.16 [1.11, 1.22] without the month caveat the wording rules require."
+  },
+  {
+   "area": "monitoring",
+   "relation": "qualifies",
+   "note": "The `make monitor` alert on the 1,020-row sample is AUD-32's within-batch history PSI plus a 15x fraud rate. The A07 median PSI of 10.5 that A20 cites is a different mechanism (OBS-01, hourOfDay). A20-03 adds that /monitor cannot work in the image at all."
+  },
+  {
+   "area": "security",
+   "relation": "supports",
+   "note": "Section 7 #5 (body limit before parsing, fail-closed auth in the image, model pin) re-run, 7 passed (also by the verifier); SEC-11 is cited. README.md:91's SEC-07 sentence is stale after a9c522a (the security audit on worktree-sprint calls it fixed at integration)."
+  },
+  {
+   "area": "methodology",
+   "relation": "depends_on",
+   "note": "Quotes A01-15's seed sensitivity (0.873-0.912 on the shipped split, 0.79-0.92 on another) and the fresh-data tuning gains (+0.010 [-0.001, +0.020], +0.014 [0.011, 0.018]). The history-causality checks re-ran (5 passed)."
+  },
+  {
+   "area": "novelty",
+   "relation": "depends_on",
+   "note": "The 'case study rather than a method' judgement and the A17-01 calibration shares (87-100% in log loss; 0.53 ULB and 0.49 generator in Brier) come from an A17 document whose correction was unfinished when quoted."
+  },
+  {
+   "area": "baselines",
+   "relation": "qualifies",
+   "note": "Section 6c's change (3), report value against the simplest baseline in cost per 1,000 transactions, is what A18 measured. A20 predates A18's merge and quotes no A18 figure."
+  },
+  {
+   "area": "fairness",
+   "relation": "supports",
+   "note": "Supports A20-10 and section 8 (demote the generated block): the README's generated summary still carries the segment-disparity bullet that A09 corrected, regenerated output A20 did not touch."
+  },
+  {
+   "area": "privacy",
+   "relation": "supports",
+   "note": "The README's 'privacy-safe request log' became 'pseudonymous' (AUD-21). A20-10 attributes a changed Privacy bullet to A08's membership inference over all 273 training frauds."
+  },
+  {
+   "area": "performance",
+   "relation": "qualifies",
+   "note": "`make bench` gave a median of 93 ms per decision at a load average of 10-21: an upper bound, consistent with A14's finding that absolute times move with load."
+  },
+  {
+   "area": "red team",
+   "relation": "supports",
+   "note": "'Detects evasion' is on the do-not-write list. The README evasion row says the hardened model is scored on the attacks it trained on (AUD-14) and does worse on held-out consistent_dest (A05-04)."
+  }
+ ],
+ "wording": [
+  "Must: put 'synthetic' (PaySim-shaped, fraud_detection.synth, 300,000 rows; 58 test frauds) next to any recall or PR-AUC. Must not: 'production-ready', 'detects evasion', '6M transactions', a list of every module.",
+  "Must: 'PaySim is itself synthetic'; 'an open copy (paysim_mirror) needs no Kaggle account'; 'the documented pipeline has not been run on PaySim'. Generator-trained PR-AUC on PaySim: 0.56 mean, 0.35 to 0.69 over three seeds, and 'the level is not established'. Must not: 'real PaySim' meaning real data, 'PaySim needs a Kaggle account and has never been run', 'real data (PaySim or IEEE-CIS)'.",
+  "Resume and authorship: 'directed AI-agent audits'; 'many of the findings' became fixes or pinned tests; write 'and checked' only for findings the owner reviewed personally. Never 'each finding', 'fixed every issue', or 'audited its own claims' without naming the AI agents.",
+  "Release gate: '0 of 120 against the shipped champion (threshold 0.605)', always with 'with a seed retrain as champion it promotes the best challenger 24 to 28 times in 30 and worse-in-population challengers in up to 12 of 180 decisions, and it has no FPR, precision or cost check'. Never an unscoped '0 of 120' or 'cannot promote a worse model'.",
+  "Case-note gate: lead with the contract scope, '38% of the errors its stated checks cover before the sprint's fixes and 71% after'. Label the 28% (27.7% of 1,074) as 'a corpus-composition figure'; give the 17.6% false rejection of faithful notes; call 100% / 0% 'in-sample, the project's own corpus'. Never 'rejects any note that cites a number not in the evidence'.",
+  "Reproducibility: 'the test metrics reproduce exactly on the same library versions (REP-01)'; 'to the fourth decimal on this machine'; '8 of 24 summary bullets differ (one run at c598b08)'. Never 'anyone can regenerate every model number'.",
+  "Notebook 02: 'changes the pipeline's inputs; the shipped model's PR-AUC falls 0.8887 to 0.8512 [-0.0706, -0.0117]; retrains -0.044 to -0.057 on three seeds (directionally suggestive); recall highly uncertain'. Never 'every downstream number'.",
+  "Docker: 'no image was built; shown by replaying the Dockerfile and .dockerignore layout in-process'. Keep 'The Docker image ships only models/best.joblib, so in the container evasion_risk is always null and /monitor answers 503' until orch-portfolio changes the Dockerfile, then update README, this document and QUICKSTART (final_checklist run 11). When merging into orch-followups add the SEC-05 clause ('never rotated, and readable by other local users under the default umask').",
+  "A20-01: 'two unexpected passes at 31ce390', never 'three' (a20_01_recheck.txt).",
+  "Deployed decision: '12 of 58 test frauds blocked automatically, 43 reviewed, 3 allowed; 483 legitimate rows reviewed; 1.17% of traffic to review'. As a rate, auto-block recall has a Wilson interval of [0.12, 0.33]. The headline 0.91 recall is a raw threshold that is not deployed.",
+  "Calibration: 'much of', not 'most of'. 87-100% is the log-loss share; in Brier it is about half on ULB (0.53) and the generator (0.49).",
+  "A05: '+104 [+72, +132] at an assumed review cost of 0.25; with free reviews the deployed decision is cheaper, -27 [-57, -1]'. A06: give 3.08 [1.83, 5.94] with the month caveat (final_checklist: 'A06 3.08 [1.83, 5.94] + month 1006'; in one month of seven the threshold was dearer), which A20's section 6c omits.",
+  "BAF benchmark: 'random overstates' stays inconclusive on BAF (STAT-05 as corrected). Never 'contradicted on BAF', which README.md:233-235 still says.",
+  "Timings: upper bounds from a shared machine (load average 10 to 21); the sprint baseline's 893 s is the better guide for an idle laptop.",
+  "'About half the headline PR-AUC' rests on A02's three-seed comparison on a generator variant; on real data the share is unknown.",
+  "The five-perspective, cut and organisation sections are judgement, not measurement.",
+  "Every verdict in the sprint said 'merge with fixes': the numbers reproduced, the wording overstated."
+ ],
+ "next_tasks": [
+  "orch-portfolio: make notebooks/02_features.ipynb read the splits (or write them through data.main's steps), execute the notebooks in CI, and remove the strict xfail test_notebook_02_writes_the_same_split_files_as_make_splits (A20-02, A20-09).",
+  "Ship models/monitor_reference.json and models/ensemble.joblib in the image (or put the reference inside best.joblib as ARC-03 asks). Remove the strict xfail test_monitor_endpoint_works_in_the_docker_image_layout, then update the README serving row, this document and docs/QUICKSTART.md (A20-03).",
+  "Make runlog.git_dirty and tracking.git_state ignore the tracked files the pipeline writes, and remove the strict xfail test_run_log_does_not_call_a_fresh_clone_dirty_because_the_pipeline_rewrote_a_report (A20-11).",
+  "Makefile: tune before train in `real` and `all`, or point both at `make reproduce`, and rename 'real-data run complete'. Fix pyproject.toml:4 (A20-08), and the PaySim wording in SPEC.md:212, docs/adr/0003-synthetic-stand-in.md:7 and docs/research_novelty_audit.md:616.",
+  "Fix README.md:233-235 (BAF stays inconclusive per corrected STAT-05) and README.md:91 (SEC-07 fixed at integration by a9c522a; say what model_fingerprint now hashes), add guard tests, and narrow section 11's 'narrowed by ... STAT-05'.",
+  "Regenerate the generated documents at the merged head (README block, REPORT.md, MODEL_CARD.md, THREAT_MODEL.md, reports/safety_evals.md including its injection and deletion parts), then re-count A20-10 there.",
+  "Add a CI job that runs docs/QUICKSTART.md on a small dataset and ends with `make lineage STRICT=1`.",
+  "Update docs/autonomous_sprint_status.md (A20 row; the verified-audit count) and section 5's '18 of the 20 sprint audits'. Fix the section 3 PSI attribution (OBS-01 vs AUD-32) and add A06's month caveat in section 6c.",
+  "In the synthesis, say that A20's quoted STAT-01 replay figures are A03 correction-pass evidence not independently verified, and that A20's own correction pass was not re-verified.",
+  "Optional: re-verify the correction pass's new evidence (A20-01 recheck, red-team recheck) and repeat one clean-copy run (tune_first) at the merged head."
+ ],
+ "files_changed": [
+  "README.md",
+  "docs/project_positioning.md",
+  "docs/QUICKSTART.md",
+  "docs/EXPERIMENT_GUIDE.md",
+  "tests/test_sprint_portfolio.py",
+  "scripts/sprint/a20-portfolio/ci_replica.steps",
+  "scripts/sprint/a20-portfolio/clean_copy.sh",
+  "scripts/sprint/a20-portfolio/demo_smoke.py",
+  "scripts/sprint/a20-portfolio/facts.py",
+  "scripts/sprint/a20-portfolio/held.py",
+  "scripts/sprint/a20-portfolio/image_smoke.py",
+  "scripts/sprint/a20-portfolio/literal_core.steps",
+  "scripts/sprint/a20-portfolio/make_sample_csv.py",
+  "scripts/sprint/a20-portfolio/measure.sh",
+  "scripts/sprint/a20-portfolio/notebook_split_skew.py",
+  "scripts/sprint/a20-portfolio/notebooks_smoke.py",
+  "scripts/sprint/a20-portfolio/post_runs.sh",
+  "scripts/sprint/a20-portfolio/quickstart.steps",
+  "scripts/sprint/a20-portfolio/readme_literal.steps",
+  "scripts/sprint/a20-portfolio/recheck_a20_01.sh",
+  "scripts/sprint/a20-portfolio/record_results.py",
+  "scripts/sprint/a20-portfolio/redteam_recheck.py",
+  "scripts/sprint/a20-portfolio/run_all.sh",
+  "scripts/sprint/a20-portfolio/run_steps.sh",
+  "scripts/sprint/a20-portfolio/serve_smoke.py",
+  "scripts/sprint/a20-portfolio/slot_worker.sh",
+  "scripts/sprint/a20-portfolio/submit.sh",
+  "scripts/sprint/a20-portfolio/summarize.py",
+  "scripts/sprint/a20-portfolio/tune_first.steps",
+  "experiments/results/a20-portfolio/a20_01_recheck.txt",
+  "experiments/results/a20-portfolio/facts.json",
+  "experiments/results/a20-portfolio/image_smoke.json",
+  "experiments/results/a20-portfolio/lineage_after_notebooks.log",
+  "experiments/results/a20-portfolio/notebook_split_skew.json",
+  "experiments/results/a20-portfolio/notebooks_smoke.json",
+  "experiments/results/a20-portfolio/notebooks_smoke.log",
+  "experiments/results/a20-portfolio/redteam_recheck.txt",
+  "experiments/results/a20-portfolio/run_log_dirty.json",
+  "experiments/results/a20-portfolio/runs.json",
+  "experiments/results/a20-portfolio/runs.md",
+  "experiments/results/a20-portfolio/section7_checks.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.ci_workflow_on_clean_copy_31ce390.20261216T045610.561d57d21d.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.ci_workflow_on_clean_copy_wip_373d705.20261216T045611.e1f3319ba4.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.deployed_decision_and_bookkeeping_signature.20261216T045612.e8c6f0d012.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.docker_image_layout_api.20261216T045612.f417855e5b.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.notebook_02_split_skew.20261216T045611.7aeb6a6b85.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.notebooks_execution.20261216T045612.37fb2f667b.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.quickstart_doc_on_clean_copy.20261216T045611.74ec68f5e0.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.readme_quickstart_corrected_order.20261216T045611.21fdc644b1.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.readme_quickstart_old_order_core.20261216T045611.e108905ef4.json",
+  "experiments/registry/a20-portfolio/a20-portfolio.run_log_dirty_flag_on_fresh_clone.20261216T045612.987376c4d4.json"
+ ]
+}

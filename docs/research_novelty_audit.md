@@ -103,7 +103,11 @@ That combination is a case study in claim validity. It is not a new method.
    a three-seed point estimate (sd 0.0213) with 0.02 and gives no interval, although the function's docstring says
    verdicts come from intervals. The 95% interval is [0.011, 0.134], so the verdict is inconclusive. Deciding it at
    that sd would take about 480 seeds. A strict expected-failure test pins this. The verifier reproduced it with its
-   own code. See section 5.2.
+   own code. See section 5.2. (Orchestrator's note, 26 December: fixed in the merge of `sprint/orch-c7-fix`
+   (`ceead1f`). C7 is now decided by the chi-square interval, and the regenerated `reports/benchmark_datasets.md`
+   calls `ulb_creditcard` inconclusive and `synthetic_paysim` contradicted, its interval [0.027, 0.323] excluding
+   0.02; the test is an ordinary test. The five seeds the statistics audit asks for (its P5) wait for a rerun of the
+   benchmark, which has three.)
 5. **A17-05.** At `8cbd19a` the privacy audit reported membership-inference AUC on 58 against 58 frauds. The metric
    the field now uses (true-positive rate at a low false-positive rate; Carlini et al. 2022) cannot be resolved below
    1.7% FPR on that sample. I re-scored the attack with all 273 training frauds against 117 held-out frauds:
@@ -164,7 +168,7 @@ the independent verifier's verdict (section 11).
 | A17-01 | LOW (MEDIUM before verification) | yes | **Part of C3 ("isotonic calibration improves Brier", "robust everywhere") and of the audit's claim 18 is the undoing of class-weighted training.** A label-free correction recovers about half of C3's Brier gain on ULB and `synthetic_paysim` and nearly all of it on BAF and Handbook. Isotonic regression still adds a significant gain beyond the correction in every run, and it still helps the pre-specified unweighted comparators. C3's direction holds, but its size reflects the training choice as well as calibration or the datasets. | The benchmark trains with `class_weight="balanced"` (`benchmarks/configs/benchmark.toml:15`; served model `train.py:54`). Label-free share of the isotonic gain (Brier / log loss): ULB 0.53 / 0.97, BAF 1.00 / 0.99, Handbook 1.00 / 1.00, synthetic 0.49 / 0.87. Isotonic beyond the label-free correction, Brier: interval excludes zero in 8 of 8 runs. Isotonic minus raw, Brier, for the pre-specified unweighted comparators: B 8 of 8 runs, B2 8 of 8 runs, which are 4 distinct models because B2 is deterministic (ULB B2 -0.000110 [-0.000228, -0.000006]; Handbook B -0.000143 [-0.000185, -0.000103]). Post-hoc B3 (L2 = 1): no detectable change on ULB (0 of 3 seeds significant) or Handbook, worse on synthetic seed 0 only, better on BAF. On ULB, B3's raw Brier is below the benchmark's calibrated Brier (0.000459 against 0.000516), significantly on seed 0 only; the pre-specified B2's raw Brier is above it in 8 of 8 runs (ULB seed 0 +0.000449 [+0.000247, +0.000666]). Main pipeline (N1b): unweighted refit raw Brier 0.000343 against 0.000338 calibrated (+0.000004 [-0.000114, +0.000122]); in log loss the calibrated model leads by 0.21 of the isotonic gain (+0.000532 [-0.000211, +0.001434]). | N1, N1b (section 10) | open; **partially confirmed** (numbers reproduce; the interpretation is narrowed here) |
 | A17-02 | LOW | yes | **C5 ("a cost-tuned threshold beats 0.5") tests against a weak baseline.** Under class weighting, 0.5 on the raw score flags whenever p > 1/(1+r), about the training prevalence (0.2% on ULB). The tuned thresholds (0.79-0.98) sit near the Bayes threshold on the reweighted scale (0.979 ULB, 0.987 synthetic). | Per-dataset and per-run costs in section 5.1. The calibrated rule p >= 1/11 is the deployed decision without its review band (`calibration.py:79-84`; lines 75-77 at `8cbd19a`). It costs 215 against 228 for the tuned threshold on ULB (mean of 3 seeds) and 22,574 against 23,219 on BAF. The tuned threshold is never significantly better (0 of 8 runs). The point estimates favour it on Handbook (+71 [-14, +149]), synthetic seed 0 (+23 [-8, +61]) and ULB seed 1 (+15 [-16, +57]). The Bayes threshold on the raw scale is unreliable: on `synthetic_paysim` seeds 1 and 2 the early-stopped model never scores that high, so it flags nothing (cost 710 against 137-145). | N1 | open; **confirmed** (wording narrowed: non-significance, not equivalence) |
 | A17-03 | LOW | yes | **C6 ("abstaining on the 5% least certain lowers the error rate") is predictable without labels** from the calibrated probabilities. Its "holds" is the expected behaviour of a calibrated score near its decision threshold, not independent evidence. | The label-free prediction has the observed sign in 8 of 8 dataset-seed runs. That sign is nearly guaranteed by the ordering rule, because the rows nearest the threshold carry the largest expected error, so the agreement is weak evidence beyond the argument. The magnitude is 0.19 to 1.06 times the observed change (the calibrated probabilities underestimate test error under the temporal split). | N1 | open; **confirmed** |
-| A17-04 | MEDIUM | yes | **"Contradicted: PR-AUC is not stable across seeds on the real data" is not supported.** C7 compares a 3-seed point sd with 0.02, with no interval, contrary to the verdict function's own docstring. | `report.py:126-129` (rule), `report.py:80-82` (docstring); ULB sd 0.0213, 95% CI [0.011, 0.134]; about 480 seeds needed at that sd; README.md:147-148. | N2; `tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty` (strict xfail) | open (xfail pinned); **confirmed** (reproduced with the verifier's own code) |
+| A17-04 | MEDIUM | yes | **"Contradicted: PR-AUC is not stable across seeds on the real data" is not supported.** C7 compares a 3-seed point sd with 0.02, with no interval, contrary to the verdict function's own docstring. | `report.py:126-129` (rule), `report.py:80-82` (docstring); ULB sd 0.0213, 95% CI [0.011, 0.134]; about 480 seeds needed at that sd; README.md:147-148. | N2; `tests/test_sprint_novelty.py::test_c7_verdict_reflects_seed_uncertainty` (strict xfail until `ceead1f`, an ordinary test since) | open (xfail pinned) until the merge of `sprint/orch-c7-fix` (`ceead1f`, 26 December), which fixed it: C7 is decided by the chi-square interval (`benchmark/report.py:150-154`), and the regenerated `reports/benchmark_datasets.md` gives ULB inconclusive and `synthetic_paysim` contradicted ([0.027, 0.323]); **confirmed** (reproduced with the verifier's own code) |
 | A17-05 | LOW | yes | **The privacy audit's metric cannot see the regime the MI literature uses.** AUC on 58 against 58 frauds at `8cbd19a`; at most 1/58 = 1.7% FPR resolution. | Random forest TPR 0.20 [0.10, 0.32] at 5% FPR (chance 0.05). Booster TPR 0.051 at 5% FPR, AUC 0.583 [0.515, 0.647] with 117 non-members (borderline, see 5.3). About a tenth of the 273 "members" were held out by the booster's early stopping (`train.py:55-56`, `validation_fraction=0.1`) and never fitted on, which pulls the booster's estimate toward chance. `privacy.py:45-63` at `8cbd19a`; it has since changed to use every training fraud. | N3 | open; **confirmed** (early-stopping caveat added); partly addressed since by `docs/privacy_deep_audit.md` |
 | A17-06 | INFO | yes | **No component of the project was found to be novel relative to the verified prior work.** The closest precedents are named in section 4, with several from 2024-2026. The candidate contribution is the integration plus the claim audit (section 6). | Section 4; `experiments/results/a17-novelty/verified_citations.json` (100 entries, 99 verified); about 75 searches | literature check | assessment; **partially confirmed** (the verifier found the two closest preprints exist as cited; the blanket claim is bounded by the search) |
 | A17-07 | LOW | no | **The README still states claims the audit invalidated.** Not new; this adds exact locations. | README.md:34 "ten times further away" (AUD-13); README.md:54 "privacy-safe request log" (AUD-21) and "evasion-risk flag" (AUD-11); README.md:228 "doubles as an evasion detector" (AUD-11); README.md:232 "targeted-audit remedy" (AUD-17); REPORT.md:303 "a usable attack signal" (AUD-11). | read the lines | confirmed prior (AUD-11, 13, 17, 21); **confirmed** |
@@ -356,7 +360,8 @@ eight conclusions, part of the evidence comes from construction or a weak baseli
 - C5 is tested against a weak baseline;
 - C6's sign is nearly guaranteed by its own rule.
 
-One verdict, C7, ignores its own uncertainty (section 5.2).
+One verdict, C7, ignores its own uncertainty (section 5.2; orchestrator's note, 26 December: fixed in the merge of
+`sprint/orch-c7-fix`, `ceead1f`).
 
 ### 4.9 From synthetic to real data
 
@@ -675,7 +680,7 @@ PR-AUC: served 0.8887, unweighted refit 0.8519 (one split, 58 frauds; the audit'
 **Question.** C7 is decided by `src/fraud_detection/benchmark/report.py:126-129`: "holds" if the sample sd of test
 PR-AUC over the three seeds is below 0.02, otherwise "contradicted". There is no interval, although the function's
 docstring (`report.py:80-82`) says verdicts come from 95% intervals. Under a normal model the 95% interval for an sd
-estimated from n = 3 values is [0.52 s, 6.29 s].
+estimated from n = 3 values is [0.52 s, 6.28 s].
 
 | Dataset | Nature | sd over 3 seeds | 95% CI for sd | published verdict | interval verdict | seeds needed at this sd | seed sd / test-sampling half-width |
 |---|---|---|---|---|---|---|---|
@@ -708,6 +713,15 @@ Independent verification reproduced this with its own chi-square code. It got th
 all 16 rows (ULB temporal native: PR-AUC 0.7551, 0.7925, 0.7563; sd 0.0213; CI [0.0111, 0.1337]). It confirmed that
 `report.py:126-129` uses the point sd while the docstring at lines 80-82 claims intervals. By its own approximate
 calculation, roughly 430-480 seeds would be needed, consistent with the 480 above.
+
+Orchestrator's note, 26 December: fixed in the merge of `sprint/orch-c7-fix` (`ceead1f`). `benchmark/report.py`
+now decides C7 from this chi-square interval (`sd_interval`, lines 89-97; the verdict at lines 150-154), the test
+above is an ordinary test, and the regenerated `reports/benchmark_datasets.md` gives the four verdicts of the column
+"interval verdict": `ulb_creditcard` inconclusive, sd 0.0213 [0.0111, 0.1337]; `synthetic_paysim` contradicted,
+0.0514 [0.0268, 0.3233], which excludes 0.02; `baf_base` and `handbook_sim` hold. The report also says that the
+statistics audit asks for at least five seeds (its P5); `benchmark-v1` has three, so that part waits for a rerun of
+the benchmark. The upper factor in the first paragraph read 6.29 until this note; the exact value is 6.2847, which
+the report prints as 6.28.
 
 ### 5.3 N3: the privacy audit at low false-positive rates (A17-05)
 
@@ -975,14 +989,18 @@ In order of value per unit of effort:
    the audit's claim 18. Report the label-free baseline next to isotonic, and say how much of C3's Brier gain it
    accounts for (about half on ULB and `synthetic_paysim`, nearly all on BAF and Handbook) and that isotonic
    regression still adds a significant gain beyond it. Fix the C7 rule so it uses an interval (A17-04's strict
-   expected-failure test starts passing when that is done).
+   expected-failure test starts passing when that is done). (Orchestrator's note, 26 December: the C7 rule uses the
+   interval since the merge of `sprint/orch-c7-fix` (`ceead1f`), and the README's C7 bullet now follows the
+   regenerated benchmark report.)
 2. **Add the controls to the benchmark runner**: an unweighted model and the prior-corrected score beside the
    isotonic one for C3, the Bayes threshold beside the tuned one and 0.5 for C5, and the label-free prediction for C6.
    Report a C conclusion as informative only when the outcome was not predictable without test labels.
 3. **Report privacy at low false-positive rates** with the number of non-members that bounds the resolution. Add one
    stronger attack (shadow models or LiRA) before saying any model leaks "far less". Since this audit, the privacy
    study (`docs/privacy_deep_audit.md`) has done both outside `privacy.py`. What remains is to carry its results into
-   the README, which still gives the booster's single-draw AUC of 0.538 (README.md:113).
+   the README, which still gives the booster's single-draw AUC of 0.538 (README.md:113). (Orchestrator's note,
+   26 December: the README now gives the study's 40-world results, from section 1 of `docs/privacy_deep_audit.md`,
+   in a hand-written sentence after its generated summary.)
 4. **Remove from the README** the five claims the audit invalidated (A17-07). The project's credibility now rests on
    its audit, and stale headline claims undercut it more than they help.
 5. **Run section 6.2's experiment 1** (frozen, pre-registered re-run on fresh data) before any write-up. Without it,
@@ -1028,8 +1046,9 @@ run-by-run Brier and C5 tables and the N1b gap in both losses. The second correc
 isotonic column, a contrast the calibration script already recorded. `summarize.py` reads the same committed JSON
 files, so no experiment was re-run for either correction.
 
-Tests, including the strict expected-failure test for A17-04, regression tests for the corrected summary tables and
-a check that this document copies the generated N1 tables:
+Tests, including the strict expected-failure test for A17-04 (an ordinary test since the merge of
+`sprint/orch-c7-fix`, `ceead1f`, 26 December), regression tests for the corrected summary tables and a check that
+this document copies the generated N1 tables:
 
 ```bash
 $PY -m pytest -q tests/test_sprint_novelty.py

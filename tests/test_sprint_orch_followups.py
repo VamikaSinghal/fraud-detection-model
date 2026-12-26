@@ -1,5 +1,5 @@
 """Orchestrator follow-ups handed over by the sprint's correction agents (security A13, fairness A09, the orch-docs
-review), each pinned here.
+review, defenses A05 and novelty A17), each pinned here.
 
 - Makefile docker hint: the image fails closed without a key (FRAUD_REQUIRE_API_KEY=1), so the printed run command
   binds to localhost and passes FRAUD_API_KEY (docs/security_audit.md SEC-02).
@@ -13,6 +13,9 @@ review), each pinned here.
   FAIR-09, FAIR-10).
 - The release gate and the scorecard measure disparity with training-fitted groups, as fairness.py does (AUD-37).
 - The A05 decision study's per-type thresholds fall back to the global threshold for a type validation never saw.
+- reports/uncertainty.md gives the ensemble's disagreement ratio and the independent audit's verdict on it, instead of
+  concluding from a ratio above 3 that spread is "a usable attack signal" (AUD-11: the ratio is a proxy for the score;
+  docs/defense_effectiveness_audit.md section 5, A17-07). The golden copies carry the new sentence.
 """
 
 import importlib.util
@@ -27,7 +30,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fraud_detection import config, fairness, release, report, safety_evals, scorecard
+from fraud_detection import config, fairness, release, report, safety_evals, scorecard, uncertainty
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "experiments" / "results" / "a11-architecture" / "golden"
@@ -234,3 +237,38 @@ def _decisions():
 def test_decision_study_gives_an_unseen_type_the_global_threshold():
     got = _decisions().seg_thresholds({"TRANSFER": 0.9}, np.array(["TRANSFER", "DEBIT"]), 0.4)
     assert got.tolist() == [0.9, 0.4]
+
+
+# ------------------------------------------------------------------------------------- ensemble disagreement (AUD-11)
+def _disagreement(ratio: float) -> pd.DataFrame:
+    """The groups uncertainty.write_report reads, the `combined` attack's mean spread `ratio` times the legit one."""
+    return pd.DataFrame({"group": ["legit", "clean fraud", "combined"], "n": [20_000, 58, 58],
+                         "mean_score": [0.002, 0.87, 0.52], "mean_std": [0.001, 0.04, 0.001 * ratio],
+                         "share_std_over_0.1": [0.003, 0.14, 0.33]})
+
+
+@pytest.mark.parametrize("ratio", [80.0, 2.0])
+def test_uncertainty_report_gives_the_ratio_and_the_audits_verdict_and_no_conclusion_of_its_own(tmp_path, ratio):
+    """The old text called spread "a usable attack signal" above a ratio of 3 and "not a reliable attack signal"
+    below it. AUD-11 found the ratio mostly reflects the score, whatever its size, so the report now states the ratio
+    and that verdict, in the audit's terms."""
+    finding = next(f for f in json.loads((DOCS / "audit_findings.json").read_text())["findings"] if f["id"] == "AUD-11")
+    assert "the ratio mostly reflects that attacked frauds get intermediate scores" in finding["problem"]
+    assert "adds little information beyond the score itself" in finding["impact"]
+    summary = {"k": 5, "model": "hist_gradient_boosting", "single_pr_auc": 0.89, "single_roc_auc": 0.98,
+               "ensemble_pr_auc": 0.89, "ensemble_roc_auc": 0.99}
+    abst = pd.DataFrame([{"review_rate": 0.001, "std_cutoff": 0.24, "frauds_in_review": 4, "auto_fn": 5,
+                          "auto_fp": 19, "auto_cost": 69.0}])
+    out = tmp_path / "uncertainty.md"
+    uncertainty.write_report(summary, _disagreement(ratio), abst, {}, path=out)
+    text = out.read_text()
+    assert f"is {ratio:.0f}x the disagreement on legitimate traffic. {uncertainty.SPREAD_VERDICT}\n" in text
+    assert "usable attack signal" not in text and "reliable attack signal" not in text
+    assert uncertainty.SPREAD_VERDICT.endswith("(audit AUD-11, on the project's synthetic data).")
+
+
+@pytest.mark.parametrize("name", ["reports/uncertainty.md", "REPORT.md"])
+def test_golden_copies_carry_the_disagreement_verdict(name):
+    text = (GOLDEN / name).read_text()
+    assert f"80x the disagreement on legitimate traffic. {uncertainty.SPREAD_VERDICT}" in text
+    assert "usable attack signal" not in text
