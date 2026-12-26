@@ -198,6 +198,13 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 
 <!-- summary:end -->
 
+The privacy bullet rests on one split and the weakest attack: on 40 fresh draws of this project's synthetic
+generator, `docs/privacy_deep_audit.md` finds that the served booster does leak under that same attack (AUC 0.583
+[0.567, 0.598]), and that an attacker who trains shadow models on the true generator with the training recipe
+(offline LiRA) identifies 27.5% of the random forest's training frauds and 5.3% of the booster's at a 1%
+false-positive rate, read off 4,680 non-member frauds pooled over the draws (an independent verifier confirmed both
+findings on six of the draws).
+
 ## Multi-dataset benchmark
 
 The question: how much of the performance, and of the trust conclusions, survives when the data-generating process
@@ -226,20 +233,26 @@ What it found (run `benchmark-v1`, three seeds; full tables in `reports/benchmar
   score, and abstaining on the least-certain 5% lowers the error rate, both with intervals excluding zero. Much of
   the calibration gain comes from training with `class_weight="balanced"`: a label-free prior-shift correction
   recovers 87-100% of the isotonic gain in log loss, but in Brier score, the metric of this verdict, only about
-  half of it on the real ULB data and on this project's generator (53% and 49%) and all of it on BAF and the
-  Handbook simulator (`docs/research_novelty_audit.md`, A17-01).
+  half of it on the real ULB data and on this project's generator (53% and 49%) and nearly all of it on BAF and the
+  Handbook simulator; isotonic regression still lowers Brier beyond the correction in all 8 dataset-seed runs
+  (`docs/research_novelty_audit.md`, A17-01).
 - **Inconclusive on the real dataset** (75 test frauds on its forward-in-time split): whether a random split
   overstates performance, whether the cost-tuned threshold beats 0.5, and whether performance decays inside the test
-  window. The last two hold on the two larger datasets (BAF and the Handbook simulator). On BAF, temporal beats
-  random on every seed, so "random overstates" is contradicted there rather than inconclusive (STAT-05,
-  `docs/statistical_reliability_audit.md`).
-- **Seed stability: not established either way.** The benchmark calls PR-AUC "not stable across seeds" on the real
-  data and on this project's generator (sd 0.021 and 0.051 against a 0.02 line), but three seeds cannot place an SD
-  that close to the line (STAT-06).
+  window. The last two hold on the two larger datasets (BAF and the Handbook simulator). The first is inconclusive on
+  all four. On BAF the temporal split is ahead on every seed (p = 0.013 on seed 0), but not after correcting for the
+  four C1 tests (Holm 0.051); its test set also has more fraud (1.40% against 1.10%), the prevalence-free ROC-AUC
+  favours the random split, and the three seeds reuse the same two test sets, so "inconclusive" stands there too
+  (STAT-05, `docs/statistical_reliability_audit.md`).
+- **Seed stability: inconclusive on the real dataset.** The benchmark judges it by a chi-square 95% interval for the
+  SD of test PR-AUC over the three seeds, against a 0.02 line. On the real data and on this project's generator,
+  sd 0.021 and 0.051 give intervals of [0.011, 0.134] and [0.027, 0.323]: the first contains the line, so the
+  real-data verdict is inconclusive; the second lies above it, so PR-AUC is not stable across seeds on the generator.
+  On BAF and the Handbook simulator it holds, with the whole interval below the line. Three seeds put the interval at
+  0.52 to 6.28 times the sample SD; the statistics audit asks for at least five (STAT-06 and P5).
 - **Performance is a property of the dataset.** The same model gets forward-in-time test PR-AUC from 0.19 (BAF) to
   0.84 (this project's generator).
 - **Little transfers.** The features that mean the same thing everywhere (relative amount, time of day, entity
-  activity) keep almost none of each model's signal. Warm-start fine-tuning across datasets hurts in 8 of 18
+  activity) keep little of each model's signal. Warm-start fine-tuning across datasets hurts in 8 of 18
   settings and helps in 2; using the source model's score as a feature shows no clear gain in 17 of 18.
 
 ```bash
