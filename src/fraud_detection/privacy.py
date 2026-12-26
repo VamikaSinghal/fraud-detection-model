@@ -155,7 +155,8 @@ def recommend_leaf(sweep: pd.DataFrame, tol: float = LEAF_TOL) -> pd.Series | No
     """The row of a `leaf_sweep` table to recommend, chosen on the validation split only: among the leaf sizes
     within `tol` validation PR-AUC of the best, the one with the lowest attack AUC against validation frauds. No test
     column is read, so the recommendation cannot follow the test split. None when the validation figures are missing
-    (fewer than five validation frauds, or a table recorded without them)."""
+    (the attack needs five frauds among the training rows and five among the validation rows; or a table recorded
+    without them)."""
     if not set(VAL_COLS) <= set(sweep.columns):
         return None
     ok = sweep.dropna(subset=list(VAL_COLS))
@@ -263,8 +264,9 @@ def write_report(models: pd.DataFrame, sweep: pd.DataFrame, path=None):
               f"PR-AUC {first.test_pr_auc:.4f} -> {last.test_pr_auc:.4f}."]
         pick = recommend_leaf(sweep)
         if pick is None:
-            L += ["", "No leaf size is recommended: the validation figures it is chosen on are missing (fewer than "
-                  "five validation frauds, or a sweep recorded without them), and the test split is not used instead."]
+            L += ["", "No leaf size is recommended: the validation figures it is chosen on are missing (the attack "
+                  "needs five frauds among the training rows and five among the validation rows, or the sweep was "
+                  "recorded without them), and the test split is not used instead."]
         else:
             big = sweep.loc[sweep.min_samples_leaf.idxmax()]  # the largest leaves, in whatever order they were run
             k, best = int(pick.min_samples_leaf), sweep.val_pr_auc.max()
@@ -275,7 +277,10 @@ def write_report(models: pd.DataFrame, sweep: pd.DataFrame, path=None):
                      f"fall more than {LEAF_TOL} below the best PR-AUC")
                   + f" ({best:.4f}): leaf size {k} is the setting with the lowest attack AUC against validation "
                   f"frauds ({pick.val_attack_auc_fraud:.3f}) among those within {LEAF_TOL} PR-AUC of the best."
-                  + ("" if near else " Whether larger leaves are worth that cost is a policy question.")
+                  + ("" if near else " Whether larger leaves are worth that gap is a policy question that this sweep "
+                     "alone cannot settle: the validation figures come from one forest on one split and carry no "
+                     "interval (how leaf size moves PR-AUC across data draws is measured in "
+                     "`docs/privacy_deep_audit.md`).")
                   + f" The test split played no part in this choice; on it, leaf size {k} scores PR-AUC "
                   f"{pick.test_pr_auc:.4f} and attack AUC {pick.attack_auc_fraud:.3f} against test frauds."]
     L += ["", "This attack is the weakest standard one (no shadow models), so these numbers are a lower bound on "

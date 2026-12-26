@@ -50,8 +50,9 @@ def _test_rule(sweep) -> int:
 def one_thread(monkeypatch):
     """The forest of `leaf_sweep` on one thread. With more, scikit-learn adds the trees' probabilities in the order
     the threads finish, so two predict_proba calls on the same rows can differ in the last bit (REP-09 in
-    docs/reproducibility_audit.md: up to 2.2e-16, and one output with n_jobs=1), and so can the PR-AUC and attack AUC
-    computed from them. The comparisons below are exact."""
+    docs/reproducibility_audit.md: up to 2.2e-16, and one output with n_jobs=1), and so can figures computed from
+    them (REP-09: the sweep's stored `train_loss` for leaf size 100 differed in its last digit between two runs). The
+    comparisons below are exact, so they are made on one thread."""
     build = train.build_models
 
     def single(*args, **kwargs):
@@ -113,13 +114,18 @@ def test_the_report_says_which_split_each_figure_comes_from(tmp_path):
             "(0.7600): leaf size 20 is the setting with the lowest attack AUC against validation frauds (0.690) among "
             "those within 0.005 PR-AUC of the best. The test split played no part in this choice; on it, leaf size 20 "
             "scores PR-AUC 0.7000 and attack AUC 0.750 against test frauds.") in text
-    # and the other way round
+    # and the other way round. A gap on one split is not called a cost: across ten generator worlds leaf size 100
+    # changed PR-AUC by -0.003 [-0.015, +0.010] against the shipped leaf size 5 (docs/privacy_deep_audit.md, section
+    # 9), while on the shipped split its validation PR-AUC is 0.013 below leaf size 5's
     costly = _report(_sweep([0.760, 0.758, 0.700, 0.700], VAL_ATT, [0.70, 0.70, 0.70, 0.80], VAL_ATT), tmp_path)
     assert ("On validation, the largest leaves (leaf size 100, PR-AUC 0.7000) fall more than 0.005 below the best "
             "PR-AUC (0.7600): leaf size 1 is the setting with the lowest attack AUC against validation frauds (0.740) "
-            "among those within 0.005 PR-AUC of the best. Whether larger leaves are worth that cost is a policy "
-            "question. The test split played no part in this choice; on it, leaf size 1 scores PR-AUC 0.7000 and "
-            "attack AUC 0.740 against test frauds.") in costly
+            "among those within 0.005 PR-AUC of the best. Whether larger leaves are worth that gap is a policy "
+            "question that this sweep alone cannot settle: the validation figures come from one forest on one split "
+            "and carry no interval (how leaf size moves PR-AUC across data draws is measured in "
+            "`docs/privacy_deep_audit.md`). The test split played no part in this choice; on it, leaf size 1 scores "
+            "PR-AUC 0.7000 and attack AUC 0.740 against test frauds.") in costly
+    assert "cost" not in costly.split("## Random forest")[1].split("This attack is")[0]
 
 
 def test_the_largest_leaves_are_found_by_size_not_by_position(tmp_path):
@@ -131,12 +137,32 @@ def test_the_largest_leaves_are_found_by_size_not_by_position(tmp_path):
     assert _recommended(s, tmp_path) == 20
 
 
+NO_PICK = ("No leaf size is recommended: the validation figures it is chosen on are missing (the attack needs five "
+           "frauds among the training rows and five among the validation rows, or the sweep was recorded without "
+           "them), and the test split is not used instead.")
+
+
 def test_no_leaf_size_is_recommended_without_validation_figures(tmp_path):
     too_few = _sweep(VAL_PR, [np.nan] * len(LEAVES), *TEST)  # fewer than five validation frauds: no attack AUC
     recorded_before = too_few.drop(columns=["val_pr_auc", "val_attack_auc_fraud"])
     for s, row in ((too_few, "| 1 | 0.7000 | n/a | 0.8000 |"), (recorded_before, "| 1 | n/a | n/a | 0.8000 |")):
         text = _report(s, tmp_path)
-        assert "No leaf size is recommended" in text
+        assert NO_PICK in text
         assert not re.search(r"leaf size \d+ is", text)  # and no fallback to the test split
         assert privacy.recommend_leaf(s) is None
         assert row in text  # a figure that was not measured or not recorded reads n/a, not nan
+
+
+def test_too_few_training_frauds_also_leave_no_recommendation(tmp_path):
+    # four training frauds and plenty of validation frauds (`--sample` with few rows can do this): the attack needs
+    # five on each side, so the validation attack AUC is missing although the validation split is not short of frauds
+    rng = np.random.default_rng(7)
+    X = pd.DataFrame(rng.normal(size=(700, 3)), columns=list("abc"))
+    y = pd.Series(np.r_[np.zeros(296), np.ones(4), (rng.random(400) < 0.1)].astype(int))
+    X.loc[y == 1, "a"] += 2.0
+    tr, va, te = np.arange(300), np.arange(300, 500), np.arange(500, 700)
+    assert y.iloc[tr].sum() == 4 and y.iloc[va].sum() >= 5 and y.iloc[te].sum() >= 5
+    sweep = privacy.leaf_sweep(X.iloc[tr], y.iloc[tr], X.iloc[va], y.iloc[va], X.iloc[te], y.iloc[te], leaves=(1, 20))
+    assert sweep.val_pr_auc.notna().all() and sweep.val_attack_auc_fraud.isna().all()
+    assert privacy.recommend_leaf(sweep) is None
+    assert NO_PICK in _report(sweep, tmp_path)
