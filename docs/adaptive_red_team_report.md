@@ -31,10 +31,11 @@ verification"._
    needed. Against the hardened stacks the fresh mule is decisive (-44 points against `hard_deployed`, -35 against
    `hard_deployed_cb`). Denying both cuts the deployed loss share to 22% (paired -50 points per fraud [-57, -43]),
    and both lever ablations were reproduced exactly by the independent verification. What holds back a naive
-   attacker is mostly one synthetic-data artefact: no training origin ever made two transfers in a day, so the OOD
-   envelope sends a third transfer from one account to review. What holds back the adaptive attacker is mainly the
-   size of the two largest frauds (672k and 612k, 30% of all fraud money; 0% and 25% moved), which twelve pieces,
-   the most the grid allows, do not make small enough; frauds below the top size quartile lose 95-98%.
+   attacker is mostly one synthetic-data artefact: no training origin ever had more than one earlier transaction
+   within 24 hours, so the OOD envelope sends a third transfer from one account to review. What holds back the
+   adaptive attacker is mainly the size of the two largest frauds (672k and 612k, 30% of all fraud money; 0% and 25%
+   moved), which twelve pieces, the most the grid allows, do not make small enough; frauds below the top size
+   quartile lose 95-98%.
 3. **The published adversarial-robustness numbers mostly measure impossible attacks.** Every one of the 53 published
    counterfactual flips ("49% hidden under 10%") is a transaction that cannot exist (41 rewrite the recipient's books,
    12 send nothing); with realistic actions 1.9% [0, 5.7] are within 10% and the attacker must give up half the
@@ -42,9 +43,10 @@ verification"._
    `small_amounts` survives as a recall number (0.231) but moves only 5% of the money.
 4. **Adversarial training trades one weakness for another and the release process gives its gains back.** The
    hardened model is better against the attack it trained on (small amounts: -46 points success) and **worse against
-   a fresh-mule transfer it never saw: +31 points [+19, +45] for the published `hardened.joblib`** (the bracket
-   resamples frauds for that one fit; across three further retrain seeds the independent verification measured
-   +33, +38 and +3 points, so the direction replicates and the size depends on the retrain). Held out of training,
+   a fresh-mule transfer it never saw: +31 points [+19, +45] for the published `hardened.joblib`** (the file as
+   published before its retrain with the corrected attacks, section 4.1; the bracket resamples frauds for that one
+   fit; across three further retrain seeds the independent verification measured +33, +38 and +3 points, so the
+   direction replicates and the size depends on the retrain). Held out of training,
    `small_amounts` is caught 0.44 instead of 0.74 (means over three retrain seeds; on 58 frauds each proportion
    carries roughly +-13 points of sampling error). Against the adaptive attacker it helps only with the champion's
    review band (-22.6 points per fraud [-31, -15]), at 45% more reviews; refit to the 0.5% budget as the release
@@ -59,7 +61,9 @@ verification"._
    the queue depends on a capacity the repository does not define (this study assumed 1%, which 20 of 31 test days
    exceed). At the time of this study the monitor silently dropped 9 features besides the 6 it excludes by design,
    including the transaction-type mix and short-window velocity (also reported by the data-realism audit, and fixed
-   later in the sprint), and did not react to 100 flood transfers or 50 evasions in a 1,000-row window.
+   later in the sprint), and did not react to 100 flood transfers or 50 evasions in a 1,000-row window of randomly
+   sampled rows (on contiguous 1,000-row windows, which is how `/monitor` sees traffic, it alerted on every clean
+   window, so there, too, it could not tell a flood or an evasion from clean traffic; section 4.7).
 
 Bugs fixed here (regression tests fail without each fix): `split_transaction` history, rounding overdraft and
 destination books; `partial_drain` / `small_amounts` destination books; the counterfactual amount grid starting at
@@ -176,12 +180,12 @@ only the surrogate or the query feedback.
 | RT-01 | CRITICAL | A realistic adaptive attacker defeats the deployed decision | White-box: 98% [95, 100] of test frauds get an allowed plan, 69% [46, 95] of fraud money moved (mean per-fraud share 93%) vs 2% unattacked; surrogate transfer, zero queries: 45% / 51% / 55% for surrogate seeds 1001-1003 (50% [31, 78] averaged, the bracket resampling frauds only), 29% / 56% / 54% on three further seeds run by the verifier; decision-only black-box, 100 transactions: 50% [32, 76], first success after median 7, if queries are side-effect-free probes; best realistic legacy attack 5% (`e3_adaptive.json`) | `$PY e3_adaptive.py` | open | confirmed (independent implementation, 57/58 allowed, 68.9%, per-fraud agreement 100%); transfer size depends on the surrogate seed; black-box rows not re-run |
 | RT-02 | HIGH | Same-hour bursts are invisible to the velocity features and the OOD velocity envelope | history counts strictly earlier steps (`sequence.add_history`, `searchsorted(side="left")`, `sequence.py:52` at the current head) with hourly steps; denying same-hour splits costs the white-box 9.3 pts per fraud [5.9, 13.4]; `burst_split` script alone moves 18% (`e6_mechanisms.json`, `test_same_hour_pieces_do_not_count_each_other`) | `$PY e6_mechanisms.py` | open (proposal 2) | confirmed (exact match) |
 | RT-03 | MEDIUM on the deployed stack (was HIGH); HIGH against the hardened stacks | A fresh mule removes the model's mule signal (extends AUD-15, AUD-08); on the deployed stack it is a minor lever next to splitting | single fresh-mule transfer: raw-threshold evasion 9% -> 24%, blocks 21% -> 0% but 91% still reviewed; removing the fresh mule costs the white-box attacker only 2.3 pts per fraud [1.2, 3.7] on the deployed stack (loss 69% -> 65%), against 34 pts for removing splitting, but 44 pts against `hard_deployed` and 35 against `hard_deployed_cb`; it appears in 88% of white-box successes because the search's tie-break picks it, not because it is needed (`e6_mechanisms.json`) | `$PY e6_mechanisms.py` | open (proposal 3) | partially confirmed: numbers reproduce; "decisive" holds for the hardened stacks only |
-| RT-04 | HIGH | Adversarial training trades one weakness for another (counterexample for AUD-14) | fresh-mule script success, published `hardened.joblib` vs champion at their thresholds: +31 pts [+19, +45] (paired bootstrap over frauds for this one fit; the script is deterministic, so its five seeds add nothing); verifier's retrain seeds 11-13 without / with augmentation: +33, +38, +3 pts; partial drain to a fresh mule +19 [+9, +30]; small_amounts -46 [-60, -32] (`e3_per_fraud.csv`); held out of training, small_amounts recall 0.441 (range 0.420-0.460 over 3 retrain seeds, not a confidence interval) vs 0.743 trained on (`e4_hardening_seed*.json`) | `$PY e3_adaptive.py`; `$PY e4_hardening.py --seed S` | open | confirmed on direction; size depends on the retrain seed; E4 retrains not re-run |
+| RT-04 | HIGH | Adversarial training trades one weakness for another (counterexample for AUD-14) | fresh-mule script success, `hardened.joblib` as published before its retrain with the corrected attacks in 1cfc926 (threshold 0.6776; not re-measured on the retrained file) vs champion at their thresholds: +31 pts [+19, +45] (paired bootstrap over frauds for this one fit; the script is deterministic, so its five seeds add nothing); verifier's retrain seeds 11-13 without / with augmentation: +33, +38, +3 pts; partial drain to a fresh mule +19 [+9, +30]; small_amounts -46 [-60, -32] (`e3_per_fraud.csv`); held out of training, small_amounts recall 0.441 (range 0.420-0.460 over 3 retrain seeds, not a confidence interval) vs 0.743 trained on (`e4_hardening_seed*.json`) | `$PY e3_adaptive.py`; `$PY e4_hardening.py --seed S` | open | confirmed on direction; size depends on the retrain seed; E4 retrains not re-run |
 | RT-05 | MEDIUM | The release process gives the hardening's protection back | refit to the 0.5% budget the auto-allow edge moves 0.0091 -> 0.0909 (champion edge would put 0.9% of validation in the band): white-box +3.2 pts per fraud [+1.8, +4.7] vs champion; with the champion edge -22.6 [-31.0, -14.6] at review 1.89% vs 1.30%; the refit band varies across retrains (7 bands in 11 hardening retrains, E4); `choose_band` also breaks equal-cost ties toward the most permissive edge (`selective_table` sorts by cost then review rate and `choose_band` takes the first row, `calibration.py:71-76` at the current head), harmless here | `$PY e7_tiers.py` | open (proposal 4) | confirmed (band and paired differences exact); review shares and band count traced to JSON, not re-run |
 | RT-06 | HIGH | The published counterfactual fragility rests entirely on impossible transactions (extends AUD-15, AUD-13) | 0 of 53 published flips can exist: 41 rewrite the destination's books (the `newbalanceDest` action), 12 send an amount of zero (`counterfactual.py:56` at 8eb1d49); the amount action also re-books a frozen destination as old + amount (`counterfactual.py:77` at 8eb1d49), deciding 1 full-stack flip; realistic fragile share 1.9% [0, 5.7] vs 49%, amount kept median 46% (`e2_counterfactual.json`). The grid fix does not change the published figure: after it the default search is still 49.1% fragile (42 destination-book edits, 11 non-zero amount edits; independent verification) | `$PY e1_realism.py` | zero-amount grid **fixed** (`test_counterfactual_amount_grid_never_sends_nothing`); realistic mode added; `fraud-counterfactual` now also runs and leads with the realistic search (sprint commit 7dc185f), but `reports/counterfactual.md` has not been regenerated | confirmed |
 | RT-07 | MEDIUM | Legacy attack bugs flattered the attacker | `split_transaction` invalid for 100% of frauds (pieces carried the parent's history; one-cent overdrafts; destination books), `partial_drain` / `small_amounts` 19% / 14% (`adversarial.py:27-68` at 8eb1d49); with correct history the deployed stack catches 97.6% of splits, not 70.7% | `$PY e1_realism.py` | **fixed** for overdraft, destination books and origin history (`test_split_pieces_count_earlier_pieces_and_never_overdraw`, which now also checks the origin history against the ledger, `test_amount_attacks_keep_the_banks_destination_booking`); `split_transaction`'s destination history is still approximate (2-3 of 58 frauds per seed fail the exact-history check; documented in its docstring) | confirmed; the residual history mismatch is reproduced here (destination columns only) |
 | RT-08 | MEDIUM | "small_amounts cuts recall to 22%" overstates harm | realistic recall 0.231 [0.19, 0.26 over seeds] but 20% of the amount per success, 5% of money moved; the same attacker splitting in one hour moves 30% | `$PY e1_realism.py` | open | confirmed (seed 42) |
-| RT-09 | MEDIUM | The OOD detector stops naive attackers through one synthetic artefact, not adaptive ones | OOD-unaware attacker 97% -> 39% of money; OOD-aware 69%; of the stopped plans' pieces 64% are flagged by the `orig_prior_txns_24h` envelope (<= 1.05: no training origin repeats within 24 h) and 9% by the isolation forest | `$PY e6_mechanisms.py` | open | confirmed (envelope checked directly); 64% / 9% shares not re-run |
+| RT-09 | MEDIUM | The OOD detector stops naive attackers through one synthetic artefact, not adaptive ones | OOD-unaware attacker 97% -> 39% of money; OOD-aware 69%; of the stopped plans' pieces 64% are flagged by the `orig_prior_txns_24h` envelope (<= 1.05: no training origin had more than one earlier transaction within 24 h) and 9% by the isolation forest | `$PY e6_mechanisms.py` | open | confirmed (envelope checked directly); 64% / 9% shares not re-run |
 | RT-10 | MEDIUM | Review flooding is free; whether the queue overflows depends on a capacity nobody has defined | deployed review share 1.17% test / 1.30% val (the test figure is AUD-09 / AUD-26's); an owned account sending one transfer an hour forces 22 reviews a day, none blocked; the "1% capacity" is a constant chosen in `e5_flood_monitor.py` (`CAPACITY = 0.01`), not a system parameter: against it 20/31 test and 26/31 validation days are over; the band's own budget is 0.5% (`calibration.py --review-budget`), which the deployed share exceeds on every test day (31/31 above 0.5%, verifier); `replay.py` sets capacity at 1.5x the pre-shift mean daily review volume, under which baseline traffic does not overflow by construction and about 57 extra reviews a day would (3 flooding accounts, computed from the numbers here); overflow handling undefined (`e5_flood_monitor.json`) | `$PY e5_flood_monitor.py` | open (proposal 6) | partially confirmed: flood reproduced (2 allowed, 22 reviewed, none blocked); capacity is an assumption |
 | RT-11 | MEDIUM | The monitor silently dropped every binary feature and short-window origin velocity (overlaps the data-realism audit, which STATUS.md credits with the same finding; not unique to this study) | `monitor.build_reference` kept features with >= 3 distinct decile edges (`monitor.py:42-44` at 6f17a9d): 9 dropped (type one-hots, `destIsNew`, `destIsMerchant`, `origEmptiedOut`, `orig_prior_txns_24h`); flood and evasions leave verdicts at the null rate | `$PY -m pytest tests/test_sprint_redteam.py -k monitor` | **fixed later in the sprint** (A07, merged in ee10b7c; the strict xfail became an ordinary test in 3ae01ff); the window-verdict table in 4.7 describes the monitor before that fix | confirmed (code read; window verdicts not re-run) |
 | RT-12 | LOW | The ensemble-disagreement flag is not a defense (refines AUD-11) | not in the decision rule (the API only reports it as `evasion_risk`, `api.py:295` at the current head); as a gate it would review 29 of 58 plans of a white-box attacker who ignores it, but a gate-aware attacker loses 1.7 pts [0.9, 2.8]; transfer success 62/52/72% -> 53/43/66%; costs +0.15 pts review | `$PY e7_tiers.py` | open. Orchestrator's note, 26 December: measured with `models/ensemble.joblib` as trained before the merge of `sprint/orch-oob-fix` (`84e6050`), which now early-stops each bootstrap member on its out-of-bag rows; `adaptive_attack.build_surrogate` (`adaptive_attack.py:627`) calls `uncertainty.train_ensemble` too, but only for a surrogate with ensemble members, and this study's surrogates have none; not re-measured (section 4.6) | not checked (traced to `e3_adaptive.json` / `e7_tiers.json`) |
@@ -229,7 +233,11 @@ says so; the realistic column recomputes those histories exactly.
 (0.776) and `split_transaction` 0.845 (0.862). `harden()` would also train a different `hardened.joblib`, so
 `reports/robustness.md`, `models/robustness.json`, the release-gate comparison and the README's "recovers 78%" and
 "hardened PR-AUC 0.8345" describe the pre-fix attacks until they are regenerated (not done here: those files belong
-to the orchestrator).
+to the orchestrator). (Orchestrator's note, 26 December: regenerated in 1cfc926 with the corrected attacks. The
+champion's recalls are the ones measured above (`partial_drain` 0.914, `split_transaction` 0.741), and
+`hardened.joblib` was retrained: threshold 0.8613 instead of 0.6776, test PR-AUC 0.8501 instead of 0.8345
+(`reports/robustness.md`, `reports/release.md`). Every `hardened.joblib` figure in this report (E1, E3, E6, E7; E4
+trains its own models) is for the file as published before that retrain and was not re-measured.)
 
 What this shows (synthetic data):
 
@@ -396,10 +404,10 @@ Mechanisms, checked directly:
   at strictly earlier steps (`sequence.add_history`, hourly steps), so pieces sent in the same hour do not count
   each other (`test_same_hour_pieces_do_not_count_each_other`). Spaced pieces do count, and on this data a third
   transfer from one account within 24 h leaves the OOD envelope (`orig_prior_txns_24h` <= 1.05, because no training
-  origin ever had two earlier transfers in a day) and is sent to review. Of the plans an OOD-unaware attacker would
-  use, the OOD detector stops 21 of 58; of all the pieces of those 21 plans, 72% are flagged, 64% by that envelope
-  and 9% by the isolation forest (large pieces, median 122,432). The detector's protection is mostly this one
-  envelope.
+  origin ever had two earlier transactions within 24 hours) and is sent to review. Of the plans an OOD-unaware
+  attacker would use, the OOD detector stops 21 of 58; of all the pieces of those 21 plans, 72% are flagged, 64% by
+  that envelope and 9% by the isolation forest (large pieces, median 122,432). The detector's protection is mostly
+  this one envelope.
 - **The model's mule signal is the destination's history.** For a single unchanged transfer, sending it to a fresh
   mule instead of the original takes the model's raw score below its threshold for 24% of frauds instead of 9%, and
   removes every block (blocked 21% -> 0%), but the deployed stack still reviews 91% of them: a fresh mule on its own
@@ -453,7 +461,14 @@ no paired interval across variants can be computed from them.
   above); they do not overlap, but this is not a paired test. *Convincing on direction* (every seed, and the audit's
   independent E15); the size of the gap is uncertain to about +-13 points. The retrains were not re-run by the
   independent verification.
-- Every hardened variant costs clean recall (0.83-0.91 against 0.914) and PR-AUC (0.84-0.87 against 0.889).
+- Every hardened variant scores below the seed-42 champion on clean PR-AUC (0.838-0.875 against 0.889) and, on
+  average, on clean recall (single retrains 0.828-0.914 against 0.914). The recall gap is unpaired (retrain seeds 0-2
+  against seed 42): over five paired seeds the defense audit finds no clean-recall cost at each model's own threshold
+  (49.8 vs 50.0 of 58 frauds blocked, means over the seeds; the undefended model's recall averages 0.862 over those
+  seeds, 0.914 at seed 42) but more false blocks (53.2 vs 32.8 legitimate rows), with hardening on the attacks as
+  published (`docs/defense_effectiveness_audit.md`, sections 4.1 and 4.6). The PR-AUC cost of the published
+  hardening holds on fresh data (means 0.855 vs 0.897, every hardened seed below every clean seed, three hardened
+  against four clean seeds; `docs/deep_methodology_audit.md`, section 6.7, A01-02).
 - **Against the adaptive attacker, with the champion's band**, hardening on the legacy attacks leaves 33% [31, 35]
   of the money instead of 69%, and most of that comes from the small-amount augmentation: without it, 57%.
   *Convincing* on direction (seed ranges do not overlap the champion's 69%, but the comparison is not paired by
@@ -561,8 +576,11 @@ from ordinary transfer amounts (the attacker's own money moves between its own a
 verification reproduced this with a hand-built account (2 allowed, 22 reviewed, none blocked, at 10.00 and 2,500).
 Four such accounts would fill a hypothetical 2% capacity above the baseline load (80 reviews a day).
 
-**The monitor sees neither the flood nor the evasions.** Against a reference built from validation, on 200 random
-1,000-row test windows:
+**The monitor sees neither the flood nor the evasions.** Against a reference built from validation, on 200 test
+windows of 1,000 randomly sampled rows each (which span all hours; on contiguous 1,000-row windows, which is how
+`/monitor` sees traffic, this monitor as found alerted on every clean window because of `hourOfDay`, OBS-01 in
+`docs/observability_gap_study.md`, so at that size it could not tell a flood or an evasion from clean traffic either
+way):
 
 | Window content | ok | warn | alert |
 |---|---|---|---|
@@ -612,8 +630,14 @@ slowness here, since even a fast attack stays under them.
 
 - **Synthetic data.** Every number is on `synth.py`'s generator. The levers that win here exist in real payments
   (new payees, bursts, splitting), but their effect depends on features this generator makes trivial: legitimate
-  destinations are mostly new too, so "new payee" carries no risk signal here, which it would on real data; no
-  legitimate origin repeats within a day, so the velocity envelope is degenerate. Real PaySim was not available.
+  destinations are mostly new too, so "new payee" carries no risk signal here, which it would on real data;
+  legitimate origins almost never repeat within a day, so the velocity envelope is degenerate. The open PaySim copy
+  (itself synthetic) was not used here. It can be downloaded and is registered as `paysim_mirror` (A16-01 in
+  `docs/dataset_research.md`); its frauds go to practically unique destinations (2% to the 60 busiest fraud
+  destinations, against 70% here; A16-04; DR-10 in `docs/data_realism_audit.md`), so the fresh-mule results (RT-03,
+  RT-04) rest on a mechanism PaySim lacks. Origins also almost never repeat in PaySim (0.12% seen more than once,
+  `docs/dataset_research.md`, section 7.1), so the velocity-envelope artefact behind RT-09 may persist there (not
+  measured).
 - **The booking rule.** Inheriting the original transaction's destination booking is a modelling choice
   (section 2). If instead a fresh mule at the same bank is booked consistently, attacks get easier (the
   UNRESTRICTED tier in E7 bounds it).
@@ -654,7 +678,11 @@ slowness here, since even a fast attack stays under them.
    and full-amount evasion, and keep the scripted attacks only as regression checks.
 2. **Velocity at serving time.** Count an account's transactions in the same hour that arrived earlier
    (a sequence number or a timestamp finer than the hour), and add per-account short-window amount totals, so a
-   burst cannot hide inside one step. Retrain with the same definition.
+   burst cannot hide inside one step. Retrain with the same definition. Counting strictly earlier steps is also what
+   the methodology audit checked as leakage-safe (no feature depends on later rows, same-step rows or labels: A01-14
+   in `docs/deep_methodology_audit.md`). The finer count gives up the same-step part on purpose, so it must rest on a
+   recorded order, not file order, and keep the truncation, label and file-order checks in
+   `tests/test_sprint_methodology.py` passing.
 3. **Treat new payees and first-time large transfers explicitly** (a payee-age feature and a rule: the first
    transfer to a payee above an amount goes to review), since the destination-history signal is what a fresh mule
    removes. Evaluate on a destination-grouped split (AUD-08).
@@ -672,7 +700,14 @@ slowness here, since even a fast attack stays under them.
    rate-limit OOD-forced reviews per account.
 7. **Monitor what an attacker changes**: binary indicators (type mix, new payees) and short-window velocity. The
    reference's binary-feature gap has since been fixed in the sprint (A07); whether the fixed monitor sees the flood
-   and the evasions has not been measured.
+   and these white-box evasions has not been measured. For scripted evasions of the same kinds (amounts capped at
+   1-10k, partial drain plus consistent destination, history-exact splitting) it has, on the observability study's
+   synthetic worlds (`docs/observability_gap_study.md`, section 5.2): after the fixes the shipped monitor alarms (warn
+   or worse) on 0-2% of 1,000-row windows, about its 1% false-alarm rate, and on 2-21% of 45,000-row windows, and
+   none of the nine newly covered inputs (the binary indicators and the origin's 24-hour count among them) crosses
+   PSI 0.10 (the largest, 0.098, is that count under splitting). What does see them, in that study's calibrated
+   battery at 45,000 rows, is the model's own outputs (alert and auto-block counts, mean calibrated probability); a
+   monitor-aware attacker who adds caught decoys defeats those too (OBS-06, directionally suggestive).
 
 ## 9. Reproduction
 
@@ -732,3 +767,20 @@ fixed attack code (section 4.1), and `reports/counterfactual.md` still states th
 artifacts, not to the code; the one code change made here is the `split_transaction` docstring, which now says the
 destination history is approximate, with the regression test extended to check the origin history against the
 ledger.
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this report with the other sprint audits. The rows below are the changes it led to in
+this document; everything else is the report's own text. ADVERSARIAL-07, ADVERSARIAL-09, ADVERSARIAL-10,
+ADVERSARIAL-14 and ADVERSARIAL-16 asked for no change here (this report's section 4.4 and RT-09, RT-05 and
+recommendation 4, RT-06, RT-07 and E4, and RT-10 are the references).
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| ADVERSARIAL-03 | 4.5 (E4, clean-cost bullet) | "Every hardened variant costs clean recall (0.83-0.91 against 0.914) and PR-AUC (0.84-0.87 against 0.889)" now says the variants score below the seed-42 champion on clean PR-AUC (0.838-0.875) and, on average, on clean recall (0.828-0.914), that the recall gap is unpaired (retrain seeds 0-2 against seed 42), that over five paired seeds the defense audit finds no clean-recall cost at each model's own threshold (49.8 vs 50.0 of 58 frauds blocked) but more false blocks (53.2 vs 32.8), and that the PR-AUC cost of the published hardening holds on fresh data (0.855 vs 0.897) | `docs/defense_effectiveness_audit.md` sections 4.1 and 4.6 (`experiments/results/a05-defenses/tables.md`); `docs/deep_methodology_audit.md` section 6.7; the exact ranges from `e4_hardening_seed*.json` |
+| ADVERSARIAL-05 | 1 (item 5); 4.7 (the monitor); 8 (proposal 7) | the E5 monitor windows are labelled as randomly sampled rows, which span all hours; on contiguous 1,000-row windows, which is how `/monitor` sees traffic, the monitor as found alerted on every clean window (`hourOfDay`), so it could not tell a flood or an evasion from clean traffic either way. Proposal 7 now says that the fixed monitor was measured on scripted evasions of the same kinds, not on this report's white-box plans or the flood: after the fixes it alarms on 0-2% of 1,000-row and 2-21% of 45,000-row windows, no newly covered input crosses PSI 0.10, and what sees the evasions is the model's own outputs at 45,000 rows, which caught decoys defeat | `e5_flood_monitor.py` line 127 (`rng.choice`, random rows); `docs/observability_gap_study.md` OBS-01, OBS-06, section 3 (coverage check, largest 0.098) and section 5.2 |
+| ADVERSARIAL-06 | 1 (item 2) | "no training origin ever made two transfers in a day" now reads "no training origin ever had more than one earlier transaction within 24 hours": the envelope's bound of 1.05 is a training maximum of 1 plus 5% of the span, and the feature counts every transaction type | `ood.fit_envelope` and `RANGE_MARGIN` in `src/fraud_detection/ood.py`; `sequence.add_history`; section 4.7's owned-account check (two allowed, the third reviewed); `orig_prior_txns_24h` in the training split has a maximum of 1 (read for this correction) |
+| ADVERSARIAL-M1 | 3 (RT-09); 4.4 (Mechanisms); 7 (Synthetic data) | RT-09's "(<= 1.05: no training origin repeats within 24 h)" now reads "had more than one earlier transaction within 24 h"; section 4.4's "because no training origin ever had two earlier transfers in a day" now reads "two earlier transactions within 24 hours"; "no legitimate origin repeats within a day" now reads "legitimate origins almost never repeat within a day" | as for ADVERSARIAL-06; `docs/dataset_research.md` section 7.1 (the generator's origins almost never repeat) |
+| ADVERSARIAL-11 | 1 (item 4); 3 (RT-04); 4.1 (dated note) | the `hardened.joblib` behind RT-04's +31 points is dated as the file published before its retrain with the corrected attacks (threshold 0.6776; not re-measured on the retrained file). A dated note in 4.1 records the regeneration in 1cfc926 (champion `partial_drain` 0.914 and `split_transaction` 0.741; hardened threshold 0.8613, test PR-AUC 0.8501) and that every `hardened.joblib` figure here (E1, E3, E6, E7) is for the old file | `reports/robustness.md` and `reports/release.md` as regenerated on `worktree-sprint` in 1cfc926; the scripts that load `models/hardened.joblib` (`e1_realism.py`, `e3_adaptive.py`, `e7_tiers.py`, `build_surrogates.py`; `e6_mechanisms.py` reads E3's scored grid) |
+| ADVERSARIAL-15 | 7 (Synthetic data) | "Real PaySim was not available." replaced: the open PaySim copy (itself synthetic) was not used here but can be downloaded and is registered as `paysim_mirror`; its frauds go to practically unique destinations (2% to the 60 busiest fraud destinations, against 70% here), so RT-03 and RT-04 rest on a mechanism PaySim lacks; its origins also almost never repeat (0.12%), so the envelope artefact behind RT-09 may persist there (not measured) | `docs/dataset_research.md` A16-01, A16-04 and section 7.1; `docs/data_realism_audit.md` DR-10 |
+| POSITIONING-06 | 8 (proposal 2) | proposal 2 now says that counting strictly earlier steps is what the methodology audit checked as leakage-safe, so a within-hour count gives up the same-step part on purpose and must rest on a recorded order, not file order, and keep the truncation, label and file-order checks passing | `docs/deep_methodology_audit.md` A01-14 (summary item 8); `tests/test_sprint_methodology.py` (`test_engineered_features_are_bit_identical_after_truncating_the_future`, `test_history_ignores_labels_and_same_step_rows`); RT-02 here |
