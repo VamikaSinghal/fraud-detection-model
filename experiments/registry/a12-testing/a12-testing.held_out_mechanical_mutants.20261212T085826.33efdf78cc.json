@@ -1,0 +1,54 @@
+{
+  "experiment_id": "a12-testing.held_out_mechanical_mutants.20261212T085826.33efdf78cc",
+  "study": "a12-testing",
+  "name": "held_out_mechanical_mutants",
+  "timestamp": "2026-12-12T08:58:26+00:00",
+  "git": {
+    "commit": "8b0ae448e2a3c170b3ce2dee1318d8e994c6846c",
+    "branch": "sprint/a12-testing-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (tests' workspace: synth.generate(6000, 0.02, seed=1))",
+  "dataset_fingerprint": "67500a4e7951eba864a1c8a50514c5f781b6f4471c97d6b573c1177de98d11ca",
+  "split": "random 70/15/15",
+  "seeds": [
+    0
+  ],
+  "config": {
+    "mutants": 8,
+    "sampler": "scripts/sprint/a12-testing/random_mutants.py, seed 0",
+    "suite_commit": "26d24b8aa08803c3966e561f417489ebb9f5a775"
+  },
+  "model": "logistic_regression + hist_gradient_boosting (tests/conftest.py)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "mutants": 8,
+    "killed_by_existing_tests": 5,
+    "killed_by_new_tests": 4,
+    "killed_only_by_new_tests": 0,
+    "killed_by_either": 5
+  },
+  "ci": {
+    "killed_by_either_share": [
+      0.3057,
+      0.8632
+    ]
+  },
+  "runtime_s": 1133.1999999999998,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-11/experiments/results/a12-testing/mutation_random.json",
+      "sha256": "4a75c684467742fd6bbe3cf600e2618409238ec8c4738381b52590294db05fcc"
+    }
+  ],
+  "notes": "R01: fit_quantiles: integer 1 -> 2; R02: choose_cutoff: integer 1 -> 2; R03: fit_quantiles: integer 1 -> 2; R04: add_history: integer 0 -> 1; R05: selective_table: integer 2 -> 3; R06: evaluate: integer 0 -> 1; R07: evaluate: '==' -> '!=' in `y == 0`; R08: fit_quantiles: '-' -> '+' in `1 - alpha`"
+}

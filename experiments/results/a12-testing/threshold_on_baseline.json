@@ -1,0 +1,81 @@
+{
+ "data": "synthetic PaySim-shaped baseline (300,000 rows), validation split",
+ "cost": {
+  "fn": 10.0,
+  "fp": 1.0
+ },
+ "rows": [
+  {
+   "model": "logistic_regression",
+   "saved_threshold": 0.9985505428648821,
+   "saved_val_cost": 400.0,
+   "returned_threshold": 0.9985505428648821,
+   "reported_val_cost": 400.0,
+   "val_at_returned": {
+    "tp": 25,
+    "fp": 60,
+    "fn": 34,
+    "cost": 400.0
+   },
+   "val_brute_force": {
+    "threshold": 0.9985505428648821,
+    "cost": 400.0,
+    "tp": 25,
+    "fp": 60,
+    "flag_nothing_cost": 590.0
+   },
+   "val_rows": 45000,
+   "val_frauds": 59,
+   "miscosted": false,
+   "matches_saved": true
+  },
+  {
+   "model": "random_forest",
+   "saved_threshold": 0.5419561998856337,
+   "saved_val_cost": 148.0,
+   "returned_threshold": 0.5419561998856337,
+   "reported_val_cost": 148.0,
+   "val_at_returned": {
+    "tp": 47,
+    "fp": 28,
+    "fn": 12,
+    "cost": 148.0
+   },
+   "val_brute_force": {
+    "threshold": 0.5419561998856337,
+    "cost": 148.0,
+    "tp": 47,
+    "fp": 28,
+    "flag_nothing_cost": 590.0
+   },
+   "val_rows": 45000,
+   "val_frauds": 59,
+   "miscosted": false,
+   "matches_saved": true
+  },
+  {
+   "model": "hist_gradient_boosting",
+   "saved_threshold": 0.6053428547829771,
+   "saved_val_cost": 66.0,
+   "returned_threshold": 0.6053428547829771,
+   "reported_val_cost": 66.0,
+   "val_at_returned": {
+    "tp": 56,
+    "fp": 36,
+    "fn": 3,
+    "cost": 66.0
+   },
+   "val_brute_force": {
+    "threshold": 0.6053428547829771,
+    "cost": 66.0,
+    "tp": 56,
+    "fp": 36,
+    "flag_nothing_cost": 590.0
+   },
+   "val_rows": 45000,
+   "val_frauds": 59,
+   "miscosted": false,
+   "matches_saved": true
+  }
+ ]
+}

@@ -1,0 +1,552 @@
+{
+ "commit": "c0831658db1735c51c4172ff38a8965e2fd8034d",
+ "tests": [
+  "tests/test_sprint_testing.py::test_balance_error_and_delta_features_by_hand",
+  "tests/test_sprint_testing.py::test_chosen_review_band_respects_the_budget",
+  "tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory",
+  "tests/test_sprint_testing.py::test_cost_tuned_threshold_is_the_brute_force_optimum",
+  "tests/test_sprint_testing.py::test_decision_rules_do_not_depend_on_test_labels",
+  "tests/test_sprint_testing.py::test_deployed_decision_is_the_calibrated_three_way_rule",
+  "tests/test_sprint_testing.py::test_ensemble_abstention_uses_the_ensembles_own_threshold",
+  "tests/test_sprint_testing.py::test_faithfulness_gate_number_tolerance",
+  "tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference",
+  "tests/test_sprint_testing.py::test_history_window_boundary_is_pinned",
+  "tests/test_sprint_testing.py::test_isotonic_calibration_repairs_class_weight_inflation",
+  "tests/test_sprint_testing.py::test_monitor_alert_rate_z_uses_the_batch_size",
+  "tests/test_sprint_testing.py::test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved",
+  "tests/test_sprint_testing.py::test_out_of_distribution_rows_are_always_reviewed",
+  "tests/test_sprint_testing.py::test_psi_by_hand_uses_the_reference_deciles",
+  "tests/test_sprint_testing.py::test_same_seed_gives_identical_predictions_and_the_seed_matters",
+  "tests/test_sprint_testing.py::test_seed_variance_study_retrains_with_each_seed",
+  "tests/test_sprint_testing.py::test_stratified_split_puts_the_expected_fraud_count_in_each_part",
+  "tests/test_sprint_testing.py::test_temporal_split_windows_are_disjoint_and_in_time_order"
+ ],
+ "mutants": {
+  "M01": {
+   "file": "src/fraud_detection/evaluate.py",
+   "what": "decision threshold tuned on the test labels instead of validation",
+   "category": "leakage",
+   "edits": [
+    [
+     "thr, cost = tune_threshold(y_val, b[\"model\"].predict_proba(Xv)[:, 1])",
+     "thr, cost = tune_threshold(y_te, b[\"model\"].predict_proba(Xt)[:, 1])"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_decision_rules_do_not_depend_on_test_labels"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_decision_rules_do_not_depend_on_test_labels"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 8.5,
+   "tail": "_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_decision_rules_do_not_depend_on_test_labels\n1 failed, 3 warnings in 6.16s\n"
+  },
+  "M02": {
+   "file": "src/fraud_detection/sequence.py",
+   "what": "off-by-one in the 24-step history window (a row exactly 24 steps earlier no longer counts)",
+   "category": "numerical",
+   "edits": [
+    [
+     "np.maximum(step - window, 0)",
+     "np.maximum(step - window + 1, 0)"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference",
+    "tests/test_sprint_testing.py::test_history_window_boundary_is_pinned"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_history_matches_a_brute_force_reference",
+    "tests.test_sprint_testing::test_history_window_boundary_is_pinned"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.7,
+   "tail": "te-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference\nFAILED tests/test_sprint_testing.py::test_history_window_boundary_is_pinned\n2 failed, 3 warnings in 1.48s\n"
+  },
+  "M03": {
+   "file": "src/fraud_detection/sequence.py",
+   "what": "history counts rows at the same step, including the row itself",
+   "category": "leakage",
+   "edits": [
+    [
+     "before_now = np.searchsorted(skey, key, side=\"left\")",
+     "before_now = np.searchsorted(skey, key, side=\"right\")"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_history_matches_a_brute_force_reference"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.4,
+   "tail": "ors/_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference\n1 failed, 3 warnings in 1.28s\n"
+  },
+  "M04": {
+   "file": "src/fraud_detection/sequence.py",
+   "what": "prior-transaction count is the account's lifetime count minus one (future rows leak into history)",
+   "category": "leakage",
+   "edits": [
+    [
+     "out[f\"{prefix}_prior_txns\"] = before_now - group_start",
+     "out[f\"{prefix}_prior_txns\"] = np.searchsorted(skey, (codes + 1) * width, side=\"left\") - group_start - 1"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_history_matches_a_brute_force_reference"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.4,
+   "tail": "ors/_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_history_matches_a_brute_force_reference\n1 failed, 3 warnings in 1.29s\n"
+  },
+  "M05": {
+   "file": "src/fraud_detection/predict.py",
+   "what": "deployed decision drops calibration: the cost threshold and band are applied to the raw score",
+   "category": "integration",
+   "edits": [
+    [
+     "out[\"decision\"] = decide(out[\"calibrated_probability\"].to_numpy()",
+     "out[\"decision\"] = decide(out[\"fraud_probability\"].to_numpy()"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_deployed_decision_is_the_calibrated_three_way_rule"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_deployed_decision_is_the_calibrated_three_way_rule"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.3,
+   "tail": ".py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_deployed_decision_is_the_calibrated_three_way_rule\n1 failed, 3 warnings in 1.17s\n"
+  },
+  "M06": {
+   "file": "src/fraud_detection/calibration.py",
+   "what": "review band inverted: everything outside the band goes to review",
+   "category": "integration",
+   "edits": [
+    [
+     "return np.where((p_cal >= lo) & (p_cal < hi), \"review\"",
+     "return np.where((p_cal < lo) | (p_cal >= hi), \"review\""
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_deployed_decision_is_the_calibrated_three_way_rule"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_deployed_decision_is_the_calibrated_three_way_rule"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.3,
+   "tail": ".py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_deployed_decision_is_the_calibrated_three_way_rule\n1 failed, 3 warnings in 1.20s\n"
+  },
+  "M07": {
+   "file": "src/fraud_detection/conformal.py",
+   "what": "conformal quantile without the finite-sample (n + 1) correction",
+   "category": "statistical",
+   "edits": [
+    [
+     "k = int(np.ceil((n + 1) * (1 - alpha)))",
+     "k = int(np.ceil(n * (1 - alpha)))"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[10-0.2]",
+    "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[20-0.1]",
+    "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[49-0.05]"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 4.0,
+   "tail": "cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory[10-0.2]\nFAILED tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory[20-0.1]\nFAILED tests/test_sprint_testing.py::test_conformal_coverage_matches_finite_sample_theory[49-0.05]\n3 failed, 3 warnings in 1.50s\n"
+  },
+  "M08": {
+   "file": "src/fraud_detection/uncertainty.py",
+   "what": "ensemble abstention curve reuses the single model's threshold (AUD-30 regression)",
+   "category": "statistical",
+   "edits": [
+    [
+     "ens_thr, _ = tune_threshold(y_val.to_numpy(), predict(members, X_val)[0])",
+     "ens_thr = bundle.get(\"threshold\", 0.5)"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_ensemble_abstention_uses_the_ensembles_own_threshold"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_ensemble_abstention_uses_the_ensembles_own_threshold"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 10.5,
+   "tail": "y:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_ensemble_abstention_uses_the_ensembles_own_threshold\n1 failed, 3 warnings in 7.76s\n"
+  },
+  "M09": {
+   "file": "src/fraud_detection/drift.py",
+   "what": "PSI bins taken from the new sample instead of the reference",
+   "category": "statistical",
+   "edits": [
+    [
+     "edges = np.unique(np.quantile(expected, np.linspace(0, 1, bins + 1)))",
+     "edges = np.unique(np.quantile(actual, np.linspace(0, 1, bins + 1)))"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_psi_by_hand_uses_the_reference_deciles"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_psi_by_hand_uses_the_reference_deciles"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 4.1,
+   "tail": "lors/_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_psi_by_hand_uses_the_reference_deciles\n1 failed, 3 warnings in 1.45s\n"
+  },
+  "M10": {
+   "file": "src/fraud_detection/narrate.py",
+   "what": "faithfulness gate number tolerance widened from 0.1% to 10%",
+   "category": "security",
+   "edits": [
+    [
+     "math.isclose(n, a, rel_tol=1e-3, abs_tol=0.011)",
+     "math.isclose(n, a, rel_tol=0.1, abs_tol=0.011)"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_faithfulness_gate_number_tolerance"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[4600.00-False]",
+    "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[5010.00-False]",
+    "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[5400.00-False]"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.5,
+   "tail": "ion. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_faithfulness_gate_number_tolerance[5010.00-False]\nFAILED tests/test_sprint_testing.py::test_faithfulness_gate_number_tolerance[5400.00-False]\nFAILED tests/test_sprint_testing.py::test_faithfulness_gate_number_tolerance[4600.00-False]\n3 failed, 2 passed, 3 warnings in 1.20s\n"
+  },
+  "M12": {
+   "file": "src/fraud_detection/calibration.py",
+   "what": "isotonic calibrator fitted on the test labels",
+   "category": "leakage",
+   "edits": [
+    [
+     "calibrator = fit_calibrator(p_val, y_val)",
+     "calibrator = fit_calibrator(p_raw, y_te)"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_decision_rules_do_not_depend_on_test_labels"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_decision_rules_do_not_depend_on_test_labels"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 8.6,
+   "tail": "_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_decision_rules_do_not_depend_on_test_labels\n1 failed, 3 warnings in 6.20s\n"
+  },
+  "M13": {
+   "file": "src/fraud_detection/features.py",
+   "what": "destination balance-error feature computed with the balances swapped",
+   "category": "numerical",
+   "edits": [
+    [
+     "out[\"errorBalanceDest\"] = out[\"oldbalanceDest\"] + out[\"amount\"] - out[\"newbalanceDest\"]",
+     "out[\"errorBalanceDest\"] = out[\"newbalanceDest\"] + out[\"amount\"] - out[\"oldbalanceDest\"]"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_balance_error_and_delta_features_by_hand"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_balance_error_and_delta_features_by_hand"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 4.0,
+   "tail": "rs/_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_balance_error_and_delta_features_by_hand\n1 failed, 3 warnings in 1.59s\n"
+  },
+  "M14": {
+   "file": "src/fraud_detection/data.py",
+   "what": "train/val/test split no longer stratified on the label",
+   "category": "data",
+   "edits": [
+    [
+     "stratify=df[config.TARGET]",
+     "stratify=None"
+    ],
+    [
+     "stratify=rest[config.TARGET]",
+     "stratify=None"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_stratified_split_puts_the_expected_fraud_count_in_each_part"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_stratified_split_puts_the_expected_fraud_count_in_each_part"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.4,
+   "tail": "/Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_stratified_split_puts_the_expected_fraud_count_in_each_part\n1 failed, 3 warnings in 1.11s\n"
+  },
+  "M15": {
+   "file": "src/fraud_detection/monitor.py",
+   "what": "monitor alert-rate z-test uses the reference size instead of the batch size",
+   "category": "statistical",
+   "edits": [
+    [
+     "se = sqrt(ref[\"alert_rate\"] * (1 - ref[\"alert_rate\"]) / max(n, 1)) or 1e-9",
+     "se = sqrt(ref[\"alert_rate\"] * (1 - ref[\"alert_rate\"]) / max(ref[\"n\"], 1)) or 1e-9"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_monitor_alert_rate_z_uses_the_batch_size"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_monitor_alert_rate_z_uses_the_batch_size"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.6,
+   "tail": "rs/_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_monitor_alert_rate_z_uses_the_batch_size\n1 failed, 3 warnings in 1.31s\n"
+  },
+  "M16": {
+   "file": "src/fraud_detection/drift.py",
+   "what": "temporal test window overlaps the validation window",
+   "category": "leakage",
+   "edits": [
+    [
+     "df[(df.step > q70) & (df.step <= q85)], df[df.step > q85]",
+     "df[(df.step > q70) & (df.step <= q85)], df[df.step > q70]"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_temporal_split_windows_are_disjoint_and_in_time_order"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_temporal_split_windows_are_disjoint_and_in_time_order"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 3.8,
+   "tail": ":47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_temporal_split_windows_are_disjoint_and_in_time_order\n1 failed, 3 warnings in 1.22s\n"
+  },
+  "M18": {
+   "file": "src/fraud_detection/predict.py",
+   "what": "out-of-distribution rows are no longer forced to review",
+   "category": "integration",
+   "edits": [
+    [
+     "out.loc[out[\"is_ood\"], \"decision\"] = \"review\"",
+     "pass  # mutant: the OOD override is gone"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_out_of_distribution_rows_are_always_reviewed"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_out_of_distribution_rows_are_always_reviewed"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 4.3,
+   "tail": "colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_out_of_distribution_rows_are_always_reviewed\n1 failed, 3 warnings in 1.44s\n"
+  },
+  "M19": {
+   "file": "src/fraud_detection/calibration.py",
+   "what": "review-band choice keeps bands at or over the review budget instead of within it",
+   "category": "integration",
+   "edits": [
+    [
+     "within = table[table.review_rate <= review_budget]",
+     "within = table[table.review_rate >= review_budget]"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_chosen_review_band_respects_the_budget"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_chosen_review_band_respects_the_budget"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 29.9,
+   "tail": "ors/_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_chosen_review_band_respects_the_budget\n1 failed, 3 warnings in 21.73s\n"
+  },
+  "M20": {
+   "file": "src/fraud_detection/evaluate.py",
+   "what": "cost-tuned threshold paired with the precision/recall of the next threshold (off-by-one alignment)",
+   "category": "numerical",
+   "edits": [
+    [
+     "precision, recall = precision[:-1], recall[:-1]",
+     "precision, recall = precision[1:], recall[1:]"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_cost_tuned_threshold_is_the_brute_force_optimum"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_cost_tuned_threshold_is_the_brute_force_optimum"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 7.7,
+   "tail": "ors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_cost_tuned_threshold_is_the_brute_force_optimum\n1 failed, 3 warnings in 3.86s\n"
+  },
+  "M21": {
+   "file": "src/fraud_detection/confidence.py",
+   "what": "seed-variance study retrains with the same seed every time (reports zero seed variance)",
+   "category": "reproducibility",
+   "edits": [
+    [
+     "m.set_params(random_state=s)",
+     "pass  # mutant: every retrain uses the bundle's seed"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_seed_variance_study_retrains_with_each_seed"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_seed_variance_study_retrains_with_each_seed"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 8.5,
+   "tail": "_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_seed_variance_study_retrains_with_each_seed\n1 failed, 3 warnings in 3.42s\n"
+  },
+  "M22": {
+   "file": "src/fraud_detection/train.py",
+   "what": "build_models ignores its seed argument for the served model class",
+   "category": "reproducibility",
+   "edits": [
+    [
+     "n_iter_no_change=50,\n            random_state=seed,",
+     "n_iter_no_change=50,\n            random_state=config.SEED,"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_same_seed_gives_identical_predictions_and_the_seed_matters"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_same_seed_gives_identical_predictions_and_the_seed_matters"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 8.7,
+   "tail": " /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_same_seed_gives_identical_predictions_and_the_seed_matters\n1 failed, 3 warnings in 3.20s\n"
+  },
+  "M23": {
+   "file": "src/fraud_detection/calibration.py",
+   "what": "the isotonic calibrator is the identity (AUD-40's 'identity calibrator', re-tested)",
+   "category": "statistical",
+   "edits": [
+    [
+     "y_max=1.0).fit(p_val, y_val)",
+     "y_max=1.0).fit(p_val, p_val)"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_isotonic_calibration_repairs_class_weight_inflation"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_isotonic_calibration_repairs_class_weight_inflation"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 4.3,
+   "tail": "py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_isotonic_calibration_repairs_class_weight_inflation\n1 failed, 3 warnings in 1.56s\n"
+  },
+  "M24": {
+   "file": "src/fraud_detection/monitor.py",
+   "what": "the label-free monitor always says 'alert'",
+   "category": "statistical",
+   "edits": [
+    [
+     "reasons, level = [], 0",
+     "reasons, level = [], 2"
+    ]
+   ],
+   "tests": [
+    "tests/test_sprint_testing.py::test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved"
+   ],
+   "killed_by": [
+    "tests.test_sprint_testing::test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved"
+   ],
+   "weakened": [],
+   "inconclusive": false,
+   "returncode": 1,
+   "seconds": 4.4,
+   "tail": "/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_sprint_testing.py::test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved\n1 failed, 3 warnings in 1.45s\n"
+  }
+ },
+ "baseline": {
+  "returncode": 0,
+  "seconds": 13.4,
+  "tail": "========= warnings summary ===============================\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.\n    red_blue.set_bad(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.\n    red_blue.set_over(gray_rgb.tolist(), 1.0)\n\n../../../../../../../Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49\n  /Users/vamikasinghal/new_project/.venv/lib/python3.11/site-packages/shap/plots/colors/_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.\n    red_blue.set_under(gray_rgb.tolist(), 1.0)  # \"under\" is incorrectly used instead of \"bad\" in the scatter plot\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n25 passed, 3 warnings in 10.28s\n",
+  "outcomes": {
+   "tests.test_sprint_testing::test_balance_error_and_delta_features_by_hand": "passed",
+   "tests.test_sprint_testing::test_chosen_review_band_respects_the_budget": "passed",
+   "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[10-0.2]": "passed",
+   "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[20-0.1]": "passed",
+   "tests.test_sprint_testing::test_conformal_coverage_matches_finite_sample_theory[49-0.05]": "passed",
+   "tests.test_sprint_testing::test_cost_tuned_threshold_is_the_brute_force_optimum": "passed",
+   "tests.test_sprint_testing::test_decision_rules_do_not_depend_on_test_labels": "passed",
+   "tests.test_sprint_testing::test_deployed_decision_is_the_calibrated_three_way_rule": "passed",
+   "tests.test_sprint_testing::test_ensemble_abstention_uses_the_ensembles_own_threshold": "passed",
+   "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[5000.00-True]": "passed",
+   "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[5004.00-True]": "passed",
+   "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[5010.00-False]": "passed",
+   "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[5400.00-False]": "passed",
+   "tests.test_sprint_testing::test_faithfulness_gate_number_tolerance[4600.00-False]": "passed",
+   "tests.test_sprint_testing::test_history_matches_a_brute_force_reference": "passed",
+   "tests.test_sprint_testing::test_history_window_boundary_is_pinned": "passed",
+   "tests.test_sprint_testing::test_isotonic_calibration_repairs_class_weight_inflation": "passed",
+   "tests.test_sprint_testing::test_monitor_alert_rate_z_uses_the_batch_size": "passed",
+   "tests.test_sprint_testing::test_monitor_is_quiet_on_a_batch_like_its_reference_and_names_the_feature_that_moved": "passed",
+   "tests.test_sprint_testing::test_out_of_distribution_rows_are_always_reviewed": "passed",
+   "tests.test_sprint_testing::test_psi_by_hand_uses_the_reference_deciles": "passed",
+   "tests.test_sprint_testing::test_same_seed_gives_identical_predictions_and_the_seed_matters": "passed",
+   "tests.test_sprint_testing::test_seed_variance_study_retrains_with_each_seed": "passed",
+   "tests.test_sprint_testing::test_stratified_split_puts_the_expected_fraud_count_in_each_part": "passed",
+   "tests.test_sprint_testing::test_temporal_split_windows_are_disjoint_and_in_time_order": "passed"
+  }
+ }
+}

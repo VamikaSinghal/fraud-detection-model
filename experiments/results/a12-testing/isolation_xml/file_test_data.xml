@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="0.057" timestamp="2026-12-12T00:31:57.642551-08:00" hostname="Vamikas-MacBook-Air-92.local"><testcase classname="tests.test_data" name="test_split_sizes_and_stratification" time="0.014" /></testsuite></testsuites>

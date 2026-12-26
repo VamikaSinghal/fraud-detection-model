@@ -1,0 +1,57 @@
+{
+ "own_validation_reference": {
+  "pre_shift_days": 15,
+  "pre_shift_alert_days": 15,
+  "pre_shift_warn_days": 0,
+  "pre_shift_rows_per_day": [
+   25,
+   29.0,
+   37
+  ],
+  "pre_shift_days_feature_psi_over_alert": 15,
+  "pre_shift_days_score_psi_over_alert": 13,
+  "pre_shift_days_alert_rate_z_over_alert": 0,
+  "pre_shift_max_feature_psi_range": [
+   0.571740021653564,
+   2.946037154364444
+  ],
+  "shifted_days_alerting": 1.0,
+  "monitor_alert_lag": 0,
+  "monitor_warn_lag": 0
+ },
+ "real_reference_file": {
+  "pre_shift_days": 15,
+  "pre_shift_alert_days": 15,
+  "pre_shift_warn_days": 0,
+  "pre_shift_rows_per_day": [
+   25,
+   29.0,
+   37
+  ],
+  "pre_shift_days_feature_psi_over_alert": 15,
+  "pre_shift_days_score_psi_over_alert": 15,
+  "pre_shift_days_alert_rate_z_over_alert": 7,
+  "pre_shift_max_feature_psi_range": [
+   3.6552756829591866,
+   3.6552756829591866
+  ],
+  "shifted_days_alerting": 1.0,
+  "monitor_alert_lag": 0,
+  "monitor_warn_lag": 0
+ },
+ "workspace_model": {
+  "name": "hist_gradient_boosting",
+  "threshold": 0.01252903645185562,
+  "reference_alert_rate": 0.02666666666666667,
+  "reference_rows": 900
+ },
+ "real_reference": {
+  "path": "/Users/vamikasinghal/new_project/models/monitor_reference.json",
+  "sha256": "7f3095b38e531c2b9a94f64a3c7a522840ad744274a16a146951e88d1950d62f",
+  "rows": 45000,
+  "threshold": 0.6053428547829771,
+  "alert_rate": 0.0020444444444444447,
+  "features": 13
+ },
+ "shift_day": 15
+}

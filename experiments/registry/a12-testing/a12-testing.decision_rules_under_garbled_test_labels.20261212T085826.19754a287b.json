@@ -1,0 +1,62 @@
+{
+  "experiment_id": "a12-testing.decision_rules_under_garbled_test_labels.20261212T085826.19754a287b",
+  "study": "a12-testing",
+  "name": "decision_rules_under_garbled_test_labels",
+  "timestamp": "2026-12-12T08:58:26+00:00",
+  "git": {
+    "commit": "8b0ae448e2a3c170b3ce2dee1318d8e994c6846c",
+    "branch": "sprint/a12-testing-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "synthetic_paysim (tests' workspace: synth.generate(6000, 0.02, seed=1))",
+  "dataset_fingerprint": "67500a4e7951eba864a1c8a50514c5f781b6f4471c97d6b573c1177de98d11ca",
+  "split": "random 70/15/15",
+  "seeds": [
+    0
+  ],
+  "config": {
+    "steps": [
+      "tune",
+      "train",
+      "evaluate",
+      "calibrate",
+      "conformal",
+      "ood",
+      "attack",
+      "uncertainty",
+      "thresholds",
+      "policy",
+      "experiments",
+      "release"
+    ],
+    "garbling": "test.parquet labels replaced by a permutation of themselves (numpy default_rng(0))",
+    "harness": "scripts/sprint/a12-testing/label_invariance.py"
+  },
+  "model": "logistic_regression + hist_gradient_boosting (tests/conftest.py)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "bundles_compared": 5,
+    "bundle_components_compared": 27,
+    "bundle_components_that_differ": 0,
+    "json_files_compared": 13,
+    "json_files_with_a_difference": 10
+  },
+  "ci": {},
+  "runtime_s": 17.8,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-11/experiments/results/a12-testing/label_invariance.json",
+      "sha256": "43d27a94ec79e417246e97c8504de03b6c2ef978262ddd3190d9969b0ae57e75"
+    }
+  ],
+  "notes": "bundle components that differ: none; every differing JSON leaf is a test-split measurement or a temporary path (docs/test_suite_audit.md, section 6)"
+}

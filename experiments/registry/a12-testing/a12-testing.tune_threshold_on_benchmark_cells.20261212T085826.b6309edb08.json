@@ -1,0 +1,74 @@
+{
+  "experiment_id": "a12-testing.tune_threshold_on_benchmark_cells.20261212T085826.b6309edb08",
+  "study": "a12-testing",
+  "name": "tune_threshold_on_benchmark_cells",
+  "timestamp": "2026-12-12T08:58:26+00:00",
+  "git": {
+    "commit": "8b0ae448e2a3c170b3ce2dee1318d8e994c6846c",
+    "branch": "sprint/a12-testing-r3",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  },
+  "dataset": "ulb_creditcard (REAL, PCA-anonymised card transactions; frozen benchmark splits)",
+  "dataset_fingerprint": "benchmarks/results/benchmark-v1 frozen splits; all re-run cells match within.json",
+  "split": "temporal and random (benchmark-v1)",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "cost": {
+      "fn": 10.0,
+      "fp": 1.0
+    },
+    "cells": 12,
+    "harness": "threshold_on_weak_model.py",
+    "measured_at_commit": "969af5f"
+  },
+  "model": "benchmark model configuration (benchmarks/configs/benchmark.toml)",
+  "features": null,
+  "attack": null,
+  "defense": null,
+  "metrics": {
+    "cells": 12,
+    "cells_matching_stored_results": 12,
+    "miscosted_cells": 3,
+    "miscosted_reported_val_cost": [
+      240.0,
+      240.0,
+      240.0
+    ],
+    "miscosted_true_val_cost": [
+      279.0,
+      270.0,
+      296.0
+    ],
+    "miscosted_test_cost": [
+      841.0,
+      826.0,
+      870.0
+    ],
+    "miscosted_test_cost_of_flagging_nothing": [
+      750.0,
+      750.0,
+      750.0
+    ],
+    "cells_where_flagging_nothing_is_cheaper_on_validation": 6
+  },
+  "ci": {},
+  "runtime_s": null,
+  "artifacts": [
+    {
+      "path": "/Users/vamikasinghal/new_project/.claude/worktrees/wf_683dec84-3fe-11/experiments/results/a12-testing/threshold_on_weak_model.json",
+      "sha256": "ce39739673927097ac492a37ad0cba4ae84f71782d9d20c9476e17402dc20608"
+    }
+  ],
+  "notes": "TST-03: evaluate.tune_threshold costs thresholds that flag no fraud as flagging nothing; temporal/common/seed 0; temporal/common/seed 1; temporal/common/seed 2. Measured at 969af5f and not run again: evaluate.py, train.py, the benchmark package and its results are byte-identical at the commit this record names"
+}

@@ -1,0 +1,97 @@
+{
+ "note": "conftest.py uses generator seed 1",
+ "rows": [
+  {
+   "generator_seed": 0,
+   "best": "hist_gradient_boosting",
+   "test_frauds": 18,
+   "reported_recall": 1.0,
+   "raw_rule_recall": 1.0,
+   "auto_block_recall": 0.6111111111111112,
+   "aud09_pin_flips": false,
+   "test_frauds_to_seen_destinations": 10,
+   "aud08_pin_flips": false,
+   "review_band": [
+    0.0909,
+    0.3636
+   ]
+  },
+  {
+   "generator_seed": 1,
+   "best": "hist_gradient_boosting",
+   "test_frauds": 18,
+   "reported_recall": 1.0,
+   "raw_rule_recall": 1.0,
+   "auto_block_recall": 0.7777777777777778,
+   "aud09_pin_flips": false,
+   "test_frauds_to_seen_destinations": 5,
+   "aud08_pin_flips": false,
+   "review_band": [
+    0.0909,
+    0.0909
+   ]
+  },
+  {
+   "generator_seed": 2,
+   "best": "hist_gradient_boosting",
+   "test_frauds": 18,
+   "reported_recall": 0.7778,
+   "raw_rule_recall": 0.7777777777777778,
+   "auto_block_recall": 0.4444444444444444,
+   "aud09_pin_flips": false,
+   "test_frauds_to_seen_destinations": 9,
+   "aud08_pin_flips": false,
+   "review_band": [
+    0.0909,
+    0.0909
+   ]
+  },
+  {
+   "generator_seed": 3,
+   "best": "hist_gradient_boosting",
+   "test_frauds": 18,
+   "reported_recall": 0.8889,
+   "raw_rule_recall": 0.8888888888888888,
+   "auto_block_recall": 0.5555555555555556,
+   "aud09_pin_flips": false,
+   "test_frauds_to_seen_destinations": 4,
+   "aud08_pin_flips": false,
+   "review_band": [
+    0.0909,
+    0.3636
+   ]
+  },
+  {
+   "generator_seed": 4,
+   "best": "hist_gradient_boosting",
+   "test_frauds": 18,
+   "reported_recall": 1.0,
+   "raw_rule_recall": 1.0,
+   "auto_block_recall": 0.8333333333333334,
+   "aud09_pin_flips": false,
+   "test_frauds_to_seen_destinations": 11,
+   "aud08_pin_flips": false,
+   "review_band": [
+    0.0909,
+    0.0909
+   ]
+  },
+  {
+   "generator_seed": 5,
+   "best": "hist_gradient_boosting",
+   "test_frauds": 18,
+   "reported_recall": 0.8889,
+   "raw_rule_recall": 0.8888888888888888,
+   "auto_block_recall": 0.6111111111111112,
+   "aud09_pin_flips": false,
+   "test_frauds_to_seen_destinations": 7,
+   "aud08_pin_flips": false,
+   "review_band": [
+    0.0909,
+    0.0909
+   ]
+  }
+ ],
+ "aud09_flip_rate": 0.0,
+ "aud08_flip_rate": 0.0
+}
