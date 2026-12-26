@@ -85,10 +85,11 @@ GATE_SCOPE = ("measured on the project's own corpus (in-sample); on an independe
 SEGMENT_SCOPE = ("On the generator's 2.4M-row population the shipped model exceeds it in 4 of 5 segments (hour band "
                  "1.16), and two of the four, destination and the empty-origin part of origin balance, exceed it by "
                  "arithmetic (`docs/fairness_deep_audit.md`, FAIR-05, FAIR-07).")
-THRESHOLD_SCOPE = ("Out of sample (thresholds chosen on 25 validation-sized draws, scored on the 2.4M-row population) "
-                   "the cap costs +40 [23, 57] per 45,000 transactions (median +28), and per-segment cost thresholds "
-                   "show no gain over one global threshold: cheaper in 4 of 25 draws, at most 1% to gain "
-                   "(`docs/fairness_deep_audit.md`, FAIR-09, FAIR-10).")
+# THRESHOLD_SCOPE quotes the type segment's figures, so the summary prints it only for a policy built on type.
+THRESHOLD_SCOPE = ("Out of sample, by type (thresholds chosen on 25 validation-sized draws, scored on the 2.4M-row "
+                   "population), the cap costs +40 [23, 57] per 45,000 transactions (median +28), and per-type cost "
+                   "thresholds show no gain over one global threshold: cheaper in 4 of 25 draws, at most 1% to gain "
+                   "(1 to 4% across the segments; `docs/fairness_deep_audit.md`, FAIR-09, FAIR-10).")
 # Adversarial training (`adversarial.harden`) appends attacked copies of the training frauds for every attack it is
 # then scored on, so the hardened recall is in-sample with respect to the attack. Held out of training, an attack is
 # recovered less (red team E4 and the independent audit's E15: `small_amounts`, `split_transaction`) or not at all
@@ -258,7 +259,8 @@ def executive_summary() -> list[str]:
         r = {x["policy"]: x for x in pol["results"]}
         out.append(f"**Thresholds.** Capping per-segment FPR moves disparity {r['global']['disparity_ratio']:.2f} -> "
                    f"{r['capped_fpr']['disparity_ratio']:.2f} at cost {r['global']['test_cost']:.0f} -> "
-                   f"{r['capped_fpr']['test_cost']:.0f}; not applied by default. {THRESHOLD_SCOPE}")
+                   f"{r['capped_fpr']['test_cost']:.0f}; not applied by default."
+                   + (f" {THRESHOLD_SCOPE}" if pol.get("segment") == "type" else ""))
     priv = art("privacy.json")
     if priv and priv["models"]:
         worst = max(priv["models"], key=lambda r: r["auc_fraud"])

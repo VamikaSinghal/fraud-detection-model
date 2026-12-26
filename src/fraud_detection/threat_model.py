@@ -50,9 +50,10 @@ def _evasion(rob, cf, unc) -> dict:
                             "inputs.",
                             "API keys: with `FRAUD_API_KEY` set, scoring needs `X-API-Key`; the Docker image sets "
                             "`FRAUD_REQUIRE_API_KEY=1`, so it refuses to score without a key; otherwise the API is "
-                            "open. Not mitigated: every accepted caller gets the raw and calibrated probabilities, "
-                            "the ensemble spread, the OOD score and, on request, SHAP reasons, and there is no rate "
-                            "or concurrency limit (`docs/security_audit.md`, SEC-02, SEC-10)."],
+                            "open. Not mitigated: every accepted caller gets the raw probability, the calibrated "
+                            "probability, the ensemble spread and the OOD score when those components are loaded, "
+                            "and SHAP reasons on request, and there is no rate or concurrency limit "
+                            "(`docs/security_audit.md`, SEC-02, SEC-10)."],
             "residual": "The strongest signals are accounting artefacts an informed adversary can remove. Recall on "
                         "clean data is not the operating recall; see `reports/robustness.md`."}
 
