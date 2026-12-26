@@ -1,8 +1,9 @@
 """Regression tests for statistics bugs found in the a03-statistics sprint audit.
 
 The one bug fixed in this sprint (confidence.py, STAT-11) gets an ordinary test that fails without the fix. Bugs in
-files this sprint does not own get a strict expected-failure test, so they start failing loudly on the day they are
-fixed (STAT-06, benchmark C7).
+files this sprint does not own got a strict expected-failure test, so that they would fail loudly on the day they were
+fixed (STAT-06, benchmark C7). The orchestrator fixed C7 in the merge of sprint/orch-c7-fix (ceead1f): the verdict is
+decided by a chi-square 95% interval for the seed SD, and its test is an ordinary test.
 
 The strict expected-failure test for benchmark C1 on baf_base was withdrawn after the independent verification:
 it asserted that the verdict should be 'contradicted', and that conclusion was refuted (the gap does not survive

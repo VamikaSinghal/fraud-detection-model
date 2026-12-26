@@ -7,8 +7,9 @@ weighting (checked on a well-specified logistic model, where the theory is exact
 risk reduction can be predicted from calibrated probabilities without labels.
 
 N2 (scripts/sprint/a17-novelty/seed_stability_uncertainty.py) asks whether C7 ("PR-AUC is stable across seeds")
-has the evidence behind its verdicts. The strict expected-failure test pins the verdict rule in
-src/fraud_detection/benchmark/report.py, which this branch does not own.
+has the evidence behind its verdicts. A strict expected-failure test pinned the verdict rule in
+src/fraud_detection/benchmark/report.py, which this branch does not own, until the orchestrator fixed the rule in the
+merge of sprint/orch-c7-fix (ceead1f); test_c7_verdict_reflects_seed_uncertainty is an ordinary test since.
 
 The summary-table tests (scripts/sprint/a17-novelty/summarize.py) pin the corrections made after independent
 verification: the tables must show what isotonic regression does for the pre-specified unweighted comparators B and
@@ -192,7 +193,8 @@ def test_three_seed_sd_interval_is_wide():
 
 
 def test_published_real_data_c7_sd_is_consistent_with_the_threshold():
-    """The README's 'contradicted on the real data' rests on sd 0.0213 over 3 seeds; its interval contains 0.02."""
+    """The 'contradicted on the real data' that the README reported before ceead1f rests on sd 0.0213 over 3 seeds;
+    its interval contains 0.02."""
     w = pd.read_json(REPO / "benchmarks" / "results" / "benchmark-v1" / "within.json")
     g = w[(w.dataset == "ulb_creditcard") & (w.split == "temporal") & (w.featureset == "native")]
     s = float(g.pr_auc.std(ddof=1))
