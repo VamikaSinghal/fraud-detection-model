@@ -24,10 +24,13 @@ and 58 frauds), never real PaySim.
    exactly only because its script ran `tune` before `train`. Run as documented (E5), the pipeline reports test
    PR-AUC 0.8547, precision 0.74 and recall 0.83 at threshold 0.247 instead of the README's 0.8887, 0.58 and 0.91 at
    0.605 (synthetic data, seed 42, one run, 58 test frauds; the gap is inside the tuned model's own PR-AUC
-   interval [0.81, 0.95], and the orchestrator's 20-seed paired comparison puts the tuning gain at +0.033). This
-   needs a clean checkout (`models/` is not committed; a kept `tuned_params.json` changes the outcome) and a
-   literal reading of the README list; `make real` is the unambiguous case. **Open** (Makefile and README are not
-   mine; strict expected-failure test added).
+   interval [0.81, 0.95], and the orchestrator's 20-seed paired comparison puts the tuning gain on the shipped test
+   split at +0.033; on fresh generator data A01-05 measures +0.010 to +0.014). This needs a clean checkout
+   (`models/` is not committed; a kept `tuned_params.json` changes the outcome) and a literal reading of the README
+   list; `make real` is the unambiguous case. **Fixed after this review** (the README quick start was reordered in the
+   merge of `sprint/a20-portfolio-fix`, `a5bfe11`, and `make real` in the merge of `sprint/orch-portfolio-fix`,
+   `221c108`, both 26 December; the Makefile and README are not mine, so this review added only the strict
+   expected-failure test, an ordinary test since `221c108`).
 3. **The monitoring reference is not tied to a model.** `models/monitor_reference.json` holds one model's score
    histogram, alert rate and threshold but no fingerprint. `make monitor` rebuilds it on every call
    (`fraud-monitor --reference`), but none of `make trust`, `make all` or `make real` runs it; `fraud-monitor`
@@ -40,8 +43,9 @@ and 58 frauds), never real PaySim.
 4. **The provenance stamp describes the file system, not the data.** `config.data_source()` says "PaySim (Kaggle
    ealaxi/paysim1)" whenever any file sits at `data/raw/PS_20174392719_1491204439457_log.csv`, whatever produced
    `data/processed`. **Open** (strict expected-failure test). Items 2 and 4 meet in `make real`, the step the
-   earlier audit's AUD-20 action asks for before any finding is stated about fraud: as written it would evaluate an
-   untuned model and write the documents before feedback and poison run (both read from the Makefile). A
+   earlier audit's AUD-20 action asks for before any finding is stated about fraud: as written at this review it
+   would evaluate an untuned model (fixed in `221c108`, 26 December; item 2) and write the documents before feedback
+   and poison run (both read from the Makefile; the second still holds, ARC-14). A
    further consequence, **an untested prediction** (no real PaySim was available, so `make real` was never run):
    the stamp on leftover synthetic artifacts it never re-runs (ablation, experiments, release) could read PaySim.
    Two mitigations in the code limit this: reports embedded in REPORT.md keep the stamp written when they were
@@ -199,7 +203,7 @@ Severity is about the project's claims and the owner's decisions, not code style
 | ARC-01 | MEDIUM | Documents dropped sections silently when an artifact was missing, contradicting the docstrings of `model_card.py`, `report.py`, `threat_model.py` and ARCHITECTURE.md ("a section it cannot find says 'not run'"). | E2: one artifact removed at a time, silent 15 of 24 (model card), 21 of 25 (README summary), 7 of 11 (threat model); clean `make all`: absent artifacts named 1 of 5, 1 of 6, 0 of 3. After the fix: 0 silent; 5 of 5, 6 of 6, 3 of 3. | `missing_artifacts.py`; `test_every_missing_artifact_is_named_with_the_target_that_writes_it` | fixed |
 | ARC-02 | LOW | The threat model's fallback "run `make trust`" is wrong for poisoning, feedback and release: `make trust` does not run them. | `Makefile:126`; old `threat_model.py:209`; 2 such hints after a clean `make all` | `test_threat_model_points_at_the_target_that_produces_the_artifact` | fixed |
 | ARC-03 | LOW (was MEDIUM; partially confirmed by independent verification) | The monitor reference records no model identity and is reused silently by `fraud-replay`, `/monitor` and `fraud-monitor` without `--reference` after a retrain or promotion. `make monitor` rebuilds it on every call; none of `make trust`, `make all` or `make real` runs it. Impact not measured: no wrong monitoring verdict from a stale reference was produced. | `monitor.build_reference` returns n, threshold, alert_rate, mean_score, score_hist, features (`monitor.py:37-50`); kept if present when `--reference` is not given (`monitor.py:97`); reused by `replay.py:194` and `api.py:223`, which compare the new model's scores with the old model's histogram and threshold; absent from `lineage.MODEL_ARTIFACTS` and from `release.REFIT_AFTER_PROMOTION`; written by `make monitor` (`Makefile:41-42`, `fraud-monitor --reference`), by none of the trust / all / real chains (`static_baseline/artifact_flow.json`: "written_outside_goal_by: [monitor]") | `test_monitor_reference_records_the_model_it_describes` (strict xfail; asserts only a missing key) | open, new |
-| ARC-04 | MEDIUM | The README order and `make real` evaluate an untuned model. | README lines 62-63; `Makefile:157`; `train.py:134-139`; `tune.py:114-116`; E5 | `readme_order.py`; `test_make_real_tunes_before_it_trains` (strict xfail) | open, new |
+| ARC-04 | MEDIUM | The README order and `make real` evaluate an untuned model. | README lines 62-63; `Makefile:157`; `train.py:134-139`; `tune.py:114-116`; E5 | `readme_order.py`; `test_make_real_tunes_before_it_trains` (strict xfail until the fix, an ordinary test since) | fixed after this review (the README quick start in `a5bfe11`, `make real` in `221c108`, both 26 December); new |
 | ARC-05 | LOW | `fraud-tune` keeps a model's previous parameters when a new search keeps the default: `tuning.md` says "Default kept" and the next `fraud-train` applies the old parameters. | `tune.py:114-116` writes `{**existing, **chosen}`; E9 | `test_tune_drops_parameters_that_a_new_search_rejects` (strict xfail) | open, new |
 | ARC-06 | LOW (was MEDIUM; partially confirmed by independent verification) | Every document's provenance stamp is `RAW_CSV.exists()`, not the origin of `data/processed`; `datasheet.build` uses the same test; `tests/conftest.py` does not patch `RAW_CSV`, so stamps in tests depend on the developer's `data/raw`. Untested prediction (no real PaySim, `make real` never run): combined with ARC-04 and the known document staleness, a real-data run could stamp leftover synthetic ablation, experiments and release numbers as PaySim. Mitigations in the code: reports embedded in REPORT.md keep the stamp from when they were written, and lineage lists artifacts older than the model as stale in the card and summary. | `config.py:26-30`; `datasheet.py:55`; E6 | `probes.py provenance`; `test_provenance_stamp_describes_the_processed_data` (strict xfail) | open, new |
 | ARC-07 | LOW | Import-time path binding is systemic: 38 constants in 34 modules, 38 hand-written test redirects, 41 definition-time defaults. Contained today (E1: the full suite wrote no file in the repository outside tool caches); a test that forgets a redirect would write into it, and tests still read real-repository files (`monitor.REFERENCE_PATH`, `lineage.DOCS`, `config.RAW_CSV`). AUD-39 named only `REFERENCE_PATH`. | `static_baseline/import_time.json`, `test_patch_burden.json`; E1 | `archgraph.py`; `write_audit.py`; `test_outputs_follow_config_root_when_the_module_runs` | fixed in the 7 owned modules; open elsewhere |
@@ -314,8 +318,9 @@ pick HGB, since the untuned random forest (0.726) and logistic regression (0.318
 
 Every headline number changes, not only PR-AUC. Strength: the mechanism is certain (code reading, reproduced to four
 decimals); the size of the gap on one seed and 58 frauds is inside the documented model's own PR-AUC interval
-[0.81, 0.95], but the orchestrator's paired comparison over 20 other seeds puts the tuning gain at +0.033
-[0.025, 0.041], so a reader following the README gets a systematically lower-PR-AUC model, not an unlucky draw.
+[0.81, 0.95], but the orchestrator's paired comparison over 20 other seeds puts the tuning gain on the shipped test
+split at +0.033 [0.025, 0.041] (on two fresh pools of 1,170 frauds each, A01-05 measures +0.010 and +0.014 over six
+paired seeds), so a reader following the README gets a systematically lower-PR-AUC model, not an unlucky draw.
 Synthetic data; one run (61.6 s wall-clock; peak memory not measured here). Independent verification re-ran
 `readme_order.py` and got output identical to `readme_order.json`.
 
@@ -366,7 +371,7 @@ Impact = what it protects; risk = chance the change breaks something; effort in 
 
 | Rank | What | Why | Risk | Effort |
 |---|---|---|---|---|
-| 1 | Put `tune` before `train` in `make real` and in the README quick start (or have `fraud-tune` retrain the winner), and make `fraud-tune` write exactly what this search chose instead of `{**existing, **chosen}`. | The documented pipeline otherwise evaluates a model nobody tuned (ARC-04, ARC-05; E5); every headline depends on it. | low | 0.5 |
+| 1 | Put `tune` before `train` in `make real` and in the README quick start (or have `fraud-tune` retrain the winner), and make `fraud-tune` write exactly what this search chose instead of `{**existing, **chosen}`. The reorder was made after this review (the README quick start in `a5bfe11`, `make real` in `221c108`, both 26 December); the `fraud-tune` change is still open (ARC-05). | The documented pipeline otherwise evaluates a model nobody tuned (ARC-04, ARC-05; E5); every headline depends on it. | low | 0.5 |
 | 2 | Run the documents last and run everything they quote: add ablation, experiments, release, feedback and poison to `make trust` before `lineage` and the documents, and end it with `lineage --strict`. | The documented orders quote stale or absent artifacts (ARC-14); with ARC-01 fixed they are at least named. | low | 0.5 |
 | 3 | Store the model fingerprint in `monitor_reference.json`; have `monitor`, `replay` and `/monitor` rebuild or refuse a reference whose fingerprint differs; add it to `lineage.MODEL_ARTIFACTS` and to `release.REFIT_AFTER_PROMOTION`. | Monitoring after a retrain compares the new model with the old one's scores and threshold (ARC-03). | low | 1 |
 | 4 | Write `data/processed/manifest.json` in `data.py` (input path, sha256, rows, fraud rate) and derive `config.data_source()` and the datasheet from it; patch `RAW_CSV` in `tests/conftest.py`. | The stamp that keeps synthetic numbers from passing as PaySim is a file-existence test (ARC-06). | low | 1 |
@@ -388,7 +393,8 @@ Impact = what it protects; risk = chance the change breaks something; effort in 
   documents' mtimes in `lineage.DOCS`) behave differently on a checkout that has them.
 - E3 compares the two input definitions on the test split only; train and validation go through the same code.
 - E5 is one seed. The size of the tuning effect across seeds was measured by the orchestrator (seed-conditioned
-  tuning: paired gain +0.033 [0.025, 0.041] over 20 seeds); this review measures only the documented seed.
+  tuning: paired gain +0.033 [0.025, 0.041] over 20 seeds on the shipped test split); this review measures only the
+  documented seed.
 
 ## Reproduction
 
@@ -476,3 +482,19 @@ the six strict expected failures, and an in-memory document build from the basel
 
 The verifier's overall recommendation: **merge with fixes**. The code changes are correct. The fixes needed were
 wording in this document and the one test hardening above.
+
+## Cross-audit corrections (26 December 2026)
+
+Made after the sprint's cross-audit check, not by this review. The dated section
+[Status at this correction](#status-at-this-correction) is left as written: it describes `worktree-sprint` at
+`1431b4c`, before both merges named below.
+
+| Item | Where | What changed | Source that decided it |
+|---|---|---|---|
+| EVALUATION-04, ENGINEERING-08 | Summary, item 2 | The orchestrator's +0.033 is labelled as the tuning gain on the shipped test split, and A01-05's fresh-data gain (+0.010 to +0.014) is added | `experiments/results/orchestrator/seed_optimism.log` (test PR-AUC, seeds 0-19: mean gain 0.0328 [0.0250, 0.0411]); `docs/deep_methodology_audit.md`, A01-05 (six paired seeds, models trained on the shipped split, two fresh pools of 1,170 frauds: +0.010 [-0.001, +0.020] and +0.014 [0.011, 0.018]) |
+| EVALUATION-04, ENGINEERING-08 | Experiments, E5 | The same label, and A01-05's two fresh-pool gains in parentheses | as above |
+| EVALUATION-04 | Open uncertainties, the E5 bullet | "on the shipped test split" added to the orchestrator's 20-seed gain | `seed_optimism.log` |
+| ENGINEERING-02 | Summary, item 2 | "**Open**" became "**Fixed after this review**", naming the two merges | `Makefile:163` (`real: data splits tune train evaluate ...`); the merge `221c108` (`git diff 221c108^1 221c108 -- Makefile tests/test_sprint_architecture.py`: `tune` moved before `train`, ARC-04's strict xfail removed); README.md's quick start before and after the merge `a5bfe11` (`make train` before `make tune` at lines 62-63, `make tune` first at lines 118-119) |
+| ENGINEERING-02 | Findings, ARC-04 | Status "open, new" became "fixed after this review (...); new"; the reproduction cell says the strict xfail is an ordinary test since the fix | as above; `tests/test_sprint_architecture.py:257` carries no marker |
+| ENGINEERING-02 | Summary, item 4 | "as written it would evaluate an untuned model and write the documents before feedback and poison run" became "as written at this review it would evaluate an untuned model (fixed in `221c108`, 26 December; item 2) and write the documents before feedback and poison run (...; the second still holds, ARC-14)" | `Makefile:163` (`real: data splits tune train evaluate trust replay feedback poison`: `tune` before `train`, and `trust` writes the model card, threat model and report before `feedback` and `poison`); `tests/test_sprint_architecture.py:262` (ARC-14's strict xfail, still marked) |
+| ENGINEERING-02 | Recommendations, rank 1 | A sentence added: the reorder was made after this review (the README quick start in `a5bfe11`, `make real` in `221c108`); the `fraud-tune` change is still open (ARC-05) | as for the summary, item 2; `src/fraud_detection/tune.py:116` still writes `{**existing, **chosen}`, and ARC-05's strict xfail (`tests/test_sprint_architecture.py:223`) is still marked |
