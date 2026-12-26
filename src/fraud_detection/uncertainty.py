@@ -19,7 +19,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.utils.class_weight import compute_class_weight
 
 from fraud_detection import config
 from fraud_detection.adversarial import ATTACKS
@@ -30,6 +32,12 @@ UNCERTAINTY_PATH = config.ROOT / "reports" / "uncertainty.md"
 
 
 def train_ensemble(bundle: dict, X_tr, y_tr, X_val, y_val, k: int = 5, seed: int = config.SEED) -> list:
+    """K copies of the bundle's model, each fitted to its own bootstrap resample of the training split.
+
+    A member that early-stops on a hold-out of its fit rows (HistGradientBoosting) stops on its out-of-bag rows
+    instead, the training rows its resample did not draw: left to itself it holds out a tenth of the resample, and a
+    row drawn more than once can sit on both sides (about 59% of that hold-out, docs/privacy_deep_audit.md P-09).
+    The out-of-bag rows get the class weights the fitted rows get, as sklearn's own hold-out does."""
     rng = np.random.default_rng(seed)
     members = []
     for i in range(k):
@@ -37,10 +45,31 @@ def train_ensemble(bundle: dict, X_tr, y_tr, X_val, y_val, k: int = 5, seed: int
         m = clone(bundle["model"])
         if hasattr(m, "random_state"):
             m.set_params(random_state=seed + i)
-        fit(m, bundle["name"], X_tr.iloc[idx], y_tr.iloc[idx], X_val, y_val)
+        if _holds_out_fit_rows(m):
+            oob = np.flatnonzero(np.bincount(idx, minlength=len(X_tr)) == 0)
+            m.fit(X_tr.iloc[idx], y_tr.iloc[idx], X_val=X_tr.iloc[oob], y_val=y_tr.iloc[oob],
+                  sample_weight_val=_class_weights(m, y_tr.iloc[idx], y_tr.iloc[oob]))
+        else:
+            fit(m, bundle["name"], X_tr.iloc[idx], y_tr.iloc[idx], X_val, y_val)
         members.append(m)
         print(f"  member {i + 1}/{k} trained")
     return members
+
+
+def _holds_out_fit_rows(model) -> bool:
+    """HistGradientBoosting early-stops on `validation_fraction` of the rows it is fitted to unless given others
+    (with early_stopping='auto' only above 10,000 rows; given rows are then ignored)."""
+    return (isinstance(model, HistGradientBoostingClassifier) and model.early_stopping is not False
+            and model.validation_fraction is not None)
+
+
+def _class_weights(model, y_fit, y_out):
+    """Weights of the rows labelled `y_out` under the class weights `model` derives from its fit labels `y_fit`."""
+    if model.class_weight is None:
+        return None
+    y_fit = np.asarray(y_fit)
+    classes = np.unique(y_fit)
+    return compute_class_weight(model.class_weight, classes=classes, y=y_fit)[np.searchsorted(classes, y_out)]
 
 
 def predict(members: list, X) -> tuple[np.ndarray, np.ndarray]:
