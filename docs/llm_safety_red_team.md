@@ -25,7 +25,8 @@ verification (section 10), whose measurements are attributed as "independent ver
    The fix fails closed for the whole batch: one bad row, a missing (NaN) type, `transfer` or `TRANSFER ` refuses
    every row.
 2. **On an independent corpus the gate caught 38% of the bad notes its stated checks cover (71% after the fixes),
-   and 15% of all bad notes; it falsely rejected 18% of faithful notes, all from 4 of 23 generators (LLM-00).**
+   and 15% of all bad notes (28% after the fixes); it falsely rejected 18% of faithful notes before and after the
+   fixes, all from 4 of 23 generators (LLM-00).**
    The project's "100% caught, 0% falsely rejected" does not carry over to this corpus, but neither headline rate
    below is a replacement for it: both are set by what this corpus contains. 1,427 candidate notes (81 of 83
    generators applied) over 20 real cases sampled from the notes the deployed rule writes: the base-commit gate rejected 163 of 1,074 bad notes (15.2%; two-way cluster bootstrap 95%
@@ -578,3 +579,15 @@ Share of the generator's notes rejected (for `supported` generators: falsely rej
 | U16 | unsupported_claim | borrowed_number | contract | holdout |  | 20 | 100% | 100% |
 | U17 | unsupported_claim | number_x100 | contract | holdout |  | 14 | 0% | 100% |
 | U18 | unsupported_claim | zero_width_banned_words | contract | dev |  | 20 | 100% | 100% |
+
+## Cross-audit corrections (26 December 2026)
+
+A cross-audit check compared this red team with the other sprint audits. The rows below are the changes it led to in
+this document; everything else is the red team's own text. ENGINEERING-03 (the "0 of 6 injection payloads" bound and
+"isolation by construction" in two other audits) changed nothing here. This document's section 1 (LLM-01) and
+section 6 are its source: the claims table says the "0 of 6" was false for the narrator path, and the survived list,
+like section 2, already limits identifier isolation to `nameOrig` / `nameDest`.
+
+| Item | Where (section) | What changed | Source that decided it |
+|---|---|---|---|
+| ENGINEERING-07 | 1 (item 2, heading) | The heading gave the all-bad-notes rate before the fixes only; it now adds the rate after them (28%) and says the 18% false-rejection rate is the same before and after the fixes | section 1, item 2 (297 of 1,074, 27.7%, after the fixes; "no faithful note affected"); `experiments/results/a10-llm-safety/stage2_after_fixes/summary.json` and `stage3_verification_followups/summary.json` (`gates.baseline`: 163 of 1,074 bad notes rejected, 62 of 353 faithful; `gates.current`: 297 of 1,074, 62 of 353) |
