@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import chi2
 
 from fraud_detection import config
 from fraud_detection.benchmark.registry import REGISTRY
@@ -18,6 +19,8 @@ REPORTS = config.ROOT / "reports"
 NATURE_ORDER = ["real", "real-anonymized", "synthetic-from-real", "synthetic"]
 NATURE_LABEL = {"real": "real", "real-anonymized": "REAL (anonymized)", "synthetic-from-real": "SYNTHETIC (from real)",
                 "synthetic": "SYNTHETIC"}
+SD_BOUND = 0.02  # C7's claim: the standard deviation of test PR-AUC across seeds is below this
+MIN_SEEDS = 5  # the statistics audit asks for C7's interval over at least this many seeds (its proposal P5)
 
 
 def _load(results_dir: Path):
@@ -76,10 +79,31 @@ def _unpaired(ci_a, ci_b) -> str:
     return "holds" if ci_a[0] > ci_b[1] else "contradicted" if ci_b[0] > ci_a[1] else "inconclusive"
 
 
+def sd_interval_factors(n: int, level: float = 0.95) -> tuple[float, float]:
+    """What a sample standard deviation over n values is multiplied by to give its chi-square `level` interval, under
+    a normal model with n - 1 degrees of freedom. Three values give 0.52 and 6.28: a factor of twelve."""
+    k, a = n - 1, (1 - level) / 2
+    return float(np.sqrt(k / chi2.ppf(1 - a, k))), float(np.sqrt(k / chi2.ppf(a, k)))
+
+
+def sd_interval(values, level: float = 0.95) -> tuple[float, float, float] | None:
+    """Sample standard deviation (ddof 1) of `values` and its chi-square `level` interval, as (sd, low, high). None for
+    fewer than two values, where there is no spread to estimate."""
+    v = pd.Series(values, dtype=float).dropna().to_numpy()
+    if len(v) < 2:
+        return None
+    s = float(np.std(v, ddof=1))
+    lo, hi = sd_interval_factors(len(v), level)
+    return s, s * lo, s * hi
+
+
 def conclusions(within: pd.DataFrame) -> pd.DataFrame:
-    """Re-test, on every dataset, conclusions the project drew from its synthetic data. Verdicts are three-valued and
-    come from 95% bootstrap intervals on the test set (seed 0): 'holds', 'contradicted' (the interval excludes the
-    claim's direction) or 'inconclusive' (it does not exclude either)."""
+    """Re-test, on every dataset, conclusions the project drew from its synthetic data. Verdicts are three-valued:
+    'holds', 'contradicted' (the interval excludes the claim's direction) or 'inconclusive' (it does not exclude
+    either). The intervals are 95% bootstrap intervals on the test set (seed 0), except C7's, which is a chi-square
+    95% interval for the standard deviation of test PR-AUC over the seeds (`sd_interval`). Only that interval decides
+    C7, never the point sd: with three seeds it runs from 0.52 to 6.28 times the sample sd, so any spread that is not
+    far from 0.02 is 'inconclusive'. C4 compares point values."""
     rows = []
     w = within[within["pr_auc"].notna()] if "pr_auc" in within else within
     for ds, g in w.groupby("dataset", sort=False):
@@ -123,10 +147,11 @@ def conclusions(within: pd.DataFrame) -> pd.DataFrame:
                 _three(_ci(t0, "risk_delta_ci95"), "negative"),
                 f"risk {tt['risk_at_1.00'].mean():.4f} -> {tt['risk_at_0.95'].mean():.4f}, "
                 f"delta CI {fmt(_ci(t0, 'risk_delta_ci95'))}")
-            sd = tt.pr_auc.std(ddof=1) if len(tt) > 1 else np.nan
+            sd = sd_interval(tt.pr_auc)
             res["C7 PR-AUC is stable across seeds (sd < 0.02)"] = (
-                None if np.isnan(sd) else ("holds" if sd < 0.02 else "contradicted"),
-                f"sd {sd:.4f} over {len(tt)} seeds")
+                (None, f"{len(tt)} seed: no spread to estimate") if sd is None else
+                (_three(sd[1:], "negative", SD_BOUND),
+                 f"sd {sd[0]:.4f} over {len(tt)} seeds, 95% CI [{sd[1]:.4f}, {sd[2]:.4f}]"))
             le = _ci(t0, "late_minus_early_ci95")
             verdict = None if le is None else ("contradicted" if le[1] < 0 else "holds" if le[0] > -0.05 else
                                                "inconclusive")
@@ -217,7 +242,7 @@ def datasets_report(results_dir: Path, path: Path | None = None) -> Path:
           "(the interval excludes the claim) or **inconclusive** (the test set cannot tell). "
           "C1 and C2 compare different test sets (the random split tests on all periods, the grouped split only on "
           "held-out entities), so they measure how much the evaluation design changes the headline number, not a "
-          "paired difference.", ""]
+          "paired difference.", "", c7_note(len(manifest["seeds"])), ""]
     datasets = list(dict.fromkeys(_order(w)["dataset"]))
     L += ["| Conclusion | " + " | ".join(f"`{d}` ({NATURE_LABEL[REGISTRY[d].nature]})" for d in datasets) + " |",
           "|---|" + "---|" * len(datasets)]
@@ -233,6 +258,26 @@ def datasets_report(results_dir: Path, path: Path | None = None) -> Path:
     L += ["", "## Answer to the central question", ""] + answer(w, C) + [""]
     path.write_text("\n".join(L))
     return path
+
+
+def c7_note(n_seeds: int) -> str:
+    """How the report decides C7, for a run with n_seeds seeds."""
+    if n_seeds < 2:
+        return "C7 needs at least two seeds: with one there is no spread to estimate, so it is n/a."
+    lo, hi = sd_interval_factors(n_seeds)
+    k = n_seeds - 1
+    few = ""
+    if n_seeds < MIN_SEEDS:
+        lo5, hi5 = sd_interval_factors(MIN_SEEDS)
+        few = (f" The statistics audit asks for at least {MIN_SEEDS} seeds (`docs/statistical_reliability_audit.md`, "
+               f"P5); with {MIN_SEEDS} the interval would run from {lo5:.2f} to {hi5:.2f} times the sample sd.")
+    return (f"C7 is decided differently: from the spread of test PR-AUC over the {n_seeds} seeds (temporal split, "
+            f"native features), with a chi-square 95% interval for the standard deviation (normal model, {k} "
+            f"degree{'s' if k > 1 else ''} of freedom). The seeds change only the model's random state and every seed "
+            "is scored on the same test set, so the spread is training randomness alone, without test-set sampling "
+            f"noise. With {n_seeds} seeds the interval runs from {lo:.2f} to {hi:.2f} times the sample sd, so C7 holds "
+            f"only when the whole interval is below {SD_BOUND:g}, is contradicted only when all of it is above, and is "
+            "otherwise inconclusive (the seeds cannot tell)." + few)
 
 
 def answer(w: pd.DataFrame, C: pd.DataFrame) -> list[str]:

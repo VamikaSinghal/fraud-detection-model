@@ -133,6 +133,8 @@ Splits not run: `synthetic_paysim` temporal_grouped (too few frauds in ['val', '
 
 Each conclusion is one the project drew from its own synthetic data. It is re-tested here on every dataset with the same code. Verdicts come from 95% bootstrap intervals on the test set: **holds**, **contradicted** (the interval excludes the claim) or **inconclusive** (the test set cannot tell). C1 and C2 compare different test sets (the random split tests on all periods, the grouped split only on held-out entities), so they measure how much the evaluation design changes the headline number, not a paired difference.
 
+C7 is decided differently: from the spread of test PR-AUC over the 3 seeds (temporal split, native features), with a chi-square 95% interval for the standard deviation (normal model, 2 degrees of freedom). The seeds change only the model's random state and every seed is scored on the same test set, so the spread is training randomness alone, without test-set sampling noise. With 3 seeds the interval runs from 0.52 to 6.28 times the sample sd, so C7 holds only when the whole interval is below 0.02, is contradicted only when all of it is above, and is otherwise inconclusive (the seeds cannot tell). The statistics audit asks for at least 5 seeds (`docs/statistical_reliability_audit.md`, P5); with 5 the interval would run from 0.60 to 2.87 times the sample sd.
+
 | Conclusion | `ulb_creditcard` (REAL (anonymized)) | `baf_base` (SYNTHETIC (from real)) | `handbook_sim` (SYNTHETIC) | `synthetic_paysim` (SYNTHETIC) |
 |---|---|---|---|---|
 | C1 random split overstates PR-AUC vs temporal | **inconclusive**: random 0.723 [0.620, 0.807], temporal 0.755 [0.656, 0.845] | **inconclusive**: random 0.161 [0.148, 0.175], temporal 0.185 [0.175, 0.201] | **inconclusive**: random 0.747 [0.731, 0.761], temporal 0.762 [0.747, 0.776] | **inconclusive**: random 0.770 [0.645, 0.863], temporal 0.899 [0.832, 0.955] |
@@ -141,7 +143,7 @@ Each conclusion is one the project drew from its own synthetic data. It is re-te
 | C4 ECE and Brier agree on whether calibration helped | **holds**: ECE 0.0143 -> 0.0003 | **holds**: ECE 0.2218 -> 0.0023 | **holds**: ECE 0.1730 -> 0.0003 | **holds**: ECE 0.0123 -> 0.0003 |
 | C5 a cost-tuned threshold beats 0.5 on test cost | **inconclusive**: cost 222 -> 228, delta CI [-29.0750, +73.0000] | **holds**: cost 37467 -> 23141, delta CI [-14997.4250, -13417.9500] | **holds**: cost 11644 -> 8814, delta CI [-3229.0250, -2745.8500] | **inconclusive**: cost 144 -> 134, delta CI [-31.0250, +50.0750] |
 | C6 abstaining on the 5% least certain lowers the error rate | **holds**: risk 0.0007 -> 0.0004, delta CI [-0.0006, -0.0003] | **holds**: risk 0.0279 -> 0.0172, delta CI [-0.0080, -0.0073] | **holds**: risk 0.0056 -> 0.0035, delta CI [-0.0028, -0.0025] | **holds**: risk 0.0005 -> 0.0004, delta CI [-0.0003, -0.0001] |
-| C7 PR-AUC is stable across seeds (sd < 0.02) | **contradicted**: sd 0.0213 over 3 seeds | **holds**: sd 0.0031 over 3 seeds | **holds**: sd 0.0009 over 3 seeds | **contradicted**: sd 0.0514 over 3 seeds |
+| C7 PR-AUC is stable across seeds (sd < 0.02) | **inconclusive**: sd 0.0213 over 3 seeds, 95% CI [0.0111, 0.1337] | **holds**: sd 0.0031 over 3 seeds, 95% CI [0.0016, 0.0197] | **holds**: sd 0.0009 over 3 seeds, 95% CI [0.0005, 0.0055] | **contradicted**: sd 0.0514 over 3 seeds, 95% CI [0.0268, 0.3233] |
 | C8 no decay inside the test window (late - early PR-AUC) | **inconclusive**: early 0.832, late 0.642, delta CI [-0.4274, +0.0317] | **holds**: early 0.174, late 0.208, delta CI [+0.0078, +0.0586] | **holds**: early 0.771, late 0.754, delta CI [-0.0467, +0.0122] | **inconclusive**: early 0.779, late 0.904, delta CI [-0.0921, +0.1891] |
 
 ## Answer to the central question
@@ -153,6 +155,6 @@ Each conclusion is one the project drew from its own synthetic data. It is re-te
 - **ECE and Brier agree on whether calibration helped**: holds on 4. On real data: holds.
 - **a cost-tuned threshold beats 0.5 on test cost**: inconclusive on 2, holds on 2. On real data: inconclusive.
 - **abstaining on the 5% least certain lowers the error rate**: holds on 4. On real data: holds.
-- **PR-AUC is stable across seeds (sd < 0.02)**: contradicted on 2, holds on 2. On real data: contradicted.
+- **PR-AUC is stable across seeds (sd < 0.02)**: holds on 2, contradicted on 1, inconclusive on 1. On real data: inconclusive.
 - **no decay inside the test window (late - early PR-AUC)**: inconclusive on 2, holds on 2. On real data: inconclusive.
 - Conclusions that hold only on the synthetic generators are properties of those generators until a real dataset reproduces them.
