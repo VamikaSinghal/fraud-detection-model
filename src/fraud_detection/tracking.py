@@ -2,8 +2,9 @@
 
 The question this answers: given a number in a report, which code, data, split, seeds and configuration produced
 it, and how long did it take? `record()` writes one JSON file per experiment under `experiments/registry/<study>/`
-and stamps it automatically with the git commit (and whether the tree was dirty), the time, the Python and
-library versions, and a fingerprint of the data it was given. A record is never overwritten: the file name
+and stamps it automatically with the git commit (and whether tracked code differed from it; the files the pipeline
+itself rewrites are listed apart, see `git_state`), the time, the Python and library versions, and a fingerprint of
+the data it was given. A record is never overwritten: the file name
 includes a hash of its content, and an existing file raises `FileExistsError`.
 
 What it does not do: it does not run experiments, choose seeds or judge results. It stores what it is told,
@@ -35,6 +36,7 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection import config as cfg
+from fraud_detection import runlog
 
 REQUIRED = ("experiment_id", "study", "name", "timestamp", "git", "dataset", "metrics")
 FIELDS = (
@@ -50,6 +52,10 @@ def registry_dir() -> Path:
 
 
 def git_state(root: Path | None = None) -> dict:
+    """The commit and branch; `dirty`, whether a tracked file other than the pipeline's own outputs differs from the
+    commit; and `regenerated`, which of those outputs (the generated documents, `reports/*.md`, README.md's summary
+    block) differ from it. A pipeline run rewrites them, so they do not make the tree dirty (A20-11;
+    `runlog.tracked_changes`). Each value is None where git cannot tell, for instance outside a checkout."""
     root = Path(root or cfg.ROOT)
 
     def run(*args):
@@ -59,11 +65,12 @@ def git_state(root: Path | None = None) -> dict:
             return None
         return out.stdout.strip() if out.returncode == 0 else None
 
-    status = run("status", "--porcelain", "--untracked-files=no")
+    changes = runlog.tracked_changes(root)
     return {
         "commit": run("rev-parse", "HEAD"),
         "branch": run("rev-parse", "--abbrev-ref", "HEAD"),
-        "dirty": None if status is None else bool(status),
+        "dirty": None if changes is None else bool(changes["code"]),
+        "regenerated": None if changes is None else changes["regenerated"],
     }
 
 

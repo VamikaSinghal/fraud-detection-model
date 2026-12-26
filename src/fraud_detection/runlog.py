@@ -5,7 +5,9 @@ commit and whether the working tree had uncommitted changes, a hash of the proce
 parameters that were on disk when the entry was written, which is after training (`models/tuned_params.json` is not
 in git and changes what `fraud-train` fits; `fraud-train --no-tuned` ignores the file, and that is in the entry's
 `args`, not in this field), the model the run left in `models/best.joblib`, the library versions, and the thread
-settings. Untracked files do not count as uncommitted changes.
+settings. Untracked files do not count as uncommitted changes, and neither do the tracked files the pipeline itself
+rewrites (`is_regenerated`, and README.md's summary block): those that differ from the commit are listed in the
+entry's `git_regenerated` instead (A20-11).
 """
 
 import argparse
@@ -15,10 +17,17 @@ import platform
 import subprocess
 from datetime import UTC, datetime
 from importlib import metadata
+from pathlib import Path
 
 from fraud_detection import config
 
 LIBRARIES = ("numpy", "pandas", "scikit-learn", "scipy", "xgboost", "joblib", "pyarrow")
+# Tracked files the pipeline itself rewrites: the generated documents, every module's report under reports/ and the
+# summary block `fraud-report` writes into README.md (the rest of README.md is hand-written). The documented quick
+# start changes them before `fraud-train` records its run (`make tune` rewrites reports/tuning.md, whose timings
+# differ on every run), so a change confined to them does not mean the code that ran differs from the commit (A20-11).
+GENERATED_DOCUMENTS = ("REPORT.md", "MODEL_CARD.md", "THREAT_MODEL.md", "DATASHEET.md")
+README = "README.md"
 
 
 def runs_path():
@@ -36,11 +45,85 @@ def git_sha() -> str:
     return _git("rev-parse", "--short", "HEAD") or "unknown"
 
 
+def _git_output(root, *args) -> str | None:
+    """git's output exactly as printed, or None when git fails (for instance outside a checkout). `_git` strips its
+    output, which would cut the leading space of a porcelain status line (an unstaged change) and shift its path."""
+    try:
+        out = subprocess.run(["git", *args], cwd=root or config.ROOT, capture_output=True, encoding="utf-8",
+                             errors="surrogateescape", timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def is_regenerated(path: str) -> bool:
+    """Whether `path` (relative to the repository root) is one of the documents or reports the pipeline rewrites.
+    README.md is not: only its summary block is generated, which `tracked_changes` checks separately."""
+    folder, _, name = path.rpartition("/")
+    return path in GENERATED_DOCUMENTS or (folder == "reports" and name.endswith(".md"))
+
+
+def _without_summary(text: str) -> str | None:
+    """README text without the block `fraud-report` rewrites (its start marker through the first end marker after
+    it, the span report.py replaces), or None when the text has no such block."""
+    from fraud_detection.report import MARKERS  # imported here: report imports lineage, which nothing else here needs
+
+    start, end = MARKERS
+    if start not in text:
+        return None
+    head, rest = text.split(start, 1)
+    if end not in rest:
+        return None
+    return head + rest.split(end, 1)[1]
+
+
+def _readme_differs_only_in_summary(root) -> bool:
+    top = _git_output(root, "rev-parse", "--show-toplevel")
+    committed = _git_output(root, "show", f"HEAD:{README}")
+    if top is None or committed is None:
+        return False
+    try:
+        current = (Path(top.strip()) / README).read_text(encoding="utf-8", errors="surrogateescape")
+    except OSError:  # deleted: that is not the summary block being rewritten
+        return False
+    kept = _without_summary(current)
+    return kept is not None and kept == _without_summary(committed)
+
+
+def tracked_changes(root=None) -> dict | None:
+    """Tracked files that differ from the commit, as {"code": [...], "regenerated": [...]} with paths relative to the
+    repository root: `regenerated` holds the pipeline's own outputs (`is_regenerated`, and README.md when it differs
+    only inside its summary block), `code` every other file. None when `root` (default `config.ROOT`) is not in a git
+    checkout. Untracked files are not listed."""
+    status = _git_output(root, "status", "--porcelain", "-z", "--untracked-files=no")
+    if status is None:
+        return None
+    fields, paths, i = status.split("\0"), [], 0
+    while i < len(fields):
+        entry = fields[i]
+        i += 1
+        if len(entry) < 4:  # the empty field after the last NUL
+            continue
+        paths.append(entry[3:])  # "XY path": two status letters and a space
+        if entry[0] in "RC" or entry[1] in "RC":  # a rename or copy: the next field is the path it came from
+            if i < len(fields) and fields[i]:
+                paths.append(fields[i])
+            i += 1
+    changes = {"code": [], "regenerated": []}
+    for path in dict.fromkeys(paths):
+        generated = is_regenerated(path) or (path == README and _readme_differs_only_in_summary(root))
+        changes["regenerated" if generated else "code"].append(path)
+    return changes
+
+
+def _dirty(changes: dict | None) -> bool | None:
+    return None if changes is None else bool(changes["code"])
+
+
 def git_dirty() -> bool | None:
-    """True when tracked files differ from the commit `git_sha` names, so the commit alone does not describe the
-    code that ran; None when this is not a git checkout."""
-    status = _git("status", "--porcelain", "--untracked-files=no")
-    return None if status is None else bool(status)
+    """True when a tracked file other than the pipeline's own outputs differs from the commit `git_sha` names, so the
+    commit alone does not describe the code that ran; None when this is not a git checkout (`tracked_changes`)."""
+    return _dirty(tracked_changes())
 
 
 def environment() -> dict:
@@ -90,8 +173,10 @@ def tuned_params() -> dict | None:
 
 
 def record(**fields) -> dict:
+    changes = tracked_changes()
     entry = {"time": datetime.now(UTC).isoformat(timespec="seconds"), "git_sha": git_sha(),
-             "git_dirty": git_dirty(), "data": config.data_source(), "data_fingerprint": data_fingerprint(),
+             "git_dirty": _dirty(changes), "git_regenerated": None if changes is None else changes["regenerated"],
+             "data": config.data_source(), "data_fingerprint": data_fingerprint(),
              "tuned_params_on_disk": tuned_params(), "best_model": best_model(), "environment": environment(),
              **fields}
     runs_path().parent.mkdir(parents=True, exist_ok=True)
@@ -124,7 +209,8 @@ def main():
         print(f"{r['time'][:19]:20s} {sha:9s} {(r.get('data_fingerprint') or '-'):16s} {tuned:5s} {best:24s} "
               f"{ap:10.4f} {r.get('n_features', 0):8d} {r.get('n_train', 0):10,d}")
     if any(r.get("git_dirty") for r in runs):
-        print("* uncommitted changes to tracked files when the run was recorded")
+        print("* uncommitted changes to tracked files when the run was recorded (entries with a git_regenerated "
+              "field do not count the files the pipeline itself rewrites; they list them there)")
     if any("tuned_params_on_disk" in r for r in runs):
         print("tuned: whether models/tuned_params.json was on disk when the entry was written; a run started with "
               "--no-tuned ignored it (see the entry's args)")

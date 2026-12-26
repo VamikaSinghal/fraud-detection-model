@@ -6,11 +6,14 @@ reports
 tests
 models/*
 !models/best.joblib
+!models/ensemble.joblib
+!models/monitor_reference.json
 .pytest_cache
 .ruff_cache
 __pycache__
 # keep credentials, request logs and other agents' worktrees out of the build context (docs/security_audit.md);
-# the Dockerfile copies only pyproject.toml, README.md, src/ and models/best.joblib
+# the Dockerfile copies only pyproject.toml, README.md, src/ and three files from models/: best.joblib,
+# ensemble.joblib and monitor_reference.json
 .env
 .env.*
 **/kaggle.json

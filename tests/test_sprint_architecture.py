@@ -254,8 +254,6 @@ def _make_order(goal: str) -> list[str]:
     return order
 
 
-@open_issue("SPRINT-a11-architecture: `make real` trains before it tunes, so the evaluated model never uses the "
-            "parameters tuned on the real data (and uses any stale models/tuned_params.json)")
 def test_make_real_tunes_before_it_trains():
     order = _make_order("real")
     assert order.index("tune") < order.index("train")

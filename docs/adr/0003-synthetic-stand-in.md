@@ -4,8 +4,8 @@
 - Evidence: `DATASHEET.md`, `fraud_detection/synth.py`, `fraud_detection/config.py: data_source()`
 
 ## Context
-PaySim is a Kaggle download that needs credentials. Without them nothing downstream could be built, tested or run in
-CI.
+PaySim is a Kaggle download that needs credentials. (Since A16-01 an open, checksum-locked copy needs none:
+`fraud-benchmark download paysim_mirror`.) Without them nothing downstream could be built, tested or run in CI.
 
 ## Decision
 Write a generator with the PaySim schema and its main mechanics (fraud only in TRANSFER and CASH_OUT, drained origin

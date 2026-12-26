@@ -209,6 +209,7 @@ Provenance: `docs/dataset_provenance.md`; results: `reports/benchmark_datasets.m
 ## 12. Stretch goals
 
 - Group fairness on a dataset with real customer segments (PaySim has none).
-- Real PaySim run and a results write-up once Kaggle credentials are in place.
+- A PaySim run (PaySim is itself synthetic; the open paysim_mirror copy needs no Kaggle credentials, A16-01) and a
+  results write-up.
 - NLP add-on (to honour the thumbnail's claim): synthesise short transaction memo strings, tokenise them,
   embed with a small sentence-transformer, and test whether text features add lift. Clearly labelled as an experiment.

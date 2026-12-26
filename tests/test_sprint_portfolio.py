@@ -596,10 +596,6 @@ def _image_model_files() -> list[str]:
     return names
 
 
-@strict_xfail("the Docker image copies only models/best.joblib, so GET /monitor answers 503 in the container and "
-              "the fix its message names (fraud-monitor --reference) cannot run there (no data/, read-only models/); "
-              "ship the monitoring reference with the model (in the bundle, or COPY it and make `make docker` "
-              "depend on `make monitor`), or stop documenting /monitor for the image")
 def test_monitor_endpoint_works_in_the_docker_image_layout(trained_workspace, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
@@ -644,11 +640,6 @@ def test_monitor_endpoint_works_in_the_docker_image_layout(trained_workspace, tm
             f.cache_clear()
 
 
-@strict_xfail("notebooks/02_features.ipynb ends by writing data/processed/{train,val,test}.parquet with data.split "
-              "alone: no schema check and none of the six account-history columns `make splits` adds. Nothing fails "
-              "afterwards (features.engineer recomputes history inside each split), so every later module silently "
-              "scores test rows that cannot see their accounts' earlier train and validation rows; let the notebook "
-              "call data.main's steps or stop writing data/processed")
 def test_notebook_02_writes_the_same_split_files_as_make_splits(trained_workspace, tmp_path, monkeypatch):
     from fraud_detection import data
 
@@ -664,11 +655,6 @@ def test_notebook_02_writes_the_same_split_files_as_make_splits(trained_workspac
         assert list(written.columns) == list(expected.columns)
 
 
-@strict_xfail("runlog.git_dirty (and tracking.git_state) call the tree dirty when any tracked file differs, and the "
-              "pipeline itself rewrites tracked files: `make tune` rewrites reports/tuning.md, whose Seconds column "
-              "changes on every run, before `make train` writes its run-log entry. So every run of the documented "
-              "quick start from a fresh clone is logged as modified code (`make runs` shows the commit with a `*`); "
-              "ignore the files the pipeline writes, or stop committing them (A20-11)")
 def test_run_log_does_not_call_a_fresh_clone_dirty_because_the_pipeline_rewrote_a_report(tmp_path, monkeypatch):
     from fraud_detection import runlog
 
