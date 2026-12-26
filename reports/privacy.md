@@ -16,14 +16,18 @@ For `logistic_regression`, `hist_gradient_boosting` the interval includes 0.5: w
 
 ## Random forest: leaf size as a privacy knob
 
-| min_samples_leaf | Test PR-AUC | Attack AUC (all) | Attack AUC (frauds) | Train loss | Test loss |
-|---|---|---|---|---|---|
-| 1 | 0.7134 | 0.499 | 0.747 (0.665 to 0.818) | 0.0086 | 0.0092 |
-| 5 | 0.7439 | 0.500 | 0.748 (0.674 to 0.820) | 0.0080 | 0.0087 |
-| 20 | 0.7610 | 0.504 | 0.707 (0.636 to 0.786) | 0.0102 | 0.0108 |
-| 100 | 0.7273 | 0.498 | 0.633 (0.555 to 0.719) | 0.0210 | 0.0210 |
+The validation columns choose the recommended leaf size: PR-AUC on the validation split, and the attack with validation rows as the non-members (the forest is fitted without them). The test columns are outcomes, reported here and not used to choose.
 
-Going from leaves of 1 to 100 moves the attack AUC on frauds 0.747 -> 0.633 and test PR-AUC 0.7134 -> 0.7273. Larger leaves cost nothing in utility here: leaf size 20 is within 0.005 PR-AUC of the best setting with attack AUC 0.707.
+| min_samples_leaf | Validation PR-AUC | Validation attack AUC (frauds) | Test PR-AUC | Test attack AUC (all) | Test attack AUC (frauds) | Train loss | Test loss |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.6615 | 0.813 | 0.7134 | 0.499 | 0.747 (0.665 to 0.818) | 0.0086 | 0.0092 |
+| 5 | 0.7370 | 0.773 | 0.7439 | 0.500 | 0.748 (0.674 to 0.820) | 0.0080 | 0.0087 |
+| 20 | 0.7298 | 0.757 | 0.7610 | 0.504 | 0.707 (0.636 to 0.786) | 0.0102 | 0.0108 |
+| 100 | 0.7237 | 0.675 | 0.7273 | 0.498 | 0.633 (0.555 to 0.719) | 0.0210 | 0.0210 |
+
+Going from leaves of 1 to 100 moves the attack AUC against test frauds 0.747 -> 0.633 and test PR-AUC 0.7134 -> 0.7273.
+
+On validation, the largest leaves (leaf size 100, PR-AUC 0.7237) fall more than 0.005 below the best PR-AUC (0.7370): leaf size 5 is the setting with the lowest attack AUC against validation frauds (0.773) among those within 0.005 PR-AUC of the best. Whether larger leaves are worth that gap is a policy question that this sweep alone cannot settle: the validation figures come from one forest on one split and carry no interval (how leaf size moves PR-AUC across data draws is measured in `docs/privacy_deep_audit.md`). The test split played no part in this choice; on it, leaf size 5 scores PR-AUC 0.7439 and attack AUC 0.748 against test frauds.
 
 This attack is the weakest standard one (no shadow models), so these numbers are a lower bound on leakage. A model that passes it can still fail a stronger attack; one that fails it should not be exposed to untrusted queries without rate limits and without reconsidering its capacity. Attacks calibrated per example with shadow models, true-positive rates at low false-positive rates and the spread across data draws and training seeds are in `docs/privacy_deep_audit.md`.
 

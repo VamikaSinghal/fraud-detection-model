@@ -21,7 +21,7 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 | split_transaction | 191 | 0.2448 | 0.0480 | 18.8% |
 | combined | 58 | 0.5795 | 0.1028 | 41.4% |
 
-Disagreement on the `combined` attack is 40x the disagreement on legitimate traffic. That makes ensemble spread a usable attack signal.
+Disagreement on the `combined` attack is 40x the disagreement on legitimate traffic. The independent audit found that the ratio mostly reflects the score (the members' spread is near zero when their mean score is near 0 or 1, and attacked frauds get intermediate scores) and that the disagreement adds little beyond the score itself, so spread is not established as an attack signal (audit AUD-11, on the project's synthetic data).
 
 ## Abstaining by disagreement
 

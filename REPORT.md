@@ -307,7 +307,7 @@ Figure: `reports/figures/poison.png`.
 | split_transaction | 191 | 0.2448 | 0.0480 | 18.8% |
 | combined | 58 | 0.5795 | 0.1028 | 41.4% |
 
-Disagreement on the `combined` attack is 40x the disagreement on legitimate traffic. That makes ensemble spread a usable attack signal.
+Disagreement on the `combined` attack is 40x the disagreement on legitimate traffic. The independent audit found that the ratio mostly reflects the score (the members' spread is near zero when their mean score is near 0 or 1, and attacked frauds get intermediate scores) and that the disagreement adds little beyond the score itself, so spread is not established as an attack signal (audit AUD-11, on the project's synthetic data).
 
 ### Abstaining by disagreement
 
@@ -735,14 +735,18 @@ For `logistic_regression`, `hist_gradient_boosting` the interval includes 0.5: w
 
 ### Random forest: leaf size as a privacy knob
 
-| min_samples_leaf | Test PR-AUC | Attack AUC (all) | Attack AUC (frauds) | Train loss | Test loss |
-|---|---|---|---|---|---|
-| 1 | 0.7134 | 0.499 | 0.747 (0.665 to 0.818) | 0.0086 | 0.0092 |
-| 5 | 0.7439 | 0.500 | 0.748 (0.674 to 0.820) | 0.0080 | 0.0087 |
-| 20 | 0.7610 | 0.504 | 0.707 (0.636 to 0.786) | 0.0102 | 0.0108 |
-| 100 | 0.7273 | 0.498 | 0.633 (0.555 to 0.719) | 0.0210 | 0.0210 |
+The validation columns choose the recommended leaf size: PR-AUC on the validation split, and the attack with validation rows as the non-members (the forest is fitted without them). The test columns are outcomes, reported here and not used to choose.
 
-Going from leaves of 1 to 100 moves the attack AUC on frauds 0.747 -> 0.633 and test PR-AUC 0.7134 -> 0.7273. Larger leaves cost nothing in utility here: leaf size 20 is within 0.005 PR-AUC of the best setting with attack AUC 0.707.
+| min_samples_leaf | Validation PR-AUC | Validation attack AUC (frauds) | Test PR-AUC | Test attack AUC (all) | Test attack AUC (frauds) | Train loss | Test loss |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.6615 | 0.813 | 0.7134 | 0.499 | 0.747 (0.665 to 0.818) | 0.0086 | 0.0092 |
+| 5 | 0.7370 | 0.773 | 0.7439 | 0.500 | 0.748 (0.674 to 0.820) | 0.0080 | 0.0087 |
+| 20 | 0.7298 | 0.757 | 0.7610 | 0.504 | 0.707 (0.636 to 0.786) | 0.0102 | 0.0108 |
+| 100 | 0.7237 | 0.675 | 0.7273 | 0.498 | 0.633 (0.555 to 0.719) | 0.0210 | 0.0210 |
+
+Going from leaves of 1 to 100 moves the attack AUC against test frauds 0.747 -> 0.633 and test PR-AUC 0.7134 -> 0.7273.
+
+On validation, the largest leaves (leaf size 100, PR-AUC 0.7237) fall more than 0.005 below the best PR-AUC (0.7370): leaf size 5 is the setting with the lowest attack AUC against validation frauds (0.773) among those within 0.005 PR-AUC of the best. Whether larger leaves are worth that gap is a policy question that this sweep alone cannot settle: the validation figures come from one forest on one split and carry no interval (how leaf size moves PR-AUC across data draws is measured in `docs/privacy_deep_audit.md`). The test split played no part in this choice; on it, leaf size 5 scores PR-AUC 0.7439 and attack AUC 0.748 against test frauds.
 
 This attack is the weakest standard one (no shadow models), so these numbers are a lower bound on leakage. A model that passes it can still fail a stronger attack; one that fails it should not be exposed to untrusted queries without rate limits and without reconsidering its capacity. Attacks calibrated per example with shadow models, true-positive rates at low false-positive rates and the spread across data draws and training seeds are in `docs/privacy_deep_audit.md`.
 
@@ -913,7 +917,7 @@ A single decision with calibrated, ensemble, ood_detector takes 22 ms at the med
 
 ## lineage
 
-_Checked 2026-12-26T04:47:13+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-12-26T05:24:06+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `7a18504a78e7ae0e`, written 2026-12-26T04:37:04+00:00.
 Processed data fingerprint `f898d7356c993eb5` (SHA-256 of the three split files' bytes; a Parquet file records the pyarrow and pandas versions that wrote it, so this identifies the files, not the rows), written 2026-12-26T04:34:13+00:00.
@@ -930,12 +934,12 @@ Content identifiers: estimator `8ede32ddfdeafc99` (learned parameters and column
 | conformal | conformal.json | conformal.md | 2026-12-26T04:40:16+00:00 | fresh |
 | safety-evals | safety_evals.json | safety_evals.md | 2026-12-26T04:40:19+00:00 | fresh |
 | ablation | ablation.json | ablation.md | 2026-12-26T04:38:51+00:00 | fresh |
-| uncertainty | uncertainty.json | uncertainty.md | 2026-12-26T04:40:37+00:00 | fresh |
+| uncertainty | uncertainty.json | uncertainty.md | 2026-12-26T05:24:04+00:00 | fresh |
 | experiments | experiments.json | experiments.md | 2026-12-26T04:39:32+00:00 | fresh |
 | thresholds | threshold_policy.json | threshold_policy.md | 2026-12-26T04:41:23+00:00 | fresh |
 | ood | ood.json | ood.md | 2026-12-26T04:40:43+00:00 | fresh |
 | counterfactual | counterfactual.json | counterfactual.md | 2026-12-26T04:40:45+00:00 | fresh |
-| privacy | privacy.json | privacy.md | 2026-12-26T04:41:16+00:00 | fresh |
+| privacy | privacy.json | privacy.md | 2026-12-26T05:23:50+00:00 | fresh |
 | release | release.json | release.md | 2026-12-26T04:42:23+00:00 | fresh |
 | replay | replay.json | replay.md | 2026-12-26T04:41:21+00:00 | fresh |
 | feedback | feedback.json | feedback.md | 2026-12-26T04:44:10+00:00 | fresh |
@@ -947,11 +951,11 @@ Content identifiers: estimator `8ede32ddfdeafc99` (learned parameters and column
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-11-28T05:13:19+00:00 | stale |
-| report (REPORT.md) | 2026-11-28T05:13:19+00:00 | stale |
+| model card (MODEL_CARD.md) | 2026-12-26T04:47:14+00:00 | stale |
+| report (REPORT.md) | 2026-12-26T04:47:17+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-12-26T04:42:19+00:00 | fresh |
-| threat model (THREAT_MODEL.md) | 2026-11-28T05:13:19+00:00 | stale |
-| readme summary (README.md) | 2026-12-26T04:31:08+00:00 | stale |
+| threat model (THREAT_MODEL.md) | 2026-12-26T04:47:16+00:00 | stale |
+| readme summary (README.md) | 2026-12-26T05:23:06+00:00 | stale |
 
 **Stale:** model card, report, threat model, readme summary. These were written before the current model or data; re-run them before quoting their numbers.
 
