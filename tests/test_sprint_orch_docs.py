@@ -40,6 +40,7 @@ HELD_OUT = ("on attacks the model was trained on", "attacks held out of training
 GATE_FIGURES = {"caught 38% of the bad notes its stated checks cover": "155/407 = 38.1%",
                 "(71% after the fixes)": "71.0% after the fixes",
                 "15% of all bad notes": "15.2% of 1,074",
+                "(28% after the fixes)": "297/1,074 = 27.7%",
                 "falsely rejected 18% of faithful notes": "17.6% of 353",
                 "which the fixes did not change": "no faithful note affected"}
 

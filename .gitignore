@@ -27,6 +27,12 @@ build/
 # secrets
 kaggle.json
 .env
+.env.*
+*.pem
+*.key
+id_rsa*
+credentials.json
+.netrc
 
 # os / editors
 .DS_Store

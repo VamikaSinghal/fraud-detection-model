@@ -133,7 +133,7 @@ demo:
 
 docker:
 	docker build -t fraud-api .
-	@echo "run: docker run -p 8000:8000 fraud-api"
+	@echo "run: docker run -p 127.0.0.1:8000:8000 -e FRAUD_API_KEY=<secret> fraud-api"
 
 test:
 	uv run pytest -q

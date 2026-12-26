@@ -29,7 +29,7 @@ from fraud_detection import config
 from fraud_detection.adversarial import recall_under_attack
 from fraud_detection.calibration import expected_calibration_error
 from fraud_detection.counterfactual import search
-from fraud_detection.fairness import audit
+from fraud_detection.fairness import audit, fit_edges
 from fraud_detection.features import engineer, to_matrix
 from fraud_detection.privacy import attack
 
@@ -47,7 +47,7 @@ def scorecard_path():
 
 
 def measure(bundle: dict, threshold: float, train: pd.DataFrame, test: pd.DataFrame, X_tr, y_tr, X_te, y_te,
-            cf_rows: int, seed: int = config.SEED) -> dict:
+            cf_rows: int, seed: int = config.SEED, edges: dict | None = None) -> dict:
     cols = bundle["columns"]
     Xtr, Xte = X_tr.reindex(columns=cols, fill_value=0), X_te.reindex(columns=cols, fill_value=0)
     y = np.asarray(y_te)
@@ -61,7 +61,9 @@ def measure(bundle: dict, threshold: float, train: pd.DataFrame, test: pd.DataFr
            "attack_recall": float(recall_under_attack(bundle, frauds, threshold, seed)["combined"]["recall"]),
            "ece": expected_calibration_error(y, p),
            "mi_auc_fraud": float(attack(bundle["model"], Xtr, y_tr, Xte, y_te, seed, n_boot=0)["auc_fraud"])}
-    _, summary = audit(test.reset_index(drop=True), pred.astype(int))
+    # `edges`: amount and origin-balance groups fitted on the training split (main passes fit_edges(train)), as in
+    # reports/fairness.md (AUD-37); without them each frame's own quantiles define the groups
+    _, summary = audit(test.reset_index(drop=True), pred.astype(int), edges=edges)
     out["disparity"] = float(summary["disparity_ratio"].max()) if len(summary) else float("nan")
     caught = test[pred & (y == 1)]
     if len(caught):
@@ -145,6 +147,7 @@ def main():
     train = pd.read_parquet(config.PROCESSED_DIR / "train.parquet").reset_index(drop=True)
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").reset_index(drop=True)
     X_tr, y_tr = to_matrix(engineer(train)); X_te, y_te = to_matrix(engineer(test))
+    edges = fit_edges(train)
     rows = []
     for name in a.models:
         path = config.MODELS_DIR / f"{name}.joblib"
@@ -152,7 +155,7 @@ def main():
             continue
         print(f"measuring {name}")
         b = joblib.load(path)
-        r = measure(b, thresholds[name]["threshold"], train, test, X_tr, y_tr, X_te, y_te, a.cf_rows)
+        r = measure(b, thresholds[name]["threshold"], train, test, X_tr, y_tr, X_te, y_te, a.cf_rows, edges=edges)
         r["val_cost"] = float(thresholds[name]["val_cost"])
         rows.append(r)
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
