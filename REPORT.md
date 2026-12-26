@@ -12,9 +12,9 @@ _Generated 2026-12-26 by `fraud-report`. Data: synthetic PaySim-shaped data from
 - **Training.** Lowest test cost from `balanced` weighting with a `tuned` threshold (89).
 - **Evasion.** `small_amounts` cuts recall from 91% to 22%; adversarial training recovers it to 78% on attacks the model was trained on; attacks held out of training are recovered less or not at all, and a model hardened without the `combined` family detects `consistent_dest` worse than the unhardened one (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, A05-04).
 - **Fragility.** With edits a sender can actually make (amount within the balance, a delay), 2% of detected frauds can be hidden under 10% relative change; the unrestricted search, which also rewrites the destination's booking, gives 49% and is an upper bound, not a realistic risk.
-- **Uncertainty.** A 5-member bootstrap ensemble disagrees 40x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.868 as an ensemble).
+- **Uncertainty.** A 5-member bootstrap ensemble disagrees 40x more on combined-attack frauds than on legitimate traffic (PR-AUC 0.868 as an ensemble); the independent audit found that the ratio mostly reflects the score and that the disagreement adds little beyond the score itself, so spread is not established as an attack signal (audit AUD-11).
 - **Novelty.** The OOD detector flags 0.88% of test traffic for review; it catches currency_x100 and misses far_future, payment_to_customer, corrupted_balances; attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.
-- **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human.
+- **Calibration.** ECE 0.0019 -> 0.0002; a review band of [0.009, 0.900) sends 0.30% of traffic to a human on its own; the deployed decision also sends every out-of-distribution row to review (0.88% of the test split), so at most 1.19% goes to a human (1.17% for the published model on the synthetic test split: audit AUD-09; `docs/operational_realism_audit.md`, section 6.1).
 - **Policy.** The review band pays only if analysts beat 85% accuracy on its cases (the model alone: 70%); the FN:FP ratio moves recall and alert rate without retraining (`reports/policy.md`).
 - **Conformal.** At alpha 0.02, class coverage legit 0.981 / fraud 0.966 with 0.60% ambiguous sets.
 - **Poisoning.** 1.00% label-flipped CASH_OUT rows take that pattern's recall 0.84 -> 0.66 while PR-AUC moves 0.889 -> 0.746.
@@ -353,7 +353,7 @@ ROC-AUC for separating combined-attack frauds from legitimate test traffic:
 - ood score: 0.820
 - ensemble std: 0.988
 
-Ensemble disagreement is the stronger evasion signal here. They measure different things: the ensemble asks whether the training data pins down the answer, the detector asks whether the input is the kind of thing the training data contains at all.
+Ensemble disagreement separates the two groups better than the OOD score here. The independent audit found that ensemble disagreement mostly reflects the score and adds little beyond the score itself, so spread is not established as an attack signal (audit AUD-11, on the project's synthetic data). By design the two signals ask different things: the ensemble whether the training data pins down the answer, the detector whether the input is the kind of thing the training data contains at all.
 
 ### Reviewing out-of-distribution traffic
 
@@ -917,12 +917,12 @@ A single decision with calibrated, ensemble, ood_detector takes 22 ms at the med
 
 ## lineage
 
-_Checked 2026-12-26T05:24:06+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Checked 2026-12-26T07:37:46+00:00. Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 Model `hist_gradient_boosting` in `models/best.joblib`, fingerprint `7a18504a78e7ae0e`, written 2026-12-26T04:37:04+00:00.
 Processed data fingerprint `f898d7356c993eb5` (SHA-256 of the three split files' bytes; a Parquet file records the pyarrow and pandas versions that wrote it, so this identifies the files, not the rows), written 2026-12-26T04:34:13+00:00.
 
-Content identifiers: estimator `8ede32ddfdeafc99` (learned parameters and columns), decision `7a18504a78e7ae0e` (estimator plus threshold, review band, calibrator, conformal and OOD attachments), file SHA-256 `6b99d1d3954684fb`. The estimator and decision identifiers did not change with a reload, a new process, the hash seed or the training thread count in the checks made, all on one machine; they are computed from the state the installed libraries store, so they are tied to the library versions, and they leave out the `verbose` and `n_jobs` settings. The fingerprint above, the one `/version` serves, is the decision identifier. Until 25 December 2026 it was a hash of pickle bytes, which also record the training machine's thread count, so values quoted before then differ (`docs/reproducibility_audit.md`).
+Content identifiers: estimator `8ede32ddfdeafc99` (learned parameters and columns), decision `7a18504a78e7ae0e` (estimator plus threshold, review band, calibrator, conformal and OOD attachments), file SHA-256 `a5838d121fbe06d5`. The estimator and decision identifiers did not change with a reload, a new process, the hash seed or the training thread count in the checks made, all on one machine; they are computed from the state the installed libraries store, so they are tied to the library versions, and they leave out the `verbose` and `n_jobs` settings. The fingerprint above, the one `/version` serves, is the decision identifier. Until 25 December 2026 it was a hash of pickle bytes, which also record the training machine's thread count, so values quoted before then differ (`docs/reproducibility_audit.md`).
 
 | Step | JSON | Report | Written | Status |
 |---|---|---|---|---|
@@ -937,7 +937,7 @@ Content identifiers: estimator `8ede32ddfdeafc99` (learned parameters and column
 | uncertainty | uncertainty.json | uncertainty.md | 2026-12-26T05:24:04+00:00 | fresh |
 | experiments | experiments.json | experiments.md | 2026-12-26T04:39:32+00:00 | fresh |
 | thresholds | threshold_policy.json | threshold_policy.md | 2026-12-26T04:41:23+00:00 | fresh |
-| ood | ood.json | ood.md | 2026-12-26T04:40:43+00:00 | fresh |
+| ood | ood.json | ood.md | 2026-12-26T07:37:44+00:00 | fresh |
 | counterfactual | counterfactual.json | counterfactual.md | 2026-12-26T04:40:45+00:00 | fresh |
 | privacy | privacy.json | privacy.md | 2026-12-26T05:23:50+00:00 | fresh |
 | release | release.json | release.md | 2026-12-26T04:42:23+00:00 | fresh |
@@ -951,11 +951,11 @@ Content identifiers: estimator `8ede32ddfdeafc99` (learned parameters and column
 
 | Document | Written | Status |
 |---|---|---|
-| model card (MODEL_CARD.md) | 2026-12-26T04:47:14+00:00 | stale |
-| report (REPORT.md) | 2026-12-26T04:47:17+00:00 | stale |
+| model card (MODEL_CARD.md) | 2026-12-26T05:24:07+00:00 | stale |
+| report (REPORT.md) | 2026-12-26T05:24:10+00:00 | stale |
 | datasheet (DATASHEET.md) | 2026-12-26T04:42:19+00:00 | fresh |
-| threat model (THREAT_MODEL.md) | 2026-12-26T04:47:16+00:00 | stale |
-| readme summary (README.md) | 2026-12-26T05:23:06+00:00 | stale |
+| threat model (THREAT_MODEL.md) | 2026-12-26T05:24:09+00:00 | stale |
+| readme summary (README.md) | 2026-12-26T07:37:30+00:00 | stale |
 
 **Stale:** model card, report, threat model, readme summary. These were written before the current model or data; re-run them before quoting their numbers.
 

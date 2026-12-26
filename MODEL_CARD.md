@@ -72,13 +72,13 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 
 - Brier 0.00097 -> 0.00034, ECE 0.0019 -> 0.0002 after isotonic calibration.
 - Cost-derived threshold on calibrated probability: 0.0909.
-- Review band [0.0091, 0.9000) sends 0.30% of traffic to a human instead of deciding automatically.
+- Review band [0.0091, 0.9000) sends 0.30% of traffic to a human instead of deciding automatically. That is the band alone: the deployed decision also sends every row the OOD detector flags to review (0.88% of the test split), so at most 1.19% goes to a human (1.17% for the published model on the synthetic test split: audit AUD-09; `docs/operational_realism_audit.md`, section 6.1).
 
 - Policy sensitivity: moving the FN:FP cost ratio from 1 to 100 moves recall 0.78 -> 0.95 and the alert rate 0.11% -> 0.36% with no retraining. The review band pays only if analysts decide its cases correctly at least 85% of the time (the model alone: 70%); see `reports/policy.md`.
 
 - Conformal prediction sets (alpha 0.02): test coverage legit 0.9807, fraud 0.966; 0.60% of traffic gets an ambiguous set and goes to review. This is a distribution-free guarantee, independent of calibration.
 
-- Bootstrap ensemble (5 members): PR-AUC 0.8887 -> 0.8683. Members disagree 40x more on combined-attack frauds than on legitimate traffic (41% vs 0.4% with std > 0.1), so disagreement doubles as an evasion signal.
+- Bootstrap ensemble (5 members): PR-AUC 0.8887 -> 0.8683. Members disagree 40x more on combined-attack frauds than on legitimate traffic (41% vs 0.4% with std > 0.1); the independent audit found that the ratio mostly reflects the score and that the disagreement adds little beyond the score itself, so spread is not established as an attack signal (audit AUD-11).
 
 - Threshold policy (segment `type`): capping each segment's FPR at the overall rate moves disparity 4.19 -> 2.84, recall 0.914 -> 0.810, cost 89 -> 124. Not applied by default; see `reports/threshold_policy.md`.
 
