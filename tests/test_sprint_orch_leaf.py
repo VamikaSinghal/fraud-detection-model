@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fraud_detection import privacy
+from fraud_detection import privacy, train
 
 # what models/privacy.json carried before the fix; model_card.py and threat_model.py read some of these
 OLD_KEYS = ("min_samples_leaf", "test_pr_auc", "attack_auc_all", "attack_auc_fraud", "train_loss", "test_loss",
@@ -18,6 +18,7 @@ OLD_KEYS = ("min_samples_leaf", "test_pr_auc", "attack_auc_all", "attack_auc_fra
 LEAVES = (1, 5, 20, 100)
 # on validation, leaves 5 and 20 are within 0.005 of the best PR-AUC and 20 has the lower attack AUC: 20 is chosen
 VAL_PR, VAL_ATT = [0.700, 0.760, 0.758, 0.720], [0.74, 0.75, 0.69, 0.62]
+TEST = ([0.80, 0.70, 0.70, 0.81], [0.60, 0.70, 0.75, 0.65])  # test PR-AUC and attack AUC; on test leaf 100 is best
 
 
 def _sweep(val_pr, val_att, test_pr, test_att) -> pd.DataFrame:
@@ -45,7 +46,23 @@ def _test_rule(sweep) -> int:
     return int(near.loc[near.attack_auc_fraud.idxmin()].min_samples_leaf)
 
 
-def test_leaf_sweep_records_validation_figures_measured_on_the_validation_rows():
+@pytest.fixture
+def one_thread(monkeypatch):
+    """The forest of `leaf_sweep` on one thread. With more, scikit-learn adds the trees' probabilities in the order
+    the threads finish, so two predict_proba calls on the same rows can differ in the last bit (REP-09 in
+    docs/reproducibility_audit.md: up to 2.2e-16, and one output with n_jobs=1), and so can the PR-AUC and attack AUC
+    computed from them. The comparisons below are exact."""
+    build = train.build_models
+
+    def single(*args, **kwargs):
+        models = build(*args, **kwargs)
+        models["random_forest"].set_params(n_jobs=1)
+        return models
+
+    monkeypatch.setattr(train, "build_models", single)
+
+
+def test_leaf_sweep_records_validation_figures_measured_on_the_validation_rows(one_thread):
     rng = np.random.default_rng(6)
     n = 1500
     X = pd.DataFrame(rng.normal(size=(n, 4)), columns=list("abcd"))
@@ -60,11 +77,11 @@ def test_leaf_sweep_records_validation_figures_measured_on_the_validation_rows()
     # ... with the validation rows they are not, and the test figures do not depend on the validation rows
     assert sweep.val_pr_auc.tolist() != sweep.test_pr_auc.tolist()
     assert sweep.val_attack_auc_fraud.tolist() != sweep.attack_auc_fraud.tolist()
-    pd.testing.assert_frame_equal(sweep[list(OLD_KEYS)], same[list(OLD_KEYS)])
+    pd.testing.assert_frame_equal(sweep[list(OLD_KEYS)], same[list(OLD_KEYS)], check_exact=True)
 
 
 @pytest.mark.parametrize("test_pr, test_att", [
-    ([0.80, 0.70, 0.70, 0.81], [0.60, 0.70, 0.75, 0.65]),  # test PR-AUC is best at leaf 100
+    TEST,  # test PR-AUC is best at leaf 100
     ([0.700, 0.760, 0.758, 0.720], [0.74, 0.60, 0.69, 0.62]),  # same PR-AUC; the test attack AUC is lowest at 5
 ], ids=["test-pr-auc-differs", "test-attack-auc-differs"])
 def test_the_recommended_leaf_size_is_chosen_on_validation(tmp_path, test_pr, test_att):
@@ -87,25 +104,39 @@ def test_the_report_says_which_split_each_figure_comes_from(tmp_path):
     # on validation the largest leaves are as useful as the best; on test the smallest are best by far
     text = _report(_sweep([0.700, 0.760, 0.758, 0.757], [0.74, 0.75, 0.69, 0.70], [0.80, 0.70, 0.70, 0.70],
                           [0.60, 0.70, 0.75, 0.65]), tmp_path)
+    assert ("| min_samples_leaf | Validation PR-AUC | Validation attack AUC (frauds) | Test PR-AUC | "
+            "Test attack AUC (all) | Test attack AUC (frauds) | Train loss | Test loss |") in text
     assert "| 20 | 0.7580 | 0.690 | 0.7000 | 0.500 | 0.750 (0.000 to 1.000) | 0.0100 | 0.0100 |" in text
-    assert ("On validation, the largest leaves cost nothing in utility (leaf size 100: PR-AUC 0.7570, within 0.005 of "
-            "the best, 0.7600): leaf size 20 is the setting with the lowest attack AUC against validation frauds "
-            "(0.690) among those within 0.005 PR-AUC of the best. The test split played no part in this choice; on "
-            "it, leaf size 20 scores PR-AUC 0.7000 and attack AUC 0.750 against test frauds.") in text
+    assert ("Going from leaves of 1 to 100 moves the attack AUC against test frauds 0.600 -> 0.650 and test PR-AUC "
+            "0.8000 -> 0.7000.") in text
+    assert ("On validation, the largest leaves (leaf size 100, PR-AUC 0.7570) are within 0.005 of the best PR-AUC "
+            "(0.7600): leaf size 20 is the setting with the lowest attack AUC against validation frauds (0.690) among "
+            "those within 0.005 PR-AUC of the best. The test split played no part in this choice; on it, leaf size 20 "
+            "scores PR-AUC 0.7000 and attack AUC 0.750 against test frauds.") in text
     # and the other way round
     costly = _report(_sweep([0.760, 0.758, 0.700, 0.700], VAL_ATT, [0.70, 0.70, 0.70, 0.80], VAL_ATT), tmp_path)
-    assert ("On validation, the largest leaves cost utility (leaf size 100: PR-AUC 0.7000 against 0.7600 for the "
-            "best): leaf size 1 is the setting with the lowest attack AUC against validation frauds (0.740) among "
-            "those within 0.005 PR-AUC of the best. Whether larger leaves are worth that cost is a policy "
-            "question.") in costly
+    assert ("On validation, the largest leaves (leaf size 100, PR-AUC 0.7000) fall more than 0.005 below the best "
+            "PR-AUC (0.7600): leaf size 1 is the setting with the lowest attack AUC against validation frauds (0.740) "
+            "among those within 0.005 PR-AUC of the best. Whether larger leaves are worth that cost is a policy "
+            "question. The test split played no part in this choice; on it, leaf size 1 scores PR-AUC 0.7000 and "
+            "attack AUC 0.740 against test frauds.") in costly
+
+
+def test_the_largest_leaves_are_found_by_size_not_by_position(tmp_path):
+    # the same sweep run largest leaves first (`--leaves 100 20 5 1`): the last row is leaf size 1, not the largest
+    s = _sweep(VAL_PR, VAL_ATT, *TEST).iloc[::-1].reset_index(drop=True)
+    text = _report(s, tmp_path)
+    assert ("the largest leaves (leaf size 100, PR-AUC 0.7200) fall more than 0.005 below the best PR-AUC "
+            "(0.7600)") in text
+    assert _recommended(s, tmp_path) == 20
 
 
 def test_no_leaf_size_is_recommended_without_validation_figures(tmp_path):
-    test = ([0.80, 0.70, 0.70, 0.81], [0.60, 0.70, 0.75, 0.65])
-    too_few = _sweep(VAL_PR, [np.nan] * len(LEAVES), *test)  # fewer than five validation frauds: no attack AUC
+    too_few = _sweep(VAL_PR, [np.nan] * len(LEAVES), *TEST)  # fewer than five validation frauds: no attack AUC
     recorded_before = too_few.drop(columns=["val_pr_auc", "val_attack_auc_fraud"])
-    for s in (too_few, recorded_before):
+    for s, row in ((too_few, "| 1 | 0.7000 | n/a | 0.8000 |"), (recorded_before, "| 1 | n/a | n/a | 0.8000 |")):
         text = _report(s, tmp_path)
         assert "No leaf size is recommended" in text
         assert not re.search(r"leaf size \d+ is", text)  # and no fallback to the test split
         assert privacy.recommend_leaf(s) is None
+        assert row in text  # a figure that was not measured or not recorded reads n/a, not nan

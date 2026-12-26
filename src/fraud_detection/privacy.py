@@ -165,6 +165,12 @@ def recommend_leaf(sweep: pd.DataFrame, tol: float = LEAF_TOL) -> pd.Series | No
     return near.loc[near.val_attack_auc_fraud.idxmin()]
 
 
+def _fig(x, spec: str) -> str:
+    """A figure of the leaf-size table, or n/a when it was not measured (fewer than five frauds on one side of the
+    attack) or not recorded (a sweep table from before the validation columns)."""
+    return "n/a" if pd.isna(x) else format(x, spec)
+
+
 def plot(models: pd.DataFrame, sweep: pd.DataFrame, path):
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     x = np.arange(len(models))
@@ -247,30 +253,29 @@ def write_report(models: pd.DataFrame, sweep: pd.DataFrame, path=None):
               "| min_samples_leaf | Validation PR-AUC | Validation attack AUC (frauds) | Test PR-AUC | "
               "Test attack AUC (all) | Test attack AUC (frauds) | Train loss | Test loss |",
               "|---|---|---|---|---|---|---|---|"]
-        L += [f"| {r.min_samples_leaf} | {r.val_pr_auc:.4f} | {r.val_attack_auc_fraud:.3f} | {r.test_pr_auc:.4f} | "
-              f"{r.attack_auc_all:.3f} | {r.attack_auc_fraud:.3f}"
+        L += [f"| {r.min_samples_leaf} | {_fig(r.val_pr_auc, '.4f')} | {_fig(r.val_attack_auc_fraud, '.3f')} | "
+              f"{_fig(r.test_pr_auc, '.4f')} | {_fig(r.attack_auc_all, '.3f')} | {_fig(r.attack_auc_fraud, '.3f')}"
               + (f" ({r.attack_auc_fraud_lo:.3f} to {r.attack_auc_fraud_hi:.3f})" if ci else "")
-              + f" | {r.train_loss:.4f} | {r.test_loss:.4f} |" for r in sweep.itertuples()]
+              + f" | {_fig(r.train_loss, '.4f')} | {_fig(r.test_loss, '.4f')} |" for r in sweep.itertuples()]
         first, last = sweep.iloc[0], sweep.iloc[-1]
-        lo, hi = int(first.min_samples_leaf), int(last.min_samples_leaf)
-        L += ["", f"Going from leaves of {lo} to {hi} moves the attack AUC against test frauds "
-              f"{first.attack_auc_fraud:.3f} -> {last.attack_auc_fraud:.3f} and test PR-AUC "
-              f"{first.test_pr_auc:.4f} -> {last.test_pr_auc:.4f}."]
+        L += ["", f"Going from leaves of {int(first.min_samples_leaf)} to {int(last.min_samples_leaf)} moves the "
+              f"attack AUC against test frauds {first.attack_auc_fraud:.3f} -> {last.attack_auc_fraud:.3f} and test "
+              f"PR-AUC {first.test_pr_auc:.4f} -> {last.test_pr_auc:.4f}."]
         pick = recommend_leaf(sweep)
         if pick is None:
             L += ["", "No leaf size is recommended: the validation figures it is chosen on are missing (fewer than "
                   "five validation frauds, or a sweep recorded without them), and the test split is not used instead."]
         else:
-            # "cheap": the largest leaf size is itself among the settings the recommendation counts as equally useful
+            big = sweep.loc[sweep.min_samples_leaf.idxmax()]  # the largest leaves, in whatever order they were run
             k, best = int(pick.min_samples_leaf), sweep.val_pr_auc.max()
-            cheap = last.val_pr_auc >= best - LEAF_TOL
-            L += ["", (f"On validation, the largest leaves cost nothing in utility (leaf size {hi}: PR-AUC "
-                       f"{last.val_pr_auc:.4f}, within {LEAF_TOL} of the best, {best:.4f})" if cheap else
-                       f"On validation, the largest leaves cost utility (leaf size {hi}: PR-AUC {last.val_pr_auc:.4f} "
-                       f"against {best:.4f} for the best)")
-                  + f": leaf size {k} is the setting with the lowest attack AUC against validation frauds "
-                  f"({pick.val_attack_auc_fraud:.3f}) among those within {LEAF_TOL} PR-AUC of the best."
-                  + ("" if cheap else " Whether larger leaves are worth that cost is a policy question.")
+            near = big.val_pr_auc >= best - LEAF_TOL  # the largest leaves count as equally useful as the best
+            L += ["", f"On validation, the largest leaves (leaf size {int(big.min_samples_leaf)}, PR-AUC "
+                  f"{big.val_pr_auc:.4f}) "
+                  + (f"are within {LEAF_TOL} of the best PR-AUC" if near else
+                     f"fall more than {LEAF_TOL} below the best PR-AUC")
+                  + f" ({best:.4f}): leaf size {k} is the setting with the lowest attack AUC against validation "
+                  f"frauds ({pick.val_attack_auc_fraud:.3f}) among those within {LEAF_TOL} PR-AUC of the best."
+                  + ("" if near else " Whether larger leaves are worth that cost is a policy question.")
                   + f" The test split played no part in this choice; on it, leaf size {k} scores PR-AUC "
                   f"{pick.test_pr_auc:.4f} and attack AUC {pick.attack_auc_fraud:.3f} against test frauds."]
     L += ["", "This attack is the weakest standard one (no shadow models), so these numbers are a lower bound on "
