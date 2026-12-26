@@ -507,11 +507,6 @@ def test_reproduce_target_tunes_first_names_the_candidates_and_cannot_run_in_par
 
 # ---- open, in files this branch does not own ------------------------------------------------------------------------
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="SPRINT-a15-reproducibility: which model becomes models/best.joblib depends on whether the "
-                          "xgboost library can load on the machine (train.HAS_XGB; it cannot on a Mac without "
-                          "libomp). With it, xgboost wins validation (0.9100 vs 0.8859) and every headline number "
-                          "describes another model. Nothing train.py writes records that a candidate was skipped")
 def test_training_records_which_candidate_models_were_unavailable(trained_workspace):
     recorded = (config.MODELS_DIR / "metrics_val.json").read_text()
     assert "xgboost" in recorded  # as a trained model, or as a candidate that was requested or skipped
