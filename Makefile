@@ -153,9 +153,12 @@ benchmark: benchmark-data
 benchmark-smoke:
 	uv run fraud-benchmark run benchmarks/configs/smoke.toml
 
-# the whole pipeline on the real PaySim file (needs ~/.kaggle/kaggle.json); hours, not minutes, on 6M rows
-real: data splits train tune evaluate trust replay feedback poison
-	@echo "real-data run complete; REPORT.md, MODEL_CARD.md and THREAT_MODEL.md are regenerated"
+# the whole pipeline on the PaySim file (itself synthetic; needs ~/.kaggle/kaggle.json, or the open paysim_mirror
+# copy as in proposal 4 of docs/dataset_research.md); hours, not minutes, on 6M rows. Its first step, `data`, calls
+# the Kaggle CLI: with the copy extracted to config.RAW_CSV, run the steps after it. Either way it uses every row, so
+# it spends the holdout (steps 355-743) that proposal 4 keeps for one evaluation of the frozen pipeline.
+real: data splits tune train evaluate trust replay feedback poison
+	@echo "PaySim run complete; REPORT.md, MODEL_CARD.md and THREAT_MODEL.md are regenerated"
 
 # ---- reproduce the committed synthetic-data numbers (docs/reproducibility_audit.md) ----------------------------
 # One order that regenerates every report from an empty checkout, about 20 minutes. It differs from the quick start
