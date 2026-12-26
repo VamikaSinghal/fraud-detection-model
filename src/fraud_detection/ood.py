@@ -42,6 +42,14 @@ OOD_PATH = config.ROOT / "reports" / "ood.md"
 FLAG_RATE = 0.01  # share of validation traffic the isolation forest may call out-of-distribution
 RANGE_MARGIN = 0.05  # envelope = training range widened by this fraction of its span on each side
 MONEY = ["amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
+# What the independent audit concluded about ensemble disagreement as an attack signal (docs/audit_findings.json
+# AUD-11, evidence E10 of scripts/audit_reproduce.py, on the comparison the report makes: combined-attack frauds
+# against legitimate traffic, where the mean score alone gave AUC 0.994 and the spread 0.990, and within score-matched
+# strata the spread's AUC was 0.25 to 0.76). uncertainty.SPREAD_VERDICT gives the same verdict for the disagreement
+# ratio. The AUCs show which signal separates the two groups better, nothing more, so the report draws no conclusion.
+SPREAD_NOTE = ("The independent audit found that ensemble disagreement mostly reflects the score and adds little "
+               "beyond the score itself, so spread is not established as an attack signal (audit AUD-11, on the "
+               "project's synthetic data).")
 
 
 # --------------------------------------------------------------------------- detector
@@ -259,10 +267,12 @@ def write_report(summary: dict, rates: pd.DataFrame, auc: dict, policy: pd.DataF
           "ROC-AUC for separating combined-attack frauds from legitimate test traffic:", ""]
     L += [f"- {k.replace('_', ' ')}: {v:.3f}" for k, v in auc.items()]
     if "ensemble_std" in auc:
-        better = "ensemble disagreement" if auc["ensemble_std"] > auc["ood_score"] else "the OOD score"
-        L += ["", f"{better.capitalize()} is the stronger evasion signal here. They measure different things: the "
-              "ensemble asks whether the training data pins down the answer, the detector asks whether the input is "
-              "the kind of thing the training data contains at all."]
+        better, other = (("ensemble disagreement", "the OOD score") if auc["ensemble_std"] > auc["ood_score"]
+                         else ("the OOD score", "ensemble disagreement"))
+        L += ["", f"{better[0].upper() + better[1:]} separates the two groups better than {other} here. "
+              f"{SPREAD_NOTE} By design the two signals ask different things: the ensemble whether the training data "
+              "pins down the answer, the detector whether the input is the kind of thing the training data contains "
+              "at all."]
     L += ["", "## Reviewing out-of-distribution traffic", "",
           "| Policy | Review rate | Frauds in review | Auto FN | Auto FP | Auto cost |", "|---|---|---|---|---|---|"]
     L += [f"| {r.policy} | {r.review_rate:.2%} | {r.frauds_in_review} | {r.auto_fn} | {r.auto_fp} | {r.auto_cost:.0f} |"

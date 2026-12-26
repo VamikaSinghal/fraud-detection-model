@@ -15,8 +15,8 @@ Every command and output below was run from a clean copy of the repository (the 
 this guide; `scripts/sprint/a20-portfolio/quickstart.steps`); the sprint commits merged since change no output shown
 here, and the README's full quick start gave the same test metrics at `c598b08`. The check ran the command each `make` target runs, in
 a shared virtualenv instead of `uv`; `make` and `uv` themselves were not run. The data and all seeds are fixed, so
-on the same library versions your numbers should match to the last digit; with other versions of scikit-learn or
-numpy they may not (`docs/reproducibility_audit.md`). Lines marked `...` are shortened. The eight steps took 2.5
+on the same library versions, and where xgboost cannot load (REP-01), your numbers should match to the last digit;
+with other versions of scikit-learn or numpy they may not (`docs/reproducibility_audit.md`). Lines marked `...` are shortened. The eight steps took 2.5
 minutes of wall time, 112 seconds of it in `make tune`.
 
 ## 0. Install (about a minute with a warm cache)
@@ -28,7 +28,10 @@ make setup          # uv venv --python 3.11 && uv pip install -e ".[dev,serve,ll
 Without uv, a Python 3.11 virtualenv with `pip install -e ".[dev,serve]"` should work (the package builds with
 hatchling), but that path was not exercised by this check. XGBoost needs the OpenMP runtime on
 macOS (`brew install libomp`); without it the pipeline compares the other three models and says
-`xgboost unavailable`.
+`xgboost unavailable`, which is how the outputs below were made. Once xgboost loads, `make train` adds it as a
+candidate: in the reproducibility audit's runs (one Mac with a stand-in OpenMP runtime; Linux not run) it won
+validation, became `models/best.joblib` and changed the headline numbers (test PR-AUC 0.8842 instead of 0.8887;
+`docs/reproducibility_audit.md`, REP-01).
 
 ## 1. Generate the data (seconds)
 
@@ -175,7 +178,8 @@ a key is configured. `evasion_risk` appears only when `models/ensemble.joblib` e
 
 ## Where to go next
 
-- The whole pipeline, trust layer and documents, in the order that reproduces the README summary:
+- The whole pipeline, trust layer and documents, in the order that regenerates the README summary and reproduces
+  the published test metrics where xgboost cannot load (`docs/reproducibility_audit.md`, REP-01):
   [README quick start](../README.md#quick-start).
 - How to run and record an experiment, read the reports and add a module: [EXPERIMENT_GUIDE.md](EXPERIMENT_GUIDE.md).
 - What is known to be wrong, with reproduction commands: [critical_issues.md](critical_issues.md) and the audits

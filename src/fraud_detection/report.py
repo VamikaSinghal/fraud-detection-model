@@ -101,6 +101,20 @@ HARDENING_SCOPE = ("on attacks the model was trained on; attacks held out of tra
                    "all, and a model hardened without the `combined` family detects `consistent_dest` worse than the "
                    "unhardened one (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, "
                    "A05-04)")
+# What the independent audit concluded about the disagreement ratio (docs/audit_findings.json AUD-11, evidence E10):
+# the substance of uncertainty.SPREAD_VERDICT, shortened. The ratio alone supports no conclusion, so none is drawn.
+SPREAD_SCOPE = ("the independent audit found that the ratio mostly reflects the score and that the disagreement adds "
+                "little beyond the score itself, so spread is not established as an attack signal (audit AUD-11)")
+# calibration.json's review rate counts the band alone, on the test split. The deployed decision (`predict.score`)
+# also sends every row the OOD detector flags to review, whatever the band says, and ood.json's `test_flag_rate` is the
+# share of the same test rows that the detector flags, so the deployed decision reviews at most the sum of the two: the
+# summary prints that bound from the run's own artifacts. No artifact holds the deployed share itself. For the model
+# behind the published numbers it is 1.17% of the synthetic test split, 0.30% from the band and 0.88% from the detector
+# (audit AUD-09, evidence E01; docs/operational_realism_audit.md section 6.1, which reproduces AUD-09's counts), quoted
+# with its source and its scope because another run (PaySim, or a machine where xgboost loads, REP-01) has another
+# model, band and detector.
+REVIEW_SCOPE = ("1.17% for the published model on the synthetic test split: audit AUD-09; "
+                "`docs/operational_realism_audit.md`, section 6.1")
 
 
 def payloads_reaching(inj: dict) -> int | None:
@@ -196,7 +210,8 @@ def executive_summary() -> list[str]:
         d = {r["group"]: r for r in unc["disagreement"]}
         out.append(f"**Uncertainty.** A {unc['k']}-member bootstrap ensemble disagrees "
                    f"{d['combined']['mean_std'] / max(d['legit']['mean_std'], 1e-9):.0f}x more on combined-attack "
-                   f"frauds than on legitimate traffic (PR-AUC {unc['ensemble_pr_auc']:.3f} as an ensemble).")
+                   f"frauds than on legitimate traffic (PR-AUC {unc['ensemble_pr_auc']:.3f} as an ensemble); "
+                   f"{SPREAD_SCOPE}.")
     ood = art("ood.json")
     if ood:
         from fraud_detection.ood import describe_shifts
@@ -207,9 +222,16 @@ def executive_summary() -> list[str]:
                    + "".join(f"; {n}" for n in notes) + ".")
     cal = art("calibration.json")
     if cal:
-        out.append(f"**Calibration.** ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f}; a review band of "
-                   f"[{cal['review_band'][0]:.3f}, {cal['review_band'][1]:.3f}) sends {cal['review_rate']:.2%} of "
-                   "traffic to a human.")
+        line = (f"**Calibration.** ECE {cal['ece_raw']:.4f} -> {cal['ece_cal']:.4f}; a review band of "
+                f"[{cal['review_band'][0]:.3f}, {cal['review_band'][1]:.3f}) sends {cal['review_rate']:.2%} of "
+                "traffic to a human")
+        # ood.json comes from the step that attaches the detector (`make ood`); without it the band is all the
+        # deployed decision reviews
+        if ood:
+            line += (" on its own; the deployed decision also sends every out-of-distribution row to review "
+                     f"({ood['test_flag_rate']:.2%} of the test split), so at most "
+                     f"{cal['review_rate'] + ood['test_flag_rate']:.2%} goes to a human ({REVIEW_SCOPE})")
+        out.append(line + ".")
     pol_s = art("policy.json")
     if pol_s:
         out.append(f"**Policy.** The review band pays only if analysts beat {pol_s['break_even_accuracy']:.0%} "
