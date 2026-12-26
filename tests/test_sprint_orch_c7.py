@@ -18,9 +18,12 @@ from scipy import stats as st
 from fraud_detection import config
 from fraud_detection.benchmark import report, runner
 
+# Paths are fixed at import: the session fixture trained_workspace (conftest.py) points config.ROOT at a temporary
+# workspace for every test that runs after it, so config.ROOT read inside a test may not be the repository.
 RESULTS = config.ROOT / "benchmarks" / "results" / "benchmark-v1"
 WITHIN = RESULTS / "within.json"
 CONFIG = config.ROOT / "benchmarks" / "configs" / "benchmark.toml"
+COMMITTED_REPORT = config.ROOT / "reports" / "benchmark_datasets.md"
 C1 = "C1 random split overstates PR-AUC vs temporal"
 C7 = "C7 PR-AUC is stable across seeds (sd < 0.02)"
 needs_v1 = pytest.mark.skipif(not WITHIN.exists(), reason="benchmark-v1 results not present")
@@ -161,7 +164,7 @@ def test_committed_report_carries_the_regenerated_c7_lines(tmp_path):
                 if ln.startswith((f"| {C7} |", "C7 is decided", "- **PR-AUC is stable across seeds"))]
     fresh = c7_lines(report.datasets_report(RESULTS, tmp_path / "benchmark_datasets.md").read_text())
     assert len(fresh) == 3
-    assert c7_lines((config.ROOT / "reports" / "benchmark_datasets.md").read_text()) == fresh
+    assert c7_lines(COMMITTED_REPORT.read_text()) == fresh
 
 
 @needs_v1
