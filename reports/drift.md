@@ -19,6 +19,7 @@ No feature crosses the 0.10 moderate-drift line.
 
 | Feature | PSI |
 |---|---|
+| destIsNew | 0.0217 |
 | hourOfDay | 0.0148 |
 | deltaOrig | 0.0003 |
 | amountToOrigBalance | 0.0003 |
@@ -28,7 +29,6 @@ No feature crosses the 0.10 moderate-drift line.
 | oldbalanceOrg | 0.0002 |
 | dest_prior_txns_24h | 0.0002 |
 | newbalanceOrig | 0.0001 |
-| errorBalanceOrig | 0.0001 |
 
 ## Daily monitoring (held-out period)
 

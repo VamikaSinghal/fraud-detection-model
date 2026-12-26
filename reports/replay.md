@@ -13,7 +13,7 @@ The test period is replayed one day at a time; the shift starts on day 15. Analy
 | score_psi | 0 | - |
 | alert_rate | 0 | - |
 | mean_score | 0 | - |
-| ens_std | 0 | - |
+| ens_std | 0 | 1 |
 | ood_rate | 0 | 13 |
 | review | 0 | 13 |
 | backlog grows | 0 | 13 |
@@ -30,6 +30,6 @@ The test period is replayed one day at a time; the shift starts on day 15. Analy
 
 The population shift is visible without labels: monitor warn, monitor alert, score_psi, alert_rate, mean_score, ens_std, ood_rate, review, backlog grows react, the earliest on day 0.
 
-The evasion shift is seen only by ood_rate, review, backlog grows: the adapted frauds are a tenth of a percent of traffic, so distributions of scores and features do not move while recall falls. Even labels 14 days late do not accumulate enough frauds to detect it in this window; label latency, not monitoring statistics, is the real time-to-detect for an adaptive adversary. The mitigations that help are the ones measured elsewhere in this project: adversarial training, ensemble disagreement on the flagged cases, and sampling unflagged traffic for review.
+The evasion shift is seen only by ens_std, ood_rate, review, backlog grows: the adapted frauds are a tenth of a percent of traffic, so distributions of scores and features do not move while recall falls. Even labels 14 days late do not accumulate enough frauds to detect it in this window; label latency, not monitoring statistics, is the real time-to-detect for an adaptive adversary. The mitigations that help are the ones measured elsewhere in this project: adversarial training, ensemble disagreement on the flagged cases, and sampling unflagged traffic for review.
 
 Figure: `reports/figures/replay.png`.

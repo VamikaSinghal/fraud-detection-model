@@ -8,7 +8,7 @@ Top-3 reasons compared between each flagged transaction and a copy with its mone
 |---|---|---|---|---|---|---|
 | perturbation: true positives | 53 | 0.69 | 70% | 0.80 | 9% | 0.5742 |
 | perturbation: false positives | 39 | 0.73 | 69% | 0.79 | 0% | 0.5008 |
-| baseline vs hardened | 92 | 0.43 | 18% | 0.71 | 24% | - |
+| baseline vs hardened | 92 | 0.39 | 17% | 0.76 | 38% | - |
 
 ## Reading it
 
@@ -16,6 +16,6 @@ On true positives a 1% jitter keeps the same top reason 70% of the time and the 
 
 On false positives the overlap is 0.73 (same top reason 69%), about the same as for true positives.
 
-The baseline and hardened models agree on the top reason 18% of the time (overlap 0.43). Adversarial training changes what the model leans on, so explanations written for one model do not transfer to its replacement; regenerate case notes after a promotion.
+The baseline and hardened models agree on the top reason 17% of the time (overlap 0.39). Adversarial training changes what the model leans on, so explanations written for one model do not transfer to its replacement; regenerate case notes after a promotion.
 
 Figure: `reports/figures/stability.png`.

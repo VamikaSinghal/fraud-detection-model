@@ -16,15 +16,16 @@ Two detectors on the feature matrix of `hist_gradient_boosting`: an Isolation Fo
 | corrupted_balances | 20,000 | 4.2% | 2.3% | 2.4% | 0.4013 | errorBalanceOrig, deltaOrig, errorBalanceDest |
 | combined_attack | 58 | 27.6% | 27.6% | 0.0% | 0.4811 | - |
 
-Shifts the detector catches (flag rate at least 5x the legitimate baseline): currency_x100, combined_attack.
+Shifts the detector catches (flag rate at least 5x the legitimate baseline, and for an evasion attack above the same frauds' own rate before the attack): currency_x100.
 Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances. Those inputs stay inside the training envelope feature-by-feature and form no unusual combination; the detector is a guard against novelty, not against every wrong input.
+Attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked: the detector flags fraud-like rows, not the evasion, so it is not counted as catching the attack.
 
 ## OOD score vs ensemble disagreement as an attack signal
 
 ROC-AUC for separating combined-attack frauds from legitimate test traffic:
 
 - ood score: 0.820
-- ensemble std: 0.987
+- ensemble std: 0.988
 
 Ensemble disagreement is the stronger evasion signal here. They measure different things: the ensemble asks whether the training data pins down the answer, the detector asks whether the input is the kind of thing the training data contains at all.
 

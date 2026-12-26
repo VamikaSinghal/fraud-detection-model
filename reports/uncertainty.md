@@ -7,31 +7,31 @@ _Data: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are no
 | | PR-AUC | ROC-AUC |
 |---|---|---|
 | single model | 0.8887 | 0.9846 |
-| ensemble mean | 0.8891 | 0.9979 |
+| ensemble mean | 0.8683 | 0.9974 |
 
 ## Do the members disagree more under attack?
 
 | Group | n | Mean score | Mean std | Share with std > 0.1 |
 |---|---|---|---|---|
-| legit | 20,000 | 0.0017 | 0.0012 | 0.3% |
-| clean fraud | 58 | 0.8714 | 0.0376 | 13.8% |
-| partial_drain | 58 | 0.8044 | 0.0553 | 22.4% |
-| consistent_dest | 58 | 0.7361 | 0.0720 | 22.4% |
-| small_amounts | 58 | 0.1919 | 0.0301 | 12.1% |
-| split_transaction | 191 | 0.2540 | 0.0721 | 22.5% |
-| combined | 58 | 0.5158 | 0.0988 | 32.8% |
+| legit | 20,000 | 0.0036 | 0.0025 | 0.4% |
+| clean fraud | 58 | 0.8730 | 0.0370 | 12.1% |
+| partial_drain | 58 | 0.8749 | 0.0450 | 13.8% |
+| consistent_dest | 58 | 0.7395 | 0.0790 | 25.9% |
+| small_amounts | 58 | 0.2019 | 0.0340 | 12.1% |
+| split_transaction | 191 | 0.2448 | 0.0480 | 18.8% |
+| combined | 58 | 0.5795 | 0.1028 | 41.4% |
 
-Disagreement on the `combined` attack is 80x the disagreement on legitimate traffic. That makes ensemble spread a usable attack signal.
+Disagreement on the `combined` attack is 40x the disagreement on legitimate traffic. That makes ensemble spread a usable attack signal.
 
 ## Abstaining by disagreement
 
 | Review % | Std cutoff | Frauds in review | Auto FN | Auto FP | Auto cost |
 |---|---|---|---|---|---|
-| 0.10% | 0.2399 | 4 | 5 | 19 | 69 |
-| 0.25% | 0.1128 | 7 | 4 | 7 | 47 |
-| 0.50% | 0.0352 | 10 | 2 | 1 | 21 |
-| 1.00% | 0.0116 | 14 | 2 | 0 | 20 |
-| 2.00% | 0.0046 | 16 | 2 | 0 | 20 |
+| 0.10% | 0.2603 | 3 | 8 | 29 | 109 |
+| 0.25% | 0.1780 | 5 | 6 | 29 | 89 |
+| 0.50% | 0.0656 | 8 | 3 | 12 | 42 |
+| 1.00% | 0.0245 | 12 | 2 | 4 | 24 |
+| 2.00% | 0.0088 | 13 | 2 | 3 | 23 |
 
 For comparison, isotonic band: review 0.30%, auto cost 30.
 

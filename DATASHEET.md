@@ -1,6 +1,6 @@
 # Datasheet: transactions used to train the fraud model
 
-_Generated 2026-11-24 by `fraud-datasheet`, following Gebru et al. (2021). Source: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
+_Generated 2026-12-26 by `fraud-datasheet`, following Gebru et al. (2021). Source: synthetic PaySim-shaped data from `fraud_detection.synth`; numbers are not a benchmark._
 
 ## Motivation
 

@@ -10,10 +10,10 @@ Every saved model on the held-out test split at its own cost-tuned threshold. `h
 | recall | 0.4483 (3) | 0.8276 (2) | 0.9138 (1) |
 | precision | 0.3023 (3) | 0.6076 (1) | 0.5761 (2) |
 | attack recall | 0.3276 (3) | 0.5000 (2) | 0.5517 (1) |
-| boundary distance | 0.9999 (1) | 0.1347 (3) | 0.3058 (2) |
+| boundary distance | 4.3395 (1) | 0.1347 (3) | 0.3058 (2) |
 | calibration (ECE) | 0.0582 (3) | 0.0063 (2) | 0.0019 (1) |
-| privacy (MI AUC) | 0.4822 (1) | 0.7509 (3) | 0.5378 (2) |
-| FPR disparity | 4.6051 (2) | 5.0237 (3) | 4.1869 (1) |
+| privacy (MI AUC) | 0.4813 (1) | 0.7514 (3) | 0.5477 (2) |
+| FPR disparity | 4.6561 (2) | 5.0793 (3) | 4.1869 (1) |
 | validation cost | 400 (3) | 148 (2) | 66 (1) |
 
 ## Who wins what

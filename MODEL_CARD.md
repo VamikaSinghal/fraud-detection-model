@@ -1,6 +1,6 @@
 # Model card: fraud detection (hist_gradient_boosting)
 
-_Generated 2026-11-27 by `fraud-model-card`._
+_Generated 2026-12-26 by `fraud-model-card`._
 
 ## Model details
 
@@ -56,15 +56,15 @@ Account-history features are computed from strictly earlier transactions only (`
 | Attack | Baseline recall | Hardened recall |
 |---|---|---|
 | clean | 0.914 | 0.862 |
-| partial_drain | 0.862 | 0.862 |
-| consistent_dest | 0.776 | 0.759 |
+| partial_drain | 0.914 | 0.862 |
+| consistent_dest | 0.776 | 0.793 |
 | small_amounts | 0.224 | 0.776 |
-| split_transaction | 0.603 | 0.862 |
-| combined | 0.552 | 0.655 |
+| split_transaction | 0.741 | 1.000 |
+| combined | 0.552 | 0.724 |
 
-Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; see `reports/robustness.md` for its false-positive cost.
+Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial training (`models/hardened.joblib`) is the mitigation; its recall above is measured on attacks the model was trained on; attacks held out of training are recovered less or not at all, and a model hardened without the `combined` family detects `consistent_dest` worse than the unhardened one (`docs/adaptive_red_team_report.md`, E4/E15; `docs/defense_effectiveness_audit.md`, A05-04). See `reports/robustness.md` for the false-positive cost of hardening.
 
-- Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.291 for the hardened model, 0.999 against the full stack (review band + OOD). Most common edit: `newbalanceDest`.
+- Per-transaction fragility (counterfactual search, books kept consistent): 49% of detected frauds can be hidden with edits totalling under 10% relative change; median distance to the boundary 0.103, 0.165 for the hardened model, 0.999 against the full stack (review band + OOD). Most common edit: `newbalanceDest`.
 
 - Training-data poisoning (label-flipped copies of CASH_OUT frauds): at 1.00% of the training set, recall on that pattern goes 0.84 -> 0.66 while test PR-AUC goes 0.889 -> 0.746; loss-based sanitisation removes 1309 of 2100 planted rows at that dose and brings the pattern's recall to 0.75. Per-pattern recall belongs in every evaluation; label provenance is the real control.
 
@@ -78,24 +78,24 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 
 - Conformal prediction sets (alpha 0.02): test coverage legit 0.9807, fraud 0.966; 0.60% of traffic gets an ambiguous set and goes to review. This is a distribution-free guarantee, independent of calibration.
 
-- Bootstrap ensemble (5 members): PR-AUC 0.8887 -> 0.8891. Members disagree 80x more on combined-attack frauds than on legitimate traffic (33% vs 0.3% with std > 0.1), so disagreement doubles as an evasion signal.
+- Bootstrap ensemble (5 members): PR-AUC 0.8887 -> 0.8683. Members disagree 40x more on combined-attack frauds than on legitimate traffic (41% vs 0.4% with std > 0.1), so disagreement doubles as an evasion signal.
 
 - Threshold policy (segment `type`): capping each segment's FPR at the overall rate moves disparity 4.19 -> 2.84, recall 0.914 -> 0.810, cost 89 -> 124. Not applied by default; see `reports/threshold_policy.md`.
 
 ## Inputs the model has never seen
 
 - Out-of-distribution detector (isolation forest + per-feature training envelope) flags 0.88% of test traffic and routes it to review regardless of score.
-- Shifts it catches: currency_x100, combined_attack. Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances.
-- Attack-detection ROC-AUC: OOD score 0.820, ensemble disagreement 0.987.
+- Shifts it catches: currency_x100. Shifts it mostly misses: far_future, payment_to_customer, corrupted_balances. Evasion: attacked frauds (combined_attack) are flagged 27.6% of the time against 32.8% for the same frauds unattacked, so it does not catch that evasion.
+- Attack-detection ROC-AUC: OOD score 0.820, ensemble disagreement 0.988.
 - Fraud rate among flagged rows 4.77% vs 0.09% in-distribution.
 
 ## Temporal validity and drift
 
 - PR-AUC: random split 0.8887 vs time-based split 0.9381; recall 0.9138 vs 0.9623.
-- Largest feature PSI (early vs late): hourOfDay 0.015, deltaOrig 0.000, amountToOrigBalance 0.000.
+- Largest feature PSI (early vs late): destIsNew 0.022, hourOfDay 0.015, deltaOrig 0.000.
 - Monitoring signals that need no labels: daily alert rate and mean score (`reports/drift.md`).
 
-- Streaming replay (shift on day 15 of the test period): a population shift is caught by the monitor 0 day(s) after it starts. An evasion shift, where only the frauds change, is seen only by ood_rate, review, backlog grows; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).
+- Streaming replay (shift on day 15 of the test period): a population shift is caught by the monitor 0 day(s) after it starts. An evasion shift, where only the frauds change, is seen only by ens_std, ood_rate, review, backlog grows; label latency is the real time-to-detect for an adaptive adversary (`reports/replay.md`).
 
 - Retraining feedback loop (50% of new frauds use the evasion pattern): after 4 rounds, recall on that pattern is 0.72 with full labels, 0.62 when only flagged rows are labelled, 0.59 with a 2% random audit, 0.71 when that budget goes to the highest-scoring unflagged rows. The review queue must include unflagged traffic or the model never learns what it misses (`reports/feedback.md`).
 
@@ -104,20 +104,20 @@ Weakest point: `small_amounts` drops baseline recall to 22%. Adversarial trainin
 | Segment | Worst group (FPR) | Overall FPR | Ratio | Flag |
 |---|---|---|---|---|
 | type | TRANSFER (0.363%) | 0.087% | 4.19 | yes |
-| amount_band | q5 largest (0.347%) | 0.087% | 3.99 | yes |
-| origin_balance | high (0.134%) | 0.087% | 1.54 | yes |
+| amount_band | q5 largest (0.350%) | 0.087% | 4.04 | yes |
+| origin_balance | high (0.134%) | 0.087% | 1.55 | yes |
 | destination | customer (0.133%) | 0.087% | 1.53 | yes |
 | hour_band | afternoon 12-17 (0.125%) | 0.087% | 1.44 | yes |
 
 Flagged segments: type, amount_band, origin_balance, destination, hour_band. These groups receive disproportionately many false positives; review the threshold or features before deployment.
  PaySim has no demographic fields, so this is an operational audit, not a protected-class one.
 
-- Calibration parity: worst-calibrated group type = TRANSFER (ECE 0.0010); 6 of 19 groups have their risk over- or understated by more than 1.5x: type = PAYMENT (overstates), amount_band = q3 (overstates), amount_band = q1 smallest (overstates), amount_band = q4 (understates)....
+- Calibration parity: worst-calibrated group type = TRANSFER (ECE 0.0010); 9 of 19 groups have their risk over- or understated by more than 1.5x: type = CASH_IN (too few frauds), type = PAYMENT (too few frauds), type = DEBIT (too few frauds), amount_band = q3 (too few frauds)....
 
 ## Privacy of the training data
 
-- Membership inference (loss-threshold attack), AUC for identifying training frauds: `logistic_regression` 0.482, `random_forest` 0.751, `hist_gradient_boosting` 0.538 (0.5 = no leakage).
-- `random_forest` memorises its training frauds most; larger random-forest leaves lower the attack AUC to 0.627 at test PR-AUC 0.7273 (`reports/privacy.md`).
+- Membership inference (loss-threshold attack), AUC for identifying training frauds: `logistic_regression` 0.481, `random_forest` 0.751, `hist_gradient_boosting` 0.548 (0.5 = no leakage).
+- `random_forest` memorises its training frauds most; larger random-forest leaves lower the attack AUC to 0.633 at test PR-AUC 0.7273 (`reports/privacy.md`).
 - The served model should not be exposed to unlimited untrusted queries; the API supports keys and logs no identifiers.
 
 ## Explainability
@@ -127,13 +127,13 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 - Analyst notes: `fraud-narrate` writes case notes from those reasons; LLM-written notes are checked against the facts and discarded if they cite numbers or signals that are not in the evidence.
 - Recourse: `fraud-counterfactual` finds the smallest consistent edit that would have passed a flagged transaction (`reports/counterfactual.md`).
 
-- Stability: under a 1% jitter of the money fields the top reason survives 70% of the time (top-3 overlap 0.69); the baseline and hardened models share the top reason only 18% of the time, so case notes must be regenerated after a promotion (`reports/stability.md`).
+- Stability: under a 1% jitter of the money fields the top reason survives 70% of the time (top-3 overlap 0.69); the baseline and hardened models share the top reason only 17% of the time, so case notes must be regenerated after a promotion (`reports/stability.md`).
 
 ## Are the safety mechanisms themselves tested?
 
-- Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones.
+- Narrative gate red team: catches 100% of adversarial case notes (invented amounts and counts, borrowed numbers, near-miss features, overridden decisions, unsupported context), rejects 0% of faithful ones. These rates are measured on the project's own corpus (in-sample); on an independent white-box corpus the gate as it was before the sprint fixes caught 38% of the bad notes its stated checks cover (71% after the fixes) and 15% of all bad notes (28% after the fixes), and falsely rejected 18% of faithful notes, which the fixes did not change (`docs/llm_safety_red_team.md`, LLM-00).
 - Explanation deletion test: replacing the top-5 attributed features with legitimate-traffic medians drops fraud log-odds 2.1x more than replacing 5 random features.
-- Prompt injection: 6 payloads planted in the identifier fields reached the LLM's facts 0 times (allow-listed numeric facts only); had a writer complied, the gate rejects flipped action 100%, cited approval 100%, echoed payload 100%; a payload in `type` is stopped by the schema gate.
+- Prompt injection: 6 payloads planted in the identifier fields reached the LLM's facts 0 times; had a writer complied, the gate rejects flipped action 100%, cited approval 100%, echoed payload 100%; a payload in `type` is refused by the narrator before any facts are built (the facts carry `type` from a closed set of five).
 
 ## Limitations and ethical considerations
 
@@ -147,7 +147,7 @@ Flagged segments: type, amount_band, origin_balance, destination, hour_band. The
 
 ## Maintenance
 
-- Artifact lineage: model fingerprint `32dbb8fc4dbd2364`, data fingerprint `56e4cae20497e1ce`; every artifact postdates the model and data. `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`).
+- Artifact lineage: model fingerprint `7a18504a78e7ae0e`, data fingerprint `f898d7356c993eb5`; every artifact postdates the model and data. `fraud-lineage --strict` fails when any report predates the model (`reports/lineage.md`).
 - Retrain and recalibrate on a schedule or when daily alert rate moves outside its historical band.
 - Re-run `make trust` (every trust module, then this card and REPORT.md) after every retrain.
-- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8345 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise: not shown to be worse, nor to be at least as good; recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise: not shown to be worse, nor to be at least as good; worst FPR disparity: 5.8795 vs champion 4.1869 (rule <= max(champion, 1.25))).
+- Promotion goes through `fraud-release`: a challenger replaces the champion only if feature contract, PR-AUC, recall, recall under attack, calibration error and FPR disparity all hold within stated tolerances; the previous champion is kept for rollback. Last run: `models/hardened.joblib` -> **hold** (test PR-AUC: 0.8501 vs champion 0.8887 (rule >= champion - 0.005); within bootstrap noise: not shown to be worse, nor to be at least as good; recall at own threshold: 0.8621 vs champion 0.9138 (rule >= champion - 0.02); within bootstrap noise: not shown to be worse, nor to be at least as good; worst FPR disparity: 6.2803 vs champion 4.1869 (rule <= max(champion, 1.25))).
